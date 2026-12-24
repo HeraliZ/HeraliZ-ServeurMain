@@ -55,6 +55,11 @@ public final class ArbresServeur {
     /** Une place choisie part dans le fichier du monde au plus tôt tant de ticks après la précédente. */
     private static final int PRESSE = 200;
     private static int derniereEcriture;
+    /** Temps donné par tick aux arbres dont l'heure est venue : une grande forêt rasée repousse sur plusieurs ticks. */
+    private static final long BUDGET_NS = 1_000_000L;
+    // depuis le démarrage, pour /recolte info
+    private static int passages;
+    private static long tempsNs, tempsMaxNs, ecritureMaxNs;
     /**
      * Tronçons à vrais arbres qu'il faut avoir vus pour dire que la carte a les siens : la nouvelle île en montre des centaines autour d'un
      * seul joueur ; quelques arbres plantés par le staff sur l'ancienne carte ne suffisent pas à lui retirer ses arbres à abattre.
@@ -116,7 +121,8 @@ public final class ArbresServeur {
         SCRUTES.clear();
         SCRUTES.trim();
         DE_TROP.clear();
-        derniereEcriture = 0;
+        derniereEcriture = passages = 0;
+        tempsNs = tempsMaxNs = ecritureMaxNs = 0L;
         decouverte = false;
         Repousse.repousses = Repousse.jeunes = Repousse.rattrapes = Repousse.deplaces = reprises = boises = 0;
     }
@@ -152,18 +158,27 @@ public final class ArbresServeur {
         Foret.Echeance e = f.prochaine();
         if (e != null && e.quand() <= now) {
             int budget = Reglages.get().arbresCarte.examensParTick();
-            while (e != null && e.quand() <= now && budget > 0) {
+            long debut = System.nanoTime(), passe = 0L;
+            while (e != null && e.quand() <= now && budget > 0 && passe < BUDGET_NS) {
                 f.depiler();
                 if (e.tour() == e.fiche().tour) {   // sinon : planifiée de nouveau depuis, cette échéance ne compte plus
                     Repousse.traiter(carte, f, e.fiche(), now);
                     budget--;
+                    passe = System.nanoTime() - debut;
                 }
                 e = f.prochaine();
+            }
+            if (passe > 0L) {
+                passages++;
+                tempsNs += passe;
+                tempsMaxNs = Math.max(tempsMaxNs, passe);
             }
         }
         if (f.isDirty() && (Etalement.tour(s.getTickCount(), SAUVEGARDE, DECALAGE) || f.presse && s.getTickCount() - derniereEcriture >= PRESSE)) {
             derniereEcriture = s.getTickCount();
+            long debut = System.nanoTime();
             f.sauver(carte);
+            ecritureMaxNs = Math.max(ecritureMaxNs, System.nanoTime() - debut);
         }
     }
 
@@ -392,6 +407,11 @@ public final class ArbresServeur {
         }
         f.setDirty();
         return n;
+    }
+
+    /** Pour /recolte info : ticks où des arbres ont été regardés, temps moyen et au plus (ms), écriture du fichier au plus (ms). */
+    public static double[] temps() {
+        return new double[]{passages, passages == 0 ? 0.0 : tempsNs / 1e6 / passages, tempsMaxNs / 1e6, ecritureMaxNs / 1e6};
     }
 
     /**

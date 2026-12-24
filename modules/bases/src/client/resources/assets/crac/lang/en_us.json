@@ -677,5 +677,7 @@
   "crac.build.tourner_tard": "Too late to rotate (only %s min after building or upgrading).",
   "crac.build.tourner_explosif": "An explosive is stuck to this piece.",
   "crac.build.tourner_place": "Cannot rotate it: %s",
-  "crac.rule.tree": "A tree is in the way: cut it down with an axe."
+  "crac.rule.tree": "A tree is in the way: cut it down with an axe.",
+  "crac.rule.self": "Step back a little: you are standing there.",
+  "crac.rule.rock": "A rock or a big log is in the way: build a little to the side."
 }

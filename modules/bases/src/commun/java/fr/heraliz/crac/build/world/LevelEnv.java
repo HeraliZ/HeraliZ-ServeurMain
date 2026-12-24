@@ -11,8 +11,17 @@ import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
+import javax.annotation.Nullable;
+
 /** {@link PlacementEnv} backed by a real level (server or client). */
-public record LevelEnv(Level level) implements PlacementEnv {
+public record LevelEnv(Level level, @Nullable LivingEntity placeur) implements PlacementEnv {
+    /** Ce qu'un joueur monte au plus quand il pose une fondation sous ses pieds (blocs) : une dalle au bord d'une pente. */
+    private static final double MONTEE = 1.6;
+
+    public LevelEnv(Level level) {
+        this(level, null);
+    }
+
     @Override
     public boolean isFree(BlockPos pos) {
         // above the build limit the level answers "void air", where no block can be written
@@ -76,7 +85,12 @@ public record LevelEnv(Level level) implements PlacementEnv {
     @Override
     public boolean isTree(BlockPos pos) {
         BlockState s = this.level.getBlockState(pos);
-        return s.is(Sols.ARBRES) && !Sols.libre(s);
+        return s.is(Sols.ARBRES) && !Sols.libre(s) && !Sols.decor(s);
+    }
+
+    @Override
+    public boolean isRock(BlockPos pos) {
+        return Sols.decor(this.level.getBlockState(pos));
     }
 
     @Override
@@ -87,5 +101,23 @@ public record LevelEnv(Level level) implements PlacementEnv {
     @Override
     public boolean entityIn(AABB box) {
         return !this.level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !e.isSpectator()).isEmpty();
+    }
+
+    @Override
+    public boolean placeurSeul(AABB box) {
+        return this.placeur != null && this.placeur.getBoundingBox().intersects(box)
+            && this.level.getEntitiesOfClass(LivingEntity.class, box, e -> e != this.placeur && e.isAlive() && !e.isSpectator()).isEmpty();
+    }
+
+    /** Rien au-dessus de lui sur tout le trajet : ni plafond, ni mur, ni quelqu'un d'autre. */
+    @Override
+    public boolean monte(AABB box, double plancher) {
+        if (!this.placeurSeul(box) || this.placeur.isPassenger() || this.placeur.isSleeping()) {
+            return false;
+        }
+        double dy = plancher - this.placeur.getY();
+        AABB trajet = this.placeur.getBoundingBox().deflate(1.0E-3).expandTowards(0.0, Math.max(0.0, dy), 0.0);
+        return dy > 0.0 && dy <= MONTEE && this.level.noCollision(this.placeur, trajet)
+            && this.level.getEntitiesOfClass(LivingEntity.class, trajet, e -> e != this.placeur && e.isAlive() && !e.isSpectator()).isEmpty();
     }
 }

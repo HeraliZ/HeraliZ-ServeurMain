@@ -63,5 +63,6 @@
   "heraliz_recolte.cmd.arbres.inconnu": "Forme d'arbre inconnue : %s.",
   "heraliz_recolte.cmd.arbres.place": "Pas la place pour ce tronc ici.",
   "heraliz_recolte.cmd.arbres.avancer": "%1$s arbre(s) touché(s) à moins de %2$s blocs vieillissent de %3$s min.",
-  "heraliz_recolte.cmd.arbres.raser": "%1$s arbre(s) abattu(s) à moins de %2$s blocs : ils repousseront."
+  "heraliz_recolte.cmd.arbres.raser": "%1$s arbre(s) abattu(s) à moins de %2$s blocs : ils repousseront.",
+  "heraliz_recolte.cmd.info.temps": "Repousse des arbres : %1$s passage(s) depuis le démarrage, %2$s ms en moyenne, %3$s ms au plus ; écriture du fichier : %4$s ms au plus."
 }

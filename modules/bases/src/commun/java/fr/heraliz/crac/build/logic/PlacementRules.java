@@ -45,8 +45,10 @@ public final class PlacementRules {
         TWO_BUILDINGS("crac.rule.two_buildings"),
         OBSTRUCTED("crac.rule.obstructed"),
         TREE("crac.rule.tree"),
+        ROCK("crac.rule.rock"),
         NO_GROUND("crac.rule.no_ground"),
         ENTITY("crac.rule.entity"),
+        SELF("crac.rule.self"),
         OTHER_BUILDING("crac.rule.other_building");
 
         /** Translation key of the verdict (assets/crac/lang), shown through {@link fr.heraliz.crac.heraliz.Txt#c}. */
@@ -204,7 +206,7 @@ public final class PlacementRules {
                         return Plan.fail(Result.OTHER_BUILDING);
                     }
                 } else if (!env.isFree(slab) && !entaille(env, key, slab)) {
-                    return Plan.fail(env.isTree(slab) || env.isTree(new BlockPos(slab.getX(), hautDalle(key) + 1, slab.getZ())) ? Result.TREE : Result.OBSTRUCTED);
+                    return Plan.fail(cause(env, key, slab, Result.OBSTRUCTED));
                 }
                 int depth = 0;
                 BlockPos p = slab.below();
@@ -213,7 +215,7 @@ public final class PlacementRules {
                     p = p.below();
                 }
                 if (depth > maxSkirt || !env.isGround(p)) {
-                    return Plan.fail(Result.NO_GROUND);
+                    return Plan.fail(depth > maxSkirt ? Result.NO_GROUND : env.isTree(p) ? Result.TREE : env.isRock(p) ? Result.ROCK : Result.NO_GROUND);
                 }
                 skirt[i] = (byte) depth;
             }
@@ -231,6 +233,8 @@ public final class PlacementRules {
                 placed.add(pos.asLong());
             } else if (env.isTree(pos)) {
                 return Plan.fail(Result.TREE);
+            } else if (env.isRock(pos)) {
+                return Plan.fail(Result.ROCK);
             } else if (kind.isWall() && (env.isTerrain(pos) || env.isAdossable(pos))) {
                 terrain.add(pos);
             } else {
@@ -254,13 +258,29 @@ public final class PlacementRules {
             }
         }
 
-        // 5. nobody inside the new collision volume
+        // 5. nobody inside the new collision volume ; le joueur qui pose une fondation sous ses propres pieds monte dessus (HeraliZ, 24/12)
         for (AABB box : worldBoxes(key, reserved)) {
-            if (env.entityIn(box)) {
-                return Plan.fail(Result.ENTITY);
+            if (env.entityIn(box) && !(kind.isFoundation() && env.monte(box, plancher(key)))) {
+                return Plan.fail(env.placeurSeul(box) ? Result.SELF : Result.ENTITY);
             }
         }
         return new Plan(Result.OK, buildingId, stability, skirt, List.copyOf(blocks));
+    }
+
+    /** Hauteur du dessus d'une fondation dans le monde. */
+    public static double plancher(PieceKey key) {
+        return key.origin().getY() + key.baseY() / 16.0;
+    }
+
+    /** Ce qui empêche la dalle de prendre cette case : un tronc ou un rocher, dans la case ou juste au-dessus du sol à entailler, sinon {@code autre}. */
+    private static Result cause(PlacementEnv env, PieceKey key, BlockPos slab, Result autre) {
+        for (int y = slab.getY(); y <= hautDalle(key) + 1; y++) {
+            BlockPos p = new BlockPos(slab.getX(), y, slab.getZ());
+            if (env.isTree(p) || env.isRock(p)) {
+                return env.isTree(p) ? Result.TREE : Result.ROCK;
+            }
+        }
+        return autre;
     }
 
     /**
@@ -274,7 +294,7 @@ public final class PlacementRules {
             return key;
         }
         Result vise = check(view, env, key, params, maxSkirt).result();
-        if (vise != Result.OBSTRUCTED && vise != Result.NO_GROUND) {
+        if (vise != Result.OBSTRUCTED && vise != Result.NO_GROUND && vise != Result.ROCK) {
             return key;
         }
         boolean seule = Topology.foundationsSharingEdge(view, key).isEmpty();

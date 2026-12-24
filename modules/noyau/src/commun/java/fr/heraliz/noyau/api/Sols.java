@@ -80,6 +80,14 @@ public final class Sols {
       return souche(s) && s.getValues().entrySet().stream().noneMatch(e -> e.getKey().getName().equals("decor") && Boolean.TRUE.equals(e.getValue()));
    }
 
+   /** Rocher, tronc couché ou arbre géant du décor (noms figés de HeraliZ Décors) : ni la hache ni la pioche ne l'enlèvent. */
+   public static boolean decor(BlockState s) {
+      ResourceLocation id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
+      String n = id.getPath();
+      return n.startsWith("arbre_") && id.getNamespace().equals("heraliz_decors") && (n.startsWith("arbre_rocher") || n.startsWith("arbre_tronc_couche") || n.startsWith("arbre_geant"))
+            && !s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+   }
+
    /** Buisson modelé : une forme d'arbre qui ne se coupe pas et que l'on traverse. */
    public static boolean buisson(BlockState s) {
       String n = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();

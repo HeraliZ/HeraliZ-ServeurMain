@@ -63,5 +63,6 @@
   "heraliz_recolte.cmd.arbres.inconnu": "Unknown tree shape: %s.",
   "heraliz_recolte.cmd.arbres.place": "No room for this trunk here.",
   "heraliz_recolte.cmd.arbres.avancer": "%1$s touched tree(s) within %2$s blocks are now %3$s min older.",
-  "heraliz_recolte.cmd.arbres.raser": "%1$s tree(s) felled within %2$s blocks: they will grow back."
+  "heraliz_recolte.cmd.arbres.raser": "%1$s tree(s) felled within %2$s blocks: they will grow back.",
+  "heraliz_recolte.cmd.info.temps": "Tree regrowth: %1$s pass(es) since startup, %2$s ms on average, %3$s ms at most; file writing: %4$s ms at most."
 }

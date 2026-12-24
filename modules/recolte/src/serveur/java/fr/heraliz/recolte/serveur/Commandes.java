@@ -136,6 +136,10 @@ final class Commandes {
                 l.append(t("heraliz_recolte.cmd.info.prochaine", " Prochain retour dans %s min.", a[4]));
             }
             ok(s, l);
+            double[] ms = ArbresServeur.temps();
+            ok(s, t("heraliz_recolte.cmd.info.temps", "Repousse des arbres : %1$s passage(s) depuis le démarrage, %2$s ms en moyenne, %3$s ms au plus ; écriture du fichier : %4$s ms au plus.",
+                    (int) ms[0], String.format(Locale.ROOT, "%.2f", ms[1]), String.format(Locale.ROOT, "%.2f", ms[2]), String.format(Locale.ROOT, "%.2f", ms[3]))
+                    .withStyle(ChatFormatting.GRAY));
         }
         ok(s, t("heraliz_recolte.cmd.info.attente", "Une ressource prête apparaît quand un joueur charge son coin de carte, sans personne à moins de %s blocs.",
                 r.distanceJoueurs).withStyle(ChatFormatting.GRAY));

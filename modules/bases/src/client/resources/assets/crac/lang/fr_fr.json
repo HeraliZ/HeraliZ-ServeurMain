@@ -677,5 +677,7 @@
   "crac.build.tourner_tard": "Trop tard pour tourner (seulement %s min après la pose ou l'amélioration).",
   "crac.build.tourner_explosif": "Un explosif est collé sur cette pièce.",
   "crac.build.tourner_place": "Impossible de la tourner : %s",
-  "crac.rule.tree": "Un arbre gêne : coupe-le à la hache."
+  "crac.rule.tree": "Un arbre gêne : coupe-le à la hache.",
+  "crac.rule.self": "Recule un peu : tu es à cette place.",
+  "crac.rule.rock": "Un rocher ou un gros tronc gêne : construis un peu à côté."
 }

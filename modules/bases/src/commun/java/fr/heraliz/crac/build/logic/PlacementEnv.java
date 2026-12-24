@@ -41,6 +41,21 @@ public interface PlacementEnv {
         return false;
     }
 
+    /** Un rocher ou un gros tronc du décor : rien ne l'enlève (24/12) : dit au joueur de construire à côté. */
+    default boolean isRock(BlockPos pos) {
+        return false;
+    }
+
+    /** Dans ce volume, seulement le joueur qui pose (24/12) : « recule un peu », pas « quelqu'un gêne ». */
+    default boolean placeurSeul(AABB box) {
+        return false;
+    }
+
+    /** {@link #placeurSeul}, et il tient debout sur ce plancher : la fondation se pose, il monte dessus. */
+    default boolean monte(AABB box, double plancher) {
+        return false;
+    }
+
     /**
      * An object meant to stand against a wall ({@code Adosse.Adossable}: the Claim Block and its top, the metal crate).
      * A wall on the edge of the foundation it stands on only needs the outer half of that block: the object closes the

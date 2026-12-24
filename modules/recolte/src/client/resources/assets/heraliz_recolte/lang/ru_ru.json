@@ -63,5 +63,6 @@
   "heraliz_recolte.cmd.arbres.inconnu": "Неизвестная форма дерева: %s.",
   "heraliz_recolte.cmd.arbres.place": "Здесь нет места для этого ствола.",
   "heraliz_recolte.cmd.arbres.avancer": "Затронутых деревьев в радиусе %2$s блоков: %1$s, для них прошло %3$s мин.",
-  "heraliz_recolte.cmd.arbres.raser": "Срублено деревьев в радиусе %2$s блоков: %1$s, они вырастут снова."
+  "heraliz_recolte.cmd.arbres.raser": "Срублено деревьев в радиусе %2$s блоков: %1$s, они вырастут снова.",
+  "heraliz_recolte.cmd.info.temps": "Рост деревьев: проходов с запуска %1$s, в среднем %2$s мс, не более %3$s мс; запись файла: не более %4$s мс."
 }

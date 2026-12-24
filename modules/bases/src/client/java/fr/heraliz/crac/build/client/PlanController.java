@@ -254,7 +254,7 @@ public final class PlanController {
             if (!key.equals(visee) || mc.level.getGameTime() != viseeTick) {
                 visee = key;
                 viseeTick = mc.level.getGameTime();
-                ajustee = PlacementRules.ajuster(ClientMirror.view(), new LevelEnv(mc.level), key, BuildClient.stability(), BuildClient.maxSkirt());
+                ajustee = PlacementRules.ajuster(ClientMirror.view(), new LevelEnv(mc.level, mc.player), key, BuildClient.stability(), BuildClient.maxSkirt());
             }
             key = ajustee;
         }
@@ -310,7 +310,7 @@ public final class PlanController {
         }
         StructureView view = ClientMirror.view();
         MirrorStability.refresh(BuildClient.stability(), supportBuilding(view, key));
-        PlacementRules.Plan plan = PlacementRules.check(view, new LevelEnv(mc.level), key, BuildClient.stability(), BuildClient.maxSkirt());
+        PlacementRules.Plan plan = PlacementRules.check(view, new LevelEnv(mc.level, mc.player), key, BuildClient.stability(), BuildClient.maxSkirt());
         checkedBuilding = plan.ok() && plan.buildingId() != PlacementRules.NEW_BUILDING ? plan.buildingId() : supportBuilding(view, key);
         if (plan.result() == PlacementRules.Result.UNSTABLE) {
             // the mirror may miss supports in unloaded chunks: let the server decide

@@ -416,11 +416,13 @@ final class Vie {
         }
         int casses = 0, entrees = 0, autres = 0, vus = 0;
         List<String> dits = new ArrayList<>();
+        Map<String, Integer> sortes = new TreeMap<>();   // ce qu'étaient les blocs changés
         for (Map.Entry<Long, BlockState> e : avant.entrySet()) {
             BlockState a = e.getValue(), b = neuf.get(e.getKey());
             if (b == null) continue;
             vus++;
             if (a == b) continue;
+            sortes.merge(nom(a), 1, Integer::sum);
             boolean v = VERRE.matcher(nom(a)).find() && a.getBlock() != b.getBlock(), w = a.getFluidState().isEmpty() && !b.getFluidState().isEmpty();
             if (v) casses++;
             if (w) entrees++;
@@ -428,7 +430,7 @@ final class Vie {
             if (dits.size() < 40) dits.add(BlockPos.of(e.getKey()).toShortString() + " " + nom(a) + " -> " + nom(b));
         }
         journal.accept("releve " + nom + " BILAN : " + vus + " blocs comparés, " + casses + " vitre(s) cassée(s), " + entrees + " bloc(s) d'eau entré(s), " + autres
-            + " autre(s) changement(s)" + (dits.isEmpty() ? "" : " : " + String.join(" | ", dits)));
+            + " autre(s) changement(s)" + (sortes.isEmpty() ? "" : " ; ce qui était là : " + sortes) + (dits.isEmpty() ? "" : " : " + String.join(" | ", dits)));
         if (!o.has("garder")) RELEVES.put(nom, neuf);
     }
 

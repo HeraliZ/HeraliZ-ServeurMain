@@ -400,7 +400,7 @@ public final class StructureService {
         }
         // HeraliZ (03/11, demande du propriétaire) : plus de règle « carré toujours droit » (31/10) : comme dans Rust, un
         // carré se pose contre chacun des 3 côtés d'une fondation triangle, tourné comme ce côté
-        PlacementRules.Plan plan = PlacementRules.check(store.index, new LevelEnv(level), key, BuildConfig.stability(), BuildConfig.foundationMaxHeight.get());
+        PlacementRules.Plan plan = PlacementRules.check(store.index, new LevelEnv(level, player), key, BuildConfig.stability(), BuildConfig.foundationMaxHeight.get());
         if (!plan.ok()) {
             return Outcome.fail(plan.result().message);
         }
@@ -428,10 +428,32 @@ public final class StructureService {
             return Outcome.fail(Component.translatable("crac.build.need", Costs.describe(cost)));
         }
         Costs.take(player, cost);
+        monter(player, key, plan);
         Piece p = commit(level, store, key, plan, Tier.TWIG, player.getUUID());
         playPlace(level, p);
         fr.heraliz.crac.bases.Tutoriel.piecePosee(player, p);
         return Outcome.ok(p);
+    }
+
+    /**
+     * Le joueur se tient à la place de la fondation qu'il pose : il monte dessus (24/12, demande du propriétaire : « construire simplement »). Avant que les blocs
+     * n'arrivent chez lui, sinon il serait un instant dans la dalle ; seule sa hauteur change, il garde son regard et son élan. La place au-dessus de lui est
+     * déjà vérifiée ({@code LevelEnv.monte}).
+     */
+    private static void monter(ServerPlayer player, PieceKey key, PlacementRules.Plan plan) {
+        if (!key.kind().isFoundation()) {
+            return;
+        }
+        double haut = PlacementRules.plancher(key);
+        for (net.minecraft.world.phys.AABB box : PlacementRules.worldBoxes(key, plan.blocks())) {
+            if (player.getY() < haut && player.getBoundingBox().intersects(box)) {
+                player.connection.teleport(player.getX(), haut, player.getZ(), player.getYRot(), player.getXRot(), java.util.EnumSet.of(
+                    net.minecraft.world.entity.RelativeMovement.X, net.minecraft.world.entity.RelativeMovement.Z,
+                    net.minecraft.world.entity.RelativeMovement.X_ROT, net.minecraft.world.entity.RelativeMovement.Y_ROT));
+                player.resetFallDistance();
+                return;
+            }
+        }
     }
 
     /** HeraliZ (1.16.0) : zones où l'on ne construit pas sur la carte (villes, loot, rails, neige…) ; null quand c'est permis. */
