@@ -628,13 +628,14 @@ monde ; on change un programme et l'île est refabriquée par GitHub.
 | Pièces garnies et lumière, sur chaque bâtiment, toutes seules (`registre.construire`) | `batiments/_garnir.py` (meubles d'usage dans les pièces pauvres, passages et portes à carte dégagés), puis `batiments/_lumiere.py` : `eclairer` (lampes manquantes) et `adoucir` (points invisibles `minecraft:light` : 9 au moins dans une pièce, 8 en souterrain, 7 en ruine) | aucune pièce vide ni noire |
 | Végétation | `terrain/vegetation.py`, `arbres.py` | arbres modelés, herbes |
 | Assemblage | `assembler.py plan`, puis `regions` ; montée de niveau de quelques meubles : `niveaux.py` | `region/*.mca` |
-| Données de jeu | `jeu.py` (zones de loot, territoires, extractions, arrivées, masque des bases, commandes) | `sorties/jeu/`, dont `depot/` (à recopier dans le dépôt) |
+| Données de jeu | `jeu.py` (zones de loot, territoires, extractions, arrivées, masque des bases, commandes) | `sorties/jeu/`, dont `depot/` (mis dans le dépôt par `outils/reglages_carte.py`) |
 
 - Règles communes, goûts du propriétaire et mode d'emploi : `outils/ile/LISEZMOI.md` ; catalogue : `CATALOGUE.md`. Aperçu hors du jeu : `apercu.py`, `villes/_essai.py`.
 - **Fabrication** : un envoi qui touche `outils/ile/` (branche de travail) lance « Nouvelle carte » (`.github/workflows/ile.yml`) : Release `carte-ile`
   (`carte_ile.zip`, `pour_le_mod.tar.gz`). `[lumière]` dans le message d'envoi : lumière calculée d'avance par un vrai serveur (`eclairer.py`), à faire
   pour la version livrée.
-- **À recopier dans le mod à chaque version livrée** (Release, `pour_le_mod.tar.gz`) : `ile.json` (lignes et bordures de route :
+- **À mettre dans le dépôt à chaque version livrée** : `python outils/reglages_carte.py` (télécharge la Release ; réglages du serveur morceau par
+  morceau, fond de la carte M, tracés de `pour_le_mod.tar.gz`), jamais à la main. Tracés : `ile.json` (lignes et bordures de route :
   `modules/monde/src/client/resources/assets/heralisz_utils/routes/`) et `reseau_v4.json` (voie ferrée : `…/commun/…/train/`). Les lignes de route ne sont
   dessinées que là où les blocs du monde correspondent encore ; les rails suivent toujours leur fichier.
 - **Atelier GitHub** (`outils/ile/atelier_github.py`, tâche « atelier » de `analyse_statique.yml`) : lance n'importe quelle commande de l'île (essai, aperçu, plan complet) sur

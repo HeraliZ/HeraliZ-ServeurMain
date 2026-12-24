@@ -457,7 +457,7 @@ def rendre(W, H, cam, avant, droite, haut, tanx, tany, vox, org, sky, blo, lm,
                                 lire_tex(td, toff, tw, th, tnl, tid, u, vv, lam, tex)
                                 if lay == 1 and tex[3] < 0.1:
                                     continue
-                                if lay == 2 and tex[3] < 0.5:
+                                if lay == 2 and tex[3] < 0.1:            # Embeddium 0.3.31 : 0,1 aussi pour cutout_mipped (Minecraft seul : 0,5)
                                     continue
                                 if lay == 3 and tex[3] < 0.004:
                                     continue
