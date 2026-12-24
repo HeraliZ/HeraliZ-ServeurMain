@@ -204,7 +204,7 @@ void pave(float ech, float rayon, float seuil) {
     vec2 u = plan(P, 1.0, X, Y) * ech, id;
     float px = PX * 0.707 * ech;
     FIN = sat(1.35 - px * 3.6);
-    NET = sat((seuil - px) * 34.0);
+    NET = sat((seuil - px) * 26.0);
     u += (textureLod(Sampler4, u * 0.020, 3.0).rg - 0.5) * 0.9;
     vec2 g = reseau(u, id);
     vec3 h = h3(id);
@@ -215,6 +215,7 @@ void pave(float ech, float rayon, float seuil) {
     vec2 o = h.xy - 0.5;
     o *= inversesqrt(dot(o, o) + 1e-4);
     vec2 a = vec2(o.x * q.x + o.y * q.y, o.x * q.y - o.y * q.x);
+    float croix = a.x * a.y;
     vec2 s = vec2(a.x < 0.0 ? -1.0 : 1.0, a.y < 0.0 ? -1.0 : 1.0);
     a = abs(a);
     bool e = a.y > a.x;
@@ -236,9 +237,9 @@ void pave(float ech, float rayon, float seuil) {
     float al = dot(NET > 0.5 ? rf : rv, vec3(2.9, 2.1, 2.5)) + (NET > 0.5 ? n * 0.618 * (1.0 - TABLE) : 0.0);
     ECLAT = fract(h.z + t * 0.030 + al);
     DANS = sat(min((1.0 - r) * rayon, 0.5 - max(ga.x, dot(ga, vec2(0.5, 0.8660254))) - FILET) / max(px, 0.02) + 0.5);
-    TAILLE = mix(0.30 + 0.62 * sat(dot(q, o) * 2.2 + 0.5), 1.0, sat(1.45 - r2 * 3.4));
+    TAILLE = mix(0.36 + 0.60 * sat(croix * 5.0 + 0.5), 0.58 + 0.42 * sat(0.5 - croix * 10.0), sat(1.6 - r2 * 5.0));
     float tw = sat(sin(t * 0.8 + h.x * 60.0) * 3.0 - 2.0) * step(0.90, h.y) * FIN;
-    ETOILE = tw * sat(1.05 - r) * (sat(1.0 - ga.x * ga.y * 250.0) + sat(1.0 - r * 3.0));
+    ETOILE = tw * sat(1.05 - r) * sat(1.3 - ga.x * ga.y * 250.0);
 }
 bool pavee() {
     return PART > 0.9925 || PART > 0.9 && PART < 0.955;
@@ -246,16 +247,16 @@ bool pavee() {
 vec3 camo(vec3 p) {
     NO_SHADE = 0.6;
     if (pavee()) {
-        pave(68.0, 0.535, 0.117);
+        pave(68.0, 0.535, 0.086);
         float r2 = dot(GEM, GEM);
         float vie = sat(abs(ECLAT - 0.5) * 6.0 - 0.95), mir = sat(LUM * 1.5 - 0.35);
-        float v = mix(0.18 + 0.44 * TAILLE * (0.50 + 0.50 * vie), mix(0.01 + 0.44 * vie + 0.36 * mir, 0.30 + 0.20 * vie + 0.16 * mir, TABLE), NET);
+        float v = mix(0.20 + 0.27 * TAILLE * (0.80 + 0.20 * vie), mix(0.01 + 0.44 * vie + 0.36 * mir, 0.30 + 0.20 * vie + 0.16 * mir, TABLE), NET);
         v = v * (1.0 - 0.40 * FLECHE) + 0.14 * (MASSE - 0.5);
         vec3 pierre = ramp5(sat(v), hexc(0x1a0004), hexc(0x7d0014), hexc(0xe0102e), hexc(0xff5570), hexc(0xffe3e8));
         pierre *= (0.60 + 0.46 * MASSE) * (1.0 - 0.50 * NET * sat(1.0 - ARETE * 34.0));
         vec3 serti = hexc(0x060504) + LISSE * vec3(0.16, 0.12, 0.085);
         vec3 col = mix(serti, pierre * (1.0 - 0.35 * sat(r2 * 5.0 - 4.0)), DANS);
-        vec3 loin = hexc(0xc40c2a) * ((0.45 + 0.62 * MASSE) * (0.75 + 0.50 * HASARD.z));
+        vec3 loin = hexc(0xc40c2a) * (0.45 + 0.62 * MASSE);
         EM = (pierre * (0.16 * DANS) + vec3(1.25, 1.03, 1.08) * ETOILE) * FIN;
         return mix(loin, col, FIN);
     }

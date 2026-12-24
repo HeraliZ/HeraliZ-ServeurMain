@@ -209,8 +209,10 @@ vec3 reflet(vec3 p, vec3 d) {
 vec3 camo(vec3 p) {
     NO_SHADE = 0.6;
     vec2 u = deplie(p) / 0.34 + vec2(0.10, 0.44);
-    float px = PX * 2.079, arete = encrePx(lireCase(1, 5, fract(u), px), px), v = lireCase(1, 6, fract(u), px) * 0.5 + 0.5;
-    vec3 h = fract(v * vec3(37.0, 53.0, 71.0));
+    float px = PX * 2.079, arete = encrePx(lireCase(1, 5, fract(u), px), px);
+    vec2 w = floor(fract(u) * 256.0);
+    float v = texelFetch(Sampler7, ivec2(int(w.x) + 512, 511 - int(w.y)), 0).g;
+    vec3 h = 0.5 + (fract(v * vec3(37.0, 53.0, 71.0)) - 0.5) * sat(1.7 - px * 30.0);
     vec3 r = reflet(p, (h - 0.5) * (1.7 - 1.7 * arete)), e = decor(r, mix(0.6, 0.10, LARGE)), m = decor(r, 0.5);
     float L = lum3(e), D = lum3(m), dore = max(step(0.86, v), arete);
     vec3 pourpre = ramp4(sat(0.06 + 0.62 * h.y + 0.34 * D), hexc(0x0c0014), hexc(0x2e0648), hexc(0x6a0e80), hexc(0xb82ca4));
@@ -236,7 +238,7 @@ vec3 seconde() {
         float g = LARGE * fresnel(regard(n));
         return (vec3(0.056, 0.058, 0.064) + ton(decor(refl(n), 0.55)) * (0.085 + 0.28 * g) + vec3(0.060, 0.063, 0.070) * ar) * reliefMetal(0.6);
     }
-    vec3 r = refl(rond(n, 3.0)), e = decor(r, 0.20);
+    vec3 r = refl(rond(n, 3.0)), e = decor(r, mix(0.7, 0.20, LARGE));
     vec3 c = vec3(0.034, 0.036, 0.042) + ton(e * (0.35 + 0.65 * min(e, vec3(1.0)))) * vec3(0.20, 0.215, 0.245);
     c += e * (0.35 * LARGE * fresnel(regard(n))) + vec3(0.11, 0.118, 0.135) * ar;
     return c * reliefMetal(0.85);

@@ -245,8 +245,9 @@ vec2 plan(vec3 p, float droit, out vec3 X, out vec3 Y) {
     Y = (dessus && !bout ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0)) * k;
     return vec2(dot(p, X), dot(p, Y));
 }
-vec3 releve(vec3 d, vec3 X, vec3 Y, float l, float force) {
-    return (X * d.y + Y * d.z) * (-force * LARGE * sat(d.x * (4.0 / l)) * sat((l - d.x) * (4.0 / l)));
+float modele(vec3 d, vec3 r, float l) {
+    float x = sat(d.x / l);
+    return -dot(d.yz, vec2(0.6 * (r.x + r.z), 0.75)) * (4.0 * x * (1.0 - x));
 }
 vec3 laque(vec3 col, vec3 n, vec3 r, float force) {
     float f = 0.055 + 0.75 * LARGE * fresnel(regard(n));
@@ -259,14 +260,15 @@ vec3 camo(vec3 p) {
     vec2 u = plan(p, 1.0, X, Y) * 5.4 + vec2(0.62, 0.28);
     vec3 d = dessinPente(0, 1, u, true);
     d.x -= 1.3 * (1.0 - max(sat((abs(p.x + 0.085) - 0.085) * 14.0), sat((0.005 - p.y) * 16.0)));
-    float or_ = encrePx(d.x, pixelCase(u));
-    vec3 n = incline(bombe(p, 3.8) + releve(d, X, Y, 0.45, 0.9)), r = refl(n), e = decor(r, 0.24);
+    float or_ = encrePx(d.x, pixelCase(u) * 1.6);
+    vec3 n = incline(bombe(p, 3.8)), r = refl(n), e = decor(r, 0.24);
     vec3 b = nua(p * vec3(4.4, 7.0, 7.0) + 3.0);
-    float h = crete(b.y + 0.03 * r.x, 0.16), dv = crete(b.y + 0.03 * r.x, 0.022);
+    float dv = crete(b.y + 0.03 * r.x, 0.040);
     vec3 col = ramp4(sat(0.05 + 1.15 * (b.x - 0.5) + 0.40 * lum3(e)), hexc(0x000c07), hexc(0x00351f), hexc(0x017d49), hexc(0x35d68c));
-    col += hexc(0x3fe6a0) * ((h * h * 0.10 + 0.40 * dv) * sat(b.z * 3.0 - 0.9));
+    col += hexc(0x3fe6a0) * (dv * dv * 0.55 * b.z);
     col = laque(col * (1.0 - 0.55 * sat(1.0 + d.x * 4.0)), n, r, 1.0);
-    return mix(col, orFin(e * 1.05 + 0.05), or_) * mix(1.0, RELIEF, 0.7);
+    float m = modele(d, r, 0.45);
+    return mix(col, orFin(e * (0.60 + 1.2 * m + sat(d.x * 6.0)) + 1.1 * sat(m * 1.4 - 0.25)), or_) * mix(1.0, RELIEF, 0.4);
 }
 bool petitePiece() {
     return PART < 0.55 || PART > 0.955 && PART < 0.9925;
@@ -287,7 +289,7 @@ vec3 seconde() {
         return (vec3(0.056, 0.058, 0.064) + ton(decor(refl(n), 0.55)) * (0.085 + 0.28 * g) + vec3(0.060, 0.063, 0.070) * ar) * reliefMetal(0.6);
     }
     vec3 r = refl(rond(n, 4.0));
-    return orFin((decor(r, 0.06) * 0.78 + decor(r, 0.5) * 0.26) * (1.0 + 0.55 * ar)) * reliefMetal(0.85);
+    return orFin((decor(r, mix(0.7, 0.06, LARGE)) * 0.78 + decor(r, 0.5) * 0.26) * (1.0 + 0.55 * ar)) * reliefMetal(0.85);
 }
 void main() {
     vec4 base = texture(Sampler0, texCoord0);

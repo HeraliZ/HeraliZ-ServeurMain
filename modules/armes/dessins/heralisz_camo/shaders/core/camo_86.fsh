@@ -237,8 +237,9 @@ vec3 incline(vec3 v) {
     vec3 t = a * (bb * f.x - g * f.y) + b * (aa * f.y - g * f.x);
     return normalize(VN + t * (sqrt(aa / max(dot(DPX, DPX), 1e-20)) / max(aa * bb - g * g, aa * bb * 1e-4 + 1e-30)));
 }
-vec3 releve(vec3 d, vec3 X, vec3 Y, float l, float force) {
-    return (X * d.y + Y * d.z) * (-force * LARGE * sat(d.x * (4.0 / l)) * sat((l - d.x) * (4.0 / l)));
+float modele(vec3 d, vec3 r, float l) {
+    float x = sat(d.x / l);
+    return -dot(d.yz, vec2(0.6 * (r.x + r.z), 0.75)) * (4.0 * x * (1.0 - x));
 }
 vec3 laque(vec3 col, vec3 n, vec3 r, float force) {
     float f = 0.055 + 0.75 * LARGE * fresnel(regard(n));
@@ -251,11 +252,12 @@ vec3 camo(vec3 p) {
     vec2 u = biais(p) * 3.3 + vec2(0.42, 0.95);
     vec3 d = dessinPente(0, 5, u, true);
     d.x += 0.02 + 0.10 * b.z;
-    float or_ = encrePx(d.x, pixelCase(u));
-    vec3 n = incline(bombe(p, 3.8) + releve(d, vec3(1.0, 0.0, 0.62), vec3(0.0, 1.0, 0.83), 0.45, 1.1)), r = refl(n), e = decor(r, 0.30);
-    vec3 email = mix(hexc(0xc9c5bd), hexc(0xe4e2df), b.x) * (1.0 - 0.42 * sat(1.0 + d.x * 5.0)) * (0.80 + 0.22 * lum3(e));
+    float or_ = encrePx(d.x, pixelCase(u) * 1.7);
+    vec3 n = incline(bombe(p, 3.8)), r = refl(n), e = decor(r, 0.30);
+    vec3 email = hexc(0xdedbd6) * (0.88 + 0.16 * b.x) * (1.0 - 0.36 * sat(1.0 + d.x * 3.0)) * (0.80 + 0.22 * lum3(e));
     email *= 1.0 - 0.15 * sat(1.4 - cel(p * vec3(30.0, 44.0, 44.0)).x * 32.0) * sat(b.y * 8.0 - 3.9);
-    return mix(laque(email, n, r, 1.7), orFin(e * 1.15 + 0.02), or_) * reliefMetal(0.75);
+    float m = modele(d, r, 0.36);
+    return mix(laque(email, n, r, 1.7), orFin(e * (0.65 + 1.3 * m + 1.5 * sat(d.x * 6.0)) + 0.06 + 1.1 * sat(m * 1.4 - 0.25)), or_) * reliefMetal(0.30);
 }
 bool petitePiece() {
     return PART < 0.55 || PART > 0.955 && PART < 0.9925;
@@ -275,7 +277,7 @@ vec3 seconde() {
         float g = LARGE * fresnel(regard(n));
         return (vec3(0.056, 0.058, 0.064) + ton(decor(refl(n), 0.55)) * (0.085 + 0.28 * g) + vec3(0.060, 0.063, 0.070) * ar) * reliefMetal(0.6);
     }
-    vec3 r = refl(rond(n, 3.0)), e = decor(r, 0.20);
+    vec3 r = refl(rond(n, 3.0)), e = decor(r, mix(0.7, 0.20, LARGE));
     vec3 c = vec3(0.034, 0.036, 0.042) + ton(e * (0.35 + 0.65 * min(e, vec3(1.0)))) * vec3(0.20, 0.215, 0.245);
     c += e * (0.35 * LARGE * fresnel(regard(n))) + vec3(0.11, 0.118, 0.135) * ar;
     return c * reliefMetal(0.85);

@@ -199,6 +199,11 @@ void reliefPoignee() {
     VN = normalize(VN + u * s.x + cross(VN, u) * s.y);
     OMBRE = 1.0 - 0.38 * k * sat(1.0 - bosse * 2.5);
 }
+vec3 rampeArgent(vec3 e) {
+    float L = lum3(e);
+    L = L * (0.55 + 0.45 * L);
+    return ramp5(L / (L + 0.62), hexc(0x141a24), hexc(0x56657a), hexc(0xa4b4c8), hexc(0xe0eaf6), hexc(0xffffff));
+}
 vec2 deplie(vec3 p) {
     return p.xy + abs(p.z) * vec2(0.25, -0.3);
 }
@@ -214,11 +219,6 @@ float arete(float w) {
     vec2 g = cotesPixels() * (PX * (0.707 / w));
     vec2 t = clamp(1.0 - (0.5 - abs(quadUV)) * g, 0.0, 1.0) * clamp(g * 0.7 - 1.0, 0.0, 1.0);
     return max(t.x, t.y) * clamp(1.6 - PX * (1.5 / w), 0.0, 1.0);
-}
-vec3 rampeArgent(vec3 e) {
-    float L = lum3(e);
-    L = L * (0.55 + 0.45 * L);
-    return ramp5(L / (L + 0.62), hexc(0x141a24), hexc(0x56657a), hexc(0xa4b4c8), hexc(0xe0eaf6), hexc(0xffffff));
 }
 vec3 camo(vec3 p) {
     NO_SHADE = 0.35;
@@ -258,7 +258,7 @@ vec3 seconde() {
         float g = LARGE * fresnel(regard(n));
         return (vec3(0.056, 0.058, 0.064) + ton(decor(refl(n), 0.55)) * (0.085 + 0.28 * g) + vec3(0.060, 0.063, 0.070) * ar) * reliefMetal(0.6);
     }
-    vec3 e = decor(refl(rond(n, 4.0)), 0.03);
+    vec3 e = decor(refl(rond(n, 4.0)), mix(0.7, 0.03, LARGE));
     return ton(e * (0.30 + 0.62 * min(e, vec3(1.0)))) * vec3(0.94, 0.97, 1.02) * reliefMetal(0.8) + ar * 0.06;
 }
 void main() {

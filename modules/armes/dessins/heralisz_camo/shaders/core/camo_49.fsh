@@ -213,13 +213,13 @@ vec3 incline(vec3 v) {
     vec3 t = a * (bb * f.x - g * f.y) + b * (aa * f.y - g * f.x);
     return normalize(VN + t * (sqrt(aa / max(dot(DPX, DPX), 1e-20)) / max(aa * bb - g * g, aa * bb * 1e-4 + 1e-30)));
 }
-vec3 tirage(vec3 q, float graine) {
-    return fract(texelFetch(Sampler5, ivec2(floor(fract(biais(q) * 0.125) * 512.0)), 0).b * vec3(37.13, 61.71, 97.37) + graine);
-}
 vec3 laque(vec3 col, vec3 n, vec3 r, float force) {
     float f = 0.055 + 0.75 * LARGE * fresnel(regard(n));
     vec3 e = decor(r, mix(0.5, 0.03, LARGE));
     return col * (1.0 - 0.8 * f) + ton(e * min(e, vec3(1.4))) * (f * force);
+}
+vec3 tirage(vec3 q, float graine) {
+    return fract(texelFetch(Sampler5, ivec2(floor(fract(biais(q) * 0.125) * 512.0)), 0).b * vec3(37.13, 61.71, 97.37) + graine);
 }
 vec3 camo(vec3 p) {
     NO_SHADE = 0.50;
@@ -261,7 +261,7 @@ vec3 seconde() {
         float g = LARGE * fresnel(regard(n));
         return (vec3(0.056, 0.058, 0.064) + ton(decor(refl(n), 0.55)) * (0.085 + 0.28 * g) + vec3(0.060, 0.063, 0.070) * ar) * reliefMetal(0.6);
     }
-    vec3 r = refl(rond(n, 3.0)), e = decor(r, 0.20);
+    vec3 r = refl(rond(n, 3.0)), e = decor(r, mix(0.7, 0.20, LARGE));
     vec3 c = vec3(0.034, 0.036, 0.042) + ton(e * (0.35 + 0.65 * min(e, vec3(1.0)))) * vec3(0.20, 0.215, 0.245);
     c += e * (0.35 * LARGE * fresnel(regard(n))) + vec3(0.11, 0.118, 0.135) * ar;
     return c * reliefMetal(0.85);

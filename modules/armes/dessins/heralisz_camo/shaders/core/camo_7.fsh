@@ -201,12 +201,12 @@ vec2 flanc(vec3 p) {
     TV *= (cote ? c.z : dessus ? -c.y : -c.x) < 0.0 ? -1.0 : 1.0;
     return cote ? p.xy : dessus ? vec2(p.x, p.y + b) : vec2(p.x - b, p.y);
 }
-vec3 flamme(float x) {
-    return clamp(x * vec3(2.6, 1.55, 2.6) + vec3(0.12, -0.42, -1.82), 0.0, 1.0);
-}
 float arete(float w) {
     vec2 g = cotesPixels() * (PX * (0.707 / w)), t = clamp(1.0 - (0.5 - abs(quadUV)) * g, 0.0, 1.0) * clamp(g * 0.7 - 1.0, 0.0, 1.0);
     return max(t.x, t.y);
+}
+vec3 flamme(float x) {
+    return clamp(x * vec3(2.6, 1.55, 2.6) + vec3(0.12, -0.42, -1.82), 0.0, 1.0);
 }
 vec3 camo(vec3 p) {
     float t = CamoTime;
@@ -244,7 +244,7 @@ vec3 seconde() {
         float g = LARGE * fresnel(regard(n));
         return (vec3(0.056, 0.058, 0.064) + ton(decor(refl(n), 0.55)) * (0.085 + 0.28 * g) + vec3(0.060, 0.063, 0.070) * ar) * reliefMetal(0.6);
     }
-    vec3 r = refl(rond(n, 3.0)), e = decor(r, 0.20);
+    vec3 r = refl(rond(n, 3.0)), e = decor(r, mix(0.7, 0.20, LARGE));
     vec3 c = vec3(0.034, 0.036, 0.042) + ton(e * (0.35 + 0.65 * min(e, vec3(1.0)))) * vec3(0.20, 0.215, 0.245);
     c += e * (0.35 * LARGE * fresnel(regard(n))) + vec3(0.11, 0.118, 0.135) * ar;
     return c * reliefMetal(0.85);
