@@ -109,6 +109,8 @@ poste_timonerie|bois|Poste de timonerie|Helm station|Рулевой пост
 couchette_marin|tissu|Couchettes de marin|Sailor's bunks|Матросские койки
 camion_militaire_abime_fouille|metal|Camion militaire abandonné|Abandoned military truck|Брошенный военный грузовик
 semi_remorque_couche_arriere_fouille|metal|Remorque renversée|Overturned trailer|Опрокинутый прицеп
+barque_peche_fouille|bois|Barque de pêche|Fishing boat|Рыбацкая лодка
+caravane_abandonnee_fouille|metal|Caravane abandonnée|Abandoned caravan|Брошенный дом на колёсах
 """
 # étagères par thème : pleine, penchée, tombée
 THEMES = """

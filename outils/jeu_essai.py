@@ -436,6 +436,19 @@ def comparer(avant, apres):
             f.write("### Fluidité avant / après, même machine\n\n" + "\n".join(sortie) + "\n")
 
 
+def memoire_video(jeu):
+    """Grande image des blocs du vrai jeu (journal du joueur) : taille, petites versions, mémoire ; et ce que le noyau dit de ses versions légères."""
+    f = jeu / "logs" / "latest.log"
+    lignes = f.read_text(encoding="utf-8", errors="replace").splitlines() if f.exists() else []
+    a = [m for m in (re.search(r"Created: (\d+)x(\d+)x(\d+) minecraft:textures/atlas/blocks\.png-atlas", l) for l in lignes) if m]
+    if a:
+        l, h, n = map(int, a[-1].groups())
+        dire("grande image des blocs : %d x %d, %d petites versions, %.0f Mo de mémoire vidéo" % (l, h, n, sum((l >> k) * (h >> k) * 4 for k in range(n + 1)) / 2 ** 20))
+    for l in lignes:
+        if "Versions légères" in l or "Meubles à fouiller" in l:
+            dire(re.sub(r"^\[[^\]]*\] ", "", l))
+
+
 def alterner(lignes):
     """Mesures « endroit__réglage_n » : plusieurs réglages alternés au même endroit, dans la même partie. Un tableau : durée d'une image (médiane des
     passages) par réglage, et son écart avec « sans », ou avec « tout » ; puis, si la carte graphique les compte, les pixels calculés et les triangles."""
@@ -599,6 +612,7 @@ def jouer(a):
         if serveur.vivant():
             serveur.arreter(120)
         ranger(jeu, rapport, passe)
+        memoire_video(jeu)
         if suivi:
             resumer(suivi.lignes)
             alterner(suivi.lignes)

@@ -248,11 +248,13 @@ def main():
     # poutres
     for ep in sorted({v[0] for v in POUTRES.values()}):
         for p, (a, z) in PENTES.items():
-            e = ep * (0 if p in ("plate", "droite") else 1 if p == "1x1" else 2)                                  # bout fermé : prolongé pour entrer dans ce qui le porte
+            # bout fermé : prolongé dans la case voisine jusqu'à la poutre qui s'y trouve (son flanc est à un demi-bloc moins ep), ou caché dans le mur
+            droit = p in ("plate", "droite")
+            e = 8 - ep if droit else min(8 - ep + (8 - ep) * .415 + .4, 11.3 - ep) if p == "1x1" else 2 * ep
             for bt in BOUTS:
                 m = Maillage()
                 bs = bt in ("bas", "deux"), bt in ("haut", "deux")
-                m.barre(a, z, ep, ep, e0=e * bs[0], e1=e * bs[1], bouts=bs)
+                m.barre(a, z, ep, ep if droit else ep - .1, e0=e * bs[0], e1=e * bs[1], bouts=bs)                  # en pente : un cheveu plus mince, son flanc ne se confond pas avec celui de la poutre rejointe
                 faces["poutre"] = m.ecrire("poutre%d_%s_%s" % (2 * ep, p, bt))
         for bt in BOUTS:                                                                                         # croisement : l'une un peu plus mince que l'autre, pour que leurs flancs ne se confondent pas
             m = Maillage()
@@ -306,8 +308,8 @@ def main():
     for t, (cx, cy) in ((3, (1, 1)), (4, (1, 1))):
         m, L = Maillage(), 16 * t
         lis = (0, .504, 1, .996)
-        m.barre((0, 0), (L, L), 3, 1.5, 9.5, lis, lis, 3, 3, (True, True))
-        m.barre((0, L), (L, 0), 3, 1.5, 6.5, lis, lis, 3, 3, (True, True))
+        m.barre((0, 0), (L, L), 3, 1.5, 9.5, lis, lis, 6, 6, (True, True))                                       # bouts prolongés jusque dans le cadre (poutres à un quart de bloc du bord, ou blocs pleins)
+        m.barre((0, L), (L, 0), 3, 1.5, 6.5, lis, lis, 6, 6, (True, True))
         faces["croix"] = m.ecrire("croix%d" % t, -16 * cx, -16 * cy)
         for n in CROIX:
             modele("croix_%s_%d" % (n, t), "croix%d" % t, "poutre_" + n)

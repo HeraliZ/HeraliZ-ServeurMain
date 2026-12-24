@@ -50,8 +50,9 @@ public final class Morceaux {
         /** À refaire à partir de ce tick (0 : non), pour gagner du détail ? */
         int refaire;
         boolean plus;
-        /** Tick du deuxième temps d'un changement (0 : aucun en cours). */
+        /** Tick du deuxième temps d'un changement (0 : aucun en cours), et son sens : on s'approche, ou on s'éloigne. */
         int suite;
+        boolean approche;
 
         Morceau(ClientLevel monde, long cle) {
             this.monde = monde;
@@ -215,52 +216,51 @@ public final class Morceaux {
         refaire(mc, VERS_PRES, loin);
     }
 
-    /** Ce morceau change-t-il de version ? */
+    /** Ce morceau change-t-il de version ? Meubles et plantes tiennent dans leur morceau : d'un coup ; arbres qui débordent : en deux temps. */
     private static void decider(Morceau m, double carre, ClientLevel l) {
-        if (m.suite != 0) {
-            if (ticks < m.suite) return;
-            boolean pourPlus = false;
-            for (int r = 0; r < Famille.MAX; r++) pourPlus |= m.bouts[r] < m.niveaux[r];
-            if (pourPlus) {
-                // en s'approchant : les branches des voisins sont là, le pied peut quitter sa version de loin
+        int a = Famille.ARBRES.rang;
+        boolean deborde = m.voisins.length > 0;
+        for (int r = 0; r < Famille.MAX; r++) {
+            int avant = m.niveaux[r];
+            if (avant < 0 || r == a && deborde) continue;
+            int n = choisir(avant, carre, SEUILS[r][0], SEUILS[r][1]);
+            if (n == avant) continue;
+            m.niveaux[r] = m.bouts[r] = (byte) n;
+            m.demander(ticks, n < avant);
+        }
+        if (deborde && m.niveaux[a] >= 0) arbres(m, a, carre, l);
+    }
+
+    private static void arbres(Morceau m, int a, double carre, ClientLevel l) {
+        if (m.suite == 0) {
+            int avant = m.niveaux[a], n = choisir(avant, carre, SEUILS[a][0], SEUILS[a][1]);
+            if (n == avant) return;
+            m.approche = n < avant;
+            if (m.approche) {
+                m.bouts[a] = (byte) n;
+                for (long v : m.voisins) morceau(v, l).demander(ticks, true);
+            } else {
+                m.niveaux[a] = (byte) n;
+                m.demander(ticks, false);
+            }
+            m.suite = ticks + (m.approche ? SUITE_PRES : SUITE_LOIN);
+        } else if (ticks >= m.suite) {
+            if (m.approche) {
+                // les branches des voisins sont là : le pied peut quitter sa version de loin
                 for (long v : m.voisins) {
-                    Morceau a = MORCEAUX.get(v);
-                    if (a != null && a.refaire != 0) {
+                    Morceau w = MORCEAUX.get(v);
+                    if (w != null && w.refaire != 0) {
                         m.suite = ticks + 4;
                         return;
                     }
                 }
+                m.niveaux[a] = m.bouts[a];
                 m.demander(ticks, true);
             } else {
+                m.bouts[a] = m.niveaux[a];
                 for (long v : m.voisins) morceau(v, l).demander(ticks, false);
             }
-            for (int r = 0; r < Famille.MAX; r++) {
-                if (pourPlus) m.niveaux[r] = m.bouts[r];
-                else m.bouts[r] = m.niveaux[r];
-            }
             m.suite = 0;
-            return;
-        }
-        boolean seul = m.voisins.length == 0;
-        for (int r = 0; r < Famille.MAX; r++) {
-            int avant = m.niveaux[r];
-            if (avant < 0) continue;
-            int n = choisir(avant, carre, SEUILS[r][0], SEUILS[r][1]);
-            if (n == avant) continue;
-            if (seul) {
-                m.niveaux[r] = m.bouts[r] = (byte) n;
-                m.demander(ticks, n < avant);
-            } else if (n < avant) {
-                m.bouts[r] = (byte) n;
-                for (long v : m.voisins) morceau(v, l).demander(ticks, true);
-                m.suite = ticks + SUITE_PRES;
-                return;
-            } else {
-                m.niveaux[r] = (byte) n;
-                m.demander(ticks, false);
-                m.suite = ticks + SUITE_LOIN;
-                return;
-            }
         }
     }
 
