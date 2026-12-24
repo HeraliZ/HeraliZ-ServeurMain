@@ -92,8 +92,20 @@ def _iles(N, trou):
 COTES = np.array([(math.radians(y), math.radians(p)) for p in (-30, -12, -3, 8, 30, 80) for y in range(0, 360, 15 if p < 60 else 90)])      # d'où l'on cherche des feuilles détachées
 
 
+def seules(P, U, plein, vue, c, r, trou=2, petite=5):
+    """Image des premières faces vues, et les points qui flottent : ni rattachés au plus grand morceau, ni posés sur le sol (la tige d'un buisson)."""
+    N = _premieres(P, U, plein, TAILLE, vue, c, r)
+    I, n = _iles(N, trou)
+    k = np.unique(I[N >= 0])
+    if len(k) < 2:
+        return N, np.zeros(N.shape, bool)
+    sol = np.append(P[:, :, 1].min(1) <= 0.15, False)
+    poses = set(np.unique(I[(N >= 0) & sol[N]]))
+    return N, np.isin(I, [i for i in k if i != n.argmax() and n[i] >= petite and i not in poses])
+
+
 def detachees(faces, planche, trou=2, petite=5):
-    """[face] : points, sur la pire des vues, que cette face peint dans un morceau de feuillage détaché de l'arbre (un trait ou une touffe seule dans le ciel)."""
+    """[face] : points, sur la pire des vues, que cette face (feuillage ou bois) peint dans un morceau détaché de l'arbre : un trait, une touffe ou un bâton seul dans le ciel."""
     P = np.array([[f.p[i] for i in (0, 1, 2, len(f.p) - 1)] for f in faces], float) / 16
     U = np.array([[f.uv[i] for i in (0, 1, 2, len(f.p) - 1)] for f in faces], float)
     q = P.reshape(-1, 3)
@@ -101,13 +113,8 @@ def detachees(faces, planche, trou=2, petite=5):
     r = float(np.linalg.norm(q - c, axis=1).max()) + .05
     out = np.zeros(len(faces), np.int64)
     for v in COTES:
-        N = _premieres(P, U, planche.a[..., 3] >= 0.5, TAILLE, v, c, r)
-        I, n = _iles(N, trou)
-        k = np.unique(I[N >= 0])
-        if len(k) < 2:
-            continue
-        seules = np.isin(I, [i for i in k if i != n.argmax() and n[i] >= petite])
-        out = np.maximum(out, np.bincount(N[seules], minlength=len(faces)))
+        N, s = seules(P, U, planche.a[..., 3] >= 0.5, v, c, r, trou, petite)
+        out = np.maximum(out, np.bincount(N[s], minlength=len(faces)))
     return out
 
 

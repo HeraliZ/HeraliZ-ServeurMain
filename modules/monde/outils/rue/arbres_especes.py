@@ -319,6 +319,7 @@ def _stipe(m, Q, axe, H, niveau, r1=1.0):
         z = np.linspace(-2, H, max(2, int(math.ceil(H / 90))) + 1)
         for y0, y1 in zip(z, z[1:]):
             anneau("ecorce_haute", y0, y1, 3.9 * r1, 3.7 * r1, 70, 9, (0.95, 1.0), cotes=4)      # sans la rangée de pointes, ajourée
+        anneau("moignons", H - 6.0, H + 7.0, 3.7 * r1, 4.7 * r1, 44, 4, (0.58, 0.80), cotes=4)      # le départ des palmes : sans lui, la couronne flotte au-dessus du tronc
         return
     anneau("racines", -2.0, 4.6, 6.3 * r1, 4.35 * r1, 24, 1, (0.74, 0.95))
     n = max(1, int(round((H - 13) / 16)))
@@ -343,9 +344,10 @@ def palmier(P, forme, g, niveau=0):
         tiges.append((axe, [0, H], [3.8 * k, 3.6 * k]))
         ech = forme.get("taille", 1.0) * (1.0 if i == 0 else 0.88)
         mod = (forme["couronne"] + i) % 3
-        f, b = PA.couronne(Q, mod, forme.get("palmes", 16) if niveau == 0 else 10 if not forme.get("tiges") else 6, 3 if niveau == 0 else 2, ech)
+        # de loin, presque toute la couronne, dessous compris (on les voit d'en bas) : il n'y a que 171 palmiers sur l'île, et la moitié des palmes disparaissait à 32 blocs
+        f, b = PA.couronne(Q, mod, forme.get("palmes", 16) if niveau == 0 else 14 if not forme.get("tiges") else 10, 3 if niveau == 0 else 2, ech)
         d, w = axe(H) - np.array([8.0, 0.0, 8.0]), r.uniform(0, 360)
-        for q in tourner(f, angle=w) + (tourner(b, angle=w) if niveau == 0 else []):
+        for q in tourner(f, angle=w) + tourner(b, angle=w):
             q.p = q.p + d
             m.f.append(q)
             m.genre.append(2.0)                                         # lumière déjà cuite par palmiers.eclairer
@@ -400,12 +402,15 @@ def mort(P, forme, g, niveau=0):
         vers, casse = axe(Fi) - axe(Fi - 8), forme.get("rompu") and (i == 0 or forme.get("chute") is None)
         if casse:
             rompu(m, P, eco, forme["coupe"], an[-1], vers, r, haut=forme["rompu"], cote=(0, 0, 1.0) if forme.get("chute") else None)
+        if niveau:                                                      # de loin, le tronc va tout droit d'un anneau gardé au suivant : ses branches partent de là, pas de la courbe d'à côté
+            Y, X = [ys[k] for k in z], np.array([axe(ys[k]) for k in z])
+            axe = lambda y, Y=Y, X=X: np.array([np.interp(y, Y, X[:, a]) for a in range(3)])
         _ramure(m, P, eco, axe, ys, rs, Fi, H, forme, r, niveau, int(round(forme["branches"] / len(axes_))), dep + 1.3 * i, cime=not casse)
     m.tronc, m.dur = cases_tronc(tiges, max(t[1][-1] for t in tiges))
     if forme.get("chute"):                                              # le haut du tronc, retombé devant : encore accroché par quelques fibres
         L, bout = forme["chute"][0] * 16, forme["chute"][1] * 16
         axe, ys, rs = tiges[0]
-        p0, r0 = axe(ys[-1]) + np.array([0, 1.0, -rs[-1] * 0.9]), rs[-1] * 0.92
+        p0, r0 = axe(ys[-1]) + np.array([0, 1.0, -rs[-1] * (0.4 if niveau else 0.9)]), rs[-1] * 0.92      # de loin, sans les éclats qui les relient, les deux morceaux se touchent
         p1 = p0 + np.array([r.uniform(-0.10, 0.10) * L, bout - p0[1], -math.sqrt(max(L * L - (p0[1] - bout) ** 2, 1))])
         n = max(3, int(math.ceil(L / 26)))
         pts = [p0 + (p1 - p0) * k + np.array([0, 5.0 * math.sin(math.pi * k), 0]) for k in np.linspace(0, 1, n + 1)]
