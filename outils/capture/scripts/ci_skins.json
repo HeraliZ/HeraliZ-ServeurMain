@@ -30,7 +30,6 @@
     {"capture": "s_inventaire"},
     {"fermer": true},
     {"attendre": 10},
-    {"cacher_hud": true},
     {"console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"},
     {"case": 0},
     {"attendre": 8},
