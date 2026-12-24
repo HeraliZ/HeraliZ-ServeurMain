@@ -68,6 +68,13 @@ RESEAU = DEPOT / "modules/monde/src/commun/resources/assets/heralisz_utils/train
 ROUTE = 4
 EXTRACTION = 24
 
+# lieux que la carte M ne montre pas : leur cercle n'est ni dessiné ni envoyé aux joueurs (24/12, décision du propriétaire). « montrer_bunkers » de
+# heralisz_utils-server.toml les montre, avec ce nom
+SECRETS = {"bunker_bois": "Bunker des Bois", "bunker_pic": "Bunker du Pic"}
+# image de la carte M (zones_construction_carte.png) : libre, trait fin (maisons isolées, routes, rails, extractions : de près seulement), grand lieu,
+# case interdite à cause d'un lieu secret seulement
+LIBRE, FIN, GRAND, SECRET = 0, 85, 170, 255
+
 COULEUR = {"grande": (230, 60, 60), "petit": (240, 140, 40), "village": (240, 200, 60), "maison": (200, 120, 230),
            "effet": (90, 200, 230), "neige": (210, 230, 255), "rail": (235, 235, 235)}
 
@@ -227,11 +234,29 @@ def masque(x0, z0, w, h, pas, cercles, polys, nord, rails=(), extractions=(), ro
     return m
 
 
-def ecrire(sortie, x0, z0, pas, m, cercles, polys, nord, rails, extractions=(), route=0):
-    """zones_construction.json et son masque (1 point = pas blocs, blanc = interdit), tels que CRac les lit."""
+def niveaux(x0, z0, pas, m, cercles, polys, nord, rails=(), extractions=(), routes=None):
+    """Ce que la carte M montre du masque m, case par case. Calculé sans les lieux secrets (et non en effaçant leur cercle) : une route qui passe chez eux
+    reste entière, rien ne trahit l'endroit."""
+    h, w = m.shape
+    ouverts = [c for c in cercles if c["nom"] not in SECRETS]
+    sans = masque(x0, z0, w, h, pas, ouverts, polys, nord, rails, extractions, routes)
+    grand = masque(x0, z0, w, h, pas, [c for c in ouverts if c["genre"] != "maison"], polys, nord)
+    n = np.zeros(m.shape, np.uint8)
+    n[sans] = FIN
+    n[grand] = GRAND
+    n[m & ~sans] = SECRET
+    if (sans & ~m).any():
+        raise SystemExit("[zones_construction] la carte M interdirait plus que le serveur")
+    return n
+
+
+def ecrire(sortie, x0, z0, pas, m, cercles, polys, nord, rails, extractions=(), route=0, routes=None):
+    """zones_construction.json et son masque (1 point = pas blocs, blanc = interdit), tels que CRac les lit ; à côté, l'image de la carte M (niveaux)."""
+    Image.fromarray(niveaux(x0, z0, pas, m, cercles, polys, nord, rails, extractions, routes)).save(sortie / "zones_construction_carte.png", optimize=True)
     Image.fromarray((m * 255).astype(np.uint8)).save(sortie / "zones_construction_masque.png", optimize=True)
     cercles_json = [{k: c[k] for k in ("nom", "genre", "x", "z", "rayon", "marge")} for c in cercles]
-    donnees = {"version": 2, "masque": "zones_construction_masque.png", "x0": x0, "z0": z0, "pas": pas, "nord_z": nord, "rail": RAIL, "rails": [[round(x), round(z)] for x, z in rails], "lieux": cercles_json,
+    donnees = {"version": 2, "masque": "zones_construction_masque.png", "carte": "zones_construction_carte.png",
+               "secrets": [{"nom": SECRETS[c["nom"]], "x": c["x"], "z": c["z"]} for c in cercles if c["nom"] in SECRETS], "x0": x0, "z0": z0, "pas": pas, "nord_z": nord, "rail": RAIL, "rails": [[round(x), round(z)] for x, z in rails], "lieux": cercles_json,
                "polygones": [{"nom": p["nom"], "genre": p["genre"], "points": p["points"], "marge": p["marge"]} for p in polys]}
     if route:
         donnees["route"] = route
@@ -247,8 +272,9 @@ def produire(sortie, pack, effets, rails, emprises, extractions, routes, bordure
     cercles, polys, nord = calculer(lire_lieux(pack), effets, emprises)
     x0, z0, x1, z1 = bordure
     w, h = (x1 - x0) // pas, (z1 - z0) // pas
-    m = masque(x0, z0, w, h, pas, cercles, polys, nord, rails, extractions, routes(x0, z0, w, h, pas))
-    ecrire(sortie, x0, z0, pas, m, cercles, polys, nord, rails, extractions, ROUTE)
+    grille = routes(x0, z0, w, h, pas)
+    m = masque(x0, z0, w, h, pas, cercles, polys, nord, rails, extractions, grille)
+    ecrire(sortie, x0, z0, pas, m, cercles, polys, nord, rails, extractions, ROUTE, grille)
     return m, x0, z0, pas, cercles
 
 

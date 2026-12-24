@@ -19,8 +19,6 @@
   "heraliz_carte.etat.protegee": "Под защитой",
   "heraliz_carte.sous.capture": "%s · %s",
   "heraliz_carte.sous.protegee": "[%s] защита %s",
-  "heraliz_carte.vue.satellite": "Спутник",
-  "heraliz_carte.vue.relief": "Топография",
   "heraliz_carte.panneau.prennent": "%s захватывают зону",
   "heraliz_carte.panneau.proprietaire": "Владелец",
   "heraliz_carte.panneau.aucun": "Нет",

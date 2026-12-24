@@ -52,7 +52,6 @@ import java.util.Locale;
  * « Monde · … » ni de « Sans clan » (la liste des territoires prend la place) ; les noms posés sur le terrain ne changent pas.
  */
 public final class EcranCarte extends Screen {
-    static final String SATELLITE = "satellite", RELIEF = "relief";
     private static final int TEXTE = 0xECEEF2, GRIS = 0xA3A9B5, NEUTRE = 0x6FA8FF, EXTRACTION = 0x50E6A0,
             EXTRACTION_TEXTE = 0x7DF0B8, HELICO = 0xFF5A36, ROUGE = 0xFF6B6B, VERT = 0x5FD08A, AMBRE = 0xE8B34A, PROTEGEE = 0x7FD3FF, TENUE = 0x9AA3B2,
             FOND = 0x07090C, VERRE = 0x0D0F14;
@@ -92,7 +91,7 @@ public final class EcranCarte extends Screen {
     private int menuDebut;
     private float ox, oy, unPixel = 1f / 3f;
     private float listeY0, listeY1, ficheY1, basX0, basX1, basY0, vueX0;
-    private boolean territoires, extractions, lieux, clan, pings, grille, relief;
+    private boolean territoires, extractions, lieux, clan, pings, grille;
 
     private List<Sources.Zone> zones = List.of();
     private int zonesHors;
@@ -153,7 +152,6 @@ public final class EcranCarte extends Screen {
             clan = CarteConfig.CLAN.get();
             pings = CarteConfig.PINGS.get();
             grille = CarteConfig.GRILLE.get();
-            relief = CarteConfig.RELIEF.get();
             fond = Fond.info();
             fondIci = fond != null && minecraft.level != null && fond.dimension().equals(minecraft.level.dimension().location());
             limites();
@@ -169,6 +167,7 @@ public final class EcranCarte extends Screen {
             derniereImage = Util.getMillis();
             Sources.demanderClans();
             BaseClient.demander();   // 04/11 : repère de la base du clan
+            CalquesClient.ouvrir();   // 24/12 : construction et extractions possibles
             derniereDemande = derniereImage;
             // aucun son à l'ouverture ni à la fermeture (2.22.0, demande du propriétaire)
         }
@@ -182,13 +181,14 @@ public final class EcranCarte extends Screen {
     @Override
     public void removed() {
         zoomMemo = kCible;
+        CalquesClient.fermer();
+        Fond.fermer();
         CarteConfig.TERRITOIRES.set(territoires);
         CarteConfig.EXTRACTIONS.set(extractions);
         CarteConfig.LIEUX.set(lieux);
         CarteConfig.CLAN.set(clan);
         CarteConfig.PINGS.set(pings);
         CarteConfig.GRILLE.set(grille);
-        CarteConfig.RELIEF.set(relief);
         CarteConfig.CLIENT_SPEC.save();
         Echelle.restaurer();
         super.removed();
@@ -410,9 +410,7 @@ public final class EcranCarte extends Screen {
         gr = g;
 
         g.fill(0, 0, width, height, 0xFF000000 | FOND);
-        String vue = relief ? RELIEF : SATELLITE;
-        if (fondIci && !fond.a(vue)) vue = fond.a(SATELLITE) ? SATELLITE : RELIEF;
-        if (fondIci && fond.a(vue)) Fond.dessiner(g, fond, vue, ox, oy, cx, cz, k, width, height);
+        if (fondIci) Fond.dessiner(g, fond, ox, oy, cx, cz, k, width, height);
 
         float e = e();
         Icones.echelle(1f / unPixel);
@@ -1065,14 +1063,10 @@ public final class EcranCarte extends Screen {
     }
 
     private void basculeVue(GuiGraphics g, int mx, int my) {
-        String sat = I18n.get("heraliz_carte.vue.satellite"), rel = I18n.get("heraliz_carte.vue.relief");
-        float ls = Texte.largeurCaps(font, sat, 1f) + 16, lr = Texte.largeurCaps(font, rel, 1f) + 16;
-        float w = ls + lr + 6 + 4 + Ui.CROIX + 3, x = width - MARGE - w, y = MARGE;
+        float w = 6 + Ui.CROIX, x = width - MARGE - w, y = MARGE;
         vueX0 = x;
         Ui.glass(g, Math.round(x), (int) y, Math.round(w), (int) VUE_H, VERRE_ALPHA);
-        bouton(g, mx, my, sat, x + 3, y + 3, ls, VUE_H - 6, !relief, () -> relief = false);
-        bouton(g, mx, my, rel, x + 3 + ls, y + 3, lr, VUE_H - 6, relief, () -> relief = true);
-        // la croix de nos autres écrans, au bout de la même barre
+        // la croix de nos autres écrans
         int cx = Math.round(width - MARGE - 3 - Ui.CROIX), cy = (int) y + 3;
         Ui.croix(g, font, cx, cy, Ui.surCroix(mx, my, cx, cy));
         cibles.add(new Cible(cx - 1, cy - 1, cx + Ui.CROIX + 1, cy + Ui.CROIX + 1, () -> {

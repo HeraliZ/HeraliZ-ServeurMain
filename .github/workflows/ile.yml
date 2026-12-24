@@ -61,7 +61,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         run: |
-          python outils/carte_monde.py outils/ile/sorties/monde --sortie outils/ile/sorties/fond_carte --bordure -2250 -2250 2250 2250 --echelle 4 --niveau-mer 63
+          python outils/carte_monde.py outils/ile/sorties/monde --sortie outils/ile/sorties/fond_carte --bordure -2250 -2250 2250 2250 --niveau-mer 63 --cacher outils/ile/sorties/poses.json
           tar -czf outils/ile/sorties/fond_carte.tar.gz -C outils/ile/sorties/fond_carte . && ls -la outils/ile/sorties/fond_carte.tar.gz
 
       - name: Archive et Release « carte-ile »

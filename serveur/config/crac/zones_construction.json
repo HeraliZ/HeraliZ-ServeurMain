@@ -1,6 +1,19 @@
 {
  "version": 2,
  "masque": "zones_construction_masque.png",
+ "carte": "zones_construction_carte.png",
+ "secrets": [
+  {
+   "nom": "Bunker des Bois",
+   "x": -348,
+   "z": 180
+  },
+  {
+   "nom": "Bunker du Pic",
+   "x": 293,
+   "z": -585
+  }
+ ],
  "x0": -2250,
  "z0": -2250,
  "pas": 4,

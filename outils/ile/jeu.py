@@ -77,7 +77,7 @@ DE = {"tcherno": "de Bellerive", "port": "de Port-Margot", "valmont": "de Valmon
       "pont_rouge": "de Pont-Rouge", "bois_noir": "de Bois-Noir", "lavandou": "de l'Anse-Claire", "hautecol": "de Hautecol", "rive_est": "de Rive-Est"}
 TYPES_LIEUX = {"plateforme": "usine", "labo": "point", "phare": "point", "epave": "point", "barrage": "usine", "observatoire": "point", "mine": "usine", "carriere": "usine",
                "chateau": "point", "camping": "village", "ferme_vent": "usine", "casse": "usine", "oasis_sud": "point", "epave_avion": "point"}
-JAMAIS_SUR_LA_CARTE = {"bunker_bois", "bunker_pic"}
+JAMAIS_SUR_LA_CARTE = {"bunker_bois", "bunker_pic"}                        # les mêmes que SECRETS de outils/zones_construction.py
 CARDINAUX = ["est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest", "nord", "nord-est"]
 
 NIVEAU = re.compile(r"^(?:t|munitions|nourriture|soins)(\d)")

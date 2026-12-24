@@ -21,7 +21,14 @@ public final class PartieServeur implements Partie {
         });
         // 04/11 : repère de la base du clan, demandé à l'ouverture de la carte
         fr.heraliz.carte.CarteNet.DEMANDE_BASE.brancher(BaseCarte::demande);
-        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> BaseCarte.oublier(e.getEntity().getUUID()));
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
+            BaseCarte.oublier(e.getEntity().getUUID());
+            CalquesCarte.oublier(e.getEntity().getUUID());
+        });
+        // 24/12 : où l'on ne construit pas et zones d'extraction possibles, demandés à l'ouverture de la carte
+        fr.heraliz.carte.CarteNet.DEMANDE_CALQUES.brancher(d -> CalquesCarte.demande(d.joueur(), d.version()));
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStartedEvent e) -> CalquesCarte.relire());
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStoppedEvent e) -> CalquesCarte.arret());
         // 19/11 : repères des recycleurs de la carte (posés tout seuls), relus au chargement de leur tronçon ; recherche
         // automatique une fois (le tick ne fait rien hors recherche)
         MinecraftForge.EVENT_BUS.addListener(RecycleursCarte::troncon);

@@ -107,6 +107,7 @@ import java.util.concurrent.CompletableFuture;
  *     entre les deux ; {@code {"repondre": "visiter"}} : réponse à un PNJ ; {@code {"reconnecter": 60}} : quitte et revient
  *     ({@code "tuer": true} : le serveur est tué net pendant ce temps, puis redémarre) ; {@code {"arbres": "nom", "rayon": 32}} : arbres et souches autour ; bandeaux, radio et suivi des quêtes sont écrits dans le journal
  *     (« bandeau< », « barre< », « radio< », « suivi< », « dialogue< ») ;</li>
+ *     <li>(24/12, carte du monde, {@link CarteM}) {@code {"carte_vue": [x, z, 0.5]}} : place la carte ouverte ; {@code {"memoire": "nom"}} : mémoire du jeu ;</li>
  *     <li>{@code {"capture": "nom"}} : image {@code screenshots/nom.png} et une ligne dans {@code capture/journal.txt} (classe
  *     de l'écran ouvert) ; {@code {"fermer": true}} ; {@code {"fin": true}} : le jeu se ferme.</li>
  * </ul>
@@ -285,6 +286,11 @@ public final class Script {
             Vec3 v = new Vec3(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble()).subtract(mc.player.getEyePosition());
             mc.player.setYRot((float) Math.toDegrees(Math.atan2(-v.x, v.z)));
             mc.player.setXRot((float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
+        } else if (o.has("carte_vue")) {
+            JsonArray a = o.getAsJsonArray("carte_vue");
+            journal(mc, CarteM.essayer("carte_vue", () -> CarteM.vue(mc, a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsFloat())));
+        } else if (o.has("memoire")) {
+            journal(mc, CarteM.essayer("memoire", () -> CarteM.memoire(o.get("memoire").getAsString())));
         } else if (o.has("roue")) {
             roue(mc, o.get("roue").getAsString());
         } else if (o.has("pieces")) {

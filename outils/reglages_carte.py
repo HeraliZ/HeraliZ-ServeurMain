@@ -169,7 +169,7 @@ def poser(source, a):
                 sys.exit("[carte] %s incomplet : %s" % (nom, ", ".join(sorted(set(MOD) - set(l)))))
             l = {MOD[n]: l[n] for n in MOD}
         else:
-            l = {FOND + "/" + n: b for n, b in l.items() if re.fullmatch(r"carte\.json|(?:satellite|relief)_\d+_\d+\.png", n)}
+            l = {FOND + "/" + n: b for n, b in l.items() if re.fullmatch(r"carte\.json|apercu\.png|satellite_\d+_\d+\.png", n)}
             if FOND + "/carte.json" not in l:
                 sys.exit("[carte] %s incomplet : carte.json" % nom)
             a_retirer += [FOND + "/" + q.name for q in sorted((RACINE / FOND).glob("*.png")) if FOND + "/" + q.name not in l]

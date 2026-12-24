@@ -5,6 +5,7 @@ import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -118,19 +119,35 @@ public final class HotbarOverlay implements IGuiOverlay {
         if (!autre.isEmpty()) {
             renderItem(g, mc.font, player, partialTick, autre, xAutre + 3, haut + 3, seed);
         }
+        // par-dessus les objets : numéros des cases, puis quantités (un seul envoi chacun)
+        g.pose().pushPose();
+        g.pose().translate(0f, 0f, 200f);
         if (HotbarConfig.NUMBERS.get()) {
-            // par-dessus les objets
-            g.pose().pushPose();
-            g.pose().translate(0f, 0f, 200f);
             Pixels.debut(g);
             for (int i = 0; i < 9; i++) {
+                // à moitié transparent sur un objet, pour ne pas le cacher
                 int x = gauche + 4 + i * CASE, y = haut + 4, u = 100 + 4 * (i + 1);
-                Pixels.poser(x + 1, y + 1, u, 9, 3, 5, 0xB0000000);
-                Pixels.poser(x, y, u, 9, 3, 5, argb(NUMERO, i == inv.selected ? 1f : 0.75f));
+                float a = (inv.items.get(i).isEmpty() ? 1f : 0.5f) * (i == inv.selected ? 1f : 0.75f);
+                Pixels.poser(x + 1, y + 1, u, 9, 3, 5, argb(0, 0.7f * a));
+                Pixels.poser(x, y, u, 9, 3, 5, argb(NUMERO, a));
             }
             Pixels.fin();
-            g.pose().popPose();
         }
+        for (int i = 0; i < 9; i++) {
+            count(g, mc.font, inv.items.get(i), gauche + 3 + i * CASE, haut + 3);
+        }
+        count(g, mc.font, autre, xAutre + 3, haut + 3);
+        g.flush();
+        g.pose().popPose();
+    }
+
+    /** Quantité de la pile, dans le coin de la case, contour compris. */
+    private static void count(GuiGraphics g, Font font, ItemStack stack, int x, int y) {
+        if (stack.isEmpty() || stack.getCount() == 1) {
+            return;
+        }
+        FormattedCharSequence t = Nombres.texte(stack.getCount());
+        Nombres.ecrire(g, font, t, x + 16 - font.width(t), y + 7, 0xFFFFFFFF);
     }
 
     private static java.lang.invoke.MethodHandle rarityColour;
@@ -185,7 +202,8 @@ public final class HotbarOverlay implements IGuiOverlay {
         if (pop > 0) {
             g.pose().popPose();
         }
-        g.renderItemDecorations(font, stack, x, y);
+        // An empty text replaces the count, drawn by count(); the durability bar, cooldown and Forge decorators are kept.
+        g.renderItemDecorations(font, stack, x, y, "");
     }
 
     private static int argb(int rgb, float alpha) {

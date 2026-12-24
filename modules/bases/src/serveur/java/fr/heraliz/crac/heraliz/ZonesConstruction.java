@@ -38,15 +38,17 @@ public final class ZonesConstruction {
     private ZonesConstruction() {
     }
 
-    /** Pourquoi on ne construit pas en {@code pos}, ou null (permis, autre monde, créatif). */
+    /**
+     * Le refus de construire en {@code pos}, ou null (permis, autre monde, créatif). Le même partout et sans dire pourquoi (24/12) : il ne doit pas trahir un
+     * lieu que la carte ne montre pas (bunkers).
+     */
     @Nullable
     public static Component refus(ServerLevel level, BlockPos pos, @Nullable Player joueur) {
         if (joueur != null && joueur.getAbilities().instabuild || !MondeBases.estBases(level) || !interdit(pos.getX(), pos.getZ())) {
             return null;
         }
         return Component.translatableWithFallback("crac.zone.interdite",
-            "On ne construit pas ici : trop près d'une ville, d'un lieu à loot, d'une route, d'une zone d'extraction ou des rails, ou dans une zone dangereuse ou enneigée.")
-            .withStyle(ChatFormatting.RED);
+            "Terrain protégé : on ne construit pas ici.").withStyle(ChatFormatting.RED);
     }
 
     /** Case interdite (hors du masque : permis). */

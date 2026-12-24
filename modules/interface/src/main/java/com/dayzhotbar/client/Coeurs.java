@@ -1,13 +1,9 @@
 package com.dayzhotbar.client;
 
-import com.dayzhotbar.DayzHotbar;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.FormattedCharSequence;
@@ -37,11 +33,8 @@ public final class Coeurs implements IGuiOverlay {
     private static final int POISON = 1, FLETRI = 2, GELE = 3, SAIGNE = 4, OR = 5, PERDU = 6;
     /** Colonnes de l'image : boîte, boîte malade, gilet. */
     private static final int BOITE = 7, MALADE = 8, GILET = 9;
-    private static final int BLANC = 0xFFFFFFFF, ROUGE = 0xFFFF5555, NOIR = 0xFF000000;
+    private static final int BLANC = 0xFFFFFFFF, ROUGE = 0xFFFF5555;
     private static final ResourceLocation SAIGNEMENT = new ResourceLocation("geckolib", "bleeding");
-    /** Chiffres de Minecraft, lus dans le jeu du joueur (assets/dayzhotbar/font/nombres.json). */
-    private static final Style POLICE = Style.EMPTY.withFont(new ResourceLocation(DayzHotbar.MOD_ID, "nombres"));
-    private static final FormattedCharSequence[] NOMBRES = new FormattedCharSequence[101];
     private static final long PERTE_MS = 1000, SOIN_MS = 500, BATTEMENT_MS = 150;
 
     /** Hauteur de chaque rangée demandée à cette image, -1 si Minecraft ne l'allait pas dessiner. */
@@ -142,10 +135,10 @@ public final class Coeurs implements IGuiOverlay {
 
         Font font = mc.font;
         if (hVie >= 0) {
-            FormattedCharSequence t = nombre(v > 0f ? Math.max(1, Math.round(v * 100f)) : 0);
-            ecrire(g, font, t, gauche - 3 - font.width(t), hVie + 1, bas ? ROUGE : BLANC);
+            FormattedCharSequence t = Nombres.texte(v > 0f ? Math.max(1, Math.round(v * 100f)) : 0);
+            Nombres.ecrire(g, font, t, gauche - 3 - font.width(t), hVie + 1, bas ? ROUGE : BLANC);
         }
-        if (hFaim >= 0) ecrire(g, font, nombre(faim * 5), droite + 4, hFaim + 1, affame ? ROUGE : BLANC);
+        if (hFaim >= 0) Nombres.ecrire(g, font, Nombres.texte(faim * 5), droite + 4, hFaim + 1, affame ? ROUGE : BLANC);
         if (hVie >= 0 || hFaim >= 0) g.flush();
     }
 
@@ -175,15 +168,5 @@ public final class Coeurs implements IGuiOverlay {
             saignement = ForgeRegistries.MOB_EFFECTS.containsKey(SAIGNEMENT) ? ForgeRegistries.MOB_EFFECTS.getValue(SAIGNEMENT) : null;
         }
         return saignement != null && p.hasEffect(saignement) ? SAIGNE : 0;
-    }
-
-    private static FormattedCharSequence nombre(int n) {
-        FormattedCharSequence t = NOMBRES[n];
-        return t != null ? t : (NOMBRES[n] = Component.literal(Integer.toString(n)).withStyle(POLICE).getVisualOrderText());
-    }
-
-    /** Nombre au contour noir d'un pixel tout autour : lisible sur la neige comme la nuit. */
-    private static void ecrire(GuiGraphics g, Font font, FormattedCharSequence t, int x, int y, int argb) {
-        font.drawInBatch8xOutline(t, x, y, argb, NOIR, g.pose().last().pose(), g.bufferSource(), LightTexture.FULL_BRIGHT);
     }
 }

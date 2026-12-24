@@ -1,20 +1,17 @@
 {
-  "version": 1,
+  "version": 2,
   "dimension": "minecraft:overworld",
   "x0": -2250,
   "z0": -2250,
   "largeur": 4500,
   "hauteur": 4500,
-  "blocsParPixel": 4,
-  "pixelsLargeur": 1125,
-  "pixelsHauteur": 1125,
-  "tuile": 1024,
-  "colonnes": 2,
-  "lignes": 2,
-  "vues": [
-    "satellite",
-    "relief"
-  ],
+  "blocsParPixel": 1,
+  "pixelsLargeur": 4500,
+  "pixelsHauteur": 4500,
+  "tuile": 512,
+  "colonnes": 9,
+  "lignes": 9,
+  "apercu": 4,
   "niveauMer": 63,
   "bordure": [
     -2250,

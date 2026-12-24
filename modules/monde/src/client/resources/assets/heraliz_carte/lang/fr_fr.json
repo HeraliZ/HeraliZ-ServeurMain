@@ -19,8 +19,6 @@
   "heraliz_carte.etat.protegee": "Protégée",
   "heraliz_carte.sous.capture": "%s · %s",
   "heraliz_carte.sous.protegee": "[%s] protégée %s",
-  "heraliz_carte.vue.satellite": "Satellite",
-  "heraliz_carte.vue.relief": "Topographique",
   "heraliz_carte.panneau.prennent": "Les %s prennent la zone",
   "heraliz_carte.panneau.proprietaire": "Propriétaire",
   "heraliz_carte.panneau.aucun": "Aucun",

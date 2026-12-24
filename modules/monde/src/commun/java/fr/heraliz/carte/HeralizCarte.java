@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 
 /**
  * HeraliZ Carte (jar fusionné HeraliZ Utils) : la carte du monde, ouverte par une touche (M par défaut). Vue de dessus de
- * tout le monde (satellite ou relief, images refaites par outils/carte_monde.py), position et direction du joueur,
+ * tout le monde (vue du ciel, images refaites par outils/carte_monde.py), position et direction du joueur,
  * membres de son clan, territoires des clans, extractions ouvertes, lieux nommés, pings du clan.
  * <p>Ce qui décide reste au serveur : les territoires et les alliés viennent du mod des clans (CarteApi, ce que le
  * joueur a le droit de voir), les extractions du leur (ExtractionApi), les pings posés depuis la carte passent par le

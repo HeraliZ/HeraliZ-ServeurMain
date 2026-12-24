@@ -4,24 +4,23 @@ depuis ses fichiers de régions. LECTURE SEULE : rien n'est jamais écrit dans l
     python outils/carte_monde.py <dossier du monde> [options]
     python outils/carte_monde.py <dossier du monde> --installer      (met les images dans le mod, à fabriquer ensuite)
 
-Deux vues, comme sur les maquettes validées :
-- « satellite » : le bloc du dessus de chaque colonne (couleur moyenne de sa texture, celle du pack imposé par
-  heraliz_interface d'abord), teinte du biome pour l'herbe, les feuilles et l'eau, ombre du relief, eau plus sombre
-  quand elle est profonde ;
-- « relief » (topographique) : teintes par altitude, ombrage, courbes de niveau (5 et 25 blocs), eau, forêts, champs,
-  bâtiments et routes.
+Une seule vue depuis le 24/12 (choix du propriétaire) : l'île vue du ciel, un point par bloc ; le bloc du dessus de chaque
+colonne (couleur moyenne de sa texture, celle du pack imposé par heraliz_interface d'abord), teinte du biome pour l'herbe,
+les feuilles et l'eau, ombre du relief, eau plus sombre quand elle est profonde.
 
-Sortie (dossier --sortie, défaut livraison/carte, hors Git) : tuiles PNG de 1024 px au plus par vue
-(satellite_<colonne>_<ligne>.png, relief_<colonne>_<ligne>.png) et carte.json (emprise en blocs, blocs par pixel,
-tuiles). L'écran de la carte les lit dans le jar joueur de HeraliZ Utils (assets/heraliz_carte/carte/) ; sans elles,
+Sortie (dossier --sortie, défaut livraison/carte, hors Git) : tuiles PNG de 512 px au plus (satellite_<colonne>_<ligne>.png),
+apercu.png (la même vue réduite, un point pour 4 blocs, pour les vues de loin) et carte.json (emprise en blocs, blocs par
+pixel, tuiles). L'écran de la carte les lit dans le jar joueur de HeraliZ Utils (assets/heraliz_carte/carte/) ; sans elles,
 il montre un fond neutre et un message. --installer remplace celles du mod (puis fabriquer heralisz-utils).
 
 Options :
   --sortie <dossier>    où écrire les images (défaut : livraison/carte)
   --installer           écrire dans le mod (modules/monde/src/client/resources/assets/heraliz_carte/carte)
   --dimension <id>      dimension lue (défaut minecraft:overworld, dossier region/ ; ex. heralisz_matchs:arenes)
-  --pixels <n>          côté maximal de l'image entière (défaut 2048) : l'échelle (1, 2, 4... blocs par pixel) en découle
-  --echelle <n>         blocs par pixel imposés (puissance de 2)
+  --echelle <n>         blocs par pixel (puissance de 2, défaut 1)
+  --cacher <poses.json> recouvre de la végétation voisine les constructions des lieux que la carte ne montre pas (bunkers :
+                        SECRETS de outils/zones_construction.py) ; poses.json : bâtiments posés par outils/ile. Un fichier
+                        caches.json à côté ([[x, z, rayon], …]) recouvre aussi ces ronds entiers (replats cachés en forêt)
   --ignorer <ns,...>    namespaces de blocs vus « à travers » (défaut : crac, les constructions des joueurs)
   --textures <src>...   dossiers ou jars où lire les textures des blocs (défaut : pack imposé, nos mods, mods-tiers)
   --niveau-mer <y>      niveau de la mer (défaut 63)
@@ -59,7 +58,8 @@ from PIL import Image
 
 DEPOT = Path(__file__).resolve().parent.parent
 DOSSIER_MOD = DEPOT / "modules/monde/src/client/resources/assets/heraliz_carte/carte"
-TUILE = 1024
+TUILE = 512
+APERCU = 4                   # blocs par point de apercu.png
 VIDE = (16, 19, 23)  # hors des chunks lus : fond sombre de l'interface
 
 # catégories de bloc pour la recherche du dessus de chaque colonne (seuils croissants)
@@ -376,7 +376,7 @@ def categorie(nom, ignores):
 
 
 def classe(nom):
-    """Classe du bloc du dessus pour la vue relief (un bloc construit au ras du sol devient une rue au rendu)."""
+    """Classe du bloc du dessus (--stats, et ce que --cacher recouvre)."""
     ns, _, chemin = nom.partition(":")
     if nom in EAUX:
         return C_EAU
@@ -692,16 +692,6 @@ def reduire(arr, k, mode="moyenne"):
     return a.mean(axis=(1, 3), dtype=np.float32)
 
 
-def flou(a, r=1):
-    """Flou léger (moyenne 3 x 3 répétée r fois), bords répétés."""
-    a = a.astype(np.float32)
-    for _ in range(r):
-        p = np.pad(a, 1, mode="edge")
-        a = (p[:-2, :-2] + p[:-2, 1:-1] + p[:-2, 2:] + p[1:-1, :-2] + p[1:-1, 1:-1] + p[1:-1, 2:] + p[2:, :-2] + p[2:, 1:-1]
-             + p[2:, 2:]) / 9.0
-    return a
-
-
 def melange(a, b, t):
     t = np.clip(t, 0, 1)[..., None]
     return a * (1 - t) + b * t
@@ -761,66 +751,60 @@ def present_pixels(present, forme):
     return np.repeat(np.repeat(present, 16, axis=0), 16, axis=1)[:forme[0], :forme[1]]
 
 
-def rendu_relief(surf_y, sol_y, classes_px, present, k, mer):
-    """Vue topographique à k blocs par pixel : teintes par altitude, ombrage, courbes, eau, forêts, bâtiments, routes."""
-    pres = present_pixels(present, surf_y.shape)
-    sol = np.where(pres, sol_y, mer).astype(np.float32)
-    h = flou(reduire(sol, k), 2)
-    cls = classes_px
+def elargir(m, n):
+    """Masque agrandi de n points."""
+    for _ in range(n):
+        m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
+    return m
 
-    # un bloc construit au ras du sol (2 blocs au plus au-dessus du terrain) est une rue, une place ou un trottoir
-    ras = (cls == C_BATIMENT) & ((surf_y.astype(np.int32) - sol_y) <= 2)
 
-    def part(c):
-        if c == C_BATIMENT:
-            return reduire(((cls == c) & ~ras).astype(np.float32), k)
-        return reduire((cls == c).astype(np.float32), k)
+def constructions(classes_px, x1, z1, x2, z2):
+    """Masque des constructions du rectangle (en points) ; le toit et la cour ont des bouts de terre et des ombres : trous refermés, puis deux points de plus."""
+    m = np.zeros(classes_px.shape, bool)
+    m[z1:z2, x1:x2] = classes_px[z1:z2, x1:x2] == C_BATIMENT
+    return ~elargir(~elargir(m, 5), 3)
 
-    eau = part(C_EAU) > 0.5
-    terre = h[~eau] if (~eau).any() else h.reshape(-1)
-    haut = max(float(np.percentile(terre, 99.5)), mer + 20.0)
-    # teintes : plaine verte et pâle, collines beiges, sommets bruns puis gris clair
-    pal = [(0.00, (196, 216, 170)), (0.12, (216, 228, 180)), (0.30, (236, 232, 192)), (0.50, (230, 214, 168)),
-           (0.70, (214, 190, 148)), (0.88, (196, 172, 140)), (1.00, (226, 222, 214))]
-    r = np.clip((h - mer) / (haut - mer), 0, 1)
-    col = np.zeros(h.shape + (3,), np.float32)
-    for (r0, c0), (r1, c1) in zip(pal, pal[1:]):
-        t = np.clip((r - r0) / (r1 - r0), 0, 1)
-        sel = (r >= r0) & (r <= r1)
-        col[sel] = (np.array(c0, np.float32) * (1 - t[sel, None]) + np.array(c1, np.float32) * t[sel, None])
-    sh = ombrage(h, float(k), exag=1.6)
-    col = col * np.clip(0.90 + 0.18 * sh, 0.74, 1.07)[..., None]
-    col = melange(col, np.array([150, 196, 132], np.float32), part(C_ARBRE) * 0.62)
-    col = melange(col, np.array([244, 238, 196], np.float32), part(C_CHAMP) * 0.8)
-    col = melange(col, np.array([246, 248, 250], np.float32), part(C_NEIGE) * 0.75)
-    # courbes de niveau tous les 5 blocs (fines) et 25 blocs (marquées) : là où l'étage change d'un pixel à son voisin
-    for pas, force in ((5.0, 0.22), (25.0, 0.5)):
-        niv = np.floor((h - mer) / pas)
-        trait = ((niv != np.roll(niv, 1, 0)) | (niv != np.roll(niv, 1, 1))).astype(np.float32)
-        trait[0, :] = 0
-        trait[:, 0] = 0
-        col = melange(col, np.array([140, 104, 70], np.float32), np.where(eau, 0, trait * force))
-    bat = part(C_BATIMENT)
-    route = part(C_ROUTE)
-    rue = reduire(ras.astype(np.float32), k)
-    # rues et places (blanc cassé), puis routes et chemins (jaune), chacun avec un liseré sombre
-    for voie, teinte in ((rue, (242, 240, 232)), (route, (250, 214, 120))):
-        if voie.any():
-            bord = np.maximum.reduce([np.roll(voie, s, a) for s in (-1, 1) for a in (0, 1)])
-            col = melange(col, np.array([118, 102, 84], np.float32), np.clip(bord - voie, 0, 1) * 0.6)
-            col = melange(col, np.array(teinte, np.float32), np.clip(voie * 1.8, 0, 1))
-    col = melange(col, np.array([206, 204, 198], np.float32), np.clip(bat * 3 - 0.2, 0, 1) * 0.35)
-    col = melange(col, np.array([88, 88, 94], np.float32), np.clip(bat * 1.6 - 0.15, 0, 1))
-    # eau : bleu clair, plus soutenu au large, rive plus sombre
-    prof = reduire(np.clip((surf_y - sol_y).astype(np.float32), 0, 40), k)
-    eau_c = melange(np.zeros_like(col) + np.array([170, 210, 230], np.float32), np.zeros_like(col) + np.array([120, 172, 214], np.float32),
-                    prof / 24.0)
-    col = np.where(eau[..., None], eau_c, col)
-    rive = eau & ~(np.roll(eau, 1, 0) & np.roll(eau, -1, 0) & np.roll(eau, 1, 1) & np.roll(eau, -1, 1))
-    col[rive] = (92, 142, 190)
-    vide = reduire(pres.astype(np.float32), k) < 0.5
-    col[vide] = VIDE
-    return np.clip(col, 0, 255).astype(np.uint8)
+
+def rond(forme, x, z, r):
+    zz, xx = np.ogrid[:forme[0], :forme[1]]
+    return (xx - x) ** 2 + (zz - z) ** 2 <= r * r
+
+
+def recouvrir(img, classes_px, masques):
+    """Efface ces endroits de l'image : recopie sur chacun le bout de nature voisin qui se raccorde le mieux (jamais un autre endroit caché)."""
+    h, w = img.shape[:2]
+    caches = np.zeros((h, w), bool)
+    for m in masques:
+        caches |= m
+    dur = np.isin(classes_px, (C_BATIMENT, C_EAU, C_ROUTE)) | caches
+    for m in masques:
+        if not m.any():
+            continue
+        bord = elargir(m, 2) & ~m
+        jm, im = np.nonzero(m)
+        jb, ib = np.nonzero(bord)
+        ici = img[jb, ib].astype(np.float32)
+        mieux = None
+        for dz in range(-160, 161, 4):
+            for dx in range(-160, 161, 4):
+                if jm.min() + dz < 0 or im.min() + dx < 0 or jm.max() + dz >= h or im.max() + dx >= w:
+                    continue
+                if dur[jm + dz, im + dx].any():
+                    continue
+                q, p = np.clip(jb + dz, 0, h - 1), np.clip(ib + dx, 0, w - 1)
+                e = float(np.abs(img[q, p].astype(np.float32) - ici).mean()) + math.hypot(dx, dz) * 0.02
+                if mieux is None or e < mieux[0]:
+                    mieux = (e, dx, dz)
+        if mieux is None:
+            raise SystemExit("[carte] aucun bout de nature pour recouvrir un lieu caché : fond non écrit")
+        img[jm, im] = img[jm + mieux[2], im + mieux[1]]
+        print("[carte] lieu caché recouvert : %d points" % len(jm))
+    return img
+
+
+def legere(image):
+    """Palette de 256 couleurs tramée (fichier léger)."""
+    return image.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
 
 
 def ecrire_tuiles(img, prefixe, sortie):
@@ -831,7 +815,7 @@ def ecrire_tuiles(img, prefixe, sortie):
     for j in range(0, h, TUILE):
         for i in range(0, w, TUILE):
             t = Image.fromarray(img[j:j + TUILE, i:i + TUILE])
-            q = t.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
+            q = legere(t)
             f = sortie / ("%s_%d_%d.png" % (prefixe, i // TUILE, j // TUILE))
             q.save(f, optimize=True)
             total += f.stat().st_size
@@ -912,7 +896,7 @@ def sources_defaut():
 
 
 def options(argv):
-    o = {"sortie": None, "installer": False, "dimension": "minecraft:overworld", "pixels": 2048, "echelle": None,
+    o = {"sortie": None, "installer": False, "dimension": "minecraft:overworld", "echelle": 1, "cacher": None,
          "ignorer": "crac", "textures": None, "mer": 63, "processus": os.cpu_count() or 2, "stats": False,
          "bordure": None}
     libres = []
@@ -925,8 +909,8 @@ def options(argv):
             o["installer"] = True; i += 1
         elif a == "--dimension":
             o["dimension"] = argv[i + 1]; i += 2
-        elif a == "--pixels":
-            o["pixels"] = int(argv[i + 1]); i += 2
+        elif a == "--cacher":
+            o["cacher"] = argv[i + 1]; i += 2
         elif a == "--echelle":
             o["echelle"] = int(argv[i + 1]); i += 2
         elif a == "--ignorer":
@@ -1026,10 +1010,7 @@ def main():
         if ex <= bx or ez <= bz:
             raise SystemExit("[carte] la bordure %s ne contient aucun chunk lu" % (bordure,))
     largeur, hauteur = ex - bx, ez - bz
-    k = o["echelle"] or 1
-    if not o["echelle"]:
-        while max(largeur, hauteur) / k > o["pixels"]:
-            k *= 2
+    k = o["echelle"]
     # agrandit l'emprise d'un multiple de k (tableaux réduits sans reste)
     largeur, hauteur = -(-largeur // k) * k, -(-hauteur // k) * k
     pad_x = max(0, bx + largeur - W)
@@ -1071,31 +1052,39 @@ def main():
                                                   "#%02X%02X%02X" % tuple(int(v) for v in couleurs[i])))
         print()
     sat = rendu_satellite(surf_y, surf_id, fond_y, biome, pres_blocs, couleurs, teintes, biomes, k, o["mer"])
-    rel = rendu_relief(surf_y, sol_y, classes_px, pres_blocs, k, o["mer"])
+    if o["cacher"]:
+        if k != 1:
+            raise SystemExit("--cacher : seulement à un bloc par pixel (--echelle 1)")
+        from zones_construction import SECRETS
+        poses = [p for p in json.loads(Path(o["cacher"]).read_text(encoding="utf-8")) if p["nom"] in SECRETS and p["taille"][0]]
+        if {p["nom"] for p in poses} != set(SECRETS):
+            raise SystemExit("[carte] lieux cachés introuvables dans %s : fond non écrit" % o["cacher"])
+        masques = [constructions(classes_px, max(0, p["x"] - x0 - 4), max(0, p["z"] - z0 - 4), p["x"] + p["taille"][0] - x0 + 4, p["z"] + p["taille"][2] - z0 + 4) for p in poses]
+        ronds = Path(o["cacher"]).with_name("caches.json")
+        if ronds.is_file():
+            masques += [rond(classes_px.shape, x - x0, z - z0, r) for x, z, r in json.loads(ronds.read_text(encoding="utf-8"))]
+        sat = recouvrir(sat, classes_px, masques)
     sortie.mkdir(parents=True, exist_ok=True)
     for f in list(sortie.glob("satellite_*.png")) + list(sortie.glob("relief_*.png")):
         f.unlink()
     tuiles_sat, poids_sat = ecrire_tuiles(sat, "satellite", sortie)
-    tuiles_rel, poids_rel = ecrire_tuiles(rel, "relief", sortie)
+    a = max(1, APERCU // k)
+    petit = reduire(np.pad(sat, ((0, -sat.shape[0] % a), (0, -sat.shape[1] % a), (0, 0)), mode="edge").astype(np.float32), a)
+    legere(Image.fromarray(np.clip(petit, 0, 255).astype(np.uint8))).save(sortie / "apercu.png", optimize=True)
     h, w = sat.shape[:2]
     info = {
-        "version": 1,
+        "version": 2,
         "dimension": o["dimension"] if ":" in o["dimension"] else "minecraft:" + o["dimension"],
         "x0": int(x0), "z0": int(z0), "largeur": int(largeur), "hauteur": int(hauteur),
         "blocsParPixel": int(k), "pixelsLargeur": int(w), "pixelsHauteur": int(h), "tuile": TUILE,
         "colonnes": int(-(-w // TUILE)), "lignes": int(-(-h // TUILE)),
-        "vues": ["satellite", "relief"], "niveauMer": int(o["mer"]),
+        "apercu": int(a * k), "niveauMer": int(o["mer"]),
         "bordure": [int(v) for v in bordure] if bordure is not None else None,
         "fait": time.strftime("%Y-%m-%d"), "chunks": int(lus),
     }
     (sortie / "carte.json").write_text(json.dumps(info, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    apercu = Image.fromarray(sat).resize((max(1, w // 4), max(1, h // 4)), Image.BOX)
-    if not o["installer"]:
-        apercu.save(sortie / "apercu_satellite.png", optimize=True)
-        Image.fromarray(rel).resize((max(1, w // 4), max(1, h // 4)), Image.BOX).save(sortie / "apercu_relief.png", optimize=True)
     print("[carte] %d chunks lus (%d illisibles), %d blocs différents au-dessus, %d biomes" % (lus, erreurs, len(noms), len(biomes)))
-    print("[carte] satellite : %d tuile(s), %.1f Mo ; relief : %d tuile(s), %.1f Mo -> %s"
-          % (len(tuiles_sat), poids_sat / 1e6, len(tuiles_rel), poids_rel / 1e6, sortie))
+    print("[carte] %d tuile(s), %.1f Mo ; aperçu %.1f Mo -> %s" % (len(tuiles_sat), poids_sat / 1e6, (sortie / "apercu.png").stat().st_size / 1e6, sortie))
     print("[carte] fini en %.0f s" % (time.time() - t0))
 
 

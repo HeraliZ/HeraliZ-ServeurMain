@@ -118,6 +118,8 @@ onglet Actions). Un seul script : « Run workflow » avec son nom.
 | `ci_tableau_bord_vues` | les mêmes, conducteur et passager, de jour, de nuit et dans la neige ; saignement, chat ouvert, bandeau, arme en main |
 | `ci_tableau_bord_retour` | retour à l'affichage d'origine par les réglages du serveur |
 | `ci_coeurs` | cœurs, nourriture et barre d'objets : tous les états, tailles et lieux ; durée d'une image contre l'ancienne barre à la craie, dans la même partie |
+| `ci_coeurs_longue` | cœurs contre craie, plus de 2 000 images par passage : images lentes |
+| `ci_carte_m` | carte du monde (touche M) : vues de l'île entière aux maisons, tailles, langues, mémoire carte ouverte et fermée |
 | `ci_clics` | plus de 10 000 gestes au hasard (clics, molette, saisie) dans une quarantaine d'écrans |
 
 Pour `ci_clics`, lire dans le journal une ligne « clics … » par écran et les lignes « ERREUR CLIC » (aucune attendue). Un écran
