@@ -15,6 +15,7 @@ import fr.heralisz.utils.spawn.DepartServeur;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
@@ -473,7 +475,8 @@ final class Largage implements Evenement {
     /**
      * Contrôle d'un point dont le tronçon est chargé (rien d'autre n'est chargé : tous les relevés sont dans ce tronçon) :
      * sol à ciel ouvert, ni eau, ni lave, ni feuillage, terrain à peu près plat sur 3 blocs autour (pas un bord de toit ni
-     * une falaise), loin des bases des clans. Null s'il ne passe pas.
+     * une falaise), ni arbre ni rocher modelé de la nouvelle île au-dessus ou contre la caisse (24/12), loin des bases des
+     * clans. Null s'il ne passe pas.
      */
     @Nullable
     private static BlockPos controler(ServerLevel level, int x, int z) {
@@ -482,8 +485,29 @@ final class Largage implements Evenement {
         BlockState sol = level.getBlockState(haut.below());
         if (!sol.getFluidState().isEmpty() || sol.is(BlockTags.LEAVES) || sol.is(BlockTags.LOGS) || sol.isAir()) return null;   // ni cime, ni tronc
         if (!plat(level, haut)) return null;
+        if (modele(level, haut)) return null;
         if (procheDUneBase(level, haut)) return null;
         return haut;
+    }
+
+    /**
+     * Un arbre, un buisson ou un rocher modelé (blocs « arbre_… » de HeraliZ Décors) dans les colonnes de la caisse et à 3 blocs autour. La
+     * couronne d'un arbre n'arrête rien : la carte des hauteurs « qui bloquent » passe dessous, celle de la surface la voit.
+     */
+    private static boolean modele(ServerLevel level, BlockPos haut) {
+        for (int dx = -3; dx <= 3; dx += 3) {
+            for (int dz = -3; dz <= 3; dz += 3) {
+                int x = haut.getX() + dx, z = haut.getZ() + dz;
+                if (arbre(level, x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z)
+                        || arbre(level, x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean arbre(ServerLevel level, int x, int y, int z) {
+        ResourceLocation id = ForgeRegistries.BLOCKS.getKey(level.getBlockState(new BlockPos(x, y, z)).getBlock());
+        return id != null && id.getNamespace().equals("heraliz_decors") && id.getPath().startsWith("arbre_");
     }
 
     private static boolean plat(ServerLevel level, BlockPos haut) {

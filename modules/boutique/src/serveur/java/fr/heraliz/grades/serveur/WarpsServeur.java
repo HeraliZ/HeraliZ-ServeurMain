@@ -264,8 +264,10 @@ final class WarpsServeur {
                                 .then(Commands.argument("texte", StringArgumentType.greedyString()).executes(c -> texte(c, true)))))
                 .then(Commands.literal("icone").requires(WarpsServeur::droitStaff)
                         .then(Commands.argument("nom", StringArgumentType.word()).suggests(NOMS).executes(WarpsServeur::icone)))
-                .then(Commands.argument("nom", StringArgumentType.word()).suggests(NOMS)
-                        .executes(c -> aller(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "nom")))));
+                // 24/12 : « warp », jamais « nom » : deux frères du même nom n'en font qu'un pour Minecraft (« /warp nom » ci-dessus
+                // avalait celui-ci, et « /warp <nom> » répondait « Commande inconnue » depuis le début)
+                .then(Commands.argument("warp", StringArgumentType.word()).suggests(NOMS)
+                        .executes(c -> aller(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "warp")))));
     }
 
     private static int rang(String grade) {
