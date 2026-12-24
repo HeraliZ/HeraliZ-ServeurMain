@@ -219,7 +219,8 @@ def ecrire(parties, reperage, reprise, voulus):
             f.unlink()
     for n, lot in enumerate(lots, 1):
         etapes = [{"attendre": 60}, {"fermer": True}, {"attendre": 20}, {"console": "gamemode spectator @j"}, {"cacher_hud": True}, {"console": "cycle pause"},
-                  {"console": "weather clear 100000"}, {"profil": "qualite"}, {"lumiere_douce": True}, {"attendre": 40}]
+                  {"console": "weather clear 100000"}, {"console": "brume leger 0"},    # sinon le serveur la tire au sort : chaque partie aurait la sienne
+                  {"profil": "qualite"}, {"lumiere_douce": True}, {"attendre": 40}]
         for p in sorted(lot, key=plans.index):
             h = p.get("heure", "12:00")
             etapes.append({"console": "cycle heure " + (h if isinstance(h, str) else h[0])})

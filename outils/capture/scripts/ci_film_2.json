@@ -33,6 +33,9 @@
    "console": "weather clear 100000"
   },
   {
+   "console": "brume leger 0"
+  },
+  {
    "profil": "qualite"
   },
   {

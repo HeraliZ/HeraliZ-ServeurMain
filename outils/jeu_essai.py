@@ -796,7 +796,8 @@ def main():
     j.add_argument("script")
     j.add_argument("--carte", default="", help="archive .zip de la carte (Release « carte-loot »)")
     j.add_argument("--rapport", default="")
-    j.add_argument("--avant", default="cycle pause;weather clear", help="commandes de console avant le client, séparées par ;")
+    j.add_argument("--avant", default="cycle pause;weather clear;brume leger 0",
+                   help="commandes de console avant le client, séparées par ; (la brume est tirée au sort par le serveur : la fixer, sinon deux essais ne se comparent pas)")
     j.add_argument("--memoire-serveur", type=int, default=5120)
     j.add_argument("--memoire-client", type=int, default=4096)
     j.add_argument("--taille", default="1920x1080")
