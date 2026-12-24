@@ -16,9 +16,9 @@ from rendu.ressources import Pile  # noqa: E402
 LOTS = ICI.parents[1]                                                   # maquettes/visuel_24dec
 VUES = {"foret": (560.5, 440.5, 200, -4), "plage": (-1690.5, -160.5, 150, 3), "pente": (-1699.5, -476.5, -75, 2), "riviere": (-1060.5, 80.5, 40, 4),
         "neige": (-160.5, -1660.5, 20, 0), "zone_morte": (1345.5, 1345.5, 200, 4), "desert": (1340.5, -459.5, 300, 2), "ville": (-1000.5, 770.5, 90, -4),
-        "houppier": (560.5, 440.5, 215, -38), "rocher": (889.5, -770.5, 180, -6), "ruisseau": (1122.5, -940.5, 150, -2)}
+        "houppier": (560.5, 440.5, 215, -38), "rameaux": (492.5, 331.5, 0, -14), "rameaux2": (540.5, 340.5, 0, -14), "rameaux3": (537.5, 364.5, 180, -14), "rameaux4": (639.5, 481.5, 140, -14), "rocher": (889.5, -770.5, 180, -6), "ruisseau": (1122.5, -940.5, 150, -2)}
 NOMS = {"foret": "Forêt", "plage": "Plage et mer", "pente": "Pente herbeuse", "riviere": "Rivière", "neige": "Île arctique", "zone_morte": "Zone morte",
-        "desert": "Désert", "ville": "Ville", "houppier": "Sous les arbres", "rocher": "Arche de pierre", "ruisseau": "Côte et rocher"}
+        "desert": "Désert", "ville": "Ville", "houppier": "Sous les arbres", "rameaux": "Dans la forêt", "rameaux2": "Dans la forêt", "rameaux3": "Dans la forêt", "rameaux4": "Dans la forêt", "rocher": "Arche de pierre", "ruisseau": "Côte et rocher"}
 MATIN, SOIR = 24000 - 60, 12000                                          # soleil à 11° : 6 h 00 environ, 18 h 00
 
 

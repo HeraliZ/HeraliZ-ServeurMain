@@ -13,11 +13,16 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandlerModifiable;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -26,10 +31,14 @@ import java.util.UUID;
  *     <li>{@code {"perso": "hair_style=crew hair_color=black shirt_style=hoodie"}} : l'apparence du joueur (les traits non
  *     écrits gardent ceux d'un personnage fixe) ;</li>
  *     <li>{@code {"persos": ["hair_style=crew ...", "..."], "distance": 5, "ecart": 1.3, "lacet": 0, "objets": {"mainhand":
- *     "minecraft:iron_axe", "head": "heraliz_armory:rempart_head"}}} : une rangée de personnages immobiles devant le joueur
+ *     "minecraft:iron_axe", "head": "heraliz_armory:rempart_head"}, "curios": {"belt": "heraliz_armory:rempart_vest"}}} : une
+ *     rangée de personnages immobiles devant le joueur
  *     ({@code lacet} 0 : de face, 180 : de dos) ; remplace la rangée d'avant ; liste vide : plus personne.</li>
  * </ul>
- * Traits et valeurs : ceux de {@code Trait} et {@code Catalog} (noms en anglais, ou numéro).
+ * Traits et valeurs : ceux de {@code Trait} et {@code Catalog} (noms en anglais, ou numéro). Cases d'objets : {@code mainhand},
+ * {@code offhand}, {@code head}, {@code chest}, {@code legs}, {@code feet} ; cases de Curios : {@code mask} (visage),
+ * {@code belt} (gilet), {@code hands} (gants), {@code knees} (genouillères), {@code body} (combinaison), {@code bracelet},
+ * {@code back} (sac).
  */
 final class Persos {
     private static final List<Entity> RANGEE = new ArrayList<>();
@@ -67,10 +76,27 @@ final class Persos {
                     p.setItemSlot(EquipmentSlot.byName(piece.getKey()), objet(mc, piece.getValue().getAsString()));
                 }
             }
+            if (o.has("curios")) curios(mc, p, o.getAsJsonObject("curios"));
             p.setId(-7000 - i++);
             mc.level.addPlayer(p.getId(), p);
             RANGEE.add(p);
         }
+    }
+
+    /** Pièces des cases de Curios (gilet, gants, masque…) : le serveur ne les envoie pas pour ces personnages, on les pose ici. */
+    private static void curios(Minecraft mc, AbstractClientPlayer p, JsonObject pieces) throws ReflectiveOperationException {
+        Object acces = Class.forName("top.theillusivec4.curios.api.CuriosApi").getMethod("getCuriosInventory", LivingEntity.class).invoke(null, p);
+        Object inventaire = ((LazyOptional<?>) acces).resolve().orElseThrow(() -> new IllegalStateException("pas d'inventaire Curios"));
+        Class<?> api = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler");
+        var creer = Class.forName("top.theillusivec4.curios.common.inventory.CurioStacksHandler").getConstructor(api, String.class);
+        Map<String, Object> cases = new LinkedHashMap<>();
+        for (var piece : pieces.entrySet()) {
+            Object c = creer.newInstance(inventaire, piece.getKey());
+            Object piles = Class.forName("top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler").getMethod("getStacks").invoke(c);
+            ((IItemHandlerModifiable) piles).setStackInSlot(0, objet(mc, piece.getValue().getAsString()));
+            cases.put(piece.getKey(), c);
+        }
+        api.getMethod("setCurios", Map.class).invoke(inventaire, cases);
     }
 
     private static net.minecraft.world.item.ItemStack objet(Minecraft mc, String texte) {
