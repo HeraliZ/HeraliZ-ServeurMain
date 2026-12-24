@@ -22,8 +22,12 @@ import fabriquer_meubles as F  # noqa: E402
 
 ICI = Path(__file__).resolve().parent
 FAMILLES = [("usine", ("energie", "commande"), 512), ("quai", ("usine", "port", "camp"), 512), ("jardin", ("jardin",), 512),
-            ("rue", ("signalisation", "rue", "poteaux"), 512), ("desert", ("desert",), 512)]        # image, programmes, taille
+            ("rue", ("signalisation", "rue", "poteaux"), 512), ("desert", ("desert",), 512),
+            ("epaves", ("epaves",), 512)]        # image, programmes, taille
 JAVA = ICI.parents[1] / "src/commun/java/fr/heraliz/decors/BlocsRue2.java"
+
+
+AILLEURS = {"epaves": "heralisz_utils"}                                                                       # image : autre mod, dont les blocs existent déjà (ni Java, ni noms, ni états)
 
 
 def charger(nom):
@@ -40,7 +44,11 @@ def main():
     for image, programmes, taille in FAMILLES:
         avant = set(A.FACES)
         for q in programmes: charger(q)
-        L = [A.FACES[n]() for n in A.FACES if n not in avant]; tous += L
+        L = [A.FACES[n]() for n in A.FACES if n not in avant]
+        if image in AILLEURS:
+            if not a.familles or image in a.familles: ailleurs(image, AILLEURS[image], L, taille, a.copie)
+            continue
+        tous += L
         if a.familles and image not in a.familles: continue
         P = A.Planche(image, L, taille).peindre(); t = "heraliz_decors:block/rue2/" + image
         f = B / f"textures/block/rue2/{image}.png"; Image.fromarray(P.img, "RGBA").save(f, optimize=True); faits.append(f); f = M / f"{image}.mtl"; F.ecrire(f, F.MTL.format(t=t)); faits.append(f)
@@ -59,6 +67,27 @@ def main():
     if a.copie:
         for f in faits: c = a.copie / f.relative_to(B); c.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(f, c)
     print("[rue2]", len(tous), "objets,", sum(m.compte() for m in tous), "faces"); return tous
+
+
+def modele(ns, chemin, planche, m, particule):
+    """Fichier de modèle d'un maillage ; percé seulement s'il a des trous."""
+    troue = any((planche.img[f.source.y:f.source.y + f.source.ph, f.source.x:f.source.x + f.source.pw, 3] < 128).any() for f in m.faces)
+    return {"loader": "forge:obj", "model": f"{ns}:models/block/{chemin}.obj", "flip_v": False, "automatic_culling": False, "shade_quads": True, "emissive_ambient": True, "ambientocclusion": False,
+            "render_type": "minecraft:cutout_mipped" if troue else "minecraft:solid", "textures": {"particle": particule}}
+
+
+def ailleurs(image, ns, L, taille, copie):
+    """Blocs déjà en jeu d'un autre mod : on ne refait que leur image et leurs modèles (et leurs versions de loin, « _loin »)."""
+    B = A.ASSETS.parent / ns; M = B / "models/block"; P = A.Planche(image, L, taille).peindre(); t = f"{ns}:block/{image}"; faits = [B / f"textures/block/{image}.png", M / f"{image}/{image}.mtl"]
+    for f in faits: f.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(P.img, "RGBA").save(faits[0], optimize=True); F.ecrire(faits[1], F.MTL.format(t=t))
+    for m in L:
+        o = M / f"{image}/{m.nom}.obj"; j = M / f"{m.nom}.json"; F.ecrire(o, m.obj(image).replace("outils/meubles", "outils/rue2")); d = modele(ns, f"{image}/{m.nom}", P, m, F.PARTICULE[m.matiere])
+        if not m.nom.endswith("_loin"): d["display"] = F.affichage(m)
+        F.ecrire(j, json.dumps(d, indent=1) + "\n"); faits += [o, j]
+    if copie:
+        for f in faits: c = copie.parent / ns / f.relative_to(B); c.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(f, c)
+    print(f"[rue2] {image} ({ns}) : {', '.join('%s %d' % (m.nom, m.compte()) for m in L)} faces ; image {taille} x {taille} remplie à {P.plein:.0%} (finesse x {P.k:.2f})")
 
 
 def langues(L, B):

@@ -64,7 +64,7 @@ public final class Legers {
     private Legers() {}
 
     /** Mods dont les modèles peuvent avoir une version « _loin ». */
-    private static final String[] MODS = {"heraliz_decors"};
+    private static final String[] MODS = {"heraliz_decors", "heralisz_utils"};
     /** Blocs dont la version légère se calcule toute seule (noms de classe : le noyau ne dépend d'aucun autre module). */
     private static final List<String> MEUBLES = List.of("fr.heraliz.decors.bloc.Meuble", "fr.heraliz.decors.bloc.MeubleRue");
     /**

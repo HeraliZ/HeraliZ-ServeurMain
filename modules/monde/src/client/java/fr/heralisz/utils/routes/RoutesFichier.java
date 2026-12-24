@@ -25,6 +25,9 @@ final class RoutesFichier {
     static final class Bande {
         final byte type;
         final float largeur, plein, creux;
+        /** Demi-largeur de la route sous une ligne d'axe (0 : sans objet) ; ou bords de la route à vérifier : x, z, normale. */
+        final float demi;
+        final float[] temoins;
         final boolean blanche, fermee;
         final int matiere, n;
         final double longueur;
@@ -39,6 +42,10 @@ final class RoutesFichier {
             creux = d == null ? 0 : d.get(1).getAsInt() / 100f;
             blanche = o.has("r");
             matiere = o.has("m") ? o.get("m").getAsInt() : 0;
+            demi = o.has("c") ? o.get("c").getAsInt() / 100f : 0;
+            JsonArray v = o.has("v") ? o.getAsJsonArray("v") : null;
+            temoins = v == null ? null : new float[v.size()];
+            for (int i = 0; v != null && i < temoins.length; i++) temoins[i] = v.get(i).getAsInt() / 100f;
             JsonArray p = o.getAsJsonArray("p");
             n = p.size() / 3;
             x = new float[n];

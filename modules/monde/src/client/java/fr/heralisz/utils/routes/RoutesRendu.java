@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import fr.heraliz.decors.BlocsCouches;
 import fr.heraliz.decors.bloc.Couche;
 import fr.heralisz.utils.HeraliszUtils;
 import fr.heralisz.utils.train.Reseau;
@@ -40,7 +41,8 @@ import org.joml.Matrix4f;
  * on s'en approche, au plus un par image, libéré au loin. Rien n'est recalculé à chaque image : on regarde seulement, à
  * tour de rôle, si la lumière ou les blocs d'un carré ont changé, et on ne le refait que dans ce cas.
  * <p>
- * Les blocs de route restent dessous (on marche sur eux) : si l'un d'eux a été creusé ou recouvert, rien n'est dessiné là.
+ * Les blocs de route restent dessous (on marche sur eux) et font foi : là où ils ne sont pas exactement à la place prévue
+ * (rue déplacée, route creusée ou recouverte, autre carte), rien n'est dessiné.
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, value = Dist.CLIENT)
 public final class RoutesRendu {
@@ -49,6 +51,8 @@ public final class RoutesRendu {
     static final int CARRE = 48;
     /** Bordure (largeur), dessus du trottoir au-dessus de la chaussée, bas des faces cachées. */
     private static final double BORDURE = 0.32, TROTTOIR = 0.20, JUPE = 0.12;
+    /** Contrôle du bord : distance en dedans et en dehors où l'on regarde le bloc (une case en biais en couvre 1,41). */
+    private static final double MARGE = 1.5;
     private static final Long2ObjectOpenHashMap<Carre> CARRES = new Long2ObjectOpenHashMap<>();
     private static RoutesFichier fichier;
     private static ClientLevel monde;
@@ -209,15 +213,42 @@ public final class RoutesRendu {
 
     private static final BlockPos.MutableBlockPos POS = new BlockPos.MutableBlockPos();
 
-    /** Dessus de la couche de route sous ce point (y attendu à un bloc près), ou NaN si la route n'est plus là. */
+    /** Dessus de la chaussée (goudron, pavés) sous ce point, y attendu à un bloc près ; NaN s'il n'y en a pas ou plus. */
     private static double dessus(ClientLevel lvl, double x, double y, double z) {
         int bx = Mth.floor(x), by = Mth.floor(y + 0.6), bz = Mth.floor(z);
         for (int k = 0; k < 3; k++) {
             BlockState s = lvl.getBlockState(POS.set(bx, by - k, bz));
             if (s.isAir()) continue;
-            return s.getBlock() instanceof Couche ? by - k + s.getValue(Couche.NIVEAU) / 8.0 : Double.NaN;
+            return s.is(BlocsCouches.ASPHALTE.get()) || s.is(BlocsCouches.ASPHALTE_USE.get()) || s.is(BlocsCouches.PAVE.get())
+                    ? by - k + s.getValue(Couche.NIVEAU) / 8.0 : Double.NaN;
         }
         return Double.NaN;
+    }
+
+    private static boolean chaussee(ClientLevel lvl, double x, double y, double z) {
+        return !Double.isNaN(dessus(lvl, x, y, z));
+    }
+
+    /**
+     * Le bord de la route est-il bien ici dans CE monde ? De la chaussée 1,5 bloc en dedans, plus de chaussée 1,5 bloc en
+     * dehors. Sinon (rue déplacée depuis que le mod a été fabriqué, route creusée, autre carte) rien n'est dessiné : jamais
+     * une bordure ou une ligne au mauvais endroit.
+     */
+    private static boolean bord(ClientLevel lvl, double x, double y, double z, double nx, double nz) {
+        return chaussee(lvl, x - nx * MARGE, y, z - nz * MARGE) && !chaussee(lvl, x + nx * MARGE, y, z + nz * MARGE);
+    }
+
+    /** Une ligne de peinture n'est tracée que si les deux bords de sa route sont à leur place. */
+    private static boolean enPlace(RoutesFichier.Bande q, Repere a, Repere b, ClientLevel lvl) {
+        if (q.temoins != null) {
+            for (int i = 0; i + 3 < q.temoins.length; i += 4) {
+                if (!bord(lvl, q.temoins[i], a.y, q.temoins[i + 1], q.temoins[i + 2], q.temoins[i + 3])) return false;
+            }
+            return true;
+        }
+        if (q.demi <= 0) return true;
+        double x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, z = (a.z + b.z) / 2;
+        return bord(lvl, x + a.nx * q.demi, y, z + a.nz * q.demi, a.nx, a.nz) && bord(lvl, x - a.nx * q.demi, y, z - a.nz * q.demi, -a.nx, -a.nz);
     }
 
     /** Lumière à un point du sol : le plus clair de deux hauteurs (un mur voisin ne l'éteint pas). */
@@ -238,9 +269,9 @@ public final class RoutesRendu {
             RoutesFichier.Bande b = f.bandes[m.t[i]];
             for (int p = m.t[i + 1]; p < m.t[i + 2]; p += 4) {
                 b.point(p + 0.5, R);
-                double d = dessus(lvl, R[0], R[1], R[2]);
+                BlockState s = lvl.getBlockState(POS.set(R[0], R[1] - 0.3, R[2]));
                 h = h * 31 + lumiere(lvl, R[0], R[1], R[2]);
-                h = h * 31 + (Double.isNaN(d) ? 1 : (int) Math.round(d * 8));
+                h = h * 31 + net.minecraft.world.level.block.Block.getId(s);
             }
         }
         return h;
@@ -305,6 +336,13 @@ public final class RoutesRendu {
             for (int p = p0; p < p1; p++) {                                   // un pas = un mètre
                 double s1 = Math.min(p + 1, q.longueur);
                 if (peinture) {
+                    b.lire(q, s1, lvl);
+                    if (!enPlace(q, a, b, lvl)) {
+                        Repere t = a;
+                        a = b;
+                        b = t;
+                        continue;
+                    }
                     double sm = Math.min(p + 0.5, q.longueur);
                     b.lire(q, sm, lvl);
                     faces += peindre(bb, q, a, b, p, sm, ligne, lvl);
@@ -321,8 +359,7 @@ public final class RoutesRendu {
                     continue;
                 }
                 b.lire(q, s1, lvl);
-                double mx = (a.x + b.x) / 2 - a.nx * 0.45, mz = (a.z + b.z) / 2 - a.nz * 0.45;
-                if (!Double.isNaN(dessus(lvl, mx, (a.y + b.y) / 2, mz))) {
+                if (bord(lvl, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, a.nx, a.nz)) {
                     float v1 = (float) ((s1 - p) * 16);
                     int h = (p * 7919 ^ c.m.t[i] * 104729) & 0x7fffffff;
                     if (q.type == RoutesFichier.RIVE) {
