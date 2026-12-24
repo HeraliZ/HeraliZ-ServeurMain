@@ -246,14 +246,14 @@ public final class Urne extends Design {
         lock = new Padlock(ps);
         lock.build(detail);
         Mesh[] k = KeySmith.build(GOLD, NAVY, 0.5f, (kb, kg) -> {
-            // tete de cle : enveloppe de vote scellee
-            kb.push().translate(0, 3.0f, 0).rotateX(90).scale(2.6f);
+            // tete de cle : enveloppe de vote scellee, posee sur la bague (elle flottait au-dessus)
+            kb.push().translate(0, 1.5f, 0).rotateX(90).scale(2.6f);
             envelope(kb);
             kb.pop();
-            kb.push().translate(0, 3.0f, 0.3f).rotateX(90);
+            kb.push().translate(0, 1.5f, 0.3f).rotateX(90);
             kb.cylinder(0.5f, 0, 0.15f, 12, GOLD, null, GOLD);
             kb.pop();
-            kg.push().translate(0, 3.0f, 0.35f).rotateX(90);
+            kg.push().translate(0, 1.5f, 0.35f).rotateX(90);
             kg.cylinder(0.65f, -0.05f, 0.25f, 12, Mat.WHITE, Mat.WHITE, Mat.WHITE);
             kg.pop();
         });

@@ -186,7 +186,7 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
         sg.pop();
         signGlow = sg.build();
         MeshBuilder bu = new MeshBuilder();
-        Salon.lampeAllumee(bu, LAMP, LAMPE_X, LAMPE_Z, LAMPE_PENCHE, seg(16), BULB);
+        Salon.lampeAllumee(bu, LAMP, LAMPE_X, LAMPE_Z, LAMPE_PENCHE, seg(12), BULB);
         bulb = bu.build();
 
         cards = new CardMeshes(R_CARDS, BACK_CARD, WHITE, CARD_W, CARD_H);
@@ -278,7 +278,8 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
             for (int i = 0; i < t.dealerSize; i++) {
                 float[] c = dealerCard(i);
                 int card = t.dealer[i];
-                float[] gp = card(s, p, out, card, t.dealerTicks[i], c[0], TOP + 0.09f, c[1], 8, i == 1, t.revealTick);
+                // (chaque carte un peu au-dessus de la precedente, comme chez le joueur : a plat, leurs bords scintillaient)
+                float[] gp = card(s, p, out, card, t.dealerTicks[i], c[0], TOP + 0.09f + i * 0.06f, c[1], 8, i == 1, t.revealTick);
                 if (gp != null) glovePos = gp;
             }
             // ---- mises (jetons) : ramassees ou payees au reglement

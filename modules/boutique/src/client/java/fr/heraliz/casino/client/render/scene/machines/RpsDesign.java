@@ -21,41 +21,38 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.v;
 
 /**
- * Pierre-feuille-ciseaux dans un bunker : un vieux touret de cable sert de table, un tableau des scores a LED de
- * recuperation est visse dessus, une lampe a petrole eclaire le tout. Les deux joueurs se tiennent debout de chaque
- * cote, mains dans le dos pendant le "CHI - FOU - MI", puis sortent leur objet et le jettent sur la table :
- * la pierre ecrase les ciseaux, la feuille recouvre la pierre, les ciseaux decoupent la feuille.
+ * Pierre-feuille-ciseaux du casino clandestin (24/12, refait) : une table haute ronde, pied d'acajou tourne cercle de laiton,
+ * feutre vert a filets dores, bourrelet de cuir. Un tableau de verre noir dans son cadre d'acajou se dresse derriere, une lampe
+ * a petrole de laiton eclaire le tout ; un tapis de laine marque la place de chaque joueur (A en rouge, B en bleu). Les deux
+ * joueurs se tiennent debout de chaque cote, mains dans le dos pendant le "CHI - FOU - MI", puis sortent leur objet et le
+ * jettent sur la table : la pierre ecrase les ciseaux, la feuille recouvre la pierre, les ciseaux decoupent la feuille.
  */
 public final class RpsDesign extends MachineDesign<RpsView> {
-    // ---- atlas (x, y, largeur, hauteur) : partage avec tools/textures (PaintRps)
-    public static final int[] R_WOOD = {0, 0, 512, 512};
-    public static final int[] R_RUST = {512, 0, 256, 256};
-    public static final int[] R_METAL = {768, 0, 256, 256};
-    public static final int[] R_TOP = {512, 256, 256, 256};
-    public static final int[] R_STONE = {768, 256, 256, 256};
-    public static final int[] R_MAT_A = {0, 512, 256, 256};
-    public static final int[] R_MAT_B = {256, 512, 256, 256};
-    public static final int[] R_PAPER = {512, 512, 256, 256};
-    public static final int[] R_STEEL = {768, 512, 128, 128};
-    public static final int[] R_HANDLE = {896, 512, 128, 128};
-    public static final int[] R_LED = {768, 640, 128, 128};
-    public static final int[] R_DARK = {896, 640, 128, 64};
-    public static final int[] R_GLASS = {896, 704, 128, 64};
-    public static final int[] R_BOARD = {0, 768, 512, 256};
-    public static final int[] R_CABLE = {512, 768, 256, 128};
-    public static final int[] R_CAN = {512, 896, 256, 128};
-    public static final int[] R_FLAME = {768, 768, 128, 128};
-    public static final int[] R_BRASS = {896, 768, 128, 128};
+    // ---- atlas (x, y, largeur, hauteur) : peint par outils/tables/pfc.py (memes rectangles)
+    public static final int[] R_TOP = {0, 0, 512, 512};
+    public static final int[] R_MAT_A = {512, 0, 256, 256};
+    public static final int[] R_MAT_B = {768, 0, 256, 256};
+    public static final int[] R_BOARD = {512, 256, 512, 256};
+    public static final int[] R_PAPER = {0, 512, 256, 256};
+    public static final int[] R_STONE = {256, 512, 256, 256};
+    public static final int[] R_WOOD = {512, 512, 256, 128};
+    public static final int[] R_CUIR = {768, 512, 256, 128};
+    public static final int[] R_LAITON = {512, 640, 128, 128};
+    public static final int[] R_TUBE = {640, 640, 128, 128};
+    public static final int[] R_STEEL = {768, 640, 128, 128};
+    public static final int[] R_HANDLE = {896, 640, 64, 64};
+    public static final int[] R_DARK = {960, 640, 64, 64};
+    public static final int[] R_GLASS = {960, 704, 64, 64};
+    public static final int[] R_FLAME = {0, 768, 128, 128};
+    public static final int[] R_PLINTHE = {128, 768, 128, 128};
 
-    static final Mat WOOD = Mats.tri(R_WOOD, 20), RUST = Mats.tri(R_RUST, 10), METAL = Mats.tri(R_METAL, 10);
-    static final Mat TOP = Mats.fit(R_TOP), STONE = Mats.tri(R_STONE, 3), MAT_A = Mats.fit(R_MAT_A);
-    static final Mat MAT_B = Mats.fit(R_MAT_B), PAPER = Mats.fit(R_PAPER), STEEL = Mats.tri(R_STEEL, 4);
-    static final Mat HANDLE = Mats.tri(R_HANDLE, 4), LED = Mats.fit(R_LED), DARK = Mats.tri(R_DARK, 6);
-    static final Mat GLASS = Mats.fit(R_GLASS), BOARD = Mats.fit(R_BOARD), CABLE = Mats.tri(R_CABLE, 6);
-    static final Mat CAN = Mats.fit(R_CAN), FLAME = Mats.fit(R_FLAME), BRASS = Mats.tri(R_BRASS, 6);
+    static final Mat TOP = Mats.fit(R_TOP), MAT_A = Mats.fit(R_MAT_A), MAT_B = Mats.fit(R_MAT_B), BOARD = Mats.fit(R_BOARD), PAPER = Mats.fit(R_PAPER);
+    static final Mat STONE = Mats.tri(R_STONE, 5), WOOD = Mats.tri(R_WOOD, 20), CUIR = Mats.tri(R_CUIR, 5), LAITON = Mats.tri(R_LAITON, 6), TUBE = Mats.tri(R_TUBE, 6);
+    static final Mat STEEL = Mats.tri(R_STEEL, 4), HANDLE = Mats.tri(R_HANDLE, 4), DARK = Mats.tri(R_DARK, 6), GLASS = Mats.fit(R_GLASS), FLAME = Mats.fit(R_FLAME);
+    static final Mat PLINTHE = Mats.tri(R_PLINTHE, 12);
 
-    /** Plateau du touret, rayon et hauteur. */
-    static final float CX = 8, CZ = 8, TOP_Y = 12, TOP_R = 7.2f;
+    /** Centre et hauteur du plateau, rayon du feutre (le bord de sa tuile). */
+    static final float CX = 8, CZ = 8, TOP_Y = 12, TOP_R = 6.7f;
     /** Places des joueurs (debout), mains approximatives au moment du lancer. */
     static final float[] HAND_A = {-2.5f, 20.5f, 9.6f}, HAND_B = {18.5f, 20.5f, 6.4f};
     /** Objets poses sur la table (A a gauche, B a droite). */
@@ -79,78 +76,57 @@ public final class RpsDesign extends MachineDesign<RpsView> {
     @Override
     protected void build() {
         MeshBuilder b = new MeshBuilder();
-        // ---- touret de cable : deux flasques en planches, noyau enroule de cable noir
-        b.push().translate(CX, 0, CZ);
-        b.cylinder(7.0f, 0, 1.3f, seg(30), WOOD, WOOD, WOOD);
-        b.cylinder(3.0f, 1.3f, 10.6f, seg(18), WOOD, null, null);
-        for (int k = 0; k < 11; k++) {
-            b.push().translate(0, 1.85f + k * 0.8f, 0).rotateY(k * 33);
-            b.torus(3.45f, 0.42f, seg(22), 6, 0, 360, CABLE);
-            b.pop();
+        // ---- pied tourne : socle peint, colonne d'acajou, bagues de laiton, dessous et chant du plateau
+        int n = seg(44), d0 = b.mark();
+        Salon.tournee(b, CX, CZ, new float[][]{{4.9f, 0}, {4.9f, 0.55f}, {4.55f, 0.85f}}, n, PLINTHE, 4, 1, 0, false);
+        Salon.tournee(b, CX, CZ, new float[][]{{4.55f, 0.85f}, {3.2f, 1.2f}, {1.95f, 1.75f}, {1.5f, 2.3f}, {1.3f, 3.4f}, {1.65f, 5.4f}, {1.7f, 6.4f}, {1.3f, 8.4f}, {1.25f, 9.1f}, {2.1f, 9.9f}, {3.6f, 10.45f}},
+                n, WOOD, 4, 1, 0, true);
+        for (float[] q : new float[][]{{1.95f, 1.72f}, {1.25f, 9.05f}}) {
+            Salon.tournee(b, CX, CZ, new float[][]{{q[0], q[1] - 0.22f}, {q[0] + 0.24f, q[1]}, {q[0], q[1] + 0.22f}}, n, LAITON, 3, 0.2f, 0.8f, true);
         }
-        b.cylinder(TOP_R, 10.6f, TOP_Y, seg(30), WOOD, WOOD, TOP);
-        // cerclage de fer et boulons
-        b.hollowCylinder(TOP_R + 0.12f, TOP_R - 0.05f, 10.85f, 11.55f, seg(30), RUST);
-        for (int k = 0; k < 8; k++) {
-            double a = Math.PI * 2 * k / 8 + 0.2;
-            b.push().translate((float) Math.cos(a) * 6.1f, TOP_Y, (float) Math.sin(a) * 6.1f);
-            b.rivet(0.32f, 0.2f, RUST);
-            b.pop();
+        Salon.degrade(b, d0, 0, 0.6f, 9);
+        Salon.tournee(b, CX, CZ, new float[][]{{3.6f, 10.45f}, {6.7f, 10.6f}, {7.45f, 10.85f}, {7.55f, 11.2f}, {7.55f, TOP_Y}}, n, WOOD, 6, 1, 0, false);
+        Salon.tournee(b, CX, CZ, new float[][]{{7.53f, 10.95f}, {7.72f, 11.12f}, {7.53f, 11.3f}}, n, LAITON, 6, 0.2f, 0.8f, true);
+        // ---- bourrelet de cuir autour du feutre
+        float[][] cercle = new float[121][];
+        for (int i = 0; i <= 120; i++) {
+            double a = Math.PI * 2 * (i % 120) / 120;
+            cercle[i] = new float[]{CX + 7.0f * (float) Math.cos(a), CZ + 7.0f * (float) Math.sin(a)};
         }
-        // trou central du touret (tube de fer)
-        b.push().translate(0, TOP_Y - 0.05f, 0);
-        b.hollowCylinder(0.9f, 0.62f, 0, 0.12f, seg(14), RUST);
-        b.pop();
-        b.pop();
-        // ---- tableau des scores : tube visse au plateau, caisson de tole
-        b.push().translate(CX, TOP_Y, 1.5f);
-        b.cylinder(0.45f, 0, BY0 - TOP_Y + 0.5f, seg(10), RUST, null, RUST);
-        b.cylinder(0.85f, 0, 0.35f, seg(12), RUST, null, RUST);
-        b.pop();
-        b.bevelBox(BX0 - 0.5f, BY0 - 0.5f, 0.5f, BX1 + 0.5f, BY1 + 0.5f, BZ - 0.05f, 0.3f, METAL);
-        // visserie et petit auvent
-        b.bevelBox(BX0 - 0.7f, BY1 + 0.4f, 0.3f, BX1 + 0.7f, BY1 + 0.75f, BZ + 0.6f, 0.1f, RUST);
-        for (float x : new float[]{BX0 - 0.1f, BX1 + 0.1f}) {
-            for (float y : new float[]{BY0, BY1}) {
-                b.push().translate(x, y, BZ - 0.05f).rotateX(90);
-                b.rivet(0.22f, 0.12f, RUST);
-                b.pop();
-            }
-        }
-        // cable electrique qui pend du tableau
-        float[][] cable = {p(BX1 - 0.8f, BY0 - 0.4f, 1.4f), p(BX1 + 0.4f, BY0 - 3f, 1.6f), p(BX1 + 0.2f, BY0 - 7f, 1.9f), p(13.4f, TOP_Y + 0.2f, 2.3f)};
-        b.tube(cable, new float[]{0.16f, 0.16f, 0.16f, 0.16f}, 6, CABLE, true, true, 0, false);
-        // ---- tapis caoutchouc aux places des joueurs
-        b.box6(-17, 0, 3, -7, 0.18f, 13, WOOD, WOOD, null, MAT_A, WOOD, WOOD);
-        b.box6(23, 0, 3, 33, 0.18f, 13, WOOD, WOOD, null, MAT_B, WOOD, WOOD);
-        // ---- lampe a petrole (socle, cheminee, anse)
-        b.push().translate(LAMP[0], LAMP[1], LAMP[2]);
-        b.cylinder(1.05f, 0, 0.55f, seg(14), BRASS, null, BRASS);
-        b.cylinder(0.55f, 2.6f, 2.95f, seg(12), BRASS, BRASS, BRASS);
-        b.push().translate(0, 3.0f, 0).rotateZ(90);
-        b.torus(0.9f, 0.07f, seg(12), 4, 0, 180, BRASS);
-        b.pop();
+        Salon.accoudoir(b, cercle, TOP_Y + 0.2f, 0.78f, 0.72f, 10, detail < 1 ? 2 : 4, seg(12), CUIR, false);
+        // ---- tableau des scores : mat de laiton, cadre d'acajou, corniche et filet de laiton
+        Salon.tournee(b, CX, 1.5f, new float[][]{{1.0f, TOP_Y - 1.1f}, {1.0f, TOP_Y + 0.25f}, {0.5f, TOP_Y + 0.5f}}, seg(14), LAITON, 3, 0.1f, 0.9f, false);
+        Salon.tube(b, new float[][]{p(CX, TOP_Y + 0.4f, 1.5f), p(CX, BY0 - 0.4f, 1.5f)}, 0.36f, seg(10), TUBE, false);
+        b.bevelBox(BX0 - 0.7f, BY0 - 0.7f, 0.5f, BX1 + 0.7f, BY1 + 0.7f, BZ - 0.02f, 0.22f, WOOD);
+        for (float y : new float[]{BY0 - 0.2f, BY1}) b.box6(BX0 - 0.2f, y, BZ - 0.05f, BX1 + 0.2f, y + 0.2f, BZ + 0.1f, LAITON, LAITON, LAITON, LAITON, null, LAITON);
+        for (float x : new float[]{BX0 - 0.2f, BX1}) b.box6(x, BY0, BZ - 0.05f, x + 0.2f, BY1, BZ + 0.1f, LAITON, LAITON, null, null, null, LAITON);
+        b.bevelBox(BX0 - 0.95f, BY1 + 0.65f, 0.25f, BX1 + 0.95f, BY1 + 1.05f, BZ + 0.35f, 0.1f, LAITON);
+        // ---- tapis de laine aux places des joueurs
+        b.box6(-17, 0, 3, -7, 0.18f, 13, DARK, DARK, null, MAT_A, DARK, DARK);
+        b.box6(23, 0, 3, 33, 0.18f, 13, DARK, DARK, null, MAT_B, DARK, DARK);
+        // ---- lampe a petrole de laiton (reservoir, cage, chapeau, anse)
+        int ln = seg(14);
+        Salon.tournee(b, LAMP[0], LAMP[2], new float[][]{{1.0f, TOP_Y}, {1.15f, TOP_Y + 0.2f}, {1.05f, TOP_Y + 0.5f}, {0.62f, TOP_Y + 0.68f}, {0.55f, TOP_Y + 0.8f}}, ln, TUBE, 2, 0.1f, 0.9f, true);
+        Salon.tournee(b, LAMP[0], LAMP[2], new float[][]{{0.55f, TOP_Y + 2.6f}, {0.78f, TOP_Y + 2.72f}, {0.5f, TOP_Y + 2.98f}, {0.3f, TOP_Y + 3.3f}, {0, TOP_Y + 3.4f}}, ln, TUBE, 2, 0.1f, 0.9f, true);
         for (int k = 0; k < 4; k++) {
             double a = Math.PI / 2 * k + Math.PI / 4;
-            b.push().translate((float) Math.cos(a) * 0.82f, 0.5f, (float) Math.sin(a) * 0.82f);
-            b.cylinder(0.06f, 0, 2.2f, 4, BRASS, null, null);
-            b.pop();
+            float x = LAMP[0] + (float) Math.cos(a) * 0.86f, z = LAMP[2] + (float) Math.sin(a) * 0.86f;
+            Salon.tube(b, new float[][]{p(x, TOP_Y + 0.45f, z), p(x, TOP_Y + 2.7f, z)}, 0.06f, 4, LAITON, false);
         }
-        b.pop();
-        // ---- boite de conserve et douilles sur la table
-        b.push().translate(3.3f, TOP_Y, 11.6f);
-        b.cylinder(0.85f, 0, 1.7f, seg(14), CAN, RUST, RUST);
-        b.pop();
-        float[][] shells = {{10.5f, 12.4f, 30}, {11.4f, 13.1f, 95}, {4.2f, 4.4f, 160}};
-        for (float[] s : shells) {
-            b.push().translate(s[0], TOP_Y + 0.14f, s[1]).rotateY(s[2]).rotateZ(90);
-            b.cylinder(0.14f, -0.5f, 0.5f, 6, BRASS, BRASS, BRASS);
-            b.pop();
+        float[][] anse = new float[9][];
+        for (int i = 0; i <= 8; i++) {
+            double a = Math.PI * i / 8;
+            anse[i] = p(LAMP[0] + 0.95f * (float) Math.cos(a), TOP_Y + 2.7f + 1.35f * (float) Math.sin(a), LAMP[2]);
         }
-        Occlusion.bake(b, 0.35f, 3f, 0.4f, 0f);
+        Salon.tube(b, anse, 0.07f, 5, LAITON, false);
+        Occlusion.bake(b, 0.4f, 3f, 0.38f, 0f);
+        // feutre : pose apres l'ombrage (ses ombres sont peintes)
+        b.push().translate(CX, 0, CZ);
+        b.disc(TOP_R, TOP_Y - 0.03f, seg(44), TOP, true);
+        b.pop();
         body = b.build();
 
-        // ecran du tableau (fond sombre imprime)
+        // ecran du tableau (verre noir)
         MeshBuilder bf = new MeshBuilder();
         bf.face(BOARD, v(0, 0, 1), p(BX0, BY0, BZ), p(BX1, BY0, BZ), p(BX1, BY1, BZ), p(BX0, BY1, BZ));
         boardFace = bf.build();
@@ -212,7 +188,7 @@ public final class RpsDesign extends MachineDesign<RpsView> {
         return b.build();
     }
 
-    /** Anneau de prise en plastique rouge (cote +1 / -1). */
+    /** Anneau de prise rouge (cote +1 / -1). */
     private Mesh ring(int side) {
         MeshBuilder b = new MeshBuilder();
         b.push().translate(-0.9f, side > 0 ? 0.05f : -0.05f, -0.25f * side);
@@ -627,7 +603,7 @@ public final class RpsDesign extends MachineDesign<RpsView> {
         v.round = 2;
         v.scoreA = 1;
         v.scoreB = 1;
-        v.nameA = "Logan";
+        v.nameA = "Joueur";
         v.nameB = "Rival";
         // apercu hors-jeu : -Drpsdemo=0..3 (pierre/ciseaux, feuille/pierre, ciseaux/feuille, egalite)
         int demo = Integer.getInteger("rpsdemo", 0);

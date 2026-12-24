@@ -172,7 +172,7 @@ public final class Padlock {
     }
 
     private float keyGlowAmount(CrateState s) {
-        if (!s.active) return 0.15f + 0.1f * s.pulse(0.1f);
+        if (!s.active) return 0;   // au repos, laiton net (le voile de couleur le faisait virer au saumon)
         float t = s.t;
         return 0.2f + 0.8f * Ease.range(t, CrateAnim.KEY_IN, CrateAnim.UNLOCK) * (1 - Ease.range(t, CrateAnim.UNLOCK, CrateAnim.UNLOCK + 10));
     }

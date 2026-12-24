@@ -108,7 +108,7 @@ public final class RouletteDesign extends MachineDesign<RouletteView> {
         Salon.accoudoirBoucle(b, tour, TOP + 0.58f, 1.18f, 0.74f, 27, seg(12), CUIR);
         // ---- la roue : cuvette de bois tourne, cerclee de laiton
         b.push().translate(0, TOP, 0);
-        int sg = seg(56);
+        int sg = seg(80);
         Salon.tournee(b, WX, WZ, new float[][]{{12.35f, 0}, {12.5f, 0.4f}, {12.15f, 0.95f}, {11.95f, 1.5f}, {12.1f, 2.9f}}, sg, CUVE, 12, 1, 0, true);
         Salon.tournee(b, WX, WZ, new float[][]{{12.1f, 2.9f}, {12.32f, 3.2f}, {12.1f, 3.6f}, {11.6f, 3.78f}}, sg, LAITON, 8, 0.1f, 0.9f, true);
         Salon.tournee(b, WX, WZ, new float[][]{{11.6f, 3.78f}, {11.0f, 3.62f}, {10.5f, 3.05f}}, sg, CUVE, 12, 0, 0.5f, true);
@@ -147,16 +147,26 @@ public final class RouletteDesign extends MachineDesign<RouletteView> {
         // ---- feutre : pose apres l'ombrage, avec ses propres ombres (contre l'accoudoir et au pied de la roue)
         int f0 = b.mark();
         Salon.dessus(b, X0 + 0.9f, Z0 + 0.9f, X1 - 0.9f, Z1 - 0.9f, TOP, 14, FEUTRE);
-        float[][] bande = Salon.decoupe(Salon.boucle(X0 + 1.1f, Z0 + 1.1f, X1 - 1.1f, Z1 - 1.1f, 2.4f, detail < 1 ? 2 : 4), 14);
-        Salon.moulure(b, bande, new float[][]{{0.4f, TOP + 0.008f}, {-3.2f, TOP + 0.008f}}, FEUTRE, 14, 0, 0.25f, 1, false);
-        Salon.tournee(b, WX, WZ, new float[][]{{15.4f, TOP + 0.012f}, {13.4f, TOP + 0.012f}, {12.2f, TOP + 0.012f}}, seg(40), FEUTRE, 8, 0.2f, 0.45f, false);
+        // (ombre de l'accoudoir : quatre bandes en onglet, sombres sous le cuir, fondues dans le feutre)
+        float[][] bande = {{X0 + 0.7f, Z0 + 0.7f}, {X1 - 0.7f, Z0 + 0.7f}, {X1 - 0.7f, Z1 - 0.7f}, {X0 + 0.7f, Z1 - 0.7f}};
+        for (int k = 0; k < 4; k++) {
+            float[] a = bande[k], c = bande[(k + 1) % 4];
+            float dx = Math.signum(c[0] - a[0]), dz = Math.signum(c[1] - a[1]), w = 2.75f, lg = Math.abs(c[0] - a[0]) + Math.abs(c[1] - a[1]);
+            int n = (int) Math.ceil(lg / 12);
+            for (int q = 0; q < n; q++) {
+                float o0 = lg * q / n, o1 = lg * (q + 1) / n, i0 = w + (lg - 2 * w) * q / n, i1 = w + (lg - 2 * w) * (q + 1) / n;
+                b.face(FEUTRE, up, p(a[0] + dx * o0, TOP + 0.008f, a[1] + dz * o0), p(a[0] + dx * i0 - dz * w, TOP + 0.008f, a[1] + dz * i0 + dx * w),
+                        p(a[0] + dx * i1 - dz * w, TOP + 0.008f, a[1] + dz * i1 + dx * w), p(a[0] + dx * o1, TOP + 0.008f, a[1] + dz * o1));
+            }
+        }
+        Salon.tournee(b, WX, WZ, new float[][]{{14.1f, TOP + 0.016f}, {13.1f, TOP + 0.016f}, {12.2f, TOP + 0.016f}}, seg(40), FEUTRE, 8, 0.2f, 0.45f, false);
         b.shade(f0, (x, y, z, nx, ny, nz, c) -> {
             float k = 1;
             if (y > TOP + 0.004f) {
                 float bord = Math.min(Math.min(x - X0, X1 - x), Math.min(z - Z0, Z1 - z));
-                k = 0.45f + 0.55f * Math.min(1, Math.max(0, (bord - 1.1f) / 3f));
+                k = 0.45f + 0.55f * Math.min(1, Math.max(0, (bord - 1.1f) / 2.3f));
                 float r = (float) Math.hypot(x - WX, z - WZ);
-                if (y > TOP + 0.010f) k *= r < 12.8f ? 0.36f : r < 14 ? 0.80f : 1;
+                if (y > TOP + 0.010f) k *= r < 12.6f ? 0.36f : r < 13.6f ? 0.76f : 1;
             }
             c[0] = c[1] = c[2] = k;
         });
@@ -182,7 +192,7 @@ public final class RouletteDesign extends MachineDesign<RouletteView> {
         sgn.pop();
         signGlow = sgn.build();
         MeshBuilder bu = new MeshBuilder();
-        Salon.lampeAllumee(bu, LAMP, LAMPE_X, LAMPE_Z, LAMPE_PENCHE, seg(16), BULB);
+        Salon.lampeAllumee(bu, LAMP, LAMPE_X, LAMPE_Z, LAMPE_PENCHE, seg(12), BULB);
         bulb = bu.build();
 
         head37 = head(37);

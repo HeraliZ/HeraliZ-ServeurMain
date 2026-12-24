@@ -22,45 +22,47 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.v;
 
 /**
- * Le Demineur : un etabli de deminage bricole dans le bunker. Grosse caisse de transport kaki ("DANGER MINES" au
- * pochoir) posee sur deux chevrons, dessus en tole larmee rouillee, bac a sable cerne de piquets et de barbeles ou
- * reposent 5 x 5 plaques d'acier. Deux vieux pupitres a ecran vert (mines, multiplicateur, gain), un panneau emaille
- * "LE DEMINEUR" sous sa baladeuse. Chaque plaque choisie se retourne sur une emeraude ou sur une mine (explosion) ;
- * a la fin, toutes les mines sont devoilees.
+ * Le Demineur (24/12, refait) : table de deminage du casino clandestin. Caisson laque vert olive a panneaux filetes de laiton
+ * et plaque "DANGER MINES", chant d'acajou, dessus de tole larmee propre, bac de sable fin ou reposent 5 x 5 dalles
+ * emaillees marquees d'un point d'interrogation. Deux pupitres a ecran (mines, multiplicateur, gain), une enseigne emaillee
+ * "LE DEMINEUR" sous sa lampe d'atelier. Chaque dalle choisie se retourne sur une emeraude ou sur une mine (explosion) ; a la
+ * fin, toutes les mines sont devoilees.
  */
 public final class MinesDesign extends MachineDesign<MinesView> {
-    // ---- atlas : partage avec tools/textures (PaintMines)
-    public static final int[] R_CRATE = {0, 0, 512, 512};
+    // ---- atlas : peint par outils/tables/mines.py (memes rectangles)
+    public static final int[] R_PANNEAU = {0, 0, 256, 256};
+    public static final int[] R_PLAQUE = {256, 0, 256, 128};
+    public static final int[] R_WOOD = {256, 128, 256, 128};
     public static final int[] R_PLATE = {512, 0, 256, 256};
     public static final int[] R_TILE = {768, 0, 256, 256};
     public static final int[] R_OPEN = {512, 256, 256, 256};
-    public static final int[] R_RUST = {768, 256, 128, 128};
+    public static final int[] R_LAITON = {768, 256, 128, 128};
     public static final int[] R_SAND = {896, 256, 128, 128};
     public static final int[] R_GEM = {768, 384, 128, 128};
     public static final int[] R_MINE = {896, 384, 128, 128};
+    public static final int[] R_TUBE = {0, 256, 128, 128};
+    public static final int[] R_ACIER = {128, 256, 128, 128};
+    public static final int[] R_PLINTHE = {256, 256, 256, 128};
+    public static final int[] R_AMMO_FACE = {0, 384, 256, 128};
+    public static final int[] R_AMMO = {256, 384, 128, 128};
+    public static final int[] R_EMAIL = {384, 384, 64, 64};
+    public static final int[] R_FLAG = {448, 384, 64, 64};
+    public static final int[] R_CABLE = {384, 448, 64, 64};
+    public static final int[] R_DARK = {448, 448, 64, 64};
     public static final int[] R_SIGN = {0, 512, 512, 256};
     public static final int[] R_HAZARD = {512, 512, 256, 128};
     public static final int[] R_CASE = {768, 512, 128, 128};
     public static final int[] R_SCREEN = {896, 512, 128, 128};
     public static final int[] R_LED = {512, 640, 64, 64};
-    public static final int[] R_DARK = {576, 640, 64, 64};
     public static final int[] R_BULB = {640, 640, 64, 64};
-    public static final int[] R_FLAG = {704, 640, 64, 64};
-    public static final int[] R_CONCRETE = {768, 640, 128, 128};
-    public static final int[] R_AMMO = {896, 640, 128, 128};
-    public static final int[] R_STENCIL = {0, 768, 512, 128};
-    public static final int[] R_GLASS = {512, 768, 128, 64};
-    public static final int[] R_CABLE = {640, 768, 128, 64};
-    public static final int[] R_WOOD = {0, 896, 256, 128};
+    public static final int[] R_GLASS = {512, 704, 128, 64};
 
-    private static final Mat CRATE = Mats.tri(R_CRATE, 24), PLATE = Mats.tri(R_PLATE, 12), TILE = Mats.fit(R_TILE);
-    private static final Mat OPEN = Mats.fit(R_OPEN), RUST = Mats.tri(R_RUST, 8), SAND = Mats.tri(R_SAND, 8);
-    private static final Mat GEM = Mats.tri(R_GEM, 4), MINE = Mats.tri(R_MINE, 4), SIGN = Mats.fit(R_SIGN);
-    private static final Mat HAZARD = Mats.tri(R_HAZARD, 6), CASE = Mats.tri(R_CASE, 6), SCREEN = Mats.fit(R_SCREEN);
-    private static final Mat LED = Mats.fit(R_LED), DARK = Mats.tri(R_DARK, 8), BULB = Mats.fit(R_BULB);
-    private static final Mat FLAG = Mats.tri(R_FLAG, 4), CONCRETE = Mats.tri(R_CONCRETE, 8), AMMO = Mats.tri(R_AMMO, 6);
-    private static final Mat STENCIL = Mats.fit(R_STENCIL), GLASS = Mats.fit(R_GLASS), CABLE = Mats.tri(R_CABLE, 6);
-    private static final Mat WOOD = Mats.tri(R_WOOD, 12);
+    private static final Mat PANNEAU = Mats.fit(R_PANNEAU), PLAQUE = Mats.fit(R_PLAQUE), WOOD = Mats.tri(R_WOOD, 20), PLATE = Mats.tri(R_PLATE, 12);
+    private static final Mat TILE = Mats.fit(R_TILE), OPEN = Mats.fit(R_OPEN), LAITON = Mats.tri(R_LAITON, 6), TUBE = Mats.tri(R_TUBE, 6), SAND = Mats.tri(R_SAND, 8);
+    private static final Mat GEM = Mats.tri(R_GEM, 4), MINE = Mats.tri(R_MINE, 4), SIGN = Mats.fit(R_SIGN), ACIER = Mats.tri(R_ACIER, 6), PLINTHE = Mats.tri(R_PLINTHE, 16);
+    private static final Mat HAZARD = Mats.tri(R_HAZARD, 6), CASE = Mats.tri(R_CASE, 6), SCREEN = Mats.fit(R_SCREEN), DARK = Mats.tri(R_DARK, 8);
+    private static final Mat LED = Mats.fit(R_LED), BULB = Mats.fit(R_BULB), FLAG = Mats.tri(R_FLAG, 4), AMMO = Mats.tri(R_AMMO, 6), AMMO_FACE = Mats.fit(R_AMMO_FACE);
+    private static final Mat GLASS = Mats.fit(R_GLASS), CABLE = Mats.tri(R_CABLE, 6), EMAIL = Mats.tri(R_EMAIL, 4);
 
     static final float TOP = 12.6f, GCX = 8f, GCZ = 3.6f, STEP = 4.25f, TILE_S = 3.8f;
     /** Demi-cote du bac a sable. */
@@ -68,8 +70,9 @@ public final class MinesDesign extends MachineDesign<MinesView> {
     static final int GREEN = 0x3DF5A0, RED_RGB = 0xFF4D5E, GOLD_RGB = 0xFFD36A, PHOSPHOR = 0x8CFF7A, AMBER = 0xFFB040;
     /** Duree du retournement d'une plaque. */
     static final int FLIP = 8;
-    /** Baladeuse au-dessus du panneau. */
-    static final float[] LAMP = {8, TOP + 6.35f, -8.2f};
+    /** Ampoule de la lampe d'atelier, au-dessus de l'enseigne, tournee vers le joueur. */
+    static final float[] LAMP = {8, TOP + 7.1f, -8.2f};
+    private static final float LAMPE_PENCHE = 30;
 
     private Mesh body = Mesh.EMPTY, signGlow = Mesh.EMPTY, tile = Mesh.EMPTY, gem = Mesh.EMPTY, bomb = Mesh.EMPTY, beacons = Mesh.EMPTY;
     private Mesh screens = Mesh.EMPTY, glass = Mesh.EMPTY, bulb = Mesh.EMPTY, mineLed = Mesh.EMPTY;
@@ -88,6 +91,9 @@ public final class MinesDesign extends MachineDesign<MinesView> {
         return GCZ + (t / 5 - 2) * STEP;
     }
 
+    /** Hauteur du pied des pupitres : leur cadre passe tout entier au-dessus du plateau. */
+    private static final float PUPITRE_Y = TOP + 1.75f;
+
     /** Pupitres a ecran, de part et d'autre du bac. */
     private static float deskX(int side) {
         return side < 0 ? -8.6f : 24.6f;
@@ -102,104 +108,104 @@ public final class MinesDesign extends MachineDesign<MinesView> {
     @Override
     protected void build() {
         MeshBuilder b = new MeshBuilder();
-        float[] up = v(0, 1, 0), nz = v(0, 0, 1);
-        // ---- deux chevrons au sol, grosse caisse de transport kaki, cornieres et ferrures rouillees
-        for (float z : new float[]{-5.6f, 9.4f}) b.bevelBox(-13.4f, 0, z, 29.4f, 1.1f, z + 2.2f, 0.15f, WOOD);
-        b.bevelBox(-12.6f, 1.1f, -7.8f, 28.6f, TOP - 1.0f, 13.2f, 0.25f, CRATE);
-        for (float y : new float[]{1.7f, TOP - 3.2f}) b.bevelBox(-12.8f, y, -8f, 28.8f, y + 1.3f, 13.4f, 0.1f, CRATE);
-        BunkerKit.corners(b, -12.6f, 1.1f, -7.8f, 28.6f, TOP - 1.0f, 13.2f, 1.1f, RUST);
-        b.push().translate(8, 6.35f, 13.42f);
-        b.decalZ(STENCIL, 0, 0, 0, 26f, 6.5f);
+        float[] up = v(0, 1, 0);
+        // ---- caisson laque : cinq panneaux devant et derriere, trois sur les flancs ; plaque "DANGER MINES"
+        Salon.meuble(b, -12.6f, -7.8f, 28.6f, 13.2f, TOP - 1.5f, 5, 3, PANNEAU, PLINTHE, WOOD);
+        b.push().translate(8, 6.3f, 13.3f);
+        b.bevelBox(-6.6f, -1.7f, -0.12f, 6.6f, 1.7f, 0.14f, 0.06f, LAITON, new Mat[]{null, null, null, null, null, PLAQUE}, MeshBuilder.SKIP_NZ);
         b.pop();
-        // poignees de corde sur les flancs (barres rouillees)
-        for (float x : new float[]{-12.9f, 28.9f}) b.bevelBox(x - 0.25f, 6.2f, 0.4f, x + 0.25f, 6.8f, 5.0f, 0.1f, RUST);
-        // ---- dessus : tole larmee, chant rouille, bande de danger ecaillee devant
-        b.bevelBox(-14.6f, TOP - 1.0f, -10.2f, 30.6f, TOP, 14.8f, 0.2f, RUST, new Mat[]{null, null, null, PLATE, null, null}, 0);
-        b.bevelBox(-14.8f, TOP - 1.05f, 14.4f, 30.8f, TOP + 0.12f, 15f, 0.12f, HAZARD);
-        BunkerKit.rivetsX(b, -13.6f, 29.6f, TOP - 0.5f, 14.82f, 12, 0.2f, RUST);
-        // ---- bac a sable : cadre de planches grises, sable, quatre piquets et deux rangs de fil barbele
+        // ---- plateau : chant d'acajou aux coins ronds, jonc de laiton, tole larmee, bande de danger devant
+        float[][] tour = Salon.boucle(-14.6f, -10.2f, 30.6f, 14.8f, 1.8f, detail < 1 ? 2 : 4);
+        float perim = Salon.longueurs(tour)[tour.length - 1], pas = perim / Math.round(perim / 20f);
+        float[][] chant = Salon.decoupe(tour, pas);
+        Salon.moulure(b, chant, new float[][]{{-0.5f, TOP - 1.5f}, {-0.05f, TOP - 1.4f}, {0.05f, TOP - 1.25f}, {0.05f, TOP - 0.05f}, {-0.1f, TOP + 0.08f}, {-0.8f, TOP + 0.08f}}, WOOD, pas, 0.92f, 0.55f, 1, false);
+        Salon.moulure(b, chant, new float[][]{{0.04f, TOP - 0.95f}, {0.24f, TOP - 0.72f}, {0.04f, TOP - 0.5f}}, LAITON, pas, 0.2f, 0.8f, 1, true);
+        Salon.dessus(b, -14.0f, -9.6f, 30.0f, 14.1f, TOP, 6, PLATE);
+        Salon.dessus(b, -14.0f, 13.45f, GCX - BAC - 0.75f, 14.1f, TOP + 0.03f, 6, HAZARD);
+        Salon.dessus(b, GCX + BAC + 0.75f, 13.45f, 30.0f, 14.1f, TOP + 0.03f, 6, HAZARD);
+        // ---- bac : cadre d'acajou, sable fin, quatre piquets de laiton et deux rangs de cable d'acier
         float g = BAC;
-        b.face(SAND, up, p(GCX - g, TOP + 0.05f, GCZ + g), p(GCX + g, TOP + 0.05f, GCZ + g), p(GCX + g, TOP + 0.05f, GCZ - g), p(GCX - g, TOP + 0.05f, GCZ - g));
-        // (devant, c'est le rebord de la table et sa bande de danger qui ferment le bac)
-        b.bevelBox(GCX - g - 0.7f, TOP, GCZ - g - 0.7f, GCX + g + 0.7f, TOP + 0.62f, GCZ - g, 0.08f, WOOD);
-        b.bevelBox(GCX - g - 0.7f, TOP, GCZ - g, GCX - g, TOP + 0.62f, GCZ + g - 0.05f, 0.08f, WOOD);
-        b.bevelBox(GCX + g, TOP, GCZ - g, GCX + g + 0.7f, TOP + 0.62f, GCZ + g - 0.05f, 0.08f, WOOD);
+        Salon.dessus(b, GCX - g, GCZ - g, GCX + g, 14.1f, TOP + 0.05f, 8, SAND);
+        b.bevelBox(GCX - g - 0.75f, TOP, GCZ - g - 0.75f, GCX + g + 0.75f, TOP + 0.66f, GCZ - g, 0.12f, WOOD);
+        b.bevelBox(GCX - g - 0.75f, TOP, GCZ - g, GCX - g, TOP + 0.66f, 14.15f, 0.12f, WOOD);
+        b.bevelBox(GCX + g, TOP, GCZ - g, GCX + g + 0.75f, TOP + 0.66f, 14.15f, 0.12f, WOOD);
         float[][] posts = posts();
         for (float[] c : posts) {
-            b.push().translate(c[0], TOP + 0.6f, c[1]);
-            b.cylinder(0.22f, 0, 1.75f, 6, RUST, null, RUST);
+            b.push().translate(c[0], TOP + 0.05f, c[1]);
+            b.cylinder(0.42f, 0, 0.75f, 8, LAITON, null, LAITON);
+            b.cylinder(0.17f, 0.75f, 2.3f, 6, TUBE, null, TUBE);
             b.pop();
         }
         for (int k = 0; k < 4; k++) {
-            float[] a = posts[k], c = posts[(k + 1) % 4];
-            // le cote du joueur reste degage : pas de barbele devant
+            // le cote du joueur reste degage : pas de cable devant
             if (k == 2) continue;
-            for (float y : new float[]{TOP + 1.35f, TOP + 2.0f}) {
-                BunkerKit.cable(b, p(a[0], y, a[1]), p(c[0], y, c[1]), 0.12f, 0.05f, RUST);
-            }
-            // barbes
-            for (int j = 1; j < 7; j++) {
-                float t = j / 7f, x = a[0] + (c[0] - a[0]) * t, z = a[1] + (c[1] - a[1]) * t;
-                b.bevelBox(x - 0.16f, TOP + 1.22f, z - 0.03f, x + 0.16f, TOP + 1.28f, z + 0.03f, 0, RUST);
-                b.bevelBox(x - 0.03f, TOP + 1.87f, z - 0.16f, x + 0.03f, TOP + 1.93f, z + 0.16f, 0, RUST);
-            }
+            float[] a = posts[k], c = posts[(k + 1) % 4];
+            for (float y : new float[]{TOP + 1.4f, TOP + 2.0f}) Salon.tube(b, new float[][]{p(a[0], y, a[1]), p(c[0], y, c[1])}, 0.055f, 4, ACIER, false);
         }
-        // ---- pupitres lateraux : boitiers militaires inclines, cadre d'ecran, interrupteurs
+        // ---- pupitres lateraux : boitiers noirs inclines, cadre de laiton autour de l'ecran, trois boutons
         for (int sd = -1; sd <= 1; sd += 2) {
-            b.push().translate(deskX(sd), TOP, 4f).rotateX(28);
-            b.bevelBox(-4.6f, 0, -4.4f, 4.6f, 1.2f, 4.4f, 0.3f, CASE);
-            b.bevelBox(-4.3f, 1.2f, -4.1f, 4.3f, 1.42f, -3.5f, 0.06f, RUST);
-            b.bevelBox(-4.3f, 1.2f, 3.5f, 4.3f, 1.42f, 4.1f, 0.06f, RUST);
-            b.bevelBox(-4.3f, 1.2f, -3.5f, -3.7f, 1.42f, 3.5f, 0.06f, RUST);
-            b.bevelBox(3.7f, 1.2f, -3.5f, 4.3f, 1.42f, 3.5f, 0.06f, RUST);
+            b.push().translate(deskX(sd), PUPITRE_Y, 4f).rotateX(28);
+            b.bevelBox(-4.7f, -0.6f, -4.5f, 4.7f, 1.2f, 4.5f, 0.35f, CASE);
+            b.bevelBox(-4.2f, 1.15f, -4.0f, 4.2f, 1.42f, -3.5f, 0.08f, LAITON);
+            b.bevelBox(-4.2f, 1.15f, 3.5f, 4.2f, 1.42f, 4.0f, 0.08f, LAITON);
+            b.bevelBox(-4.2f, 1.15f, -3.5f, -3.7f, 1.42f, 3.5f, 0.08f, LAITON);
+            b.bevelBox(3.7f, 1.15f, -3.5f, 4.2f, 1.42f, 3.5f, 0.08f, LAITON);
             for (int k = 0; k < 3; k++) {
-                b.push().translate(-2.4f + k * 2.4f, 0.55f, 4.42f).rotateX(90);
-                b.cylinder(0.3f, 0, 0.32f, 6, RUST, null, RUST);
+                b.push().translate(-2.4f + k * 2.4f, 0.5f, 4.48f).rotateX(90);
+                b.cylinder(0.42f, 0, 0.12f, 10, LAITON, null, LAITON);
+                b.cylinder(0.27f, 0.12f, 0.42f, 10, k == 1 ? FLAG : DARK, null, k == 1 ? FLAG : DARK);
                 b.pop();
             }
             b.pop();
-            // cale de bois sous le pupitre, cable vers l'arriere de la caisse
-            b.bevelBox(deskX(sd) - 3.6f, TOP, 0.2f, deskX(sd) + 3.6f, TOP + 1.9f, 1.6f, 0.1f, WOOD);
-            BunkerKit.cable(b, p(deskX(sd) - sd * 1.5f, TOP + 1.6f, 0.4f), p(deskX(sd) - sd * 4.5f, TOP + 0.2f, -8.6f), 0.5f, 0.13f, CABLE);
+            // coin d'acajou sous le pupitre
+            float[][] coin = {{0.1f, TOP}, {0.1f, TOP + 3.1f}, {6.3f, TOP}};
+            b.extrudeProfileX(new float[][]{coin[0], coin[1]}, deskX(sd) - 4.3f, deskX(sd) + 4.3f, WOOD);
+            b.profileCapX(coin, deskX(sd) - 4.3f, false, WOOD);
+            b.profileCapX(coin, deskX(sd) + 4.3f, true, WOOD);
+            BunkerKit.cable(b, p(deskX(sd) - sd * 1.5f, TOP + 2.8f, 0.2f), p(deskX(sd) - sd * 3.4f, TOP + 0.1f, -9.4f), 0.5f, 0.12f, CABLE);
         }
-        // ---- panneau emaille "LE DEMINEUR" sur deux poteaux de bois, baladeuse au-dessus
-        for (float x : new float[]{0.7f, 15.3f}) b.bevelBox(x - 0.4f, TOP, -9.75f, x + 0.4f, TOP + 5.9f, -8.95f, 0.06f, WOOD);
-        b.bevelBox(0.2f, TOP + 0.7f, -9.05f, 15.8f, TOP + 4.5f, -8.75f, 0.06f, RUST, new Mat[]{null, null, null, null, null, SIGN}, 0);
-        b.bevelBox(0.3f, TOP + 5.5f, -9.6f, 15.7f, TOP + 5.95f, -9.1f, 0.06f, WOOD);
-        b.bevelBox(LAMP[0] - 0.12f, LAMP[1] + 0.9f, -9.4f, LAMP[0] + 0.12f, LAMP[1] + 1.05f, LAMP[2], 0.03f, RUST);
-        BunkerKit.cageLamp(b, LAMP[0], LAMP[1], LAMP[2], RUST);
-        // ---- ce qui traine sur l'etabli : caisse de munitions, fanions de balisage, sonde de deminage
-        b.bevelBox(-13.6f, TOP, -9.4f, -8.4f, TOP + 2.6f, -6.6f, 0.15f, AMMO);
-        b.bevelBox(-13.75f, TOP + 2.35f, -9.55f, -8.25f, TOP + 2.85f, -6.45f, 0.1f, AMMO);
-        b.bevelBox(-11.6f, TOP + 2.85f, -8.3f, -10.4f, TOP + 3.1f, -7.7f, 0.05f, RUST);
-        for (int k = 0; k < 3; k++) {
-            float x = 25.2f + k * 1.5f, z = -7.6f - (k % 2) * 1.1f, h = 3.4f - k * 0.5f;
-            b.push().translate(x, TOP, z).rotateZ(-6 + k * 5);
-            b.cylinder(0.08f, 0, h, 4, RUST, null, null);
-            b.push().translate(0, h - 0.55f, 0);
-            b.prism(new float[][]{{0.05f, -0.5f}, {1.35f, 0}, {0.05f, 0.5f}}, 0.04f, FLAG, FLAG);
-            b.pop();
+        // ---- enseigne emaillee "LE DEMINEUR" sur deux montants de laiton (au-dessus des cables), lampe d'atelier par-dessus
+        for (float x : new float[]{1.4f, 14.6f}) {
+            b.push().translate(x, TOP, -9.15f);
+            b.cylinder(0.6f, 0, 0.18f, 10, LAITON, null, LAITON);
+            b.cylinder(0.2f, 0.18f, 5.3f, 8, TUBE, null, TUBE);
             b.pop();
         }
-        b.push().translate(20.5f, TOP + 0.14f, 13.2f).rotateZ(90).rotateX(8);
-        b.cylinder(0.1f, -4.2f, 4.2f, 5, RUST, RUST, RUST);
+        b.bevelBox(0.05f, TOP + 1.3f, -9.05f, 15.95f, TOP + 5.4f, -8.75f, 0.08f, LAITON, new Mat[]{null, null, null, null, null, SIGN}, 0);
+        float[] tete = p(LAMP[0], LAMP[1] + 1.15f, LAMP[2] - 0.55f);
+        Salon.tube(b, new float[][]{p(8, TOP + 5.35f, -8.95f), p(8, LAMP[1] + 0.4f, -9.75f), p(8, LAMP[1] + 1.3f, -9.5f), tete}, 0.15f, 6, TUBE, false);
+        Salon.reflecteur(b, LAMP, 0, 1, LAMPE_PENCHE, seg(16), EMAIL);
+        // ---- sur la table : caisse de munitions, fanions de balisage dans leur socle
+        b.push().translate(-11, TOP, -7.4f).rotateY(14);
+        b.bevelBox(-2.6f, 0, -1.4f, 2.6f, 2.6f, 1.4f, 0.12f, AMMO, new Mat[]{null, null, null, null, null, AMMO_FACE}, MeshBuilder.SKIP_NY);
+        b.bevelBox(-2.75f, 2.4f, -1.55f, 2.75f, 2.95f, 1.55f, 0.12f, AMMO);
+        b.bevelBox(-0.75f, 2.95f, -0.2f, 0.75f, 3.2f, 0.2f, 0.08f, ACIER);
+        b.bevelBox(-0.4f, 2.45f, 1.5f, 0.4f, 2.85f, 1.7f, 0.05f, LAITON);
         b.pop();
-        b.bevelBox(24.4f, TOP, 12.75f, 26.2f, TOP + 0.3f, 13.65f, 0.08f, WOOD);
-        Occlusion.bake(b, 0.5f, 3f, 0.4f, 0f);
+        b.bevelBox(24.3f, TOP, -8.9f, 29.0f, TOP + 0.5f, -7.1f, 0.12f, WOOD);
+        for (int k = 0; k < 3; k++) {
+            float x = 25.2f + k * 1.45f, h = 3.9f - k * 0.55f;
+            b.push().translate(x, TOP + 0.4f, -8f).rotateZ(-5 + k * 4);
+            b.cylinder(0.07f, 0, h, 5, TUBE, null, null);
+            b.translate(0, h - 0.62f, 0);
+            b.surface((q, w) -> p(0.05f + q * 1.45f, (w - 0.5f) * 1.15f * (1 - 0.9f * q), 0.13f * (float) Math.sin(q * 5.5f)), 3, 1, FLAG, 0.9f, 0.9f, false, MeshBuilder.Orient.KEEP);
+            b.pop();
+        }
+        Occlusion.bake(b, 0.5f, 3f, 0.38f, 0f);
         body = b.build();
 
         MeshBuilder sg = new MeshBuilder();
-        sg.push().translate(8, TOP + 2.6f, -8.73f);
-        sg.decalZ(SIGN, 0, 0, 0, 15.2f, 3.8f);
+        sg.push().translate(8, TOP + 3.35f, -8.73f);
+        sg.decalZ(SIGN, 0, 0, 0, 15.74f, 3.94f);
         sg.pop();
         signGlow = sg.build();
 
         MeshBuilder sc = new MeshBuilder(), gl = new MeshBuilder();
         for (int sd = -1; sd <= 1; sd += 2) {
-            sc.push().translate(deskX(sd), TOP, 4f).rotateX(28);
+            sc.push().translate(deskX(sd), PUPITRE_Y, 4f).rotateX(28);
             sc.face(SCREEN, up, p(-3.7f, 1.22f, 3.5f), p(3.7f, 1.22f, 3.5f), p(3.7f, 1.22f, -3.5f), p(-3.7f, 1.22f, -3.5f));
             sc.pop();
-            gl.push().translate(deskX(sd), TOP, 4f).rotateX(28);
+            gl.push().translate(deskX(sd), PUPITRE_Y, 4f).rotateX(28);
             gl.face(GLASS, up, p(-3.7f, 1.4f, 3.5f), p(3.7f, 1.4f, 3.5f), p(3.7f, 1.4f, -3.5f), p(-3.7f, 1.4f, -3.5f));
             gl.pop();
         }
@@ -210,25 +216,31 @@ public final class MinesDesign extends MachineDesign<MinesView> {
         MeshBuilder bd = new MeshBuilder();
         for (float[] c : posts) {
             bd.push().translate(c[0], TOP + 2.55f, c[1]);
-            bd.sphere(0.34f, 8, 5, LED);
+            bd.sphere(0.36f, 8, 5, LED);
             bd.pop();
         }
         beacons = bd.build();
         MeshBuilder bu = new MeshBuilder();
-        bu.push().translate(LAMP[0], LAMP[1], LAMP[2]);
-        bu.sphere(0.42f, 8, 5, BULB);
-        bu.pop();
+        Salon.lampeAllumee(bu, LAMP, 0, 1, LAMPE_PENCHE, seg(12), BULB);
         bulb = bu.build();
 
-        // plaque d'acier (face cachee vers +Y, face ouverte vers -Y), origine au centre
+        // dalle emaillee (face cachee vers +Y, face ouverte vers -Y), chant de laiton, origine au centre
         MeshBuilder tb = new MeshBuilder();
-        float h = TILE_S / 2;
-        tb.bevelBox(-h, -0.35f, -h, h, 0.35f, h, 0.14f, RUST, new Mat[]{null, null, OPEN, TILE, null, null}, 0);
+        float h = TILE_S / 2, q = h - 0.12f, e = 0.35f, f = 0.23f;
+        tb.face(TILE, up, p(-q, e, q), p(q, e, q), p(q, e, -q), p(-q, e, -q));
+        tb.face(OPEN, v(0, -1, 0), p(-q, -e, -q), p(q, -e, -q), p(q, -e, q), p(-q, -e, q));
+        for (int k = 0; k < 4; k++) {
+            tb.push().rotateY(k * 90);
+            tb.face(LAITON, v(0, 0.707f, 0.707f), p(-h, f, h), p(h, f, h), p(q, e, q), p(-q, e, q));
+            tb.face(LAITON, v(0, 0, 1), p(-h, -f, h), p(h, -f, h), p(h, f, h), p(-h, f, h));
+            tb.face(LAITON, v(0, -0.707f, 0.707f), p(-q, -e, q), p(q, -e, q), p(h, -f, h), p(-h, -f, h));
+            tb.pop();
+        }
         tile = tb.build();
         MeshBuilder gb = new MeshBuilder();
         gb.gem(1.1f, 0.6f, 1.2f, 8, GEM);
         gem = gb.build();
-        // mine antipersonnel : galette kaki nervuree, plateau de pression rouille ; penchee pour qu'on la voie de face
+        // mine antipersonnel : galette kaki nervuree, plateau de pression d'acier ; penchee pour qu'on la voie de face
         MeshBuilder bb = new MeshBuilder(), ml = new MeshBuilder();
         bb.push().rotateX(38);
         bb.cylinder(1.25f, -0.32f, 0.32f, seg(14), MINE, MINE, MINE);
@@ -238,7 +250,7 @@ public final class MinesDesign extends MachineDesign<MinesView> {
         bb.push().translate(0, 0.32f, 0);
         bb.torus(1.25f, 0.14f, seg(14), 4, 0, 360, MINE);
         bb.pop();
-        bb.cylinder(0.62f, 0.32f, 0.62f, seg(12), RUST, null, RUST);
+        bb.cylinder(0.62f, 0.32f, 0.62f, seg(12), ACIER, null, ACIER);
         for (int k = 0; k < 6; k++) {
             bb.push().rotateY(k * 60);
             bb.bevelBox(0.7f, 0.3f, -0.08f, 1.2f, 0.42f, 0.08f, 0.02f, MINE);
@@ -260,7 +272,7 @@ public final class MinesDesign extends MachineDesign<MinesView> {
 
     @Override
     protected void animate(Scene s, MinesView v, Pose p, DrawList out) {
-        // baladeuse du panneau : elle vacille de temps en temps
+        // lampe de l'enseigne : elle vacille de temps en temps
         float flick = s.item ? 1 : Ease.hash((int) (s.time / 3) + (int) (s.seed * 100)) > 0.94f ? 0.3f : 0.9f + 0.1f * (float) Math.sin(s.time * 1.3f);
         out.solid(p, bulb, flick);
         out.solid(p, signGlow, 0.5f * flick);
@@ -320,7 +332,7 @@ public final class MinesDesign extends MachineDesign<MinesView> {
             }
         }
         if (s.item) return;
-        // ---- ecrans des pupitres (phosphore vert)
+        // ---- ecrans des pupitres
         String left1 = I18n.get("heralizcasino.mines.titre"), left2 = String.valueOf(v.mines);
         String right1, right2;
         int rc = PHOSPHOR;
@@ -349,7 +361,7 @@ public final class MinesDesign extends MachineDesign<MinesView> {
 
     /** Deux lignes de texte sur un ecran incline. */
     private static void screenText(Pose p, DrawList out, float cx, String l1, String l2, int c1, int c2) {
-        p.push().translate(cx, TOP, 4f).rotX(28).translate(0, 1.26f, 0).rotX(-90);
+        p.push().translate(cx, PUPITRE_Y, 4f).rotX(28).translate(0, 1.26f, 0).rotX(-90);
         out.text(p, l1, 0, 1.4f, 0, fit(l1, 1.5f, 6.6f, true), c1, 1f, DrawList.T_CENTER | DrawList.T_BOLD);
         out.text(p, l2, 0, -1.3f, 0, fit(l2, 1.8f, 6.6f, true), c2, 1f, DrawList.T_CENTER | DrawList.T_BOLD);
         p.pop();

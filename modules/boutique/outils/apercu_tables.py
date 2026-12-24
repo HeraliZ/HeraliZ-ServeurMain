@@ -2,6 +2,7 @@
 
     python modules/boutique/outils/apercu_tables.py DOSSIER [machines...]      écrit <machine>_jeu.png, <machine>_salle.png...
     python modules/boutique/outils/apercu_tables.py --compter [machines...]    nombre de faces de chaque machine
+    python modules/boutique/outils/apercu_tables.py --controler [machines...]  faces posées l'une sur l'autre (scintillement)
 
 Options : --assets DOSSIER (autres textures que celles du mod), --sources DOSSIER (autre copie de modules/boutique/src),
 --net (textes des machines en Oswald gras, au lieu de la police en pixels du jeu), --petit (images deux fois plus petites, pour aller vite), --vue NOM.
@@ -31,7 +32,7 @@ NOYAU = RACINE / "modules/noyau/src/client/resources/assets/heraliz_noyau/font"
 SALLE = "sol mur"
 MACHINES = {
     "blackjack": ("BlackjackDesign", [
-        ("jeu", 95, "jeu:0", "sol"), ("salle", -1, "vue:40,30,54,8,10,0,36", SALLE), ("salle_jeu", 95, "vue:-26,29,50,8,9,0,36", SALLE)]),
+        ("jeu", 95, "jeu:0", "sol"), ("separe", 230, "jeu:0", "sol separe"), ("salle", -1, "vue:40,30,54,8,10,0,36", SALLE), ("salle_jeu", 95, "vue:-26,29,50,8,9,0,36", SALLE)]),
     "roulette": ("RouletteDesign", [
         ("jeu", 10, "jeu:0", "sol"), ("roue", 290, "jeu:1", "sol"), ("salle", -1, "vue:40,34,58,-1,10,0,42", SALLE)]),
     "course": ("RaceDesign", [
@@ -119,6 +120,8 @@ def lancer(vues, assets, src, extra=()):
                 shutil.copytree(c, classes)
             classes = c
         langue = json.loads((assets / "lang/fr_fr.json").read_text(encoding="utf-8"))
+        # noms d'objets du jeu montres par l'ardoise du guichet (ils viennent de Minecraft, pas de nos fichiers)
+        langue.update({"item.minecraft.emerald": "Émeraude", "item.minecraft.gold_ingot": "Lingot d'or", "item.minecraft.diamond": "Diamant"})
         (tmp / "textes.tsv").write_text("\n".join("%s\t%s" % (k, str(v).replace("\n", " ")) for k, v in langue.items()), encoding="utf-8")
         (tmp / "vues.txt").write_text("\n".join(vues), encoding="utf-8")
         cmd = [fc.outil("java"), "-Xmx1500m", "-Djava.awt.headless=true", "-Dtextes=" + str(tmp / "textes.tsv"), "-Dpolice=" + str(NOYAU / "oswald_bold.ttf"),
@@ -136,6 +139,9 @@ def main():
     args = [a for a in args if not a.startswith("--")]
     if "--compter" in drapeaux:
         lancer(["compter;" + MACHINES[m][0] for m in (args or MACHINES)], assets, src)
+        return
+    if "--controler" in drapeaux:
+        lancer(["controler;" + MACHINES[m][0] for m in (args or MACHINES)], assets, src)
         return
     sortie = Path(args.pop(0))
     k = 2 if "--petit" in drapeaux else 1

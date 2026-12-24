@@ -215,7 +215,7 @@ final class Salon {
     static void lampeAllumee(MeshBuilder b, float[] ampoule, float versX, float versZ, float penche, int segs, Mat lumiere) {
         b.push().translate(ampoule[0], ampoule[1], ampoule[2]).rotateY((float) Math.toDegrees(Math.atan2(versX, versZ))).rotateX(-penche);
         tournee(b, 0, 0, new float[][]{{1.66f, -0.58f}, {1.12f, 0.28f}, {0, 0.62f}}, segs, lumiere.sub(0.02f, 0.02f, 0.22f, 0.22f), 1, 0, 1, true);
-        b.sphere(0.5f, 10, 6, lumiere.sub(0.3f, 0.3f, 0.7f, 0.7f));
+        b.sphere(0.5f, 8, 5, lumiere.sub(0.3f, 0.3f, 0.7f, 0.7f));
         b.pop();
     }
 

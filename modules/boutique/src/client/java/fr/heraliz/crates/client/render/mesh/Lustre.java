@@ -51,7 +51,16 @@ public final class Lustre {
 
     private static float metal(float x, float y, float z) {
         float ciel = doux((y + 0.25f) / 0.85f), sol = doux((-y - 0.25f) / 0.65f);
-        return 0.70f + 0.24f * ciel + 0.14f * sol + 0.85f * puiss(x, y, z, H1, 9) + 0.34f * puiss(x, y, z, H2, 14);
+        // deux bandes de lumiere verticales (lampes de studio) et la piece sombre entre elles : ce qui fait lire « poli » sur un rond
+        double az = Math.atan2(x, z);
+        float h = x * x + z * z;
+        float bandes = 0.62f * bande(az, -0.62, 0.25) + 0.38f * bande(az, 0.82, 0.16) - 0.16f * bande(az, 0.18, 0.24);
+        return 0.68f + 0.24f * ciel + 0.14f * sol + h * bandes + 0.80f * puiss(x, y, z, H1, 10) + 0.30f * puiss(x, y, z, H2, 14);
+    }
+
+    private static float bande(double az, double centre, double largeur) {
+        double d = (az - centre) / largeur;
+        return (float) Math.exp(-d * d);
     }
 
     private static float laque(float x, float y, float z) {

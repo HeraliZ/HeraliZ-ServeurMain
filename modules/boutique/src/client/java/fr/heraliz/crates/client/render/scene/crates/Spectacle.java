@@ -1,6 +1,7 @@
 package fr.heraliz.crates.client.render.scene.crates;
 
 import fr.heraliz.crates.block.CrateAnim;
+import fr.heraliz.crates.client.render.mesh.Lustre;
 import fr.heraliz.crates.client.render.mesh.Mat;
 import fr.heraliz.crates.client.render.mesh.Mesh;
 import fr.heraliz.crates.client.render.mesh.MeshBuilder;
@@ -11,6 +12,7 @@ import fr.heraliz.crates.client.render.scene.Design;
 import fr.heraliz.crates.client.render.scene.DrawList;
 import fr.heraliz.crates.client.render.scene.Ease;
 import fr.heraliz.crates.client.render.scene.FxSink;
+import fr.heraliz.crates.client.render.scene.Geo;
 import fr.heraliz.crates.client.render.scene.KeySmith;
 import fr.heraliz.crates.client.render.scene.Padlock;
 import fr.heraliz.crates.client.render.scene.Pose;
@@ -38,10 +40,13 @@ public final class Spectacle extends Design {
     private static final Mat LACQUER = Mat.MAIN2;
     private static final Mat GOLD = Mat.TRIM;
     private static final Mat ALU = Mat.ACCENT;
-    private static final Mat SIGN = Mat.EMBLEM;
+    /** Enseigne en deux moities l'une sous l'autre dans la tuile (24/12) : lettres deux fois plus fines. */
+    private static final Mat SIGN_G = Mat.fit(512, 512, 256, 128), SIGN_D = Mat.fit(512, 640, 256, 128);
     private static final Mat LOCKFACE = Mat.LOCK;
     private static final Mat TILE = Mat.DECAL_A;
-    private static final Mat GRILLE = Mat.DECAL_B;
+    private static final Mat GRILLE = Mat.fit(256, 768, 128, 128);
+    /** Treillis d'aluminium ajoure : des faces texturees au lieu de centaines de tubes fins qui scintillaient de loin. */
+    private static final Mat TREILLIS = Mat.fit(384, 768, 64, 256);
     private static final Mat BACKDROP = Mat.INTERIOR;
     private static final Mat MIRROR = Mat.GEM;
     private static final Mat RUBBER = Mat.DARK;
@@ -66,7 +71,7 @@ public final class Spectacle extends Design {
     private static final float DANCER_Z = 13.6f;
 
     private Mesh site = Mesh.EMPTY, curtain = Mesh.EMPTY, ball = Mesh.EMPTY, head = Mesh.EMPTY, beamCone = Mesh.EMPTY;
-    private Mesh star = Mesh.EMPTY, starGlow = Mesh.EMPTY, ledBand = Mesh.EMPTY, lens = Mesh.EMPTY;
+    private Mesh star = Mesh.EMPTY, starGlow = Mesh.EMPTY, ledBand = Mesh.EMPTY, lens = Mesh.EMPTY, portique = Mesh.EMPTY;
     private final Mesh[] tiles = new Mesh[3];
     private final Mesh[] bulbs = new Mesh[2];
     /** Danseur : tete, buste, bras (haut et bas), jambes. Repere : bassin a l'origine. */
@@ -93,39 +98,33 @@ public final class Spectacle extends Design {
     }
 
     /** Tour en treillis carre (4 membrures, croisillons en zigzag sur chaque face). */
-    private static void tower(MeshBuilder b, float x, float z, float y0, float y1) {
+    private static void tower(MeshBuilder b, MeshBuilder tr, float x, float z, float y0, float y1) {
         float[][] c = {{x - TH, z - TH}, {x + TH, z - TH}, {x + TH, z + TH}, {x - TH, z + TH}};
         for (float[] q : c) bar(b, v(q[0], y0, q[1]), v(q[0], y1, q[1]), 0.2f, ALU);
-        float step = 2.1f;
-        int n = (int) ((y1 - y0) / step);
         for (int f = 0; f < 4; f++) {
             float[] a = c[f], d = c[(f + 1) % 4];
-            for (int i = 0; i < n; i++) {
-                float ya = y0 + i * step, yb = ya + step;
-                boolean up = i % 2 == 0;
-                bar(b, v(up ? a[0] : d[0], ya, up ? a[1] : d[1]), v(up ? d[0] : a[0], yb, up ? d[1] : a[1]), 0.09f, ALU);
-            }
-            bar(b, v(a[0], y0 + 0.4f, a[1]), v(d[0], y0 + 0.4f, d[1]), 0.12f, ALU);
+            treillis(tr, v(a[0], y0, a[1]), v(d[0], y0, d[1]), v(d[0], y1, d[1]), v(a[0], y1, a[1]));
         }
         b.bevelBox(x - 1.6f, y0, z - 1.6f, x + 1.6f, y0 + 0.4f, z + 1.6f, 0.12f, RUBBER);
         b.bevelBox(x - 1.2f, y1 - 0.2f, z - 1.2f, x + 1.2f, y1 + 1.9f, z + 1.2f, 0.12f, ALU);
     }
 
     /** Poutre en treillis horizontale (le long de X), section carree. */
-    private static void beamTruss(MeshBuilder b, float x0, float x1, float y, float z) {
+    private static void beamTruss(MeshBuilder b, MeshBuilder tr, float x0, float x1, float y, float z) {
         float h = 0.8f;
         float[][] c = {{y - h, z - h}, {y + h, z - h}, {y + h, z + h}, {y - h, z + h}};
         for (float[] q : c) bar(b, v(x0, q[0], q[1]), v(x1, q[0], q[1]), 0.2f, ALU);
-        float step = 1.8f;
-        int n = (int) ((x1 - x0) / step);
         for (int f = 0; f < 4; f++) {
             float[] a = c[f], d = c[(f + 1) % 4];
-            for (int i = 0; i < n; i++) {
-                float xa = x0 + i * step, xb = xa + step;
-                boolean up = i % 2 == 0;
-                bar(b, v(xa, up ? a[0] : d[0], up ? a[1] : d[1]), v(xb, up ? d[0] : a[0], up ? d[1] : a[1]), 0.09f, ALU);
-            }
+            treillis(tr, v(x0, a[0], a[1]), v(x0, d[0], d[1]), v(x1, d[0], d[1]), v(x1, a[0], a[1]));
         }
+    }
+
+    /** Un cote de treillis : p0-p1 = largeur, p1-p2 = longueur (la hauteur de la tuile). */
+    private static void treillis(MeshBuilder tr, float[] p0, float[] p1, float[] p2, float[] p3) {
+        float[] n = Geo.norm(Geo.cross(Geo.sub(p1, p0), Geo.sub(p3, p0)));
+        Mat m = TREILLIS;
+        tr.poly(new float[][]{p0, p1, p2, p3}, new float[][]{{m.u(0), m.v(1)}, {m.u(1), m.v(1)}, {m.u(1), m.v(0)}, {m.u(0), m.v(0)}}, null, n);
     }
 
     /** Rideau plisse (une moitie) : de x = 0 (bord exterieur) a x = w, plis le long de Z, du sol (0) a h. */
@@ -204,10 +203,12 @@ public final class Spectacle extends Design {
         for (int k = 0; k < 3; k++) tiles[k] = tb[k].build();
 
         // loge : fond, parois, toit (creuse : on voit dedans quand le rideau s'ouvre)
+        int loge0 = b.mark();
         b.box6(BX0, STAGE_Y, BZ0, BX1, BY1, BZ0 + 0.7f, LACQUER, LACQUER, null, LACQUER, LACQUER, BACKDROP);
         b.box6(BX0, STAGE_Y, BZ0, OX0, BY1, BZ1, LACQUER, BACKDROP, null, LACQUER, LACQUER, LACQUER);
         b.box6(OX1, STAGE_Y, BZ0, BX1, BY1, BZ1, BACKDROP, LACQUER, null, LACQUER, LACQUER, LACQUER);
         b.box6(OX0, OY1, BZ0, OX1, BY1, BZ1, LACQUER, LACQUER, BACKDROP, LACQUER, LACQUER, LACQUER);
+        int loge1 = b.mark();
         b.box(OX0, STAGE_Y, BZ0 + 0.7f, OX1, STAGE_Y + 0.15f, BZ1, LACQUER);
         // colonnes dorees cannelees de part et d'autre de l'ouverture
         for (float cx : new float[]{OX0 - 0.45f, OX1 + 0.45f}) {
@@ -221,7 +222,8 @@ public final class Spectacle extends Design {
         b.bevelBox(0.5f, PED_Y0, BZ1 - 0.2f, 15.5f, PED_Y1, PED_Z1, 0.2f, LACQUER);
         b.box(0.3f, PED_Y1 - 0.1f, BZ1 - 0.3f, 15.7f, PED_Y1 + 0.35f, PED_Z1 + 0.2f, GOLD);
         b.box(0.3f, PED_Y0 - 0.3f, BZ1 - 0.3f, 15.7f, PED_Y0 + 0.05f, PED_Z1 + 0.2f, GOLD);
-        b.decalZ(SIGN, 8, (PED_Y0 + PED_Y1) / 2 + 0.05f, PED_Z1 + 0.01f, 14.4f, 3.3f);
+        b.decalZ(SIGN_G, 4.4f, (PED_Y0 + PED_Y1) / 2 + 0.05f, PED_Z1 + 0.01f, 7.2f, 3.3f);
+        b.decalZ(SIGN_D, 11.6f, (PED_Y0 + PED_Y1) / 2 + 0.05f, PED_Z1 + 0.01f, 7.2f, 3.3f);
         // lambrequin : bandeau de velours festonne, frange doree
         b.box(OX0, OY1 - 2.0f, CURTAIN_Z + 0.15f, OX1, OY1, CURTAIN_Z + 0.55f, VELVET);
         for (int i = 0; i < 6; i++) {
@@ -258,9 +260,11 @@ public final class Spectacle extends Design {
             b.pop();
         }
         // portique : tours, poutre, boitier de la boule
-        tower(b, TX0, TZ, STAGE_Y, TRUSS_Y - 0.8f);
-        tower(b, TX1, TZ, STAGE_Y, TRUSS_Y - 0.8f);
-        beamTruss(b, TX0, TX1, TRUSS_Y, TZ);
+        MeshBuilder tr = new MeshBuilder();
+        tower(b, tr, TX0, TZ, STAGE_Y, TRUSS_Y - 0.8f);
+        tower(b, tr, TX1, TZ, STAGE_Y, TRUSS_Y - 0.8f);
+        beamTruss(b, tr, TX0, TX1, TRUSS_Y, TZ);
+        portique = tr.build();
         bar(b, v(8, TRUSS_Y - 0.8f, TZ), v(8, BALL_Y + BALL_R + 0.2f, BALL_Z), 0.07f, ALU);
         b.box(7.4f, TRUSS_Y - 1.2f, TZ - 0.4f, 8.6f, TRUSS_Y - 0.8f, TZ + 0.4f, RUBBER);
         // lyres : crochets et etriers
@@ -270,7 +274,12 @@ public final class Spectacle extends Design {
             b.box(hx - 1.6f, HEAD_Y - 1.3f, TZ - 0.3f, hx - 1.25f, HEAD_Y + 1.2f, TZ + 0.3f, RUBBER);
             b.box(hx + 1.25f, HEAD_Y - 1.3f, TZ - 0.3f, hx + 1.6f, HEAD_Y + 1.2f, TZ + 0.3f, RUBBER);
         }
+        Lustre.metal(b, GOLD, ALU);
+        Lustre.laque(b, LACQUER, RUBBER, VELVET);
         Occlusion.bake(b, 0.5f, 5f, 0.5f, 0f);
+        // grandes parois de la loge : un degrade du sol au toit (l'ombre calculee a leurs quatre coins y dessinait un triangle noir)
+        b.shade(loge0, loge1, (x, y, z, nx, ny, nz, rgb) ->
+                rgb[0] = rgb[1] = rgb[2] = 0.66f + 0.34f * Math.min(1, Math.max(0, (y - STAGE_Y) / (BY1 - STAGE_Y))));
         site = b.build();
 
         // bandeau lumineux de l'estrade (anime)
@@ -286,6 +295,7 @@ public final class Spectacle extends Design {
         pleats(cb, cw, OY1 - STAGE_Y - 0.1f, 4, VELVET);
         cb.box(cw - 0.25f, 0, -0.45f, cw, OY1 - STAGE_Y - 0.1f, 0.45f, VELVET);
         cb.box(0, 0, -0.5f, cw, 0.25f, 0.5f, GOLD);
+        Lustre.metal(cb, GOLD);
         curtain = cb.build();
 
         // ampoules (deux groupes)
@@ -295,7 +305,7 @@ public final class Spectacle extends Design {
             float[] q = bp.get(i);
             MeshBuilder t = bb[(i / 2) % 2];
             t.push().translate(q[0], q[1], q[2] + 0.2f);
-            t.sphere(0.27f, 8, 6, NEON);
+            t.sphere(0.27f, 8, 6, Mat.WHITE);
             t.pop();
         }
         for (int k = 0; k < 2; k++) bulbs[k] = bb[k].build();
@@ -365,10 +375,10 @@ public final class Spectacle extends Design {
         lock = new Padlock(ps);
         lock.build(detail);
         Mesh[] k = KeySmith.build(GOLD, NEON, 0.5f, (kb, kg) -> {
-            kb.push().translate(0, 2.9f, -0.35f);
+            kb.push().translate(0, 1.5f, -0.35f);
             kb.prism(starOutline(2.4f, 1.0f), 0.7f, GOLD, GOLD);
             kb.pop();
-            kg.push().translate(0, 2.9f, -0.45f);
+            kg.push().translate(0, 1.5f, -0.45f);
             kg.prism(starOutline(2.8f, 1.2f), 0.9f, Mat.WHITE, Mat.WHITE);
             kg.pop();
         });
@@ -417,6 +427,7 @@ public final class Spectacle extends Design {
     protected void model(CrateState s, Pose p, DrawList out) {
         float gl = glowLevel(s);
         out.solid(p, site, gl);
+        out.translucent(p, portique, 0xFFFFFF, 1f);
         float o = curtainOpen(s);
         float gather = 1 - 0.78f * o;
         float lift = 0.6f * (float) Math.sin(Math.PI * o);

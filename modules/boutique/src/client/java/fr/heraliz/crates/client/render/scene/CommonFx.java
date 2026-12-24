@@ -40,6 +40,8 @@ public final class CommonFx {
     }
 
     public static void halo(CrateState s, Pose p, DrawList out, Design d) {
+        // caisse posee dans le monde (pose fixe) : pas de voile, il passait au milieu de la caisse et coupait ses parois d'un trait net
+        if (!s.active && !s.runes) return;
         float boost = 1f + 0.8f * Seq.excite(s);
         out.billboard(p, Sprite.HALO, 8, 14, 8, 34f, 0, d.glow, 0.09f * boost * (0.75f + 0.25f * s.pulse(0.075f)));
     }

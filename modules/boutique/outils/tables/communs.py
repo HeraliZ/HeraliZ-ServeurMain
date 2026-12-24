@@ -61,9 +61,17 @@ def laiton_tube(w=128, h=128, graine=3, couleurs=P.LAITON, S=2, pics=((0.93, 0.0
     return P.rampe(np.clip(t + n * 0.10 + fin * 0.012, 0, 1), couleurs)
 
 
-def laiton_plat(w=128, h=128, graine=4, couleurs=P.LAITON, t0=0.60, S=2):
-    a = P.brosse(h * S, w * S, graine, couleurs, t0, 0.035)
-    return a
+def laiton_plat(w=128, h=128, graine=4, couleurs=P.LAITON, S=2):
+    """Laiton poli, à peine brossé : larges reflets francs en biais (une tuile = 6 px), jamais de veinage qui ferait bois."""
+    H, Wd = h * S, w * S
+    yy, xx = np.mgrid[0:H, 0:Wd].astype(np.float32)
+    t = ((xx + 0.5) / Wd + (yy + 0.5) / H * 0.5) % 1
+    k = 0.50 + 0.13 * np.cos(2 * math.pi * t)
+    for c, l, f in ((0.16, 0.045, 0.34), (0.25, 0.018, 0.14), (0.63, 0.10, 0.12)):
+        d = np.minimum(np.abs(t - c), 1 - np.abs(t - c))
+        k = k + f * np.exp(-(d / l) ** 2)
+    fin = np.random.default_rng(graine).normal(0, 1, (H, 1)).astype(np.float32) * 0.010
+    return P.rampe(np.clip(k + fin, 0, 1), couleurs)
 
 
 def panneau(w=128, h=128, graine=2, couleurs=P.ACAJOU, S=4, filet=True, marge=0.10):
@@ -169,7 +177,7 @@ def ecran(w, h, S=3, rgb=(0.030, 0.034, 0.040)):
     return np.clip(a + k[..., None] * np.asarray((0.8, 0.9, 1.0), np.float32), 0, 1)
 
 
-OLIVE = [(0.0, (0.030, 0.045, 0.022)), (0.4, (0.090, 0.130, 0.062)), (0.7, (0.150, 0.205, 0.100)), (1.0, (0.27, 0.34, 0.18))]
+OLIVE = [(0.0, (0.070, 0.098, 0.048)), (0.4, (0.150, 0.208, 0.100)), (0.7, (0.215, 0.290, 0.142)), (1.0, (0.33, 0.42, 0.22))]
 
 
 def tole_larmee(n=256, S=2, teinte=(0.42, 0.44, 0.46), graine=0):

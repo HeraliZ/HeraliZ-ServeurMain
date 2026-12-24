@@ -91,8 +91,13 @@ public final class MeshBuilder {
 
     /** Applique un ombrage aux sommets produits depuis "from" (voir mark()). */
     public MeshBuilder shade(int from, VertexShader f) {
+        return shade(from, size / S, f);
+    }
+
+    /** Le meme, pour les seuls sommets compris entre deux marques. */
+    public MeshBuilder shade(int from, int to, VertexShader f) {
         float[] rgb = new float[3];
-        for (int i = from * S; i < size; i += S) {
+        for (int i = from * S; i < to * S; i += S) {
             rgb[0] = data[i + 8];
             rgb[1] = data[i + 9];
             rgb[2] = data[i + 10];

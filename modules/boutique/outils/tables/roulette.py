@@ -114,7 +114,9 @@ def tapis():
     a = P.meler(a, P.rampe(np.clip(tein, 0, 1), P.LAITON), np.clip(or_, 0, 1) * 0.95)
     a = P.meler(a, (0.965, 0.945, 0.885), ivoire)
     # lumière douce, plus chaude au milieu ; trame du feutre par-dessus les encres
-    k = 0.86 + 0.24 * np.exp(-(((X - 12) / 13) ** 2 + ((Z - 8) / 10) ** 2))
+    k = 0.88 + 0.22 * np.exp(-(((X - 12) / 13) ** 2 + ((Z - 8) / 10) ** 2))
+    e = np.minimum(np.minimum(X, LW - X), np.minimum(Z, LD - Z))
+    k = 0.86 + (k - 0.86) * P.lisse(0.0, 1.6, e)      # au bord : exactement la teinte du feutre de la table
     fib = 1 + 0.030 * P.grain(H, W, 63, K / 41.0 * 0.6)
     a = a * (k * fib)[..., None]
     return np.clip(a, 0, 1)

@@ -30,8 +30,9 @@ import java.util.Map;
  * anisotrope), meme camera (celle de MachineDesign.camera, comme CasinoCamera). Lance par outils/apercu_tables.py.
  * <p>Arguments : ressources (assets/heralizcasino), fichier des vues. Une vue par ligne, champs separes par des points-virgules :
  * sortie.png ; classe ; temps (ticks, -1 = repos) ; "jeu:MODE" ou "vue:ex,ey,ez,tx,ty,tz,champ" ; largeur ; hauteur ; options (mots separes
- * par des espaces : sol, mur, pixel ou net (police des textes : celle du jeu, ou Oswald gras), detail=0.5, corps (carrosserie seule)).
+ * par des espaces : sol, mur, pixel ou net (police des textes : celle du jeu, ou Oswald gras), detail=0.5, corps (carrosserie seule), separe (blackjack : deux mains)).
  * "compter;classe" ecrit le nombre de faces (carrosserie pleine, allegee au-dela de 24 blocs, pieces animees).
+ * "controler;classe" cherche les faces visibles posees l'une sur l'autre (elles scintilleraient dans le jeu).
  */
 public final class ApercuTables {
     static final int SS = 2;
@@ -124,6 +125,7 @@ public final class ApercuTables {
             String[] f = line.split(";");
             for (int i = 0; i < f.length; i++) f[i] = f[i].trim();
             if (f[0].equals("compter")) compter(f[1]);
+            else if (f[0].equals("controler")) controler(f[1]);
             else vue(f);
         }
     }
@@ -169,6 +171,122 @@ public final class ApercuTables {
                 repos[0], repos[1], jeu[0], tx[0]);
     }
 
+    /** Une face opaque dans le repere de la machine : sommets, normale, plan, zone de texture (centre). */
+    record Face(Vector3f[] p, Vector3f n, float d, float u, float v, String feuille) {
+    }
+
+    /** Ecart (1/16 de bloc) sous lequel deux faces paralleles se disputent l'ecran, a une dizaine de blocs. */
+    static final float ECART = 0.004f;
+
+    static void controler(String cls) throws Exception {
+        MachineDesign<?> d = design(cls, 1f);
+        int total = 0;
+        java.util.Set<String> vus = new java.util.TreeSet<>();
+        for (int t = -1; t < d.demoLength(); t += t < 0 ? 6 : 25) {
+            DrawList l = new DrawList();
+            d.renderBody(l);
+            d.renderAnimatedRaw(t < 0 ? Scene.rest(false) : new Scene().set(MachineDesign.DEMO_START + t, 0), t < 0 ? d.newView() : d.demoView(t), l);
+            List<Face> fs = new ArrayList<>();
+            for (int i = 0; i < l.size(); i++) if (l.get(i).type == DrawList.SOLID && l.get(i).mesh != null) faces(l.get(i), fs);
+            fs.sort((a, b) -> Float.compare(Math.abs(a.d), Math.abs(b.d)));
+            for (int i = 0; i < fs.size(); i++) {
+                Face a = fs.get(i);
+                for (int j = i + 1; j < fs.size() && Math.abs(fs.get(j).d) - Math.abs(a.d) < 0.05f; j++) {
+                    Face b = fs.get(j);
+                    if (Math.abs(a.n.dot(b.n)) < 0.99995f) continue;
+                    float e = 0;
+                    for (Vector3f q : b.p) e = Math.max(e, Math.abs(a.n.dot(q) - a.d));
+                    if (e > ECART) continue;
+                    List<Vector3f> c = commun(a, b);
+                    float aire = aire(c, a.n);
+                    if (aire < 0.02f) continue;
+                    Vector3f m = new Vector3f();
+                    for (Vector3f q : c) m.add(q);
+                    m.div(c.size());
+                    if (!visible(m, a.n, fs) && !visible(m, new Vector3f(a.n).negate(), fs)) continue;
+                    String x = String.format("(%.1f %.1f %.1f)", m.x, m.y, m.z);
+                    if (vus.add(x)) System.out.printf("SUPERPOSEES %s t=%d : %.2f de surface en %s, normale (%.1f %.1f %.1f), ecart %.4f, textures %s(%.0f,%.0f) et %s(%.0f,%.0f)%n", cls, t, aire, x,
+                            a.n.x, a.n.y, a.n.z, e, a.feuille, a.u * 1024, a.v * 1024, b.feuille, b.u * 1024, b.v * 1024);
+                    total++;
+                }
+            }
+        }
+        System.out.println("CONTROLE " + cls + " : " + vus.size() + " endroit(s) a corriger");
+    }
+
+    static void faces(DrawList.Op o, List<Face> out) {
+        float[] v = o.mesh.data();
+        for (int k = 0; k + 3 < o.mesh.vertexCount(); k += 4) {
+            Vector3f[] p = new Vector3f[4];
+            float u = 0, w = 0;
+            for (int j = 0; j < 4; j++) {
+                int b = (k + j) * Mesh.STRIDE;
+                p[j] = o.m.transformPosition(new Vector3f(v[b], v[b + 1], v[b + 2]));
+                u += v[b + 3] / 4;
+                w += v[b + 4] / 4;
+            }
+            Vector3f n = new Vector3f(p[2]).sub(p[0]).cross(new Vector3f(p[3]).sub(p[1]));
+            if (n.lengthSquared() < 1e-8f) continue;
+            n.normalize();
+            out.add(new Face(p, n, n.dot(p[0]), u, w, o.sheet == null ? "" : o.sheet));
+        }
+    }
+
+    /** Partie commune de deux faces du meme plan (la seconde decoupee par les bords de la premiere). */
+    static List<Vector3f> commun(Face a, Face b) {
+        List<Vector3f> c = new ArrayList<>(List.of(b.p));
+        for (int i = 0; i < 4 && !c.isEmpty(); i++) {
+            Vector3f o = a.p[i], e = new Vector3f(a.p[(i + 1) % 4]).sub(o);
+            if (e.lengthSquared() < 1e-8f) continue;
+            Vector3f dedans = new Vector3f(a.n).cross(e).normalize();
+            List<Vector3f> r = new ArrayList<>();
+            for (int j = 0; j < c.size(); j++) {
+                Vector3f p = c.get(j), q = c.get((j + 1) % c.size());
+                float dp = new Vector3f(p).sub(o).dot(dedans), dq = new Vector3f(q).sub(o).dot(dedans);
+                if (dp >= 0) r.add(p);
+                if (dp >= 0 != dq >= 0) r.add(new Vector3f(p).lerp(q, dp / (dp - dq)));
+            }
+            c = r;
+        }
+        return c;
+    }
+
+    static float aire(List<Vector3f> c, Vector3f n) {
+        Vector3f s = new Vector3f();
+        for (int i = 1; i + 1 < c.size(); i++) s.add(new Vector3f(c.get(i)).sub(c.get(0)).cross(new Vector3f(c.get(i + 1)).sub(c.get(0))));
+        return Math.abs(s.dot(n)) / 2;
+    }
+
+    /** Un joueur debout autour de la machine (a 3 blocs, yeux entre 1 et 2,2 blocs) voit-il ce point, du cote n ? */
+    static boolean visible(Vector3f m, Vector3f n, List<Face> fs) {
+        Vector3f o = new Vector3f(n).mul(0.03f).add(m);
+        for (int k = 0; k < 24; k++) {
+            double a = Math.toRadians(k * 30 + (k / 12) * 15);
+            Vector3f oeil = new Vector3f(8 + 48 * (float) Math.sin(a), k < 12 ? 35 : 18, 8 + 48 * (float) Math.cos(a)), r = new Vector3f(oeil).sub(o);
+            if (r.dot(n) <= 0.02f * r.length()) continue;
+            boolean libre = true;
+            for (Face f : fs) {
+                float dn = f.n.dot(r);
+                if (Math.abs(dn) < 1e-6f) continue;
+                float t = (f.d - f.n.dot(o)) / dn;
+                if (t <= 1e-4f || t >= 1) continue;
+                Vector3f h = new Vector3f(r).mul(t).add(o);
+                boolean plus = true, moins = true;
+                for (int i = 0; i < 4; i++) {
+                    float c = new Vector3f(f.p[(i + 1) % 4]).sub(f.p[i]).cross(new Vector3f(h).sub(f.p[i])).dot(f.n);
+                    plus &= c >= -1e-6f;
+                    moins &= c <= 1e-6f;
+                }
+                if (plus || moins) {
+                    libre = false;
+                    break;
+                }
+            }
+            if (libre) return true;
+        }
+        return false;
+    }
+
     static void vue(String[] f) throws Exception {
         String opts = " " + (f.length > 6 ? f[6] : "") + " ";
         float detail = opts.contains(" detail=0.5 ") ? 0.5f : 1f;
@@ -179,7 +297,7 @@ public final class ApercuTables {
         H = oh * SS;
         atlasName = d.atlas;
         Scene s = t < 0 ? Scene.rest(false) : new Scene().set(MachineDesign.DEMO_START + (long) t, t - (long) t);
-        Object v = t < 0 ? d.newView() : d.demoView(t);
+        Object v = opts.contains(" separe ") ? mainsSeparees() : t < 0 ? d.newView() : d.demoView(t);
         DrawList list = new DrawList();
         MachineDesign.Shot shot = new MachineDesign.Shot();
         if (f[3].startsWith("jeu:")) {
@@ -250,6 +368,22 @@ public final class ApercuTables {
         if (out.getParentFile() != null) out.getParentFile().mkdirs();
         ImageIO.write(img, "png", out);
         System.out.println("ecrit " + out);
+    }
+
+    /** Blackjack, option "separe" : deux huit separes, trois cartes par main, le croupier saute (place des totaux et resultats). */
+    static Object mainsSeparees() {
+        fr.heraliz.casino.client.render.scene.machines.BlackjackView v = new fr.heraliz.casino.client.render.scene.machines.BlackjackView();
+        int[] deck = {7, 18, 20, 50, 2, 16, 21, 34, 9, 22, 35};
+        int[] k = {0};
+        java.util.function.IntSupplier pioche = () -> deck[k[0]++ % deck.length];
+        long t0 = MachineDesign.DEMO_START;
+        v.table.start(250, t0, pioche);
+        v.table.split(t0 + 45, pioche);
+        v.table.hit(t0 + 70, pioche);
+        v.table.stand(t0 + 90, pioche);
+        v.table.hit(t0 + 110, pioche);
+        v.table.stand(t0 + 130, pioche);
+        return v;
     }
 
     static int b8(float v) {
@@ -330,26 +464,29 @@ public final class ApercuTables {
                 if (net == null) net = Font.createFont(Font.TRUETYPE_FONT, new File(System.getProperty("police")));
                 // capitales de 7 unites, comme la police du jeu
                 double cap = net.deriveFont(100f).createGlyphVector(new java.awt.font.FontRenderContext(null, true, true), "H").getVisualBounds().getHeight();
-                Font f = net.deriveFont((float) (7 * TS * 100 / cap));
+                Font f = net.deriveFont((float) (7 * grand() * TS * 100 / cap));
                 BufferedImage tmp = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB);
                 Graphics2D g = tmp.createGraphics();
                 g.setFont(f);
                 int w = g.getFontMetrics().stringWidth(s);
                 g.dispose();
                 int pad = 2 * TS;
-                BufferedImage im = new BufferedImage(w + 2 * pad, 12 * TS + 2 * pad, BufferedImage.TYPE_INT_ARGB);
+                // capitales centrees 3,5 unites sous le haut de la ligne, accents et jambages compris dans l'image
+                int base = pad + Math.round((3.5f + 3.5f * grand()) * TS);
+                BufferedImage im = new BufferedImage(w + 2 * pad, 14 * TS + 2 * pad, BufferedImage.TYPE_INT_ARGB);
                 g = im.createGraphics();
                 g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                 g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
                 g.setFont(f);
                 if (outline) {
                     g.setColor(new java.awt.Color(oc));
-                    for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) g.drawString(s, pad + dx * TS * 0.7f, pad + 7 * TS + dy * TS * 0.7f);
+                    for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) g.drawString(s, pad + dx * TS * 0.7f, base + dy * TS * 0.7f);
                 }
                 g.setColor(new java.awt.Color(c));
-                g.drawString(s, pad, pad + 7 * TS);
+                g.drawString(s, pad, base);
                 g.dispose();
                 o.len = w / (float) TS;
+                o.width = 14;
                 return new Tex(im, 5);
             }
             if (ascii == null) ascii = ImageIO.read(new File(System.getProperty("ascii")));
@@ -368,9 +505,19 @@ public final class ApercuTables {
                 }
             }
             o.len = w;
+            o.width = 12;
             return new Tex(im, 3);
         } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    /** Hauteur des capitales du jeu par rapport a la taille demandee (MachineDesign.GRAND, si cette version des sources l'a). */
+    static float grand() {
+        try {
+            return MachineDesign.class.getField("GRAND").getFloat(null);
+        } catch (ReflectiveOperationException e) {
+            return 1;
         }
     }
 
@@ -520,7 +667,7 @@ public final class ApercuTables {
             if (t == null) return;
             float k = o.size / 7f, w = o.len;
             float x0 = (o.flags & DrawList.T_CENTER) != 0 ? -w / 2f : (o.flags & DrawList.T_RIGHT) != 0 ? -w : 0;
-            float pad = 2, hh = 12 + 2 * pad;
+            float pad = 2, hh = o.width + 2 * pad;
             Matrix4f m = new Matrix4f(VP);
             if ((o.flags & DrawList.T_BILLBOARD) != 0) {
                 Vector3f c = o.m.transformPosition(new Vector3f(o.x, o.y, o.z));

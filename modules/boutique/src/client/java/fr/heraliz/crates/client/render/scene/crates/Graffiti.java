@@ -225,14 +225,14 @@ public final class Graffiti extends Design {
         lock = new Padlock(ps);
         lock.build(detail);
         Mesh[] k = KeySmith.build(CAN, PLASTIC, 0.5f, (kb, kg) -> {
-            // tete de cle : bombe de peinture magenta
-            kb.push().translate(0, 1.4f, 0);
+            // tete de cle : bombe de peinture magenta, posee sur la bague
+            kb.push().translate(0, 0.15f, 0);
             kb.colorRgb(0xFF2BD6);
             kb.cylinder(1.1f, 0, 3.2f, 14, CAN, CAN, CAN);
             kb.color(1f);
             kb.cylinder(0.7f, 3.2f, 4.2f, 12, STEEL, null, STEEL);
             kb.pop();
-            kg.push().translate(0, 5.8f, 0);
+            kg.push().translate(0, 4.55f, 0);
             kg.sphere(0.55f, 8, 6, Mat.WHITE);
             kg.pop();
         });
