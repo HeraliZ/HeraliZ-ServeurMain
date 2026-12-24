@@ -1,0 +1,152 @@
+# Essai de mise à jour (24/12) : la version EN LIGNE démarre et s'arrête, puis la version de cette branche démarre deux fois
+# sur le MÊME monde, comme le jour d'une mise en ligne. « Démarrage d'essai » part toujours d'un monde neuf : il ne voit ni les
+# blocs et objets retirés (la liste gardée dans level.dat), ni les données écrites par l'ancienne version.
+# AUCUN secret, rien n'est envoyé au Ptero. Nos jars en ligne viennent de l'artefact « mods-serveur » de la dernière mise en
+# ligne réussie (gardé 3 jours : après, relancer « Serveur HeraliZ » en fabrication seule, ou laisser passer).
+name: Essai de mise à jour
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: [".github/workflows/essai_mise_a_jour.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      PYTHONIOENCODING: utf-8
+      ESSAI: ${{ github.workspace }}/_banc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Version en ligne (dernière mise en ligne réussie)
+        id: ligne
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/serveur.yml/runs?branch=main&status=success&per_page=1" \
+            --jq '.workflow_runs[0] | "run=\(.id)\nsha=\(.head_sha)"' >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ steps.ligne.outputs.sha }}
+          path: _ancien
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Caches de Gradle
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('settings.gradle', 'build.gradle', 'gradle.properties', 'gradle/*.gradle', 'modules/*/build.gradle') }}
+          restore-keys: gradle-
+
+      - name: Jars déjà fabriqués (cache)
+        uses: actions/cache/restore@v4
+        with:
+          path: modules/*/build/libs
+          key: jars-${{ github.sha }}
+          restore-keys: jars-
+
+      - name: Fabriquer les mods modifiés de cette branche
+        timeout-minutes: 75
+        run: python outils/sans_secrets.py python outils/construire.py --si-change
+
+      - name: Ranger les mods de la version en ligne
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download ${{ steps.ligne.outputs.run }} --repo "$GITHUB_REPOSITORY" --name mods-serveur --dir _jars
+          cd _ancien
+          python - <<'FIN'
+          import shutil, sys
+          sys.path.insert(0, "outils")
+          import chemins
+          from pathlib import Path
+          ms, pl = chemins.LIVRAISON / "mods serveur", chemins.LIVRAISON / "plugins"
+          ms.mkdir(parents=True, exist_ok=True)
+          for j in list(chemins.MODS_TIERS.glob("*.jar")) + list(Path("../_jars").glob("*.jar")):
+              shutil.copy2(j, ms / j.name)
+          shutil.copytree(chemins.DEPOT / "serveur" / "plugins", pl, dirs_exist_ok=True)
+          print("version en ligne :", len(list(ms.glob("*.jar"))), "mods")
+          FIN
+
+      - name: Bibliothèques de Mohist (cache)
+        uses: actions/cache/restore@v4
+        with:
+          path: _banc/libraries
+          key: mohist-libs-${{ hashFiles('serveur/mohist.sha256') }}
+
+      - name: Mohist (Release « base-serveur »)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$ESSAI"
+          JAR=$(cut -d' ' -f3 serveur/mohist.sha256)
+          gh release download base-serveur --pattern "$JAR" --dir "$ESSAI" --clobber
+          (cd "$ESSAI" && sha256sum -c "$GITHUB_WORKSPACE/serveur/mohist.sha256")
+
+      - name: 1. La version en ligne démarre et s'arrête
+        timeout-minutes: 18
+        working-directory: _ancien
+        run: python outils/sans_secrets.py python outils/demarrage_essai.py "$ESSAI" --rapport "$RUNNER_TEMP/maj/1_en_ligne"
+
+      - name: 2. La nouvelle version démarre sur le même monde
+        timeout-minutes: 18
+        run: python outils/sans_secrets.py python outils/demarrage_essai.py "$ESSAI" --rapport "$RUNNER_TEMP/maj/2_nouvelle"
+
+      - name: 3. La nouvelle version redémarre
+        timeout-minutes: 18
+        run: python outils/sans_secrets.py python outils/demarrage_essai.py "$ESSAI" --rapport "$RUNNER_TEMP/maj/3_encore"
+
+      - name: Ce que le monde a perdu
+        if: always()
+        run: |
+          python - <<'FIN' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os, re
+          from collections import Counter
+          from pathlib import Path
+          for d in sorted(Path(os.environ["RUNNER_TEMP"], "maj").glob("*")):
+              l = (d / "console.log").read_text(encoding="utf-8", errors="replace").splitlines()
+              c, reg = Counter(), None
+              for x in l:
+                  m = re.search(r"Unidentified mapping from registry (\S+)", x)
+                  if m:
+                      reg = m.group(1)
+                  elif reg and re.match(r"^\t\S+: \d+$", x):
+                      c[reg] += 1
+                  elif not x.startswith("\t"):
+                      reg = None
+              n = [x for x in l if "missing entries in this save" in x]
+              print("- %s : %d lignes, Done : %s, retirés du monde : %s %s" % (
+                  d.name, len(l), any("]: Done (" in x for x in l), dict(c) or "rien", n[:1]))
+          FIN
+
+      - name: Garder les journaux
+        if: always()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: mise-a-jour-journaux
+          path: ${{ runner.temp }}/maj
+          retention-days: 7
+          if-no-files-found: ignore
