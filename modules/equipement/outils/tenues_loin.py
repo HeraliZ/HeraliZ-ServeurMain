@@ -160,7 +160,7 @@ def lancer(O, D, T, U, img, tmax):
         q = np.cross(s, e1)
         v = (q @ D) / det
         k = (q @ e2) / det
-        m = np.nonzero((u >= -1e-5) & (v >= -1e-5) & (u + v <= 1 + 1e-5) & (k >= 0) & (k < tmax) & (k < bt - 1e-6))[0]
+        m = np.nonzero((u >= -2e-3) & (v >= -2e-3) & (u + v <= 1 + 2e-3) & (k >= 0) & (k < tmax) & (k < bt - 1e-6))[0]    # petite marge : un rayon ne passe jamais entre deux facettes voisines
         if not len(m):
             continue
         w = t[0] * (1 - u[m] - v[m])[:, None] + t[1] * u[m][:, None] + t[2] * v[m][:, None]
@@ -199,7 +199,9 @@ def peindre(q, n, w, h, T, U, img, plein, dehors=1.7, dedans=2.3, sur=2):
     plein = plein[0] if isinstance(plein, tuple) else plein
     W, H = w * sur, h * sur
     x, y = np.meshgrid((np.arange(W) + 0.5) / W, (np.arange(H) + 0.5) / H)
-    P = (q[0] * ((1 - x) * (1 - y))[..., None] + q[1] * (x * (1 - y))[..., None] + q[2] * (x * y)[..., None] + q[3] * ((1 - x) * y)[..., None]).reshape(-1, 3)
+    # une face est étalée par la carte graphique en deux triangles (0 1 2, 2 3 0) : on lit l'image de la même façon
+    x, y = x[..., None], y[..., None]
+    P = np.where(x >= y, q[0] + x * (q[1] - q[0]) + y * (q[2] - q[1]), q[0] + y * (q[3] - q[0]) + x * (q[2] - q[3])).reshape(-1, 3)
     c, nn, ok = lancer(P + n * dehors, -n, T, U, img, dehors + dedans)
     k = np.clip(lumiere(nn[ok]) / lumiere(n)[0], 0.72, 1.25) if ok.any() else 1
     c[ok, :3] = np.clip(c[ok, :3] * np.reshape(k, (-1, 1)), 0, 255)
@@ -234,7 +236,8 @@ def anneau(R, bouts="", sans=(), doux=False):
             F.append([q, n, True])
     for k, r in (("h", P[0]), ("b", P[-1])):
         if k in bouts:
-            q = [r[i] for i in range(8) if np.linalg.norm(r[i] - r[i - 1]) > 0.03]
+            q = [r[(i + 1) % 8] for i in range(8)]                                  # bandes droites, de l'avant vers l'arrière
+            q = [v for i, v in enumerate(q) if np.linalg.norm(v - q[i - 1]) > 0.03]
             lo, hi = 0, len(q) - 1
             while hi - lo >= 2:
                 F.append([np.array([q[hi], q[lo], q[lo + 1], q[max(hi - 1, lo + 1)]]), np.array([0, -1.0 if k == "h" else 1.0, 0]), False])
@@ -331,10 +334,12 @@ def tete(Q, maxi=6, tol=0.16):
             break
         g.append(i)
     g.sort()
+    while len(g) > 3 and ys[g[1]] - ys[g[0]] < 0.45:                             # sommet presque plat : une marche minuscule ferait un trait sombre
+        g.pop(0)
     A = []
     for i in g:
         y, (x, za, zb, ga, gb) = ys[i], R[i]
-        y = y0 if i == 0 else y1 if i == len(ys) - 1 else y
+        y = y0 if i == g[0] else y1 if i == len(ys) - 1 else y
         dans = -8.05 < y < 0.02
         if dans:
             x, za, zb = max(x, 4.1), max(za, 4.1), max(zb, 4.1)
