@@ -98,7 +98,7 @@ public final class RaceDesign extends MachineDesign<RaceView> {
         float perim = Salon.longueurs(tour)[tour.length - 1], pas = perim / Math.round(perim / 20f);
         float[][] chant = Salon.decoupe(tour, pas);
         Salon.moulure(b, chant, new float[][]{{-0.5f, TOP - 1.5f}, {-0.05f, TOP - 1.4f}, {0.05f, TOP - 1.25f}, {0.05f, TOP - 0.05f}, {-0.1f, TOP + 0.08f}, {-0.6f, TOP + 0.08f}}, WOOD, pas, 0.92f, 0.55f, 1, false);
-        Salon.moulure(b, chant, new float[][]{{0.04f, TOP - 0.95f}, {0.24f, TOP - 0.72f}, {0.04f, TOP - 0.5f}}, LAITON, pas, 0.2f, 0.8f, 1, true);
+        Salon.moulure(b, chant, new float[][]{{0.04f, TOP - 0.95f}, {0.24f, TOP - 0.72f}, {0.04f, TOP - 0.5f}}, TUBE, -pas, 0.58f, 1, 1, true);
         Salon.dessus(b, -14.6f, -12.6f, 30.6f, 14.6f, TOP, 10, WOOD);
         // cadre de laiton autour du gazon
         for (float z : new float[]{zMin - 0.14f, zMax + 0.14f}) b.box6(TURF_X0 - 0.28f, TOP, z - 0.14f, TURF_X1 + 0.28f, TOP + 0.16f, z + 0.14f, null, null, null, LAITON, LAITON, LAITON);
@@ -131,6 +131,11 @@ public final class RaceDesign extends MachineDesign<RaceView> {
         Salon.tube(b, new float[][]{p(FINISH_X, TOP + 6.85f, zMin - 0.6f), p(FINISH_X, TOP + 6.85f, 1), p(FINISH_X, TOP + 6.85f, zMax + 0.6f)}, 0.14f, 6, TUBE, false);
         // ---- tableau des cotes (au fond) : cadre d'acajou, ecran noir cerne de laiton, enseigne emaillee, lampe d'atelier
         b.bevelBox(-2f, TOP, -12.9f, 22f, TOP + 11.9f, -11.75f, 0.2f, WOOD);
+        for (int k = 0; k < 3; k++) {
+            b.push().translate(2.1f + k * 7.9f, TOP + 5.95f, -12.93f).rotateY(180);
+            b.decalZ(PANNEAU, 0, 0, 0, 7.7f, 11.2f);
+            b.pop();
+        }
         b.bevelBox(-1.7f, TOP + 1.5f, -11.8f, 21.7f, TOP + 11.7f, -11.62f, 0.08f, LAITON, new Mat[]{null, null, null, null, null, DARK}, MeshBuilder.SKIP_NZ);
         b.face(SCREEN, MeshBuilder.v(0, 0, 1), p(-1.4f, TOP + 1.8f, -11.6f), p(21.4f, TOP + 1.8f, -11.6f), p(21.4f, TOP + 11.4f, -11.6f), p(-1.4f, TOP + 11.4f, -11.6f));
         b.bevelBox(-2.5f, TOP + 11.8f, -13.1f, 22.5f, TOP + 14.9f, -11.4f, 0.12f, LAITON, new Mat[]{null, null, null, null, null, SIGN}, 0);

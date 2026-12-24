@@ -53,6 +53,7 @@ final class Salon {
      * Moulure : profil {debord, y} (de bas en haut du cote visible, puis vers l'interieur) tire le long d'un chemin
      * horizontal (x, z). cote = +1 si l'exterieur est a gauche du sens de marche, -1 a droite. La tuile se repete tous les
      * "tour" px le long du chemin et va de v0 (bas du profil) a v1 (haut). lisse : aretes du profil adoucies.
+     * tour negatif : tuile couchee, pour les joncs en laiton de tube (son reflet file d'un trait le long de la moulure).
      */
     static void moulure(MeshBuilder b, float[][] path, float[][] prof, Mat m, float tour, float v0, float v1, int cote, boolean lisse) {
         int n = path.length;
@@ -89,8 +90,9 @@ final class Salon {
                 for (int i = 0; i < n; i++) {
                     pos[e][i] = p(path[i][0] + nor[i][0] * prof[q][0], prof[q][1], path[i][1] + nor[i][1] * prof[q][0]);
                     norm[e][i] = v(nor[i][0] * no, ny, nor[i][1] * no);
-                    su[e][i] = s[i] / tour;
-                    tv[e][i] = v0 + (v1 - v0) * t[q] / total;
+                    float le = s[i] / Math.abs(tour), tr = v0 + (v1 - v0) * t[q] / total;
+                    su[e][i] = tour > 0 ? le : tr;
+                    tv[e][i] = tour > 0 ? tr : le;
                 }
             }
             b.grid(pos, norm, su, tv, false, m, MeshBuilder.Orient.KEEP, true);
@@ -164,6 +166,7 @@ final class Salon {
     /**
      * Piece tournee autour d'un axe vertical en (cx, cz) : profil (rayon, y) de bas en haut a l'exterieur, ou du bord vers le
      * centre a l'interieur d'une cuvette. La tuile fait "repet" fois le tour (repliee en miroir) et va de v0 a v1 le long du profil.
+     * repet negatif : tuile couchee (voir moulure).
      */
     static void tournee(MeshBuilder b, float cx, float cz, float[][] prof, int segs, Mat m, int repet, float v0, float v1, boolean lisse) {
         float r0 = 0;

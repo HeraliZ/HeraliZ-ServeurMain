@@ -89,7 +89,7 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
         float[][] bord = Salon.reparti(arc, n);
         // ---- plateau : chant d'acajou sous l'accoudoir, jonc de laiton, dos droit
         Salon.moulure(b, bord, new float[][]{{0.2f, TOP - 3.1f}, {1.12f, TOP - 2.9f}, {1.3f, TOP - 2.5f}, {1.3f, TOP - 0.1f}}, WOOD, 20, 0.92f, 0.55f, 1, false);
-        Salon.moulure(b, bord, new float[][]{{1.28f, TOP - 2.42f}, {1.5f, TOP - 2.2f}, {1.28f, TOP - 1.98f}}, LAITON, 12, 0.2f, 0.8f, 1, true);
+        Salon.moulure(b, bord, new float[][]{{1.28f, TOP - 2.42f}, {1.5f, TOP - 2.2f}, {1.28f, TOP - 1.98f}}, TUBE, -12, 0.58f, 1, 1, true);
         b.bevelBox(-14.6f, TOP - 3.1f, BACK - 0.6f, 30.6f, TOP + 0.12f, BACK, 0.12f, WOOD);
         // ---- meuble en demi-lune : socle d'acier peint, panneaux moulures, gorge sous le plateau
         float[][] meuble = new float[201][];

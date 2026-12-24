@@ -140,7 +140,8 @@ def cone(n=128, S=4):
     sombre = P.bois(N, N, 7, P.ACAJOU, "Wood076", 500, vertical=True) * 0.80
     clair = P.bois(N, N, 8, [(0, (0.24, 0.12, 0.05)), (0.45, (0.50, 0.28, 0.12)), (1, (0.80, 0.52, 0.26))], "Wood060", 480, vertical=True)
     # pointe claire : large au milieu, fine au bord
-    larg = 0.62 * np.clip(np.where(v < 0.55, v / 0.55, (1 - v) / 0.45), 0, 1)
+    t = np.clip(v / 0.985, 0, 1) ** 0.88
+    larg = 0.54 * np.clip(4 * t * (1 - t), 0, 1) ** 1.35
     d = np.abs(u) - larg
     a = P.meler(sombre, clair, P.plein(d, 2.0 / N))
     f = P.trait(d, 0.030, 2.0 / N) * (larg > 0.02)

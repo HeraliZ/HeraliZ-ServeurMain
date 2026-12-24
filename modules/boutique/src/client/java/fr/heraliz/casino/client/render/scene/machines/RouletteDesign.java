@@ -99,7 +99,7 @@ public final class RouletteDesign extends MachineDesign<RouletteView> {
         float perim = Salon.longueurs(tour)[tour.length - 1], pas = perim / Math.round(perim / 20f);
         float[][] chant = Salon.decoupe(tour, pas);
         Salon.moulure(b, chant, new float[][]{{-0.4f, TOP - 3.1f}, {0.66f, TOP - 2.9f}, {0.84f, TOP - 2.5f}, {0.84f, TOP - 0.1f}}, WOOD, pas, 0.92f, 0.55f, 1, false);
-        Salon.moulure(b, chant, new float[][]{{0.82f, TOP - 2.42f}, {1.04f, TOP - 2.2f}, {0.82f, TOP - 1.98f}}, LAITON, pas, 0.2f, 0.8f, 1, true);
+        Salon.moulure(b, chant, new float[][]{{0.82f, TOP - 2.42f}, {1.04f, TOP - 2.2f}, {0.82f, TOP - 1.98f}}, TUBE, -pas, 0.58f, 1, 1, true);
         b.box6(X0 + 0.5f, TOP - 3.1f, Z0 + 0.5f, X1 - 0.5f, TOP - 3, Z1 - 0.5f, null, null, DARK, null, null, null);
         // ---- meuble : socle d'acier peint, panneaux moulures (six devant, six derriere, deux de chaque cote), corniche
         Salon.meuble(b, -24, -7.2f, 24, 7.8f, TOP - 3, 6, 2, PANNEAU, PLINTHE, WOOD);
@@ -110,10 +110,10 @@ public final class RouletteDesign extends MachineDesign<RouletteView> {
         b.push().translate(0, TOP, 0);
         int sg = seg(80);
         Salon.tournee(b, WX, WZ, new float[][]{{12.35f, 0}, {12.5f, 0.4f}, {12.15f, 0.95f}, {11.95f, 1.5f}, {12.1f, 2.9f}}, sg, CUVE, 12, 1, 0, true);
-        Salon.tournee(b, WX, WZ, new float[][]{{12.1f, 2.9f}, {12.32f, 3.2f}, {12.1f, 3.6f}, {11.6f, 3.78f}}, sg, LAITON, 8, 0.1f, 0.9f, true);
+        Salon.tournee(b, WX, WZ, new float[][]{{12.1f, 2.9f}, {12.32f, 3.2f}, {12.1f, 3.6f}, {11.6f, 3.78f}}, sg, TUBE, -8, 0.55f, 1, true);
         Salon.tournee(b, WX, WZ, new float[][]{{11.6f, 3.78f}, {11.0f, 3.62f}, {10.5f, 3.05f}}, sg, CUVE, 12, 0, 0.5f, true);
         Salon.tournee(b, WX, WZ, new float[][]{{10.5f, 3.05f}, {R_TRACK + 0.2f, Y_TRACK + 0.04f}, {R_TRACK - 0.35f, Y_TRACK - 0.05f}}, sg, PISTE, 12, 0.1f, 0.7f, true);
-        Salon.tournee(b, WX, WZ, new float[][]{{R_TRACK - 0.35f, Y_TRACK - 0.05f}, {R_TRACK - 0.5f, Y_TRACK + 0.02f}, {R_TRACK - 0.62f, Y_TRACK - 0.12f}}, sg, LAITON, 8, 0.3f, 0.7f, true);
+        Salon.tournee(b, WX, WZ, new float[][]{{R_TRACK - 0.35f, Y_TRACK - 0.05f}, {R_TRACK - 0.5f, Y_TRACK + 0.02f}, {R_TRACK - 0.62f, Y_TRACK - 0.12f}}, sg, TUBE, -8, 0.72f, 1, true);
         Salon.tournee(b, WX, WZ, new float[][]{{R_TRACK - 0.62f, Y_TRACK - 0.12f}, {R_RING_OUT + 0.12f, Y_RING + 0.02f}}, sg, CUVE, 12, 0.3f, 1, true);
         b.pop();
         // huit losanges de laiton sur la pente : un dans le sens de la descente, un en travers
@@ -274,8 +274,8 @@ public final class RouletteDesign extends MachineDesign<RouletteView> {
             b.box6(-0.05f, Y_POCK, R_CONE + 0.1f, 0.05f, Y_POCK + 0.36f, R_RING_IN, LAITON, LAITON, null, LAITON, null, null);
             b.pop();
         }
-        Salon.tournee(b, 0, 0, new float[][]{{R_RING_IN + 0.09f, Y_RING + 0.08f}, {R_RING_IN, Y_RING + 0.24f}, {R_RING_IN - 0.09f, Y_RING + 0.08f}, {R_RING_IN - 0.02f, Y_POCK}}, seg(n), LAITON, 6, 0.3f, 0.7f, true);
-        Salon.tournee(b, 0, 0, new float[][]{{R_RING_OUT + 0.14f, Y_RING - 0.02f}, {R_RING_OUT + 0.02f, Y_RING + 0.12f}, {R_RING_OUT - 0.08f, Y_RING}}, seg(n), LAITON, 6, 0.3f, 0.7f, true);
+        Salon.tournee(b, 0, 0, new float[][]{{R_RING_IN + 0.09f, Y_RING + 0.08f}, {R_RING_IN, Y_RING + 0.24f}, {R_RING_IN - 0.09f, Y_RING + 0.08f}, {R_RING_IN - 0.02f, Y_POCK}}, seg(n), TUBE, -6, 0.7f, 1, true);
+        Salon.tournee(b, 0, 0, new float[][]{{R_RING_OUT + 0.14f, Y_RING - 0.02f}, {R_RING_OUT + 0.02f, Y_RING + 0.12f}, {R_RING_OUT - 0.08f, Y_RING}}, seg(n), TUBE, -6, 0.7f, 1, true);
         return b.build();
     }
 

@@ -155,7 +155,7 @@ public final class NavalDesign extends MachineDesign<NavalView> {
         float perim = Salon.longueurs(tour)[tour.length - 1], pas = perim / Math.round(perim / 20f);
         float[][] chant = Salon.decoupe(tour, pas);
         Salon.moulure(b, chant, new float[][]{{-0.8f, TOP_Y - 1.2f}, {-0.05f, TOP_Y - 1.1f}, {0.05f, TOP_Y - 0.95f}, {0.05f, TOP_Y - 0.08f}, {-0.08f, TOP_Y + 0.02f}, {-0.5f, TOP_Y + 0.02f}}, WOOD, pas, 0.92f, 0.55f, 1, false);
-        Salon.moulure(b, chant, new float[][]{{0.04f, TOP_Y - 0.78f}, {0.22f, TOP_Y - 0.58f}, {0.04f, TOP_Y - 0.38f}}, LAITON, pas, 0.2f, 0.8f, 1, true);
+        Salon.moulure(b, chant, new float[][]{{0.04f, TOP_Y - 0.78f}, {0.22f, TOP_Y - 0.58f}, {0.04f, TOP_Y - 0.38f}}, TUBE, -pas, 0.58f, 1, 1, true);
         Salon.dessus(b, -7.9f, 1.3f, 23.9f, 14.7f, TOP_Y, 10, WOOD);
         b.face(DARK, v(0, -1, 0), p(-8f, TOP_Y - 1.18f, 1.2f), p(24f, TOP_Y - 1.18f, 1.2f), p(24f, TOP_Y - 1.18f, 14.8f), p(-8f, TOP_Y - 1.18f, 14.8f));
         // ---- paravent d'acajou : chants, dessus de laiton, faces autour des grilles, pieds de laiton
@@ -268,7 +268,7 @@ public final class NavalDesign extends MachineDesign<NavalView> {
     private void tabouret(MeshBuilder b, float x) {
         int n = seg(26);
         Salon.tournee(b, x, 8, new float[][]{{2.5f, 0}, {2.5f, 0.3f}, {2.2f, 0.55f}, {0.9f, 0.85f}, {0.5f, 1.4f}, {0.5f, 5.0f}, {1.6f, 5.5f}}, n, TUBE, 2, 0.1f, 0.9f, true);
-        Salon.tournee(b, x, 8, new float[][]{{1.6f, 5.5f}, {2.9f, 5.55f}, {3.0f, 5.9f}, {2.9f, 6.15f}}, n, LAITON, 4, 0.1f, 0.9f, true);
+        Salon.tournee(b, x, 8, new float[][]{{1.6f, 5.5f}, {2.9f, 5.55f}, {3.0f, 5.9f}, {2.9f, 6.15f}}, n, TUBE, -4, 0.58f, 1, true);
         Salon.tournee(b, x, 8, new float[][]{{2.9f, 6.1f}, {3.15f, 6.45f}, {3.1f, 6.95f}, {2.6f, 7.35f}, {1.4f, 7.5f}, {0, 7.52f}}, n, CUIR, 4, 1, 0, true);
     }
 

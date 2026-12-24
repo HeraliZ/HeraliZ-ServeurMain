@@ -82,11 +82,11 @@ public final class RpsDesign extends MachineDesign<RpsView> {
         Salon.tournee(b, CX, CZ, new float[][]{{4.55f, 0.85f}, {3.2f, 1.2f}, {1.95f, 1.75f}, {1.5f, 2.3f}, {1.3f, 3.4f}, {1.65f, 5.4f}, {1.7f, 6.4f}, {1.3f, 8.4f}, {1.25f, 9.1f}, {2.1f, 9.9f}, {3.6f, 10.45f}},
                 n, WOOD, 4, 1, 0, true);
         for (float[] q : new float[][]{{1.95f, 1.72f}, {1.25f, 9.05f}}) {
-            Salon.tournee(b, CX, CZ, new float[][]{{q[0], q[1] - 0.22f}, {q[0] + 0.24f, q[1]}, {q[0], q[1] + 0.22f}}, n, LAITON, 3, 0.2f, 0.8f, true);
+            Salon.tournee(b, CX, CZ, new float[][]{{q[0], q[1] - 0.22f}, {q[0] + 0.24f, q[1]}, {q[0], q[1] + 0.22f}}, n, TUBE, -3, 0.58f, 1, true);
         }
         Salon.degrade(b, d0, 0, 0.6f, 9);
         Salon.tournee(b, CX, CZ, new float[][]{{3.6f, 10.45f}, {6.7f, 10.6f}, {7.45f, 10.85f}, {7.55f, 11.2f}, {7.55f, TOP_Y}}, n, WOOD, 6, 1, 0, false);
-        Salon.tournee(b, CX, CZ, new float[][]{{7.53f, 10.95f}, {7.72f, 11.12f}, {7.53f, 11.3f}}, n, LAITON, 6, 0.2f, 0.8f, true);
+        Salon.tournee(b, CX, CZ, new float[][]{{7.53f, 10.95f}, {7.72f, 11.12f}, {7.53f, 11.3f}}, n, TUBE, -6, 0.58f, 1, true);
         // ---- bourrelet de cuir autour du feutre
         float[][] cercle = new float[121][];
         for (int i = 0; i <= 120; i++) {
@@ -101,6 +101,9 @@ public final class RpsDesign extends MachineDesign<RpsView> {
         for (float y : new float[]{BY0 - 0.2f, BY1}) b.box6(BX0 - 0.2f, y, BZ - 0.05f, BX1 + 0.2f, y + 0.2f, BZ + 0.1f, LAITON, LAITON, LAITON, LAITON, null, LAITON);
         for (float x : new float[]{BX0 - 0.2f, BX1}) b.box6(x, BY0, BZ - 0.05f, x + 0.2f, BY1, BZ + 0.1f, LAITON, LAITON, null, null, null, LAITON);
         b.bevelBox(BX0 - 0.95f, BY1 + 0.65f, 0.25f, BX1 + 0.95f, BY1 + 1.05f, BZ + 0.35f, 0.1f, LAITON);
+        // filet de laiton au dos du panneau
+        for (float y : new float[]{BY0 + 0.3f, BY1 - 0.45f}) b.box6(BX0 + 0.3f, y, 0.44f, BX1 - 0.3f, y + 0.15f, 0.5f, null, null, LAITON, LAITON, LAITON, null);
+        for (float x : new float[]{BX0 + 0.3f, BX1 - 0.45f}) b.box6(x, BY0 + 0.45f, 0.44f, x + 0.15f, BY1 - 0.45f, 0.5f, LAITON, LAITON, null, null, LAITON, null);
         // ---- tapis de laine aux places des joueurs
         b.box6(-17, 0, 3, -7, 0.18f, 13, DARK, DARK, null, MAT_A, DARK, DARK);
         b.box6(23, 0, 3, 33, 0.18f, 13, DARK, DARK, null, MAT_B, DARK, DARK);

@@ -82,7 +82,7 @@ public final class CashierDesign extends MachineDesign<CashierView> {
         float perim = Salon.longueurs(tour)[tour.length - 1], pas = perim / Math.round(perim / 20f);
         float[][] chant = Salon.decoupe(tour, pas);
         Salon.moulure(b, chant, new float[][]{{-1.0f, TOP - 1.4f}, {-0.05f, TOP - 1.3f}, {0.1f, TOP - 1.1f}, {0.1f, TOP - 0.1f}, {-0.05f, TOP + 0.05f}, {-0.6f, TOP + 0.05f}}, WOOD, pas, 0.92f, 0.55f, 1, false);
-        Salon.moulure(b, chant, new float[][]{{0.09f, TOP - 0.88f}, {0.29f, TOP - 0.65f}, {0.09f, TOP - 0.42f}}, LAITON, pas, 0.2f, 0.8f, 1, true);
+        Salon.moulure(b, chant, new float[][]{{0.09f, TOP - 0.88f}, {0.29f, TOP - 0.65f}, {0.09f, TOP - 0.42f}}, TUBE, -pas, 0.58f, 1, 1, true);
         Salon.dessus(b, -15.0f, 1.2f, 31.0f, 15.0f, TOP, 7, MARBRE);
         Salon.reposePieds(b, -12.8f, 28.8f, 13.4f, 1.9f, 3, seg(8), TUBE);
         // ---- cloison : quatre piliers d'acajou à base et chapiteau de laiton, corniche, barreaux de part et d'autre de la vitre

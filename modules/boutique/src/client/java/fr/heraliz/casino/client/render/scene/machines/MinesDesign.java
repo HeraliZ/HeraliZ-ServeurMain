@@ -119,7 +119,7 @@ public final class MinesDesign extends MachineDesign<MinesView> {
         float perim = Salon.longueurs(tour)[tour.length - 1], pas = perim / Math.round(perim / 20f);
         float[][] chant = Salon.decoupe(tour, pas);
         Salon.moulure(b, chant, new float[][]{{-0.5f, TOP - 1.5f}, {-0.05f, TOP - 1.4f}, {0.05f, TOP - 1.25f}, {0.05f, TOP - 0.05f}, {-0.1f, TOP + 0.08f}, {-0.8f, TOP + 0.08f}}, WOOD, pas, 0.92f, 0.55f, 1, false);
-        Salon.moulure(b, chant, new float[][]{{0.04f, TOP - 0.95f}, {0.24f, TOP - 0.72f}, {0.04f, TOP - 0.5f}}, LAITON, pas, 0.2f, 0.8f, 1, true);
+        Salon.moulure(b, chant, new float[][]{{0.04f, TOP - 0.95f}, {0.24f, TOP - 0.72f}, {0.04f, TOP - 0.5f}}, TUBE, -pas, 0.58f, 1, 1, true);
         Salon.dessus(b, -14.0f, -9.6f, 30.0f, 14.1f, TOP, 6, PLATE);
         Salon.dessus(b, -14.0f, 13.45f, GCX - BAC - 0.75f, 14.1f, TOP + 0.03f, 6, HAZARD);
         Salon.dessus(b, GCX + BAC + 0.75f, 13.45f, 30.0f, 14.1f, TOP + 0.03f, 6, HAZARD);
