@@ -15,10 +15,11 @@ aussi une branche s'il touche un tronc, une feuille ou une branche et que PAS UN
 dans toutes les directions (125 blocs regardés) : impossible dans un village.
 
 De plus, l'ANDÉSITE, les ESCALIERS (andésite, sapin) et les DALLES (andésite, sapin, diorite) dont les arbres sont aussi faits prennent
-l'écorce du tronc, seulement si pas un bloc de construction n'est à deux blocs ou moins (dalle : pas de sol non plus), et :
-  - andésite : du bois de tronc au-dessus ou au-dessous (à deux blocs au plus, à travers une autre andésite) ;
-  - escalier : il touche du bois de tronc ;
-  - dalle : elle touche un tronc ou une feuille.
+l'écorce du tronc, seulement si pas un bloc de construction n'est à deux blocs ou moins, et :
+  - andésite : du bois de tronc au-dessus ou au-dessous (à deux blocs au plus, à travers une autre andésite), ou sur un côté si elle ne
+    pose ni sur le sol ni sur de la pierre ;
+  - escalier : il touche du bois de tronc, ou l'andésite d'un pied de tronc ;
+  - dalle, ou andésite et escalier en l'air : un tronc ou une feuille à côté, et pas de sol non plus à deux blocs ou moins.
 Falaises, trottoirs, clochers et maisons gardent leur pierre et leurs planches."""
 import argparse
 import pickle
@@ -98,15 +99,23 @@ def est_ecorce(b, cats, g, y, z, x):
     H, N, X = b.shape
     if y < 2 or y >= H - 2:
         return False
-    ok = False
+    bois, arbre, bas = False, False, cats[b[y - 1, z, x]]
+    libre = bas == AIR or bas == FEUILLE or bas == BRANCHE or bas == TRONC or bas == TRONC_BOIS
     for q in range(6):
-        yy, zz, xx = y + (1 if q == 4 else -1 if q == 5 else 0), z + (-1 if q == 0 else 1 if q == 1 else 0), x + (-1 if q == 2 else 1 if q == 3 else 0)
+        dy, zz, xx = (1 if q == 4 else -1 if q == 5 else 0), z + (-1 if q == 0 else 1 if q == 1 else 0), x + (-1 if q == 2 else 1 if q == 3 else 0)
         if zz < 0 or xx < 0 or zz >= N or xx >= X:
             continue
-        c = cats[b[yy, zz, xx]]
-        if g != 4 or q >= 4:
-            ok = ok or c == TRONC_BOIS or (g == 6 and (c == TRONC or c == FEUILLE)) or (g == 4 and c == BOIS and cats[b[2 * yy - y, z, x]] == TRONC_BOIS)
-    return ok and _plein_arbre(b, cats, y, z, x, g == 6)
+        c = cats[b[y + dy, zz, xx]]
+        if c == TRONC_BOIS:
+            bois = bois or g != 4 or dy != 0 or libre
+        elif c == BOIS:
+            if g == 4 and dy != 0:
+                bois = bois or cats[b[y + 2 * dy, z, x]] == TRONC_BOIS
+            if g == 5 and dy == 0:
+                bois = bois or cats[b[y + 1, zz, xx]] == TRONC_BOIS or cats[b[y + 2, zz, xx]] == TRONC_BOIS
+        elif c == FEUILLE or c == TRONC:
+            arbre = arbre or libre or g == 6
+    return (bois or arbre) and _plein_arbre(b, cats, y, z, x, g == 6 or not bois)
 
 
 @njit(cache=True)
