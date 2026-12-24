@@ -1,0 +1,9 @@
+{
+  "_lisez_moi": [
+    "Témoin de ci_fluidite.json : les deux passages SANS les images proposées. Dit combien le deuxième passage perd ou gagne tout seul."
+  ],
+  "options": {
+    "comme": "ci_fluidite.json",
+    "avant_apres": "temoin"
+  }
+}

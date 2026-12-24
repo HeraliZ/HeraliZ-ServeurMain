@@ -21,7 +21,8 @@ mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) p
 {"configs": {"heraliz_loot-client.toml": "[rendu]\\n..."}} réglages du joueur, écrits dans config/ de son jeu ;
 {"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon) ; {"avant_apres": true} le même script deux
 fois de suite sur la même machine, sans les images proposées (textures, textures_bases, modeles) puis avec : photos « avant_… » et
-« apres_… », et tableau des durées d'image (étapes « mesurer ») ; seule façon sûre de comparer la fluidité (les machines de GitHub ont jusqu'à 25 % d'écart).
+« apres_… », et tableau des durées d'image (étapes « mesurer ») ; seule façon sûre de comparer la fluidité (les machines de GitHub ont jusqu'à 25 % d'écart) ;
+"temoin" au lieu de true : deux fois SANS les images (dit combien le deuxième passage perd ou gagne tout seul) ; "inverse" : avec, puis sans.
 
 Le client entre comme un nouveau joueur : /register, puis le créateur de personnage (PREAMBULE). Sans ça, AuthMe ne le dit
 pas « connecté » et l'anticheat retient tous les messages des mods (tirs, clans, bases) : premier essai du 23/12, 0 balle sur
@@ -463,8 +464,10 @@ def jouer(a):
     adresse = "127.0.0.1:%d" % (relais.port if relais else port)
     passes, mdp, passe = [("", script)], secrets.token_urlsafe(18), ""
     if options.get("avant_apres"):      # le même script deux fois sur la même machine : sans les images proposées, puis avec
-        sans = {k: v for k, v in options.items() if k not in ("textures", "textures_bases", "modeles", "avant_apres")}
-        passes = [("avant", dict(script, options=sans)), ("apres", script)]
+        sans = dict(script, options={k: v for k, v in options.items() if k not in ("textures", "textures_bases", "modeles", "avant_apres")})
+        passes = [("avant", sans), ("apres", sans if options["avant_apres"] == "temoin" else script)]
+        if options["avant_apres"] == "inverse":
+            passes.reverse()
     dossier_de_jeu(jeu, passes[0][1], adresse, options.get("vue"), mdp)
 
     env = banc_charge.environnement("java")
@@ -550,7 +553,7 @@ def jouer(a):
         ranger(jeu, rapport, passe)
         if suivi:
             resumer(suivi.lignes)
-            comparer(lignes, suivi.lignes)
+            comparer(*((suivi.lignes, lignes) if passe == "avant" else (lignes, suivi.lignes)))
         if code:
             for nom, n in (("client.log", 120), ("serveur.log", 60)):
                 f = rapport / nom
