@@ -269,8 +269,8 @@ est remplacé par celui du dépôt (case « villes_du_depot », cochée par déf
 **Essayé** : sur un faux Ptero local (dossiers et faux panel) : essai à blanc sans aucun changement, refus sans la
 phrase ou hors de `main`, vraie exécution, retour en arrière sur un échec de renommage. Rejoué le 24/12 avec une archive de la
 nouvelle île : lot de 180 commandes après le wipe, panne au milieu (tout revient identique), dépôt pas à jour (rien ne bouge).
-Les 182 commandes du lot ont aussi été jouées sur un vrai serveur local avec la vraie île (toutes acceptées) ; sur GitHub, le travail
-« lumiere » les rejoue à chaque île éclairée (`outils/ile/jouer_lot.py`).
+Sur GitHub, le travail « lumiere » rejoue tout le lot sur un vrai serveur à chaque île éclairée (`outils/ile/jouer_lot.py`) : le 24/12,
+258 commandes, 0 refusée, 16 salles à carte, 28 extractions, 24 arrivées, 8 coffres T7, 15 territoires, plus aucune ancienne région.
 **Jamais lancé sur le vrai Ptero** ; l'envoi par SFTP et le téléchargement de la Release n'ont pas été essayés.
 
 ## 9. Questions pour le propriétaire

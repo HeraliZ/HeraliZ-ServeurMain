@@ -644,8 +644,9 @@ monde ; on change un programme et l'île est refabriquée par GitHub.
   `jeu.py --apres-regions` écrit le reste dans `controle.txt` (rails enterrés, salle à carte ouverte, voitures bloquées, warps du staff mal posés, meuble qui flotte, sans mur ou
   coupé : `poses_meubles.py`), à lire à chaque fabrication.
 - **Photos et mesures dans le vrai jeu** : option `"carte": "carte-ile"` des scripts de `outils/capture/scripts/` ; `"carte_avant"` compare deux cartes sur la même
-  machine (`ci_deux_cartes.json`). Banc de 150 joueurs simulés sur l'île : champ « carte » de « Banc de charge ». Mesuré le 24/12 : 20 TPS, 26,2 ms par tick en moyenne (médiane 25,3 ; 99 % sous 48) avec la
-  carte éclairée d'avance, contre 34,4 sans (limite d'un tick : 50).
+  machine (`ci_deux_cartes.json` ; « en ligne aujourd'hui » contre « demain », interface affichée : `ci_deux_cartes_final.json`). Mesuré le 24/12 sur l'île de 14 h 41 : plus
+  fluide que l'ancienne carte aux onze endroits, 57 → 40 ms par image en moyenne (−9 % à la rivière, −45 % en grande ville). Banc de 150 joueurs simulés sur l'île : champ
+  « carte » de « Banc de charge » : 20 TPS, 27,3 ms par tick en moyenne (médiane 26,3 ; 99 % sous 48,4) avec la carte éclairée d'avance, contre 34,4 sans (limite d'un tick : 50).
 - **Film de visite** : `outils/film_ile.py` (les plans, leur contrôle dans les vrais blocs, les scripts, le montage) et l'étape « travelling » de HeraliZ Capture
   (image par image : fluide même sur une machine sans carte graphique). Le refaire sur une nouvelle île : `verifier` puis `ecrire`, envoyer, lancer « Vrai jeu
   automatique » avec chaque `ci_film_<n>.json`, puis une dernière fois avec les numéros de ces parties dans « montage ».
@@ -659,8 +660,8 @@ Ce que l'île a apporté aux mods :
   bloc plein. Les bases s'y posent (`fr.heraliz.noyau.api.Sols`, étiquettes `couches_naturelles` et `couches_construites`, `heraliz_socles.dat`).
 - **Versions légères** (`fr.heraliz.noyau.client.leger`) : au loin, un meuble devient quelques images et un arbre passe à ses modèles `_loin` puis `_horizon` ;
   `/legers oui|non`, `heraliz_noyau-client.toml`. Un nouvel objet modelé d'un de nos mods y passe tout seul (liste `MODS` de `Legers`).
-- **Arbres modelés** `heraliz_decors:arbre_<espèce>_<n>[facing, case]` : une forme par bloc, tronc solide, couronne libre ; mesurés 27 à 34 % plus fluides que les
-  mêmes arbres en blocs (24/12). Tous s'abattent à la hache, laissent leur souche (`arbre_souche_<forme>`) et repoussent à leur place, 45 min plus tard
+- **Arbres modelés** `heraliz_decors:arbre_<espèce>_<n>[facing, case]` : une forme par bloc, tronc solide, couronne libre ; la même forêt se dessine 42 à 45 % plus vite que
+  les mêmes arbres en blocs (24/12, `ci_foret.json`). Tous s'abattent à la hache, laissent leur souche (`arbre_souche_<forme>`) et repoussent à leur place, 45 min plus tard
   (HeraliZ Récolte : `modules/recolte/A_FAIRE.md` section 9, `arbres_carte` de `recolte.json`) ; les arbres-entités n'existent plus que sur l'ancienne carte.
 - **Rochers, roseaux, troncs moussus, arbustes de neige** (`arbre_<nom>` aussi, même bloc) : semés par `terrain/vegetation.py` et `paysage.py` ; un rocher arrête les
   balles, un roseau non ; aucun ne se coupe. Barque sur l'eau : `barque_a_flot`, jamais `barque_peche` (posée au ras de la surface).
