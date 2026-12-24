@@ -43,6 +43,12 @@
    "fermer": true
   },
   {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance infinite 4 true"
+  },
+  {
    "attendre": 20
   },
   {
