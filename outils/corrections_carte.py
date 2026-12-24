@@ -4,11 +4,13 @@
 
     python outils/corrections_carte.py                                  contrôle de forme (verifier.py le lance pour « monde »)
     python outils/corrections_carte.py --carte <monde>/region           compare aussi chaque « état attendu » à une copie de la carte
-    python outils/corrections_carte.py --ranger <dossier> [<id>...]     recopie ici des corrections préparées ailleurs, une ligne par bloc
+    python outils/corrections_carte.py --ranger <dossier> [<id>...]     recopie ici des corrections préparées ailleurs, compressées (.json.gz)
 
-Format : {"id", "titre", "pourquoi", "monde", "changements": [[x, y, z, "état attendu", "état voulu"], ...]} ; un état s'écrit comme dans le
-monde, toutes ses propriétés par ordre alphabétique : minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false].
-Refusé : un bloc en double, un changement qui ne change rien, un bloc à contenu ou qui sert au jeu, plus de 400 000 blocs.
+Format : {"id", "titre", "pourquoi", "monde", "contenus", "etats": [...], "changements": [[x, y, z, attendu, voulu], ...]} ; attendu et voulu :
+un état en toutes lettres, ou sa place dans "etats". Un état s'écrit comme dans le monde, toutes ses propriétés par ordre alphabétique :
+minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false].
+Refusé : un bloc en double (dans un fichier ou entre deux fichiers), un changement qui ne change rien, plus de 400 000 blocs, un bloc qui sert
+au jeu ; un bloc à contenu (coffre, conteneur de loot) seulement si le fichier dit "contenus": true (bâtiment supprimé ou refait).
 """
 import gzip
 import json
@@ -23,25 +25,39 @@ sys.stdout.reconfigure(encoding="utf-8")
 DOSSIER = Path(__file__).resolve().parent.parent / "serveur" / "config" / "heraliz_carte" / "corrections"
 ETAT = re.compile(r"^[a-z0-9_.-]+:[a-z0-9_./-]+(\[[a-z0-9_]+=[a-z0-9_]+(,[a-z0-9_]+=[a-z0-9_]+)*\])?$")
 MAX = 400_000
-# blocs à contenu, ou qui servent au jeu : jamais posés ni retirés par une correction
-INTERDITS = re.compile(r"^(heraliz_loot|heralisz_bunker|crac|heraliz_quetes|heraliz_extraction|heraliz_recolte|heralizcrates|heralizcasino|"
+# blocs qui servent au jeu : jamais posés ni retirés par une correction
+INTERDITS = re.compile(r"^(heralisz_bunker|crac|heraliz_quetes|heraliz_extraction|heraliz_recolte|heralizcrates|heralizcasino|"
                        r"heralisz_clans|heraliz_clashwar|heralisz_armory|heraliz_armory):|"
-                       r"^minecraft:(chest|trapped_chest|barrel|.*shulker_box|furnace|blast_furnace|smoker|hopper|dispenser|dropper|"
-                       r"brewing_stand|spawner|command_block|chain_command_block|repeating_command_block|structure_block|jigsaw|beacon|"
-                       r"ender_chest|bedrock)(\[|$)")
+                       r"^minecraft:(spawner|command_block|chain_command_block|repeating_command_block|structure_block|jigsaw|beacon|bedrock)(\[|$)")
+# blocs à contenu : seulement avec "contenus": true
+CONTENU = re.compile(r"^heraliz_loot:|^minecraft:(chest|trapped_chest|barrel|.*shulker_box|furnace|blast_furnace|smoker|hopper|dispenser|dropper|"
+                     r"brewing_stand|ender_chest)(\[|$)")
+
+
+def lire(f):
+    """Le fichier (.json ou .json.gz), états remis en toutes lettres."""
+    b = f.read_bytes()
+    o = json.loads(gzip.decompress(b) if f.suffix == ".gz" else b)
+    e = o.get("etats") or []
+    o["changements"] = [[*c[:3], *(e[v] if isinstance(v, int) else v for v in c[3:])] for c in o["changements"]]
+    return o
+
+
+def nom(f):
+    return f.name.split(".")[0]
 
 
 def controler(f):
     """Liste des défauts d'un fichier (vide : bon)."""
     d = []
     try:
-        o = json.loads(f.read_text(encoding="utf-8"))
+        o = lire(f)
         l = o["changements"]
-        if o["id"] != f.stem or not re.fullmatch(r"[a-z0-9_]{1,48}", f.stem):
+        if o["id"] != nom(f) or not re.fullmatch(r"[a-z0-9_]{1,48}", nom(f)):
             d.append("id différent du nom du fichier, ou nom refusé (a-z, 0-9, _)")
         if not o.get("titre") or not re.fullmatch(r"[a-z0-9_]+:[a-z0-9_]+", o["monde"]):
             d.append("titre ou monde absent")
-    except (ValueError, KeyError, TypeError) as e:
+    except (ValueError, KeyError, TypeError, IndexError, OSError) as e:
         return ["illisible : %r" % e]
     if not l or len(l) > MAX:
         d.append("%d blocs" % len(l))
@@ -56,7 +72,9 @@ def controler(f):
         elif not ETAT.match(c[3]) or not ETAT.match(c[4]):
             d.append("état mal écrit : %s" % c)
         elif INTERDITS.match(c[3]) or INTERDITS.match(c[4]):
-            d.append("bloc à contenu ou qui sert au jeu : %s" % c)
+            d.append("bloc qui sert au jeu : %s" % c)
+        elif not o.get("contenus") and (CONTENU.match(c[3]) or CONTENU.match(c[4])):
+            d.append("bloc à contenu sans \"contenus\": true : %s" % c)
         else:
             for e in c[3:]:
                 p = re.findall(r"([a-z0-9_]+)=", e)
@@ -159,15 +177,18 @@ def nbt(b):
 
 def ranger(source, ids):
     DOSSIER.mkdir(parents=True, exist_ok=True)
-    for f in sorted(Path(source).glob("*.json")):
-        if ids and f.stem not in ids:
+    for f in sorted(Path(source).glob("*.json*")):
+        if ids and nom(f) not in ids:
             continue
-        o = json.loads(f.read_text(encoding="utf-8"))
-        tete = {k: o[k] for k in ("id", "titre", "pourquoi", "monde") if k in o}
-        t = json.dumps(tete, ensure_ascii=False, indent=1)[:-2] + ',\n "changements": [\n  ' + ",\n  ".join(
-            json.dumps(c, ensure_ascii=False) for c in o["changements"]) + "\n ]\n}\n"
-        (DOSSIER / f.name).write_text(t, encoding="utf-8")
-        print("[corrections] rangée : %s (%d blocs)" % (f.stem, len(o["changements"])))
+        o, index = lire(f), {}
+        l = [[*c[:3], *(index.setdefault(e, len(index)) for e in c[3:])] for c in o["changements"]]
+        tete = {k: o[k] for k in ("id", "titre", "pourquoi", "monde", "contenus") if k in o}
+        t = json.dumps(tete, ensure_ascii=False, indent=1)[:-2] + ',\n "etats": ' + json.dumps(list(index), ensure_ascii=False) + \
+            ',\n "changements": [' + ",".join(json.dumps(c, separators=(",", ":")) for c in l) + "]\n}\n"
+        (DOSSIER / (nom(f) + ".json")).unlink(missing_ok=True)
+        # sans date ni nom dans l'en-tête : même fichier à chaque fois
+        (DOSSIER / (nom(f) + ".json.gz")).write_bytes(gzip.compress(t.encode("utf-8"), 9, mtime=0))
+        print("[corrections] rangée : %s (%d blocs)" % (nom(f), len(l)))
 
 
 def main():
@@ -176,20 +197,27 @@ def main():
         ranger(a[1], a[2:])
         a = []
     carte = Carte(a[1]) if a and a[0] == "--carte" else None
-    fichiers = sorted(DOSSIER.glob("*.json")) if DOSSIER.exists() else []
+    fichiers = sorted(DOSSIER.glob("*.json*")) if DOSSIER.exists() else []
     mauvais = blocs = 0
+    deja = {}
     for f in fichiers:
         d = controler(f)
         if carte and not d:
-            l = json.loads(f.read_text(encoding="utf-8"))["changements"]
+            l = lire(f)["changements"]
             faux = [c for c in l if (carte.etat(*c[:3]) or "minecraft:air") != c[3]]
             if faux:
                 d = ["%d blocs sur %d pas dans l'état attendu, dont %s : %s" % (len(faux), len(l), faux[0][:4], carte.etat(*faux[0][:3]))]
         if not d:
-            blocs += len(json.loads(f.read_text(encoding="utf-8"))["changements"])
+            o = lire(f)
+            blocs += len(o["changements"])
+            for c in o["changements"]:
+                autre = deja.setdefault((o["monde"], *c[:3]), nom(f))
+                if autre != nom(f):
+                    d.append("bloc %s déjà dans %s" % (c[:3], autre))
+                    break
         mauvais += bool(d)
         for x in d:
-            print("[corrections] ERREUR %s : %s" % (f.stem, x))
+            print("[corrections] ERREUR %s : %s" % (nom(f), x))
     print("[corrections] %d correction(s), %d blocs, %d refusée(s)" % (len(fichiers), blocs, mauvais))
     return 1 if mauvais else 0
 
