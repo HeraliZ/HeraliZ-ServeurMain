@@ -36,11 +36,11 @@ TT.j.|t...
 ..........
 %s.........
 ++d++++d++
-bbf..+...V
+bb...+...V
 S...v+%s...
 S.m.v+..LL
 ..m..+..LL
-p...%s+AA.n""" % (ex[0], ex[1], ex[2])
+pf..%s+AA.n""" % (ex[0], ex[1], ex[2])
 
 
 def appart_b(etat, r):
@@ -55,7 +55,7 @@ FqkIu|l.XX
 .........%s
 ++d++++d++
 b..JJ+...%s
-b...v+....
+....v+....
 S.m.v+LL..
 S.m..+LL..
 f...%s+n.AA""" % (ex[0], ex[1], ex[2])
@@ -129,9 +129,8 @@ def radio_barre(v, alea, o):
     for m in (0, 27):
         for k in range(4):
             cage(v, X + m + 12, 4 * k, Z + 4, 4, "north", 2, bloc="stone_brick_stairs", palier="smooth_stone")
-        for k in range(1, 5):
-            for x, z in ((14, 3), (15, 3)):
-                v.pose(X + m + x, 4 * k + 1, Z + z, "d:garde_corps[south=true]")
+        for x, z in ((14, 3), (15, 3)):                              # dernier palier : plus de volée au-dessus, garde-corps
+            v.pose(X + m + x, 17, Z + z, "d:garde_corps[south=true]")
     # loggias du sud, une sur deux à un autre étage près : même matière partout
     for k in range(1, 5):
         for m in (0, 27):
@@ -179,7 +178,7 @@ def radio_barre(v, alea, o):
         for k in range(5):
             if v.libre(X + m + 13, 4 * k + 3, Z + 5):
                 v.pose(X + m + 13, 4 * k + 3, Z + 5, "d:lampe_urgence") if k % 2 == 0 else None
-    b.user(1, 21, .09, "d:enduit_gris", "light_gray_concrete")
+    b.user(1, 21, .04, "d:enduit_gris", "light_gray_concrete")
     b.fondations(N[0])
     if d:                                                            # le pignon est, ouvert sur les étages du haut
         mur_ouvert(v, X + 55, 13, Z + 10, "east", 5, 4)
@@ -188,6 +187,7 @@ def radio_barre(v, alea, o):
         incendie(v, X + 17, 8, Z, X + 26, 12, Z + 13, .55)
     if d > 2:
         trou_toit(v, X + 36, Z + 8, 4)
+    butin(v, (4, 6), 46)
 
 
 # ------------------------------------------------------------------------------------------------ la tour
@@ -199,10 +199,10 @@ LL..%s+uIq
 LL...+..F
 n..AA+...
 .....+.j.
-+++d++.TT
+++++d+.TT
 X.l+..SS.
 X..&.....
-t.M+..m..
+t.M+.mm..
 ...+%svv.p""" % (ex[0], ex[1])
 
 
@@ -268,8 +268,7 @@ def radio_tour_logements(v, alea, o):
     X, Z = b.ox, b.oz
     for k in range(6):                                               # escalier : 3 de large, volées de 1 avec jour au milieu
         cage(v, X + 11, 4 * k, Z + 4, 4, "north", 1, bloc="stone_brick_stairs", palier="smooth_stone", trou=1)
-    for k in range(1, 7):
-        v.pose(X + 13, 4 * k + 1, Z + 3, "d:garde_corps[south=true]"), v.pose(X + 12, 4 * k + 1, Z + 3, "d:garde_corps[south=true]")
+    v.pose(X + 13, 25, Z + 3, "d:garde_corps[south=true]"), v.pose(X + 12, 25, Z + 3, "d:garde_corps[south=true]")
     # façades : bandes verticales de béton aux angles et autour de l'entrée, balcons d'angle
     for x, z in N[0]["coins"]:
         v.boite(X + x, 1, Z + z, X + x, 28, Z + z, BET)
@@ -306,7 +305,7 @@ def radio_tour_logements(v, alea, o):
     for y in range(35, 38):
         v.pose(X + 12, y, Z + 10, "u:lampadaire_mat")
     v.pose(X + 12, 38, Z + 10, "d:lampe_rouge_clignotante[allume=true,facing=south]")
-    b.user(1, 29, .08)
+    b.user(1, 29, .04)
     b.fondations(N[0])
     # l'angle nord-est : effondré du 4e au dernier, gravats en bas
     d = o.get("degats", 2)
@@ -333,6 +332,7 @@ def radio_tour_logements(v, alea, o):
                 v.pose(x, 0, z, "gravel")
     if d > 2:
         incendie(v, X, 20, Z + 12, X + 10, 24, Z + 22, .6)
+    butin(v, (4, 6), 44)
 
 
 # ------------------------------------------------------------------------------------------------ le foyer
@@ -340,7 +340,7 @@ def radio_tour_logements(v, alea, o):
 def radio_foyer(v, alea, o):
     b = Bat(v, "brique", 3, 3, mur="gray_terracotta", cadre="smooth_stone", bas=BET, dedans="d:beton_peint_vert/d:enduit_blanc", cloison="d:beton_peint_vert/d:enduit_blanc", sol="d:linoleum_vert", carrele="d:carrelage_blanc",
             porte="birch_door", porte_int="d:porte_motel", dalle="smooth_stone_slab")
-    leg = dict(APPART, **{"B_": "", "S": "lit_superpose_bois", "L": "lit_simple|lit_simple|-", "A": "armoire_chambre", "a": "bureau_chambre", "c": "chaise_bois|chaise_bois_renversee|-", "K": "l:t2_armoire|armoire_chambre",
+    leg = dict(APPART, **{"B_": "", "S": "lit_superpose_bois", "L": "lit_simple", "A": "armoire_chambre", "a": "bureau_chambre", "c": "chaise_bois|chaise_bois_renversee|-", "K": "l:t2_armoire",
                              "R": "comptoir_accueil>s", "v": "l:t1_vestiaire", "x": "cartons_archives", "Q": "cuisine_plaques", "U": "douche", "y": "rayon_magasin_vide", "Y": "rayon_magasin_tombe", "E": "etagere_archives|etagere_archives_vide",
                              "f": "=smoker", "F": "refrigerateur_ouvert", "g": "l:t1_distributeur_snacks", "m": "l:t2_sacoche", "N": "l:t1_tas_vetements|-", "J": "l:t1_paquets_journaux", "C": "comptoir_accueil>s"})
     leg.pop("B_")
@@ -380,16 +380,17 @@ def radio_foyer(v, alea, o):
                 if i % 7 == 3:                                        # une cuisine commune
                     for a in range(4):
                         for c in range(4):
-                            t.mettre(x + a, 1 + c, "uIQF"[a] if c == 0 else "." if c < 3 else "TT.j"[a])
+                            t.mettre(x + a, 1 + c, "uIQF"[a] if c == 0 else "." if c < 3 else "j.TT"[a])
             # chambres du sud (rangs 9 à 12) de 14 à 46
-            for i, x in enumerate(range(14, 47, 5)):
+            t.colle(44, 9, "x.x\n...\n...\nx..").met("d", (45, 8)).met("o", (45, 13))
+            for i, x in enumerate(range(14, 43, 5)):
                 if x + 4 <= 46:
                     t.mur(x + 4, 8, x + 4, 12)
                 etat = int(alea.integers(5))
                 ch = ["...A\n...A\nS..c\nS..n", "....\n2...\nL..K\nL..N", "...x\n....\nS..S\nS..S", "...V\n....\nLL.p\nLL..".replace("LL", "L."), "....\n....\n4..W\n0..."][etat]
                 t.colle(x, 9, ch), t.met("d", (x + 1, 8)), t.met("o", (x + 1, 13), (x + 2, 13))
             # ouest de l'escalier : douches et sanitaires
-            t.colle(1, 1, "U|U|t\n&|&|&\n....." if False else "UtUtU\n.....\nl.L.l\n....."), t.met("d", (3, 5)), t.met("h", (2, 0), (4, 0))
+            t.colle(1, 1, "U|U|t\n&|&|&\n....." if False else "UtUtU\n.....\nl.l.l\n....."), t.met("d", (3, 5)), t.met("h", (2, 0), (4, 0))
             # aile courte : chambres à l'ouest (1 à 4) et à l'est (9 à 12), rangs 9 à 32
             for i, z in enumerate(range(9, 33, 5)):
                 if z + 4 <= 32:
@@ -404,7 +405,7 @@ def radio_foyer(v, alea, o):
             t.met("o", (47, 6), (47, 7), (6, 33), (7, 33))
         else:
             # rez-de-chaussée : hall au coin, poste (nord), boulangerie et épicerie sur la rue du sud, foyer-bar dans l'aile courte
-            t.met("h", (2, 0), (4, 0), (9, 0)).colle(1, 1, "UtUtU\n.....\nl.L.l\n....."), t.met("d", (3, 5))
+            t.met("h", (2, 0), (4, 0), (9, 0)).colle(1, 1, "UtUtU\n.....\nl.l.l\n....."), t.met("d", (3, 5))
             t.mur(24, 1, 24, 5).mur(36, 1, 36, 5)
             t.colle(12, 1, "EEEE.EE..EE.\n............\n............\n.kk..x...bb.".replace("bb", "b.")[:51]) if False else t.colle(12, 1, "EEEE.EEEE.xx\n............\n............\n...c....c...")
             t.met("d", (16, 5), (28, 5), (41, 5)).colle(25, 1, "x.x..EEEEx.\n...........\n...........\n6...Kx..W..".replace("K", "x")).colle(37, 1, "7..4..5..\n..........\n..........\n..........".replace("..........", ".........."))
@@ -417,7 +418,7 @@ def radio_foyer(v, alea, o):
                 t.mettre(5, z, "."), t.mettre(8, z, ".")
             t.mur(1, 8, 12, 8).met("_", (6, 8), (7, 8)).met("d", (13, 7)) if False else t.met("_", (6, 8), (7, 8))
             t.colle(1, 9, "g.........pF")
-            t.colle(1, 12, ".TT...TT.TT.\n.jj...jj.jj.\n............\n............\n.TT...TT.TT.\n.jj...jj.jj.\n............\n............\n.TT...jj.TT.\n.jj......jj.\n............\n............\n8..........1\n............\nuIQQu....CCC\n............\n............\n.F.xx...1...\n............\n............\n............".split("\n............\n............\n............")[0])
+            t.colle(1, 12, ".TT...TT.TT.\n.jj...jj.jj.\n............\n............\n.TT...TT.TT.\n.jj...jj.jj.\n............\n............\n.TT...jj.TT.\n.jj......jj.\n............\n............\n4..........1\n............\nuIQQu....CCC\n............\n............\n.F.xx...1...\n............\n............\n............".split("\n............\n............\n............")[0])
             t.met("D", (6, 33), (7, 33)).met("O", *[(0, z) for z in (11, 12, 15, 16, 19, 20, 23, 24)], *[(13, z) for z in (16, 17, 20, 21, 24, 25)]).met("D", (47, 6), (47, 7))
         n = b.etage(t.texte(), y, h, leg, bande="smooth_stone" if k else None, plafond="smooth_stone" if k == 5 else None, soub=1 if k == 0 else 0, casse=.13, planches=.04,
                     sols=[(1, 1, 5, 4, "d:carrelage_blanc", "d:carrelage_blanc")])
@@ -444,7 +445,7 @@ def radio_foyer(v, alea, o):
         v.pose(X + 11 - 0, y, Z + 6, "ladder[facing=west]") if v.lire(X + 12, y, Z + 6) > 1 and False else None
     for x, z in ((20, 3), (34, 9), (4, 24)):
         v.boite(X + x, 27, Z + z, X + x + 1, 28, Z + z, "gray_terracotta"), v.boite(X + x, 29, Z + z, X + x + 1, 29, Z + z, "smooth_stone_slab[type=bottom]")
-    b.user(1, 26, .10)
+    b.user(1, 26, .05)
     b.fondations(N[0])
     b.lampes([(9, 7), (20, 6), (32, 7), (43, 6), (6, 14), (6, 22), (6, 29), (18, 10), (30, 10), (41, 10)], 4)
     for k in range(1, 6):
@@ -454,3 +455,4 @@ def radio_foyer(v, alea, o):
         mur_ouvert(v, X + 30, 14, Z - 1, "north", 6, 4), plancher_effondre(v, X + 27, Z + 1, X + 30, Z + 4, 13, vers="east") if d > 1 else None
     if d > 2:
         trou_toit(v, X + 6, Z + 24, 4)
+    butin(v, (4, 6), 45)

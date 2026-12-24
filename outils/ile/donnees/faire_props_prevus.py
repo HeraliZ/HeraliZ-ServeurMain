@@ -235,6 +235,23 @@ armoire_fusils_ouverte|1x2x1|armoire à fusils forcée, presque vide
 etabli_outils|2x2x1|établi, panneau d'outils au mur, étau
 chariot_soins_renverse|1x1x2|chariot d'hôpital couché, tiroirs ouverts
 """)
+# vague 4 (24/12, 10 h) : objets « signature » des grands lieux (police, pompiers, morgue, hôpital, mine, pharmacie, banque, navire)
+p("interieur", 4, """
+caisse_scelles_ouverte|1x1x1|caisse de scellés de police ouverte, sachets étiquetés, dossiers
+ratelier_pompier|2x2x1|râtelier de pompier contre un mur : haches, gaffe, casques, lances, tuyaux roulés
+table_autopsie|2x1x1|table en inox à rebords, évier et douchette, plateau d'instruments, drap
+brancard_renverse|1x1x2|brancard d'ambulance couché, matelas et sangles défaits, sac de secours ouvert
+chariot_linge|1x1x1|chariot à linge en toile, draps en tas
+casier_mineur_suspendu|1x2x1|salle des pendus : panier et habits de mineur au bout d'une chaîne ; le haut touche le plafond, on passe dessous
+wagonnet_renverse|2x1x1|wagonnet de mine couché, minerai répandu
+etagere_mine|2x2x1|étagère à outils de mine : pioches, pelles, lampes, casques, cordes
+comptoir_pharmacie_saccage|2x1x1|comptoir de pharmacie, vitrine brisée, caisse et boîtes renversées
+coffre_fort_ouvert|2x2x1|coffre-fort de banque à gauche, porte grande ouverte à droite, rayons presque vides, liasses au sol
+table_navigation|2x1x1|table à cartes marines : carte, règle, compas, lampe, tiroirs plats
+poste_timonerie|2x1x1|barre, compas, cadrans et levier des machines, à poser sous les vitres de la passerelle
+couchette_marin|2x2x1|deux couchettes l'une sur l'autre contre un mur, rideau, tiroirs
+treuil_pont|2x1x1|treuil de pont : tambour, câble, moteur, manivelle (sans butin)
+""")
 json.dump(L, open(Path(__file__).with_name("props_prevus.json"), "w"), ensure_ascii=False, indent=0)
 from collections import Counter
 print(len(L), Counter((v["qui"], v["vague"]) for v in L.values()))

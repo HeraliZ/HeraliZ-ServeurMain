@@ -26,7 +26,7 @@ def sentinelle_etat_major(v, alea, o):
            "s": "baie_serveurs s", "x": "armoire_electrique s", "o": "baie_serveurs_eteinte s", "k": "cables_au_sol s", "M": "t4_bureau_militaire n; ecran_mural n 3", "n": "chaise_bureau n", "K": "t5_baie_serveurs_ouverte n",
            "w": "toilettes s", "l": "lavabo_colonne n; miroir_mural n 2", "R": "t4_etagere_militaire s", "r": "t4_cantine s", "V": "t4_casier_militaire w", "H": "casier_militaire e", "J": "t4_caisses_militaires_renversees s"}
     etage(v, 0, 4, _colle(a, s, w, g) + couloir, leg, z0=5, sol="d:linoleum_gris", sols=[(4, 6, 17, 12, LINO), (19, 6, 27, 12, "d:sol_technique"), (29, 6, 33, 12, "d:carrelage_blanc")],
-          portes={"<": "b:metal_door w", ">": "b:metal_door e"}, **D)
+          portes={"<": "d:porte_douane w", ">": "d:porte_douane e"}, **D)
     # au sud : briefing, hall, poste de garde, escalier
     br = ["#++++++++++oo+", "#...........e+", "#...s.s.s.s..+", "#m..s.s.s.s..+", "#t..s.s.r.s..+", "#,p..........+", "#...s.s.s.s..+", "#m..s.s.s.s..+", "#...s.r.s.s..+", "#f..........F+", "###==##==##==#"]
     ha = ["..........+", "..........+", "..........+", "....n.....+", "...CCCC...+", "..........+", "P........P+", "..........+", "b........b+", "b........b+", "##%%vv%%###"]
@@ -37,7 +37,7 @@ def sentinelle_etat_major(v, alea, o):
            "i": "lit_simple s", "N": "t4_table_tactique s", "u": "chaise_bureau n", "Y": "t4_caisse_grenades e", "y": "casier_militaire n", "k": "poubelle_bureau e", "U": "etagere_garage n", "E": "t4_caisse_conserves n",
            "x": "t1_chariot_menage w"}
     etage(v, 0, 4, _colle(br, ha, gd, es), leg, z0=16, sol="d:linoleum_gris", sols=[(17, 16, 26, 25, "quartz_block")], portes={"v": "birch_door s", ">": "b:door_office e"}, **D)
-    v.porte(29, 1, 16, "b:metal_door", "south")
+    v.porte(29, 1, 16, "d:porte_douane", "south")
     # ------------------------------------------------------------ étage, au nord : opérations, transmissions, douches, chiffre
     a = ["###==##==##==##", "#R,R,.r,r,.K,..", "#.n..n..n...n..", "#..............", "#....O,o,......", "#x.............", "#....t,O,......", "#F,f,.....J..G.", "#+++++++++++v++"]
     s = ["###==#==##", "+T.W,...S.", "+....n....", "+........s", "+.Q,.q,...", "+..n..n...", "+.........", "+e,.....E,", "+++++v++++"]

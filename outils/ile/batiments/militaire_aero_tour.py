@@ -190,7 +190,7 @@ def aero_tour_controle(v, alea, o):
     coin(v, 27, 27, 16, "papiers_au_sol", "south")
     coin(v, 20, 27, 19, "t4_sac_a_dos", "north")
     lampes(v, 30, [(22, 16), (28, 11), (28, 17)], eteintes=(1,))
-    v.porte(18, 27, 13, "b:metal_door", "west")
+    v.porte(18, 27, 13, "d:porte_douane", "west")
     v.pose(18, 29, 13, S)
     v.pose(18, 30, 13, S)
     v.boite(18, 27, 12, 18, 30, 12, S)

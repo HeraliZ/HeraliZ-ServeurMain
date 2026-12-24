@@ -692,6 +692,7 @@ LEGENDE = {
     "I": "cuisine_evier", "F": "refrigerateur_ouvert", "q": "cuisine_plaques", "u": "cuisine_meuble_bas|cuisine_meuble_bas|cuisine_meuble_casse", "T": "table_cuisine", "j": "chaise_bois",
     "J": "chaise_bois_renversee", "g": "l:t1_distributeur_snacks",
     # atelier
+    "{": "etagere_archives_penchee", "}": "etagere_archives_tombee", "(": "classeur_tombe", ")": "classeur_ouvert",
     "r": "l:t2_servante", "S": "l:t2_etabli", "N": "l:t1_etagere_garage", "X": "l:t3_extincteurs", "Q": "armoire_electrique",
 }
 
@@ -859,6 +860,78 @@ def machines(v, x0, y0, z0, x1, y1, z1):
         s[(s == 1) & pl[d] & ~V[q, z0:z1 + 1, x0:x1 + 1]] = 0
 
 
+_FOU = {}
+
+
+def fouillables():
+    """{prop: [préfixes permis]} d'après donnees/meubles_fouillables.json."""
+    if not _FOU:
+        import json
+        f = ICI.parent / "donnees/meubles_fouillables.json"
+        for k, (m, t) in (json.loads(f.read_text()).items() if f.exists() else ()):
+            if k in CONT:
+                _FOU.setdefault(m, []).append(t)
+    return _FOU
+
+
+def butin(v, niveaux=(2, 4), total=30, part=0.5, garder=(), ecart=2.5):
+    """Règle le butin d'un bâtiment fini : la moitié environ dans des meubles posés (bureaux, étagères, classeurs… qui se fouillent), le reste dans nos conteneurs.
+    Retire au hasard ce qui dépasse `total` (jamais dans la salle à carte ni les noms de `garder`)."""
+    from _degats import enlever
+    F, r = fouillables(), v.alea
+    v.controler(False)
+    vu = v.vu
+    s = v.notes.get("salle", {}).get("boite")
+    dedans = lambda x, y, z: bool(s) and s[0] <= x <= s[3] and s[1] <= y <= s[4] and s[2] <= z <= s[5]  # noqa: E731
+    cand = []
+    for i in np.unique(v.a):
+        if i < 2:
+            continue
+        n, pr = B.decouper(NOMS[int(i)])
+        m = n.split(":")[1]
+        if not n.startswith("heraliz_decors:") or m not in F or pr.get("case", "0") != "0":
+            continue
+        for y, z, x in np.argwhere(v.a == i):
+            q = vu[max(0, y - 1):y + 2, max(0, z - 1):z + 2, max(0, x - 1):x + 2]
+            if q.any() and not dedans(int(x), int(y) - v.cave, int(z)):
+                cand.append((int(x), int(y) - v.cave, int(z), m, pr.get("facing", "south")))
+    cand = [cand[int(k)] for k in r.permutation(len(cand))]
+    # d'abord les meubles qui font le lieu : étagères, classeurs, tout ce qui est renversé ou ouvert
+    cand.sort(key=lambda c: 0 if any(k in c[3] for k in ("penche", "tombe", "renvers", "eventre", "ouvert", "etagere")) else 1)
+    veut = min(len(cand), int(round(total * part)))
+    libres = [l for l in v.loot if not dedans(*l[:3]) and l[3] not in garder]
+    fixes = len(v.loot) - len(libres)
+    trop = len(v.loot) - (total - veut)
+    if trop > 0:
+        k = r.permutation(len(libres))[:min(trop, len(libres))]
+        for j in k:
+            enlever(v, *libres[int(j)][:3])
+    lieux = [tuple(l[:3]) for l in v.loot]
+    mis, vus = 0, {}
+    for tour in (1.0, 0.5, 0.0):
+        for c in list(cand):
+            if mis >= veut:
+                break
+            x, y, z, m, f = c
+            if any((x - a) ** 2 + (z - d) ** 2 + 4 * (y - b) ** 2 < (ecart * tour) ** 2 for a, b, d in lieux) or vus.get(m, 0) > veut * (.25 if tour else 1):
+                continue
+            pre = F[m]
+            num = lambda t: int("".join(q for q in t if q.isdigit()) or 0)  # noqa: E731
+            spec = [t for t in pre if not t.startswith("t")] or pre
+            bons = [t for t in (spec if r.random() < .7 else pre) if niveaux[0] <= num(t) <= niveaux[1]] or [t for t in pre if niveaux[0] <= num(t) <= niveaux[1]]
+            t = bons[int(r.integers(len(bons)))] if bons else min(pre, key=lambda q: min(abs(num(q) - niveaux[0]), abs(num(q) - niveaux[1])))
+            enlever(v, x, y, z)
+            if v.conteneur(x, y, z, "%s_%s" % (t, m), f):
+                lieux.append((x, y, z))
+                vus[m] = vus.get(m, 0) + 1
+                mis += 1
+            else:
+                v.avis.pop()
+                v.meuble(x, y, z, m, f)
+            cand.remove(c)
+    return {"neufs": mis, "anciens": len(v.loot) - mis, "fixes": fixes}
+
+
 def coupe_de(v, x0, y0, z0, x1, y1, z1, f):
     """Efface (met « rien » ou de l'air) les cases où f(x, y, z) est vrai : bâtiment éventré."""
     for y in range(y0, y1 + 1):
@@ -867,3 +940,149 @@ def coupe_de(v, x0, y0, z0, x1, y1, z1, f):
                 r = f(x, y, z)
                 if r and v.dedans(x, y, z) and v.lire(x, y, z) > 1:
                     v.pose(x, y, z, "air" if r == "air" else "")
+
+
+# ------------------------------------------------------------------------------------------------ autour des bâtiments (villes/gaz.py, villes/radio.py)
+class Dehors:
+    """Aménagements d'un site sur le terrain fini : clôtures, lampadaires, engins, conduites, sols. Ne touche ni aux voies ni aux bâtiments."""
+
+    def __init__(s, T, graine=1):
+        s.T, s.pts, s.loot, s.pris = T, {}, [], set()
+        s.r = np.random.default_rng(graine)
+
+    def occ(s, x, z):
+        return int(s.T["occupe"][z + 2048, x + 2048])
+
+    def libre(s, x, z, sur=(0, 3, 8, 7)):
+        return s.occ(x, z) in sur and s.T["eau"][z + 2048, x + 2048] <= s.T["h"][z + 2048, x + 2048] and (x, z) not in s.pris
+
+    def haut(s, x, z):
+        return int(s.T["h"][z + 2048, x + 2048]) + 1
+
+    def bloc(s, x, y, z, e):
+        s.pts[int(x), int(y), int(z)] = B.ID(e)
+
+    def objet(s, x, z, txt, face="south", sur=(0, 3, 8, 7), pente=0, dy=0):
+        """Meuble, conteneur, véhicule… écrit comme dans une légende, posé au sol si toute la place est libre et plate."""
+        f = {"n": "north", "s": "south", "e": "east", "o": "west"}.get(face, face)
+        v = Volume(15, 8, 15)
+        globals()["objet"](v, 7, 1, 7, txt, f)
+        c = [(int(a) - 7, int(b) - 1, int(d) - 7) for b, d, a in np.argwhere(v.a > 0)]
+        if not c or v.avis or not all(s.libre(x + a, z + d, sur) for a, b, d in c):
+            return False
+        hs = [s.haut(x + a, z + d) for a, b, d in c]
+        if max(hs) - min(hs) > pente:
+            return False
+        y = max(hs)
+        for a, b, d in c:
+            s.bloc(x + a, y + b + dy, z + d, int(v.a[b + 1, d + 7, a + 7]))
+        s.pris |= {(x + a, z + d) for a, b, d in c}
+        s.loot += [[x + a - 7, y + b - 1 + dy, z + d - 7, n] for a, b, d, n in v.loot]
+        return True
+
+    def pres(s, x, z, txt, face="south", rayon=5, **k):
+        """Comme objet, à la première place libre autour du point."""
+        for d in range(rayon + 1):
+            for a in range(-d, d + 1):
+                for b in range(-d, d + 1):
+                    if max(abs(a), abs(b)) == d and s.objet(x + a, z + b, txt, face, **k):
+                        return True
+        return False
+
+    @staticmethod
+    def ligne(pts, pas=1.0, depart=0.0):
+        """[(x, z, dx, dz)] tous les `pas` blocs le long d'une ligne brisée."""
+        out, reste = [], depart
+        for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+            L = math.hypot(xb - xa, zb - za)
+            if L == 0:
+                continue
+            t = reste
+            while t < L:
+                out.append((xa + (xb - xa) * t / L, za + (zb - za) * t / L, (xb - xa) / L, (zb - za) / L))
+                t += pas
+            reste = t - L
+        return out
+
+    @staticmethod
+    def courbe(pts, n=8):
+        """Courbe douce qui passe par les points (Catmull-Rom)."""
+        P = [pts[0]] + list(pts) + [pts[-1]]
+        out = []
+        for a, b, c, d in zip(P, P[1:], P[2:], P[3:]):
+            for k in range(n):
+                t = k / n
+                out.append(tuple(.5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t ** 3) for i in (0, 1)))
+        return out + [tuple(pts[-1])]
+
+    def cloture(s, pts, bas="d:grillage", haut="d:grillage_haut", trous=(), casse=.03):
+        """Clôture qui suit une ligne ; trous : [(x, z, rayon)] portails et brèches ; elle s'arrête toute seule aux voies et aux murs."""
+        vu, prec = set(), None
+        for x, z, _, _ in s.ligne(pts, .5):
+            q = (int(round(x)), int(round(z)))
+            l = [q]
+            if prec and q != prec and abs(q[0] - prec[0]) + abs(q[1] - prec[1]) == 2:
+                l = [q]                                               # les grillages se raccordent en diagonale
+            prec = q
+            for a, b in l:
+                if (a, b) in vu or not s.libre(a, b) or any(math.hypot(a - u, b - w) < r for u, w, r in trous):
+                    continue
+                vu.add((a, b))
+                if s.r.random() < casse:
+                    continue
+                y = s.haut(a, b)
+                s.bloc(a, y, b, bas)
+                if haut:
+                    s.bloc(a, y + 1, b, haut)
+                s.pris.add((a, b))
+        return vu
+
+    def lampadaires(s, pts, pas=26, ecart=7.5, h=5, morts=.35, deux=False):
+        """Lampadaires le long d'une voie, un côté puis l'autre ; quelques-uns cassés ou couchés."""
+        for k, (x, z, dx, dz) in enumerate(s.ligne(pts, pas, pas / 2)):
+            for c in ((1, -1) if deux else ((1,) if k % 2 else (-1,))):
+                a, b = int(round(x - dz * c * ecart)), int(round(z + dx * c * ecart))
+                f = min(VEC, key=lambda q: VEC[q][0] * dz * c - VEC[q][1] * dx * c)
+                if not s.libre(a, b, (0, 2, 3, 8, 7)):
+                    continue
+                y = s.haut(a, b) + (1 if s.T["n"][b + 2048, a + 2048] > 5 and s.occ(a, b) == 2 else 0)
+                if s.r.random() < morts:
+                    s.bloc(a, y, b, "d:lampadaire_casse[facing=%s]" % f)
+                else:
+                    s.bloc(a, y, b, "u:lampadaire_pied[facing=%s]" % f)
+                    for q in range(1, h):
+                        s.bloc(a, y + q, b, "u:lampadaire_mat[facing=%s]" % f)
+                    s.bloc(a, y + h, b, "u:lampadaire_tete[facing=%s]" % f)
+                s.pris.add((a, b))
+
+    def conduite(s, pts, e=None, dy=0, appui=6):
+        """Conduite au ras du sol, à angles droits, qui suit le terrain ; elle plonge sous les voies et ressort après."""
+        prec = None
+        for i, ((xa, za), (xb, zb)) in enumerate(zip(pts, pts[1:])):
+            for x, z, _, _ in s.ligne([(xa, za), (xb, za), (xb, zb)], 1.0):
+                q = (int(round(x)), int(round(z)))
+                if prec and q == prec[:2]:
+                    continue
+                if not s.libre(*q):
+                    prec = None
+                    continue
+                y = s.haut(*q) + dy
+                s.bloc(q[0], y, q[1], e or GROS_GRIS)
+                if prec and prec[2] != y:
+                    a, b = (prec[0], prec[1]) if prec[2] < y else q
+                    for t in range(min(prec[2], y) + 1, max(prec[2], y) + 1):
+                        s.bloc(a, t, b, e or GROS_GRIS)
+                s.pris.add(q)
+                prec = (q[0], q[1], y)
+
+    def sol(s, cases, code, part=1.0, occupe=7):
+        """Change la matière du sol (codes de terrain/matieres.py et routes/matieres_routes.py)."""
+        for x, z in cases:
+            if s.libre(x, z, (0, 3, 8, 7)) and s.r.random() < part:
+                s.T["mat"][z + 2048, x + 2048] = code
+                if occupe:
+                    s.T["occupe"][z + 2048, x + 2048] = occupe
+
+    def rendre(s):
+        p = np.array([(x, y, z, i) for (x, y, z), i in s.pts.items()], np.int64).reshape(-1, 4)
+        return p, s.loot

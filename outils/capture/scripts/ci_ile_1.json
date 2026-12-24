@@ -178,7 +178,7 @@
    "capture": "06_departementale"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 936.0 74.08 403.0 218 2"
+   "console": "execute in minecraft:overworld run tp @j 936.0 74.45 403.0 218 2"
   },
   {
    "attendre": 150

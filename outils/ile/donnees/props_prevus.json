@@ -5129,5 +5129,327 @@
 "1"
 ]
 }
+},
+"heraliz_decors:caisse_scelles_ouverte": {
+"taille": [
+1,
+1,
+1
+],
+"note": "caisse de scellés de police ouverte, sachets étiquetés, dossiers",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:ratelier_pompier": {
+"taille": [
+2,
+2,
+1
+],
+"note": "râtelier de pompier contre un mur : haches, gaffe, casques, lances, tuyaux roulés",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:table_autopsie": {
+"taille": [
+2,
+1,
+1
+],
+"note": "table en inox à rebords, évier et douchette, plateau d'instruments, drap",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:brancard_renverse": {
+"taille": [
+1,
+1,
+2
+],
+"note": "brancard d'ambulance couché, matelas et sangles défaits, sac de secours ouvert",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:chariot_linge": {
+"taille": [
+1,
+1,
+1
+],
+"note": "chariot à linge en toile, draps en tas",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:casier_mineur_suspendu": {
+"taille": [
+1,
+2,
+1
+],
+"note": "salle des pendus : panier et habits de mineur au bout d'une chaîne ; le haut touche le plafond, on passe dessous",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:wagonnet_renverse": {
+"taille": [
+2,
+1,
+1
+],
+"note": "wagonnet de mine couché, minerai répandu",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:etagere_mine": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère à outils de mine : pioches, pelles, lampes, casques, cordes",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:comptoir_pharmacie_saccage": {
+"taille": [
+2,
+1,
+1
+],
+"note": "comptoir de pharmacie, vitrine brisée, caisse et boîtes renversées",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:coffre_fort_ouvert": {
+"taille": [
+2,
+2,
+1
+],
+"note": "coffre-fort de banque à gauche, porte grande ouverte à droite, rayons presque vides, liasses au sol",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:table_navigation": {
+"taille": [
+2,
+1,
+1
+],
+"note": "table à cartes marines : carte, règle, compas, lampe, tiroirs plats",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:poste_timonerie": {
+"taille": [
+2,
+1,
+1
+],
+"note": "barre, compas, cadrans et levier des machines, à poser sous les vitres de la passerelle",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:couchette_marin": {
+"taille": [
+2,
+2,
+1
+],
+"note": "deux couchettes l'une sur l'autre contre un mur, rideau, tiroirs",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:treuil_pont": {
+"taille": [
+2,
+1,
+1
+],
+"note": "treuil de pont : tambour, câble, moteur, manivelle (sans butin)",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
 }
 }

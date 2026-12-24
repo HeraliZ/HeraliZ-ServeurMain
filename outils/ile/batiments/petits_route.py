@@ -72,7 +72,7 @@ def petit_barrage(v, alea, o):
     for x, z in ((8, 1), (11, 1), (8, 4), (11, 4)):
         v.boite(x, 1 if v.lire(x, 1, z) == 0 else 2, z, x, 3, z, "spruce_fence") if v.lire(x, 2, z) == 0 else v.pose(x, 3, z, "spruce_fence")
     v.boite(7, 4, 0, 12, 4, 5, sl("d:bache_kaki_dalle"))
-    v.pose(9, 1, 2, "d:table_metal"); v.pose(9, 2, 2, "d:radio_militaire[facing=south]"); v.conteneur(10, 1, 2, "t3_caisse_police", "south")
+    v.conteneur(9, 1, 2, "t3_bureau_renverse", "south"); v.conteneur(9, 1, 3, "t3_caisse_police", "east")
     v.pose(17, 1, 9, "u:herisson[facing=north]") if "heralisz_utils:herisson" in B.DEFS else None
     for x, z in ((18, 10), (18, 12), (2, 4), (2, 6)):
         v.pose(x, 1, z, "u:herisson[facing=%s]" % ("east" if z % 4 else "north"))
@@ -81,7 +81,7 @@ def petit_barrage(v, alea, o):
     v.conteneur(7, 1, 6, "t3_herse_cloutee", "west") if False else v.conteneur(3, 1, 8, "t3_herse_cloutee", "west"); v.conteneur(14, 1, 10, "t3_boucliers", "east"); v.conteneur(15, 1, 13, "t1_poubelle_metal", "north")
     v.meuble(1, 1, 13, "panneau_stop", "west")
     _tache_sang(v, 10, 7); _tache_sang(v, 11, 7, "eclaboussures"); v.pose(8, 1, 7, "d:sac_mortuaire[facing=east]") if chance(v, None, "", .5) else None
-    surprise(v, o, [(10, 1, 3, "t4_caisses_munitions", "south"), (9, 1, 3, "t3_valise_arme", "south"), (10, 1, 3, "t4_caisse_radio", "south")], 1)
+    surprise(v, o, [(10, 1, 3, "t4_casier_militaire_ouvert", "south"), (10, 1, 3, "t4_caisses_munitions", "south"), (10, 1, 3, "t4_caisse_radio", "south")], 1)
     v.entree(0, 9, "west"); v.entree(20, 7, "east", principale=False)
 
 
@@ -185,17 +185,16 @@ def petit_station_service(v, alea, o):
     # boutique
     v.pose(4, 1, 7, "d:comptoir_caisse[facing=east]"); v.pose(4, 1, 8, "d:comptoir_caisse[facing=east]") if False else v.meuble(4, 1, 8, "comptoir_accueil", "east")
     v.conteneur(3, 1, 6, "t1_presentoir_journaux", "east"); v.pose(3, 1, 7, "d:chaise_metal[facing=east]")
-    for x in (7, 9):
-        v.pose(x, 1, 7, "d:rayonnage_boutique[facing=east]") if x == 9 else v.pose(x, 1, 7, "d:rayonnage_renverse[facing=east]")
-    v.conteneur(12, 1, 6, "t1_frigo_boissons", "south"); v.conteneur(13, 1, 6, "t1_distributeur_snacks", "south"); v.pose(13, 1, 8, "d:presentoir_huile[facing=west]"); v.pose(11, 1, 8, "d:rayonnage_boutique[facing=north]")
-    v.conteneur(6, 1, 6, "t1_caddie_renverse", "south"); v.pose(8, 1, 6, "d:jonchee"); v.pose(10, 1, 7, "d:jonchee")
+    v.conteneur(9, 1, 7, "nourriture1_rayon_magasin", "east"); v.conteneur(7, 1, 7, "t1_rayon_magasin_tombe", "east")
+    v.conteneur(12, 1, 6, "t1_frigo_boissons", "south"); v.conteneur(13, 1, 6, "t1_distributeur_snacks", "south"); v.pose(13, 1, 8, "d:presentoir_huile[facing=west]"); v.meuble(11, 1, 8, "rayon_magasin_vide", "north")
+    v.meuble(12, 1, 8, "chariot_courses", "south"); v.pose(8, 1, 6, "d:jonchee"); v.pose(10, 1, 7, "d:jonchee")
     v.meuble(6, 3, 7, "neon_plafonnier_eteint", "south"); v.meuble(10, 3, 7, "neon_plafonnier", "south")
     # toilettes, réserve
     v.pose(4, 1, 3, "d:toilettes_sales[facing=south]"); v.pose(7, 1, 3, "d:lavabo_sale[facing=south]"); v.boite(6, 1, 3, 6, 2, 3, "smooth_quartz") if False else None
-    v.conteneur(10, 1, 3, "t2_cartons", "south"); v.conteneur(13, 1, 3, "t1_etagere_garage", "west"); v.conteneur(9 if False else 10, 1, 4, "t1_caisses_biere", "north") if False else None
+    v.conteneur(10, 1, 3, "t2_cartons", "south"); v.conteneur(13, 1, 3, "t2_etagere_garage_penchee", "west")
     # atelier : porte de garage relevée, pont, établi
     v.vide(16, 1, z1, 18, 3, z1); v.boite(15, 0, 3, 19, 0, 8, "smooth_stone"); v.boite(16, 4, z1, 18, 4, z1, "polished_deepslate"); v.entree(17, z1 + 1, principale=False)
-    v.conteneur(15, 1, 3, "t2_etabli", "south"); v.conteneur(18, 1, 3, "t2_servante", "south"); v.conteneur(19, 1, 5, "t1_pneus", "west"); v.pose(19, 1, 6, "d:pneu"); v.pose(19, 2, 6, "d:pneu"); v.conteneur(19, 1, 8, "t3_jerricans_essence", "west")
+    v.conteneur(15, 1, 3, "t2_etabli_outils", "south"); v.conteneur(18, 1, 3, "t2_servante", "south"); v.conteneur(19, 1, 5, "t2_etagere_atelier_penchee", "west"); v.pose(19, 1, 6, "d:pneu"); v.pose(19, 2, 6, "d:pneu"); v.conteneur(19, 1, 8, "t3_jerricans_essence", "west")
     v.pose(17, 1, 5, "u:epave_bleue[facing=south]") if chance(v, None, "", .5) else None
     fenetre(v, x1, 2, 5, "east", 2, 1)
     # auvent des pompes
@@ -223,11 +222,11 @@ def petit_station_service(v, alea, o):
 @batiment("petit_motel", "commerce", (25, 9, 20), niveau=2, zones=R_, cave=3, note="motel de bord de route : réception, quatre chambres avec salle d'eau, coursive, parking")
 def petit_motel(v, alea, o):
     mur = choix(v, o, "mur", ["d:enduit_blanc", "orange_concrete", "red_terracotta"])
-    toit = choix(v, o, "toit", ["acacia", "dark_oak"])
+    toit = choix(v, o, "toit", ["d:tuile_grise", "d:tuile_brune"])
     x0, x1, z0, z1 = 1, 23, 2, 10
     v.piece(x0, 0, z0, x1, 4, z1, mur=mur, sol="spruce_planks", plafond="spruce_planks"); v.murs(x0, 1, z0, x1, 1, z1, "stone_bricks")
     # toit débordant sur la coursive
-    v.toit_pentes(x0, z0, x1, z1 + 2, 4, toit + "_stairs", "x", pignon=mur, pente=.5)
+    v.toit_pentes(x0, z0, x1, z1 + 2, 4, esc(toit), "x", pignon=mur, pente=.5)
     for x in range(x0, x1 + 1, 4):
         v.boite(x, 1, 12, x, 3, 12, "stripped_dark_oak_log")
     v.boite(x0, 0, 11, x1, 0, 13, "stone_bricks"); v.boite(x0, 4, z1 + 1, x1, 4, 12, "spruce_planks"); v.boite(x0, 4, 12, x1, 4, 12, "stripped_dark_oak_log[axis=x]")
@@ -246,16 +245,16 @@ def petit_motel(v, alea, o):
         v.meuble(ix[0], 1, 8, "lit_simple" if i % 2 else "lit_double", "south")
         v.conteneur(ix[0], 1, 6, ["t1_table_chevet", "t1_valise_ouverte", "t1_tas_vetements", "t1_table_chevet"][i], "south")
         if i % 2:
-            v.conteneur(ix[1], 1, 6, ["t2_valise", "t2_valise", "t2_sac_sport", "t2_commode"][i], "south")
+            v.conteneur(ix[1], 1, 6, ["t2_valise", "t2_table_chevet", "t2_sac_sport", "t1_cartons_eventres"][i], "south")
         v.pose(ix[2], 1, 9, "red_carpet") if i < 2 else v.pose(ix[2], 1, 9, "gray_carpet")
         v.pose(ix[1], 3, 7, "d:lampe_suspendue[taille=petit]")
         v.pose(a + 4, 2, 11, "d:lanterne_fer[pose=mur,facing=south]") if i % 2 else None
     combles(v, 5)
     v.boite(18, 0, 3, 22, 0, 9, "white_wool"); v.boite(19, 1, 5, 22, 3, 5, "smooth_quartz"); v.porte(20, 1, 5, "dark_oak_door", "north")
     v.porte(19, 1, z1, "birch_door", "south", ouverte=True); v.entree(19, z1 + 1, principale=False); v.boite(20, 1, z1, 22, 3, z1, "glass_pane")
-    v.meuble(21, 1, 7, "comptoir_accueil", "west"); v.pose(21, 1, 6, "d:comptoir_caisse[facing=west]"); v.pose(21, 1, 8, "smooth_quartz") if False else None
-    v.conteneur(22, 1, 9, "t1_classeur_metal", "west"); v.conteneur(18, 1, 6, "t1_distributeur_snacks", "south"); v.conteneur(18, 1, 8, "t1_fauteuil", "east"); v.meuble(22, 1, 7, "chaise_bureau", "west")
-    v.conteneur(19, 1, 3, "t1_chariot_menage", "south"); v.conteneur(22, 1, 3, "t1_lave_linge", "south"); v.conteneur(21, 1, 3, "t1_panier_linge", "south"); v.porte(x1, 1, 4, "acacia_door", "east"); v.entree(x1 + 1, 4, "east", principale=False)
+    v.conteneur(21, 1, 7, "t1_comptoir_accueil", "west"); v.pose(21, 1, 6, "d:comptoir_caisse[facing=west]"); v.pose(21, 1, 8, "smooth_quartz") if False else None
+    v.conteneur(22, 1, 9, "t2_classeur_ouvert", "west"); v.conteneur(18, 1, 6, "t1_distributeur_snacks", "south"); v.conteneur(18, 1, 8, "t1_fauteuil", "east"); v.meuble(22, 1, 7, "chaise_bureau", "west")
+    v.conteneur(19, 1, 3, "t1_chariot_menage", "south"); v.conteneur(22, 1, 3, "t1_machine_a_laver", "south"); v.conteneur(21, 1, 3, "t1_chariot_linge", "south"); v.porte(x1, 1, 4, "acacia_door", "east"); v.entree(x1 + 1, 4, "east", principale=False)
     # parking gravillonné, voiture, enseigne
     n = champ(v, ech=3)
     for x in range(v.l):
@@ -284,8 +283,8 @@ def petit_routier(v, alea, o):
     v.boite(3, 1, 6, 19, 4, 6, "smooth_quartz"); v.boite(13, 1, 3, 13, 4, 5, "smooth_quartz"); v.boite(8, 2, 6, 11, 3, 6, "air")
     v.boite(3, 0, 3, 12, 0, 5, "polished_deepslate")
     v.porte(5, 1, 6, "acacia_door", "south"); v.porte(17, 1, 6, "d:porte_sanitaires", "south"); v.porte(4, 1, z0, "acacia_door", "north"); v.entree(4, z0 - 1, "north", principale=False)
-    v.conteneur(6, 1, 3, "t1_cuisiniere", "south"); v.meuble(7, 1, 3, "cuisine_plaques", "south"); v.meuble(8, 1, 3, "cuisine_evier", "south"); v.conteneur(9, 1, 3, "t1_element_cuisine", "south"); v.meuble(10, 1, 3, "cuisine_meuble_bas", "south")
-    v.conteneur(11, 1, 3, "t2_congelateur_coffre", "south"); v.conteneur(3, 1, 4, "t2_etagere_conserves", "east"); v.conteneur(12, 1, 5, "t1_poubelle_cuisine", "west")
+    v.conteneur(6, 1, 3, "t1_cuisiniere", "south"); v.meuble(7, 1, 3, "cuisine_plaques", "south"); v.meuble(8, 1, 3, "cuisine_evier", "south"); v.conteneur(9, 1, 3, "nourriture1_cuisine_meuble_casse", "south"); v.meuble(10, 1, 3, "cuisine_meuble_bas", "south")
+    v.conteneur(11, 1, 3, "t2_congelateur_coffre", "south"); v.conteneur(3, 1, 5, "nourriture2_etagere_conserves_penchee", "east"); v.conteneur(12, 1, 5, "nourriture2_refrigerateur_ouvert", "west")
     v.boite(8, 1, 5, 11, 1, 5, "smooth_quartz") if False else v.boite(8, 1, 6, 11, 1, 6, "smooth_quartz")
     v.pose(15, 1, 3, "d:toilettes_sales[facing=south]"); v.pose(19, 1, 3, "d:lavabo_sale[facing=west]"); v.pose(18, 1, 3, "d:toilettes_sales[facing=south]"); v.boite(16, 1, 3, 16, 3, 4, "smooth_quartz")
     # comptoir et tabourets
@@ -320,7 +319,7 @@ def petit_aire_repos(v, alea, o):
     # sanitaires : petit pavillon de brique, toit sombre
     mur = choix(v, o, "mur", ["red_terracotta", "white_terracotta", "granite"])
     v.piece(3, 0, 2, 11, 4, 7, mur=mur, sol="white_wool", plafond="spruce_planks"); v.murs(3, 1, 2, 11, 1, 7, "stone_bricks")
-    v.toit_pentes(3, 2, 11, 7, 4, "dark_oak_stairs", "x", pignon=mur, pente=.5)
+    v.toit_pentes(3, 2, 11, 7, 4, "d:tuile_brune_escalier", "x", pignon=mur, pente=.5)
     v.boite(7, 1, 3, 7, 3, 6, "smooth_quartz")
     for x, ch in ((5, 4), (9, 10)):
         v.porte(x, 1, 7, "d:porte_sanitaires", "south", ouverte=chance(v, None, "", .5)); v.entree(x, 8, principale=(x == 5))
@@ -349,13 +348,13 @@ def petit_aire_repos(v, alea, o):
 
 @batiment("petit_arret_bus", "petit", (11, 7, 9), niveau=1, zones=R_, cave=2, note="abribus de campagne en pierre et bois, banc, horaires, valise oubliée")
 def petit_arret_bus(v, alea, o):
-    mur, toit = choix(v, o, "mur", ["granite", "brown_concrete", "red_terracotta"]), choix(v, o, "toit", ["deepslate_tile", "acacia", "dark_oak"])
+    mur, toit = choix(v, o, "mur", ["granite", "brown_concrete", "red_terracotta"]), choix(v, o, "toit", ["deepslate_tile", "d:tuile_brune", "d:bardeau"])
     v.boite(2, 0, 2, 8, 0, 6, "stone_bricks"); v.vide(2, 1, 2, 8, 3, 6)
     v.boite(2, 1, 2, 8, 3, 2, mur); v.boite(2, 1, 2, 2, 3, 4, mur); v.boite(8, 1, 2, 8, 3, 4, mur)
     for x in (2, 8):
         v.pose(x, 2, 3, "glass_pane" if x == 8 or alea.random() < .5 else "iron_bars"); v.boite(x, 1, 6, x, 3, 6, "stripped_dark_oak_log")
     v.boite(2, 4, 2, 8, 4, 6, "stripped_dark_oak_log[axis=x]") if False else (v.boite(2, 4, 6, 8, 4, 6, "stripped_dark_oak_log[axis=x]"), v.boite(2, 4, 2, 8, 4, 2, "stripped_dark_oak_log[axis=x]"))
-    v.toit_pentes(2, 2, 8, 6, 4, toit + "_stairs", "x", pignon=mur)
+    v.toit_pentes(2, 2, 8, 6, 4, esc(toit), "x", pignon=mur)
     combles(v, 5)
     v.boite(3, 1, 3, 6, 1, 3, sl("spruce_slab", "top")) if False else None
     for x in (3, 4, 5, 6):
@@ -385,7 +384,7 @@ def petit_cabine(v, alea, o):
 @batiment("petit_passage_niveau", "petit", (25, 13, 25), niveau=1, zones=R_, cave=3, note="ancien passage à niveau : maison du garde, barrières levées, rails qui se perdent dans l'herbe")
 def petit_passage_niveau(v, alea, o):
     v.notes["axe_rail"], v.notes["axe_route_x"] = 19, 18
-    mur, toit = choix(v, o, "mur", ["brown_concrete", "gray_terracotta", "white_concrete"]), choix(v, o, "toit", ["deepslate_tile", "dark_oak"])
+    mur, toit = choix(v, o, "mur", ["brown_concrete", "gray_terracotta", "white_concrete"]), choix(v, o, "toit", ["deepslate_tile", "d:tuile_brune"])
     # maison du garde : cuisine en bas, chambre sous le toit
     x0, x1, z0, z1 = 2, 10, 2, 9
     v.piece(x0, 0, z0, x1, 4, z1, mur=mur, sol="spruce_planks", plafond="spruce_planks"); v.murs(x0, 1, z0, x1, 1, z1, "stone_bricks")
@@ -393,7 +392,7 @@ def petit_passage_niveau(v, alea, o):
     for x in (x0, x1):
         for z in (z0, z1):
             v.boite(x, 1, z, x, 5, z, "stone_bricks")
-    v.toit_pentes(x0, z0, x1, z1, 5, toit + "_stairs", "x", pignon=mur)
+    v.toit_pentes(x0, z0, x1, z1, 5, esc(toit), "x", pignon=mur)
     v.porte(5, 1, z1, "dark_oak_door", "south", ouverte=True); v.entree(5, z1 + 1); v.porte(x1, 1, 5, "dark_oak_door", "east"); v.entree(x1 + 1, 5, "east", principale=False)
     for x in (3, 7):
         fenetre(v, x, 2, z1, "south", 1 if x == 3 else 2, 2, volet="dark_oak_trapdoor" if x == 7 else None, appui=None)
@@ -401,8 +400,8 @@ def petit_passage_niveau(v, alea, o):
     v.volee(4, 1, 3, "east", 4, "spruce_stairs")
     for x in range(4, 8):
         v.pose(x, 5, 4, "spruce_fence")
-    v.conteneur(3, 1, 5, "t2_cuisiniere_bois", "east"); v.meuble(3, 1, 6, "cuisine_evier", "east"); v.conteneur(3, 1, 7, "t2_vaisselier", "east"); v.meuble(8, 1, 6, "table_cuisine", "south"); v.meuble(8, 1, 7, "chaise_bois", "north"); v.meuble(9, 1, 8, "bureau_chambre", "north") if False else None
-    v.meuble(8, 5, 8 - 1, "lit_double", "north") if False else v.meuble(3, 5, 7, "lit_simple", "south"); v.conteneur(9, 5, 7, "t2_armoire", "west"); v.conteneur(4, 5, 8, "t1_table_chevet", "north"); v.conteneur(9, 5, 4, "t2_malle", "west")
+    v.conteneur(3, 1, 5, "t2_cuisiniere_bois", "east"); v.meuble(3, 1, 6, "cuisine_evier", "east"); v.conteneur(3, 1, 7, "nourriture1_refrigerateur_ouvert", "east"); v.meuble(8, 1, 6, "table_cuisine", "south"); v.meuble(8, 1, 7, "chaise_bois", "north"); v.meuble(9, 1, 8, "bureau_chambre", "north") if False else None
+    v.meuble(8, 5, 8 - 1, "lit_double", "north") if False else v.meuble(3, 5, 7, "lit_simple", "south"); v.conteneur(8, 5, 7, "t2_armoire_renversee", "north") if False else v.conteneur(9, 5, 7, "t2_armoire_chambre", "west"); v.conteneur(4, 5, 8, "t1_table_chevet", "north"); v.conteneur(9, 5, 4, "t2_malle", "west")
     v.pose(7, 3, 6, "lantern[hanging=true]"); v.pose(6, 7, 6, "lantern[hanging=true]") if False else None
     v.boite(x1 + 1, 0, 7, x1 + 1, 9, 7, "stone_bricks"); v.pose(x1 + 1, 10, 7, "stone_brick_wall")
     muret(v, [(1, 11), (3, 11)], "granite", "granite_slab", 1, 0); muret(v, [(7, 11), (11, 11)], "granite", "granite_slab", 1, .1); v.meuble(8, 1, 10, "corde_linge", "south") if False else None
@@ -484,7 +483,7 @@ def petit_tunnel(v, alea, o):
     v.pose(8, 1, 18, "gray_carpet"); v.pose(8, 1, 17, "gray_carpet")
     v.conteneur(12, 1, 11, "t1_valise_ouverte", "south") if v.libre(12, 1, 11) else None; v.conteneur(16, 1, 17, "t2_materiel_camping", "west"); v.conteneur(12, 1, 16, "t1_sacs_courses", "south"); v.pose(15, 1, 19, "d:barrage_routier[facing=south]"); v.pose(10, 1, 20, "d:barrage_routier[facing=south]")
     _tache_sang(v, 12, 13); _tache_sang(v, 12, 14, "trainee", "north")
-    surprise(v, o, [(8, 1, 10, "t3_malle_pompier", "south"), (16, 1, 10, "t4_caisse_genie", "south"), (12, 1, 10, "t3_sac_secours", "south"), (8, 1, 11, "t4_caisse_medicale", "south"), (16, 1, 9, "t3_malle_pompier", "south")], 1, .8)
+    surprise(v, o, [(8, 1, 10, "t3_malle_pompier", "south"), (16, 1, 10, "t4_caisse_genie", "south"), (12, 1, 10, "t3_sac_secours", "south"), (16, 1, 9, "t3_malle_pompier", "south")], 1, .8)
     for x in range(cx - 4, cx + 5):
         for z in range(19, 25):
             v.pose(x, 0, z, "black_wool" if abs(x - cx) < 4 else "gravel")
@@ -542,7 +541,7 @@ def petit_helicoptere(v, alea, o):
     v.pose(13, 0, 9, "polished_deepslate"); v.pose(13, 0, 8, sl(cd)); v.pose(14, 1, 10, sl(cd)); v.pose(15, 1, 7, sl(p)); v.pose(3, 1, 13, sl(cd)); v.pose(16, 1, 5, sl(cd))
     # soute et corps
     v.pose(6, 1, 8, "d:siege_avion[facing=west]"); v.pose(6, 1, 10, "d:siege_avion[facing=west]")
-    v.conteneur(11, 1, 10, "t4_caisse_munitions_bois", "north"); v.conteneur(11, 1, 8, "t4_paquetage", "south"); v.conteneur(14, 1, 4, "t4_caisse_radio", "south"); v.conteneur(4, 1, 15, "t4_sac_infirmier", "north")
+    v.conteneur(11, 1, 9, "t4_caisses_militaires_renversees", "north"); v.conteneur(11, 1, 8, "t4_paquetage", "south"); v.conteneur(14, 1, 4, "t4_caisse_radio", "south"); v.conteneur(4, 1, 15, "t4_sac_infirmier", "north")
     v.pose(7, 1, 14, "d:sac_mortuaire[facing=east]"); _tache_sang(v, 6, 13); _tache_sang(v, 8, 14, "trainee", "east")
     surprise(v, o, [(7, 1, 10, "t5_sac_parachute", "north"), (17, 1, 16, "t5_caisse_optiques", "north"), (7, 1, 8, "t5_coffre_vehicule", "south"), (17, 1, 16, "t6_boite_noire", "north")], 1, .8)
     herbes(v, 12, ("grass", "fern", "dead_bush"))
@@ -567,11 +566,11 @@ def petit_marche(v, alea, o):
             v.pose(x + 2, 1, z + 2, t[1]) if False else None; v.pose(x + 3, 3, z, 0); v.pose(x + 2, 2, z + 1, sl("spruce_slab")); v.pose(x + 3, 1, z + 1, sl("spruce_slab"))
     etal(1, 4, toiles[k[0]]); etal(7, 3, toiles[k[1]]); etal(13, 3, toiles[k[2]], True); etal(19, 5, toiles[k[3]]) if False else None
     v.conteneur(2, 1, 5, "t1_etal_marche", "south"); v.conteneur(4, 1, 5, "t1_cagettes_marche", "south")
-    v.conteneur(8, 1, 4, "t1_etal_marche", "south"); v.pose(10, 1, 4, "d:table_rustique"); v.conteneur(13, 1, 4, "t2_caisses_pommes", "south"); v.pose(14, 1, 4, "barrel[facing=up]")
+    v.conteneur(8, 1, 4, "nourriture1_etal_bois", "south"); v.pose(10, 1, 4, "d:table_rustique"); v.conteneur(13, 1, 4, "t2_caisses_pommes", "south"); v.pose(14, 1, 4, "barrel[facing=up]")
     v.conteneur(6, 1, 7, "t2_panier", "west"); v.pose(11, 1, 7, "d:jonchee"); v.pose(12, 1, 8, "d:jonchee"); v.conteneur(12, 1, 6, "t1_caddie_renverse", "south"); v.pose(6, 1, 9, "d:rayonnage_renverse[facing=south]") if False else v.pose(16, 1, 7, "d:pneu")
     v.conteneur(19, 1, 7, choix(v, o, "vehicule", ["vehicules_camionnette_verte", "vehicules_camionnette_jaune", "vehicules_tracteur_3_rouge"]), "north")
     _tache_sang(v, 9, 7); _tache_sang(v, 9, 8, "trainee", "south"); _tache_sang(v, 9, 9, "gouttes")
     v.conteneur(4, 1, 9, "t1_cadavre_zombie_%d" % int(alea.integers(9, 15)), "south") if chance(v, None, "", .5) else None
-    surprise(v, o, [(10, 1, 3 + 2, "t3_caisse_douane", "south"), (21, 1, 3, "t3_sac_chasse", "south"), (16, 1, 4, "t4_rations", "south")], 1, .55)
+    surprise(v, o, [(11, 1, 4, "t3_caisse_douane", "south"), (21, 1, 3, "t3_sac_chasse", "south"), (16, 1, 4, "t4_rations", "south")], 1, .55)
     v.boite(1, 1, 11, 1, 2, 11, "spruce_fence"); v.pose(1, 3, 11, "spruce_planks") if False else v.pose(1, 3, 11, "u:echaf_croix[facing=south]") if False else None
     v.entree(11, 13); herbes(v, 14, ("grass", "dandelion", "grass"))

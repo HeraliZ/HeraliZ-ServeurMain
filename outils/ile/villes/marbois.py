@@ -76,9 +76,9 @@ def dessiner():
         J.reserver(v, J.cases(v, p))
     # lieux de travail et de passage
     v.poser("petit_tour_guet", -1466, -258, 0, style="rien")
-    v.poser("hangar_charpente", -1458, -88, 0, style="rien")
+    v.poser("hangar_charpente", -1454, -84, 0, style="rien")
     v.poser("petit_camp_bucherons", -1462, -46, 0, style="rien")
-    v.sur("petit_station_service", "grand_rue", (-1398, -34), "d", retrait=0, style="commerce")
+    v.sur("petit_station_service", "grand_rue", (-1398, -34), "d", retrait=1, style="commerce")
     v.sur("ferme_longere", "rue_des_sapins", (-1300, -254), "d", retrait=3, style="ferme")
     v.sur("petit_belvedere", "chemin_de_la_cote", (-1476, -328), "g", retrait=2, style="rien")
     # maisons

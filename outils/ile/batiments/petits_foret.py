@@ -11,10 +11,10 @@ F = ("foret",)
 @batiment("petit_cabane_rondins", "petit", (16, 12, 14), niveau=2, zones=F, cave=5, note="cabane de chasseur en rondins, auvent, cheminée de pierre, cave à gibier sous une trappe")
 def petit_cabane_rondins(v, alea, o):
     bois = choix(v, o, "bois", ["oak_log", "mangrove_log", "oak_log"])
-    toit = choix(v, o, "toit", ["acacia", "spruce", "dark_oak"])
+    toit = choix(v, o, "toit", ["d:bardeau", "d:chaume", "d:bardeau"])
     x0, x1, z0, z1 = 4, 11, 3, 8
-    tache(v, 8, 11, 6, 2.6, [("dirt", .6), ("podzol", 1)])
-    chemin(v, [(7, 10), (7.4, 12), (6.6, 14)], "dirt", 1.5)
+    tache(v, 8, 11, 6, 2.6, [("dirt", .6), ("d:litiere", 1)])
+    chemin(v, [(7, 10), (7.4, 12), (6.6, 14)], "coarse_dirt", 1.5)
     # cave à gibier
     v.piece(4, -4, 4, 9, 0, 8, mur="granite", sol="coarse_dirt")
     for y in range(-3, 0):
@@ -24,13 +24,13 @@ def petit_cabane_rondins(v, alea, o):
     v.pose(5, 0, 7, tr("spruce_trapdoor", "east", False, "top"))
     v.vide(x0, 1, z0, x1, 6, z1)
     rondins(v, x0, 1, z0, x1, 4, z1, bois)
-    v.toit_pentes(x0, z0, x1, z1, 4, toit + "_stairs", "x", pignon=avec(bois, axis="z"))
+    v.toit_pentes(x0, z0, x1, z1, 4, esc(toit), "x", pignon=avec(bois, axis="z"))
     for x in (6, 9):
         v.boite(x, 4, 4, x, 4, 7, "stripped_spruce_log[axis=z]")
     # auvent sur poteaux d'écorce
     v.boite(3, 0, 9, 12, 0, 11, "spruce_planks")
     for x in range(3, 13):
-        v.pose(x, 3, 10, sl(toit + "_slab", "top")); v.pose(x, 3, 11, sl(toit + "_slab"))
+        v.pose(x, 3, 10, sl(dal(toit), "top")); v.pose(x, 3, 11, sl(dal(toit)))
     for x in (3, 6, 9, 12):
         v.boite(x, 1, 11, x, 2, 11, ECORCE["oak"])
     v.boite(10, 1, 11, 11, 1, 11, "spruce_fence"); v.boite(4, 1, 11, 5, 1, 11, "spruce_fence")
@@ -47,21 +47,20 @@ def petit_cabane_rondins(v, alea, o):
     v.meuble(5, 1, 5, "lit_superpose_bois", "south")
     v.conteneur(6, 1, 4, "t2_coffre_bois", "south")
     v.conteneur(8, 1, 4, "t3_ratelier_chasse", "south")
-    v.conteneur(9, 1, 4, "t2_etagere_conserves", "south")
-    v.pose(10, 1, 4, "barrel[facing=up]")
+    v.conteneur(9, 1, 4, "nourriture2_etagere_conserves_penchee", "south")
     v.meuble(10, 1, 7, "table_cuisine", "north"); v.meuble(9, 1, 6, "chaise_bois", "south")
     v.meuble(8, 1, 7, "chaise_bois_renversee", "west") if chance(v, None, "", .5) else None
     for x, z in ((7, 5), (8, 5), (7, 6), (8, 6), (6, 6)):
         v.pose(x, 1, z, "brown_carpet")
     v.pose(6, 3, 5, "lantern[hanging=true]"); v.pose(9, 3, 6, "lantern[hanging=true]")
     v.conteneur(8, -3, 7, "t3_glaciere_gibier", "west")
-    v.pose(8, -3, 5, "d:lanterne_fer[pose=sol,facing=west]")
+    v.pose(5, -3, 5, "d:lanterne_fer[pose=sol,facing=east]")
     # dehors : bûches sous le pignon, billot, tonneau d'eau
     buches(v, 3, 1, 4, 4, 3, "west", "oak_log")
     v.pose(2, 1, 9, "oak_log"); v.pose(1, 1, 10, "oak_log[axis=x]")
     v.conteneur(13, 1, 8, "t2_tonneau", "south")
     v.meuble(10, 1, 9, "banc_parc", "south") if False else v.pose(5, 1, 9, "d:chaise_paillee[facing=south]")
-    surprise(v, o, [(7, -3, 5, "t4_caisse_munitions_bois", "south"), (6, -3, 5, "t5_caisse_optiques", "south"), (8, -3, 6, "t4_caisse_rangers", "west")], 2)
+    surprise(v, o, [(7, -3, 5, "t4_etagere_militaire_penchee", "south"), (6, -3, 5, "t5_casier_militaire_ouvert", "south"), (8, -3, 6, "t4_caisse_munitions_bois", "west")], 2)
     fondations(v, "granite")
     herbes(v, 9, ("fern", "grass", "fern"), contre=True)
 
@@ -119,13 +118,13 @@ def petit_cabane_talus(v, alea, o):
     # dedans
     v.pose(9, 0, 7, "d:lit_camp_militaire[facing=south]"); v.conteneur(10, 0, 7, "t3_caisse_pieges", "south")
     v.pose(7, 0, 10, "d:table_rustique"); v.pose(7, 0, 9, "d:chaise_paillee[facing=south]")
-    v.conteneur(11, 0, 10, "t2_etagere_conserves", "north"); v.conteneur(10, 0, 10, "t2_materiel_camping", "north")
+    v.conteneur(11, 0, 10, "t2_etagere_garage", "north"); v.conteneur(9, 0, 10, "t2_materiel_camping", "north")
     v.pose(9, 2, 8, "lantern[hanging=true]")
     for x, z in ((9, 9), (10, 9), (9, 8), (10, 8)):
         v.pose(x, 0, z, "brown_carpet")
-    surprise(v, o, [(11, 0, 8, "t4_sac_a_dos", "west"), (11, 0, 9, "t3_housse_fusil", "west"), (11, 0, 8, "t4_paquetage", "west")], 1)
+    surprise(v, o, [(11, 0, 8, "t5_casier_militaire_ouvert", "west"), (11, 0, 9, "t3_armoire_fusils_ouverte", "west"), (11, 0, 8, "t4_sac_a_dos", "west")], 1)
     # dehors
-    tache(v, 9, 15, 5, 1.6, [("dirt", .6), ("podzol", 1)])
+    tache(v, 9, 15, 5, 1.6, [("dirt", .6), ("d:litiere", 1)])
     buches(v, 15, 1, 14, 3, 2, "south"); v.conteneur(17, 1, 16, "t3_sacs_appats", "south"); v.pose(1, 1, 15, bois)
     for x, z in ((8, 8), (11, 9), (6, 7), (13, 8), (10, 6), (4, 7), (15, 9), (12, 4)):
         if v.lire(x, H[z, x] + 1, z) == 0 and "couche" not in v.nom_de(x, H[z, x], z):
@@ -137,7 +136,7 @@ def petit_cabane_talus(v, alea, o):
 def petit_affut_perche(v, alea, o):
     v.notes["sol"] = "pilotis"
     h = choix(v, o, "h", [5, 6, 7])
-    toit = choix(v, o, "toit", ["acacia_slab", "spruce_slab"])
+    toit = choix(v, o, "toit", ["d:bardeau_dalle", "d:tole_grise_dalle"])
     e = ECORCE[choix(v, o, "bois", ["oak", "spruce"])]
     for x in (2, 6):
         for z in (2, 6):
@@ -163,13 +162,13 @@ def petit_affut_perche(v, alea, o):
     for x in range(2, 7):
         v.pose(x, q + 3, 6, "spruce_log[axis=x]"); v.pose(x, q + 4, 6, sl(toit)); v.pose(x, q + 4, 5, sl(toit)) if False else None
     v.boite(1, q + 4, 6, 7, q + 4, 7, sl(toit)); v.boite(1, q + 3, 7, 7, q + 3, 7, 0); v.pose(1, q + 3, 6, 0); v.pose(7, q + 3, 6, 0)
-    v.meuble(4, q + 1, 4, "chaise_bois", "south")
+    v.meuble(4, q + 1, 5, "chaise_bois", "south")
     v.conteneur(5, q + 1, 3, "t2_sac_randonnee", "west")
     v.pose(3, q + 1, 5, "d:lanterne_fer[pose=sol,facing=east]")
     surprise(v, o, [(5, q + 1, 5, "t3_sac_carabine", "north"), (3, q + 1, 3, "t4_caisse_lampes", "east"), (5, q + 1, 5, "t5_caisse_optiques", "north")], 1, .75)
     # au pied : appâts, coffre du mirador, souche
-    tache(v, 4, 6, 2.8, 1.8, [("dirt", .7), ("podzol", 1)])
-    chemin(v, [(4, 0), (2.4, 0), (0, 1)], "dirt", 1.2)
+    tache(v, 4, 6, 2.8, 1.8, [("dirt", .7), ("d:litiere", 1)])
+    chemin(v, [(4, 0), (2.4, 0), (0, 1)], "coarse_dirt", 1.2)
     v.conteneur(5, 1, 5, "t3_sacs_appats", "south")
     v.pose(1, 1, 8, "spruce_log")
     if chance(v, None, "", .5):
@@ -216,11 +215,11 @@ def petit_poste_observation(v, alea, o):
                     v.pose(x, 2, z, "u:filet_camouflage[facing=%s]" % ["north", "east", "south", "west"][int(alea.integers(4))])
     # matériel
     v.conteneur(6, 0, 8, "t5_poste_observation", "north", forcer=False)
-    v.meuble(4, 0, 6, "table_tactique", "east") if v.libre(4, 0, 6) else None
+    v.conteneur(4, 0, 6, "t4_table_tactique", "east")
     v.conteneur(8, 0, 6, "t4_caisse_radio", "west")
     v.pose(4, 0, 4, "d:lit_camp_militaire[facing=south]")
     v.conteneur(8, 0, 5, "t4_rations", "west")
-    surprise(v, o, [(8, 0, 7, "t4_caisses_munitions", "west"), (4, 0, 7, "t5_caisse_optiques", "east"), (7, 0, 4, "t4_poste_radio", "south")], 1)
+    surprise(v, o, [(7, 0, 4, "t4_casier_militaire_tombe", "east"), (8, 0, 7, "t5_caisse_optiques", "west"), (7, 0, 4, "t4_poste_radio", "south")], 1)
     v.entree(5, 0, "north")
     tache(v, 6, 1, 3, 1.6, "coarse_dirt")
     herbes(v, 16, ("grass", "fern", "grass"))
@@ -228,9 +227,9 @@ def petit_poste_observation(v, alea, o):
 
 @batiment("petit_cabane_chevron", "chalet", (15, 13, 17), niveau=2, zones=F + ("montagne",), cave=3, note="chalet en A : séjour vitré, coin cuisine, lit en mezzanine, terrasse")
 def petit_cabane_chevron(v, alea, o):
-    toit = choix(v, o, "toit", ["acacia", "dark_oak", "acacia"])
+    toit = choix(v, o, "toit", ["d:bardeau", "d:tuile_grise", "d:bardeau"])
     mur = choix(v, o, "mur", ["spruce_planks", "gold_block", "oak_planks"])
-    pl, cx, z0, z1 = toit + "_planks", 7, 4, 11
+    pl, cx, z0, z1 = ple(toit), 7, 4, 11
     v.boite(2, 0, z0 - 1, 12, 0, z1 + 1, "stone_bricks"); v.boite(3, 0, z0, 11, 0, z1, "spruce_planks")
     for i in range(5):                                                     # vide dedans, puis pignons
         a, b, y = cx - 4 + i, cx + 4 - i, 1 + 2 * i
@@ -240,8 +239,8 @@ def petit_cabane_chevron(v, alea, o):
     for z in range(z0 - 1, z1 + 2):
         for i in range(5):
             for x, f in ((cx - 5 + i, "east"), (cx + 5 - i, "west")):
-                v.pose(x, 1 + 2 * i, z, pl); v.pose(x, 2 + 2 * i, z, st(toit + "_stairs", f))
-        v.pose(cx, 11, z, sl(toit + "_slab"))
+                v.pose(x, 1 + 2 * i, z, pl); v.pose(x, 2 + 2 * i, z, st(esc(toit), f))
+        v.pose(cx, 11, z, sl(dal(toit)))
     # façade vitrée, poutre à mi-hauteur
     v.boite(4, 3, z1, 10, 3, z1, "stripped_dark_oak_log[axis=x]")
     for x in (4, 5, 9, 10):
@@ -260,12 +259,12 @@ def petit_cabane_chevron(v, alea, o):
     v.boite(5, 5, 8, 8, 5, 8, "spruce_fence")
     v.meuble(7, 5, 6, "lit_double", "south"); v.conteneur(6, 5, 5, "t1_table_chevet", "south"); v.conteneur(9, 5, 5, "t2_malle", "west")
     # coin cuisine sous la mezzanine
-    v.conteneur(4, 1, 5, "t1_element_cuisine", "south"); v.meuble(5, 1, 5, "cuisine_evier", "south"); v.meuble(6, 1, 5, "cuisine_meuble_bas", "south"); v.meuble(7, 1, 5, "cuisine_plaques", "south")
-    v.conteneur(8, 1, 5, "t1_mini_frigo", "south"); v.conteneur(10, 1, 5, "t2_etagere_conserves", "west")
+    v.conteneur(4, 1, 5, "t1_cuisine_meuble_casse", "south"); v.meuble(5, 1, 5, "cuisine_evier", "south"); v.meuble(6, 1, 5, "cuisine_meuble_bas", "south"); v.meuble(7, 1, 5, "cuisine_plaques", "south")
+    v.conteneur(8, 1, 5, "nourriture2_refrigerateur_ouvert", "south"); v.conteneur(10, 1, 6, "nourriture2_etagere_conserves_penchee", "west")
     v.pose(6, 3, 6, "lantern[hanging=true]")
     # séjour : poêle, canapé face à la vue
     v.pose(3, 0, 8, "stone_bricks"); v.pose(3, 1, 8, "d:poele_a_bois_arctique[facing=east]"); v.boite(3, 3, 8, 3, 6, 8, "polished_deepslate_wall"); v.pose(3, 7, 8, tr("iron_trapdoor", "east"))
-    v.conteneur(3, 1, 10, "t1_canape", "east"); v.meuble(5, 1, 10, "table_basse", "east") if False else None
+    v.conteneur(3, 1, 10, "t1_canape_use", "east")
     v.pose(10, 1, 10, "d:table_rustique"); v.pose(10, 1, 9, "d:chaise_paillee[facing=south]"); v.pose(9, 1, 10, "d:chaise_paillee[facing=east]")
     v.meuble(5, 1, 10, "tapis_salon", "south") if v.libre(5, 1, 10) and v.libre(6, 1, 8) else None
     # terrasse
@@ -274,10 +273,10 @@ def petit_cabane_chevron(v, alea, o):
         v.boite(x, 1, 13, x, 1, 15, "spruce_fence")
     v.boite(4, 1, 15, 5, 1, 15, "spruce_fence"); v.boite(9, 1, 15, 10, 1, 15, "spruce_fence")
     v.meuble(10, 1, 14, "transat", "south"); v.meuble(4, 1, 13, "barbecue", "south")
-    surprise(v, o, [(11, 1, 7, "t3_sac_chasse", "west"), (3, 1, 7, "t4_sac_marin", "east"), (11, 1, 6, "t3_valise_arme", "west"), (5, 5, 7, "t4_sac_a_dos", "east")], 1)
+    surprise(v, o, [(11, 1, 8, "t3_armoire_fusils_ouverte", "west"), (3, 1, 6, "t5_casier_militaire_ouvert", "east"), (5, 5, 7, "t4_sac_a_dos", "east")], 1)
     # abords
-    chemin(v, [(7, 15), (7.6, 17)], "dirt", 1.8)
-    tache(v, 7, 15.5, 5, 1.4, [("dirt", .55), ("podzol", 1)])
+    chemin(v, [(7, 15), (7.6, 17)], "coarse_dirt", 1.8)
+    tache(v, 7, 15.5, 5, 1.4, [("dirt", .55), ("d:litiere", 1)])
     buches(v, 13, 1, 9, 4, 2, "east", "oak_log") if False else buches(v, 13, 1, 9, 4, 2, "east")
     fondations(v, "stone_bricks")
     herbes(v, 10, ("fern", "grass", "fern"), contre=True)
@@ -285,7 +284,7 @@ def petit_cabane_chevron(v, alea, o):
 
 @batiment("petit_bivouac", "petit", (17, 6, 14), niveau=2, zones=F + ("pre",), note="bivouac de randonneurs quitté en pleine nuit : tente de toile, igloo, feu éteint")
 def petit_bivouac(v, alea, o):
-    tache(v, 9, 7, 5.5, 4.6, [("coarse_dirt", .35), ("dirt", .72), ("podzol", 1)], flou=.5)
+    tache(v, 9, 7, 5.5, 4.6, [("coarse_dirt", .35), ("dirt", .72), ("d:litiere", 1)], flou=.5)
     # tente de toile : faîtière est-ouest, ouverte au levant
     t = choix(v, o, "toile", ["d:bache_kaki", "d:bache_kaki", "d:toile_safran"]) if False else "d:bache_kaki"
     for x in range(2, 7):
@@ -298,7 +297,7 @@ def petit_bivouac(v, alea, o):
     v.conteneur(3, 1, 3, "t1_tas_vetements", "south"); v.pose(3, 1, 5, "green_carpet"); v.pose(4, 1, 5, "green_carpet"); v.pose(4, 1, 3, "gray_carpet"); v.pose(5, 1, 3, "gray_carpet")
     v.pose(4, 2, 4, "lantern[hanging=true]")
     # igloo, corde à linge entre deux poteaux
-    v.meuble(12, 1, 4, "tente_igloo", "west"); v.meuble(11, 1, 11, "corde_linge", "south") if chance(v, None, "", .7) else None
+    v.conteneur(12, 1, 4, "t2_tente_igloo", "west"); v.meuble(11, 1, 11, "corde_linge", "south") if chance(v, None, "", .7) else None
     # feu et sièges
     feu(v, 9, 7)
     tronc_couche(v, 8, 10, "x", 3, "oak_log"); tronc_couche(v, 12, 6, "z", 2, "oak_log") if v.libre(12, 1, 6) and v.libre(12, 1, 7) else None
@@ -308,18 +307,18 @@ def petit_bivouac(v, alea, o):
     if chance(v, None, "", .6):
         v.pose(8, 1, 5, "d:tache_sang[forme=trainee,facing=west,pose=sol]"); v.pose(7, 1, 5, "d:tache_sang[forme=gouttes,facing=west,pose=sol]")
     surprise(v, o, [(3, 1, 5, "t4_rations", "north") if False else (1, 1, 8, "t4_rations", "east"), (15, 1, 3, "t3_sac_chasse", "west"), (15, 1, 10, "t4_sac_a_dos", "west")], 1)
-    v.entree(9, 13); chemin(v, [(9, 10.5), (9.5, 12), (8, 14)], "dirt", 1.3)
+    v.entree(9, 13); chemin(v, [(9, 10.5), (9.5, 12), (8, 14)], "coarse_dirt", 1.3)
     herbes(v, 14, ("fern", "grass", "grass"))
 
 
 @batiment("petit_tente_velo", "petit", (10, 7, 9), niveau=1, zones=F + ("pre", "route"), note="campement d'un voyageur à vélo sous un arbre couché, journal et réchaud")
 def petit_tente_velo(v, alea, o):
-    tache(v, 5, 5, 3.6, 2.8, [("dirt", .55), ("podzol", 1)])
+    tache(v, 5, 5, 3.6, 2.8, [("dirt", .55), ("d:litiere", 1)])
     tronc_couche(v, 0, 2, "x", 9, "oak_log"); v.pose(0, 1, 1, "oak_log"); v.pose(0, 2, 2, "oak_log[axis=y]"); v.pose(0, 1, 3, "oak_log[axis=z]")
     for x, y, z in ((8, 2, 2), (9, 1, 2), (9, 2, 2), (9, 2, 1), (9, 1, 1), (8, 2, 1), (9, 1, 3), (9, 3, 2), (8, 1, 1), (9, 2, 3)):
         v.pose(x, y, z, "oak_leaves" + FEUILLE)
     v.pose(3, 2, 2, "moss_carpet"); v.pose(4, 2, 2, "moss_carpet"); v.pose(6, 2, 2, "moss_carpet")
-    v.meuble(2, 1, 4, "tente_igloo", "south"); v.meuble(6, 1, 3, "velo_abandonne", "south")
+    v.conteneur(2, 1, 4, "t2_tente_igloo", "south"); v.meuble(6, 1, 3, "velo_abandonne", "south")
     feu(v, 5, 6, pierres=True)
     v.conteneur(7, 1, 5, "t2_sac_randonnee", "west"); v.conteneur(3, 1, 7, "t2_sacoche", "north")
     surprise(v, o, [(1, 1, 3, "t3_trousse_soins", "south"), (8, 1, 7, "t3_sac_secours", "west")], 1, .45)
@@ -371,12 +370,12 @@ def petit_planque_deserteur(v, alea, o):
     # dedans
     v.pose(6, -2, 7, "d:lit_camp_militaire[facing=north]"); v.pose(6, -1, 7, 1)
     v.pose(9, -1, 3, "d:tableau_compteur_jours[facing=south]")
-    v.conteneur(8, -2, 3, "t4_cantine", "south"); v.conteneur(10, -2, 3, "t4_rations", "south")
+    v.conteneur(8, -2, 3, "t4_cantine", "south"); v.conteneur(10, -2, 3, "t4_casier_militaire_ouvert", "south")
     v.pose(11, -2, 7, "d:table_metal"); v.pose(11, -1, 7, "d:radio_militaire[facing=north]"); v.pose(10, -2, 7, "d:chaise_metal[facing=east]")
     v.conteneur(8, -2, 7, "t2_etagere_conserves", "north")
     v.pose(8, -1, 5, "lantern[hanging=true]")
     v.pose(7, -2, 5, "gray_carpet"); v.pose(8, -2, 5, "gray_carpet")
-    surprise(v, o, [(11, -2, 3, "t4_gilets_pare_balles", "south"), (9, -2, 7, "t5_caisse_munitions_lourdes", "north"), (11, -2, 3, "t4_sac_a_dos", "south")], 1)
+    surprise(v, o, [(11, -2, 3, "t4_gilets_pare_balles", "south"), (9, -2, 6, "t5_caisses_militaires_renversees", "north") if False else (9, -2, 7, "t5_caisse_munitions_lourdes", "north"), (11, -2, 3, "t4_sac_a_dos", "south")], 1)
     for x, z in ((6, 3), (8, 6), (10, 2), (7, 8), (9, 4), (5, 7), (11, 8), (9, 9)):
         y = H[z, x] + 1
         if v.lire(x, y, z) == 0:
@@ -412,7 +411,7 @@ def _boule_(v, x, y, z, r, e):
 def petit_cabane_arbre(v, alea, o):
     v.notes["sol"] = "pilotis"
     mur = choix(v, o, "mur", ["spruce_planks", "gold_block"])
-    toit = choix(v, o, "toit", ["acacia", "spruce", "dark_oak"])
+    toit = choix(v, o, "toit", ["d:bardeau", "d:chaume", "d:bardeau"])
     P0 = 6
     # plateforme du grand arbre : solives, plancher, garde-corps
     for x in (4, 12):
@@ -434,7 +433,7 @@ def petit_cabane_arbre(v, alea, o):
     for x in (4, 12):
         for z in (3, 7):
             v.boite(x, P0 + 1, z, x, P0 + 3, z, "stripped_spruce_log")
-    v.toit_pentes(4, 3, 12, 7, P0 + 3, toit + "_stairs", "x", pignon=mur)
+    v.toit_pentes(4, 3, 12, 7, P0 + 3, esc(toit), "x", pignon=mur)
     v.porte(5, P0 + 1, 7, "dark_oak_door", "south", ouverte=True)
     fenetre(v, 8, P0 + 2, 3, "north", 2, 1, volet="spruce_trapdoor"); fenetre(v, 4, P0 + 2, 5, "west", 1, 1); fenetre(v, 11, P0 + 2, 7, "south", 1, 1)
     # second arbre et sa vigie
@@ -461,7 +460,7 @@ def petit_cabane_arbre(v, alea, o):
     v.pose(9, 1, 11, 0) if False else None
     v.vide(8, P0 + 1, 11, 8, P0 + 2, 13)
     # dedans
-    v.meuble(11, P0 + 1, 5, "lit_simple", "south"); v.conteneur(10, P0 + 1, 4, "t1_coffre_jouets", "south"); v.conteneur(5, P0 + 1, 4, "t2_etagere_conserves", "south")
+    v.meuble(11, P0 + 1, 5, "lit_simple", "south"); v.conteneur(10, P0 + 1, 4, "t1_coffre_jouets", "south"); v.conteneur(5, P0 + 1, 5, "t1_bibliotheque_renversee", "south")
     v.pose(8, P0 + 1, 6, "d:table_rustique"); v.pose(7, P0 + 1, 6, "d:chaise_paillee[facing=east]")
     v.pose(8, P0 + 3, 5, "lantern[hanging=true]"); v.pose(6, P0 + 1, 5, "green_carpet"); v.pose(7, P0 + 1, 5, "green_carpet"); v.pose(7, P0 + 1, 4, "green_carpet")
     v.conteneur(12, P0 + 1, 12, "t2_sac_randonnee", "west")
@@ -469,7 +468,7 @@ def petit_cabane_arbre(v, alea, o):
     surprise(v, o, [(22, P0 + 1, 9, "t3_sac_carabine", "west"), (22, P0 + 1, 12, "t4_sac_a_dos", "west"), (22, P0 + 1, 9, "t4_caisse_fumigenes", "west")], 1)
     # au pied : balançoire en pneu, feuilles mortes
     v.pose(4, 1, 13, "d:pneu"); v.boite(4, 2, 13, 4, P0 - 1, 13, "u:corde[facing=south]")
-    tache(v, 8, 12, 4.4, 3, [("dirt", .5), ("podzol", 1)]); tache(v, 21, 11, 2.4, 2.4, "podzol")
+    tache(v, 8, 12, 4.4, 3, [("dirt", .5), ("d:litiere", 1)]); tache(v, 21, 11, 2.4, 2.4, "d:litiere")
     v.entree(8, 14)
     herbes(v, 14, ("fern", "grass", "fern"))
 
@@ -497,7 +496,7 @@ def petit_abri_contrebandier(v, alea, o):
     for z in (5, 7):
         v.boite(18, 2, z, 18, 3, z, ECORCE["oak"])
     for z in range(4, 9):
-        v.pose(17, 4, z, st("acacia_stairs", "east")); v.pose(19, 4, z, st("acacia_stairs", "west")); v.pose(18, 5, z, sl("acacia_slab"))
+        v.pose(17, 4, z, st("d:bardeau_escalier", "east")); v.pose(19, 4, z, st("d:bardeau_escalier", "west")); v.pose(18, 5, z, sl("d:bardeau_dalle"))
     v.boite(18, 4, 5, 18, 4, 7, "stripped_spruce_log[axis=z]"); v.pose(18, 3, 6, "u:seau_corde[facing=west]")
     # le bûcher au-dessus : trois murs de planches grises, une pente de bardeaux
     v.vide(4, 1, 4, 10, 3, 8)
@@ -506,16 +505,16 @@ def petit_abri_contrebandier(v, alea, o):
         v.boite(x, 1, 8, x, 2, 8, ECORCE["oak"])
     for x in (3, 11):
         v.boite(x, 1, 3, x, 3, 3, "oak_log")
-    appentis(v, 2, 2, 12, 9, 3, "acacia_slab", "south")
+    appentis(v, 2, 2, 12, 9, 3, "d:bardeau_dalle", "south")
     for x in (3, 11):
         for z in range(3, 8):
             for y in (3, 4, 5):
-                if v.lire(x, y, z) in (0, 1) and any("acacia_slab" in v.nom_de(x, q, z) for q in range(y + 1, 8)):
+                if v.lire(x, y, z) in (0, 1) and any("bardeau_dalle" in v.nom_de(x, q, z) for q in range(y + 1, 8)):
                     v.pose(x, y, z, "gold_block")
     v.boite(3, 4, 3, 11, 5, 3, "gold_block")
     for x in range(2, 13):
         for y in (4, 5, 6):
-            if "acacia_slab" in v.nom_de(x, y, 3) and y == 6:
+            if "bardeau_dalle" in v.nom_de(x, y, 3) and y == 6:
                 pass
     v.boite(4, 0, 4, 10, 0, 7, "coarse_dirt")
     # la trappe, derrière les bûches
@@ -528,12 +527,12 @@ def petit_abri_contrebandier(v, alea, o):
     v.conteneur(13, 1, 5, "t2_tonneau", "south")
     # la marchandise
     v.boite(10, bas + 1, 4, 10, bas + 2, 4, "orange_wool"); v.pose(9, bas + 1, 4, "orange_wool"); v.pose(10, bas + 1, 5, "barrel[facing=up]")
-    v.conteneur(5, bas + 1, 7, "t2_casier_vin", "north"); v.conteneur(6, bas + 1, 7, "t1_caisses_biere", "north"); v.conteneur(7, bas + 1, 4, "t2_cartons", "south")
+    v.conteneur(5, bas + 1, 7, "t2_casier_vin", "north"); v.conteneur(6, bas + 1, 7, "t1_caisses_biere", "north"); v.conteneur(6, bas + 1, 4, "t3_etagere_scelles_penchee", "south")
     v.pose(9, bas + 1, 7, "d:table_rustique"); v.pose(9, bas + 2, 7, "d:lanterne_fer[pose=sol,facing=north]"); v.pose(8, bas + 1, 7, "d:chaise_paillee[facing=east]")
     v.pose(7, -2, 6, "lantern[hanging=true]")
     surprise(v, o, [(8, bas + 1, 4, "t3_valise_arme", "south"), (8, bas + 1, 4, "t4_caisse_munitions_bois", "south"), (8, bas + 1, 4, "t5_caisse_fusees", "south")], 1, .8)
     v.entree(8, 9); v.entree(17, 9, principale=False)
-    chemin(v, [(8, 9), (12, 10), (17, 9)], "dirt", 1.5); chemin(v, [(12, 10), (13, 13)], "dirt", 1.3)
+    chemin(v, [(8, 9), (12, 10), (17, 9)], "coarse_dirt", 1.5); chemin(v, [(12, 10), (13, 13)], "coarse_dirt", 1.3)
     herbes(v, 14, ("fern", "grass", "grass"), contre=True)
 
 
@@ -542,7 +541,7 @@ def petit_tombe(v, alea, o):
     chene(v, 9, 5, 7, 3.7, 0)
     for a, b in ((1, 0), (-1, 0), (0, 1)):
         v.pose(9 + a, 1, 5 + b, "oak_wood")
-    tache(v, 5, 7, 3.6, 2.8, [("dirt", .5), ("podzol", 1)])
+    tache(v, 5, 7, 3.6, 2.8, [("dirt", .5), ("d:litiere", 1)])
     # la tombe : terre levée, bordure de pierres, deux planches clouées en croix
     v.pose(4, 1, 6, "d:couche_terre[niveau=5]"); v.pose(4, 1, 7, "d:couche_terre[niveau=4]"); v.pose(4, 0, 6, "dirt"); v.pose(4, 0, 7, "dirt")
     v.pose(4, 1, 5, "spruce_fence"); v.pose(4, 2, 5, "u:echaf_croix[facing=south]")
@@ -555,14 +554,14 @@ def petit_tombe(v, alea, o):
     v.pose(2, 1, 8, "d:banc_parc_casse[facing=north]" if chance(v, None, "", .5) else "d:banc_parc[facing=north]") if False else v.pose(2, 1, 9, "oak_log[axis=x]"); 
     surprise(v, o, [(7, 0, 8, "t4_cantine", "south"), (7, 0, 8, "t3_housse_fusil", "south")], 1, .5)
     v.entree(5, 11)
-    chemin(v, [(5, 9), (4.5, 10), (5, 12)], "dirt", 1.1)
+    chemin(v, [(5, 9), (4.5, 10), (5, 12)], "coarse_dirt", 1.1)
     herbes(v, 14, ("grass", "fern", "poppy", "grass", "cornflower"))
 
 
 @batiment("petit_camp_bucherons", "petit", (25, 9, 19), niveau=2, zones=F + ("montagne",), cave=2, note="coupe de bois : piles de grumes, scie, tracteur et roulotte de chantier")
 def petit_camp_bucherons(v, alea, o):
     e = choix(v, o, "bois", ["spruce_log", "oak_log", "spruce_log"])
-    tache(v, 11, 12, 9, 5, [("coarse_dirt", .55), ("dirt", .8), ("podzol", 1)])
+    tache(v, 11, 12, 9, 5, [("coarse_dirt", .55), ("dirt", .8), ("d:litiere", 1)])
     # grumes empilées, calées par des pieux
     for x0, z0, l, r in ((2, 13, 7, (4, 3, 2)), (11, 15, 6, (3, 2))):
         for y, n in enumerate(r):
@@ -580,8 +579,8 @@ def petit_camp_bucherons(v, alea, o):
     v.boite(11, 2, 11, 13, 2, 11, avec(e, axis="x")) if False else v.pose(13, 1, 11, avec(e, axis="x"))
     v.boite(18, 1, 14, 20, 1, 15, "spruce_planks"); v.boite(18, 2, 14, 20, 2, 14, sl("spruce_slab")); v.pose(18, 2, 15, sl("spruce_slab"))
     # roulotte de chantier sur roues
-    v.boite(3, 2, 2, 10, 2, 5, "spruce_planks"); v.piece(3, 2, 2, 10, 5, 5, mur="cherry_planks", sol="spruce_planks", plafond="spruce_planks")
-    v.boite(2, 6, 1, 11, 6, 6, sl("acacia_slab"))
+    v.boite(3, 2, 2, 10, 2, 5, "spruce_planks"); v.piece(3, 2, 2, 10, 6, 5, mur=choix(v, o, "caisse", ["cherry_planks", "d:bardage_gris", "d:bardage_rouge"]), sol="spruce_planks", plafond="spruce_planks")
+    v.boite(2, 7, 1, 11, 7, 6, sl("d:tole_grise_dalle"))
     for x in (4, 9):
         for z in (2, 5):
             v.pose(x, 1, z, "d:pneu")
@@ -591,8 +590,8 @@ def petit_camp_bucherons(v, alea, o):
     v.entree(5, 8)
     fenetre(v, 8, 4, 5, "south", 2, 1); fenetre(v, 5, 4, 2, "north", 2, 1)
     v.meuble(9, 3, 4, "lit_simple", "south") if False else v.pose(9, 3, 3, "d:lit_camp_militaire[facing=west]")
-    v.conteneur(4, 3, 3, "t1_vestiaire", "south"); v.pose(7, 3, 4, "d:table_metal"); v.pose(6, 3, 4, "d:chaise_metal[facing=east]"); v.conteneur(7, 3, 3, "t2_bac_rangement", "south")
-    v.pose(6, 5, 3, 0) if False else v.pose(7, 4, 3, "lantern[hanging=true]") if v.libre(7, 4, 3) else None
+    v.conteneur(4, 3, 3, "t1_casiers_ecole_ouverts", "south"); v.conteneur(6, 3, 3, "t2_etagere_atelier_penchee", "south"); v.pose(7, 3, 4, "d:table_metal"); v.pose(6, 3, 4, "d:chaise_metal[facing=east]")
+    v.pose(8, 5, 4, "lantern[hanging=true]")
     # tracteur et coin feu
     v.conteneur(20, 1, 7, choix(v, o, "tracteur", ["vehicules_tracteur_1_rouge", "vehicules_tracteur_3_gris", "vehicules_tracteur_1_vert"]), "west")
     feu(v, 8, 10); v.pose(7, 1, 12, "oak_log") if False else None
@@ -602,7 +601,7 @@ def petit_camp_bucherons(v, alea, o):
     for x, z in ((1, 9), (15, 2), (22, 2), (23, 12), (1, 17), (18, 3), (21, 17), (10, 1)):
         if v.libre(x, 1, z):
             v.pose(x, 1, z, e)
-    surprise(v, o, [(4, 3, 4, "t4_caisse_explosifs", "east"), (22, 1, 10, "t4_caisse_genie", "west"), (12, 1, 2, "t3_coffre_pickup", "south")], 1)
+    surprise(v, o, [(4, 3, 4, "t4_caisse_explosifs", "east"), (22, 1, 10, "t4_caisse_genie", "west"), (13, 1, 2, "t3_coffre_pickup", "south")], 1)
     herbes(v, 16, ("fern", "grass", "fern"))
 
 
@@ -610,7 +609,7 @@ def petit_camp_bucherons(v, alea, o):
 def petit_tour_guet(v, alea, o):
     v.notes["sol"] = "pilotis"
     mur = choix(v, o, "mur", ["spruce_planks", "gold_block", "mangrove_planks"])
-    toit = choix(v, o, "toit", ["acacia", "dark_oak", "spruce"])
+    toit = choix(v, o, "toit", ["d:bardeau", "d:tuile_brune", "d:tole_grise"])
     poteau, T = "spruce_log", 15
     for x in (3, 9):
         for z in (3, 9):
@@ -651,24 +650,24 @@ def petit_tour_guet(v, alea, o):
         a, b = 2 + i, 10 - i
         for k in range(a, b + 1):
             if a == b:
-                v.pose(a, T + 4 + i, a, toit + "_planks")
+                v.pose(a, T + 4 + i, a, ple(toit))
                 continue
-            v.pose(k, T + 4 + i, a, st(toit + "_stairs", "south")); v.pose(k, T + 4 + i, b, st(toit + "_stairs", "north"))
+            v.pose(k, T + 4 + i, a, st(esc(toit), "south")); v.pose(k, T + 4 + i, b, st(esc(toit), "north"))
         for k in range(a + 1, b):
-            v.pose(a, T + 4 + i, k, st(toit + "_stairs", "east")); v.pose(b, T + 4 + i, k, st(toit + "_stairs", "west"))
+            v.pose(a, T + 4 + i, k, st(esc(toit), "east")); v.pose(b, T + 4 + i, k, st(esc(toit), "west"))
     v.boite(4, T + 4, 4, 8, T + 4, 8, "spruce_planks")
     v.boite(6, T + 9, 6, 6, T + 11, 6, "lightning_rod") if v.dedans(6, T + 11, 6) else None
     # dedans : table des cartes au centre, lit, radio
     v.pose(6, T + 1, 5, "d:table_rustique"); v.pose(6, T + 2, 5, "d:radio_militaire[facing=south]") if False else None
     v.pose(8, T + 1, 4, "d:table_metal"); v.pose(8, T + 2, 4, "d:radio_militaire[facing=west]")
     v.pose(4, T + 1, 5, "d:lit_camp_militaire[facing=south]"); v.pose(4, T + 1, 4, 1) if False else None
-    v.conteneur(8, T + 1, 6, "t3_caisse_securite_civile", "west"); v.conteneur(4, T + 1, 7, "t2_etagere_conserves", "east")
+    v.conteneur(8, T + 1, 6, "t3_caisse_securite_civile", "west"); v.conteneur(4, T + 1, 7, "nourriture2_etagere_conserves_penchee", "east")
     v.pose(6, T + 3, 6, "lantern[hanging=true]")
-    v.conteneur(10, 1, 6, "t3_extincteurs", "east")
+    v.conteneur(10, 1, 7, "t3_ratelier_pompier", "east")
     surprise(v, o, [(8, T + 1, 5, "t4_caisse_radio", "west"), (8, T + 1, 5, "t5_caisse_optiques", "west"), (8, T + 1, 5, "t3_mallette_radar", "west")], 1)
     v.entree(3, 11); v.vide(3, 1, 8, 3, 2, 8)
     v.pose(4, 1, 8, "air"); v.pose(4, 2, 8, "air")
-    chemin(v, [(3, 8), (2.4, 11), (3.4, 13)], "dirt", 1.4)
+    chemin(v, [(3, 8), (2.4, 11), (3.4, 13)], "coarse_dirt", 1.4)
     herbes(v, 12, ("grass", "fern"))
 
 
@@ -679,7 +678,7 @@ def petit_rucher(v, alea, o):
     for x in (2, 7):
         for z in (2, 6):
             v.boite(x, 1, z, x, 3, z, "oak_log")
-    appentis(v, 1, 1, 8, 7, 4, "acacia_slab", "south", False)
+    appentis(v, 1, 1, 8, 7, 4, "d:bardeau_dalle", "south", False)
     for x in range(2, 8):
         for z in range(2, 7):
             y = 4 + ((7 - z) >> 1)
@@ -688,7 +687,7 @@ def petit_rucher(v, alea, o):
                     v.pose(x, q, z, "gold_block")
     v.porte(4, 1, 6, "dark_oak_door", "south", ouverte=chance(v, None, "", .5)); fenetre(v, 6, 2, 6, "south", 1, 1); fenetre(v, 2, 2, 4, "west", 1, 1)
     v.entree(4, 7)
-    v.conteneur(3, 1, 3, "t2_etagere_conserves", "south"); v.pose(6, 1, 3, "composter[level=0]"); v.pose(5, 1, 3, "barrel[facing=up]")
+    v.conteneur(3, 1, 3, "nourriture1_etagere_conserves", "south"); v.pose(6, 1, 3, "composter[level=0]"); v.pose(5, 1, 3, "barrel[facing=up]")
     v.pose(6, 1, 5, "d:table_rustique"); v.pose(6, 2, 5, 1) if False else None
     v.conteneur(3, 1, 5, "t1_pots_peinture" if chance(v, None, "", .5) else "t2_seau", "east")
     v.pose(4, 3, 4, "lantern[hanging=true]")
@@ -700,17 +699,17 @@ def petit_rucher(v, alea, o):
             if k in (1, 3, 5):
                 v.conteneur(x, 1, z, "t2_ruche", "south")
             elif k == 2 and chance(v, None, "", .6):                       # une ruche renversée
-                v.pose(x, 1, z, "beehive[facing=east]"); v.pose(x + 1, 1, z, sl("acacia_slab"))
+                v.pose(x, 1, z, "beehive[facing=east]"); v.pose(x + 1, 1, z, sl("d:bardeau_dalle"))
             else:
-                v.pose(x, 1, z, "beehive[facing=south]"); v.pose(x, 2, z, sl("acacia_slab"))
+                v.pose(x, 1, z, "beehive[facing=south]"); v.pose(x, 2, z, sl("d:bardeau_dalle"))
             k += 1
     # fleurs et barrière basse
     for z in range(9, 13):
         for x in range(9, 16):
-            if alea.random() < .62 and x != 12:
+            if alea.random() < .62 and x not in (12, 15):
                 plante(v, x, z, ("allium", "cornflower", "oxeye_daisy", "allium")[int(alea.integers(4))])
     cloture(v, [(8, 2), (16, 2), (16, 13), (8, 13)], "spruce_fence", trous=((8, 13), (9, 13), (11, 13), (12, 13), (13, 13), (16, 8)))
-    chemin(v, [(4, 7), (7, 9), (12, 10), (12, 14)], "dirt", 1.3)
+    chemin(v, [(4, 7), (7, 9), (12, 10), (12, 14)], "coarse_dirt", 1.3)
     surprise(v, o, [(15, 1, 12, "t3_trousse_soins", "west"), (6, 1, 4, "t3_sac_chasse", "west")], 1, .4)
     herbes(v, 8, ("grass", "poppy", "grass"))
 

@@ -123,12 +123,15 @@ def empreinte(g, n):
     return [(0, 0)]
 
 
-def plan(v, ox, oz, y, texte, leg=None, h=3, cloison="d:enduit_blanc", sol=None, porte="d:porte_motel", vitre="glass", lampe=None, vider=True, entrouvert=0.35):
+def plan(v, ox, oz, y, texte, leg=None, h=3, cloison="d:enduit_blanc", sol=None, porte="d:porte_motel", vitre="glass", lampe=None, vider=True, entrouvert=0.35, garde=None):
     """Plan en lettres posé sur un plancher y : une lettre = une case, première ligne au nord, coin nord-ouest en (ox, oz).
-    espace : ne rien toucher ; . libre ; # cloison ; d porte ; _ passage ; i cloison vitrée ; % poteau ; * libre avec lampe au plafond ; autre lettre : meuble de la légende."""
+    espace : ne rien toucher ; . libre ; # cloison ; d porte ; _ passage ; i cloison vitrée ; % poteau ; * libre avec lampe au plafond ; autre lettre : meuble de la légende.
+    garde(x, z) : faux hors du bâtiment (plans arrondis) : la case est sautée."""
     g = [l for l in texte.strip("\n").split("\n")]
     W = max(map(len, g))
     g = [l.ljust(W) for l in g]
+    if garde:
+        g = ["".join(c if garde(ox + x, oz + z) else " " for x, c in enumerate(l)) for z, l in enumerate(g)]
     car = lambda x, z: g[z][x] if 0 <= z < len(g) and 0 <= x < W else " "  # noqa: E731
     for z, l in enumerate(g):
         for x, c in enumerate(l):
@@ -678,3 +681,75 @@ def plafonds(v, R, ys, toit, lesquels, e="d:plafond_dalles", sauf=None):
                     continue
                 if v.lire(x, y, z) == 1:
                     v.pose(x, y, z, e)
+
+
+# ------------------------------------------------------------------------------------------------ plans arrondis
+def eroder(m):
+    q = np.pad(m, 1)
+    return q[1:-1, 1:-1] & q[:-2, 1:-1] & q[2:, 1:-1] & q[1:-1, :-2] & q[1:-1, 2:] & q[:-2, :-2] & q[:-2, 2:] & q[2:, :-2] & q[2:, 2:]
+
+
+def contour(m):
+    """Bord d'un plan (masque [z, x]) dans l'ordre des aiguilles d'une montre, depuis le coin nord-ouest : [(x, z, face vers dehors)]."""
+    q = np.pad(m, 1)
+    zz, xx = np.nonzero(m)
+    cx, cz = xx.mean(), zz.mean()
+    r = []
+    for z, x in zip(zz, xx):
+        f = [d for d, (dx, dz) in VEC.items() if not q[z + 1 + dz, x + 1 + dx]]
+        if not f:
+            if all(q[z + 1 + j, x + 1 + i] for i in (-1, 1) for j in (-1, 1)):
+                continue
+            f = ["south" if z > cz else "north"]                     # angle rentrant
+        f.sort(key=lambda d: -(VEC[d][0] * (x - cx) + VEC[d][1] * (z - cz)))
+        r.append((math.atan2(z - cz, x - cx), int(x), int(z), f[0]))
+    r.sort()
+    i0 = min(range(len(r)), key=lambda i: r[i][1] + r[i][2])
+    r = r[i0:] + r[:i0]
+    return [(x, z, f) for _, x, z, f in r]
+
+
+def carcasse_masque(v, plans, ys, toit, regle, sol="light_gray_concrete", fond="smooth_stone", dedans_="d:enduit_blanc", dalle_toit=None):
+    """Immeuble de plan quelconque. plans : [(à partir de y, masque [z, x])] de bas en haut (retraits). regle(u, n, y, face) comme facade() ; -1 : doublage intérieur (dedans_ par défaut)."""
+    plans = sorted(plans, key=lambda p: p[0])
+    for i, (ya, m) in enumerate(plans):
+        yb = plans[i + 1][0] if i + 1 < len(plans) else toit + 1
+        s = eroder(m)
+        d = s & ~eroder(s)
+        c = contour(m)
+        for z, x in np.argwhere(m):
+            if i == 0:
+                v.boite(x, -v.cave, z, x, 0, z, fond)
+            for y in range(max(1, ya), yb):
+                e = y in ys or y == toit
+                v.pose(int(x), y, int(z), (dalle_toit if y == toit and dalle_toit else sol) if e else dedans_ if d[z, x] else "air")
+        n = len(c)
+        for u, (x, z, f) in enumerate(c):
+            nx, nz = VEC[f]
+            for y in range(ya, yb):
+                r = regle(u, n, y, f)
+                if r is None:
+                    continue
+                for k, b in (r.items() if isinstance(r, dict) else ((0, r),)):
+                    if b is not None and v.dedans(x + nx * k, y, z + nz * k):
+                        if k < 0 and not s[z + nz * k, x + nx * k]:
+                            continue
+                        v.pose(x + nx * k, y, z + nz * k, bloc_vers(b, f))
+        if i + 1 < len(plans):                                       # la terrasse laissée par le retrait
+            for z, x in np.argwhere(m & ~plans[i + 1][1]):
+                v.pose(int(x), yb, int(z), dalle_toit or sol) if v.lire(int(x), yb, int(z)) < 2 else None
+
+
+def masque(v, R, coins=None):
+    """Masque [z, x] d'un rectangle, coins arrondis : {"se": rayon, "so": …, "ne": …, "no": …}."""
+    x0, z0, x1, z1 = R
+    m = np.zeros((v.p, v.l), bool)
+    m[z0:z1 + 1, x0:x1 + 1] = True
+    for c, r in (coins or {}).items():
+        cx = x1 - r if "e" in c[1:] else x0 + r
+        cz = z1 - r if c[0] == "s" else z0 + r
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                if (x > cx if "e" in c[1:] else x < cx) and (z > cz if c[0] == "s" else z < cz) and math.hypot(x - cx, z - cz) > r + 0.35:
+                    m[z, x] = False
+    return m

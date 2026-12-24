@@ -510,6 +510,34 @@
 "apercu": "d:couche_terre",
 "note": "couche fine de minecraft:moss_block"
 },
+"heraliz_decors:couche_touffe": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"sol": [
+"herbe",
+"litiere"
+],
+"plante": [
+"herbe",
+"fougere",
+"fleur_jaune",
+"fleur_blanche"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_herbe",
+"note": "couche d'herbe ou de feuilles mortes, et une plante dessus"
+},
 "heraliz_decors:treillis_acier": {
 "p": {},
 "plein": true,
@@ -608,5 +636,51 @@
 "opaque": false,
 "apercu": "d:conduit",
 "note": "gros tuyau gris : même forme et mêmes raccords que d:conduit, section 12 x 12 pixels, bride de 14 au bout"
+},
+"heraliz_decors:neige_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:quartz_stairs",
+"note": "neige épaisse posée sur un toit en pente"
+},
+"heraliz_decors:neige_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:smooth_quartz_slab",
+"note": "neige épaisse posée sur un toit en pente"
 }
 }

@@ -23,7 +23,7 @@ import plan as PL  # noqa: E402
 N, O = 4096, 2048
 f32 = np.float32
 # part de l'espace laissée aux arbres isolés dans chaque lieu (le reste : 0,02) ; Vertigny est envahie par la végétation
-LIEUX = {"vertigny": 0.30, "marbois": 0.10, "aerodrome": 0.0, "arctique": 0.0, "silo": 0.03, "prison": 0.004, "base_sentinelle": 0.0, "gaz": 0.008, "radio": 0.05, "mirage": 0.004}
+LIEUX = {"vertigny": 0.30, "marbois": 0.10, "belcourt": 0.05, "aerodrome": 0.0, "arctique": 0.0, "silo": 0.03, "prison": 0.004, "base_sentinelle": 0.0, "gaz": 0.008, "radio": 0.05, "mirage": 0.004}
 MELANGE = {1: [("chene", .60), ("hetre", .32), ("bouleau", .08)], 2: [("bouleau", .84), ("chene", .16)], 3: [("pin", .80), ("sapin", .12), ("bouleau", .08)], 4: [("sapin", .86), ("pin", .10), ("mort", .04)],
            5: [("chene", .30), ("hetre", .26), ("bouleau", .16), ("pin", .16), ("sapin", .12)], 6: [("mort", .60), ("brule", .40)], 7: [("palmier", 1.0)], 8: [("sapin_neige", .92), ("mort", .08)],
            9: [("saule", .62), ("bouleau", .20), ("chene", .18)]}
@@ -178,9 +178,11 @@ def disposer(T):
     chaud = nd.gaussian_filter((T["bio"][2::4, 2::4] == 8).astype(f32), 26); pla = (T["bio"][z, x] == 2) & (m == MA.SABLE) & (chaud > 0.03)          # plages chaudes, près du désert
     p = np.where(pla, 0.075 * lisse(-0.05, 0.15, ch(80.0, 307)), p); des = des | pla
     mo = (m == MA.HERBE_MORTE) | ((T["bio"][z, x] == 14) & np.isin(m, (MA.TERRE, MA.HERBE_MORTE))); p = np.where(mo, np.maximum(0.55 * lisse(0.04, 0.30, ch(110.0, 304)), 0.015), p)
-    ne = (m == MA.NEIGE) & (T["bio"][z, x] == 10); p = np.where(ne, 0.50 * lisse(0.02, 0.22, ch(150.0, 305, 4)) * lisse(48, 30, alt), p)
-    e = np.where(des, 7, np.where(mo, 6, np.where(ne, 8, e)))
-    e = np.where((e == 0) | ((d < 0.10) & (rive < 0.4) & vert), np.where(alt > 42, 4, np.where(alt > 30, 3, np.where(ch(240.0, 306) > 0.12, 2, 1))), e); e = np.where((rive > 0.35) & vert & (d < 0.4) & (u4 < 0.8), 9, e)
+    # neige : sapins enneigés partout où le sol est enneigé (Arctique, Belcourt, sommets) ; bord fondu : quelques-uns du côté vert, quelques arbres sans neige du côté blanc
+    ne = m == MA.NEIGE; nf = nd.gaussian_filter((mat[2::4, 2::4] == MA.NEIGE).astype(f32), 3.5); p = np.where(ne, 0.50 * lisse(0.02, 0.22, ch(150.0, 305, 4)) * lisse(48, 30, alt), p)
+    e = np.where(des, 7, np.where(mo, 6, np.where(ne, np.where(nf + 0.7 * u4 > 0.55, 8, 4), e)))
+    e = np.where((e == 0) | ((d < 0.10) & (rive < 0.4) & vert), np.where((nf > 0.06) | (alt > 42), 4, np.where(alt > 30, 3, np.where(ch(240.0, 306) > 0.12, 2, 1))), e); e = np.where((rive > 0.35) & vert & (d < 0.4) & (u4 < 0.8), 9, e)
+    e = np.where(vert & (nf > 0.08) & (u4 < 1.6 * nf), 8, e)
     for q in PL.ZONES:
         k = np.hypot(x - O - q["x"], z - O - q["z"]); w = lisse(q["r"] + 26, q["r"] - 16, k); c = LIEUX.get(q["id"], 0.022)
         p = p * (1 - w) + c * w * (vert | mo | des | ne)
@@ -217,7 +219,7 @@ def disposer(T):
     poser(c & con, "buisson_sombre", v); poser(c & (esp == 2), "buisson_bouleau", v); poser(c & fl, "buisson_fleuri", v); poser(c & (w4 < 0.5), "buisson_vert", v); poser(c, "buisson_clair", v)
     # rochers : au pied des parois, en montagne, sur les côtes rocheuses, quelques-uns dans les prés
     paroi = nd.maximum_filter(g, 13)[z, x] > 1.4; t = np.clip(v ** 1.7, 0, 0.999); q = u - 0.35
-    pr = np.where(paroi, 0.085, 0.004) + 0.02 * lisse(35, 60, alt); pr = np.where(zone, pr * 0.25, pr); c = (q >= 0) & (q < pr) & (g[z, x] < 1.6)
+    pr = np.where(paroi, 0.085, 0.004) + 0.045 * lisse(0.70, 1.0, g[z, x]) * lisse(0.2, 0.5, d) + 0.02 * lisse(35, 60, alt); pr = np.where(zone, pr * 0.25, pr); c = (q >= 0) & (q < pr) & (g[z, x] < 1.6)
     sab = np.isin(m, (MA.SABLE, MA.SABLE_TASSE, MA.GRES)) & np.isin(bio, (8, 9)); nei = m == MA.NEIGE
     poser(c & sab, "rocher_sable", t, 2); poser(c & nei, "rocher_neige", t, 2); poser(c & ((d > 0.25) | (m == MA.MOUSSE)), "rocher_moussu", t, 2); poser(c & (m != MA.SABLE), "rocher_gris", t, 2)
     # souches et troncs couchés
@@ -334,6 +336,8 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
             elif m == 0 or m == 1 or m == 8 or m == 15:
                 t, f = touffe[Z // 4, X // 4], foret[Z, X] / 255.0
                 d = (0.032 + 0.21 * min(1.0, max(0.0, (t + 0.04) * 3.4))) * (1 - 0.35 * f)
+                b = (h[Z, X] * 8 + n8[Z, X]) - min(h[Z, X + 1] * 8 + n8[Z, X + 1], h[Z, X - 1] * 8 + n8[Z, X - 1], h[Z + 1, X] * 8 + n8[Z + 1, X], h[Z - 1, X] * 8 + n8[Z - 1, X])
+                if b >= 5: d += 0.09                                      # au bord d'une marche : des touffes cassent la ligne
                 if u >= d: continue
                 v = hasard(X, Z, 25); i, j = HA, 0
                 if f > 0.35: i, j = (FO, 0) if v < 0.50 else (GF0, GF1) if v < 0.58 else (MB, 0) if v < 0.592 else (MR, 0) if v < 0.598 else (HA, 0)
@@ -345,9 +349,13 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
             if h[Z, X + 1] > y + 1 or h[Z, X - 1] > y + 1 or h[Z + 1, X] > y + 1 or h[Z - 1, X] > y + 1: continue
             sol = LI if m == 8 else MO if m == 15 else GR
             if m == 2: sol = ids[23]
-            if k == 3 or k == 4 or (k == 5 and (m == 8 or m == 15)): continue          # une demi-marche se verrait : pas d'herbe là
-            yy = y if k < 3 else y + 1
-            if k > 0:                                                     # remise à plat : la même matière que le sol, bloc plein
+            yy = y
+            if k > 0 and ids[24] > 0 and j == 0 and (m == 0 or m == 1 or m == 8):        # couche fine avec sa touffe (d:couche_touffe), dès que ce bloc existe
+                if ecrire: met(out, c, X, y + 1, Z, ids[24 + (k - 1) + 7 * ((4 if m == 8 else 0) + (1 if i == FO else 2 if i == PI else 3 if i == BO or i == PA or i == CO else 0))])
+                c += 1
+                continue
+            if k > 2: continue                                            # une marche se verrait : pas d'herbe là
+            if k > 0:                                                     # creux d'un ou deux huitièmes sous la touffe
                 if ecrire: met(out, c, X, yy, Z, sol)
                 c += 1
             if ecrire: met(out, c, X, yy + 1, Z, i)
@@ -361,12 +369,18 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
 _IDS = None
 
 
+def _touffes():
+    """d:couche_touffe[niveau, sol, plante] s'il existe (couche fine et sa touffe dans le même bloc) : 7 niveaux x 2 sols x 4 plantes ; sinon des zéros."""
+    if "heraliz_decors:couche_touffe" not in B.DEFS: return [0] * 56
+    return [B.ID("d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (k, sol, pl)) for sol in ("herbe", "litiere") for pl in ("herbe", "fougere", "fleur_jaune", "fleur_blanche") for k in range(1, 8)]
+
+
 def _ids():
     global _IDS
     if _IDS is None:
         _IDS = np.array([B.ID(k) for k in ("grass", "tall_grass[half=lower]", "tall_grass[half=upper]", "fern", "large_fern[half=lower]", "large_fern[half=upper]", "dandelion", "azure_bluet", "oxeye_daisy", "cornflower",
                                            "brown_mushroom", "red_mushroom", "dead_bush", "sugar_cane", "cactus", "lily_pad", "seagrass", "tall_seagrass[half=lower]", "tall_seagrass[half=upper]", "grass_block", "d:litiere",
-                                           "d:mousse_sol", "sand", "dirt")], np.int64)
+                                           "d:mousse_sol", "sand", "dirt")] + _touffes(), np.int64)
     return _IDS
 
 

@@ -31,7 +31,7 @@ def aero_terminal(v, alea, o):
          fac.format("vvvv")]
     leg = {"s": "d:siege_gare n", "a": "t1_valise_ouverte s", "b": "t2_valise s", "d": "t1_distributeur_snacks e", "c": "convoyeur s", "C": "comptoir_accueil e", "t": "d:siege_gare n", "u": "d:siege_gare s",
            "K": "t1_presentoir_journaux n", "D": "d:distributeur_billets n", "p": "plante_renversee n"}
-    etage(v, 0, 9, h, leg, 18, 6, mur=M, cloison=P, sol="quartz_block", sols=[(19, 7, 44, 11, LINO), (29, 12, 34, 21, LINO)], vitre=VITRE, porte="b:metal_door",
+    etage(v, 0, 9, h, leg, 18, 6, mur=M, cloison=P, sol="quartz_block", sols=[(19, 7, 44, 11, LINO), (29, 12, 34, 21, LINO)], vitre=VITRE, porte="spruce_door",
           portes={"^": "birch_door n", "v": "birch_door s", "<": "b:door_office w", ">": "b:door_office e"}, allege=0, hv=8, lum=None, passage=3)
     v.boite(19, 1, 12, 44, 4, 12, "air")                             # cloison vitrée basse, 4 de haut
     for x in range(19, 45):
@@ -142,7 +142,7 @@ def aero_terminal(v, alea, o):
             "U": "nourriture2_cuisine_meuble_bas n", "D": "cuisine_meuble_bas w", "H": "t1_frigo_boissons s", "b": "comptoir_accueil s", "B": "t2_caisse_bouteilles s", "i": "tabouret_bar n", "t": "table_cuisine s",
             "k": "chaise_bois n", "J": "t1_distributeur_snacks e", "m": "table_renversee s"}
     etage(v, 0, 4, e, lege, 46, 8, mur=B_, cloison=M, sol="white_wool", sols=[(46, 15, 59, 20, "spruce_planks")], vitre=VITRE, lum=0.5, porte="b:door_office", allege=1, hv=2,
-          portes={"^": "b:metal_door n"})
+          portes={"^": "spruce_door n"})
     for x in (48, 49, 50, 51, 53, 54, 55, 56, 58, 59):
         v.boite(x, 1, 21, x, 3, 21, VITRE)
     u = ["##==#==##==#==#",

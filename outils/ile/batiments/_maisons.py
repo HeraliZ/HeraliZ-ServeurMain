@@ -1018,6 +1018,71 @@ def fouiller(v, alea, cible):
         D.enlever(v, int(l[0]), int(l[1]), int(l[2]))
 
 
+# ------------------------------------------------------------------------------------------------ neige sur les toits
+def _neige():
+    return Mat("snow_block", "d:neige_escalier", "d:neige_dalle")
+
+
+VERTS = ("minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:moss_block", "heraliz_decors:mousse_sol", "heraliz_decors:litiere", "minecraft:farmland", "minecraft:rooted_dirt")
+HERBES_ = ("grass", "fern", "tall_grass", "large_fern", "poppy", "dandelion", "oxeye_daisy", "azure_bluet", "cornflower", "rose_bush", "lilac", "peony", "allium", "white_tulip", "red_tulip", "wheat", "carrots", "potatoes",
+           "beetroots", "sweet_berry_bush", "moss_carpet", "vine")
+
+
+def enneiger(v, alea, dose=2):
+    """Neige sur tout ce qui voit le ciel : pans de toit en escaliers et en dalles, terrasses et murs en couches, sol du jardin. dose 1 à 3 : 45, 80 ou 97 % des toits, par grandes plaques."""
+    import numpy as np
+    from scipy import ndimage as nd
+    m = _neige()
+    part = {1: .45, 2: .80, 3: .97}[int(dose)]
+    b = nd.gaussian_filter(alea.normal(size=(v.p + 24, v.l + 24)), 3.2)[12:-12, 12:-12]
+    s = np.quantile(b, 1 - part)
+    A = v.a
+    feu = np.zeros((v.p, v.l), bool)
+    haut = np.full((v.p, v.l), -1)
+    for z in range(v.p):
+        for x in range(v.l):
+            c = np.flatnonzero(A[:, z, x] > 1)
+            if len(c):
+                haut[z, x] = c[-1]
+    med = np.median(haut[haut >= 0]) if (haut >= 0).any() else 0
+    for z in range(v.p):                                                 # la neige fond autour d'une souche de cheminée
+        for x in range(v.l):
+            if haut[z, x] > 0:
+                w = haut[max(0, z - 2):z + 3, max(0, x - 2):x + 3]
+                feu[z, x] = haut[z, x] >= w.max() and (w < haut[z, x] - 1).mean() > .6 and haut[z, x] > med + 2
+    chaud = nd.binary_dilation(feu, iterations=2)
+    for z in range(v.p):
+        for x in range(v.l):
+            k = haut[z, x]
+            if k < 0:
+                continue
+            y = int(k) - v.cave
+            n = v.nom_de(x, y, z)
+            base_, pr = B.decouper(n)
+            c = base_.split(":")[-1]
+            while y > 0 and c in HERBES_:                                # plantes d'été : enlevées
+                v.pose(x, y, z, "air")
+                y -= 1
+                n = v.nom_de(x, y, z)
+                base_, pr = B.decouper(n) if n else ("", {})
+                c = base_.split(":")[-1]
+            if not n or n.endswith(":air"):
+                continue
+            if base_ in VERTS:
+                v.pose(x, y, z, "snow_block")
+                if y + 1 < v.h and v.lire(x, y + 1, z) == 0 and alea.random() < .35:
+                    v.pose(x, y + 1, z, "snow[layers=%d]" % int(alea.integers(1, 3)))
+                continue
+            if y < 1 or b[z, x] < s or (chaud[z, x] and dose < 3):
+                continue
+            if c.endswith(("_stairs", "_escalier")) and pr.get("half") == "bottom":
+                v.pose(x, y, z, avec(m.e, facing=pr["facing"], half="bottom", shape=pr.get("shape", "straight")))
+            elif c.endswith(("_slab", "_dalle")) and "type" in pr:
+                v.pose(x, y, z, avec(m.d, type=pr["type"]) if pr["type"] != "double" else m.p)
+            elif B.DEFS[base_]["plein"] and "leaves" not in c and y + 1 < v.h and v.lire(x, y + 1, z) <= 1:
+                v.pose(x, y + 1, z, "snow[layers=%d]" % int(1 + min(3, max(0, (b[z, x] - s) * 6))))
+
+
 def maison(nom, genre, taille, butin=None, scenes=None, **k):
     """Comme @batiment, avec : pièces signature (scenes : [(boite, thème, réglages)]), butin réparti dans les meubles neufs, et l'option degats (0 à 3)."""
     from registre import batiment
@@ -1034,6 +1099,8 @@ def maison(nom, genre, taille, butin=None, scenes=None, **k):
                 fouiller(v, alea, butin)
             if o.get("degats"):
                 abimer(v, alea, o["degats"])
+            if o.get("neige"):
+                enneiger(v, alea, o["neige"])
         g.__module__, g.__name__ = f.__module__, f.__name__
         b(g)
         return f

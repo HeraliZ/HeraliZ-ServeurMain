@@ -225,7 +225,7 @@ def potager(v, x0, z0, x1, z1, y):
 # ------------------------------------------------------------------------------------------------ immeuble de brique
 BRIQUE = "gray_terracotta"
 ATELIER = """
-.EEE.....sss..aa....
+.EE......sss..aa....
 ...........c........
 ..tt..tt............
 ..tt..tt......%.....
@@ -299,8 +299,8 @@ _.....r
 #.....v
 #......
 """, {"E": "l:t1_etagere_garage", "r": "rayon_magasin_vide", "R": "rayon_magasin_tombe", "C": "comptoir_accueil", "p": "l:t1_pots_peinture", "v": "l:t2_caisse_outils"}, h=3, cloison="d:lambris_blanc", porte="acacia_door")
-    v.boite(22, 1, 7, 27, 4, 13, "black_wool"); v.vide(22, 1, 8, 27, 3, 12); v.vide(24, 1, 13, 24, 2, 13); v.porte(24, 1, 13, "acacia_door", "south", ouverte=True)
-    v.conteneur(27, 1, 9, "t2_etabli", "west") if False else v.conteneur(22, 1, 8, "t2_servante", "south"); v.conteneur(26, 1, 8, "t2_caisse_outils", "south"); v.meuble(27, 1, 11, "touret_cable", "west")
+    v.boite(22, 1, 7, 27, 4, 13, "black_wool"); v.vide(22, 1, 8, 27, 3, 12); v.vide(26, 1, 13, 26, 2, 13); v.porte(26, 1, 13, "acacia_door", "south", ouverte=True)
+    v.conteneur(22, 1, 8, "t2_servante", "south"); v.conteneur(26, 1, 8, "t2_caisse_outils", "south"); v.meuble(27, 1, 11, "touret_cable", "west")
     for x in (9, 16, 24):
         v.vide(x, 1, 23, x + (1 if x == 16 else 0), 3, 24)
         if x == 16:
@@ -320,8 +320,8 @@ rrRr...
 .cc....
 .mm.mm.
 .......
-.cc.cc.
-.mm.m..
+.cc....
+.mm....
 """, {"r": "rouleaux_tapis", "R": "l:t2_malle", "c": "chaise_bois", "m": "table_cuisine"}, h=3)
     for x, z in ((8, 10), (9, 10), (10, 13), (7, 13), (22, 9), (24, 9), (26, 9), (22, 12), (25, 12)):
         v.meuble(x, y + 1, z, "mannequin", "south") if v.libre(x, y + 1, z) and v.libre(x, y + 2, z) and z in (9, 12) else None
@@ -403,8 +403,10 @@ _#####""", {"c": "l:t1_classeur_metal", "C": "tableau_liege@1", "b": "bureau_tra
     boite(v, (12, 6, 18, 13), toit + 1, toit + 4, BRIQUE); v.vide(13, toit + 1, 7, 17, toit + 3, 12); v.vide(14, toit, 8, 16, toit + 3, 11)
     cage(v, 14, 8, [ys[7], toit], "north", 1, None, "spruce_stairs", "oak_planks"); v.vide(15, toit + 1, 13, 15, toit + 2, 13); v.porte(15, toit + 1, 13, "acacia_door", "south", ouverte=True)
     chateau_eau(v, 22, 9, toit)
-    toit_technique(v, (X0 + 1, Z0 + 1, X1 - 1, Z1 - 1), toit, "smooth_stone", None, objets=("climatiseur", "antenne_parabolique", "groupe_ventilation"), friche=0.5)
+    v.boite(X0 + 1, toit, Z0 + 1, X1 - 1, toit, Z1 - 1, "smooth_stone"); v.vide(14, toit, 8, 16, toit, 11); cage(v, 14, 8, [ys[7], toit], "north", 1, None, "spruce_stairs", "oak_planks")
     v.conteneur(8, toit + 1, 8, "t3_ratelier_chasse", "south"); v.conteneur(9, toit + 1, 8, "t2_materiel_camping", "south"); v.meuble(8, toit + 1, 11, "tente_igloo", "south")
+    prairie(v, X0 + 1, Z0 + 1, X1 - 1, Z1 - 1, toit, 0.5)
+    semer(v, (X0 + 2, Z0 + 2, X1 - 2, Z1 - 2), toit, ["antenne_parabolique", "groupe_ventilation"], au_mur=False)
     trou_toit(v, 22, 19, 2.8, vegetal=0.7, dessus=toit)
     vitres_cassees(v, X0, 6, Z0, X1, toit - 1, Z1, 0.2, 2.0)
     lierre(v, "east", 0.6, y0=1, y1=toit, epais=0.55); lierre(v, ["north", "west"], 0.42, y0=1, y1=toit, epais=0.5); lierre(v, "south", 0.2, y0=5, y1=toit, epais=0.5, profondeur=8)
@@ -421,18 +423,17 @@ def chateau_eau(v, x, z, y):
         for i in range(5):
             for j in range(5):
                 if (i, j) in ((0, 0), (4, 0), (0, 4), (4, 4)):
-                    v.pose(x + i, y + k, z + j, "polished_deepslate_wall") if k in (6, 8) and False else None
+                    pass
                 elif i in (0, 4) or j in (0, 4):
                     v.pose(x + i, y + k, z + j, "dark_oak_planks" if k not in (6, 8) else "polished_deepslate")
                 else:
                     v.pose(x + i, y + k, z + j, "air")
     for k, r in ((10, 2), (11, 1), (12, 0)):
-        for i in range(-r - (1 if k == 10 else 0), r + 1 + (1 if k == 10 else 0)):
-            for j in range(-r - (1 if k == 10 else 0), r + 1 + (1 if k == 10 else 0)):
-                if abs(i) + abs(j) < 2 * r + 2 and not (abs(i) == 3 and abs(j) == 3):
-                    b = max(abs(i), abs(j)) == r + (1 if k == 10 else 0)
-                    f = "north" if j > 0 and abs(j) >= abs(i) else "south" if j < 0 and abs(j) >= abs(i) else "west" if i > 0 else "east"
-                    v.pose(x + 2 + i, y + k, z + 2 + j, avec("deepslate_tile_stairs", facing=f, half="bottom") if b and r else "deepslate_tiles")
+        for i in range(-r, r + 1):
+            for j in range(-r, r + 1):
+                b = max(abs(i), abs(j)) == r
+                f = "north" if j > 0 and abs(j) >= abs(i) else "south" if j < 0 and abs(j) >= abs(i) else "west" if i > 0 else "east"
+                v.pose(x + 2 + i, y + k, z + 2 + j, avec("deepslate_tile_stairs", facing=f, half="bottom") if b and r else "deepslate_tiles")
     v.vide(x + 2, y + 4, z + 2, x + 2, y + 4, z + 2)
     v.boite(x + 2, y + 1, z + 3, x + 2, y + 6, z + 3, "polished_deepslate"); v.pose(x + 2, y + 5, z + 3, "air"); v.pose(x + 2, y + 6, z + 3, "air")
     for k in range(1, 5):

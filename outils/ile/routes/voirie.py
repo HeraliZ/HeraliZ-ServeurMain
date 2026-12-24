@@ -10,8 +10,8 @@ from scipy.spatial import cKDTree
 from courbes import *
 # ch : demi-chaussée ; tr : trottoir (bordure comprise) ; ht : hauteur du trottoir ; acc : accotement ; R rayon mini ; pente maxi ; bombe : le milieu un huitième plus haut ; axe : 0 rien, 1 tirets, 2 double ligne
 GENRES={
- 'avenue':        dict(ch=4.5,tr=3.5,ht=.25,acc=0.,R=26,pente=.06,axe=2,rive=0,mat='neuf',bombe=.125),
- 'rue':           dict(ch=3.5,tr=2.5,ht=.25,acc=0.,R=12,pente=.10,axe=1,rive=0,mat='use',bombe=0.),
+ 'avenue':        dict(ch=4.5,tr=3.5,ht=.125,acc=0.,R=26,pente=.06,axe=2,rive=0,mat='neuf',bombe=.125),
+ 'rue':           dict(ch=3.5,tr=2.5,ht=.125,acc=0.,R=12,pente=.10,axe=1,rive=0,mat='use',bombe=0.),
  'ruelle':        dict(ch=2.0,tr=1.0,ht=.125,acc=0.,R=5,pente=.16,axe=0,rive=0,mat='pave',bombe=0.),
  'nationale':     dict(ch=4.5,tr=0.,ht=0.,acc=2.0,R=70,pente=.075,axe=1,rive=1,mat='neuf',bombe=.125),
  'departementale':dict(ch=3.5,tr=0.,ht=0.,acc=1.5,R=45,pente=.09,axe=1,rive=1,mat='use',bombe=.125),
@@ -21,7 +21,7 @@ GENRES={
  'sentier':       dict(ch=1.0,tr=0.,ht=0.,acc=0.,R=5,pente=.25,axe=0,rive=0,mat='sentier',bombe=0.),
 }
 MATIERES_ROUTE=['neuf','use','pave','sable','neige','gravier','terre','sentier','beton','medina']
-RIEN,CHAUSSEE,BORDURE,TROTTOIR,ACCOT,FOSSE,ILOT,PLACE=range(8)
+RIEN,CHAUSSEE,BORDURE,TROTTOIR,ACCOT,LISIERE,ILOT,PLACE=range(8)        # LISIERE : case à moitié sous le trottoir dessiné, laissée au ras de la chaussée
 class Route:
     """Une route : son axe (points tous les demi-blocs) et son profil en travers, qui peut changer le long de l'axe (traversée d'un hameau)."""
     def __init__(s,nom,genre,P,ferme=False,troncons=(),**o):
@@ -34,7 +34,7 @@ class Route:
             for k,A in(('acc',s.AC),('bombe',s.BO),('rive',s.RI),('axe',s.LI)):
                 if k in c: A[i:j]=c[k]
             if 'mat' in c: s.MA[i:j]=MATIERES_ROUTE.index(c['mat'])
-TRAVERSEE=dict(tr=2.5,ht=.25,acc=0.,bombe=0.,rive=0)                     # dans un hameau, la route devient une rue
+TRAVERSEE=dict(tr=2.5,ht=.125,acc=0.,bombe=0.,rive=0)                     # dans un hameau, la route devient une rue
 def disque(m,r): return nd.distance_transform_edt(~m)<=r
 def ligne_ville(pts,R,pas=.5,ferme=False):
     """Rue tracée par une équipe de ville : passe par TOUS ses points en courbe douce, les angles trop vifs sont arrondis au rayon R."""
@@ -139,13 +139,19 @@ class Voirie:
             for p0,p1 in r.ponts: t=(np.abs(d)<=c+np.maximum(r.TR[i],1.0)+.5)&(i>=p0)&(i<=p1); s.pont[Z[t],X[t]]=True
         with np.errstate(invalid='ignore',divide='ignore'): haut=np.where(PW>0,HW/PW,np.nan)
         del HW,PW
-        for i,k,j,q,c in s.carrefours:                                     # coins arrondis : fermeture par un disque, autour du croisement seulement
-            z,x=int(c[1]-s.z0),int(c[0]-s.x0); ca,cb=float(s.routes[i].CH[k]),float(s.routes[j].CH[q]); r=int(max(ca,cb)+16); a,b,c0,d0=max(0,z-r),min(H,z+r),max(0,x-r),min(W,x+r)
-            if b<=a or d0<=c0: continue
-            S=(slice(a,b),slice(c0,d0)); ray=5.5 if cb>=3 else 3.0; ouv=np.pad(ch[S],8,mode='edge'); fer=nd.distance_transform_edt(disque(ouv,ray))>ray; zz,xx=np.ogrid[a:b,c0:d0]; ch[S]|=fer[8:-8,8:-8]&((zz-z)**2+(xx-x)**2<=(r-1)**2)&np.isfinite(haut[S])
-        s.zone[ch]=CHAUSSEE; D,(iz,ix)=nd.distance_transform_edt(~ch,return_indices=True); s.D=D.astype(np.float32); del D
-        pr=(s.D<=12)&~ch; Z,X=np.nonzero(pr); z,x=iz[Z,X],ix[Z,X]; T=tr[z,x]; A=acc[z,x]; d=s.D[Z,X]; q=np.zeros(len(Z),np.uint8); t=(T>0)&(d<=T+.2); q[t]=TROTTOIR; q[t&(d<=1.01)]=BORDURE; q[(T==0)&(A>0)&(d<=A+.2)]=ACCOT; s.zone[Z,X]=q
-        l=q>0; Zl,Xl,zl,xl=Z[l],X[l],z[l],x[l]; htr[Zl,Xl]=htr[zl,xl]; bo[Zl,Xl]=0; p=np.isnan(haut[Zl,Xl]); haut[Zl[p],Xl[p]]=haut[zl[p],xl[p]]; s.ix[Zl,Xl]=np.where(s.qui[Zl,Xl]==s.qui[zl,xl],s.ix[Zl,Xl],s.ix[zl,xl]); s.qui[Zl,Xl]=s.qui[zl,xl]
+        # bords exacts : la ligne lisse du bord décide de chaque case (le mod dessine la bordure et la rive par-dessus)
+        import bords as BO
+        s.bords=BO.attributs(s,BO.contours(s)); lim=np.array([s.x0,s.z0]); L=[q for q in s.bords if (q['P'].max(0)>lim-12).all() and (q['P'].min(0)<lim+[W+12,H+12]).all()]
+        s.D=np.where(ch,0.,99.).astype(np.float32)
+        if L:
+            P=np.concatenate([q['P'] for q in L]); A={k:np.concatenate([q[k] for q in L]) for k in('N','j','k','TR','HT','AC','MA')}; o=((P>lim-12)&(P<lim+[W+12,H+12])).all(1); P=P[o]; A={k:a[o] for k,a in A.items()}
+            q=11; m=np.zeros((H+2*q,W+2*q),np.float32); x=np.floor(P[:,0]-s.x0).astype(int)+q; z=np.floor(P[:,1]-s.z0).astype(int)+q; o=(x>=0)&(x<W+2*q)&(z>=0)&(z<H+2*q); m[z[o],x[o]]=1; m=(nd.uniform_filter(m,2*q-3,mode='constant')>1e-7)[q:-q,q:-q]; Z,X=np.nonzero(m)
+            if len(Z) and len(P):
+                Q=np.stack([X+.5+s.x0,Z+.5+s.z0],1); e,i=cKDTree(P).query(Q,distance_upper_bound=9.5); o=np.isfinite(e); Z,X,Q,i=Z[o],X[o],Q[o],i[o]; N=A['N'][i]; v=Q-P[i]; ds=(v*N).sum(1); w=np.abs(N).sum(1)/2; t=A['TR'][i]; ac=A['AC'][i]; dur=A['MA'][i]<3; ville=(t>.4)
+                c=np.where(ville,ds-w<-.02,np.where(dur,ds+w<=.05,ds<=0)); z=np.zeros(len(Z),np.uint8); r=~c&ville; z[r&(ds+w<=t+.08)]=TROTTOIR; z[r&(ds+w<=t+.08)&(ds-w<.62)]=BORDURE; z[r&(ds+w>t+.08)&(ds-w<t)]=LISIERE; z[~c&~ville&(ds<=ac+.2)]=ACCOT; z[c]=CHAUSSEE
+                ch[Z,X]=c; s.zone[Z,X]=z; s.D[Z,X]=np.where(c,0,np.maximum(ds,.05)); l=z>0; Zl,Xl,il=Z[l],X[l],i[l]; htr[Zl,Xl]=np.where((z[l]==TROTTOIR)|(z[l]==BORDURE),A['HT'][il],0); bo[Zl[z[l]!=CHAUSSEE],Xl[z[l]!=CHAUSSEE]]=0; h=(z[l]!=CHAUSSEE)|(s.qui[Zl,Xl]<0); s.qui[Zl[h],Xl[h]]=A['j'][il[h]]; s.ix[Zl[h],Xl[h]]=A['k'][il[h]]
+        s.zone[ch]=CHAUSSEE; m=(s.zone>0)&np.isnan(haut)
+        if m.any(): i=nd.distance_transform_edt(np.isnan(haut),return_distances=False,return_indices=True); haut[m]=haut[i[0][m],i[1][m]]
         for x,z,r in s.ilots:                                             # l'îlot central d'un rond-point : herbe, avec sa bordure
             a,b,c0,d0=(int(q) for q in(max(0,z-s.z0-r-2),min(H,z-s.z0+r+3),max(0,x-s.x0-r-2),min(W,x-s.x0+r+3)))
             if b<=a or d0<=c0: continue
@@ -154,10 +160,10 @@ class Voirie:
         if s.places:
             from PIL import Image,ImageDraw
             for n,(P,mat,y) in enumerate(s.places):
-                im=Image.new('L',(W,H)); ImageDraw.Draw(im).polygon([(float(x-s.x0),float(z-s.z0)) for x,z in P],fill=1); m=np.asarray(im).astype(bool)&~ch&(s.zone!=BORDURE)
+                im=Image.new('L',(W,H)); ImageDraw.Draw(im).polygon([(float(x-s.x0),float(z-s.z0)) for x,z in P],fill=1); m=np.asarray(im).astype(bool)&~ch&(s.zone!=BORDURE)&(s.zone!=TROTTOIR)
                 if not m.any(): continue
                 b=nd.binary_dilation(m,iterations=3)&(s.zone>0)&np.isfinite(s.h)&~m; yy=y if y is not None else float(np.median(s.h[b])) if b.any() else float(np.median(s.sol0[m]))
-                s.zone[m]=PLACE; s.mat_place[n]=(np.nonzero(m),mat); s.h[m]=yy; htr[m]=.25 if b.any() and y is None else 0; s.qui[m]=np.where(s.qui[m]>=0,s.qui[m],0)
+                s.zone[m]=PLACE; s.mat_place[n]=(np.nonzero(m),mat); s.h[m]=yy; htr[m]=.125 if b.any() and y is None else 0; s.qui[m]=np.where(s.qui[m]>=0,s.qui[m],0)
         z=s.zone; b=np.where(z>0,s.h,0); m=(z==TROTTOIR)|(z==BORDURE)|(z==PLACE)|(z==ILOT); b[m]+=htr[m]; m=(z==CHAUSSEE)&~s.carref; b[m]+=bo[m]; s.top=(np.round(b*8)/8).astype(np.float32)
     # ------------------------------------------------------------------------------------------------ terrain
     def terrasser(s,remblai=.5,deblai=.72,portee=64):

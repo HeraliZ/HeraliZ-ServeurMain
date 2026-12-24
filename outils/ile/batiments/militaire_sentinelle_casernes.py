@@ -2,8 +2,8 @@
 from _militaire import *  # noqa: F401,F403
 from _militaire import batiment, avec, etage, escalier_u, parement, coin, ventilation, lampes, rail, rampe, garde_corps, sacs, abimer, socle, bandeau  # noqa: F401
 
-VUES = {"sentinelle_baraquement_pavillon": [("Hall", 25.4, 2.62, 16.4, 140, 6), ("Chambrée", 4.6, 2.62, 7.4, 230, 8), ("Couloir", 3.6, 2.62, 10.0, 272, 4), ("Vestiaire", 21.6, 2.62, 7.4, 225, 8), ("Douches", 30.6, 2.62, 7.4, 225, 8), ("Buanderie", 33.4, 2.62, 16.4, 130, 8)],
-        "sentinelle_baraquement_coursives": [("Coursive", 5.0, 7.62, 18.2, 275, 6), ("Chambre", 6.4, 2.62, 13.4, 150, 10), ("Salle de repos", 26.4, 2.62, 13.4, 135, 8), ("Sanitaires", 33.4, 7.62, 13.4, 135, 8), ("Cour", 2.5, 1.62, 25.0, 215, 0)],
+VUES = {"sentinelle_baraquement_pavillon": [("Hall", 18.4, 2.62, 15.4, 150, 6), ("Chambrée", 4.6, 2.62, 7.4, 230, 8), ("Couloir", 3.6, 2.62, 10.0, 272, 4), ("Vestiaire", 21.6, 2.62, 7.4, 225, 8), ("Douches", 30.6, 2.62, 7.4, 225, 8), ("Buanderie", 33.4, 2.62, 13.0, 70, 8)],
+        "sentinelle_baraquement_coursives": [("Coursive", 5.0, 7.62, 18.2, 275, 6), ("Chambre", 8.6, 2.62, 11.6, 150, 10), ("Salle de repos", 26.4, 2.62, 11.5, 125, 8), ("Sanitaires", 41.4, 7.62, 11.5, 130, 8), ("Cour", 2.5, 1.62, 25.0, 215, 0)],
         "sentinelle_refectoire": [("Grande salle", 4.6, 2.62, 21.4, 225, 4), ("Sous le toit crevé", 20.5, 2.62, 20.5, 300, 0), ("Cuisine", 26.6, 2.62, 8.4, 128, 8), ("Réserve", 34.4, 2.62, 8.4, 128, 8)],
         "sentinelle_infirmerie": [("Accueil", 18.4, 2.62, 18.4, 145, 6), ("Salle de soins", 4.6, 2.62, 8.4, 230, 8), ("Bloc opératoire", 14.6, 2.62, 8.4, 230, 8), ("Pharmacie", 28.4, 2.62, 8.4, 120, 6), ("Lits", 4.6, 2.62, 18.4, 225, 8)]}
 _colle = lambda *s: ["".join(l) for l in zip(*s)]  # noqa: E731
@@ -30,7 +30,7 @@ def sentinelle_baraquement_pavillon(v, alea, o):
     leg["Q"] = "t4_sac_marin w"
     nord[1] = nord[1].replace("V.V.V.VV.", "U.U.G.UU.")
     leg.update({"U": "casier_militaire s", "G": "t4_casier_militaire s"})
-    etage(v, 0, 3, nord + cou, leg, 2, 3, mur=M, cloison=I, sol="d:linoleum_vert", vitre=VITRE_G, porte="b:door_office", bas="d:beton_peint_vert", portes={"<": "b:metal_door w", ">": "b:metal_door e"},
+    etage(v, 0, 3, nord + cou, leg, 2, 3, mur=M, cloison=I, sol="d:linoleum_vert", vitre=VITRE_G, porte="b:door_office", bas="d:beton_peint_vert", portes={"<": "d:porte_douane w", ">": "d:porte_douane e"},
           sols=[(25, 4, 34, 7, "d:carrelage_vert")], lum=0.6, plafond=P)
     leg = {"V": "casier_militaire s", "C": "t4_casier_militaire s", "x": "t4_paquetage s", "B": "lit_superpose n", "t": "tableau_liege s 2", "p": "plante_morte n", "S": "t4_classeur_metal s", "K": "t4_armoire_fusils_ouverte s",
            "N": "t4_bureau_militaire s", "n": "chaise_bureau n", "m": "machine_a_laver s", "E": "t3_etagere_vetements s", "T": "table_cuisine s", "a": "t1_panier_linge s", "F": "t3_etagere_vetements_penchee n",
@@ -105,7 +105,7 @@ def sentinelle_baraquement_coursives(v, alea, o):
             if der:
                 L = ["".join(q) for q in zip(L, fin)]
             etage(v, y, 4 if y == 0 else 3, L, {"a": leg, "b": legb, "r": legr, "s": legs}[k], x, 5, mur=M, cloison=I, sol={"s": "d:carrelage_vert", "r": "d:linoleum_gris"}.get(k, "d:linoleum_vert" if y == 0 else "d:sol_prison"),
-                  vitre=VITRE_G, porte="b:metal_door", lum=0.6, plafond=P if y else None)
+                  vitre=VITRE_G, porte="d:porte_douane", lum=0.6, plafond=P if y else None)
             x = x2
     XF = x                                                           # dernier mur
     # coursives : dalles, poteaux, garde-corps
@@ -181,7 +181,7 @@ def sentinelle_refectoire(v, alea, o):
     leg2 = {"Q": "cuisine_evier s; cuisine_meuble_haut s 2", "q": "cuisine_meuble_bas s; nourriture2_cuisine_meuble_haut s 2"}
     L[1] = L[1].replace("FQqZZE", "F12ZZE")
     leg["1"], leg["2"] = leg2["Q"], leg2["q"]
-    etage(v, 0, 3, L, leg, 3, 3, mur=M, cloison=I, sol="d:carrelage_blanc", vitre=VITRE_G, porte="b:door_office", portes={"c": "d:porte_chambre_froide w", "^": "b:metal_door e"}, lum=0.6, plafond=P,
+    etage(v, 0, 3, L, leg, 3, 3, mur=M, cloison=I, sol="d:carrelage_blanc", vitre=VITRE_G, porte="b:door_office", portes={"c": "d:porte_chambre_froide w", "^": "d:porte_douane e"}, lum=0.6, plafond=P,
           sols=[(4, 4, 13, 10, "light_gray_concrete"), (28, 4, 34, 10, "light_gray_concrete")])
     # grande salle : x 3..39, z 12..23, voûte de tôle en travées
     v.piece(3, 0, 11, 39, 5, 24, mur=M, sol=LINO)
@@ -282,7 +282,7 @@ def sentinelle_infirmerie(v, alea, o):
     legs = dict(leg, C="comptoir_accueil s", t="table_chevet s")
     legt = dict(legs, t="toilettes s", l="lavabo_colonne n")
     D = dict(mur=M, cloison=I, sol="d:carrelage_vert", vitre=VITRE_G, porte="b:door_office", bas="d:carrelage_vert", lum=0.65, plafond=P)
-    etage(v, 0, 3, L[:10], leg, 2, 3, portes={"<": "b:metal_door w"}, sols=[(3, 11, 31, 12, "d:linoleum_vert")], **D)
+    etage(v, 0, 3, L[:10], leg, 2, 3, portes={"<": "d:porte_douane w"}, sols=[(3, 11, 31, 12, "d:linoleum_vert")], **D)
     etage(v, 0, 3, [l[:20] for l in L[10:]], legs, 2, 13, portes={"1": "birch_door s"}, sols=[(13, 14, 21, 20, LINO)], **D)
     etage(v, 0, 3, [l[20:] for l in L[10:]], legt, 22, 13, **D)
     v.meuble(17, 3, 6, "lampe_operation", "south") if v.libre(17, 3, 6) else None

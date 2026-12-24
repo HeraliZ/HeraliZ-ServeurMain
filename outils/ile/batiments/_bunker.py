@@ -284,21 +284,39 @@ _FORMES = {}
 
 
 def formes():
-    """Arbres, buissons, rochers et troncs couchés de l'équipe du terrain : {famille: [tableaux dx, dy, dz, bloc, rang]}."""
-    if not _FORMES:
-        import importlib.util
-        from pathlib import Path
-        f = Path(B.__file__).resolve().parent / "terrain/arbres.py"
-        s = importlib.util.spec_from_file_location("ile_arbres", f)
+    """Arbres, buissons, rochers et troncs couchés de l'équipe du terrain : {famille: [tableaux dx, dy, dz, bloc, rang]} ; rang 0 feuillage, 1 branche, 2 tronc, 3 racine.
+    Passe par terrain/vegetation.py (mêmes arbres que toute l'île, modèles 3D compris) ; à défaut, terrain/arbres.py."""
+    if _FORMES:
+        return _FORMES
+    import importlib.util
+    from pathlib import Path
+    ici = Path(B.__file__).resolve().parent / "terrain"
+
+    def module(nom):
+        s = importlib.util.spec_from_file_location("ile_bunker_" + nom, ici / (nom + ".py"))
         m = importlib.util.module_from_spec(s)
         s.loader.exec_module(m)
-        _FORMES.update(m.tout())
+        return m
+    try:
+        F = module("vegetation").formes()
+        for k, l in F["idx"].items():
+            d3 = k in F["modeles"]
+            for i in l:
+                for q in range(int(F["quarts"][i])):
+                    a = F["b"][F["deb"][i + q]:F["deb"][i + q + 1]].copy()
+                    if d3:
+                        a[a[:, 4] == 1, 4] = 0
+                    _FORMES.setdefault(k, []).append(a)
+    except Exception as e:  # noqa: BLE001
+        print("[bunker] vegetation.py indisponible (%s) : arbres en blocs" % e)
+        _FORMES.clear()
+        _FORMES.update(module("arbres").tout())
     return _FORMES
 
 
-def butte_fine(v, s, matiere, garder=None):
+def butte_fine(v, s, matiere, garder=None, fond=0):
     """Colline au huitième de bloc. s[z, x] : hauteur du dessus du sol (1.0 = dessus du bloc y 0) ; 1.0 et moins : rien. matiere[z, x] : 0 herbe, 1 litière,
-    2 mousse, 3 roche, 4 terre. Ne touche pas aux blocs déjà posés. -> dessus[z, x], dernier bloc plein de la butte (-99 : rien)."""
+    2 mousse, 3 roche, 4 terre. fond : profondeur de l'assise sous le sol (0 : aucune). Ne touche pas aux blocs déjà posés. -> dessus[z, x], dernier bloc plein de la butte (-99 : rien)."""
     q = np.round(s * 8).astype(int)
     plein, reste = q // 8 - 1, q % 8                                             # dernier bloc plein, huitièmes au-dessus
     ok = q > 8
@@ -306,6 +324,9 @@ def butte_fine(v, s, matiere, garder=None):
         ok &= ~garder
     pleins = ("grass_block[snowy=false]", "d:litiere", "d:mousse_sol", "stone", "dirt")
     fines = ("d:couche_herbe", "d:couche_litiere", "d:couche_mousse", "d:couche_roche", "d:couche_terre")
+    for y in range(fond, 0):                                                     # assise : la butte ne flotte pas au-dessus d'un creux du terrain
+        t = v.a[y + v.cave]
+        t[(t == 0) & ok] = B.ID("stone" if y < -3 else "dirt")
     for y in range(0, v.h):
         t = v.a[y + v.cave]
         libre = (t == 0) & ok
@@ -540,3 +561,14 @@ def paroi(v, x0, y0, z0, x1, y1, z1, table, epais=1):
     b = a.copy()
     for k, w in table.items():
         a[pres & (b == B.ID(k))] = B.ID(w)
+
+
+def sans_flottants(v, x0, y0, z0, x1, y1, z1):
+    """Retire les morceaux de roche restés en l'air au milieu d'une grotte (rien ne les relie au bord de la boîte)."""
+    from scipy import ndimage as nd
+    a = v.a[max(0, y0 + v.cave):y1 + v.cave + 1, max(0, z0):z1 + 1, max(0, x0):x1 + 1]
+    lab, n = nd.label(a != 1)
+    bord = np.zeros(n + 1, bool)
+    for f in (lab[0], lab[-1], lab[:, 0], lab[:, -1], lab[:, :, 0], lab[:, :, -1]):
+        bord[np.unique(f)] = True
+    a[~bord[lab] & (lab > 0)] = 1

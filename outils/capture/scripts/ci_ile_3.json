@@ -106,20 +106,20 @@
    "capture": "aerodrome_hangar_entretien_galerie"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1352.0 80.83 -146.0 215 0"
+   "console": "execute in minecraft:overworld run tp @j -640.0 77.95 -977.0 95 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1352.0 0 -146.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 215 0"
+   "console": "execute in minecraft:overworld positioned -640.0 0 -977.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 95 0"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    215,
+    95,
     0
    ]
   },
@@ -127,40 +127,88 @@
    "attendre": 14
   },
   {
-   "capture": "marbois_place_du_chene"
+   "capture": "belcourt_grande_rue_est"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1399.0 79.20 -40.0 180 2"
+   "console": "execute in minecraft:overworld run tp @j -812.0 73.58 -938.0 80 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1399.0 0 -40.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 2"
+   "console": "execute in minecraft:overworld positioned -812.0 0 -938.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 80 0"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    180,
-    2
+    80,
+    0
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "marbois_grand_rue_sud"
+   "capture": "belcourt_centre"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1374.0 87.83 -326.0 0 2"
+   "console": "execute in minecraft:overworld run tp @j -874.0 75.33 -944.0 280 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1374.0 0 -326.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 2"
+   "console": "execute in minecraft:overworld positioned -874.0 0 -944.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 280 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    280,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_centre_ouest"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -724.0 76.45 -950.0 200 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -724.0 0 -950.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    200,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_grand_hotel"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -790.0 82.58 -888.0 0 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -790.0 0 -888.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -2"
   },
   {
    "attendre": 20
@@ -168,78 +216,30 @@
   {
    "regard": [
     0,
-    2
+    -2
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "marbois_grand_rue_nord"
+   "capture": "belcourt_place_de_la_gare"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1436.0 81.45 -112.0 20 2"
+   "console": "execute in minecraft:overworld run tp @j -905.0 65.70 -1016.0 80 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1436.0 0 -112.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 20 2"
+   "console": "execute in minecraft:overworld positioned -905.0 0 -1016.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 80 0"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    20,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "marbois_scierie"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1412.0 78.83 -34.0 60 3"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1412.0 0 -34.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 3"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    60,
-    3
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "marbois_parc_a_grumes"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1240.0 85.20 -214.0 330 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1240.0 0 -214.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 330 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    330,
+    80,
     0
    ]
   },
@@ -247,16 +247,40 @@
    "attendre": 14
   },
   {
-   "capture": "marbois_halte"
+   "capture": "belcourt_promenade"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1424.0 89.70 -222.0 60 -8"
+   "console": "execute in minecraft:overworld run tp @j -930.0 65.58 -1014.0 170 -4"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1424.0 0 -222.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 -8"
+   "console": "execute in minecraft:overworld positioned -930.0 0 -1014.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 170 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    170,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_pompiers"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -700.0 73.20 -1040.0 60 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -700.0 0 -1040.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 2"
   },
   {
    "attendre": 20
@@ -264,30 +288,6 @@
   {
    "regard": [
     60,
-    -8
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "marbois_tour_de_guet"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1290.0 87.83 -253.0 90 2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1290.0 0 -253.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 2"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    90,
     2
    ]
   },
@@ -295,79 +295,55 @@
    "attendre": 14
   },
   {
-   "capture": "marbois_rue_des_sapins"
+   "capture": "belcourt_rue_des_cretes"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1440.0 89.70 -311.0 100 2"
+   "console": "execute in minecraft:overworld run tp @j -690.0 68.33 -1060.0 215 -2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1440.0 0 -311.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 100 2"
+   "console": "execute in minecraft:overworld positioned -690.0 0 -1060.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 215 -2"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    100,
-    2
+    215,
+    -2
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "marbois_chemin_de_la_cote"
+   "capture": "belcourt_chapelle"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1330.0 85.08 -222.0 120 2"
+   "console": "execute in minecraft:overworld run tp @j -683.0 77.70 -936.0 0 -4"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1330.0 0 -222.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 120 2"
+   "console": "execute in minecraft:overworld positioned -683.0 0 -936.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -4"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    120,
-    2
+    0,
+    -4
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "marbois_entre_les_chalets"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1380.0 146.88 -40.0 180 32"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1380.0 0 -40.0 positioned over motion_blocking_no_leaves run tp @j ~ ~68.38 ~ 180 32"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    180,
-    32
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "marbois_survol"
+   "capture": "belcourt_rue_du_col"
   },
   {
    "console": "diag etat"

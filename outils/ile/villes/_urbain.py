@@ -854,7 +854,7 @@ def sauver(s):
     for b in s.b:
         o = dict(b["opts"])
         poses.append([b["nom"], int(b["graine"]), int(b["x"]), int(b["z"]), int(b["q"]), o])
-    d = {"voies": voies, "poses": poses, "x0": s.x0, "z0": s.z0, "objets": s.des.obj, "plats": s.des.plats, "canaux": s.des.canaux, "fini": time_()}
+    d = {"voies": voies, "poses": poses, "x0": s.x0, "z0": s.z0, "objets": s.des.obj, "plats": s.des.plats, "canaux": s.des.canaux, "pignons": getattr(s.des, "pignons", []), "fini": time_()}
     (ICI / ("_%s.json" % s.id)).write_text(json.dumps(d, ensure_ascii=False))
     q = getattr(s.des, "quai", np.zeros((1, 1), np.uint8))
     np.savez_compressed(ICI / ("_%s.npz" % s.id), sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, nappe=s.des.nappe, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)))
@@ -952,7 +952,70 @@ class Pinceau:
             s.pts.append((x + e[0], y + e[1], z + e[2], B.ID(B.avec(full, **pr) if pr else full)))
 
 
-def tendre_nappe(h, n, m):
+def habiller_pignon(P, p, face, quoi, graine):
+    """Mur mitoyen nu : lierre en grandes langues, tags au pied, ou échelle de secours jusqu'au toit. face : côté du monde où le mur se voit."""
+    import registre as R
+    v = R.construire(p["nom"], p["graine"], **{k: w for k, w in p["opts"].items() if k not in ("chevauche", "route", "y")})
+    v = v.tourne(p["quarts"]) if p["quarts"] else v
+    rg = np.random.default_rng(graine)
+    a = v.a[v.cave:]
+    plein = np.array([i > 1 and B.DEFS[B.base(i)]["plein"] for i in range(len(B.NOMS))])
+    dx, dz = dict(south=(0, 1), north=(0, -1), east=(1, 0), west=(-1, 0))[face]
+    n = v.l if dz else v.p
+    mur = {}
+    for u in range(n):
+        for y in range(1, v.h):
+            r = a[y, ::-1 if dz > 0 else 1, u] if dz else a[y, u, ::-1 if dx > 0 else 1]
+            k = np.flatnonzero(plein[r])
+            if len(k) and k[0] <= 1:                                    # mur au ras du volume (ou un bloc en retrait)
+                mur[u, y] = int(k[0])
+    if len(mur) < 40:
+        return
+    accroche = {"south": "north", "north": "south", "east": "west", "west": "east"}[face]
+
+    def monde(u, y, k):
+        e = 1 - k                                                       # juste devant le mur
+        if dz:
+            return p["x"] + u, p["y"] + y, (p["z"] + v.p - 1 + e if dz > 0 else p["z"] - e)
+        return (p["x"] + v.l - 1 + e if dx > 0 else p["x"] - e), p["y"] + y, p["z"] + u
+    haut = {}
+    for (u, y) in mur:
+        haut[u] = max(haut.get(u, 0), y)
+    if quoi in ("lierre", "lierre_tag"):
+        liane = B.ID("vine[%s=true]" % accroche)
+        feuille = B.ID("oak_leaves[distance=1,persistent=true]")
+        force = {}
+        for _ in range(3 + n // 5):
+            u0, large = rg.uniform(1, n - 1), rg.uniform(1.5, 4.2)
+            bas = rg.random() < .7
+            H0 = max(haut.values())
+            lon = H0 * (rg.uniform(.35, .95) if bas else rg.uniform(.2, .5))
+            ph, am, der = rg.uniform(0, 6), rg.uniform(.5, 1.6), rg.uniform(-.16, .16)
+            for k in range(int(lon)):
+                t = k / lon
+                c = u0 + der * k + am * math.sin(k * .35 + ph) * min(1, k / 5)
+                w = large * (1 - t) ** .6 + .3
+                y = 1 + k if bas else H0 - k
+                for q in range(int(c - w), int(c + w) + 1):
+                    if abs(q - c) < w * rg.uniform(.75, 1.05):
+                        force[q, y] = max(force.get((q, y), 0), 1 - abs(q - c) / w)
+        for (u, y), f in force.items():
+            if (u, y) in mur:
+                P.pts.append((*monde(u, y, mur[u, y]), feuille if f > .72 and y < 5 and rg.random() < .35 else liane))
+    if quoi in ("tag", "lierre_tag"):
+        for _ in range(2 + n // 9):
+            u, y = int(rg.integers(1, n - 1)), int(rg.integers(1, 4))
+            if (u, y) in mur:
+                P.pts.append((*monde(u, y, mur[u, y]), B.ID("d:tag_mur[facing=%s,motif=%s]" % (face, B.DEFS["heraliz_decors:tag_mur"]["p"]["motif"][int(rg.integers(len(B.DEFS["heraliz_decors:tag_mur"]["p"]["motif"])))]))))
+    if quoi == "echelle":
+        us = [u for u in range(2, n - 2) if all((u, y) in mur for y in range(1, haut.get(u, 0) + 1))]
+        if us:
+            u = us[int(rg.integers(len(us)))]
+            for y in range(1, haut[u] + 1):
+                P.pts.append((*monde(u, y, mur[u, y]), B.ID("ladder[facing=%s]" % face)))
+
+
+def tendre_nappe(h, n, m, eau=None):
     """Remplace les hauteurs des cases du masque par une membrane accrochée à tout ce qui l'entoure (équation de Laplace)."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.linalg import spsolve
@@ -961,9 +1024,11 @@ def tendre_nappe(h, n, m):
     m[:, 0] = m[:, -1] = False
     lab, k = nd.label(m)
     s = h.astype(np.float64) + 1 + n / 8.0
+    if eau is not None:
+        s = np.maximum(s, eau)
     for q, ob in enumerate(nd.find_objects(lab)):
-        t = lab == q + 1
-        jj, ii = np.nonzero(t)
+        jj, ii = np.nonzero(lab[ob] == q + 1)
+        jj, ii = jj + ob[0].start, ii + ob[1].start
         N = len(jj)
         if N < 4 or N > 60000:
             continue
@@ -1078,13 +1143,19 @@ def amenager(ident, T, poses=()):
             for y in range(lit - 1, int(qy[j, i])):
                 P.pts.append((i + x0, y, j + z0, i2 if y < T["eau"][c].max() and hachage(i, j, y) < .35 and y <= int(qy[j, i]) - 3 else i1))
     # nappes : places, parkings et cours tendus entre trottoirs et bâtiments, sans marche ni creux
-    if "nappe" in z.files and z["nappe"].any():
+    if "nappe" in z.files:
         plat = np.zeros((H, W), bool)
         for p in poses:
             if p.get("sol", "") == "":
                 a, b = p["z"] - z0, p["x"] - x0
                 plat[max(0, a - 1):max(0, a + p["p"] + 1), max(0, b - 1):max(0, b + p["l"] + 1)] = True
-        tendre_nappe(h, n, z["nappe"] & ~voie & ~plat & ~(T["eau"][c] > h))
+        mouille = T["eau"][c] > h
+        deja = np.zeros((H, W), bool) if z["quai"].shape != (H, W) else z["quai"] > 0
+        pres = nd.distance_transform_edt(~voie) < 9                       # talus des rues : lissés avec les jardins
+        m = (z["nappe"] | (lot > 0) | (pres & (occ != 9))) & ~voie & ~plat & ~mouille & ~deja & (occ != 5)
+        for k in d.get("canaux", ()):
+            m &= ~(T["occupe"][c] == 7)
+        tendre_nappe(h, n, m, np.where(mouille, T["eau"][c] + .6, -999))
     # sols
     for k, (nom, m, blocs, _) in enumerate(SOLS):
         t = (sol == k) & ~voie
@@ -1120,7 +1191,7 @@ def amenager(ident, T, poses=()):
     # herbes et fleurs des pelouses
     libre = np.ones((H, W), bool)
     for e in d["objets"]:
-        a, b = e[2] - z0, e[1] - x0
+        a, b = int(e[2]) - z0, int(e[1]) - x0
         if 0 <= a < H and 0 <= b < W:
             libre[max(0, a - 1):a + 2, max(0, b - 1):b + 2] = False
     t = ((sol == SOL["pelouse"]) | (sol == SOL["herbe_haute"])) & ~voie & ~bati & (clo == 0) & libre & (n <= 1)
@@ -1222,6 +1293,12 @@ def amenager(ident, T, poses=()):
                     P.pts.append((x, y, z_, B.ID("%s[facing=%s]" % (e[3], e[4]))))
         except Exception as ex:  # noqa: BLE001
             print("[%s] %s : %s: %s" % (ident, e, type(ex).__name__, ex))
+    # pignons aveugles : lierre, tags, échelle de secours
+    par = {(p["nom"], p["x"], p["z"]): p for p in poses}
+    for e in d.get("pignons", ()):
+        p = par.get((e[0], e[1], e[2]))
+        if p is not None:
+            habiller_pignon(P, p, e[3], e[4], e[5])
     occ[((lot > 0) | (sol > 0)) & ((occ == 0) | (occ == 3))] = 7
     P.pts += soutenements(T, c, x0, z0, (lot > 0) | (z["nappe"] if "nappe" in z.files else False) | voie, bati)
     out = [np.asarray(q, np.int64).reshape(-1, 4) if isinstance(q, np.ndarray) else np.array([q], np.int64) for q in P.pts]

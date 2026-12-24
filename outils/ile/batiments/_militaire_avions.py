@@ -325,3 +325,72 @@ def aile_deposee(v, x, y, z):
     for i in (2, 8):
         for k in (0, 3):
             v.pose(x + k, y, z + i, "u:echaf_croix[facing=south]")
+
+
+def helicoptere(etat="entier", graine=0):
+    """Hélicoptère de transport (17 x 8 x 23), nez au sud. etat : entier ; ecrase (sans rotor, poutre de queue cassée, couché dans la terre : le crash y ajoute ses débris)."""
+    v = Volume(19, 9, 25, cave=0, nom="helicoptere", graine=graine)
+    s = Sym(v, 9)
+    # cabine : z 9 à 18, 3 dedans, 5 dehors
+    for z in range(10, 19):
+        s.b(0, 1, z, 1, 1, z, da(K, "top"))
+        s.p(2, 1, z, st(K, "west", True))
+        s.b(0, 2, z, 1, 3, z, "air")
+        s.p(2, 2, z, K)
+        s.p(2, 3, z, K)
+        s.b(0, 4, z, 1, 4, z, K)
+        s.p(2, 4, z, st(K, "west"))
+    for z in (12, 13, 14):                                           # portes latérales coulissées
+        s.p(2, 2, z, "air")
+        s.p(2, 3, z, "air")
+    s.p(2, 3, 16, "gray_stained_glass")
+    # nez vitré
+    s.p(2, 3, 18, "black_stained_glass")
+    s.b(0, 3, 19, 1, 3, 19, "black_stained_glass")
+    s.p(2, 3, 19, st(K, "north"))
+    s.p(2, 2, 19, K)
+    s.b(0, 2, 19, 1, 2, 19, K)
+    s.b(0, 4, 19, 1, 4, 19, st(K, "north"))
+    s.b(0, 1, 19, 1, 1, 19, da(K, "top"))
+    s.b(0, 2, 20, 1, 2, 20, st(K, "north"))
+    s.p(0, 1, 20, da(K, "top"))
+    # cloison arrière, turbines, mât
+    s.b(0, 2, 10, 1, 3, 10, K)
+    s.b(0, 5, 11, 1, 5, 16, K)
+    s.b(0, 5, 17, 1, 5, 17, st(K, "north"))
+    s.b(0, 5, 10, 1, 5, 10, st(K, "south"))
+    s.p(1, 5, 9, "d:pneu[axis=z]") if False else None
+    v.boite(9, 6, 14, 9, 7, 14, SOMBRE)
+    # poutre de queue
+    casse = etat == "ecrase"
+    for z in range(1, 10):
+        if casse and z in (4, 5):
+            continue
+        y = 3 if not (casse and z < 4) else 1
+        s.p(0, y, z, K)
+        s.p(1, y, z, st(K, "west", True)) if z >= 7 else None
+        s.p(0, y + 1, z, da(K)) if z >= 6 else None
+    s.p(1, 4, 9, st(K, "west"))
+    y = 1 if casse else 3
+    for k in range(1, 4):
+        v.pose(9, y + k, 1, K if k < 3 else da(K))
+        if k < 3:
+            v.pose(9, y + k, 2, st(K, "north"))
+    s.b(1, y + 1, 1, 3, y + 1, 1, da(K))
+    if not casse:
+        for d in (1, 2):                                             # rotor de queue
+            v.pose(10, 5 + d, 1, "chain[axis=y]")
+            v.pose(10, 5 - d, 1, "chain[axis=y]")
+        for d in range(1, 9):                                        # quatre pales un peu tombantes
+            e = "polished_deepslate_slab[type=%s]"
+            for x, z in ((9 + d, 14), (9 - d, 14), (9, 14 + d), (9, 14 - d)):
+                v.pose(x, 7, z, e % "bottom") if d < 6 else v.pose(x, 6, z, e % "top")
+        for z in (12, 17):                                           # patins
+            s.p(2, 0, z, 0)
+        for z in range(11, 19):
+            s.p(2, 0, z, 0)
+    # intérieur
+    for x, z, n, f in ((8, 18, "d:siege_avion", "south"), (10, 18, "d:siege_avion", "south")):
+        coin(v, x, 2, z, n, f)
+    v.pose(9, 2, 18, "air")
+    return v

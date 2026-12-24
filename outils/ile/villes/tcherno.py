@@ -14,6 +14,10 @@ def amenager(T, poses):
     return U.amenager(ID, T, poses)
 
 
+VUES = [["place_eglise", -392, "+1.7", 1462, 160, -6], ["mairie", -440, "+1.7", 1440, 90, -4], ["grande_rue", -402, "+1.7", 1548, 180, -2], ["rempart", -334, "+1.7", 1450, 160, 0], ["boulevard_gare", -315, "+1.7", 1360, 178, 0],
+        ["gare", -341, "+1.7", 1262, 180, 0], ["hopital", -160, "+1.7", 1328, 180, -6], ["barres", -200, "+1.7", 1457, 300, -4], ["supermarche", -118, "+1.7", 1420, 135, 2], ["promenade", -480, "+1.7", 1660, 290, 2],
+        ["plage", -520, "+1.7", 1690, 300, -2], ["jetee", -444, "+2", 1745, 180, 2], ["faubourg_ouest", -575, "+1.7", 1500, 150, 0], ["falaises", -200, "+1.7", 1604, 250, 0]]
+
 MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre", "maison_colombages"]
 BOURG = ["mitoyenne_boutique", "mitoyenne_brique", "mitoyenne_oriel", "mitoyenne_porche", "mitoyenne_redents"]
 IMM = ["ville_immeuble_boulangerie", "ville_immeuble_pharmacie", "ville_immeuble_cafe", "ville_immeuble_epicerie", "ville_immeuble_coiffeur", "ville_immeuble_librairie", "ville_immeuble_vetements",
@@ -61,6 +65,9 @@ def batir(v):
     # vieille ville
     v.poser("ville_eglise", -414, 1370, 0, style="public")
     v.poser("ville_mairie", -493, 1417, 3, style="public")
+    v.poser("urbain_monument", -426, 1434, 0, style="rien", verifier=False, route=1)
+    v.poser("urbain_kiosque", -474, 1384, 0, style="rien", verifier=False)
+    v.poser("urbain_refugies", -566, 1302, 0, style="rien", verifier=False)
     # grands bâtiments
     v.sur("ville_hopital", "rue_hopital", (-160, 1329), "g", retrait=9, style="public")
     v.sur("ville_pompiers", "route_nord", (-242, 1256), "g", retrait=4, style="public")
@@ -149,9 +156,14 @@ def dessiner():
     v.cloturer(lambda b: b.get("clot"))
     J.poteaux(v)
     J.breches(v)
+    for b in v.b:
+        if "cafe" in b["nom"] or "boulangerie" in b["nom"] or b["nom"] == "ville_hotel":
+            J.terrasse(v, b, n=7)
+    J.pignons(v)
     J.lampadaires(v)
     J.trottoirs(v)
     J.garees(v)
+    J.scenes_de_rue(v, 16)
     v.sauver()
     return v
 

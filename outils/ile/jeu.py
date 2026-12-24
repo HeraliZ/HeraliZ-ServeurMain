@@ -1,0 +1,988 @@
+"""Données du JEU pour la nouvelle île : tout ce que le serveur lit sur la carte, écrit d'un coup à partir du plan, du terrain fini et des bâtiments posés.
+
+  HERALIZ_DEPOT=<copie du dépôt> python jeu.py [--poses sorties/poses.json] [--terrain cache/plan.pkl] [--sortie sorties/jeu] [--sans-blocs]
+
+Entrées : plan.py (zones, lieux, hameaux), cache/plan.pkl (terrain retouché et poses, écrit par « assembler.py plan » ; à défaut terrain/terrain.npz),
+sorties/poses.json (conteneurs et notes des bâtiments), routes/reseau.json (gares, voie du train), donnees/ (noms des conteneurs) et, dans le dépôt, les réglages actuels à reprendre.
+Sorties, dans sorties/jeu/ :
+  datapacks/heraliz_carte/…, data/heraliz_zones.json      partent AVEC la carte (dossier /carte_nouvelle du serveur, ou archive)
+  depot/…                                                 fichiers du dépôt, au même chemin (à copier tels quels le jour de la bascule)
+  propositions/…                                          prêt, mais à décider d'abord
+  controle.txt, apercu.jpg                                chiffres, défauts trouvés et carte de contrôle
+Relancer après chaque « assembler.py plan » : tout est recalculé, même résultat pour les mêmes entrées. Les points posés sont contrôlés dans les vrais blocs
+(assembler.zone) sauf avec --sans-blocs.
+"""
+import argparse
+import json
+import math
+import os
+import pickle
+import re
+import sys
+import unicodedata
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+from scipy import ndimage as nd
+
+ICI = Path(__file__).resolve().parent
+sys.path[:0] = [str(ICI), str(ICI / "terrain"), str(ICI / "routes")]
+import plan as PLAN  # noqa: E402
+
+DEMI, COTE = 2048, 4096
+DEPOT = Path(os.environ.get("HERALIZ_DEPOT", ICI.parent))
+f32 = np.float32
+NEIGE = (10, 11)                                   # biomes du froid (snowy_plains, snowy_beach), terrain/matieres.py
+VERSION = "ile_24dec"                              # nom du lot de commandes
+
+# ------------------------------------------------------------------------------------------------ choix (à relire ici, rien n'est caché plus bas)
+# Part des conteneurs REMPLIS en même temps, par niveau T1 à T6 (chiffre vu en jeu, bêta comprise). Ancienne carte : 42, 25, 24, 25, 27, 16 % de 55 000 conteneurs. La nouvelle
+# en a bien moins par bâtiment (6 à 10 dans une maison au lieu de 14 à 19) : il faut en remplir une plus grande part pour trouver autant de choses par maison ; T5 et T6 au plus
+# juste (ce sont eux qui font l'économie). Le nombre total reste sous celui de l'ancienne carte (contrôle écrit dans controle.txt).
+REMPLIS = {1: 0.60, 2: 0.50, 3: 0.45, 4: 0.40, 5: 0.32, 6: 0.18}
+ANCIENS = {1: (17587, 7376), 2: (16567, 4078), 3: (11076, 2665), 4: (7402, 1852), 5: (2540, 680), 6: (103, 17)}     # ancienne carte : (conteneurs, remplis à la fois)
+QUARTIER = 220                                     # conteneurs par quartier de ville, à peu près
+PETITE = 10                                        # zone de loot plus petite : réunie à sa voisine de même niveau
+EXTRACTIONS, RAYON_EXTRACTION = 28, 8
+ARRIVEES = 24
+VALEUR_NEUVES = {"vertigny": 3}                    # territoires qui n'existaient pas : leur valeur (villes 2, prison 4, militaire 5)
+BORDURE = 4500
+MARGE_RADIATION = 26
+# « de », « du », « de la »… de chaque lieu, pour les noms ; None : jamais cité (les deux bunkers ne doivent pas être montrés sur la carte, demande du propriétaire du 17/11)
+DE = {"tcherno": "de Bellerive", "port": "de Port-Margot", "valmont": "de Valmont", "marbois": "de Marbois", "belcourt": "de Belcourt", "clairval": "de Clairval",
+      "vertigny": "de Vertigny", "gaz": "de Gaz", "mirage": "de Mirage", "aerodrome": "de l'Aérodrome", "base_sentinelle": "de la Base Sentinelle", "silo": "du Silo",
+      "prison": "de la Prison", "arctique": None, "radio": "de Radio", "plateforme": None, "labo": None, "phare": "du Phare", "epave": "du Cargo", "bunker_bois": None, "bunker_pic": None,
+      "barrage": "du Barrage", "observatoire": "de l'Observatoire", "mine": "de la Mine", "carriere": "de la Carrière", "chateau": "du Château", "camping": "du Camping",
+      "ferme_vent": "des Éoliennes", "casse": "de la Casse", "oasis_sud": "de la Petite Oasis", "epave_avion": "de l'Avion", "valdoree": "de Val-Dorée",
+      "saint_aubert": "de Saint-Aubert", "les_etangs": "des Étangs", "rochebrune": "de Rochebrune", "fontclaire": "de Fontclaire", "montoire": "de Montoire", "la_combe": "de la Combe",
+      "pont_rouge": "de Pont-Rouge", "bois_noir": "de Bois-Noir", "lavandou": "de l'Anse-Claire", "hautecol": "de Hautecol", "rive_est": "de Rive-Est"}
+TYPES_LIEUX = {"plateforme": "usine", "labo": "point", "phare": "point", "epave": "point", "barrage": "usine", "observatoire": "point", "mine": "usine", "carriere": "usine",
+               "chateau": "point", "camping": "village", "ferme_vent": "usine", "casse": "usine", "oasis_sud": "point", "epave_avion": "point"}
+JAMAIS_SUR_LA_CARTE = {"bunker_bois", "bunker_pic"}
+CARDINAUX = ["est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest", "nord", "nord-est"]
+
+NIVEAU = re.compile(r"^(?:t|munitions|nourriture|soins)(\d)")
+AVIS = []
+
+
+def avis(t):
+    AVIS.append(t)
+
+
+def slug(s):
+    s = unicodedata.normalize("NFD", s.replace("œ", "oe").replace("'", "_").replace("’", "_"))
+    return re.sub(r"_+", "_", re.sub(r"[^a-z0-9_]", "_", "".join(c for c in s if unicodedata.category(c) != "Mn").lower())).strip("_")
+
+
+def ecrire(f, t):
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(t, encoding="utf-8", newline="\n")
+
+
+def lisse(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+# ------------------------------------------------------------------------------------------------ entrées
+class Ile:
+    """Terrain fini, lieux du plan et bâtiments posés."""
+
+    def __init__(self, terrain, poses):
+        if terrain.exists() and terrain.suffix == ".pkl":
+            self.plan = pickle.load(open(terrain, "rb"))
+            T = self.plan["T"]
+        else:
+            self.plan = None
+            z = np.load(ICI / "terrain/terrain.npz")
+            T = {k: z[k] for k in z.files}
+            T["occupe"] = np.zeros((COTE, COTE), np.uint8)
+            avis("terrain sans routes ni bâtiments (cache/plan.pkl absent) : points à revoir")
+        self.T = T
+        self.poses = json.loads(poses.read_text(encoding="utf-8")) if poses.exists() else []
+        self.h = T["h"].astype(f32)
+        self.s = self.h + 1 + T["n"].astype(f32) / 8             # dessus du sol, en blocs
+        self.eau = T["eau"] > T["h"]
+        self.occ = T["occupe"]
+        lab, _ = nd.label(~self.eau)
+        self.terre = ~self.eau
+        t = np.bincount(lab.ravel())
+        t[0] = 0
+        self.grande = lab == int(np.argmax(t))                      # la grande île ; les ponts ne comptent pas (la prison et l'Arctique sont à part)
+        # mer : l'eau reliée au bord du monde
+        mer, _ = nd.label(self.eau)
+        bords = np.unique(np.concatenate([mer[0], mer[-1], mer[:, 0], mer[:, -1]]))
+        self.mer = np.isin(mer, bords[bords > 0])
+        self.lieux = [dict(z, sorte="zone") for z in PLAN.ZONES] + [dict(z, sorte="lieu") for z in PLAN.LIEUX] + [dict(z, sorte="hameau") for z in PLAN.HAMEAUX]
+
+    @staticmethod
+    def i(x, z):
+        """Indice [ligne, colonne] du bloc (x, z)."""
+        return min(COTE - 1, max(0, int(math.floor(z)) + DEMI)), min(COTE - 1, max(0, int(math.floor(x)) + DEMI))
+
+    def sol(self, x, z):
+        """Hauteur des pieds sur le terrain en (x, z), au huitième de bloc."""
+        return float(self.s[self.i(x, z)])
+
+    def biome(self, x, z):
+        return int(self.T["bio"][self.i(x, z)])
+
+    def lieu(self, x, z, marge=1.15, plus=10):
+        """Lieu du plan qui contient ce point (le plus serré s'il y en a plusieurs), ou None."""
+        best = None
+        for q in self.lieux:
+            d = math.hypot(x - q["x"], z - q["z"]) / (q["r"] * marge + plus)
+            if d < 1 and (best is None or d < best[0]):
+                best = (d, q)
+        return best and best[1]
+
+    def proche(self, x, z, garde=None):
+        return min((q for q in self.lieux if garde is None or garde(q)), key=lambda q: math.hypot(x - q["x"], z - q["z"]) - q["r"])
+
+    def conteneurs(self):
+        """[(x, y, z, nom, pose)] de tous les bâtiments et aménagements."""
+        for p in self.poses:
+            for x, y, z, n in p["loot"]:
+                yield int(x), int(y), int(z), n, p
+
+
+def cardinal(dx, dz):
+    return CARDINAUX[int(round(math.atan2(dz, dx) / (math.pi / 4))) % 8]
+
+
+# ------------------------------------------------------------------------------------------------ 1. zones de loot
+def quartiers(pts, k, graine=0):
+    """k-moyennes sur (x, z), départ écarté (toujours le même) -> étiquette de chaque point, centres."""
+    pts = np.asarray(pts, float)
+    alea = np.random.default_rng(graine)
+    c = [pts[np.argmin(np.hypot(*(pts - pts.mean(0)).T))]]
+    while len(c) < k:
+        d = np.min([np.hypot(*(pts - q).T) for q in c], 0)
+        c.append(pts[int(np.argmax(d + alea.random(len(d)) * 1e-3))])
+    c = np.array(c)
+    for _ in range(30):
+        e = np.argmin(np.hypot(pts[:, None, 0] - c[None, :, 0], pts[:, None, 1] - c[None, :, 1]), 1)
+        n = np.array([pts[e == i].mean(0) if (e == i).any() else c[i] for i in range(len(c))])
+        if np.allclose(n, c):
+            break
+        c = n
+    return e, c
+
+
+def noms_quartiers(centres, q):
+    """« centre », « nord », « sud-est »… : un nom par quartier, jamais deux fois le même."""
+    out, pris = [], Counter()
+    m = np.array([[q["x"], q["z"]]])
+    d = np.hypot(*(centres - m).T)
+    for i, c in enumerate(centres):
+        n = "centre" if d[i] < 0.28 * q["r"] and "centre" not in pris else cardinal(c[0] - q["x"], c[1] - q["z"])
+        pris[n] += 1
+        out.append(n if pris[n] == 1 else "%s %d" % (n, pris[n]))
+    return out
+
+
+def zones_de_loot(I, reglages):
+    """Un fichier par quartier et par niveau. Un quartier vidé se remplit chez lui (4 à 6 minutes plus tard, ailleurs dans le même quartier) ; à partir du T4, une seule zone par lieu :
+    camper une pièce ne la remplit pas plus vite. Campagne : par grands secteurs ; les surprises (gros niveau dans un petit lieu) sont réunies par secteur, pour qu'une promenade en
+    croise toujours une quelque part, jamais au même endroit."""
+    connus = set(json.loads((ICI / "donnees/conteneurs.json").read_text(encoding="utf-8")))
+    f = ICI / "donnees/meubles_fouillables.json"
+    connus |= set(json.loads(f.read_text(encoding="utf-8"))) if f.exists() else set()
+    par, vus, inconnus = defaultdict(list), {}, Counter()
+    for x, y, z, n, p in I.conteneurs():
+        m = NIVEAU.match(n)
+        if n not in connus or not m:
+            inconnus[n] += 1
+            continue
+        if (x, y, z) in vus:
+            avis("deux conteneurs à la même place %s : %s et %s (%s)" % ((x, y, z), vus[x, y, z], n, p["nom"]))
+            continue
+        vus[x, y, z] = n
+        q = I.lieu(x, z)
+        if q is None:                                               # campagne : neuf secteurs, la plage à part
+            i, j = I.i(x, z)
+            plage = I.mer[max(0, i - 22):i + 23, max(0, j - 22):j + 23].any() and I.s[i, j] < 68
+            s = "%s_%s" % (("ouest", "centre", "est")[min(2, (x + DEMI) * 3 // COTE)], ("nord", "milieu", "sud")[min(2, (z + DEMI) * 3 // COTE)])
+            cle = ("plages" if plage else "campagne", s)
+        else:
+            cle = (q["id"], "")
+        par[cle].append((x, y, z, n, int(m[1])))
+    for n, k in inconnus.most_common(20):
+        avis("conteneur inconnu de HeraliZ Loot, laissé hors des zones : %s (%d)" % (n, k))
+    zones = []                                                      # (dossier, nom de fichier, nom affiché, niveau, [conteneurs])
+    for (lieu, sect), l in sorted(par.items()):
+        q = PLAN.ZONE.get(lieu)
+        titre = q["nom"] if q else {"plages": "Plages", "campagne": "Campagne"}[lieu] + " " + sect.replace("_", ", ")
+        niveaux = np.array([c[4] for c in l])
+        bas = [c for c in l if c[4] <= 3]
+        k = max(1, min(8, round(len(bas) / QUARTIER))) if q else 1
+        etiq = {}
+        if k > 1:
+            e, c = quartiers([(a[0], a[2]) for a in bas], k)
+            noms = noms_quartiers(c, q)
+            etiq = {a[:3]: noms[i] for a, i in zip(bas, e)}
+            centres = dict(zip(noms, c))
+        for niv in sorted(set(niveaux.tolist())):
+            groupes = defaultdict(list)
+            for c_ in l:
+                if c_[4] == niv:
+                    groupes[etiq.get(c_[:3], "") if niv <= 3 else ""].append(c_)
+            while len(groupes) > 1:                                 # quartier trop maigre à ce niveau : réuni au plus proche
+                petit = min(groupes, key=lambda g: len(groupes[g]))
+                if len(groupes[petit]) >= PETITE:
+                    break
+                r = groupes.pop(petit)
+                a = np.mean([(c_[0], c_[2]) for c_ in r], 0)
+                groupes[min(groupes, key=lambda g: np.hypot(*(centres[g] - a)))] += r
+            for g, r in sorted(groupes.items()):
+                nom = titre + (", " + g if g else "") + " - T%d" % niv
+                zones.append((lieu, "_".join(x_ for x_ in (sect, slug(g), "t%d" % niv) if x_), nom, niv, sorted(r)))
+    # part d'actifs : la part voulue en jeu, divisée par les facteurs que le serveur applique ensuite
+    n = Counter()
+    for _, _, _, niv, r in zones:
+        n[niv] += len(r)
+    parts = {}
+    for niv in range(1, 7):
+        vu = REMPLIS[niv]
+        if n[niv] * vu > ANCIENS[niv][1] and niv >= 5:              # gros niveaux : jamais plus de conteneurs pleins à la fois qu'avant
+            vu = ANCIENS[niv][1] / n[niv]
+        parts[niv] = min(1.0, vu / (reglages["facteurs"][niv - 1] * reglages["beta"]))
+    pack = {"%s/%s" % (d, f_): {"nom": nom, "actifs": round(parts[niv], 3), "conteneurs": [[x, y, z, c] for x, y, z, c, _ in r]} for d, f_, nom, niv, r in zones}
+    bilan = ["Zones de loot : %d, conteneurs : %d" % (len(pack), sum(n.values()))]
+    for niv in range(1, 7):
+        e = min(1.0, parts[niv] * reglages["facteurs"][niv - 1] * reglages["beta"])
+        bilan.append("  T%d : %5d conteneurs, %4.0f %% remplis à la fois = %5d (ancienne carte : %5d conteneurs, %5d remplis) ; « actifs » du fichier %.3f"
+                     % (niv, n[niv], 100 * e, round(n[niv] * e), *ANCIENS[niv], parts[niv]))
+    return pack, bilan
+
+
+def reglages_du_loot(texte):
+    """(facteurs, bêta) du fichier heraliz_loot-server.toml et son texte, parts par niveau rendues au pack de la carte."""
+    import tomllib
+    d = tomllib.loads(texte)
+    r = {"facteurs": d["rotation"]["facteurs_actifs"], "beta": d["beta"]["conteneurs_remplis"] if d["beta"]["actif"] else 1.0}
+    neuf = re.sub(r"(\n\t#17/11 \(demande du propriétaire, carte en île\)[^\n]*\n\t#[^\n]*)?\n\tparts_par_niveau = \[[^\]]*\]",
+                  "\n\t#24/12 (nouvelle île) : -1 partout : la part de chaque niveau est écrite dans les zones de loot de la carte (jeu.py, REMPLIS).\n"
+                  "\tparts_par_niveau = [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]", texte, count=1)
+    assert tomllib.loads(neuf)["rotation"]["parts_par_niveau"] == [-1.0] * 7
+    return r, neuf
+
+
+# ------------------------------------------------------------------------------------------------ 2. zones à effets, contours
+def contour(m, pas):
+    """Contour extérieur du plus gros morceau d'un masque (cases de `pas` blocs, coin du monde en -2048) : liste de points (x, z) serrés, dans l'ordre."""
+    lab, n = nd.label(m)
+    if n == 0:
+        return np.zeros((0, 2))
+    t = np.bincount(lab.ravel())
+    t[0] = 0
+    g = nd.binary_fill_holes(np.pad(lab == int(np.argmax(t)), 1))
+    # suivi du bord : arêtes entre une case pleine et une vide, mises bout à bout (l'intérieur à droite)
+    suite = {}
+    zz, xx = np.nonzero(g)
+    for z, x in zip(zz.tolist(), xx.tolist()):
+        if not g[z - 1, x]:
+            suite.setdefault((x, z), []).append((x + 1, z))
+        if not g[z, x + 1]:
+            suite.setdefault((x + 1, z), []).append((x + 1, z + 1))
+        if not g[z + 1, x]:
+            suite.setdefault((x + 1, z + 1), []).append((x, z + 1))
+        if not g[z, x - 1]:
+            suite.setdefault((x, z + 1), []).append((x, z))
+    p = d = min(suite)
+    out = []
+    while True:
+        out.append(p)
+        p = suite[p].pop()
+        if p == d:
+            break
+    return (np.array(out, float) - 1) * pas - DEMI
+
+
+def adoucir(c, sigma, n):
+    """Contour lissé (moyenne glissante, `sigma` en blocs de longueur) et réduit à `n` points régulièrement espacés."""
+    d = np.hypot(*np.diff(np.vstack([c, c[:1]]), axis=0).T)
+    s = np.concatenate([[0], np.cumsum(d)])
+    k = 1024
+    u = np.linspace(0, s[-1], k, endpoint=False)
+    f = np.vstack([c, c[:1]])
+    p = np.stack([np.interp(u, s, f[:, 0]), np.interp(u, s, f[:, 1])], 1)
+    p = nd.gaussian_filter1d(p, sigma * k / s[-1], axis=0, mode="wrap")
+    return p[(np.arange(n) * k // n)]
+
+
+def dans(poly, x, z):
+    """Points dans le polygone et distance au bord (tableaux)."""
+    x, z = np.asarray(x, float), np.asarray(z, float)
+    ded, best = np.zeros(x.shape, bool), np.full(x.shape, 1e18)
+    p = np.asarray(poly, float)
+    for (xi, zi), (xj, zj) in zip(p, np.roll(p, 1, 0)):
+        c = (zi > z) != (zj > z)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            ded ^= c & (x < (xj - xi) * (z - zi) / (zj - zi if zj != zi else 1e-9) + xi)
+        dx, dz = xi - xj, zi - zj
+        l2 = dx * dx + dz * dz
+        t = np.clip(((x - xj) * dx + (z - zj) * dz) / l2, 0, 1) if l2 else 0
+        best = np.minimum(best, (xj + t * dx - x) ** 2 + (zj + t * dz - z) ** 2)
+    return ded, np.sqrt(best)
+
+
+def zones_a_effets(I, anciennes):
+    """Radiation autour de Radio et froid sur l'île arctique : même genre, même intensité, même largeur de bord que le fichier actuel, contours neufs."""
+    pas = 4
+    reg = {z["genre"]: z for z in anciennes["zones"]}
+    # radiation : tout ce qui est bâti dans la zone, agrandi, arrondi ; jamais plus loin que le rayon du lieu (la gare et la route restent propres)
+    q = PLAN.ZONE["radio"]
+    zz, xx = np.mgrid[0:COTE // pas, 0:COTE // pas]
+    X, Z = xx * pas - DEMI + pas / 2, zz * pas - DEMI + pas / 2
+    d = np.hypot(X - q["x"], Z - q["z"])
+    bati = np.zeros(X.shape, bool)
+    for p in I.poses:
+        if p["zone"] == "radio" and p["taille"][0]:
+            a, b = (p["z"] + DEMI) // pas, (p["x"] + DEMI) // pas
+            bati[a:a + p["taille"][2] // pas + 1, b:b + p["taille"][0] // pas + 1] = True
+    alea = np.random.default_rng(7)
+    ang = np.arctan2(Z - q["z"], X - q["x"])
+    onde = sum(a * np.sin(k * ang + f) for k, a, f in zip((2, 3, 5), (14, 11, 7), alea.random(3) * 6.28))
+    m = d < q["r"] * 0.80 + onde
+    if bati.sum() > 40:
+        m |= nd.binary_closing(nd.binary_dilation(bati, iterations=MARGE_RADIATION // pas), iterations=10)
+    m &= d < q["r"] * 0.97
+    gare = next((g for g in I.reseau.get("gares", []) if g["nom"] == "Radio"), None)
+    if gare:
+        m &= np.hypot(X - gare["x"], Z - gare["z"]) > 60 + reg["radiation"]["bord"]
+    radiation = adoucir(contour(m, pas), 26, 36)
+    # froid : la terre enneigée du nord, un peu d'eau autour ; le bord (dégradé) ne touche pas la grande île
+    neige = np.isin(I.T["bio"][::pas, ::pas], NEIGE) & I.terre[::pas, ::pas] & (Z < -900)
+    loin = nd.distance_transform_edt(~nd.binary_erosion(I.grande[::pas, ::pas], iterations=2)) * pas
+    marge = 26
+    m = nd.binary_closing(np.pad(nd.binary_dilation(neige, iterations=marge // pas), 24), iterations=20)[24:-24, 24:-24]
+    m &= loin > reg["froid"]["bord"] + 12
+    froid = adoucir(contour(m, pas), 34, 72)
+    out = []
+    for genre, p in (("radiation", radiation), ("froid", froid)):
+        out.append({"nom": reg[genre]["nom"], "genre": genre, "points": [[int(round(a)), int(round(b))] for a, b in p], "intensite": reg[genre]["intensite"], "bord": reg[genre]["bord"]})
+    # contrôle : tout l'Arctique est dans le froid, tout Radio dans la radiation, rien d'autre
+    e, _ = dans(froid, X[neige], Z[neige])
+    if e.mean() < 0.985:
+        avis("zone de froid : %.1f %% de la terre enneigée est dehors" % (100 - 100 * e.mean()))
+    return out
+
+
+def nappe_de_gaz(I):
+    """Proposition (pas dans le fichier de la carte : l'ancienne n'avait pas de gaz) : nappe sur les cuves de la raffinerie."""
+    q = PLAN.ZONE["gaz"]
+    pts = [(p["x"] + p["taille"][0] / 2, p["z"] + p["taille"][2] / 2) for p in I.poses if p["zone"] == "gaz" and re.search("cuve|sphere|torchere|unite|colonne|reservoir|gaz_", p["nom"])]
+    c = np.mean(pts, 0) if pts else np.array([q["x"], q["z"]], float)
+    a = np.linspace(0, 2 * math.pi, 28, endpoint=False)
+    r = 0.42 * q["r"] * (1 + 0.13 * np.sin(2 * a + 1) + 0.09 * np.sin(3 * a + 2))
+    return {"nom": "Nappe de gaz de la raffinerie", "genre": "gaz", "points": [[int(round(c[0] + b * math.cos(t))), int(round(c[1] + 0.8 * b * math.sin(t)))] for t, b in zip(a, r)], "intensite": 1.0, "bord": 25}
+
+
+# ------------------------------------------------------------------------------------------------ 3. vrais blocs (contrôle des points)
+class Blocs:
+    """Blocs finis (terrain, routes, bâtiments, végétation) de petits carrés de l'île, faits par l'assembleur et gardés."""
+
+    def __init__(self, I, actif=True):
+        self.I, self.a, self.vus = I, None, {}
+        if actif and I.plan is not None:
+            import assembler
+            import blocs
+            self.a, self.b = assembler, blocs
+            assembler.charger_plan()
+            n = len(blocs.NOMS)
+            self.dur = np.zeros(n, bool)
+            self._classer(0)
+
+    def _classer(self, debut):
+        b = self.b
+        d = np.zeros(len(b.NOMS), bool)
+        d[:len(self.dur)] = self.dur[:len(d)] if debut else False
+        for i in range(max(2, debut), len(b.NOMS)):
+            n = b.base(i)
+            c = n.split(":")[1]
+            d[i] = b.DEFS[n]["dur"] and not re.search(r"palme|palmier_coeur|palmier_jeune|_carpet|_sign|_button|torch|jonchee|papiers|tache_|toile_|guirlande|rail$", c)
+        self.dur = d
+
+    def carre(self, x, z, r):
+        """(tableau de blocs [y + 64, z, x] du carré de côté 2 r + 1 centré en (x, z), même carré : solide ?)."""
+        c = (x, z, r)
+        if c not in self.vus:
+            A, _ = self.a.zone(self.a._PLAN, x - r, z - r, 2 * r + 1, 2 * r + 1)
+            if len(self.b.NOMS) > len(self.dur):
+                self._classer(len(self.dur))
+            self.vus[c] = (A, self.dur[A])
+        return self.vus[c]
+
+    def degage(self, x, z, r, ecart=1.3, haut=40, part_ciel=0.94):
+        """Un cercle dégagé autour de (x, z) : sol presque plat, sec, rien de solide au-dessus. Renvoie "" ou ce qui gêne."""
+        if self.a is None:
+            return ""
+        A, D = self.carre(x, z, r + 1)
+        I = self.I
+        zz, xx = np.mgrid[-r - 1:r + 2, -r - 1:r + 2]
+        m = np.hypot(xx, zz) <= r + 0.5
+        i, j = I.i(x, z)
+        S = I.s[i - r - 1:i + r + 2, j - r - 1:j + r + 2]
+        if I.eau[i - r - 1:i + r + 2, j - r - 1:j + r + 2][m].any():
+            return "eau"
+        if np.ptp(S[m]) > ecart:
+            return "pente de %.1f blocs" % np.ptp(S[m])
+        y = np.ceil(S).astype(int) + 64                             # première case au-dessus du sol
+        libre = np.ones(m.shape, bool)
+        for k in range(haut):
+            q = np.clip(y + k, 0, 383)
+            libre &= ~np.take_along_axis(D, q[None], 0)[0]
+        if not libre[r + 1 - 2:r + 1 + 3, r + 1 - 2:r + 1 + 3].all():
+            return "centre pas libre"
+        if libre[m].mean() < part_ciel:
+            return "%.0f %% du ciel bouché" % (100 - 100 * libre[m].mean())
+        return ""
+
+
+# ------------------------------------------------------------------------------------------------ 4. territoires, drapeaux
+def territoires(I, anciens):
+    """zones.json des clans : mêmes identifiants, noms et valeurs ; centres et rayons du plan. Les zones neuves s'ajoutent à la fin."""
+    out, par = [], {z["id"]: z for z in anciens}
+    for id_ in [z["id"] for z in anciens] + [z["id"] for z in PLAN.ZONES if z["id"] not in par]:
+        q = PLAN.ZONE.get(id_)
+        if q is None:
+            avis("territoire %s : plus de zone de ce nom dans le plan, retiré" % id_)
+            continue
+        a = par.get(id_, {})
+        if a and a["nom"] != q["nom"]:
+            avis("territoire %s : nom « %s » gardé (plan : « %s »)" % (id_, a["nom"], q["nom"]))
+        z = {"id": id_, "nom": a.get("nom", q["nom"]), "x": q["x"], "z": q["z"], "rayon": int(round(q["r"] / 10) * 10), "valeur": a.get("valeur", VALEUR_NEUVES.get(id_, 2)), "drapeau": None, "centreFixe": True}
+        for k, v in a.items():
+            z.setdefault(k, v)                                      # réglages à la main (demiHauteur, difficulte) gardés
+        out.append(z)
+    return out
+
+
+def place_du_drapeau(I, B, q):
+    """Un endroit dégagé près du centre du lieu : place, pelouse ou cour, jamais la chaussée, un bâtiment ni une pente ; tourné vers le centre."""
+    ci, cj = I.i(q["x"], q["z"])
+    R = min(70, int(q["r"] * 0.4))
+    zz, xx = np.mgrid[-R:R + 1, -R:R + 1]
+    d = np.hypot(xx, zz)
+    a, b = slice(ci - R, ci + R + 1), slice(cj - R, cj + R + 1)
+    occ = I.occ[a, b]
+    S = I.s[a, b]
+    plat = nd.maximum_filter(S, 5) - nd.minimum_filter(S, 5)
+    bati = nd.binary_dilation(np.isin(occ, (9,)), iterations=3)
+    route = nd.binary_dilation(np.isin(occ, (1, 4, 5)), iterations=2)
+    ok = (d <= R) & ~I.eau[a, b] & ~bati & ~route & (plat <= 0.5)
+    note = d + 10 * plat + 6 * (I.T["n"][a, b] > 0)
+    for k in np.argsort(np.where(ok, note, 1e9), axis=None)[:4000:7]:
+        i, j = divmod(int(k), 2 * R + 1)
+        if not ok[i, j]:
+            break
+        x, z = q["x"] + int(xx[i, j]), q["z"] + int(zz[i, j])
+        if not B.degage(x, z, 2, 0.6, 14, 0.99):
+            y = int(math.floor(I.s[I.i(x, z)] + 0.999))
+            c = ("est" if x < q["x"] else "ouest") if abs(x - q["x"]) > abs(z - q["z"]) else ("sud" if z < q["z"] else "nord")
+            return x, y, z, c
+    avis("drapeau %s : aucun endroit dégagé près du centre, posé au centre" % q["id"])
+    return q["x"], int(math.ceil(I.sol(q["x"], q["z"]))), q["z"], "sud"
+
+
+# ------------------------------------------------------------------------------------------------ 5. extractions
+def loin_des_lieux(I, X, Z, zone, autres, radio):
+    """Vrai là où l'on est à `zone` blocs du bord des grandes zones, à `autres` des petits lieux, hors de la radiation."""
+    ok = np.ones(X.shape, bool)
+    for q in I.lieux:
+        ok &= np.hypot(X - q["x"], Z - q["z"]) > q["r"] + (zone if q["sorte"] == "zone" else autres)
+    e, d = dans(radio, X, Z)
+    return ok & ~e & (d > 60)
+
+
+def extractions(I, B, radio):
+    """Points à ciel ouvert, plats, secs, loin des villes et des bâtiments, jamais en Arctique, étalés au mieux sur la grande île."""
+    pas = 6
+    zz, xx = np.mgrid[pas // 2:COTE:pas, pas // 2:COTE:pas]
+    X, Z = xx - DEMI, zz - DEMI
+    R = RAYON_EXTRACTION + 1
+    plat = (nd.maximum_filter(I.s, 2 * R + 1) - nd.minimum_filter(I.s, 2 * R + 1))[zz, xx]
+    sec = nd.distance_transform_edt(~I.eau)[zz, xx]
+    libre = nd.distance_transform_edt(I.occ == 0)[zz, xx]
+    ok = I.grande[zz, xx] & (plat <= 1.5) & (sec > R + 2) & (libre > R + 6) & ~np.isin(I.T["bio"][zz, xx], NEIGE) & (np.abs(X) < 1880) & (np.abs(Z) < 1880)
+    ok &= loin_des_lieux(I, X, Z, 110, 45, radio)
+    foret = nd.uniform_filter(I.T["foret"].astype(f32), 21)[zz, xx] / 255
+    ok &= foret < 0.45
+    c = np.stack([X[ok], Z[ok]], 1).astype(float)
+    cout = plat[ok] * 12 + foret[ok] * 60
+    if len(c) < EXTRACTIONS:
+        avis("extractions : seulement %d places possibles" % len(c))
+    # étalement : on part d'un bon endroit, puis toujours le plus loin des zones déjà prises (à qualité égale) ; ensuite chacune se recentre dans son secteur
+    alea = np.random.default_rng(3)
+    best = None
+    for essai in range(24):
+        pris = [int(alea.integers(len(c)))]
+        d = np.hypot(*(c - c[pris[0]]).T)
+        while len(pris) < EXTRACTIONS:
+            k = int(np.argmax(d - cout * 0.6))
+            pris.append(k)
+            d = np.minimum(d, np.hypot(*(c - c[k]).T))
+        q = c[pris]
+        dm = np.hypot(q[:, None, 0] - q[None, :, 0], q[:, None, 1] - q[None, :, 1]) + np.eye(len(q)) * 1e9
+        note = dm.min(), -d.mean()
+        if best is None or note > best[0]:
+            best = (note, pris)
+    out = []
+    for k in best[1]:
+        # autour du point choisi, le meilleur endroit vérifié dans les vrais blocs (arbres, rochers, clôtures)
+        l = np.argsort(np.hypot(*(c - c[k]).T) + cout)[:260]
+        for j in l:
+            x, z = int(c[j][0]), int(c[j][1])
+            if min((math.hypot(x - a, z - b) for a, b in out), default=1e9) < 240:
+                continue
+            if not B.degage(x, z, RAYON_EXTRACTION, 1.6, 45, 0.93):
+                out.append((x, z))
+                break
+        else:
+            avis("extraction près de %d %d : aucun endroit dégagé, laissée de côté" % tuple(c[k]))
+    return nommer_extractions(I, out)
+
+
+def nommer_extractions(I, pts):
+    """[(identifiant, nom affiché, x, y, z)] : le terrain et le lieu le plus proche ; les bunkers et l'Arctique ne sont jamais cités."""
+    noms, out = Counter(), []
+    for x, z in sorted(pts, key=lambda p: (p[1], p[0])):
+        q = I.proche(x, z, lambda q: DE.get(q["id"]))
+        i, j = I.i(x, z)
+        b = I.biome(x, z)
+        mer = I.mer[max(0, i - 40):i + 41, max(0, j - 40):j + 41].any()
+        foret = I.T["foret"][max(0, i - 40):i + 41, max(0, j - 40):j + 41].mean() / 255
+        t = "Plage" if mer and I.s[i, j] < 69 else "Dunes" if b in (8, 9) else "Lande" if b == 14 else "Alpage" if b == 15 or I.s[i, j] > 118 else "Clairière" if foret > 0.28 else "Prairie"
+        base = "%s %s" % (t, DE[q["id"]])
+        c = cardinal(x - q["x"], z - q["z"])
+        nom = base if noms[base] == 0 else "%s %s %s" % (t, c, DE[q["id"]])
+        noms[base] += 1
+        noms[nom] += nom != base
+        if noms[nom] > 1 and nom != base:
+            nom = "%s %s %d %s" % (t, c, noms[nom], DE[q["id"]])
+        id_ = slug(nom.replace(" des ", " ").replace(" de la ", " ").replace(" de l'", " ").replace(" du ", " ").replace(" de ", " "))
+        out.append((id_, nom, x + 0.5, I.sol(x, z), z + 0.5))
+    if len({o[0] for o in out}) != len(out):
+        avis("extractions : deux identifiants pareils")
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ 6. arrivées de la borne
+def arrivees(I, terr, radio, froid, reg):
+    """Zones d'arrivée : rivages et bois tranquilles, sans ville, sans loot ni zone dangereuse à côté (les règles de la borne), à portée de marche des villes faciles."""
+    pas = 8
+    zz, xx = np.mgrid[pas // 2:COTE:pas, pas // 2:COTE:pas]
+    X, Z = xx - DEMI, zz - DEMI
+    ok = I.grande[zz, xx] & (I.occ[zz, xx] == 0) & (np.abs(X) < BORDURE / 2 - 64) & (np.abs(Z) < BORDURE / 2 - 64)
+    for t in terr:
+        ok &= np.hypot(X - t["x"], Z - t["z"]) >= t["rayon"] + reg["villes"]
+    for p in (radio, froid):
+        e, d = dans(p, X, Z)
+        ok &= ~e & (d > 48)
+    # loot : la borne regarde les tronçons à « distance_loot » blocs
+    lo = np.zeros((COTE // 16, COTE // 16), bool)
+    for x, y, z, n, p in I.conteneurs():
+        i, j = I.i(x, z)
+        lo[i // 16, j // 16] = True
+    r = math.ceil(reg["loot"] / 16)
+    lo = nd.binary_dilation(lo, np.ones((2 * r + 1, 2 * r + 1)))
+    ok &= ~lo[zz // 16, xx // 16]
+    # arbres : sous un feuillage la place est refusée
+    chance = ok * (1 - np.clip(I.T["foret"][zz, xx] / 255.0, 0, 1) * 0.8)
+    facile = np.full(X.shape, 1e9)
+    dur = np.full(X.shape, 1e9)
+    for q in I.lieux:
+        d = np.hypot(X - q["x"], Z - q["z"]) - q["r"]
+        n = q.get("niveau", (1, 2))[0]
+        if n <= 1:
+            facile = np.minimum(facile, d)
+        if n >= 3 or q["sorte"] == "lieu" and q["genre"] == "bunker":
+            dur = np.minimum(dur, d)
+    cote = nd.distance_transform_edt(~I.mer)[zz, xx]
+    out = []
+    note0 = lisse(1000, 300, facile) * 0.7 + lisse(150, 420, dur) * 0.8 + 0.45 * lisse(130, 40, cote)
+    pris = np.zeros((0, 2))
+    for ray in (110, 90, 70, 50):
+        k = int(ray // pas)
+        yy, xa = np.mgrid[-k:k + 1, -k:k + 1]
+        dis = (np.hypot(yy, xa) <= k).astype(f32)
+        part = nd.convolve(chance.astype(f32), dis / dis.sum(), mode="constant")
+        while len(out) < ARRIVEES:
+            d = np.min(np.hypot(X[..., None] - pris[:, 0], Z[..., None] - pris[:, 1]), -1) if len(pris) else np.full(X.shape, 1e9)
+            n = np.where((part > 0.42) & (d > 2.1 * ray + 60), note0 + part + 0.3 * lisse(200, 700, d), -1)
+            i, j = np.unravel_index(int(np.argmax(n)), n.shape)
+            if n[i, j] < 0.9:
+                break
+            out.append((int(X[i, j]), int(Z[i, j]), ray, float(part[i, j])))
+            pris = np.vstack([pris, [X[i, j], Z[i, j]]])
+    noms = Counter()
+    res = []
+    for x, z, ray, p in out:
+        q = I.proche(x, z, lambda q: DE.get(q["id"]))
+        s = "%s_%s" % (slug(q["nom"]), slug(cardinal(x - q["x"], z - q["z"])))
+        noms[s] += 1
+        res.append((s if noms[s] == 1 else "%s_%d" % (s, noms[s]), x, I.sol(x, z), z, ray, p))
+    if len(res) < 12:
+        avis("arrivées : seulement %d zones (règles de la borne : %d blocs des villes, %d du loot)" % (len(res), reg["villes"], reg["loot"]))
+    return res, 100 * float(ok.sum() / max(1, (I.grande[zz, xx]).sum()))
+
+
+# ------------------------------------------------------------------------------------------------ 7. salles à carte, portes de bunker, coffres T7
+SALLES_VOULUES = {"arctique": "rouge", "plateforme": "rouge", "aerodrome": "rouge", "base_sentinelle": "bleue", "labo": "bleue", "radio": "bleue", "silo": "bleue",
+                  "port": "verte", "tcherno": "verte", "clairval": "verte", "belcourt": "verte", "prison": "verte"}
+
+
+def salles(I):
+    """[(identifiant, couleur, boîte du monde, porte du monde, lieu)] d'après v.notes["salle"] des bâtiments posés ; dit celles qui manquent."""
+    out, vus = [], Counter()
+    for p in I.poses:
+        l = p["notes"].get("salle")
+        for s in l if isinstance(l, list) else [l] if l else []:
+            if "boite" not in s or "couleur" not in s:
+                avis("salle à carte de %s incomplète : %s" % (p["nom"], s))
+                continue
+            b = s["boite"]
+            o = (p["x"], p["y"], p["z"])
+            bo = [b[k] + o[k % 3] for k in range(6)]
+            po = [s["porte"][k] + o[k] for k in range(3)] if s.get("porte") else None
+            q = I.lieu(p["x"] + p["taille"][0] / 2, p["z"] + p["taille"][2] / 2)
+            id_ = q["id"] if q else p["zone"] or "campagne"
+            vus[id_] += 1
+            nom = slug(PLAN.ZONE[id_]["nom"] if id_ in PLAN.ZONE else id_) + ("" if vus[id_] == 1 else "_%d" % vus[id_])
+            n = sum(bo[0] <= x <= bo[3] and bo[1] <= y <= bo[4] and bo[2] <= z <= bo[5] for x, y, z, _ in p["loot"])
+            if not 4 <= n <= 16:
+                avis("salle %s : %d conteneurs dedans" % (nom, n))
+            if po and not (bo[0] - 3 <= po[0] <= bo[3] + 3 and bo[1] - 3 <= po[1] <= bo[4] + 3 and bo[2] - 3 <= po[2] <= bo[5] + 3):
+                avis("salle %s : sa porte %s est à plus de 3 blocs de la boîte %s" % (nom, po, bo))
+            if bo[3] - bo[0] + 1 > 128 or bo[5] - bo[2] + 1 > 128 or bo[4] - bo[1] + 1 > 64:
+                avis("salle %s : trop grande (128 x 64 x 128 au plus)" % nom)
+            out.append((nom, s["couleur"], bo, po, id_))
+    for id_, c in SALLES_VOULUES.items():
+        l = [s for s in out if s[4] == id_]
+        if not l:
+            avis("salle à carte %s de %s : pas encore de bâtiment posé qui la porte" % (c, PLAN.ZONE[id_]["nom"]))
+        elif c not in [s[1] for s in l]:
+            avis("salle de %s : carte %s au lieu de %s" % (PLAN.ZONE[id_]["nom"], l[0][1], c))
+    return out
+
+
+def portes_de_bunker(I, B):
+    """[(nom du bunker, x, y, z)] : le bloc maître de chaque écluse désignée « bunker » dans les données des bâtiments."""
+    out = []
+    if B.a is None:
+        return out
+    for p in I.plan["poses"]:
+        if p["genre"] != "bunker" and "bunker" not in p["nom"]:
+            continue
+        v = B.a.volume(p["nom"], p["graine"], p["quarts"], p["opts"])
+        for (x, y, z), d in v.donnees.items():
+            if isinstance(d, dict) and d.get("bunker"):
+                out.append((d["bunker"], x + p["x"], y + p["y"], z + p["z"]))
+    for n in ("Bunker des Bois", "Bunker du Pic"):
+        if n not in [o[0] for o in out]:
+            avis("porte de bunker « %s » : pas encore posée" % n)
+    return out
+
+
+T7 = {"bunker_bois": "coffre_fort", "bunker_pic": "coffre_fort", "arctique": "capsule", "silo": "coffre_armes", "radio": "conteneur_heraliz", "plateforme": "mallette", "labo": "capsule",
+      "base_sentinelle": "coffre_armes"}
+
+
+def points_t7(I, B, chambres):
+    """Un point de coffre T7 par lieu dangereux, à côté de son meilleur conteneur, hors des salles à carte : [(nom, type, x, y, z, lacet)]."""
+    out = []
+    if B.a is None:
+        return out
+    for id_, t in T7.items():
+        q = PLAN.ZONE[id_]
+        l = [(int(NIVEAU.match(n)[1]), x, y, z) for x, y, z, n, _ in I.conteneurs() if math.hypot(x - q["x"], z - q["z"]) < q["r"] * 1.15 + 10 and NIVEAU.match(n)]
+        l = [c for c in l if not any(b[0] <= c[1] <= b[3] and b[1] <= c[2] <= b[4] and b[2] <= c[3] <= b[5] for _, _, b, _, _ in chambres)]
+        for _, x, y, z in sorted(l, key=lambda c: (-c[0], c[1], c[3]))[:60]:
+            A, D = B.carre(x, z, 5)
+            fait = None
+            for dz in range(-3, 4):
+                for dx in range(-3, 4):
+                    a, b, k = 5 + dz, 5 + dx, y + 64
+                    # 3 x 3 cases libres sur 2 de haut, sol plein dessous (le plus grand coffre fait deux blocs de large)
+                    if not D[k:k + 2, a - 1:a + 2, b - 1:b + 2].any() and D[k - 1, a - 1:a + 2, b - 1:b + 2].all():
+                        fait = (x + dx, y, z + dz)
+                        break
+                if fait:
+                    break
+            if fait:
+                # dos au mur le plus proche : le coffre regarde du côté le plus dégagé
+                a, b, k = fait[2] - z + 5, fait[0] - x + 5, fait[1] + 64
+                vues = {0: D[k, a + 1:, b], 90: D[k, a, :b][::-1], 180: D[k, :a, b][::-1], 270: D[k, a, b + 1:]}
+                lac = max(vues, key=lambda v: (int(np.argmax(vues[v])) if vues[v].any() else 99, -v))
+                out.append((id_, t, *fait, lac))
+                break
+        else:
+            avis("coffre T7 de %s : aucune place trouvée (bâtiment pas encore posé ?)" % q["nom"])
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ 8. noms de la carte M, zombies
+def noms_de_la_carte(I):
+    """[(type, nom, x, z)] : gares, hameaux et lieux ; les villes ont déjà leur nom par les territoires, les bunkers restent secrets, rien en Arctique."""
+    out = []
+    for g in I.reseau.get("gares", []):
+        n = g["nom"]
+        out.append(("gare", "Gare de l'" + n if n[0] in "AEÉIOU" else "Gare de " + n, g["x"], g["z"]))
+    out += [("village", q["nom"], q["x"], q["z"]) for q in PLAN.HAMEAUX]
+    out += [(TYPES_LIEUX.get(q["id"], "point"), q["nom"], q["x"], q["z"]) for q in PLAN.LIEUX if q["id"] not in JAMAIS_SUR_LA_CARTE]
+    for t, n, x, z in out:
+        if len(n) > 40:
+            avis("nom trop long pour la carte M (40) : " + n)
+    return out
+
+
+def zones_de_zombies(I):
+    """Zones de peuplement hors des villes à drapeau : villages (3 zombies par carré de 64), police autour des commissariats, danger autour des bunkers et du labo."""
+    out = [(q["id"], "village", q["x"], q["z"], int(q["r"] + 14)) for q in PLAN.HAMEAUX] + [("camping", "village", PLAN.ZONE["camping"]["x"], PLAN.ZONE["camping"]["z"], 70)]
+    n = 0
+    for p in I.poses:
+        if "commissariat" in p["nom"] or "gendarmerie" in p["nom"]:
+            n += 1
+            out.append(("commissariat_%d" % n, "police", p["x"] + p["taille"][0] // 2, p["z"] + p["taille"][2] // 2, max(p["taille"][0], p["taille"][2]) // 2 + 24))
+    out += [(i, "danger", PLAN.ZONE[i]["x"], PLAN.ZONE[i]["z"], PLAN.ZONE[i]["r"] + 20) for i in ("bunker_bois", "bunker_pic", "labo")]
+    out.append(("plateforme", "militaire", PLAN.ZONE["plateforme"]["x"], PLAN.ZONE["plateforme"]["z"], 80))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ 9. commandes de console
+def nb(v):
+    return ("%.3f" % v).rstrip("0").rstrip(".") if isinstance(v, float) else str(v)
+
+
+def commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb):
+    O = "execute in minecraft:overworld "
+    l = ["# 24/12 : réglages de la nouvelle île, juste après la bascule de la carte (écrit par jeu.py, à relancer avec lui ; ne pas modifier à la main).",
+         "# Envoyé par le workflow « Commandes du serveur » (lot %s). Une commande de console par ligne." % VERSION, "",
+         "# Bordure (centre de l'île), train, points de quête restés sur l'ancienne carte",
+         "worldborder center 0 0", "worldborder set %d" % BORDURE, "train reseau reseau_v4", "train actif true", "quete points vider_carte confirmer", "",
+         "# Drapeaux des %d territoires (centreFixe : le centre de la zone ne bouge pas)" % len(terr)]
+    l += ["territoire drapeau %s en %d %d %d %s" % (i, x, y, z, c) for i, x, y, z, c in drapeaux]
+    l += ["", "# Noms de la carte M : gares, villages, lieux (les villes ont le leur par les territoires ; les deux bunkers n'y sont pas)"]
+    l += [O + "positioned %s 100 %s run carte lieu ajouter %s %s" % (nb(round(float(x))), nb(round(float(z))), t, n) for t, n, x, z in lieux]
+    l += ["", "# %d zones d'extraction (rayon %d) en rotation, puis leur nom affiché" % (len(ext), RAYON_EXTRACTION)]
+    l += [O + "positioned %s %s %s run extraction create %s %d" % (nb(x), nb(y), nb(z), i, RAYON_EXTRACTION) for i, _, x, y, z in ext]
+    l += ["extraction label %s %s" % (i, n) for i, n, _, _, _ in ext]
+    l += ["", "# Une vraie vague de 6 tout de suite (la première est partie avec une seule zone)", "extraction rotation next", "",
+          "# Zones d'arrivée de la borne de départ : un point sûr est tiré dedans, avec toutes les règles de la borne"]
+    l += [O + "positioned %d %s %d run depart zone ajouter %s %d" % (x, nb(y), z, i, r) for i, x, y, z, r, _ in arr]
+    if chambres:
+        l += ["", "# Salles à carte : couleur, puis deux coins de l'intérieur (la porte est trouvée toute seule)"]
+        l += [O + "run salle creer %s %s %d %d %d %d %d %d" % (n, c, *b) for n, c, b, _, _ in chambres]
+    if bunkers:
+        l += ["", "# Portes des bunkers"]
+        l += [O + "run salle bunker porte %d %d %d %s" % (x, y, z, n) for n, x, y, z in bunkers]
+    if t7:
+        l += ["", "# Points de coffres T7 : ils n'apparaissent que sur demande (/heralizloot point declencher <nom>), 15 minutes"]
+        l += [O + "positioned %d %d %d rotated %d 0 run heralizloot point ajouter %s %s evenement 900" % (x, y, z, a, i, t) for i, t, x, y, z, a in t7]
+    l += ["", "# Zombies hors des villes à drapeau"]
+    l += [O + "positioned %d 100 %d run zombies zone ajouter %s %s %d" % (x, z, i, t, r) for i, t, x, z, r in zomb]
+    l += ["", "# Recycleurs de la carte M, puis contrôles", "carte recycleurs chercher", "salle liste", "territoire liste", "depart liste", "extraction rotation"]
+    return "\n".join(l) + "\n"
+
+
+def controler_lot(texte):
+    """Passe le lot dans les contrôles du workflow « Commandes du serveur » (mots permis, longueur, nombre)."""
+    f = DEPOT / "outils/commandes_serveur.py"
+    if not f.exists():
+        return avis("outils/commandes_serveur.py introuvable (HERALIZ_DEPOT) : lot non contrôlé")
+    import importlib.util
+    import tempfile
+    sys.path.insert(0, str(f.parent))
+    s = importlib.util.spec_from_file_location("commandes_serveur", f)
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / (VERSION + ".txt")).write_text(texte, encoding="utf-8")
+        m.DOSSIER = Path(d)
+        try:
+            _, c = m.lire_lot(VERSION)
+            return c
+        except SystemExit:
+            avis("le lot de commandes est refusé par outils/commandes_serveur.py")
+    return []
+
+
+# ------------------------------------------------------------------------------------------------ 10. autres réglages du dépôt qui citent des coordonnées
+def cercle_du_lieu(I, id_, marge, mini):
+    """Cercle (x, z, rayon) qui contient tous les bâtiments posés dans un lieu, sinon celui du plan."""
+    q = PLAN.ZONE[id_]
+    pts = [(p["x"] + a * p["taille"][0], p["z"] + b * p["taille"][2]) for p in I.poses if p["taille"][0] and math.hypot(p["x"] + p["taille"][0] / 2 - q["x"], p["z"] + p["taille"][2] / 2 - q["z"]) < q["r"] * 1.6 + 30
+           for a in (0, 1) for b in (0, 1)]
+    if not pts:
+        return q["x"], q["z"], max(mini, q["r"] + marge)
+    a = np.array(pts)
+    c = (a.min(0) + a.max(0)) / 2
+    return int(round(c[0])), int(round(c[1])), int(max(mini, math.ceil(np.hypot(*(a - c).T).max() + marge)))
+
+
+def lire_depot(chemin):
+    return (DEPOT / chemin).read_text(encoding="utf-8")
+
+
+def reglages_du_depot(I, froid):
+    """{chemin: texte} des réglages à remplacer le jour de la bascule."""
+    out = {}
+    # récolte : zone de neige = le froid de la nouvelle carte
+    c = "serveur/config/heraliz_recolte/recolte.json"
+    t = lire_depot(c)
+    pts = ",\n".join("      [%d, %d]" % (a, b) for a, b in froid)
+    n, k = re.subn(r'("contour": )\[\s*(?:\[\s*-?\d+\s*,\s*-?\d+\s*\]\s*,?\s*)+\]', lambda m: m[1] + "[\n" + pts + "\n    ]", t)
+    assert k == 1 and json.loads(n)["neige"]["contour"] == [list(p) for p in froid]
+    out[c] = n
+    # labo sous-marin : eaux où il faut la tenue de plongée, vitres incassables
+    x, z, r = cercle_du_lieu(I, "labo", 24, 80)
+    c = "serveur/config/heraliz_armory-common.toml"
+    t, k = re.subn(r'labo_zones = \[[^\]]*\]', 'labo_zones = ["%d %d %d"]' % (x, z, r), lire_depot(c))
+    assert k == 1
+    out[c] = re.sub(r"1980 2025 110 : tout le labo \(son verre est a 87 blocs au plus de ce centre\)", "%d %d %d : tout le labo de la nouvelle ile" % (x, z, r), t)
+    c = "serveur/defaultconfigs/heralisz_tactical-server.toml"
+    t, k = re.subn(r'zones_protegees = \[[^\]]*\]', 'zones_protegees = ["%d %d %d"]' % (x, z, r), lire_depot(c))
+    assert k == 1
+    out[c] = re.sub(r"dont les 2 226 blocs de verre sont sous\n(\s*#)l'eau \(x 1902\.\.2036, z 1955\.\.2071, à 87 blocs au plus de son centre\)", r"dont tout le verre est sous\n\1l'eau (nouvelle île, 24/12)", t)
+    # zones sans téléportation : les deux gros lieux sans drapeau (le fichier n'était que sur le serveur, avec les places de l'ancienne carte)
+    a = []
+    for id_ in ("plateforme", "labo"):
+        x, z, r = cercle_du_lieu(I, id_, 60, 150)
+        a.append({"nom": PLAN.ZONE[id_]["nom"], "x": x, "z": z, "rayon": r})
+    out["serveur/config/heraliz_grades/zones_sans_tp.json"] = json.dumps(a, ensure_ascii=False, indent=2) + "\n"
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ 11. image de contrôle
+def apercu(I, f, terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux):
+    from PIL import Image, ImageDraw, ImageFont
+    N = 2048
+    s = I.s[::2, ::2]
+    omb = np.clip(0.75 + 0.35 * (np.roll(s, 1, 1) - np.roll(s, -1, 1) + np.roll(s, 1, 0) - np.roll(s, -1, 0)) / 3, 0.35, 1.35)[..., None]
+    C = np.zeros((N, N, 3), f32) + (74, 126, 168)
+    bio = I.T["bio"][::2, ::2]
+    for b, c in {2: (214, 200, 150), 4: (126, 152, 84), 5: (98, 132, 72), 6: (110, 142, 80), 7: (84, 116, 74), 8: (212, 184, 128), 9: (176, 164, 100), 10: (232, 238, 242), 11: (216, 224, 230), 13: (100, 120, 80),
+                 14: (142, 132, 96), 15: (132, 132, 128)}.items():
+        C[(bio == b) & I.terre[::2, ::2]] = c
+    t = I.terre[::2, ::2]
+    C[t] *= np.broadcast_to(omb, C.shape)[t]
+    occ = I.occ[::2, ::2]
+    C[np.isin(occ, (1, 2, 4))] = (70, 70, 72)
+    C[occ == 9] = (150, 60, 50)
+    im = Image.fromarray(np.clip(C, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(im, "RGBA")
+    p = lambda x, z: ((x + DEMI) / 2, (z + DEMI) / 2)  # noqa: E731
+    try:
+        police = [ImageFont.truetype(str(DEPOT / "modules/monde/src/client/resources/assets/heraliz_extraction/font/dmsans_bold.ttf"), k) for k in (22, 16, 13)]
+    except OSError:
+        police = [ImageFont.load_default()] * 3
+
+    def rond(x, z, r, **k):
+        a, b = p(x, z)
+        d.ellipse([a - r, b - r, a + r, b + r], **k)
+
+    def mot(x, z, t_, k, c=(255, 255, 255)):
+        d.text(p(x, z), t_, font=police[k], fill=c, anchor="mm", stroke_width=2, stroke_fill=(0, 0, 0))
+    for z in effets:
+        c = {"radiation": (190, 230, 40), "froid": (110, 200, 255), "gaz": (120, 220, 90)}[z["genre"]]
+        q = [p(*a) for a in z["points"]]
+        d.polygon(q, fill=c + (46,))
+        d.line(q + q[:1], fill=c + (255,), width=4)
+    for z in terr:
+        rond(z["x"], z["z"], z["rayon"] / 2, outline=(255, 255, 255, 200), width=2)
+        mot(z["x"], z["z"] - 24, "%s (%d)" % (z["nom"], z["valeur"]), 0)
+    for i, x, y, z, r, _ in arr:
+        rond(x, z, r / 2, outline=(90, 230, 255, 255), width=3, fill=(90, 230, 255, 40))
+    for t_, n, x, z in lieux:
+        rond(x, z, 4, fill=(255, 220, 90, 255), outline=(0, 0, 0, 255))
+        mot(x, z + 22, n, 2, (255, 235, 170))
+    for i, n, x, y, z in ext:
+        rond(x, z, 9, fill=(235, 60, 60, 255), outline=(255, 255, 255, 255), width=2)
+        mot(x, z - 34, n, 2, (255, 170, 170))
+    for i, x, y, z, c in drapeaux:
+        a, b = p(x, z)
+        d.line([a, b, a, b - 16], fill=(255, 255, 255, 255), width=3)
+        d.polygon([(a, b - 16), (a + 14, b - 11), (a, b - 6)], fill=(255, 120, 30, 255))
+    for n, c, b, _, _ in chambres:
+        x, z = (b[0] + b[3]) / 2, (b[2] + b[5]) / 2
+        a, e = p(x, z)
+        d.rectangle([a - 7, e - 7, a + 7, e + 7], fill={"verte": (60, 200, 90, 255), "bleue": (70, 130, 255, 255), "rouge": (240, 50, 50, 255)}[c], outline=(255, 255, 255, 255), width=2)
+    for i, t_, x, y, z, a in t7:
+        rond(x, z, 6, fill=(200, 80, 255, 255), outline=(255, 255, 255, 255))
+    im.save(f, quality=88)
+
+
+# ------------------------------------------------------------------------------------------------ programme
+def main():
+    a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    a.add_argument("--poses", type=Path, default=ICI / "sorties/poses.json")
+    a.add_argument("--terrain", type=Path, default=ICI / "cache/plan.pkl")
+    a.add_argument("--sortie", type=Path, default=ICI / "sorties/jeu")
+    a.add_argument("--sans-blocs", action="store_true", help="ne contrôle pas les points dans les vrais blocs (rapide)")
+    o = a.parse_args()
+    I = Ile(o.terrain, o.poses)
+    r = ICI / "routes/reseau.json"
+    I.reseau = json.loads(r.read_text(encoding="utf-8")) if r.exists() else {}
+    B = Blocs(I, not o.sans_blocs)
+    S = o.sortie
+    dit = []
+
+    # avec la carte
+    reg, toml = reglages_du_loot(lire_depot("serveur/defaultconfigs/heraliz_loot-server.toml"))
+    pack, bilan = zones_de_loot(I, reg)
+    dit += bilan
+    d = S / "datapacks/heraliz_carte"
+    for f in d.rglob("*.json"):
+        f.unlink()
+    ecrire(d / "pack.mcmeta", json.dumps({"pack": {"pack_format": 15, "description": "HeraliZ - zones de loot de la nouvelle ile"}}, ensure_ascii=False) + "\n")
+    for k, v in pack.items():
+        l = ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in v["conteneurs"])
+        ecrire(d / "data/heraliz_loot/zones" / (k + ".json"), '{\n "nom": %s,\n "actifs": %s,\n "conteneurs": [\n%s\n ]\n}\n' % (json.dumps(v["nom"], ensure_ascii=False), v["actifs"], l))
+    anciennes = json.loads((ICI / "donnees/zones_a_effets_anciennes.json").read_text(encoding="utf-8"))
+    effets = zones_a_effets(I, anciennes)
+    ecrire(S / "data/heraliz_zones.json", json.dumps({"zones": effets}, ensure_ascii=False, indent=1) + "\n")
+    ecrire(S / "propositions/nappe_de_gaz.json", json.dumps(nappe_de_gaz(I), ensure_ascii=False, indent=1) + "\n")
+    radio, froid = effets[0]["points"], effets[1]["points"]
+
+    # dépôt
+    terr = territoires(I, json.loads(lire_depot("serveur/config/heralisz_clans/zones.json")))
+    ecrire(S / "depot/serveur/config/heralisz_clans/zones.json", json.dumps(terr, ensure_ascii=False, indent=2) + "\n")
+    ecrire(S / "depot/serveur/defaultconfigs/heraliz_loot-server.toml", toml)
+    for c, t in reglages_du_depot(I, froid).items():
+        ecrire(S / "depot" / c, t)
+    drapeaux = [(z["id"], *place_du_drapeau(I, B, PLAN.ZONE[z["id"]])) for z in terr]
+    ext = extractions(I, B, radio)
+    arr, part = arrivees(I, terr, radio, froid, {"villes": 200, "loot": 40})
+    chambres = salles(I)
+    bunkers = portes_de_bunker(I, B)
+    t7 = points_t7(I, B, chambres)
+    lieux = noms_de_la_carte(I)
+    zomb = zones_de_zombies(I)
+    lot = commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb)
+    ecrire(S / "depot/serveur/commandes" / (VERSION + ".txt"), lot)
+    c = controler_lot(lot)
+
+    # contrôles
+    if len(ext) > 1:
+        m = np.array([(e[2], e[4]) for e in ext])
+        dm = np.hypot(m[:, None, 0] - m[None, :, 0], m[:, None, 1] - m[None, :, 1]) + np.eye(len(m)) * 1e9
+        zz, xx = np.nonzero(I.grande[::16, ::16])
+        cv = np.min(np.hypot(xx[:, None] * 16 - DEMI - m[:, 0], zz[:, None] * 16 - DEMI - m[:, 1]), 1)
+        dit.append("Extractions : %d, écart entre voisines %.0f à %.0f blocs ; de n'importe où sur la grande île, la plus proche est à %.0f blocs en moyenne, %.0f au pire" % (len(ext), dm.min(), dm.min(1).max(), cv.mean(), cv.max()))
+    dit.append("Arrivées : %d zones, %.0f %% de leurs places sont bonnes en moyenne ; places permises sur la grande île : %.0f %%" % (len(arr), 100 * np.mean([e[5] for e in arr] or [0]), part))
+    dit.append("Territoires : %d ; drapeaux posés : %d ; salles à carte : %d sur 12 ; portes de bunker : %d sur 2 ; points T7 : %d sur %d ; noms de lieux : %d ; zones de zombies : %d"
+               % (len(terr), len(drapeaux), len(chambres), len(bunkers), len(t7), len(T7), len(lieux), len(zomb)))
+    dit.append("Lot de commandes %s : %d commandes" % (VERSION, len(c or [])))
+    ecrire(S / "controle.txt", "\n".join(dit + ["", "%d point(s) à revoir :" % len(AVIS)] + ["- " + t for t in AVIS]) + "\n")
+    ecrire(S / "points.json", json.dumps({"extractions": ext, "arrivees": arr, "drapeaux": drapeaux, "salles": chambres, "bunkers": bunkers, "t7": t7, "lieux": lieux, "zombies": zomb}, ensure_ascii=False, indent=1) + "\n")
+    apercu(I, S / "apercu.jpg", terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux)
+    print("\n".join(dit))
+    print("%d point(s) à revoir (%s)" % (len(AVIS), S / "controle.txt"))
+    for t in AVIS[:40]:
+        print("  -", t)
+
+
+if __name__ == "__main__":
+    main()

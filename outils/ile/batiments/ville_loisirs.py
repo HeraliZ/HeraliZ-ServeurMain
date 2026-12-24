@@ -124,7 +124,7 @@ def theatre(v, alea, o):
         if z >= 16 and z % 2 == 0 and z < 25:
             for x in range(3, 27):
                 if x not in (14, 15) and alea.random() > 0.08:
-                    v.pose(X(x), 1, Z(z), "mangrove_stairs[facing=south,half=bottom]")
+                    v.pose(X(x), 1, Z(z), "red_nether_brick_stairs[facing=south,half=bottom]")
     # balcon en U sur colonnes
     v.boite(X(1), 6, Z(20), X(28), 6, Z(25), "dark_oak_planks")
     for x0, x1 in ((1, 4), (25, 28)):
@@ -137,7 +137,7 @@ def theatre(v, alea, o):
     for z in (22, 24):
         for x in range(3, 27):
             if x not in (14, 15) and alea.random() > 0.1:
-                v.pose(X(x), 7, Z(z), "mangrove_stairs[facing=south,half=bottom]")
+                v.pose(X(x), 7, Z(z), "red_nether_brick_stairs[facing=south,half=bottom]")
     for x, z in ((4, 14), (4, 17), (4, 20), (9, 20), (20, 20), (25, 20), (25, 17), (25, 14)):
         b.colonne(X(x), Z(z), 1, 5, P["colonne"])
     # montée au balcon : volée droite dans le foyer, au-dessus des toilettes ; étage du foyer
@@ -213,5 +213,263 @@ def theatre(v, alea, o):
     b.user(2, 11, 0.04)
     v.entree(X(14), zf + 5, "south", 1)
     import _degats as DG
-    DG.trou_toit(v, X(22), Z(18), rayon=3)                           # le toit a cédé au-dessus du parterre : le jour tombe sur les fauteuils
+    DG.trou_toit(v, X(21), Z(18), rayon=3.6, percer=2)                           # le toit a cédé au-dessus du parterre : le jour tombe sur les fauteuils
     b.finir(total=30, niveau=2)
+
+
+STA = {
+    "v": "casiers_ecole", "V": "l:t2_casiers_ecole_ouverts", "q": "=d:siege_gare", "y": "douche", "t": "toilettes", "l": "lavabo_colonne + miroir_mural@1", "K": "classeur_metal", "k": "classeur_ouvert", "j": "bureau_travail",
+    "c": "chaise_bureau", "T": "table_basse", "F": "fauteuil_use", "w": "cartons_eventres", "S": "l:t2_sac_sport", "a": "armoire_pharmacie", "A": "l:soins2_etagere_medicale_penchee", "b": "lit_hopital", "e": "chariot_soins_renverse",
+    "g": "comptoir_accueil", "C": "=d:comptoir_caisse", "X": "l:t1_distributeur_snacks", "p": "plante_morte", "E": "etagere_garage", "u": "etagere_garage_tombee", "s_": "", "n": "=d:barriere_file_attente", "r": "l:t2_etagere_vetements_penchee",
+    "3": "l:t3_brancard", "5": "l:t3_sac_secours", "W": "l:t1_chariot_menage", "f": "=d:tableau_blanc", "z": "chaise_bureau_renversee", "J": "=d:jonchee[taille=grand]", "m": "=d:sac_frappe",
+}
+del STA["s_"], STA["m"], STA["f"]
+_G = """
+...................
+.*.......*.......*.
++++d++++++++++d++++
+vvv.vvvv+y.y.+....K
+........d....+.jj.k
+qqq.qqq.+y.y.+..c..
+........+....+.....
+v..*...v+.*..+..*.w
+v.qqq..v+t.t.+T.F..
+vVv.S.vv+.l.l+...W.
+"""
+_D = """
+...................
+.*.......*.......*.
+++d++++++d+++++++++
+a....+vvv.vvvv+y.y.
+a...A+........d....
+..b..+qqq.qqq.+y.y.
+..b..+........+....
+..*..+v..*...v+.*..
+j....+v.qqq..V+.t.t
+jc.5e+v.Sv.vvv+l.l.
+"""
+_H = ["......", "..*...", "......", "......", "......", ".*..*.", "......", "gC..gg", "p....X", "......"]
+
+
+def _tribune():
+    g, d = _G.strip("\n").split("\n"), _D.strip("\n").split("\n")
+    r = ["#" * 22 + "...." + "#" * 22]
+    for i in range(10):
+        m = "_" if i < 2 else "+"
+        r.append("#" + g[i] + m + _H[i] + m + d[i] + "#")
+    return "\n".join(r + ["##hh##hh###hh###oo###" + "#DDDD#" + "###oo###hh##hh###hh##"])
+
+
+@batiment("ville_stade", "public", (64, 24, 58), niveau=2, zones=("tcherno", "belcourt"), cave=3, unique=True,
+          note="stade de quartier : tribune couverte au sud (vestiaires, douches, infirmerie, bureau dessous), pelouse et piste au nord ; un camp d'accueil abandonné occupe une moitié du terrain. Grand emplacement plat de 64 x 58")
+def stade(v, alea, o):
+    b = Ville(v, o.get("palette", ("brique_blanc", "beton", "creme_gris")[int(alea.integers(3))]), 8, 42)
+    P, ox, oz = b.P, b.ox, b.oz
+    P.update(porte="acacia_door", porte_int="birch_door", sol="smooth_stone", dedans="d:enduit_blanc", cloison="d:enduit_blanc", lampe="c:neon_plafond")
+    # terrain : pelouse, piste de cendrée, lignes à la chaux
+    cx, cz = 31.5, 17.0
+    herbe = v.taches((60, 64), 0.22, 3.0)
+    for z in range(1, 42):
+        for x in range(1, 63):
+            v.pose(x, 0, z, "grass_block[snowy=false]")
+            dx, dz = max(0, abs(x - cx) - 15.5), abs(z - cz)
+            q = max((dx * dx + dz * dz) ** 0.5, dz)
+            if 11.5 <= q < 15.6:
+                v.pose(x, 0, z, "coarse_dirt" if herbe[z, x] else "packed_mud")
+            elif 15.6 <= q < 16.3 and z < 34:
+                v.pose(x, 0, z, "smooth_stone")
+    def ligne(x0, z0, x1, z1):
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            for z in range(min(z0, z1), max(z0, z1) + 1):
+                if alea.random() > 0.3:
+                    v.pose(x, 0, z, "snow_block")
+    xa, xb, za, zb = 13, 50, 7, 27
+    for q in ((xa, za, xb, za), (xa, zb, xb, zb), (xa, za, xa, zb), (xb, za, xb, zb), (31, za, 31, zb), (xa, 12, xa + 5, 12), (xa, 22, xa + 5, 22), (xa + 5, 12, xa + 5, 22), (xb - 5, 12, xb, 12), (xb - 5, 22, xb, 22), (xb - 5, 12, xb - 5, 22)):
+        ligne(*q)
+    for i in range(64):
+        t = i / 64 * 6.283
+        ligne(int(round(31 + 4 * np.cos(t))), int(round(17 + 4 * np.sin(t))), int(round(31 + 4 * np.cos(t))), int(round(17 + 4 * np.sin(t))))
+    # buts : l'un debout, l'autre couché
+    for z in (14, 20):
+        v.boite(xa, 1, z, xa, 3, z, "birch_fence")
+    v.boite(xa, 4, 14, xa, 4, 20, "birch_slab[type=bottom]")
+    for z in range(14, 21):
+        if alea.random() > 0.25:
+            v.pose(xa - 1, 1, z, "iron_bars")
+        if alea.random() > 0.4:
+            v.pose(xa - 1, 2, z, "iron_bars")
+    for z in range(14, 21):
+        v.pose(xb + 2, 1, z, "birch_fence")
+    # gradins : huit rangs, bancs de bois sur béton
+    y0 = 34
+    for i in range(8):
+        for z in (y0 + 2 * i, y0 + 2 * i + 1):
+            for x in range(8, 56):
+                for y in range(0, i + 2):
+                    if z < 42 or y == i + 1:
+                        v.pose(x, y, z, "smooth_stone")
+    N = b.etage(_tribune(), 0, 4, STA, bas=1, bande=P["cadre"], plafond="smooth_stone", dessous=0)
+    for z in range(42, 53):
+        for x in range(8, 56):
+            i = min(7, (z - y0) // 2)
+            for y in range(6, i + 1):
+                v.pose(x, y, z, "smooth_stone")
+            v.pose(x, i + 1, z, "smooth_stone")
+    b.sol(1, 4, 8, 10, 0, "d:carrelage_blanc")
+    b.sol(10, 4, 13, 10, 0, "d:carrelage_blanc")
+    b.sol(28, 4, 32, 10, 0, "d:linoleum_vert")
+    b.sol(34, 4, 46, 10, 0, "d:carrelage_blanc")
+    allees = (13, 22, 41, 50)
+    for i in range(8):
+        for x in range(8, 56):
+            z = y0 + 2 * i + 1
+            if x in allees or x + 1 in allees:
+                if i < 7:
+                    v.pose(x, i + 2, z, "stone_brick_stairs[facing=south,half=bottom]")
+            elif not (28 <= x <= 35 and i < 4) and alea.random() > 0.07 and i < 7:
+                v.pose(x, i + 2, z, "spruce_slab[type=bottom]")
+    for x in range(8, 56):                                           # montée depuis la piste, garde-corps du premier rang
+        if x in allees or x + 1 in allees:
+            v.pose(x, 1, y0 - 1, "stone_brick_stairs[facing=south,half=bottom]")
+        elif not 29 <= x <= 34:
+            v.pose(x, 2, y0, "d:garde_corps[north=true]")
+    # tunnel des joueurs : du hall à la pelouse, à ciel ouvert sous les trois premiers rangs
+    for z in range(y0 - 1, 43):
+        for x in (30, 31, 32, 33):
+            for y in range(1, 4):
+                v.pose(x, y, z, "air")
+            v.pose(x, 0, z, "smooth_stone")
+            if z < y0 + 6:
+                for y in range(4, 7):
+                    v.pose(x, y, z, "air")
+        for x in (29, 34):
+            i = (z - y0) // 2
+            if z >= y0:
+                for y in range(1, max(4, i + 2)):
+                    if y <= i + 1 or z >= y0 + 4:
+                        v.pose(x, y, z, P["bas"])
+                if z < y0 + 6:
+                    v.pose(x, i + 2, z, "d:garde_corps[%s=true]" % ("east" if x == 29 else "west"))
+    for x in range(29, 35):
+        v.pose(x, 5, y0 + 6, "d:garde_corps[north=true]")
+    # murs du fond et des côtés, travées ouvertes en haut
+    for x in range(7, 57):
+        for y in range(6, 15):
+            q = (x - 7) % 7
+            v.pose(x, y, 54, P["cadre"] if y in (6, 14) else P["angle"] if q == 0 else "air" if y in (10, 11, 12) and 1 <= q <= 6 else P["mur"])
+            if y in (10,) and 1 <= q <= 6:
+                v.pose(x, y, 54, "d:garde_corps[south=true]")
+    for x in (7, 56):
+        for z in range(y0, 54):
+            i = min(7, (z - y0) // 2)
+            for y in range(0, i + 4):
+                v.pose(x, y, z, P["bas"] if y < 2 else P["mur"])
+            v.pose(x, i + 4, z, avec(P["dalle"], type="bottom"))
+    # toit de tôle en légère pente, poteaux et consoles
+    k = 0
+    for z in range(54, 36, -1):
+        h2 = 28 + (54 - z) // 3
+        for x in range(7, 57):
+            v.pose(x, h2 // 2 + 1, z, avec("d:tole_grise_dalle", type="top" if h2 % 2 else "bottom"))
+        for x in range(10, 57, 9):
+            if v.libre(x, h2 // 2, z):
+                v.pose(x, h2 // 2, z, "polished_deepslate" if z > 40 else "polished_deepslate_slab[type=top]")
+    for x in range(10, 57, 9):
+        v.boite(x, 9, 51, x, 14, 51, "polished_deepslate")
+        for i in range(4):
+            v.pose(x, 11 + i, 50 - i, "polished_deepslate_stairs[facing=south,half=top]")
+    # entrée sur la rue
+    v.boite(26, 0, 55, 37, 0, 57, "smooth_stone")
+    for x in (27, 36):
+        b.colonne(x, 56, 1, 4, P["colonne"])
+    v.boite(26, 5, 55, 37, 5, 57, P["cadre"])
+    b.enseigne("STADE", 14, 8, 13, "snow_block", "d:beton_peint_vert")
+    # clôture : mur bas à pilastres, deux brèches, grand portail à l'ouest
+    for x in range(0, 64):
+        for z in (0, 55):
+            if 7 <= x <= 56 and z == 55:
+                continue
+            _mur(v, P, x, z, x % 7 == 0)
+    for z in range(1, 55):
+        for x in (0, 63):
+            _mur(v, P, x, z, z % 7 == 0)
+    for z in range(36, 41):
+        for y in range(1, 4):
+            v.pose(0, y, z, "air")
+        v.pose(0, 0, z, "smooth_stone")
+    v.pose(0, 1, 36, "d:barrage_routier[facing=west]")
+    for bx, bz, r in ((44, 0, 4), (63, 12, 3), (0, 10, 2)):          # murs écroulés
+        for q in range(-r, r + 1):
+            x, z = (bx + q, bz) if bz == 0 else (bx, bz + q)
+            for y in range(1 + abs(q) // 2, 4):
+                v.pose(x, y, z, "air")
+    for x in list(range(1, 7)) + list(range(57, 63)):
+        for z in range(42, 55):
+            v.pose(x, 0, z, "gravel" if herbe[z, x] else "coarse_dirt" if (x + z) % 7 == 0 else "grass_block[snowy=false]")
+    # pylônes d'éclairage
+    for x, z, f in ((3, 3, "south"), (60, 3, "south"), (3, 33, "north"), (60, 33, "north")):
+        v.boite(x, 0, z, x, 16, z, "d:treillis_acier")
+        for a in (-1, 0, 1):
+            v.pose(x + a, 17, z, "polished_deepslate")
+            v.pose(x + a, 17, z + (1 if f == "south" else -1), "d:projecteur[facing=%s,pose=mur]" % f)
+    # tableau d'affichage
+    for x in (22, 41):
+        v.boite(x, 1, 2, x, 3, 2, "polished_deepslate")
+    v.boite(20, 4, 1, 43, 10, 2, "polished_deepslate")
+    b.enseigne("2 - 1", 15, 5, -40, "snow_block", None)
+    camp(v, b, alea)
+    b.fondations(N)
+    v.entree(31, 57, "south", 1)
+    v.entree(0, 38, "west", 1, principale=False)
+    b.finir(total=34, niveau=3)
+
+
+def _mur(v, P, x, z, pilier):
+    v.pose(x, 0, z, P["bas"])
+    for y in (1, 2):
+        v.pose(x, y, z, P["cadre"] if pilier else P["mur"])
+    v.pose(x, 3, z, P["cadre"] if pilier else avec(P["dalle"], type="bottom"))
+    if pilier:
+        v.pose(x, 4, z, avec(P["dalle"], type="bottom"))
+
+
+def camp(v, b, alea):
+    """Camp d'accueil monté sur la pelouse : deux grandes tentes, lits de camp, tri des blessés, barrières."""
+    for x0, z0, plein in ((35, 8, True), (35, 19, False)):
+        x1, z1 = x0 + 11, z0 + 6
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                v.pose(x, 0, z, "d:tole_larmee" if 0 < z - z0 < 6 and 0 < x - x0 < 11 and alea.random() > 0.15 else "coarse_dirt")
+            if not plein and x > x0 + 6:
+                continue
+            for k in range(4):                                       # toile à deux pans
+                for z, f in ((z0 + k, "south"), (z1 - k, "north")):
+                    v.pose(x, 3 + k if k < 3 else 5, z, "d:bache_kaki_escalier[facing=%s,half=bottom]" % f if k < 3 else "d:bache_kaki_dalle[type=top]")
+            for z in (z0, z1):
+                for y in (1, 2):
+                    v.pose(x, y, z, "d:bache_kaki" if alea.random() > 0.1 else "air")
+        for z in range(z0 + 1, z1):                                  # pignons ouverts au milieu
+            for x in (x0, x1 if plein else x0 + 6):
+                for y in range(1, 3 + min(z - z0, z1 - z, 2)):
+                    if abs(z - z0 - 3) > 1:
+                        v.pose(x, y, z, "d:bache_kaki")
+        for i in range(4 if plein else 2):
+            for z, f in ((z0 + 1, "south"), (z1 - 1, "north")):
+                x = x0 + 2 + 2 * i
+                if v.libre(x, 1, z):
+                    v.meuble(x, 1, z, "lit_camp_militaire", f) if alea.random() < 0.75 else v.meuble(x, 1, z, "pied_perfusion", f)
+        for x in (x0 + 3, x0 + 8):
+            if plein or x < x0 + 6:
+                v.pose(x, 4, z0 + 3, "d:lampe_suspendue[taille=petit]")
+    for x, z, n, f in ((44, 9, "soins2_etagere_medicale", "south"), (44, 13, "soins3_cartons_medicaux_eventres", "north"), (43, 9, "soins2_chariot_soins_renverse", "south"), (37, 23, "t3_caisse_securite_civile", "north"),
+                       (45, 21, "t3_caisses_militaires_renversees", "west"), (47, 24, "t2_cartons_eventres", "north"), (48, 11, "t3_brancard", "west"), (49, 17, "t3_jerricans_essence", "west"), (33, 15, "t2_tente_igloo", "south"),
+                       (28, 9, "t2_sac_randonnee", "south"), (24, 24, "t1_valise_ouverte", "north"), (46, 16, "nourriture3_caisse_nourriture", "south")):
+        if v.libre(x, 1, z):
+            v.conteneur(x, 1, z, n, f)
+    for x, z in ((25, 8), (21, 11)):
+        v.meuble(x, 1, z, "tente_igloo", "south")
+    for x in range(33, 48):
+        if x not in (39, 40, 41) and v.libre(x, 1, 5) and alea.random() > 0.15:
+            v.pose(x, 1, 5, "d:barriere_file_attente")
+    for x, z in ((50, 30), (12, 29), (44, 31)):
+        v.pose(x, 1, z, "d:banc_parc[facing=north]")

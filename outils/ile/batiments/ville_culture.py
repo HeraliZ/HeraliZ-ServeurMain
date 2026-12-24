@@ -55,7 +55,7 @@ def cinema(v, alea, o):
                 for y in range(h + 1, 10):
                     v.pose(X(x), y, Z(z), "air")
                 if z >= 6 and (z - 5) % 3 == 1 and x not in (x0, x1, cx) and alea.random() > 0.07:
-                    v.pose(X(x), h + 1, Z(z), "mangrove_stairs[facing=south,half=bottom]")
+                    v.pose(X(x), h + 1, Z(z), "red_nether_brick_stairs[facing=south,half=bottom]")
             if (z - 5) % 3 == 0 and z >= 8:                           # marches des allées
                 for x in (x0, cx, x1):
                     v.pose(X(x), h, Z(z), "d:tole_larmee_escalier[facing=south,half=bottom]")
@@ -149,6 +149,12 @@ def cinema(v, alea, o):
     b.fondations(N)
     b.user(2, 9, 0.04)
     v.entree(X(14), zf + 5, "south", 1)
+    for x, f in ((1, "east"), (13, "west"), (16, "east"), (28, "west")):     # appliques des salles : une sur deux tient encore
+        for i, z in enumerate((4, 10, 16)):
+            if v.libre(X(x), 7, Z(z)):
+                v.pose(X(x), 7, Z(z), "c:applique_laiton[facing=%s,lit=%s]" % (f, "true" if (i + x) % 2 else "false"))
+    import _degats as DG
+    DG.trou_toit(v, X(4), Z(9), rayon=3)                             # la petite salle a perdu un morceau de toit
     b.finir(total=18, niveau=1)
 
 

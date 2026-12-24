@@ -1,0 +1,370 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 84.0 75.75 645.0 215 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 84.0 0 645.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 215 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    215,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_stade"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 226.0 75.83 612.0 270 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 226.0 0 612.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_supermarche"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 233.0 74.20 545.0 175 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 233.0 0 545.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 175 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    175,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_pont_neuf"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 52.0 77.33 306.0 80 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 52.0 0 306.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 80 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    80,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_ferme"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 540.0 68.33 1199.0 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 540.0 0 1199.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_portail"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 458.0 69.08 1296.0 180 -14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 458.0 0 1296.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_distillation_sol"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 500.0 101.00 1310.0 130 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 500.0 0 1310.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 130 14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    130,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_distillation_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 512.0 79.13 1338.0 40 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 512.0 0 1338.0 positioned over motion_blocking_no_leaves run tp @j ~ ~10.38 ~ 40 10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    40,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_cuves"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 508.0 69.45 1362.0 110 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 508.0 0 1362.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 110 -10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    110,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_cuve_eventree"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 462.0 68.83 1307.0 0 -14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 462.0 0 1307.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    -14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_spheres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 392.0 69.08 1286.0 84 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 392.0 0 1286.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 84 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    84,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_appontement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 330.0 71.08 1276.0 100 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    100,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_bras_chargement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 500.0 69.58 1400.0 60 -30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 500.0 0 1400.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 -30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    60,
+    -30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_torchere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 534.0 73.98 1262.0 100 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    100,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_salle_controle"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

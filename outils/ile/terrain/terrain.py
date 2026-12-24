@@ -83,12 +83,15 @@ def barrage(h, riv, lacs):
     return dict(de=p[:2], a=q[:2], eau=niv + MER, pied=int(v["h"][i] + MER), couronne=niv + MER + 2, epaisseur=9)
 
 
-def libres(n=N):
+LISSER = [(-1190, -776, 40)]                                         # (x, z, rayon) : petites marches rectilignes à gommer à la main, hors zones gelées
+
+
+def libres(n=N, marge=(45, 95)):
     """0 dans les zones gelées depuis le 24/12 à 8 h 13 (cercle + 40 blocs : les villes sont dessinées dessus), 1 dehors, fondu sur 50 blocs."""
     zz, xx = np.mgrid[0:n, 0:n].astype(f32) - f32(2048); o = np.ones((n, n), f32)
     for q in PL.ZONES + PL.HAMEAUX:
         r = q["r"]; i, j = q["z"] + 2048, q["x"] + 2048; k = r + 100; s = (slice(max(0, i - k), min(n, i + k)), slice(max(0, j - k), min(n, j + k)))
-        o[s] = np.minimum(o[s], lisse(r + 45, r + 95, np.hypot(xx[s] - q["x"], zz[s] - q["z"])))
+        o[s] = np.minimum(o[s], lisse(r + marge[0], r + marge[1], np.hypot(xx[s] - q["x"], zz[s] - q["z"])))
     return o
 
 
@@ -101,16 +104,17 @@ def elargir(s, m, marge=120, n=N):
 
 def ruisseaux(h, eau, L, n2, libre):
     """Second passage : les filets d'eau en amont des rivières (rien d'autre ne bouge à plus de 24 blocs d'eux)."""
-    n = h.shape[0]; ident = np.zeros((n, n), np.int32); W, V = [0.0], [0]
+    n = h.shape[0]; ident = np.zeros((n, n), np.int32); W, V, LS = [0.0], [0], [0.0]
     for q in L:
-        i, j = np.floor(q["z"] + 2048).astype(int), np.floor(q["x"] + 2048).astype(int); o = len(W); W += q["w"].tolist(); V += q["n"].tolist()
+        i, j = np.floor(q["z"] + 2048).astype(int), np.floor(q["x"] + 2048).astype(int); o = len(W); W += q["w"].tolist(); V += q["n"].tolist(); LS += nd.gaussian_filter1d(q["n"].astype(float), 9, mode="nearest").tolist()
         c = ident[i, j] == 0; ident[i[c], j[c]] = np.arange(o, o + len(i))[c]
     if not L: return h, eau
-    W, V = np.array(W, f32), np.array(V, np.int16)
-    dist, (ii, jj) = nd.distance_transform_edt(ident == 0, return_indices=True); q = ident[ii, jj]; w, wl = W[q], V[q].astype(f32)
+    W, V, LS = np.array(W, f32), np.array(V, np.int16), np.array(LS, f32)
+    dist, (ii, jj) = nd.distance_transform_edt(ident == 0, return_indices=True); q = ident[ii, jj]; w, wl, ws = W[q], V[q].astype(f32), LS[q]
     e = dist.astype(f32) - w * (1 + 0.20 * n2); ec = np.clip(e, 0, None); pres = (e < 24) & (eau < -90) & (libre > 0.01)
-    rive = wl + 0.125 * ec + 0.09 * np.clip(ec - 3, 0, None); t = np.clip((e - 1.0) / 11, 0, 1); t = t * t * (3 - 2 * t)
-    berge = np.minimum(rive, wl + 0.8) + (np.minimum(h, rive + 0.75 * np.clip(ec - 3, 0, None)) - np.minimum(rive, wl + 0.8)) * t
+    wt = wl + (ws - wl) * lisse(1.0, 9.0, e); rive = wt + 0.125 * ec + 0.09 * np.clip(ec - 3, 0, None); t = np.clip((e - 1.0) / 11, 0, 1); t = t * t * (3 - 2 * t)
+    berge = np.minimum(rive, wt + 0.8) + (np.minimum(h, rive + 0.75 * np.clip(ec - 3, 0, None)) - np.minimum(rive, wt + 0.8)) * t
+    berge = berge + (h - berge) * lisse(11, 24, e)
     neuf = np.where(e > 0, berge, wl - np.maximum((0.55 + 0.42 * w) * np.clip(1 - (dist / np.maximum(w * 1.1, 0.5)) ** 2, 0, 1), 0.5))
     h = np.where(pres, h + (neuf - h) * libre, h).astype(f32); eau = np.where(pres & (e <= 0) & (libre > 0.99), wl, eau).astype(np.int16)
     return h, eau
@@ -215,7 +219,7 @@ def etape3(seuil=60000.0):
     r_ = barrage(h, riv, lacs)
     if r_: ouvrages["barrage"] = r_
     # ---------------------------------------------------------------- rivières
-    libre = libres()
+    libre = libres(); hors = libres(marge=(40, 52))
     ident = np.zeros((n, n), np.int32); W, L, PE, LS = [0.0], [0], [0.0], [0.0]
     for q in riv:
         if q is None: continue
@@ -236,8 +240,9 @@ def etape3(seuil=60000.0):
     h = np.where((e_ > 0) & (e_ < 95), np.minimum(h, wt + rive + mix(0.52, 1.9, gorge) * np.clip(ec - 4.0, 0, None)), h)
     h = np.where(e_ < F + 2, np.where(e_ > 0, plaine + (h - plaine) * bl, wl - np.maximum(prof, 0.6)), h).astype(f32)
     eau = np.where(e_ <= 0, wl, -99).astype(np.int16)
-    axe = nd.gaussian_filter(((np.hypot(*np.gradient(dist)) < 0.80) & (e_ > 8) & (e_ < 95)).astype(f32), 4) * libre       # crête trop droite entre deux versants : adoucie
-    h = (h + (nd.gaussian_filter(h, 4) - h) * np.clip(axe * 3.5, 0, 1)).astype(f32); del axe, wt
+    axe = 1.6 * nd.gaussian_filter(((np.hypot(*np.gradient(nd.gaussian_filter(dist, 1.6))) < 0.94) & (e_ > 8) & (e_ < 95)).astype(f32), 4) * libre       # crête trop droite entre deux versants : adoucie
+    h = (h + (nd.gaussian_filter(h, 6) - h) * np.clip(axe * 3.5, 0, 1)).astype(f32); del axe, wt
+    for x, z, r in LISSER: s = (slice(z + 2048 - r, z + 2048 + r), slice(x + 2048 - r, x + 2048 + r)); h[s] += (nd.gaussian_filter(h[s], 5, mode="nearest") - h[s]) * lisse(r, r * 0.6, np.hypot(xx[s] - x, zz[s] - z)) * hors[s]
     del plaine, bl, F, prof, pe, rive, ec, gorge; dire("rivières creusées")
     for s, m, lv, nom in lacs:
         s, m = elargir(s, m)
@@ -305,7 +310,8 @@ def matieres(o):
     fo *= lisse(1.05, 0.70, g) * lisse(112, 84, h) * (1 - o["zw"]) * lisse(3, 12, d) * lisse(0.8, 6, o["e"])
     fo *= clairieres(h); fo = np.where(des > 0.5, 0.0, fo); fo = np.where(mort, np.maximum(fo * 0.6, 0.22), fo)
     m = np.full((N, N), MA.HERBE, np.uint8)
-    m[fo + 0.35 * br + 0.2 * mo > 0.66] = MA.LITIERE; m[(m == MA.LITIERE) & (sec < -0.16) & (br > 0.10)] = MA.MOUSSE
+    m[(fo + 0.35 * br + 0.2 * mo > 0.66) & (g < 0.62 + 0.25 * br)] = MA.LITIERE; m[(fo > 0.45) & (g >= 0.70) & (mo + br > -0.02)] = MA.MOUSSE        # sur les pentes : herbe et mousse
+    m[(m == MA.LITIERE) & (sec < -0.16) & (br > 0.10)] = MA.MOUSSE
     m[(sec + 0.16 * br > 0.13) & (fo < 0.35)] = MA.HERBE_SECHE
     pied = nd.maximum_filter(g, 9) > 1.45                                     # terre et cailloux : au pied et au bord des parois seulement
     m[(g + 0.30 * br > 1.02)] = MA.TERRE
@@ -346,7 +352,8 @@ def finir(o, m, g):
     h = o["h"]; terre = o["d"] > 0; eau = o["eau"]
     doux = nd.gaussian_filter(h, 1.3); k = lisse(1.1, 0.5, g); lisse_ = h + (doux - h) * k
     lisse_ = np.where((eau > -90), h, lisse_)
-    S = lisse_ + 0.0                                                  # 0 : le dessus du sol est au ras du dessus du bloc y 62
+    # hors des zones gelées, un léger bruit (deux huitièmes) sur les pentes : les marches ne s'alignent plus en hachures
+    S = lisse_ + np.where((eau > -90) | (o["e"] < 2.5), 0, B.champ(N, 1.0, 5.5, GRAINE + 100, 2) * 0.62 * lisse(0.16, 0.42, g) * lisse(1.3, 0.95, g) * o["libre"])
     y = np.floor(S).astype(np.int16); fr = S - y
     n = np.floor(fr * 8 + 0.5).astype(np.int16); y[n == 8] += 1; n[n == 8] = 0
     raide = g > 1.0

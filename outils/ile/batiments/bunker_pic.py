@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
-from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, bruit3, roche, grotte, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, suspendu, combler, oublier, etancher, paroi)  # noqa: E402
+from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, bruit3, roche, grotte, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, suspendu, combler, oublier, etancher, paroi, sans_flottants)  # noqa: E402
 from _salles import porte_bunker  # noqa: E402
 
 BAS, SOL, HAUT, CIME = -8, 0, 8, 16          # planchers des quatre niveaux
@@ -22,7 +22,7 @@ BP, GRIS, BLANC = "d:beton_polaire", "d:panneau_polaire_gris", "d:panneau_polair
 LARME, ACIER, RAYURES = "d:tole_larmee", "d:treillis_acier", "magenta_concrete"
 MARCHE = "d:tole_larmee_escalier"
 LABO = dict(mur=BLANC, bas=GRIS, sol="d:linoleum_gris", plafond="d:plafond_dalles")
-BETON = dict(mur=BP, bas=GRIS, sol="light_gray_concrete", plafond=BP)
+BETON = dict(mur=BP, bas=GRIS, sol=BP, plafond=BP)
 ARCT, ME, BU = "d:porte_arctique", "b:metal_door", "b:door_bunker"
 
 
@@ -34,9 +34,12 @@ def bunker_pic(v, alea, o):
     creuser(v, S, alea)
     for b in ((32, -1, 3, 63, 7, 24), (28, 7, 3, 67, 15, 24), (26, -10, 22, 69, -1, 57), (66, -10, 25, 91, -1, 53), (26, 0, 22, 69, 16, 56)):
         etancher(v, *b)
+        sans_flottants(v, *b)
     PAROI = o.get("paroi") or {"stone": "tuff", "andesite": "stone", "tuff": "deepslate"}
     for b in ((6, -13, 3, 91, 7, 56), (28, 8, 3, 67, 15, 56), (25, 16, 28, 58, 23, 50)):
         paroi(v, *b, PAROI)
+    soutenements(v)
+    puits_de_jour(v)
     tour(v)
     portes(v, S)
     if not o.get("vide"):
@@ -48,6 +51,9 @@ def bunker_pic(v, alea, o):
     combler(v)
     verdure(v, alea, not o.get("nue"))
     v.notes["sol"] = "enterre"
+
+
+PIERRES = tuple(B.ID(k) for k in ("stone", "andesite", "tuff", "deepslate"))
 
 
 # ================================================================================================ la roche
@@ -85,7 +91,7 @@ def creuser(v, S, al):
         v.a[y + v.cave, 68:102][w] = 1
     # ---- niveau d'entrée
     S["sas"] = Salle(v, 41, 57, 54, 66, SOL, 5, mur=BP, bas=GRIS, sol=LARME, plafond=BP, nom="Sas")
-    S["caverne"] = grotte(v, al, 30, 26, 65, 53, SOL, 14, 2.6, 5.0, "light_gray_concrete", "gravel", nom="Grande caverne")
+    S["caverne"] = grotte(v, al, 30, 26, 65, 53, SOL, 14, 2.6, 5.0, BP, "gravel", nom="Grande caverne")
     passage(v, 45, 53, 50, 56, SOL, 4, sol=LARME)
     couloir(v, 8, 38, 29, 40, SOL)
     couloir(v, 66, 38, 87, 40, SOL)
@@ -96,7 +102,7 @@ def creuser(v, S, al):
     S["douches"] = Salle(v, 69, 43, 72, 54, SOL, 4, mur=BLANC, bas=BLANC, sol=LARME, plafond=BLANC, nom="Sas de la salle blanche")
     S["blanche"] = Salle(v, 75, 43, 87, 54, SOL, 4, mur=BLANC, bas=BLANC, sol="d:carrelage_blanc", plafond=BLANC, nom="Salle blanche")
     S["serveurs"] = grotte(v, al, 36, 6, 59, 21, SOL, 6, 1.6, 1.8, "d:sol_technique", "d:sol_technique", nom="Serveurs")
-    passage(v, 45, 22, 50, 26, SOL, 4, sol="light_gray_concrete")
+    passage(v, 45, 22, 50, 26, SOL, 4, sol=BP)
     # ---- passerelle
     S["archives"] = grotte(v, al, 32, 6, 63, 21, HAUT, 5, 1.2, 1.0, "polished_deepslate", "polished_deepslate", nom="Archives")
     passage(v, 45, 22, 50, 25, HAUT, 3, sol=LARME)
@@ -107,15 +113,15 @@ def creuser(v, S, al):
     S["palier"] = Salle(v, 40, 30, 55, 47, CIME, 5, **BETON, nom="Palier de la cime")
     couloir(v, 26, 38, 39, 40, CIME)
     S["observatoire"] = Salle(v, 9, 26, 25, 52, CIME, 6, mur=BP, bas=GRIS, sol="d:moquette_grise", plafond=BP, nom="Observatoire")
-    passage(v, 26, 38, 26, 40, CIME, 4, sol="light_gray_concrete")
+    passage(v, 26, 38, 26, 40, CIME, 4, sol=BP)
     # ---- fond
     S["specimens"] = grotte(v, al, 30, 26, 65, 53, BAS, 5, 2.0, 1.2, BP, "gravel", nom="Hall des spécimens")
     couloir(v, 8, 38, 29, 40, BAS)
     for i, x in enumerate((8, 15, 22)):
         for j, z in enumerate((31, 43)):
             S["cellule%d" % (i * 2 + j)] = Salle(v, x, z, x + 4, z + 4, BAS, 3, mur=BLANC, bas=BLANC, sol=GRIS, plafond=BLANC, nom="Confinement %d" % (i * 2 + j + 1))
-    S["machines"] = grotte(v, al, 69, 28, 87, 50, BAS, 5, 1.4, 1.0, "light_gray_concrete", "gravel", nom="Machines")
-    passage(v, 66, 38, 69, 41, BAS, 4, sol="light_gray_concrete")
+    S["machines"] = grotte(v, al, 69, 28, 87, 50, BAS, 5, 1.4, 1.0, BP, "gravel", nom="Machines")
+    passage(v, 66, 38, 69, 41, BAS, 4, sol=BP)
     S["froid"] = Salle(v, 36, 10, 59, 22, BAS, 4, mur=BLANC, bas=GRIS, sol=LARME, plafond=BLANC, nom="Chambre froide")
     boyau(v)
 
@@ -123,7 +129,7 @@ def creuser(v, S, al):
 def couloir(v, x0, z0, x1, z1, f, h=4):
     """Galerie dans la roche : parois nues, plancher de béton, arceaux d'acier tous les cinq blocs."""
     v.vide(x0, f + 1, z0, x1, f + h, z1)
-    v.boite(x0, f, z0, x1, f, z1, "light_gray_concrete")
+    v.boite(x0, f, z0, x1, f, z1, BP)
     for x in range(x0 + 2, x1, 5):
         for z in (z0 - 1, z1 + 1):
             v.boite(x, f + 1, z, x, f + h, z, ACIER)
@@ -224,6 +230,46 @@ def tour(v):
         garde(v, 52, CIME + 1, z, "o")
     for x in range(46, 52):
         garde(v, x, CIME + 1, 44, "n") if v.libre(x, CIME + 1, 44) else None
+
+
+def soutenements(v):
+    """Murs de béton coulés contre la roche de la grande caverne, autour des quatre passages : la paroi brute reste apparente dans les angles."""
+    for x0, x1, z0, z1, h in ((29, 29, 32, 46, 7), (66, 66, 32, 46, 7), (39, 56, 24, 25, 7), (39, 56, 54, 55, 7)):
+        for y in range(1, h + 1):
+            for z in range(z0, z1 + 1):
+                for x in range(x0, x1 + 1):
+                    if v.lire(x, y, z) in PIERRES or v.lire(x, y, z) == 1 and not (45 <= x <= 50 and y <= 4 or 38 <= z <= 40 and y <= 4 and not 39 <= x <= 56):
+                        v.pose(x, y, z, BP if y > 1 else GRIS)
+    for x in (29, 66):                                                           # arceaux et linteaux d'acier
+        for z in (32, 36, 42, 46):
+            v.boite(x, 1, z, x, 7, z, ACIER)
+        v.boite(x, 7, 32, x, 7, 46, ACIER)
+    for z in (25, 54):
+        for x in (39, 43, 52, 56):
+            v.boite(x, 1, z, x, 7, z, ACIER)
+        v.boite(39, 7, z, 56, 7, z, ACIER)
+
+
+def puits_de_jour(v):
+    """Cheminée naturelle de la voûte jusqu'au ciel, fermée en haut par deux grilles : la lumière du jour tombe dans la caverne, personne n'y passe."""
+    z, x = np.mgrid[40:53, 53:66]
+    for y in range(9, v.h - 1):
+        cx, cz = 59.5 - (y - 9) * 0.05, 46.0 + math.sin(y * 0.35) * 0.8
+        r = 3.1 + 0.5 * math.sin(y * 0.8) - max(0, y - 13) * 0.02
+        w = np.hypot(x - cx, z - cz) <= r
+        s = v.a[y + v.cave, 40:53, 53:66]
+        roc = np.isin(s, [B.ID("stone"), B.ID("andesite"), B.ID("tuff"), B.ID("deepslate")])
+        s[w & (roc | (s == 1))] = 1
+    pris = v.a[v.cave:, 40:53, 53:66]
+    for zz in range(40, 53):
+        for xx in range(53, 66):
+            col = v.a[v.cave + 9:, zz, xx]
+            if (col == 1).sum() > 6 and math.hypot(xx - 59.3, zz - 46) <= 4.3:
+                haut = max((k for k in range(9, v.h) if any(v.lire(xx + a, k, zz + b) > 1 for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2) if v.dedans(xx + a, k, zz + b))), default=0)
+                for k in (min(haut, 24) - 3, min(haut, 24) - 5):
+                    if v.lire(xx, k, zz) == 1:
+                        v.pose(xx, k, zz, "d:grille_toit")
+    del pris
 
 
 def portes(v, S):
@@ -346,7 +392,8 @@ def p_caverne(v, S):
     s.dallage(23, 12, 35, 14, LARME)
     s.dallage(15, 0, 20, 8, LARME)
     s.dallage(15, 19, 20, 19, RAYURES)
-    for x, z, f in ((2, 13, "west"), (33, 11, "east"), (5, 12, "north"), (30, 24, "south"), (17, 2, "north")):
+    for x, z, f in ((2, 13, "west"), (33, 11, "east"), (5, 12, "north"), (30, 24, "south"), (17, 2, "north"), (12, 1, "north"), (23, 1, "north"), (1, 18, "west"), (34, 18, "east"), (12, 26, "south"),
+                    (22, 26, "south"), (1, 5, "west"), (34, 5, "east")):
         if v.libre(s.x0 + x, SOL + 1, s.z0 + z):
             s.a(x, z, "d:projecteur[pose=sol]", f)
     # lampes sur pied, tubes pendus, stalactites
@@ -866,6 +913,11 @@ def aire(v, alea):
     v.a[1 + v.cave:14 + v.cave, 75:100][:, dalle[75:100] | (np.abs(x[75:100] - 47.5) < 21)] = np.where(
         np.isin(v.a[1 + v.cave:14 + v.cave, 75:100][:, dalle[75:100] | (np.abs(x[75:100] - 47.5) < 21)], (0,)), 1, v.a[1 + v.cave:14 + v.cave, 75:100][:, dalle[75:100] | (np.abs(x[75:100] - 47.5) < 21)])
     v.a[v.cave][dalle] = B.ID("d:beton_piste")
+    from scipy import ndimage as nd
+    bord = dalle & ~nd.binary_erosion(dalle, iterations=2)                       # soutènement : la dalle ne flotte pas là où le terrain descend
+    for y in range(-13, 0):
+        s = v.a[y + v.cave]
+        s[bord & (s < 2)] = B.ID(BP)
     d = np.hypot(x - 47.5, z - 85.5)
     v.a[v.cave][dalle & (np.abs(d - 7) <= 0.55)] = B.ID("d:marquage_jaune")
     v.a[v.cave][dalle & (z == 85) & (np.abs(x - 47.5) <= 3) | dalle & (z == 86) & (np.abs(x - 47.5) <= 3)] = B.ID("d:marquage_blanc")
@@ -896,7 +948,7 @@ def aire(v, alea):
     objet(v, 28, 1, 79, "cartons_eventres", "south")
     objet(v, 26, 1, 84, "t4_etabli_outils", "east") if False else objet(v, 26, 1, 84, "t5_caisse_transmissions", "east")
     # guérite et barrière
-    v.piece(62, 0, 90, 66, 4, 94, mur=BP, sol="light_gray_concrete", plafond=BP)
+    v.piece(62, 0, 90, 66, 4, 94, mur=BP, sol=BP, plafond=BP)
     v.boite(62, 2, 91, 62, 3, 93, "glass_pane")
     v.boite(63, 2, 94, 65, 3, 94, "glass_pane")
     v.porte(64, 1, 90, ME, "north", ouverte=True)
@@ -924,11 +976,12 @@ def aire(v, alea):
     # grillage sur les côtés de l'aire
     for b in range(80, 99):
         for a in (22, 73):
-            if v.lire(a, 1, b) < 2 and b not in (88, 89):
+            if v.lire(a, 1, b) < 2 and not (a == 73 and 85 <= b <= 91):          # le chemin arrive par ce côté
                 v.pose(a, 0, b, BP)
                 v.pose(a, 1, b, "d:grillage")
                 v.pose(a, 2, b, "d:grillage_haut")
     v.entree(49, 98, "south")
+    v.entree(72, 88, "east", principale=False)
     oublier(v, 25, 4, 78, 32, 14, 85)
     oublier(v, 61, 5, 89, 67, 14, 95)
 

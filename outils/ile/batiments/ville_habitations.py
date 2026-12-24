@@ -346,3 +346,128 @@ def ville_bureaux(v, alea, o):
     b.fondations(N[0])
     v.entree(ox + 11, oz + 20, "south", 1)
     b.finir(total=38, niveau=2)
+
+
+# petit immeuble de bureaux : cabinet médical au rez-de-chaussée, trois plateaux, toit accessible
+MED = dict(BUR, a="armoire_pharmacie", A="l:soins2_etagere_medicale_penchee", b="lit_hopital", e="chariot_soins_renverse", M="etagere_archives", q="=d:siege_gare", T="table_basse", J="l:t1_coffre_jouets", E="l:soins2_cartons_medicaux_eventres")
+PB0 = """
+#oo##oo##hh##oo##oo#
+#jj..aa+....+a.A.l.#
+#.c....+....+......#
+#......+....+b..b.e#
+#b....*+....+.*....#
+#......+....+....E.#
+#++d++++....++++d++#
+#..................#
+#.*......*......*..#
+#+++d+++....+d+++++#
+#MM..uu+....+......#
+#....uu+....+qqq.q.#
+#..*...+gg..+...*..#
+#jj.K..+....+.T..qq#
+#.c..kp+....+p.J..p#
+#oo##oo##DD##oo##oo#
+"""
+PBE = ["""
+#OOOOOO##oo##OOOOOO#
+#jj.jj.+ssss+jj.jjK#
+#.c..c.+ssss+.c..c.#
+#......+ssss+......#
+#jj.Jj.+ssss+jj.jj.#
+#.c..z.+....+.c....#
+#...*..+....+...*..#
+O......d....d......O
+O......++++++......O
+Ojj.jj.+t.l.+.jj.jjO
+O.c..c.+++d++..c..cO
+O........*.........O
+OKK.jj..p...jj.jj..O
+O....c..z....c..c..O
+#Y.3.............X.#
+#OOOOOOOOOOOOOOOOOO#
+""", """
+#OOOOOO##oo##OOOOOO#
+#EE....+ssss+aa.aa.#
+#.NNNN.+ssss+......#
+#cNNNN.+ssss+aa.AA.#
+#.NNNNc+ssss+...v..#
+#..z...+....+uu.aa.#
+#...*..+....+uu*..y#
+#+i__i++....+++d+++#
+O..................O
+O.*......*......*..O
+#+++d++++d++++d++++#
+#.jj..K+t.l+KK..aa.#
+#..c..K+...+.......#
+#...*..+.*.+...*.jj#
+#CC.8.p+...+JJ.v.c.#
+#OOOOOO#hhh#OOOOOOO#
+""", """
+#OOOOOO##oo##OOOOOO#
+#RrRr.k+ssss+5..5.6#
+#......+ssss+......#
+#..V...+ssss+.....4#
+#Qr.T..+ssss+5..1..#
+#..T...+....+......#
+#...*.2+....+..*..1#
+#++d++++....++++d++#
+O..................O
+O.*...........*....O
+Ojj.jj..NNNNNN..jj.O
+O.c..z..NNNNNN..c..O
+O.......cccc.c.....O
+OJj.jj......7....S.O
+#.v....WW.......EE.#
+#OOOOOOOOOOOOOOOOOO#
+"""]
+
+
+@batiment("ville_petits_bureaux", "commerce", (24, 26, 20), niveau=2, zones=("tcherno", "belcourt", "vertigny"), cave=3,
+          note="petit immeuble de bureaux de quatre niveaux (planchers à 0, 5, 9 et 13, toit à 17) : cabinet médical et salle d'attente, plateau, salle de réunion et archives, étage occupé ; toit accessible")
+def petits_bureaux(v, alea, o):
+    b = Ville(v, o.get("palette", ("claire_gris", "gris_blanc", "sable_blanc", "brique_gris")[int(alea.integers(4))]), 2, 2)
+    P, ox, oz = b.P, b.ox, b.oz
+    P.update(porte="birch_door", porte_int="bamboo_door", dedans="d:enduit_blanc", cloison="d:enduit_blanc", lampe="c:neon_plafond", vitre="gray_stained_glass_pane")
+    N = [b.etage(PB0, 0, 4, MED, sol="d:linoleum_vert", bas=1, bande=P["bas"])]
+    b.sol(1, 7, 18, 8, 0, "smooth_stone")
+    b.sol(8, 9, 11, 14, 0, "smooth_stone")
+    b.sol(13, 1, 18, 5, 0, "d:carrelage_blanc")
+    ordre = [int(q) for q in alea.permutation(3)]
+    for i in range(3):
+        t = PBE[ordre[i]]
+        if i > 0:
+            l = t.strip("\n").split("\n")
+            l[5] = l[5][:8] + "ssss" + l[5][12:]
+            t = "\n".join(l)
+        N.append(b.etage(t, 5 + 4 * i, 3, butin(BUR, alea, 0.45), sol="d:moquette_grise", bande=P["cadre"], casse=0.1))
+        if ordre[i] == 2:
+            b.sol(1, 1, 6, 6, 5 + 4 * i, "d:sol_technique")
+            b.peindre(0, 0, 7, 7, 6 + 4 * i, 8 + 4 * i, "d:mur_serveurs")
+        if ordre[i] == 1:
+            b.sol(8, 11, 10, 14, 5 + 4 * i, "d:carrelage_blanc")
+        if ordre[i] == 0:
+            b.sol(8, 9, 11, 9, 5 + 4 * i, "d:carrelage_blanc")
+    niv = [0, 5, 9, 13, 17]
+    yt = niv[-1]
+    b.terrasse(N[-1], yt, "smooth_stone", 1, P["dalle"], P["cadre"], corniche=False)
+    v.boite(ox + 7, yt, oz, ox + 12, yt + 4, oz + 8, P["mur"])
+    v.vide(ox + 8, yt, oz + 1, ox + 11, yt + 3, oz + 5)
+    v.vide(ox + 8, yt + 1, oz + 6, ox + 11, yt + 3, oz + 7)
+    v.boite(ox + 8, yt, oz + 6, ox + 11, yt, oz + 7, "smooth_stone")
+    v.boite(ox + 7, yt + 5, oz, ox + 12, yt + 5, oz + 8, avec(P["dalle"], type="bottom"))
+    for i in range(4):
+        H = niv[i + 1] - niv[i]
+        b.escalier(8, 7, niv[i], H, "north", 2, "d:beton_banche_escalier", "smooth_stone", premier=i == 0, fond=0 if H == 5 else 1)
+    b.garde({"y": yt, (10, 6): "n", (11, 6): "n", (9, 5): "e"})
+    v.porte(ox + 9, yt + 1, oz + 8, "acacia_door", "south")
+    b.chainage(N[0], 2, yt)
+    b.ventilation(2, 3, yt + 1)
+    b.ventilation(15, 11, yt + 1)
+    v.pose(ox + 16, yt + 1, oz + 4, "d:antenne_parabolique[facing=south]")
+    v.conteneur(ox + 3, yt + 1, oz + 12, "t2_sac_randonnee", "south")
+    v.boite(ox + 7, 0, oz + 17, ox + 12, 0, oz + 17, "smooth_stone")
+    v.boite(ox + 7, 4, oz + 17, ox + 12, 4, oz + 17, avec(P["dalle"], type="top"))
+    b.fondations(N[0])
+    b.user(2, yt - 1, 0.04)
+    v.entree(ox + 9, oz + 17, "south", 1)
+    b.finir(total=26, niveau=2)

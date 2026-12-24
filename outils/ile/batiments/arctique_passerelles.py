@@ -137,7 +137,7 @@ def arctique_parabole(v, alea, o):
                 p = np.array([x, y, z]) - s0
                 t = float(p @ ax); r2 = float(p @ p) - t * t
                 if r2 <= r0 * r0 and abs(t - r2 / 22.0) < 0.62:
-                    v.pose(x, y, z, "quartz_pillar" if r2 < (r0 - 1.1) ** 2 else PO)
+                    v.pose(x, y, z, "quartz_pillar" if r2 < (r0 - 0.9) ** 2 else PG)
     for k in np.arange(1.0, 6.6, 0.5):                                   # source au foyer
         q = [int(round(a)) for a in s0 + ax * k]
         if v.lire(*q) in (0, 1):

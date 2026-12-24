@@ -8,7 +8,7 @@ from blocs import avec
 from volume import VEC, OPP, DROITE, GAUCHE
 
 SOLS = {"minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:gravel", "minecraft:sand", "minecraft:dirt_path", "minecraft:mud",
-        "minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:snow_block"}
+        "minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:snow_block", "heraliz_decors:litiere", "heraliz_decors:mousse_sol", "heraliz_decors:sable_tasse"}
 FEUILLE = "[persistent=true]"
 ECORCE = {"oak": "mud_brick_wall", "spruce": "andesite_wall", "birch": "diorite_wall", "dark_oak": "andesite_wall", "moussu": "mossy_cobblestone_wall"}
 
@@ -23,6 +23,19 @@ def sl(m, t="bottom"):
 
 def tr(m, f, ouverte=False, h="bottom"):
     return "%s[facing=%s,half=%s,open=%s]" % (m, f, h, str(ouverte).lower())
+
+
+def esc(m):
+    """Escalier d'une matière de toit (« d:bardeau » ou « deepslate_tile »)."""
+    return m + ("_escalier" if m.startswith("d:") else "_stairs")
+
+
+def dal(m):
+    return m + ("_dalle" if m.startswith("d:") else "_slab")
+
+
+def ple(m):
+    return m if m.startswith("d:") else {"deepslate_tile": "deepslate_tiles"}.get(m, m + "_planks")
 
 
 def choix(v, o, cle, l):
@@ -106,7 +119,7 @@ def courbe(pts, pas=0.4):
     return r + [tuple(P[-2])]
 
 
-def chemin(v, pts, e="dirt", larg=1.6, y=0, flou=0.35, bord=None):
+def chemin(v, pts, e="coarse_dirt", larg=1.6, y=0, flou=0.35, bord=None):
     """Chemin courbe ; bord : bloc des lisières (une case sur deux environ)."""
     c = np.array(courbe(pts))
     n = champ(v, ech=2.5)
@@ -144,7 +157,7 @@ def herbes(v, n, e=("grass", "grass", "fern"), boite=None, y=1, contre=False, so
         if n <= 0:
             break
         x, z = int(v.alea.integers(x0, x1 + 1)), int(v.alea.integers(z0, z1 + 1))
-        if v.lire(x, y, z) != 0 or (v.lire(x, y - 1, z) > 1 and B.base(v.lire(x, y - 1, z)) not in ("minecraft:grass_block", "minecraft:podzol", "minecraft:moss_block", "minecraft:coarse_dirt")):
+        if v.lire(x, y, z) != 0 or (v.lire(x, y - 1, z) > 1 and B.base(v.lire(x, y - 1, z)) not in ("minecraft:grass_block", "heraliz_decors:litiere", "minecraft:moss_block", "minecraft:coarse_dirt")):
             continue
         if contre and not any(v.dedans(x + a, y, z + b) and v.lire(x + a, y, z + b) > 1 for a, b in VEC.values()):
             continue

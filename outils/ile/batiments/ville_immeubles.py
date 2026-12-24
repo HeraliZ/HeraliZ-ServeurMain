@@ -237,10 +237,10 @@ m.m......m.m."""),
     "laverie": dict(enseigne="d:lambris_blanc", sol="d:carrelage_blanc", leg={
         "1": "machine_a_laver", "L": "l:t1_machine_a_laver", "2": "machine_a_laver + machine_a_laver@1", "T": "table_metal", "W": "l:t1_panier_linge", "q": "=d:siege_gare", "X": "l:t1_distributeur_snacks",
         "y": "l:t1_tas_vetements", "E": "etagere_vetements", "e": "etagere_vetements_tombee", "S": "cartons_eventres", "p": "plante_morte", "5": "l:t1_presentoir_journaux", "t": "toilettes", "l": "lavabo_colonne", "j": "bureau_travail",
-        "c": "chaise_bureau", "K": "classeur_ouvert", "k": "papiers_au_sol", "P": "portant_vetements", "u": "cuisine_evier", "m": "l:t2_machine_coudre", "Q": "l:t1_grand_cabas"}, plan="""
+        "c": "chaise_bureau", "K": "classeur_ouvert", "k": "papiers_au_sol", "r": "portant_vetements", "u": "cuisine_evier", "m": "l:t2_machine_coudre", "Q": "l:t1_grand_cabas"}, plan="""
 EE.S...+t.+jj
-.......+.l+c.
-PP..*..++d+d+
+.......+l.+.c
+rr..*..++d+d+
 ee..k.....d..
 ....S..m.u..K
 ++++++d++++++

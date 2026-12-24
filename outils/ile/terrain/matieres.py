@@ -1,22 +1,23 @@
 """Codes de terrain.npz : matières du dessus, biomes, types de forêt. Une matière = (blocs du dessus avec leur part, blocs de la sous-couche,
-épaisseur de la sous-couche, couche fine de même matière). Un seul bloc par matière : la variété vient des nappes, jamais d'un mélange bloc par bloc (effet damier). Sous une couche fine, on pose le premier bloc de la sous-couche (jamais d'herbe)."""
+épaisseur de la sous-couche, couche fine de même matière). Un seul bloc par matière : la variété vient des nappes, jamais d'un mélange bloc par bloc (effet damier). Sous une couche fine, on pose le premier bloc de la sous-couche : jamais de bloc d'herbe (il redevient de la terre à l'ombre), mais
+un bloc vert sur toutes ses faces (mousse), sinon le flanc brun de la terre dessine des hachures à chaque marche."""
 HERBE, HERBE_SECHE, TERRE, GRAVIER, ROCHE, SABLE, NEIGE, GRES, LITIERE, BOUE, SABLE_TASSE, HERBE_MORTE, GALETS, GLACE, FALAISE, MOUSSE, ROCHE_BRUNE = range(17)
 MATIERES = {
-    HERBE: ("herbe", [("minecraft:grass_block", 1.0)], ["minecraft:dirt"], 3, "d:couche_herbe"),
-    HERBE_SECHE: ("herbe sèche", [("minecraft:grass_block", 1.0)], ["minecraft:dirt"], 3, "d:couche_herbe"),
+    HERBE: ("herbe", [("minecraft:grass_block", 1.0)], ["minecraft:moss_block", "minecraft:dirt"], 3, "d:couche_herbe"),
+    HERBE_SECHE: ("herbe sèche", [("minecraft:grass_block", 1.0)], ["minecraft:moss_block", "minecraft:dirt"], 3, "d:couche_herbe"),
     TERRE: ("terre", [("minecraft:dirt", 1.0)], ["minecraft:dirt"], 3, "d:couche_terre"),
     GRAVIER: ("gravier", [("minecraft:gravel", 1.0)], ["minecraft:dirt", "minecraft:stone"], 2, "d:couche_gravier"),
     ROCHE: ("roche", [("minecraft:stone", 1.0)], ["minecraft:stone"], 4, "d:couche_roche"),
     SABLE: ("sable", [("minecraft:sand", 1.0)], ["minecraft:sand", "minecraft:sandstone"], 4, "d:couche_sable"),
     NEIGE: ("neige", [("minecraft:snow_block", 1.0)], ["minecraft:snow_block", "minecraft:dirt"], 3, "minecraft:snow"),
     GRES: ("grès", [("minecraft:sandstone", 1.0)], ["minecraft:sandstone"], 6, "d:couche_sable_tasse"),
-    LITIERE: ("litière de forêt", [("d:litiere", 1.0)], ["minecraft:dirt"], 3, "d:couche_litiere"),
+    LITIERE: ("litière de forêt", [("d:litiere", 1.0)], ["d:litiere", "minecraft:dirt"], 3, "d:couche_litiere"),
     BOUE: ("boue de berge", [("minecraft:mud", 1.0)], ["minecraft:dirt"], 3, "d:couche_terre"),
     SABLE_TASSE: ("sable tassé", [("d:sable_tasse", 1.0)], ["minecraft:sand", "minecraft:sandstone"], 4, "d:couche_sable_tasse"),
     HERBE_MORTE: ("herbe jaunie (couleur donnée par le biome)", [("minecraft:grass_block", 1.0)], ["minecraft:dirt"], 3, "d:couche_herbe"),
     GALETS: ("galets", [("minecraft:gravel", 1.0)], ["minecraft:gravel", "minecraft:stone"], 2, "d:couche_gravier"),
     GLACE: ("glace", [("minecraft:packed_ice", 1.0)], ["minecraft:packed_ice", "minecraft:stone"], 3, None),
-    MOUSSE: ("mousse", [("d:mousse_sol", 1.0)], ["minecraft:dirt"], 3, "d:couche_mousse"),
+    MOUSSE: ("mousse", [("d:mousse_sol", 1.0)], ["d:mousse_sol", "minecraft:dirt"], 3, "d:couche_mousse"),
     FALAISE: ("falaise", [("minecraft:stone", 1.0)], ["minecraft:stone"], 8, "d:couche_roche"),
     ROCHE_BRUNE: ("roche brune, par nappes", [("minecraft:andesite", 1.0)], ["minecraft:andesite"], 8, "d:couche_roche"),
 }

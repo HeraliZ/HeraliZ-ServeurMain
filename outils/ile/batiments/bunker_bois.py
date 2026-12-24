@@ -432,7 +432,7 @@ def colline(v, alea, arbres=True):
     g = bruit(alea, s.shape, 9) + bruit(alea, s.shape, 4) * 0.4
     mat = np.where(g > 0.35, 1, np.where(g < -1.15, 2, 0))
     mat = np.where((pente > 0.95) & (g < 0.2), 3, mat)
-    dessus = butte_fine(v, s, mat)
+    dessus = butte_fine(v, s, mat, fond=-9)
     if not arbres:
         return
     permis = np.ones(s.shape, bool)

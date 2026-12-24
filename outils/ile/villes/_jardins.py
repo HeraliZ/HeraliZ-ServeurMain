@@ -1110,3 +1110,116 @@ def tout_amenager(v):
             pied_de_barre(v, b)
         elif b.get("parent") is None and b["style"] == "industrie":
             abords(v, b)
+
+
+def pignons(v, genres=("immeuble",), noms=("mitoyenne",), part_echelle=.16):
+    """Repère les grands murs mitoyens restés nus et choisit de quoi les habiller : lierre, tags, échelle de secours, poubelles au pied."""
+    v.des.pignons = []
+    al = random.Random(graine_de(v.id, "pignons"))
+    for b in v.b:
+        if not (b["genre"] in genres or b["nom"].startswith(noms)) or b["nom"] in ("ville_barre", "ville_tour", "ville_bureaux"):
+            continue
+        lo = Lot(v, b)
+        for i, f in ((-1, "west"), (lo.w, "east")):                    # local : à gauche et à droite de la façade
+            n = vu = 0
+            for j in range(-lo.p + 3, -1):
+                x, z = lo.m(i, j)
+                a, c = z - v.z0, x - v.x0
+                n += 1
+                vu += 0 <= a < v.H and 0 <= c < v.W and v.pris[a, c] == 0
+            if n and vu / n > .6:
+                t = al.random()
+                quoi = "echelle" if t < part_echelle else "lierre" if t < .66 else "lierre_tag" if t < .86 else "tag"
+                v.des.pignons.append([b["nom"], b["x"], b["z"], lo.face(f), quoi, al.randrange(1 << 30)])
+                for _ in range(2):
+                    j = al.randrange(-lo.p + 3, -2)
+                    if lo.ok(i, j) and al.random() < .6:
+                        lo.loot(i, j, al.choice(("t1_sacs_poubelle", "t1_bac_roulant", "t1_cartons_ecrases", "t1_poubelle_metal")), f)
+
+
+def terrasse(v, b, al=None, n=4):
+    """Terrasse de café devant la façade : tables rondes, chaises, un parasol, une table renversée."""
+    lo, al = Lot(v, b), al or seme(v, b, "terrasse")
+    for k in range(n):
+        i = 2 + k * 5
+        if i + 2 >= lo.w:
+            break
+        for j in (2, 3):
+            x, z = lo.m(i + 1, j)
+            a, c = z - v.z0, x - v.x0
+            if not (0 <= a < v.H and 0 <= c < v.W) or v.zv[a, c] not in (0, 3, 7) or v.D[a, c] > 0 and v.zv[a, c] == 1:
+                continue
+            rue = bool(v.zv[a, c] == 3)
+            if al.random() < .18:
+                v.des.objet("m", x, z, "table_renversee", lo.face("south"), *([{"rue": 1}] if rue else []))
+            else:
+                v.des.objet("m", x, z, "table_bistrot", lo.face("south"), *([{"rue": 1}] if rue else []))
+            for di, f in ((-1, "east"), (1, "west")):
+                if al.random() < .85:
+                    x2, z2 = lo.m(i + 1 + di, j)
+                    if v.zv[z2 - v.z0, x2 - v.x0] in (0, 3, 7):
+                        v.des.objet("m", x2, z2, al.choice(("chaise_bistrot", "chaise_bistrot", "chaise_metal")), lo.face(f), *([{"rue": 1}] if v.zv[z2 - v.z0, x2 - v.x0] == 3 else []))
+            break
+
+
+def scenes_de_rue(v, n=8, rues=None, genres=("barricade", "accident", "controle", "pillage", "valises", "poubelles", "bus")):
+    """Petites scènes sur la chaussée : barricade, accident, contrôle de police, pillage, bagages abandonnés, poubelles renversées."""
+    al = random.Random(graine_de(v.id, "scenes"))
+    l = [r for r in v.rues.values() if r.classe in ("avenue", "rue") and r.L > 80 and (rues is None or r.nom in rues)]
+    fait = []
+    k = 0
+    for _ in range(n * 30):
+        if k >= n or not l:
+            break
+        r = al.choice(l)
+        d = al.uniform(20, r.L - 20)
+        P, T, N = r.a(d)
+        i, j = int(P[0]) - v.x0, int(P[1]) - v.z0
+        if any((P[0] - a) ** 2 + (P[1] - b) ** 2 < 95 ** 2 for a, b in fait) or v.vo.pont[j, i] or max(abs(T[0]), abs(T[1])) < .9:
+            continue
+        g = genres[k % len(genres)]
+        ns = abs(T[1]) > abs(T[0])                                      # la rue va nord-sud
+        fa = ("south" if T[1] > 0 else "north") if ns else ("east" if T[0] > 0 else "west")
+        R = {"rue": 1}
+
+        def o(t, a, b, *reste):                                         # a : le long de la rue, b : en travers
+            x, z = P + T * a + N * b
+            x, z = math.floor(x), math.floor(z)
+            if 0 <= z - v.z0 < v.H and 0 <= x - v.x0 < v.W:
+                v.des.objet(t, x, z, *reste, R)
+        if g == "barricade":
+            for b in range(int(-r.ch), int(r.ch) + 1):
+                if b == int(r.ch) - 1:
+                    continue
+                o("m", (b % 2) * .4, b, "sacs_sable" if abs(b) < 3 else "d:barricade", fa)
+            o("voiture", 5, -1.5, "u:epave_brulee", U.FACES[(U.FACES.index(fa) + 1) % 4])
+            o("c", -2, 1.5, al.choice(("t3_caisse_securite_civile", "t4_sac_a_dos", "t3_sac_police")), fa)
+            o("m", -2.5, -2, "sacs_sable", fa)
+        elif g == "accident":
+            o("voiture", 0, -1, al.choice(VOITURES[:6]), fa)
+            o("voiture", 7, .5, al.choice(EPAVES), U.FACES[(U.FACES.index(fa) + 1) % 4])
+            o("c", 3, 2.2, "t1_valise_ouverte", fa)
+            o("m", 4, -2.5, "d:jonchee[taille=grand]" if False else "d:gravats", fa)
+        elif g == "controle":
+            for b in (-r.ch + .5, -r.ch + 2, r.ch - 2, r.ch - .5):
+                o("m", 0, b, "d:barrage_routier", fa)
+            o("voiture", 6, -1.2, "vehicules_voiture_de_police", fa)
+            o("c", 3, 2, al.choice(("t3_herse_cloutee", "t3_caisse_police", "t3_sac_tactique")), fa)
+            o("m", -5, -2, "d:barrage_routier", fa)
+        elif g == "pillage":
+            o("voiture", 0, 1, al.choice(("vehicules_camionnette_verte", "vehicules_camionnette_rouge")), fa)
+            for q in range(4):
+                o("c", -5 - al.random() * 3, al.uniform(-2.5, 2.5), al.choice(("t1_cartons_ecrases", "t1_palette_cartons", "t1_caddie_renverse", "t2_cartons")), fa)
+        elif g == "valises":
+            for q in range(5):
+                o("c", al.uniform(-5, 5), al.uniform(-2.8, 2.8), al.choice(("t2_valise", "t1_valise_ouverte", "t1_sac_a_main", "t2_valises_anciennes", "t1_poussette")), fa)
+        elif g == "poubelles":
+            for q in range(5):
+                o("c", al.uniform(-4, 4), al.uniform(1, r.ch), al.choice(("t1_sacs_poubelle", "t1_bac_roulant", "t1_cartons_ecrases", "t1_poubelle_metal", "t1_bac_recyclage")), fa)
+        elif g == "bus":
+            o("voiture", 0, 0, al.choice(("vehicules_bus_bleu", "vehicules_bus_vert", "vehicules_bus_jaune")), U.FACES[(U.FACES.index(fa) + 1) % 4])
+            o("c", 4, -2, "t1_sac_a_main", fa)
+            o("c", -4, 2, "t2_sac_randonnee", fa)
+        fait.append((P[0], P[1]))
+        k += 1
+    return k

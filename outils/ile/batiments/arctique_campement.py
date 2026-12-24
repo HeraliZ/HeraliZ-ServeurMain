@@ -254,7 +254,7 @@ def arctique_conteneurs(v, alea, o):
                         long_ = sens == "e"
                         f = "south" if long_ else "east"
                         v.pose(x + a, y + h, z + c, "d:conteneur_paroi_%s[facing=%s]" % (col, f))
-                    else:
+                    elif ouvert:
                         v.pose(x + a, y + h, z + c, "air")
         for k in range(4):
             for h in range(4):

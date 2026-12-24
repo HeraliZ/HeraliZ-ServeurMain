@@ -1354,5 +1354,161 @@
 "soins5_chariot_soins_renverse": [
 "chariot_soins_renverse",
 "soins5"
+],
+"t3_caisse_scelles_ouverte": [
+"caisse_scelles_ouverte",
+"t3"
+],
+"t4_caisse_scelles_ouverte": [
+"caisse_scelles_ouverte",
+"t4"
+],
+"t2_ratelier_pompier": [
+"ratelier_pompier",
+"t2"
+],
+"t3_ratelier_pompier": [
+"ratelier_pompier",
+"t3"
+],
+"t4_ratelier_pompier": [
+"ratelier_pompier",
+"t4"
+],
+"soins3_table_autopsie": [
+"table_autopsie",
+"soins3"
+],
+"soins4_table_autopsie": [
+"table_autopsie",
+"soins4"
+],
+"soins5_table_autopsie": [
+"table_autopsie",
+"soins5"
+],
+"soins2_brancard_renverse": [
+"brancard_renverse",
+"soins2"
+],
+"soins3_brancard_renverse": [
+"brancard_renverse",
+"soins3"
+],
+"soins4_brancard_renverse": [
+"brancard_renverse",
+"soins4"
+],
+"t1_chariot_linge": [
+"chariot_linge",
+"t1"
+],
+"t2_chariot_linge": [
+"chariot_linge",
+"t2"
+],
+"t1_casier_mineur_suspendu": [
+"casier_mineur_suspendu",
+"t1"
+],
+"t2_casier_mineur_suspendu": [
+"casier_mineur_suspendu",
+"t2"
+],
+"t3_casier_mineur_suspendu": [
+"casier_mineur_suspendu",
+"t3"
+],
+"t1_wagonnet_renverse": [
+"wagonnet_renverse",
+"t1"
+],
+"t2_wagonnet_renverse": [
+"wagonnet_renverse",
+"t2"
+],
+"t3_wagonnet_renverse": [
+"wagonnet_renverse",
+"t3"
+],
+"t2_etagere_mine": [
+"etagere_mine",
+"t2"
+],
+"t3_etagere_mine": [
+"etagere_mine",
+"t3"
+],
+"t4_etagere_mine": [
+"etagere_mine",
+"t4"
+],
+"soins1_comptoir_pharmacie_saccage": [
+"comptoir_pharmacie_saccage",
+"soins1"
+],
+"soins2_comptoir_pharmacie_saccage": [
+"comptoir_pharmacie_saccage",
+"soins2"
+],
+"soins3_comptoir_pharmacie_saccage": [
+"comptoir_pharmacie_saccage",
+"soins3"
+],
+"soins4_comptoir_pharmacie_saccage": [
+"comptoir_pharmacie_saccage",
+"soins4"
+],
+"soins5_comptoir_pharmacie_saccage": [
+"comptoir_pharmacie_saccage",
+"soins5"
+],
+"t4_coffre_fort_ouvert": [
+"coffre_fort_ouvert",
+"t4"
+],
+"t5_coffre_fort_ouvert": [
+"coffre_fort_ouvert",
+"t5"
+],
+"t6_coffre_fort_ouvert": [
+"coffre_fort_ouvert",
+"t6"
+],
+"t2_table_navigation": [
+"table_navigation",
+"t2"
+],
+"t3_table_navigation": [
+"table_navigation",
+"t3"
+],
+"t4_table_navigation": [
+"table_navigation",
+"t4"
+],
+"t3_poste_timonerie": [
+"poste_timonerie",
+"t3"
+],
+"t4_poste_timonerie": [
+"poste_timonerie",
+"t4"
+],
+"t5_poste_timonerie": [
+"poste_timonerie",
+"t5"
+],
+"t1_couchette_marin": [
+"couchette_marin",
+"t1"
+],
+"t2_couchette_marin": [
+"couchette_marin",
+"t2"
+],
+"t3_couchette_marin": [
+"couchette_marin",
+"t3"
 ]
 }

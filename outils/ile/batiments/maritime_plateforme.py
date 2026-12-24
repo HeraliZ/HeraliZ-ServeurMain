@@ -318,9 +318,9 @@ def explosion(v, alea):
                     v.pose(x, y, z, AIR)
                 elif d < 2.2 and y < 5:
                     v.pose(x, y, z, AIR)
-                elif d < 4.6 and ("polaire" in n or "light_blue_wool" in n or "smooth_red" in n):
-                    v.pose(x, y, z, BRULE if alea.random() < 0.7 else SUIE)
-                elif d < 6.5 and ("polaire" in n or "light_blue_wool" in n) and alea.random() < 0.45:
+                elif d < 4.3 and ("polaire" in n or "light_blue_wool" in n or "smooth_red" in n):
+                    v.pose(x, y, z, BRULE)
+                elif d < 5.6 and ("polaire" in n or "light_blue_wool" in n):
                     v.pose(x, y, z, "d:panneau_carlingue_use" if "polaire" in n else SUIE)
     v.boite(59, B + 1, 17, 67, -1, 22, AIR)
     v.volee(67, B + 1, 19, "west", 8, MARCHE, 2)
@@ -606,6 +606,24 @@ def pont_bas(v):
     v.boite(63, B + 5, 28, 63, B + 5, 34, TG); combles(v, 58, B + 4, 26, 68, -1, 30); combles(v, 58, B + 4, 32, 68, -1, 36)
 
 
+def caisson(v, x0, y, z0, long, axe, teinte, ouvert=None):
+    """Conteneur de mer de 3 x 3, le long de x ou de z ; ouvert : côté dont les portes sont rabattues (l'intérieur se visite)."""
+    PA, PO = "d:conteneur_paroi_" + teinte, "d:conteneur_porte_" + teinte
+    x1, z1 = (x0 + long - 1, z0 + 2) if axe == "x" else (x0 + 2, z0 + long - 1)
+    if not ouvert:
+        v.boite(x0, y, z0, x1, y + 2, z1, PA)
+        for f, b in (("west", (x0, z0, x0, z1)), ("east", (x1, z0, x1, z1))) if axe == "x" else (("north", (x0, z0, x1, z0)), ("south", (x0, z1, x1, z1))):
+            if f in ("west", "north"):
+                v.boite(b[0], y, b[1], b[2], y + 2, b[3], PO)
+        return
+    v.boite(x0, y, z0, x1, y + 2, z1, PA)
+    i = (x0 + 1, z0 + 1, x1 - 1, z1 - 1)
+    v.boite(i[0], y, i[1], i[2], y + 1, i[3], AIR)
+    dx, dz = VEC[ouvert]
+    c = (x1 if dx > 0 else x0 if dx < 0 else x0 + 1, z1 if dz > 0 else z0 if dz < 0 else z0 + 1)
+    v.boite(c[0], y, c[1], c[0], y + 1, c[1], AIR)
+
+
 def module_blinde(v):
     """Salle à carte rouge : module de l'armée soudé au pont bas, porte de coffre à l'ouest, sacs de sable devant."""
     A, N = B + 1, "netherite_block"
@@ -669,7 +687,7 @@ def meubler(v):
     ranger(v, (18, 11, 25, 23, 31), ["t3_etagere_archives_tombee"], milieu=True); M(20, 11, 23, "papiers_au_sol", "south") if v.libre(20, 11, 23) else None; ranger(v, (18, 11, 19, 23, 31), ["cartons_eventres", "cartons_archives"])
     ranger(v, (18, 11, 33, 23, 41), ["t4_classeur_metal", "bibliotheque", "fauteuil_use", "plante_morte"]); K(20, 11, 37, "t4_bureau_travail", "south"); M(20, 11, 36, "chaise_bureau", "south"); M(18, 12, 34, "carte_murale_tactique", "east") if v.libre(18, 12, 34) else None
     ranger(v, (28, 11, 19, 33, 30), ["banc_musculation", "tapis_course", "tapis_course", "t2_casiers_ecole_ouverts", "fontaine_eau"]); M(30, 11, 25, "sac_frappe", "south")
-    M(19, 11, 46, "canape_use", "east"); M(21, 11, 46, "table_basse", "east"); M(19, 11, 52, "fauteuil_use", "east"); M(24, 11, 54, "meuble_tele", "north"); M(22, 11, 51, "table_renversee", "south")
+    M(19, 11, 46, "canape_use", "east"); M(21, 11, 46, "table_basse", "east"); M(26, 11, 45, "canape_use", "south"); M(26, 11, 49, "tapis_salon", "south"); M(23, 11, 53, "plante_morte", "north"); M(19, 11, 52, "fauteuil_use", "east"); M(24, 11, 54, "meuble_tele", "north"); M(22, 11, 51, "table_renversee", "south")
     M(28, 11, 48, "table_bistrot", "south"); M(29, 11, 48, "chaise_bistrot", "west"); M(28, 11, 49, "chaise_bois_renversee", "north"); M(31, 11, 51, "table_bistrot", "south"); M(32, 11, 51, "chaise_bistrot", "west")
     ranger(v, (18, 11, 43, 33, 54), ["bibliotheque", "t2_bibliotheque_renversee", "nourriture2_refrigerateur"])
     neon(21, 13, 22); neon(21, 13, 28, "d:neon_decroche"); neon(21, 13, 37); neon(30, 13, 24); neon(25, 13, 30); neon(20, 13, 47); neon(30, 13, 47); neon(26, 13, 51, "d:neon_plafonnier_eteint"); neon(32, 13, 36)
@@ -682,7 +700,10 @@ def meubler(v):
     M(26, 16, 25, "table_tactique", "south"); M(26, 16, 24, "chaise_bureau", "south"); M(29, 17, 30, "ecran_mural", "north"); M(32, 17, 30, "ecran_mural_casse", "north"); M(23, 16, 30, "classeur_ouvert", "north"); M(20, 17, 30, "ecran_mural", "north")
     for z in (20, 23):
         M(18, 16, z, "pupitre_commande", "east") if z == 20 else K(18, 16, z, "t4_bureau_metal", "east")
-    M(20, 16, 21, "chaise_bureau", "west"); K(18, 16, 28, "t5_baie_serveurs_ouverte", "east"); M(18, 16, 27, "baie_serveurs", "east"); M(18, 16, 26, "baie_serveurs_eteinte", "east"); M(22, 16, 27, "papiers_au_sol", "south"); M(24, 16, 21, "cables_au_sol", "south")
+    for z in (21, 24):                                                      # îlot de pupitres au milieu de la salle
+        (K if z == 24 else M)(23, 16, z, "t4_pupitre_commande" if z == 24 else "pupitre_commande", "west"); M(24, 16, z, "pupitre_commande" if z == 21 else "pupitre_commande_eteint", "east")
+    M(22, 16, 23, "chaise_bureau", "east")
+    M(20, 16, 21, "chaise_bureau", "west"); K(18, 16, 28, "t5_baie_serveurs_ouverte", "east"); M(18, 16, 27, "baie_serveurs", "east"); M(18, 16, 26, "baie_serveurs_eteinte", "east"); M(22, 16, 27, "papiers_au_sol", "south"); M(27, 16, 22, "cables_au_sol", "south")
     ranger(v, (18, 16, 32, 23, 41), ["t4_poste_radio", "bureau_metal", "baie_serveurs", "classeur_ouvert", "chaise_bureau_renversee"]); M(18, 16, 37, "table_metal", "east"); M(18, 17, 37, "radio_militaire", "east")
     for z in (45, 48, 51):                                                  # serveurs : trois rangées, une baie tombée
         for x in (19, 20, 21):
@@ -697,11 +718,15 @@ def meubler(v):
     for x, z in ((22, 23), (30, 23), (30, 46), (30, 52), (21, 36), (32, 36)):
         neon(x, 18, z, "d:neon_plafonnier" if (x + z) % 4 else "d:neon_decroche")
     # ---- toit, hélisurface
-    K(14, 25, 40, "t4_sac_a_dos", "east"); K(17, 25, 31, "t4_caisse_medicale", "south")
+    K(14, 25, 40, "t4_sac_a_dos", "east"); K(17, 25, 31, "t4_caisse_medicale", "south"); M(16, 25, 32, "sacs_sable", "south"); M(17, 25, 32, "sacs_sable", "south"); M(18, 25, 32, "sacs_sable", "south"); M(15, 25, 41, "caisse_materiel_polaire", "east") if v.libre(15, 25, 41) else None
     # ---- pont principal : poste d'abandon, atelier, procédé
     K(15, 1, 33, "t3_malle_balisage", "east")
     ranger(v, (62, 1, 47, 71, 57), ["t3_etabli_outils", "t3_etagere_atelier", "t3_etagere_atelier_penchee", "touret_cable", "pompe_industrielle"]); ranger(v, (62, 1, 47, 68, 54), ["t2_etagere_atelier_tombee"], milieu=True)
     lampe(65, 7, 51); K(45, 1, 23, "t3_extincteurs", "south")
+    caisson(v, 42, 1, 52, 7, "x", "gris"); caisson(v, 43, 4, 52, 6, "x", "rouge"); caisson(v, 49, 1, 47, 6, "x", "blanc", "west"); K(53, 1, 48, "t3_caisse_douane", "west")
+    for x, y, z, e in ((41, 1, 47, "orange_wool"), (42, 1, 47, "terracotta"), (42, 1, 48, "orange_wool"), (42, 2, 47, "orange_wool"), (57, 1, 50, "orange_wool"), (57, 1, 51, "iron_block"), (57, 2, 51, "orange_wool")):
+        v.pose(x, y, z, e) if v.libre(x, y, z) else None
+    M(46, 1, 44, "touret_cable", "south"); M(59, 1, 44, "touret_cable", "east") if v.libre(59, 1, 44) else None
     # ---- pont supérieur, plancher de forage, cabines de grue, passerelle de l'accrocheur
     K(51, H + 1, 57, "t2_caisse_outils", "north"); K(66, H + 1, 38, "t4_caisse_explosifs", "north")
     M(43 - 1, P + 1, 29, "pupitre_commande", "west"); K(41, P + 1, 28, "t4_classeur_ouvert", "south"); M(41, P + 1, 33, "chaise_bureau_renversee", "north"); lampe(41, P + 3, 31)
@@ -718,7 +743,16 @@ def meubler(v):
     ranger(v, (22, A, 48, 39, 54), ["armoire_electrique", "armoire_electrique_ouverte", "t3_jerricans_essence"])
     for x, z in ((25, 21), (35, 21), (27, 40), (36, 29), (28, 50), (36, 50)):
         lampe(x, -3, z)
-    K(44, A, 53, "t4_caisse_munitions_bois", "north"); M(53, A, 43, "sacs_sable", "west"); M(53, A, 44, "sacs_sable", "west"); M(53, A, 51, "sacs_sable", "west"); M(53, A, 52, "sacs_sable", "west"); K(53, A, 53, "t4_gilets_pare_balles", "west")
+    caisson(v, 43, A, 47, 6, "z", "gris", "north"); combles(v, 43, A + 3, 47, 45, -1, 52); K(44, A, 51, "t4_caisse_munitions_bois", "north")
+    for x, y, z, e in ((47, A, 53, "orange_wool"), (48, A, 53, "iron_block"), (47, A + 1, 53, "orange_wool"), (47, A, 52, "spruce_slab"), (44, A, 20, "orange_wool"), (45, A, 20, "terracotta"), (45, A, 21, "orange_wool"), (52, A, 19, "iron_block"), (53, A, 19, "orange_wool"), (53, A + 1, 19, "terracotta")):
+        v.pose(x, y, z, e)
+    M(50, A, 53, "touret_cable", "north"); M(48, A, 20, "pompe_industrielle", "south"); M(50, A, 20, "pompe_industrielle", "south"); M(43, A, 23, "table_metal", "west")
+    v.boite(41, -3, 25, 41, -3, 46, TG)
+    for x, z, n in ((30, 38, "d:neon_plafonnier"), (30, 30, "d:neon_plafonnier_eteint"), (37, 38, "d:neon_decroche"), (24, 39, "d:neon_plafonnier"), (30, 21, "d:neon_plafonnier"), (31, 50, "d:neon_plafonnier")):
+        v.pose(x, -3, z, n) if v.libre(x, -3, z) else None
+    for x, z in ((48, 44), (48, 24), (60, 24), (62, 38)):
+        v.pose(x, -1 if v.libre(x, -1, z) else -2, z, "d:lampe_urgence")
+    M(53, A, 43, "sacs_sable", "west"); M(53, A, 44, "sacs_sable", "west"); M(53, A, 51, "sacs_sable", "west"); M(53, A, 52, "sacs_sable", "west"); K(53, A, 53, "t4_gilets_pare_balles", "west")
     K(68, A, 25, "t3_caisse_pieges", "west") if v.libre(68, A, 25) else None
 
 

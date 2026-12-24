@@ -576,11 +576,10 @@ class Ville:
     def terrasse(self, N, y, sol="smooth_stone", acrotere=1, cap=None, mur=None, corniche=True):
         """Toit plat : béton clair (vu de dessous, c'est le plafond), acrotère d'un ou deux blocs coiffé d'une dalle, corniche."""
         v = self.v
-        tache = v.taches((N["D"], N["W"]), 0.2, 2.4)
         for z in range(N["D"]):
             for x in range(N["W"]):
                 if N["g"][z][x] != " ":
-                    v.pose(self.ox + x, y, self.oz + z, "andesite" if tache[z, x] and sol == "smooth_stone" else sol)
+                    v.pose(self.ox + x, y, self.oz + z, sol)
         for X, Z, n, c in self.coque(N):
             for k in range(0, acrotere + 1):
                 v.pose(X, y + k, Z, mur or self.P["mur"])
@@ -977,6 +976,23 @@ class Ville:
         if veg > 0:
             self.envahir(D, niv, veg, n, coin)
 
+    def degager_portes(self):
+        """Les décombres ne bouchent jamais une porte ni un passage : on les ôte devant et derrière."""
+        v = self.v
+        for N in self.niv:
+            for z in range(N["D"]):
+                for x in range(N["W"]):
+                    if N["g"][z][x] not in "dD_":
+                        continue
+                    for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+                        if N["car"](x + dx, z + dz) not in "._*dD":
+                            continue
+                        X, Z = self.ox + x + dx, self.oz + z + dz
+                        for y in (N["y"] + 1, N["y"] + 2):
+                            k = v.nom_de(X, y, Z)
+                            if k and v.lire(X, y, Z) > 1 and (B.DEFS[B.base(k)]["plein"] or "slab" in k or "dalle" in k or "stairs" in k or "escalier" in k or "leaves" in k):
+                                v.pose(X, y, Z, "air")
+
     def envahir(self, D, niv, veg, n, coin=None):
         """Végétation sans régularité : quelques étages verts, la plupart presque nus ; une façade couverte de lierre, une autre à peine ; de grandes coulées qui tombent du toit
         d'un seul côté ; un arbre qui a poussé dans un étage ouvert."""
@@ -1097,6 +1113,8 @@ class Ville:
         if total:
             self.repartir(total, niveau)
         self.abimer(getattr(v, "o", {}))
+        if int(getattr(v, "o", {}).get("degats", 0) or 0):
+            self.degager_portes()
         if int(getattr(v, "o", {}).get("degats", 0) or 0):            # butin devenu hors d'atteinte sous les décombres : retiré
             import re
             import _degats as D

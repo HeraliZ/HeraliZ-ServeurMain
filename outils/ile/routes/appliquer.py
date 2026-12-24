@@ -62,7 +62,7 @@ def peindre(v,bio):
         A,R=v.routes[a],v.routes[j]
         if R.MA[qj]>=3 and A.MA[ka]<=1 and R.genre!='sentier':
             m=np.flatnonzero((np.abs(X-p[0])<24)&(np.abs(Z-p[1])<24)&c&(q==j)&(ma>=3)); s=np.abs(ix[m]*.5-qj*.5)-A.CH[ka]; o[m[s<6.5+5.5*(n1[m]-.25)]]=MR.ASPHALTE_USE
-    o[z==BORDURE]=MR.BORDURE; o[z==TROTTOIR]=MR.TROTTOIR
+    o[z==BORDURE]=MR.BORDURE; o[z==TROTTOIR]=MR.TROTTOIR; o[z==LISIERE]=0
     a=z==ACCOT; froid=(b==10)|(b==11); sec=(b==8); g=a&((D<1.25)|(n2>.47)); o[g]=MR.GRAVIER_R; o[g&sec]=MR.PISTE; o[a&froid]=MR.NEIGE_R; o[a&(ma==MATIERES_ROUTE.index('terre'))&(n2<.62)]=0; o[a&(ma==MATIERES_ROUTE.index('sable'))]=np.where(n2[a&(ma==MATIERES_ROUTE.index('sable'))]>.5,MR.PISTE,0)
     for m,mat in v.mat_place.values():
         t=np.zeros(v.zone.shape,bool); t[m]=True; o[t[k,i]&(z==PLACE)]=NOMS_MAT.get(mat,MR.PAVE)

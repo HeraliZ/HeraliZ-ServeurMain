@@ -12,6 +12,7 @@ def pile():
     global _P
     if _P is None: _P=Pile(S+'/b15_visuel/mc/jeu',[S+'/carte_routes/neuf/assets'])
     return _P
+TEX_ROUTE=('minecraft:block/light_gray_concrete','minecraft:block/smooth_stone','minecraft:block/black_wool')
 ROUTE=('asphalte','trottoir[','bordure[','_route[')
 def scene(V,biome='minecraft:plains'):
     sc=Sc.Scene(pile(),None,0,0,carre=(V.b,list(V.n),(V.x0,V.y0,V.z0),biome),mip=2)
@@ -20,17 +21,14 @@ def scene(V,biome='minecraft:plains'):
     return sc
 _T=None
 def textures():
+    """0 ballast, 1 traverse, 2 rail, 3 platelage, 4 ligne blanche, 5 ligne jaune, 6 bordure, 7 trottoir, 8 goudron."""
     global _T
     if _T is None:
-        m=64; t=np.zeros((8,m,m,4)); sz=np.full(8,m,np.int64)
-        for k,n in enumerate(('voie_ballast','voie_traverse','voie_rail','voie_passage')):
-            a=pile().texture('heralisz_utils:block/'+n)[0].astype(float)/255; q=min(a.shape[:2]); t[k,:q,:q,:3]=a[:q,:q,:3]; t[k,:q,:q,3]=1; sz[k]=q
-        r=np.random.RandomState(4)
-        from scipy import ndimage as nd
-        for k,c in((4,(.86,.85,.81)),(5,(.84,.66,.20))):
-            g=nd.gaussian_filter(r.randn(m,m),1.1,mode='wrap'); g/=g.std(); b=nd.gaussian_filter(r.randn(m,m),5,mode='wrap'); b/=b.std()
-            use=g*.75+b*.8; t[k,...,:3]=np.array(c)*(1-.05*np.clip(g,-1,1))[...,None]; t[k,...,3]=(use<1.45)
-        t[6,...,:3]=.30; t[6,...,3]=1; _T=(t,sz)
+        from pathlib import Path
+        l=[pile().texture('heralisz_utils:block/'+n)[0] for n in('voie_ballast','voie_traverse','voie_rail','voie_passage')]; f=Path(__file__).resolve().parent/'cache/ligne_route.png'
+        a=np.asarray(Image.open(f).convert('RGBA')); j=a.copy(); j[...,:3]=(a[...,:3]*np.array([1.,.78,.25])).astype(np.uint8); l+=[a,j]+[pile().texture(n)[0] for n in TEX_ROUTE]; m=max(q.shape[0] for q in l); t=np.zeros((len(l),m,m,4)); sz=np.zeros(len(l),np.int64)
+        for k,q in enumerate(l): n=min(q.shape[:2]); t[k,:n,:n,:q.shape[2]]=q[:n,:n].astype(float)/255; sz[k]=n; t[k,:n,:n,3]=1.0 if q.shape[2]<4 or k<4 else t[k,:n,:n,3]
+        _T=(t,sz)
     return _T
 @njit(cache=True)
 def raster(P,U,T,K,tex,tsz,cam,av,dr,ht,tx,ty,lum,fog,f0,f1,img,prof,ech):
@@ -51,7 +49,7 @@ def raster(P,U,T,K,tex,tsz,cam,av,dr,ht,tx,ty,lum,fog,f0,f1,img,prof,ech):
                 w0=((X[1]-i)*(Y[2]-j)-(X[2]-i)*(Y[1]-j))/A; w1=((X[2]-i)*(Y[0]-j)-(X[0]-i)*(Y[2]-j))/A; w2=1-w0-w1
                 if w0<-1e-6 or w1<-1e-6 or w2<-1e-6: continue
                 iz=w0/Zc[0]+w1/Zc[1]+w2/Zc[2]; zc=1/iz; sx=(2*(i+.5)/W-1)*tx; sy=(1-2*(j+.5)/H)*ty; dist=zc*np.sqrt(1+sx*sx+sy*sy)
-                if dist>=prof[j,i]+2e-3*dist*(t>=4): continue
+                if dist>=prof[j,i]+2e-3*dist*(t==4 or t==5): continue
                 u=(w0*U[n,0,0]/Zc[0]+w1*U[n,1,0]/Zc[1]+w2*U[n,2,0]/Zc[2])*zc*e; v=(w0*U[n,0,1]/Zc[0]+w1*U[n,1,1]/Zc[1]+w2*U[n,2,1]/Zc[2])*zc*e
                 r=max(1.0,dist/14.0); nn=1 if r<1.5 else 3; c0=c1=c2=al=0.0
                 for a in range(nn):
@@ -61,9 +59,9 @@ def raster(P,U,T,K,tex,tsz,cam,av,dr,ht,tx,ty,lum,fog,f0,f1,img,prof,ech):
                 al_=al/(nn*nn)
                 if al_<.02: continue
                 c0/=al; c1/=al; c2/=al; q=(dist-f0)/(f1-f0); q=0. if q<0 else 1. if q>1 else q; q=q*q*(3-2*q); s=K[n]
-                a_=al_ if t>=4 else 1.0
+                a_=al_ if t==4 or t==5 else 1.0
                 img[j,i,0]=img[j,i,0]*(1-a_)+a_*(c0*s*lum[0]*(1-q)+fog[0]*q); img[j,i,1]=img[j,i,1]*(1-a_)+a_*(c1*s*lum[1]*(1-q)+fog[1]*q); img[j,i,2]=img[j,i,2]*(1-a_)+a_*(c2*s*lum[2]*(1-q)+fog[2]*q)
-                if t<4: img[j,i,3]=0; prof[j,i]=dist
+                if t!=4 and t!=5: img[j,i,3]=0; prof[j,i]=dist
 def image(sc,cam,lacet,tangage,L=1280,H=720,champ=70.0,heure=6000,vue=9,tri=()):
     heure=6000 if heure is None else heure
     """tri : listes (sommets, uv, texture, teinte) à dessiner par-dessus les blocs."""
@@ -73,7 +71,7 @@ def image(sc,cam,lacet,tangage,L=1280,H=720,champ=70.0,heure=6000,vue=9,tri=()):
     img,prof,masque=np.zeros((H,L,4)),np.full((H,L),1e9),np.zeros((H,L),np.uint8); qt,qb,t=np.full((H,L),-1,np.int32),np.zeros((H,L),np.int32),sc.teintes()
     M.rendre(L,H,np.array(cam,float),av,dr,ht,tx,ty,sc.b,np.array(sc.org,float),sc.ciel,sc.blocs,h.lumiere(),sc.s_nv,sc.s_v0,sc.s_wt,sc.s_full,sc.s_op,sc.s_ao,sc.s_eau,sc.s_off,sc.s_lum,sc.s_verre,sc.v_w,sc.v_q0,sc.v_qn,*sc.q,
              sc.td,sc.toff,sc.tw,sc.th,sc.tnl,t,sc.tex_eau,1.0,t[5],8/9,True,debut,fin,fog,(vue+1.5)*16.0,img,prof,masque,qt,qb)
-    tex,sz=textures(); ech=np.array([1.,1.,1.,1.,.5,.5,1.,1.])
+    tex,sz=textures(); ech=np.ones(9)
     for P_,U,T,K in tri:
         if len(P_): raster(P_.astype(float),U.astype(float),T,K,tex,sz,np.array(cam,float),av,dr,ht,tx,ty,h.lumiere()[15,0],np.array(fog,float),debut,fin,img,prof,ech)
     jj,ii=np.mgrid[0:H,0:L]; D=av+((2*(ii+.5)/L-1)*tx)[...,None]*dr+((1-2*(jj+.5)/H)*ty)[...,None]*ht; D/=np.linalg.norm(D,axis=-1,keepdims=True)

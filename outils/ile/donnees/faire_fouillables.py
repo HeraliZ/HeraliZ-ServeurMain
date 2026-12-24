@@ -38,6 +38,11 @@ for t, (niv, _) in THEMES.items():
 for n, niv in (("caisses_militaires_renversees", T(3, 5) + M(3, 5)), ("cartons_medicaux_eventres", S(1, 5)), ("casier_militaire_ouvert", T(3, 5) + M(3, 5)), ("casier_militaire_tombe", T(3, 5) + M(3, 5)),
                ("bureau_militaire", T(4, 6)), ("bureau_militaire_renverse", T(4, 6)), ("armoire_fusils_ouverte", T(3, 5)), ("etabli_outils", T(1, 4)), ("chariot_soins_renverse", S(2, 5))):
     F[n] = niv
+# vague 4 : objets « signature » des grands lieux
+for n, niv in (("caisse_scelles_ouverte", T(3, 4)), ("ratelier_pompier", T(2, 4)), ("table_autopsie", S(3, 5)), ("brancard_renverse", S(2, 4)), ("chariot_linge", T(1, 2)), ("casier_mineur_suspendu", T(1, 3)),
+               ("wagonnet_renverse", T(1, 3)), ("etagere_mine", T(2, 4)), ("comptoir_pharmacie_saccage", S(1, 5)), ("coffre_fort_ouvert", T(4, 6)), ("table_navigation", T(2, 4)), ("poste_timonerie", T(3, 5)),
+               ("couchette_marin", T(1, 3))):
+    F[n] = niv
 # noms déjà pris par d'anciens conteneurs (identifiants figés, autre taille) : nom du meuble neuf
 AUTRE_NOM = {"t1_etagere_garage": "t1_etagere_garage_double", "t1_bibliotheque": "t1_bibliotheque_haute", "t1_classeur_metal": "t1_classeur_metal_haut", "t1_table_chevet": "t1_table_chevet_lampe"}
 

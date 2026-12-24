@@ -1,0 +1,219 @@
+"""Belcourt : station de montagne sous la neige, en terrasses entre la mer et les sommets. Grand-rue à flanc de coteau, place de la gare au-dessus, grand hôtel sur sa terrasse,
+pompiers, cinéma et commissariat dans la plaine du nord, chapelle sur son cap, téléphérique arrêté vers les crêtes, sanatorium abandonné sur le plateau."""
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _urbain as U  # noqa: E402
+
+ID = "belcourt"
+VOIES, POSES = U.lire(ID)
+VUES = [["grande_rue_est", -640, "+1.7", -977, 95, 0], ["centre", -812, "+1.7", -938, 80, 0], ["centre_ouest", -874, "+1.7", -944, 280, 0], ["grand_hotel", -724, "+1.7", -950, 200, -6], ["place_de_la_gare", -790, "+1.7", -888, 0, -2],
+        ["promenade", -905, "+1.7", -1016, 80, 0], ["pompiers", -930, "+1.7", -1014, 170, -4], ["rue_des_cretes", -700, "+1.7", -1040, 60, 2], ["chapelle", -690, "+1.7", -1060, 215, -2], ["rue_du_col", -683, "+1.7", -936, 0, -4],
+        ["plateau", -776, "+1.7", -768, 90, 0], ["pont_de_glace", -874, "+1.7", -1052, 330, 0], ["survol", -800, "+70", -1090, 0, 26], ["survol_ouest", -1010, "+60", -900, 290, 24]]
+O = 2048
+# limite sud de la neige : au pied des crêtes ; la neige va jusqu'à la mer des trois autres côtés
+LIMITE = [(-1130, -1165), (-520, -1165), (-520, -860), (-570, -812), (-625, -778), (-675, -758), (-720, -738), (-780, -720), (-845, -712), (-905, -722), (-960, -746), (-1005, -772), (-1050, -800), (-1100, -815), (-1130, -820)]
+X0, Z0, L, H = -1130, -1165, 610, 520                                    # fenêtre où l'on travaille
+
+
+def masque_neige(T):
+    """Cases sous la neige [z, x] de la fenêtre : dans la limite, avec un bord irrégulier et des plaques isolées sur une trentaine de blocs."""
+    from PIL import Image, ImageDraw
+    from scipy import ndimage as nd
+    im = Image.new("L", (L, H))
+    ImageDraw.Draw(im).polygon([(x - X0, z - Z0) for x, z in LIMITE], fill=1)
+    m = np.asarray(im).astype(bool)
+    d = nd.distance_transform_edt(np.pad(m, 1, mode="edge"))[1:-1, 1:-1] - nd.distance_transform_edt(~m)
+    rg = np.random.default_rng(24)
+    b = sum(k * (lambda q: q / q.std())(nd.gaussian_filter(rg.normal(size=(H, L)), s)) for k, s in ((13, 16), (7, 6), (4, 2)))
+    c = (slice(Z0 + O, Z0 + O + H), slice(X0 + O, X0 + O + L))
+    h = T["h"][c]
+    g = np.hypot(*np.gradient(nd.gaussian_filter(h.astype(np.float32), 1.0)))
+    return (d + b - 14 * np.clip(g - 0.9, 0, 2) > 0) & (T["eau"][c] <= h) & (h > 62), c, b
+
+
+ETE = ("grass", "fern", "tall_grass", "large_fern", "poppy", "dandelion", "oxeye_daisy", "azure_bluet", "cornflower", "rose_bush", "lilac", "peony", "allium", "white_tulip", "red_tulip", "wheat", "carrots", "potatoes", "beetroots",
+       "pumpkin", "sweet_berry_bush")
+
+
+def amenager(T, poses):
+    import blocs as B
+    from scipy import ndimage as nd
+    pts, loot = U.amenager(ID, T, poses)
+    m, c, b = masque_neige(T)
+    mat, bio, n, h, occ, eau = (T[k][c] for k in ("mat", "bio", "n", "h", "occupe", "eau"))
+    mer = nd.distance_transform_edt(eau <= h)
+    sable = np.isin(mat, (5, 12))                                        # sable et galets : la neige s'arrête à deux ou trois pas de l'eau
+    m &= ~sable | (mer > 3.2 + .12 * b)
+    sol = m & np.isin(mat, (0, 1, 2, 3, 5, 8, 9, 11, 12, 15)) & ~np.isin(occ, (1, 2, 4, 5))
+    z = np.load(Path(__file__).with_name("_belcourt.npz"))               # allées, cours et parkings déneigés : on n'y touche pas
+    x0, z0 = VILLE0()
+    s = np.zeros(m.shape, np.uint8)
+    a, e = z["sol"].shape
+    s[z0 - Z0:z0 - Z0 + a, x0 - X0:x0 - X0 + e] = z["sol"][:H - z0 + Z0, :L - x0 + X0]
+    sol &= ~np.isin(s, [U.SOL[k] for k in ("gravier", "dalles", "paves", "beton", "asphalte", "pave_rond", "pierre", "planches")])
+    mat[sol] = 6
+    bio[m] = 10
+    bio[(mer <= 6) & (eau <= h) & ~m & sable] = 11
+    conge = sol & (n < 7) & (occ != 9) & (nd.gaussian_filter(np.random.default_rng(7).normal(size=m.shape), 3.0) > .06)       # congères : un huitième de plus par plaques
+    n[conge] += 1
+    noms = np.array([B.NOMS[i].split("[")[0].split(":")[-1] in ETE if B.NOMS[i] else False for i in range(len(B.NOMS))])
+    terre = np.array([B.NOMS[i].split("[")[0].split(":")[-1] == "farmland" if B.NOMS[i] else False for i in range(len(B.NOMS))])
+    p = np.asarray(pts, np.int64)
+    i, j = p[:, 2] - Z0, p[:, 0] - X0
+    dans = (i >= 0) & (i < H) & (j >= 0) & (j < L)
+    ne = np.zeros(len(p), bool)
+    ne[dans] = m[i[dans], j[dans]]
+    p[ne & terre[p[:, 3]], 3] = B.ID("snow_block")
+    return p[~(ne & noms[p[:, 3]])], loot
+
+
+def VILLE0():
+    import json
+    d = json.loads(Path(__file__).with_name("_belcourt.json").read_text())
+    return d["x0"], d["z0"]
+
+
+CHALETS = ["chalet_montagne", "chalet_rondins", "chalet_pointu", "maison_bois_galerie", "villa_tour", "maison_bucheron", "neige_petit_refuge", "neige_petit_cabane_chevron"]
+CENTRE = ["mitoyenne_brique", "neige_ville_immeuble_cafe", "mitoyenne_redents", "neige_ville_immeuble_boulangerie", "mitoyenne_oriel", "neige_ville_immeuble_vetements", "neige_ville_immeuble_librairie", "neige_ville_immeuble_pharmacie"]
+
+
+def rues(v):
+    g2, d2, n11, d4 = (v.porte(q)[0] for q in ("G2", "D2", "N11", "D4"))
+    v.rue("grande_rue", "rue", [n11, (-636, -977), (-668, -978), (-700, -964), (-732, -949), (-764, -946), (-796, -936), (-828, -940), (-858, -949), (-888, -939), (-918, -926), (-950, -926), (-978, -917), d2], R=26, onde=(1.8, 66))
+    v.rue("rue_du_col", "rue", [d4, (-661, -868), (-668, -892), (-680, -916), (-684, -940), ("grande_rue", -676, -974)], R=22)
+    v.rue("rue_de_la_gare", "rue", [("grande_rue", -902, -932), (-893, -908), (-868, -893), (-840, -889), (-816, -882), (-800, -879)], R=22, pente=.13)
+    v.rue("rue_du_telepherique", "rue", [("rue_du_col", -669, -896), (-700, -899), (-728, -892), (-756, -883), (-778, -879)], R=22, pente=.13)
+    v.rue("rue_du_pont", "rue", [g2, (-854, -1024), (-846, -998), (-854, -970), ("grande_rue", -862, -948)], R=26)
+    v.rue("promenade", "rue", [("rue_du_pont", -853, -1020), (-884, -1014), (-918, -1020), (-950, -1015), (-982, -1008), (-1008, -988), (-1012, -962), (-994, -944), (-964, -937), ("grande_rue", -938, -926)], R=22,
+          onde=(1.4, 66), pente=.12, mat="neige")
+    v.rue("rue_des_cretes", "rue", [("grande_rue", -668, -977), (-664, -1002), (-678, -1028), (-706, -1041), (-738, -1036), (-768, -1016), (-796, -1000), (-822, -990), ("rue_du_pont", -847, -994)], R=22, onde=(1.6, 60), mat="neige")
+    v.rue("allee_du_sanatorium", "chemin", [(-664, -800), (-690, -796), (-716, -785), (-744, -773), (-776, -764), (-808, -760), (-838, -756), (-868, -757)], R=26, mat="neige", onde=(1.5, 70))
+    v.rue("chemin_de_la_chapelle", "chemin", [("rue_des_cretes", -702, -1041), (-694, -1058), (-680, -1070), (-664, -1076)], R=14, mat="neige")
+
+
+def jardin_neige(v, J, b):
+    """Jardin sous la neige : allée déneigée entre deux bourrelets, boîte aux lettres, un ou deux sapins, parfois une voiture, un bonhomme de neige, un banc."""
+    lo, al = U.Lot(v, b), J.seme(v, b, "neige")
+    w, p = lo.w, lo.p
+    mat = al.choice(("gravier", "gravier", "dalles", "planches"))
+    devant = [e for e in J.entrees_locales(lo) if e[2] == "south"]
+    for i, j, f, pr in devant:
+        g = -1 if i > w / 2 else 1
+        J.allee(lo, i, j, mat, 2 if pr else 3, g)
+        for k in range(j + 1, j + 9):                                    # bourrelets de neige de chaque côté
+            for c in ((i - g, i + 2 * g) if pr else ()):
+                if lo.ok(c, k) and lo.ok(c, k + 1):
+                    lo.objet("b", c, k, "snow[layers=%d]" % al.choice((3, 4, 5, 3)))
+    pr = [e for e in devant if e[3]]
+    if pr:
+        i, j = pr[0][0], pr[0][1]
+        for k in range(j + 1, j + 40):
+            x, z = lo.m(i, k + 1)
+            if v.zv[min(v.H - 1, max(0, z - v.z0)), min(v.W - 1, max(0, x - v.x0))]:
+                for c in (i - 2, i + 3, i - 3, i + 4):
+                    if lo.ok(c, k):
+                        lo.prop(c, k, "boite_lettres_pied", "south")
+                        break
+                break
+    if al.random() < .45:
+        for i0 in (-5, w + 1):
+            if lo.rect(i0, -8, i0 + 3, -2):
+                J.voiture(lo, i0, -8, al, al.choice(("south", "north")), .4)
+                break
+    if al.random() < .2:
+        c = lo.chercher(1, 1, 1, w - 2, 3, 8, 1, al=al)
+        if c:
+            lo.objet("b", c[0], c[1], "snow_block|snow_block|carved_pumpkin[facing=%s]", "south")
+    for _ in range(al.choice((1, 2, 2, 3))):
+        c = lo.chercher(1, 1, -8, w + 7, -p - 12, 9, 2, al=al)
+        if c:
+            x, z = lo.m(*c)
+            if v.D[z - v.z0, x - v.x0] > 3 and not v.pris[max(0, z - v.z0 - 3):z - v.z0 + 4, max(0, x - v.x0 - 3):x - v.x0 + 4].any():
+                lo.arbre(c[0], c[1], "sapin_neige", al.randrange(1, 7), 4)
+    if al.random() < .3:
+        c = lo.chercher(2, 1, -6, w + 5, -p - 8, 6, 0, al=al)
+        if c:
+            lo.loot(c[0], c[1], al.choice(("t2_coffre_jardin", "t2_outils_jardin", "t2_materiel_camping")), "south")
+    b["clot"] = dict(rue=al.choice(("cloture_bois", "muret_mousse", "cloture_bois", None, "haie_sombre")), cote=al.choice((None, "cloture_bois", "haie_sombre", None)), fond=None)
+
+
+def bosquets(v, J, pas=9, seuil=.25, graine=5):
+    """Sapins enneigés entre les parcelles, par taches."""
+    import random
+    from scipy import ndimage as nd
+    b = nd.gaussian_filter(np.random.default_rng(graine).normal(size=(v.H, v.W)), 13)
+    b /= b.std()
+    zz, xx = np.mgrid[0:v.H, 0:v.W]
+    dedans = np.hypot(xx + v.x0 - v.zone["x"], zz + v.z0 - v.zone["z"]) < v.zone["r"] + 30
+    libre = (v.lot == 0) & (v.zv == 0) & (v.D > 4) & (v.noneau > 10) & (v.reserve == 0) & v.des.libre & dedans & (b > seuil) & (nd.distance_transform_edt(v.pris == 0) > 6)
+    a = random.Random(graine)
+    l = [(int(j), int(i)) for j, i in np.argwhere(libre)]
+    a.shuffle(l)
+    pris, n = {}, 0
+    for j, i in l:
+        c = (j // pas, i // pas)
+        if any((j - p) ** 2 + (i - q) ** 2 < pas * pas for dj in (-1, 0, 1) for di in (-1, 0, 1) for p, q in pris.get((c[0] + dj, c[1] + di), ())):
+            continue
+        if J.arbre(v, i + v.x0, j + v.z0, "sapin_neige", min(7, max(0, int(a.gauss(3.6, 1.7)))), 5):
+            pris.setdefault(c, []).append((j, i))
+            n += 1
+    return n
+
+
+def dessiner():
+    import _jardins as J
+    v = U.Ville(ID, marge=50, graine=9)
+    rues(v)
+    v.tracer()
+    # à construire plus tard : téléphérique, sanatorium ; vue dégagée de la gare sur la mer
+    for p in ([(-982, -914), (-938, -914), (-938, -872), (-982, -872)], [(-916, -806), (-826, -806), (-826, -758), (-916, -758)], [(-806, -930), (-774, -930), (-774, -884), (-806, -884)]):
+        J.reserver(v, J.cases(v, p))
+    v.sur("neige_ville_hotel", "grande_rue", (-722, -955), "d", retrait=3, style="public")
+    v.sur("neige_ville_pompiers", "promenade", (-920, -1019), "d", retrait=3, style="public")
+    v.sur("neige_ville_commissariat", "promenade", (-968, -1012), "d", retrait=3, style="public")
+    v.sur("neige_ville_cinema", "rue_des_cretes", (-812, -993), "d", retrait=3, style="public")
+    v.poser("neige_petit_chapelle", -668, -1106, 0, style="rien")
+    v.poser("neige_petit_belvedere", -930, -806, 2, style="rien")
+    k = dict(style="neige", dmax=6.5, o_neige=2)
+    v.remplir("grande_rue", "g", 168, 288, CENTRE, "mitoyen", ecart=0, retrait=1, dmax=7, o_neige=2, etendue=(4, 9, 0))
+    v.remplir("grande_rue", "d", 176, 232, CENTRE, "mitoyen", ecart=0, retrait=1, dmax=7, o_neige=2, etendue=(4, 9, 0))
+    for r in ("grande_rue", "rue_du_pont", "promenade", "rue_des_cretes"):
+        for c in ("g", "d"):
+            v.remplir(r, c, 10, -8, CHALETS, ecart=(9, 15), etendue=(8, 8, 6), **k)
+    for r in ("rue_du_col", "rue_de_la_gare", "rue_du_telepherique"):
+        for c in ("g", "d"):
+            v.remplir(r, c, 10, -14, CHALETS, ecart=(10, 18), etendue=(8, 7, 6), **k)
+    v.remplir("allee_du_sanatorium", "g", 16, 110, ["chalet_pointu", "neige_petit_refuge", "neige_petit_cabane_chevron", "chalet_rondins"], ecart=(18, 30), etendue=(8, 8, 6), **k)
+    J.annexes(v, styles=("neige",), part_garage=.3, part_abri=.45, part_serre=.0, part_bucher=.5)
+    import registre as R
+    for b in v.b:                                                        # les annexes aussi sont sous la neige ; pas de potager ni de barbecue en hiver
+        if b.get("parent") is not None and "neige_" + b["nom"] in R.TOUS:
+            b["nom"] = "neige_" + b["nom"]
+    v.b = [b for b in v.b if b["nom"] not in ("jardin_potager", "jardin_barbecue", "jardin_tonnelle", "jardin_serre", "jardin_jeux", "jardin_niche")] if False else v.b
+    v.parcelles()
+    J.tout_amenager(v)
+    for b in v.b:
+        if b["style"] == "neige":
+            jardin_neige(v, J, b)
+    n = bosquets(v, J)
+    v.cloturer(lambda b: b.get("clot"))
+    J.poteaux(v)
+    J.lampadaires(v, pas=30)
+    J.trottoirs(v, rues=("grande_rue", "rue_du_pont", "rue_de_la_gare", "rue_du_telepherique"))
+    J.garees(v, part=.22)
+    v.sauver()
+    print(n, "sapins ajoutés")
+    return v
+
+
+if __name__ == "__main__":
+    import time
+    t = time.time()
+    v = dessiner()
+    print("%.1f s" % (time.time() - t), sum(b.get("parent") is None for b in v.b), "bâtiments", len(v.b), "avec annexes", [(r.nom, round(r.L), "droit", r.droit()) for r in v.rues.values()])
+    print("\n".join(v.avis))
+    print(v.image(str(U.ILE / "planches/villes/belcourt_plan.jpg"), 3, noms="noms" in sys.argv))

@@ -14,6 +14,10 @@ def amenager(T, poses):
     return U.amenager(ID, T, poses)
 
 
+VUES = [["place_du_marche", 141, "+1.7", 420, 320, 2], ["mairie", 146, "+1.7", 436, 190, -8], ["grand_rue", 200, "+1.7", 412, 75, -2], ["eglise", 236, "+1.7", 470, 178, -6], ["quai", 168, "+1.7", 476, 150, 0],
+        ["moulin", 131, "+1.7", 497, 200, -4], ["moulin_du_quai", 146, "+1.7", 462, 60, 2], ["vieux_pont", 78, "+1.7", 474, 235, 0], ["rue_des_jardins", 40, "+1.7", 440, 60, 3], ["ecole", 160, "+1.7", 262, 340, 4],
+        ["stade", 84, "+3", 645, 215, 8], ["supermarche", 226, "+1.7", 612, 270, 2], ["pont_neuf", 233, "+1.7", 545, 175, 0], ["ferme", 52, "+1.7", 306, 80, 2]]
+
 MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_bois_galerie", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre"]
 BOURG = ["mitoyenne_boutique", "mitoyenne_brique", "mitoyenne_oriel", "mitoyenne_porche", "mitoyenne_redents"]
 IMM = ["ville_immeuble_boulangerie", "ville_immeuble_pharmacie", "ville_immeuble_cafe", "ville_immeuble_epicerie", "ville_immeuble_coiffeur", "ville_immeuble_librairie"]
@@ -47,6 +51,8 @@ def dessiner():
     # grands bâtiments
     v.sur("ville_mairie", "grand_rue", (142, 411), "g", retrait=2, style="public")
     v.poser("ville_marche_couvert", 153, 431, 0, style="rien", verifier=False, route=1)
+    v.poser("urbain_fontaine", 180, 464, 0, style="rien", verifier=False, route=1)
+    v.poser("urbain_refugies", 100, 604, 0, style="rien", verifier=False)
     v.sur("ville_ecole", "rue_ecoles", (173, 306), "g", retrait=2, style="public")
     v.sur("ville_eglise", "grand_rue", (233, 421), "g", retrait=2, style="public")
     v.poser("ville_supermarche", 262, 588, 1, style="commerce")
@@ -69,7 +75,7 @@ def dessiner():
             v.remplir(r, c, 6, -4, MAISONS, "pavillon", ecart=(6, 9))
     J.annexes(v)
     v.parcelles()
-    J.quai(v, "quai_droit", "d", 24, 128)
+    J.quai(v, "quai_droit", "d", 2, 128)
     J.alignement(v, "quai_droit", "d", 30, 126, 1.6, 13, "hetre", (0, 1, 2))
     J.terrain_foot(v, 80, 594, 70, 44)
     v.des.canaux.append(dict(pts=[(119, 463), (112, 470), (111.5, 478), (111.5, 492), (115, 499), (124, 503), (138, 507), (152, 508), (167, 509)], demi=2.4, y=71, prof=2))
@@ -84,9 +90,14 @@ def dessiner():
     v.cloturer(lambda b: b.get("clot"))
     J.poteaux(v)
     J.breches(v)
+    for b in v.b:
+        if "cafe" in b["nom"] or "boulangerie" in b["nom"]:
+            J.terrasse(v, b)
+    J.pignons(v)
     J.lampadaires(v)
     J.trottoirs(v)
     J.garees(v)
+    J.scenes_de_rue(v, 7)
     v.sauver()
     return v
 
