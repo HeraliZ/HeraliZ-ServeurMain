@@ -16,7 +16,7 @@ sys.path.insert(0, str(ICI))
 import ambiance24 as A  # noqa: E402
 import vues24 as V  # noqa: E402
 import verdure24  # noqa: E402
-from planches24 import OUEST, VEGETATION  # noqa: E402
+from planches24 import BRANCHES, OUEST, VEGETATION  # noqa: E402
 
 # nom : (vue, réglages du ciel après, lots posés avant, lots posés après) ; avant = jeu en ligne sauf si des lots sont donnés
 PAIRES = {
@@ -26,6 +26,7 @@ PAIRES = {
     "vegetation_foret_midi": ("foret", {"tick": 6000}, (), VEGETATION), "vegetation_foret_matin": ("foret_est", {"tick": 1000, "brume": 0.8}, (), VEGETATION),
     "vegetation_pente": ("pente", {"tick": 6000}, (), VEGETATION), "vegetation_rocher": ("rocher", {"tick": 6000}, (), VEGETATION),
     "neige_soir": ("neige_ouest", {"tick": 12000, "froid": 1.0}, (), VEGETATION),
+    "branches_foret_midi": ("rameaux4", {"tick": 6000}, VEGETATION, BRANCHES), "branches_sous_les_arbres": ("houppier", {"tick": 6000}, VEGETATION, BRANCHES),
 }
 
 
@@ -40,9 +41,10 @@ def main():
         vue, reg, lots0, lots1 = PAIRES[nom]
         x, z, lacet, tangage = {**V.VUES, **OUEST}[vue]
         for i, lots in enumerate((lots0, lots1)):
-            sc = V.SceneRapide(V.pile(MC, lots), R, int(x), int(z), cache=cache)
-            a = A.image(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, A.Etat(neuf=bool(i), zone=zones.niveau(x, z), **reg), L=1920, H=1080, tex_nuages=nuages,
-                        verdure=verts if i and nom[:4] != "ciel" else None)
+            sc = V.SceneRapide(V.pile(MC, lots), R, int(x), int(z), cache=cache, branches="paysage_branches" in lots)
+            neuf = bool(i or lots0)
+            a = A.image(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, A.Etat(neuf=neuf, zone=zones.niveau(x, z), **reg), L=1920, H=1080, tex_nuages=nuages,
+                        verdure=verts if neuf and nom[:4] != "ciel" else None)
             im = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).resize((1280, 720), Image.LANCZOS)
             f = sortie / ("%s_%s.jpg" % (nom, ("avant", "apres")[i]))
             im.save(f, quality=85, optimize=True)

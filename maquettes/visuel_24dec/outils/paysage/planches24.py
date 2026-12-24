@@ -23,7 +23,9 @@ from etiquettes import coller, etiquette, titre  # noqa: E402
 NOTE = "Calculé hors du jeu, vraie carte, réglage Performance."
 OUEST = {"riviere_ouest": (-1060.5, 80.5, 75, -6), "ville_ouest": (-1000.5, 770.5, 90, -4), "foret_est": (560.5, 440.5, 290, -2), "neige_ouest": (-160.5, -1660.5, 60, 2)}
 VEGETATION = ("paysage_teintes", "paysage_feuillages", "paysage_herbes", "paysage_sols")
-# planche : (titre, sous-titre, lots posés dans « après », lignes [(titre, vue, moment, réglages)], lumière et ciel neufs ?)
+BRANCHES = VEGETATION + ("paysage_troncs", "paysage_branches")
+# planche : (titre, sous-titre, lots posés dans « après », lignes [(titre, vue, moment, réglages)], lots déjà posés dans « avant ») ; sans le
+# dernier, « avant » est le jeu d'origine (ancien ciel, anciennes images)
 PLANCHES = {
     "1_ciel_et_lumiere_midi": ("1. Ciel et lumière, à midi", "Un vrai ciel profond avec des nuages, soleil un peu chaud, ombres un peu bleutées. " + NOTE, (),
                                [("Plage", "plage", "midi", {}), ("Rivière", "riviere", "midi", {}), ("Ville", "ville", "midi", {}), ("Pente", "pente", "midi", {})]),
@@ -36,18 +38,22 @@ PLANCHES = {
     "4_rochers_neige_mer": ("4. Rochers, neige et mer", "Pierre plus chaude avec ses couches, neige bleutée avec des reliefs, eau moins violette. " + NOTE, VEGETATION,
                             [("Arche de pierre", "rocher", "midi", {}), ("Île arctique, midi", "neige", "midi", {}), ("Île arctique, soir", "neige_ouest", "x", {"tick": 12000, "froid": 1.0}),
                              ("Côte", "ruisseau", "midi", {})]),
+    "5_troncs_et_branches": ("5. Troncs et vraies branches", "Les portillons en « H », les planches et les tranches de pierre deviennent des rameaux et de l'écorce. " + NOTE, BRANCHES,
+                             [("Dans la forêt", "rameaux4", "midi", {}), ("Sous les arbres", "houppier", "midi", {}), ("Pied des arbres", "rameaux3", "midi", {}),
+                              ("Arbres morts, zone morte", "zone_morte", "midi", {})], VEGETATION),
 }
 
 
-def paire(piles, zones, nuages, vue, moment, reglages, L=1200, large=796, verts=None):
+def paire(piles, zones, nuages, vue, moment, reglages, L=1200, large=796, verts=None, deja=False, branches=False):
     R, _, cache = V.chemins()
     x, z, lacet, tangage = {**V.VUES, **OUEST}[vue]
     ims, mes = [], []
     for i, p in enumerate(piles):
-        sc = V.SceneRapide(p, R, int(x), int(z), cache=cache)
+        sc = V.SceneRapide(p, R, int(x), int(z), cache=cache, branches=branches and bool(i))
+        neuf = bool(i) or deja
         n = zones.niveau(x, z)
-        e = A.Etat(neuf=bool(i), zone=n, **reglages) if moment == "x" else V.etat(sc, x, z, zones, moment, bool(i), **reglages)
-        a = A.image(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, e, L=L, H=L * 9 // 16, tex_nuages=nuages, verdure=verts if i else None)
+        e = A.Etat(neuf=neuf, zone=n, **reglages) if moment == "x" else V.etat(sc, x, z, zones, moment, neuf, **reglages)
+        a = A.image(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, e, L=L, H=L * 9 // 16, tex_nuages=nuages, verdure=verts if neuf else None)
         mes.append(A.mesures(a))
         im = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).resize((large, large * 9 // 16), Image.LANCZOS)
         ims.append(etiquette(im, ("AVANT", "APRÈS")[i], 18))
@@ -73,12 +79,12 @@ def main():
     o.sortie.mkdir(parents=True, exist_ok=True)
     R, MC, _ = V.chemins()
     zones, nuages = A.Zones(R.replace("region", "data/heraliz_zones.json")), V.nuages_defaut()
-    for nom, (t, sous, lots, lignes) in PLANCHES.items():
+    for nom, (t, sous, lots, lignes, *deja) in PLANCHES.items():
         if o.planche and not any(q in nom for q in o.planche.split(",")):
             continue
-        piles, blocs = (V.pile(MC), V.pile(MC, lots)), []
+        piles, blocs = (V.pile(MC, deja[0] if deja else ()), V.pile(MC, lots)), []
         for lt, vue, moment, reg in lignes:
-            ims, m = paire(piles, zones, nuages, vue, moment, reg, verts=verdure24.tables() if lots else None)
+            ims, m = paire(piles, zones, nuages, vue, moment, reg, verts=verdure24.tables() if lots else None, deja=bool(deja), branches="paysage_branches" in lots)
             print("%-26s %-22s clarté %.3f -> %.3f (%+.0f %%)  saturation %.3f -> %.3f (%+.0f %%)" % (nom, lt, m[0][0], m[1][0], 100 * (m[1][0] / m[0][0] - 1),
                                                                                                 m[0][1], m[1][1], 100 * (m[1][1] / m[0][1] - 1)), flush=True)
             blocs.append([coller([[titre(1600, lt, hauteur=44)], [coller([ims])]], 0)])

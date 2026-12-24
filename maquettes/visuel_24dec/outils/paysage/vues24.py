@@ -30,14 +30,14 @@ class SceneRapide(S.Scene):
         if cache and f.exists():
             self.pile, self.detaille, self.mip = pile, detaille, mip
             self.b, self.noms, self.org, self.biome, self.ciel, self.blocs = pickle.loads(f.read_bytes())
-            if branches:                                                 # vraies branches : ce que fera Branches.java
-                import apercu24
-                self.nb_branches = apercu24.poser(self)
-            self._cuire()
         else:
             super().__init__(pile, regions, x, z, r, detaille, mip)
             if cache:
                 f.write_bytes(pickle.dumps((self.b, self.noms, self.org, self.biome, self.ciel, self.blocs), 4))
+        if branches:                                                     # vraies branches : ce que fera Branches.java
+            import apercu24
+            self.nb_branches = apercu24.poser(self)
+        self._cuire()
 
 
 def pile(minecraft, lots=()):
