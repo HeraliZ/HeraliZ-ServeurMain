@@ -55,6 +55,9 @@ public final class NoyauConfig {
    public static final ForgeConfigSpec.BooleanValue GEL_EAU;
    public static final ForgeConfigSpec.BooleanValue NEIGE_AU_SOL;
    public static volatile boolean gelEau = false, neigeAuSol = false;
+   /** Meubles, conteneurs et véhicules en version légère vus de loin (24/12) : décidé par le serveur, lu chez le joueur ({@code Legers}). */
+   public static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
+   public static volatile boolean meublesLegers = true;
    public static final ForgeConfigSpec.DoubleValue FAIM_FACTEUR;
    /** Vitesse de la faim, relue avec les réglages (FaimMixin de la partie serveur). */
    public static volatile float faimFacteur = 0.35F;
@@ -545,6 +548,13 @@ public final class NoyauConfig {
             "et les blocs. false : la neige tombe mais ne s'entasse plus ; true : comme Minecraft.")
             .define("neige_au_sol", false);
       b.pop();
+      b.push("affichage");
+      MEUBLES_LEGERS = b.comment("Meubles, conteneurs et véhicules vus de loin (24/12), chez tous les joueurs : true = version légère (même allure, dix fois moins",
+            "de dessin) au-delà de 24 blocs ou derrière un mur ; false = en entier à toute distance, comme avant le 24/12 : à mettre si un",
+            "meuble disparaît, clignote ou se voit changer. Arbres, herbes et petits décors ne changent pas. Compte au redémarrage du",
+            "serveur ; chaque joueur le reçoit à sa connexion. Chez un seul joueur : /legers non (tout en entier).")
+            .define("meubles_legers", true);
+      b.pop();
       b.push("redemarrage");
       REDEMARRAGE_CODE = b.comment("/redemarrage : code de sortie de Java à la fin (0 : arrêt normal ; une valeur autre que 0 fait",
             "redémarrer le serveur par le panel si son redémarrage après plantage est activé). Sinon : tâche « restart » du panel.")
@@ -611,6 +621,7 @@ public final class NoyauConfig {
       ticsAleatoires = TICS_ALEATOIRES.get();
       gelEau = GEL_EAU.get();
       neigeAuSol = NEIGE_AU_SOL.get();
+      meublesLegers = MEUBLES_LEGERS.get();
       if (APPLIQUES.branche()) APPLIQUES.accept(null);
    }
 

@@ -187,7 +187,11 @@ public final class Morceaux {
             change |= CACHEES[f.rang] != c;
             CACHEES[f.rang] = c;
         }
-        if (!change) return;
+        if (change) refaireTout();
+    }
+
+    /** Toute la carte autour du joueur se redessine. */
+    static void refaireTout() {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             MORCEAUX.clear();

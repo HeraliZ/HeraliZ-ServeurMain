@@ -1,6 +1,7 @@
 package fr.heraliz.noyau.client.leger;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import fr.heraliz.noyau.NoyauConfig;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,21 +21,34 @@ import net.minecraftforge.fml.ModList;
 /**
  * {@code /legers} : où en sont les versions légères (morceaux de carte, faces dessinées). {@code /legers oui|non} : les couper chez soi, gardé d'une
  * partie à l'autre ; aucun avantage à les couper, le dessin est le même de près. {@code /legers sans} (ni meuble ni conteneur) n'existe que dans le jeu
- * des mesures automatiques, avec HeraliZ Capture, jamais livré : un joueur verrait à travers les meubles.
+ * des mesures automatiques, avec HeraliZ Capture, jamais livré : un joueur verrait à travers les meubles. {@code /legers avant}, là aussi : comme si le
+ * serveur avait mis « meubles_legers = false » ({@link NoyauConfig#MEUBLES_LEGERS}).
  */
 final class CommandeLegers {
     private CommandeLegers() {}
 
     static void enregistrer(RegisterClientCommandsEvent e) {
         LiteralArgumentBuilder<CommandSourceStack> c = Commands.literal("legers").executes(x -> dire(x.getSource()));
-        c.then(Commands.literal("oui").executes(x -> regler(x.getSource(), true)));
-        c.then(Commands.literal("non").executes(x -> regler(x.getSource(), false)));
-        if (ModList.get().isLoaded("heraliz_capture")) c.then(Commands.literal("sans").executes(x -> regler(x.getSource(), true, Famille.DECOR)));
+        c.then(Commands.literal("oui").executes(x -> regler(x.getSource(), true, permis())));
+        c.then(Commands.literal("non").executes(x -> regler(x.getSource(), false, permis())));
+        if (ModList.get().isLoaded("heraliz_capture")) {
+            c.then(Commands.literal("sans").executes(x -> regler(x.getSource(), true, permis(), Famille.DECOR)));
+            c.then(Commands.literal("avant").executes(x -> regler(x.getSource(), true, false)));
+        }
         e.getDispatcher().register(c);
     }
 
-    private static int regler(CommandSourceStack s, boolean actif, Famille... cachees) {
+    /** Choix du serveur pour les meubles OBJ. */
+    private static boolean permis() {
+        return NoyauConfig.vrai(NoyauConfig.MEUBLES_LEGERS, true);
+    }
+
+    private static int regler(CommandSourceStack s, boolean actif, boolean meubles, Famille... cachees) {
         ReglagesLegers.actif(actif);
+        if (NoyauConfig.meublesLegers != meubles) {
+            NoyauConfig.meublesLegers = meubles;
+            Morceaux.refaireTout();
+        }
         Morceaux.imposer(!actif, false, List.of(cachees));
         return dire(s);
     }
@@ -63,7 +77,7 @@ final class CommandeLegers {
                 p.set(coin.getX() + (i & 15), coin.getY() + (i >> 8), coin.getZ() + (i >> 4 & 15));
                 BlockState s = l.getBlockState(p);
                 if (s.isAir() || !(modeles.getBlockModel(s) instanceof ModeleLeger m)) continue;
-                int n = Morceaux.dessine(p, m.pied(s, p), m.famille), f = m.compte(n);
+                int n = m.dessinee(s, p), f = m.compte(n);
                 String version = (m.famille == Famille.DECOR ? "meubles " : m.famille == Famille.ARBRES ? "arbres et grands objets " : "autres ")
                         + (n == Morceaux.ENTIER ? "entiers" : m.famille == Famille.DECOR && Morceaux.pres(p, m.famille) ? "caches" : "de loin");
                 for (int[] c : List.of(parVersion.computeIfAbsent(version, k -> new int[2]),
@@ -93,7 +107,7 @@ final class CommandeLegers {
                 BlockState s = l.getBlockState(p);
                 if (s.isAir() || !(modeles.getBlockModel(s) instanceof ModeleLeger m)) continue;
                 r[0]++;
-                r[1] += m.compte(Morceaux.dessine(p, m.pied(s, p), m.famille));
+                r[1] += m.compte(m.dessinee(s, p));
                 r[2] += m.compte(Morceaux.ENTIER);
             }
         });

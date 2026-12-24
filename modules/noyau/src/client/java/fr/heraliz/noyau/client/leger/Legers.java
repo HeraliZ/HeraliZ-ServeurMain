@@ -118,11 +118,15 @@ public final class Legers {
         Map<Cartes.Face, BakedQuad> origines;
         /** Pourquoi il n'en aura pas (null : il en a une). */
         Refus refus;
+        /** Nom de son état de bloc, pour lui retirer une fausse teinte (null : faces telles quelles) ; en avait-il une ? */
+        final ResourceLocation etat;
+        boolean fausseTeinte;
 
-        Demande(Object cle, Supplier<List<BakedQuad>> faces, Famille famille, Matrix4f premier) {
+        Demande(Object cle, Supplier<List<BakedQuad>> faces, Famille famille, Matrix4f premier, ResourceLocation etat) {
             this.cle = cle;
             this.faces = faces;
             this.famille = famille;
+            this.etat = etat;
             inverse = new Matrix4f(premier).invert();
         }
     }
@@ -303,11 +307,15 @@ public final class Legers {
      * partagent leurs photos ; {@code tour} : son orientation ; {@code faces} : ses faces, telles que dessinées (lues une seule fois, sur un fil de fond).
      */
     public static BakedModel envelopper(Object cle, BakedModel entier, Transformation tour, Supplier<List<BakedQuad>> faces, Famille famille) {
+        return envelopper(cle, entier, tour, faces, famille, null);
+    }
+
+    private static BakedModel envelopper(Object cle, BakedModel entier, Transformation tour, Supplier<List<BakedQuad>> faces, Famille famille, ResourceLocation etat) {
         ModeleLeger m = new ModeleLeger(entier, famille, false, null, null, true);
         Matrix4f t = new Matrix4f(tour.getMatrix());
         Lot l = lot;
         synchronized (l) {
-            Demande d = l.demandes.computeIfAbsent(cle, k -> new Demande(k, faces, famille, t));
+            Demande d = l.demandes.computeIfAbsent(cle, k -> new Demande(k, faces, famille, t, etat));
             d.modeles.add(m);
             d.entiers.add(entier);
             d.tours.add(t.mul(d.inverse, new Matrix4f()));
@@ -319,19 +327,24 @@ public final class Legers {
     public static BakedModel calculee(ModelEvent.ModifyBakingResult e, ResourceLocation cle, BakedModel entier) {
         if (entier instanceof ModeleLeger || !(e.getModelBakery().getModel(cle) instanceof MultiVariant m) || m.getVariants().size() != 1) return entier;
         Variant v = m.getVariants().get(0);
-        return envelopper(v.getModelLocation(), entier, v.getRotation(), () -> sansTeinte(toutes(entier), cle), Famille.DECOR);
+        return envelopper(v.getModelLocation(), entier, v.getRotation(), () -> toutes(entier), Famille.DECOR, cle);
     }
 
     /**
-     * Ces faces, sans leur marque de teinte si leur bloc ({@code cle} : son état) ne reçoit aucune couleur du lieu. Le chargeur OBJ de Forge met la teinte 0 à
-     * toute matière qui ne dit rien : sans ce tri, aucun meuble OBJ n'aurait de version légère.
+     * Retire à ces faces leur marque de teinte si leur bloc ({@code etat} : nom de son état) ne reçoit aucune couleur du lieu ; vrai s'il y en avait. Le
+     * chargeur OBJ de Forge met la teinte 0 à toute matière qui ne dit rien : sans ce tri, aucun meuble OBJ n'aurait de version légère.
      */
-    private static List<BakedQuad> sansTeinte(List<BakedQuad> l, ResourceLocation cle) {
-        BlockState s = BuiltInRegistries.BLOCK.get(new ResourceLocation(cle.getNamespace(), cle.getPath())).defaultBlockState();
+    private static boolean sansTeinte(List<BakedQuad> l, ResourceLocation etat) {
+        BlockState s = BuiltInRegistries.BLOCK.get(new ResourceLocation(etat.getNamespace(), etat.getPath())).defaultBlockState();
         Map<Integer, Boolean> colorees = new HashMap<>();
-        l.replaceAll(q -> !q.isTinted() || colorees.computeIfAbsent(q.getTintIndex(), t -> coloree(s, t)) ? q
-                : new BakedQuad(q.getVertices(), -1, q.getDirection(), q.getSprite(), q.isShade(), q.hasAmbientOcclusion()));
-        return l;
+        boolean une = false;
+        for (int i = 0; i < l.size(); i++) {
+            BakedQuad q = l.get(i);
+            if (!q.isTinted() || colorees.computeIfAbsent(q.getTintIndex(), t -> coloree(s, t))) continue;
+            l.set(i, new BakedQuad(q.getVertices(), -1, q.getDirection(), q.getSprite(), q.isShade(), q.hasAmbientOcclusion()));
+            une = true;
+        }
+        return une;
     }
 
     /** Ce bloc reçoit-il vraiment une couleur pour cette teinte (herbe, feuillage, arbres) ? Au moindre doute, oui. */
@@ -359,7 +372,9 @@ public final class Legers {
 
     private static void calculer(Lot l, Demande d) {
         try {
-            calculer(d, d.faces.get());
+            List<BakedQuad> faces = d.faces.get();
+            d.fausseTeinte = d.etat != null && sansTeinte(faces, d.etat);
+            calculer(d, faces);
         } catch (RuntimeException | LinkageError ex) {
             d.version = null;
             d.refus = Refus.ERREUR;
@@ -556,7 +571,7 @@ public final class Legers {
         if (photos) for (Cartes.Carte c : v.cartes()) photos &= c.x >= 0;           // plus de place : modèle entier
         for (int i = 0; i < d.modeles.size(); i++) {
             d.modeles.get(i).prete(photos ? assembler(l, d, v, d.tours.get(i), d.entiers.get(i)) : null, v == null ? Cartes.Gabarit.GRAND : v.gabarit(),
-                    v == null ? 0 : v.taille());
+                    v == null ? 0 : v.taille(), d.fausseTeinte);
         }
         if (photos) {
             l.faits++;

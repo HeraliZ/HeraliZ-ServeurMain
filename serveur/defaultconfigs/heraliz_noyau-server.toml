@@ -300,6 +300,13 @@
 	#et les blocs. false : la neige tombe mais ne s'entasse plus ; true : comme Minecraft.
 	neige_au_sol = false
 
+[affichage]
+	#Meubles, conteneurs et véhicules vus de loin (24/12), chez tous les joueurs : true = version légère (même allure, dix fois moins
+	#de dessin) au-delà de 24 blocs ou derrière un mur ; false = en entier à toute distance, comme avant le 24/12 : à mettre si un
+	#meuble disparaît, clignote ou se voit changer. Arbres, herbes et petits décors ne changent pas. Compte au redémarrage du
+	#serveur ; chaque joueur le reçoit à sa connexion. Chez un seul joueur : /legers non (tout en entier).
+	meubles_legers = true
+
 [redemarrage]
 	#/redemarrage : code de sortie de Java à la fin (0 : arrêt normal ; une valeur autre que 0 fait
 	#redémarrer le serveur par le panel si son redémarrage après plantage est activé). Sinon : tâche « restart » du panel.

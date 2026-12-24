@@ -1,0 +1,106 @@
+{
+ "_lisez_moi": [
+  "Retour en arrière sans nouvelle version (24/12) : « legers avant » dessine les meubles, conteneurs et véhicules en entier à toute distance, comme « meubles_legers = false » de heraliz_noyau-server.toml.",
+  "« faces au lieu de » : avec « avant », presque toutes les faces reviennent ; avec « oui », elles s'effondrent."
+ ],
+ "options": {
+  "monde": "plat",
+  "carte_locale": "outils/capture/parcelles/rue_fluidite.zip",
+  "vue": 10,
+  "largeur": 1600
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 393.00 -60.00 211.00 135 -18"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "regard": [
+    135.0,
+    -18.0
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "commande": "legers avant"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "mesurer": "carrefour__legers_avant_1",
+   "secondes": 6
+  },
+  {
+   "legers": "carrefour_avant"
+  },
+  {
+   "capture": "retour_carrefour_avant"
+  },
+  {
+   "commande": "legers oui"
+  },
+  {
+   "attendre": 560
+  },
+  {
+   "mesurer": "carrefour__legers_oui_1",
+   "secondes": 6
+  },
+  {
+   "legers": "carrefour_oui"
+  },
+  {
+   "capture": "retour_carrefour_oui"
+  },
+  {
+   "commande": "legers avant"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "mesurer": "carrefour__legers_avant_2",
+   "secondes": 6
+  },
+  {
+   "commande": "legers oui"
+  },
+  {
+   "attendre": 560
+  },
+  {
+   "mesurer": "carrefour__legers_oui_2",
+   "secondes": 6
+  }
+ ]
+}

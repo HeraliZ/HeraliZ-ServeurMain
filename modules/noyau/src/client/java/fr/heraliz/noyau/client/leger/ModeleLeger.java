@@ -1,5 +1,6 @@
 package fr.heraliz.noyau.client.leger;
 
+import fr.heraliz.noyau.NoyauConfig;
 import java.util.List;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -36,6 +37,8 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
     private volatile boolean attend;
     /** Objet long (barque, comptoir) : son bloc peut être caché et le reste se voir ; de près, toujours en entier. */
     private volatile boolean allonge;
+    /** Modèle OBJ (meuble, conteneur, véhicule) : le serveur peut les redemander tous en entier à toute distance ({@link NoyauConfig#meublesLegers}). */
+    private volatile boolean obj;
     private final ModeleFige rien;
     /** Nombre de faces de chaque version (0 : pas encore compté), pour {@code /legers}. */
     private final int[] faces = new int[4];
@@ -54,7 +57,8 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
      * Sa version légère est prête (null : il n'en aura pas). Petit objet : plus rien à l'horizon s'il est sous un toit ; à plat par terre : plus rien
      * même dehors.
      */
-    void prete(BakedModel version, Cartes.Gabarit gabarit, float taille) {
+    void prete(BakedModel version, Cartes.Gabarit gabarit, float taille, boolean obj) {
+        this.obj = obj;
         loin = version;
         this.gabarit = gabarit;
         allonge = taille > 2.4f;
@@ -64,6 +68,15 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
 
     BlockPos pied(BlockState s, BlockPos pos) {
         return arbre ? Legers.pied(s, pos) : pos;
+    }
+
+    private boolean entierPartout() {
+        return obj && !NoyauConfig.meublesLegers;
+    }
+
+    /** Version dessinée en ce moment en pos ({@code /legers}). */
+    int dessinee(BlockState s, BlockPos pos) {
+        return entierPartout() ? Morceaux.ENTIER : Morceaux.dessine(pos, pied(s, pos), famille);
     }
 
     int compte(int n) {
@@ -88,6 +101,7 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
 
     @Override
     public ModelData getModelData(BlockAndTintGetter monde, BlockPos pos, BlockState s, ModelData d) {
+        if (entierPartout()) return originalModel.getModelData(monde, pos, s, d);
         int n = Morceaux.niveau(pos, pied(s, pos), famille, attend);
         if (n == Morceaux.LOIN && allonge && Morceaux.pres(pos, famille)) n = Morceaux.ENTIER;
         if (n == 0) return originalModel.getModelData(monde, pos, s, d);
