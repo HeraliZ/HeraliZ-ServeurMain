@@ -2,10 +2,7 @@
   "_lisez_moi": [
     "Le même essai que ci_fps_autocollants.json, joué une fois avant le correctif des autocollants (24/12)."
   ],
-  "comme": "ci_fps_autocollants.json",
   "options": {
-    "monde": "plat",
-    "taille": "640x360",
-    "vue": 6
+    "comme": "ci_fps_autocollants.json"
   }
 }
