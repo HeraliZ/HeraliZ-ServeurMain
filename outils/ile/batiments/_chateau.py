@@ -271,4 +271,9 @@ def lisser(H, passes=2):
     return H
 
 
-__all__ = ["Ruine", "lisser", "esc", "PB", "PM", "PC", "CB", "CM", "DAL", "DALC", "BOIS", "POT", "B"]
+def coulee(x, z):
+    """Dessus de l'éboulis de la tour hors les murs, en hauteur au-dessus du plancher (y = 0)."""
+    return 7.0 - .74 * math.hypot(x - 55, z - 10) + .6 * math.sin(x * .8 + z * .45) + .5 * math.sin(z * 1.1 - x * .5) + .45 * math.sin(x * 2.3 + z * 1.7)
+
+
+__all__ = ["Ruine", "coulee", "lisser", "esc", "PB", "PM", "PC", "CB", "CM", "DAL", "DALC", "BOIS", "POT", "B"]

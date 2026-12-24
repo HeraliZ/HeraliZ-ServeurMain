@@ -38,6 +38,8 @@ def rien_en_l_air(v):
         t = ~garde[lab]
         ote += int(t.sum())
         a[t] = 1
+    pend = [i for i, q in enumerate(noms) if any(w in q for w in ("weeping_vines", "cave_vines", "hanging_roots", "liane", "mousse_pend", "spore_blossom"))]
+    pose_ = [i for i, q in enumerate(noms) if q.split("[")[0].split(":")[-1] in ("grass", "fern", "tall_grass", "large_fern", "moss_carpet", "azalea", "flowering_azalea", "dandelion", "poppy", "brown_mushroom")]
     cote = {"north": (0, -1, 0), "south": (0, 1, 0), "west": (0, 0, -1), "east": (0, 0, 1), "up": (1, 0, 0)}
     for _ in range(12):                                                # lierre : une face posée contre un bloc plein, ou la même face sur la liane du dessus
         n = 0
@@ -52,6 +54,16 @@ def rien_en_l_air(v):
                 elif f != "up" and y + 1 < a.shape[0] and noms[a[y + 1, z, x]].startswith("minecraft:vine") and f + "=true" in noms[a[y + 1, z, x]]:
                     ok = True
             if not ok:
+                a[y, z, x] = 1
+                n += 1
+        for y, z, x in np.argwhere(np.isin(a, pend)):                  # lianes et mousses pendantes : il leur faut quelque chose au-dessus
+            h = a[y + 1, z, x] if y + 1 < a.shape[0] else 1
+            if not (plein[h] or feuille[h] or h in pend):
+                a[y, z, x] = 1
+                n += 1
+        for y, z, x in np.argwhere(np.isin(a, pose_)):                 # herbes et pousses : il leur faut quelque chose dessous
+            h = a[y - 1, z, x] if y else 1
+            if h <= 1 or noms[h].startswith("minecraft:vine") or h in pend:
                 a[y, z, x] = 1
                 n += 1
         ote += n

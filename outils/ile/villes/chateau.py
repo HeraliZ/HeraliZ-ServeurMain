@@ -27,7 +27,7 @@ def _v(nom, x, y, z, lacet, tangage):
 
 VUES = [
     _v("chateau_arrivee", 31.5, "+1.7", 87.5, 180, -7),                   # le front d'entrée, depuis l'esplanade
-    _v("chateau_cour", 41.4, 132.7, 49.6, 160, -10),                       # la cour, le chêne et le donjon
+    _v("chateau_cour", 32.5, 132.7, 52.0, 184, -9),                       # la cour, le chêne et le donjon
     _v("chateau_donjon", 43.5, 132.7, 31.5, 156, -24),                    # l'angle éventré
     _v("chateau_chartrier", 37.4, 144.7, 7.6, 50, 8),                     # archives au deuxième étage du donjon
     _v("chateau_logis", 53.5, 132.7, 44.6, 172, -4),                      # le camp de survivants sous la charpente
@@ -58,16 +58,21 @@ def amenager(T, poses):
     T["n"][a:b, c:e] = np.where(libre, q % 8, T["n"][a:b, c:e])
     # la tour effondrée a coulé hors des murs, dans la pente du sud-est : suite de l'éboulis du bâtiment, posée sur le vrai terrain
     import blocs as B
-    from chateau_ruines import coulee
+    from _chateau import coulee
     CB, CM, DB, DM = (B.ID(k) for k in ("cobblestone", "mossy_cobblestone", "cobblestone_slab[type=bottom]", "mossy_cobblestone_slab[type=bottom]"))
     pts = []
+    from scipy import ndimage as nd
+    zc, xc = np.mgrid[-14:40, 40:90]                                      # l'éboulis s'arrête au bord de l'à-pic : il ne l'habille pas
+    sols = T["h"][1184 + xc + D, -1054 - zc + D].astype(int) - 130
+    U = np.array([[coulee(x, z) for x in range(40, 90)] for z in range(-14, 40)])
+    bord = nd.distance_transform_edt(U - sols < 5.5)
     for x in range(40, 86):
         for z in range(-7, 30):
             if 0 <= x < 66 and 0 <= z < 71:
                 continue
             X, Z = -1054 - z, 1184 + x
             sol, d = int(T["h"][Z + D, X + D]) - 130, math.hypot(x - 55, z - 10)
-            u = sol + min(4.5, coulee(x, z) - sol) * max(0.0, min(1.0, (19 - d) / 6))      # de plus en plus mince, elle suit la pente
+            u = sol + max(0, coulee(x, z) - sol) * max(0.0, min(1.0, (19 - d) / 6, bord[z + 14, x - 40] / 3.0))      # de plus en plus mince vers le bas et vers le vide
             v = int(math.floor(u * 2))
             if v // 2 + .5 * (v % 2) <= sol + .4 or T["eau"][Z + D, X + D] >= 0:
                 continue

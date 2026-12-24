@@ -828,13 +828,15 @@ def cour_hopital(v, b):
         if c:
             lo.objet("voiture", c[0] + l // 2, c[1] + p_ // 2, "vehicules_ambulance", f)
             lo.prendre(c[0], c[1], c[0] + l - 1, c[1] + p_ - 1)
-    c = lo.chercher(9, 5, lo.w // 2 - 14, lo.w // 2 + 4, 2, 10, 0, al=al)            # le tri : brancards alignés, une table de soins, des sacs
+    c = lo.chercher(8, 4, 2, lo.w - 10, 2, 10, 0, al=al, note=lambda i, j: abs(i - lo.w * .4) + j)      # le tri : brancards alignés, une table de soins, des sacs
     if c:
         i, j = c
-        for t_, a, k, n, f in (("c", 0, 1, "t3_brancard", "south"), ("c", 3, 1, "t3_brancard", "south"), ("c", 6, 1, "t3_brancard", "south"), ("m", 8, 3, "fauteuil_roulant_renverse", "west"), ("c", 2, 3, "t3_sac_secours", "south"),
-                              ("c", 5, 3, "t4_caisse_medicale", "south"), ("c", 0, 3, "t1_sacs_poubelle", "east"), ("m", 7, 4, "chariot_linge", "south")):
+        for t_, a, k, n, f in (("c", 0, 1, "t3_brancard", "south"), ("c", 3, 1, "t3_brancard", "south"), ("c", 6, 1, "t3_brancard", "south"), ("m", 7, 3, "fauteuil_roulant_renverse", "west"), ("c", 2, 3, "t3_sac_secours", "south"),
+                              ("c", 4, 3, "t4_caisse_medicale", "south"), ("c", 0, 3, "t1_sacs_poubelle", "east"), ("m", 5, 3, "chariot_linge", "south")):
             lo.objet(t_, i + a, j + k, n, f)
-        lo.prendre(i, j, i + 8, j + 4)
+        lo.prendre(i, j, i + 7, j + 3)
+    else:
+        v.avis.append("cour de l'hôpital : pas de place pour le tri")
     if m.any():
         place_vivante(v, "hopital", masque=m, arbres=5, fam="platane", ks=(0, 1), bancs=6, etals=0, jardinieres=6, lampes=3, voitures=1, marge=3)
 

@@ -6,14 +6,14 @@ from pathlib import Path
 for _p in (str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
-from _chateau import BOIS, CB, CM, DAL, DALC, PB, PC, Ruine, esc, lisser  # noqa: E402,F401
+from _chateau import BOIS, CB, CM, DAL, DALC, PB, PC, Ruine, coulee, esc, lisser  # noqa: E402,F401
 from diagonales import poutre  # noqa: E402
 from registre import batiment  # noqa: E402
 
 LOG = "stripped_spruce_log[axis=%s]"
 ARD, ARDE = "deepslate_tiles", "deepslate_tile_stairs"
 JX, JZ = 41, 43                                                       # puits
-CX, CZ = 32, 33                                                       # grand chêne
+CX, CZ = 25, 36                                                       # grand chêne
 
 
 def percer(v, x0, z0, x1, z1, y=1, h=2):
@@ -487,11 +487,6 @@ def eboulis(s):
                     v.pose(x, e // 2 + 1, z, ("mossy_" if m == CM else "") + "cobblestone_slab[type=bottom]")
 
 
-def coulee(x, z):
-    """Dessus de l'éboulis de la tour hors les murs, en hauteur au-dessus du plancher (y = 0)."""
-    return 7.0 - .74 * math.hypot(x - 55, z - 10) + .35 * math.sin(x * .9 + z * .5) + .3 * math.sin(z * 1.3 - x * .4)
-
-
 def asseoir(s):
     """Le terrain reste naturel : on dégage la cour au-dessus du sol et on comble dessous, là où il est plus bas que le plancher."""
     v = s.v
@@ -509,7 +504,7 @@ def asseoir(s):
 # ---------------------------------------------------------------------- sol de la cour
 def cour(s):
     v = s.v
-    A = [((32, 51), (31, 46)), ((31, 46), (27, 40)), ((27, 40), (26, 28)), ((26, 28), (30, 19)), ((31, 46), (39, 41)), ((39, 41), (46, 38)), ((30, 46), (20, 46)), ((20, 46), (12, 44)), ((26, 26), (20, 15))]
+    A = [((32, 51), (32, 45)), ((32, 45), (34, 36)), ((34, 36), (33, 27)), ((33, 27), (30.5, 19)), ((32, 45), (39, 41)), ((39, 41), (46, 38)), ((31, 47), (20, 47)), ((20, 47), (12, 44)), ((32, 26), (20, 15))]
     def dist(x, z):
         m = 99
         for (a, b), (c, d) in A:
@@ -565,6 +560,8 @@ def nature(s):
             else:
                 continue
             u, a, c = G.random(), float(n3[z, x]), float(n1[z, x])
+            if y == 1 and abs(x - 32) < 7 and 41 < z < 57:                # rien de haut devant le porche : on découvre la cour
+                a = min(a, -.2)
             d = float(du_mur[z, x]) if y == 1 and 6 < x < 59 and 6 < z < 57 else 2.0
             niv = int(round(4.8 - 1.5 * d + .9 * c))
             k = .95 * a + .5 * c + (1.0 if d < 2.5 else .15) + (.35 if y < 1 else 0)

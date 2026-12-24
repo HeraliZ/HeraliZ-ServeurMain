@@ -162,7 +162,7 @@ def amenager(T, poses):
             y = d.haut(x, z)
             for a, q in ((0, 0), (0, 1), (0, 2), (-1, 1), (1, 1)):
                 if a == 0 or d.haut(x + a, z) <= y + 1:
-                    d.bloc(x + a, y + q, z, "spruce_fence")
+                    d.bloc(x + a, y + q, z, "d:poutre_pente_bois[bout=%s,facing=east,pente=%s]" % (("deux", "plate") if a else ("non", "droite")))
             for b in (1, 2):
                 d.T["mat"][z + b + 2048, x + 2048] = 2
                 d.T["occupe"][z + b + 2048, x + 2048] = 7

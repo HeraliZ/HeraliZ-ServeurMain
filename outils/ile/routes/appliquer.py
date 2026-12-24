@@ -45,7 +45,7 @@ HERBE_ICI=255
 NOMS_MAT={'herbe':HERBE_ICI,'neuf':MR.ASPHALTE,'use':MR.ASPHALTE_USE,'pave':MR.PAVE,'sable':MR.PISTE,'neige':MR.NEIGE_R,'gravier':MR.GRAVIER_R,'terre':MR.TERRE_R,'sentier':MR.TERRE_R,'beton':MR.BETON,'medina':MR.DALLE_MEDINA}
 CODE=np.array([NOMS_MAT[m] for m in MATIERES_ROUTE],np.uint8)
 import cours_gares as CG
-def peindre(v,bio):
+def peindre(v,bio,sol=None):
     """Matière de chaque case de voie (code de matieres_routes), 0 : garder celle du terrain. Usure par grandes plaques et reprises dans le sens de la route."""
     k,i=np.nonzero(v.zone); z=v.zone[k,i]; X,Z=(i+v.x0).astype(float),(k+v.z0).astype(float); q=v.qui[k,i]; ix=v.ix[k,i]; d=np.where(np.isfinite(v.d[k,i]),v.d[k,i],0); ab=v.ab[k,i]; o=np.zeros(len(k),np.uint8); D=v.D[k,i]; b=bio[k,i]; carr=v.carref[k,i]
     ch=np.zeros(len(k),np.float32); ma=np.zeros(len(k),np.int64); gr=np.zeros(len(k),np.int64); tr=np.zeros(len(k),np.float32); G=list(GENRES)
@@ -65,10 +65,11 @@ def peindre(v,bio):
     o[z==BORDURE]=MR.BORDURE; o[z==TROTTOIR]=MR.TROTTOIR; o[z==LISIERE]=0; m=(ma==MATIERES_ROUTE.index('pave'))&(tr<=1.05)&((z==BORDURE)|(z==TROTTOIR)|(z==LISIERE)); o[m]=MR.PAVE          # ruelle pavée : des pavés d'un mur à l'autre
     m=(ma==NE)&((z==BORDURE)|(z==TROTTOIR)|(z==LISIERE)); o[m]=MR.NEIGE_R                                                                                                     # rue enneigée : la neige couvre aussi les trottoirs, plus de dalles en dents de scie
     a=z==ACCOT; froid=(b==10)|(b==11); sec=(b==8)
+    n_=np.zeros(len(k),np.int64) if sol is None else sol[k,i]; sable=np.isin(n_,(5,7,10,21)); blanc=np.isin(n_,(6,19,20))          # sable ou neige sous le chemin
     def doux(m,sig):
         """Contour d'une matière sans crans d'une case : le masque est lissé puis coupé à la moitié."""
         M=np.zeros(v.zone.shape,np.float32); M[k[m],i[m]]=1; return nd.gaussian_filter(M,sig,mode='constant')[k,i]>.5
-    st=(ma==TE)|(ma==MATIERES_ROUTE.index('sentier')); t=st&(c&(o!=MR.ASPHALTE_USE)|a&(n2<.55)); d_=doux(t|st&c,1.0); q=st&(c|a)&(o!=MR.ASPHALTE_USE); o[q]=np.where(d_[q],np.where(sec[q],MR.PISTE,np.where(froid[q],MR.NEIGE_R,MR.TERRE_R)),0)      # chemins et sentiers : une seule matière (terre ; sable tassé dans le désert ; neige tassée au froid), au bord irrégulier mais sans dents
+    st=(ma==TE)|(ma==MATIERES_ROUTE.index('sentier')); t=st&(c&(o!=MR.ASPHALTE_USE)|a&(n2<.55)); d_=doux(t|st&c,1.0); q=st&(c|a)&(o!=MR.ASPHALTE_USE); o[q]=np.where(d_[q],np.where((sec|sable)[q],MR.PISTE,np.where((froid|blanc)[q],MR.NEIGE_R,MR.TERRE_R)),0)      # chemins et sentiers : une seule matière (terre ; sable tassé dans le désert ; neige tassée au froid), au bord irrégulier mais sans dents
     g=a&~st; m=doux((c|(z==BORDURE)|(z==TROTTOIR))|g&((D<1.25)|(n2>.45)),1.1)&g; o[m]=MR.GRAVIER_R; o[m&sec]=MR.PISTE; o[a&froid]=MR.NEIGE_R; w=g&(ma==MATIERES_ROUTE.index('sable')); o[w]=np.where(m[w],MR.PISTE,0)
     for m,mat in v.mat_place.values():
         t=np.zeros(v.zone.shape,bool); t[m]=True; o[t[k,i]&(z==PLACE)]=NOMS_MAT.get(mat,MR.PAVE)
@@ -161,7 +162,7 @@ def poser(T,v,general=None):
         e=np.round(y*8).astype(np.int32); h[m]=e//8-1; n[m]=e%8; w=eau[m]; w[w<=h[m]]=-99; eau[m]=w
     z=v.zone; pris=(z>0)&~v.pont; m=v.touche&~pris&~v.pont; ecrire(m,v.sol[m]); occ[m&(np.abs(v.sol-v.sol0)>.2)]=3; occ[(v.Db<=2.6)&~pris]=3
     gz,gx=np.gradient(nd.gaussian_filter(v.sol,.8)); r=np.hypot(gx,gz); t=m&(r>1.25)&(np.abs(v.sol-v.sol0)>.6); froid=(bio==10)|(bio==11); mat[t]=np.where(bio[t]==8,7,14)     # talus très raide : roche (grès dans le désert)
-    ecrire(pris,v.top[pris]); k,i,c=peindre(v,bio); q=~v.pont[k,i]; k,i,c=k[q],i[q],c[q]; g=c>0; mat[k[g],i[g]]=c[g]; occ[pris]=np.where((z[pris]==CHAUSSEE),1,2)
+    ecrire(pris,v.top[pris]); k,i,c=peindre(v,bio,mat.copy()); q=~v.pont[k,i]; k,i,c=k[q],i[q],c[q]; g=c>0; mat[k[g],i[g]]=c[g]; occ[pris]=np.where((z[pris]==CHAUSSEE),1,2)
     V=Tampon()
     if v.rail is not None:
         p=v.plate; ecrire(p&~pris,v.sol[p&~pris]); mat[p&~pris]=MR.PLATE_RAIL; occ[p]=4

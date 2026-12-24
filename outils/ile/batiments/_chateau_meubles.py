@@ -86,7 +86,7 @@ def meubler(s):
     m(10, 2, 24, "bougeoir", "south"); m(14, 2, 24, "bougeoir", "south"); c(12, 2, 22, "t3_coffre_chasse", "east"); c(8, 1, 41, "t2_malle", "east")
     c(16, 1, 41, "soins2_cartons_medicaux_eventres", "west")
     # ------------------------------------------------ écuries et forge
-    c(15, 1, 7, "t2_sacs_grain", "south"); c(18, 1, 7, "t2_brouette", "south"); m(37, 1, 51, "charrette_foin", "south")
+    c(15, 1, 7, "t2_sacs_grain", "south"); c(18, 1, 7, "t2_brouette", "south"); m(42, 1, 51, "charrette_foin", "south")
     for x, y, z in ((16, 1, 8), (16, 1, 7), (19, 1, 8), (22, 1, 8), (22, 1, 7), (23, 1, 7), (22, 2, 7)):
         p(x, y, z, "hay_block[axis=x]") if v.libre(x, y, z) else None
     paille(v, 1, (15, 8, 16, 12), (18, 8, 19, 12), (21, 8, 23, 9))
@@ -119,4 +119,4 @@ def meubler(s):
     # ------------------------------------------------ cour : pierres tombées au pied des murs, deux bancs de visiteurs, un tas de pierres de taille
     s.pierres({(x, z): 1 for x in range(7, 59) for z in range(7, 57) if min(x - 7, 58 - x, z - 7, 56 - z) < 3 or 20 < z < 30 and x > 30}, .075)
     m(19, 1, 19, "tronc_couche", "south")
-    p(37, 1, 44, "d:banc_parc[facing=west]"); p(29, 1, 30, "d:banc_parc_casse[facing=west]")
+    p(37, 1, 44, "d:banc_parc[facing=west]"); p(29, 1, 37, "d:banc_parc_casse[facing=west]")

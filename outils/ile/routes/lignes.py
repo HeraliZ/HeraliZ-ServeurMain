@@ -112,7 +112,7 @@ def bandes(v):
     for j,r in enumerate(v.routes):                                       # lignes de l'axe, arrêtées aux carrefours
         a=r.axe; n=a.n
         if not (r.LI>0).any(): continue
-        lib=r.LI>0; e=np.arange(n)
+        lib=(r.LI>0)&(r.MA<=1); e=np.arange(n)                             # une ligne d'axe se peint sur du goudron, pas sur des pavés ni sur la neige
         for i,k,jj,q,_ in v.carrefours:
             for me,moi,autre,ka in((jj==j,q,i,k),(i==j,k,jj,q)):
                 if not me: continue

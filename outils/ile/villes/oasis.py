@@ -28,10 +28,10 @@ POSES = [
     ["oasis_tombe", 1, 991, 659, 0],
 ]
 VUES = [
-    ["oasis_mare", 1070.5, "+2.4", 650.5, 214, 4],
-    ["oasis_camp", 1088.5, 69.4, 630.5, 194, 9],
-    ["oasis_bergerie", 1038.5, "+5", 611.5, 66, 14],
-    ["oasis_camion", 1029.5, "+2.6", 661.5, 52, 8],
+    ["mare", 1070.5, "+2.4", 650.5, 214, 4],
+    ["camp", 1088.5, 69.4, 630.5, 194, 9],
+    ["bergerie", 1038.5, "+5", 611.5, 66, 14],
+    ["camion", 1029.5, "+2.6", 661.5, 52, 8],
 ]
 EAU = 63                                                               # l'oued : dernier bloc d'eau
 SENS = ("north", "east", "south", "west")
@@ -46,7 +46,7 @@ def _creuser(T, rg):
     zz, xx = np.mgrid[z0:z1, x0:x1]
     b = nd.gaussian_filter(rg.standard_normal(h.shape), 3.2); b /= b.std()
     d = np.minimum(np.hypot((xx - 1083) / 15.0, (zz - 637) / 8.3), np.hypot((xx - 1093) / 8.0, (zz - 652) / 5.5) + .1) + .15 * b
-    libre = (occ == 0) | (occ == 3)                                      # 3 : talus au pied des tentes et du pont
+    libre = np.isin(occ, (0, 3, 8))                                      # 3 : talus au pied des tentes et du pont ; 8 : le long d'un mur
     loin = nd.distance_transform_edt(libre) > 3.2
     mare = (d < 1) & loin & libre
     neuf = mare & (eau < 0)
@@ -94,6 +94,8 @@ def amenager(T, poses):
             return S.objet(x, z, nom, face, poseur=lambda v: v.pose(6, 1, 6, nom + "[facing=%s]" % cote[face]))
         if nom.startswith(("l:", "t1_vehicule")):
             return S.objet(x, z, nom, face, poseur=lambda v: v.conteneur(6, 1, 6, nom.split(":")[-1], cote[face]))
+        if nom == "charrette_foin":
+            return S.objet(x, z, nom, face, poseur=lambda v: v.meuble(6, 1, 6, nom, cote[face]))
         return S.objet(x, z, "=" + nom if "[" in nom and nom[0] != "=" else nom, cote.get(face, face))
 
     def eau_a(x, z):
@@ -134,7 +136,7 @@ def amenager(T, poses):
     # ---------------------------------------------------------------- vie du camp, bord de l'eau, abords du puits
     for x, z, nom, f in ((1093, 616, "campfire[lit=false]", "s"), (1092, 615, "d:rocher[taille=petit]", "s"), (1094, 615, "d:rocher[taille=petit]", "s"), (1092, 617, "d:rocher[taille=petit]", "s"),
                          (1094, 617, "d:rocher[taille=petit]", "s"), (1093, 619, "d:coussin_rouge", "s"), (1090, 616, "d:coussin", "s"), (1096, 615, "d:coussin_bleu", "s"), (1096, 618, "t1_loot_civil_19", "n"),
-                         (1089, 611, "d:jarre[taille=grand]", "s"), (1090, 611, "d:jarre[taille=moyen]", "s"), (1100, 611, "t2_glaciere", "s"), (1078, 603, "charrette_foin", "e"), (1101, 621, "=c:rechaud", "s"), (1099, 619, "d:jarre[taille=moyen]", "s"),
+                         (1089, 611, "d:jarre[taille=grand]", "s"), (1090, 611, "d:jarre[taille=moyen]", "s"), (1100, 611, "t2_glaciere", "s"), (1077, 601, "charrette_foin", "s"), (1101, 621, "=c:rechaud", "s"), (1099, 619, "d:jarre[taille=moyen]", "s"),
                          (1088, 626, "t2_panier", "s"), (1089, 626, "d:petite_jarre", "s"), (1090, 627, "d:jarre[taille=petit]", "s"), (1092, 623, "corde_linge", "s"),
                          (1056, 668, "t1_caisses_biere", "w"), (1047, 667, "d:rouleaux_tapis", "s")):
         if S.libre(x, z) and eau_a(x, z) > 1.2:
@@ -146,7 +148,7 @@ def amenager(T, poses):
 
     # ---------------------------------------------------------------- palmeraie : d'abord les palmiers choisis, puis un semis serré près de l'eau
     pieds = []
-    for x, z, ht, c, s in ((1069, 624, 12, "fort", "south"), (1089, 625, 9, None, "east"), (1094, 624, 14, "leger", "west"), (1097, 628, 13, "fort", "south"), (1099, 630, 10, "leger", "east"),
+    for x, z, ht, c, s in ((1089, 625, 9, None, "east"), (1094, 624, 14, "leger", "west"), (1097, 628, 13, "fort", "south"), (1099, 630, 10, "leger", "east"),
                            (1070, 653, 13, "leger", "north"), (1074, 656, 9, None, "north"), (1081, 653, 11, "fort", "north"), (1041, 640, 12, "fort", "east"), (1036, 643, 9, None, "east"),
                            (1033, 628, 10, "leger", "east"), (1033, 614, 13, None, "north"), (1052, 669, 10, "leger", "west"), (1105, 603, 11, "leger", "west"), (1003, 657, 8, "leger", "north")):
         for a, b in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1), (2, 0), (0, 2), (-2, 0), (0, -2)):

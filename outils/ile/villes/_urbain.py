@@ -1305,11 +1305,12 @@ def desservir(P, poses, bati, voie, eau):
         return float(T["h"][z + O, x + O]) + 1 + float(T["n"][z + O, x + O]) / 8
 
     def marche(x, z, dessus, vers):
-        """Une marche dont le haut arrive à `dessus` (entier), qui monte vers `vers`."""
+        """Une marche dont le haut arrive à `dessus` (entier), qui monte vers `vers`. En grès dans le désert, en pierre ailleurs."""
         sol = int(T["h"][z + O, x + O])
+        gres = int(T["mat"][z + O, x + O]) in (5, 7, 10)
         for y in range(min(sol, dessus - 2), dessus - 1):
-            pts.append((x, y, z, B.ID("stone_bricks")))
-        pts.append((x, dessus - 1, z, B.ID("stone_brick_stairs[facing=%s,half=bottom]" % vers)))
+            pts.append((x, y, z, B.ID("cut_sandstone" if gres else "stone_bricks")))
+        pts.append((x, dessus - 1, z, B.ID("%s[facing=%s,half=bottom]" % ("sandstone_stairs" if gres else "stone_brick_stairs", vers))))
         for y in range(dessus, dessus + 3):
             pts.append((x, y, z, 1))
         T["h"][z + O, x + O], T["n"][z + O, x + O] = dessus - 1, 0      # la marche est le bloc du dessus
@@ -1355,7 +1356,7 @@ def desservir(P, poses, bati, voie, eau):
                     for x, z in c:
                         if libre(x, z):
                             T["h"][z + O, x + O], T["n"][z + O, x + O] = sol - 1, 0
-                            pts.append((x, sol - 1, z, B.ID("stone_bricks")))
+                            pts.append((x, sol - 1, z, B.ID("cut_sandstone" if int(T["mat"][z + O, x + O]) in (5, 7, 10) else "stone_bricks")))
                             pris.add((x, z))
                     m = 2 if libre_ou(c[4], pris) else 1
                     saut = k + m
@@ -1510,22 +1511,25 @@ def amenager(ident, T, poses=()):
             m &= ~(T["occupe"][c] == 7)
         tendre_nappe(h, n, m, np.where(mouille, T["eau"][c] + .6, -999))
     # grande étendue de gravier (ou cour de béton) sur un talus : herbe et terre à la place ; le gravier reste sur les allées, étroites, et sur le plat
-    dur_ = np.isin(sol, [SOL[q] for q in ("gravier", "beton", "pave_rond")]) & ~voie & ~bati
+    # (seulement dans les parcelles des maisons, et loin de l'eau : le béton d'un quai ou d'un terrain militaire ne change jamais)
+    chez = (lot > 0) & ~voie & ~bati & (nd.distance_transform_edt(~(T["eau"][c] > h)) > 6)
+    dur_ = np.isin(sol, [SOL[q] for q in ("gravier", "beton", "pave_rond")]) & chez
     if dur_.any():
         y_, x_ = np.mgrid[-3:4, -3:4]
         vaste = nd.binary_dilation(nd.binary_opening(dur_, y_ ** 2 + x_ ** 2 <= 7), np.ones((3, 3)), 2) & dur_
-        pend = np.hypot(*np.gradient(nd.gaussian_filter((h + n / 8.0).astype(np.float32), 1.5)))
-        pend = nd.maximum_filter(pend, 3) > .30
+        raide = np.hypot(*np.gradient(nd.gaussian_filter((h + n / 8.0).astype(np.float32), 1.5)))
+        pend = nd.maximum_filter(raide, 3) > .30
         t = vaste & nd.binary_closing(np.pad(pend, 6), np.ones((3, 3)), iterations=3)[6:-6, 6:-6] & (sol == SOL["gravier"]) | vaste & pend & (nd.distance_transform_edt(~bati) >= 4)
         if t.any():
             b_ = nd.gaussian_filter(np.random.default_rng(graine_de(ident, "talus")).normal(size=(H, W)), 2.2)
-            sol[t] = np.where(b_[t] > 1.05 * b_.std(), SOL["terre"], np.where(b_[t] < -.7 * b_.std(), SOL["herbe_haute"], SOL["pelouse"]))
+            sol[t] = np.where(np.isin(mat[t], (5, 6, 7, 10)), 0,                    # désert et neige : le sol du pays revient, jamais une tache d'herbe verte
+                              np.where(b_[t] > 1.05 * b_.std(), SOL["terre"], np.where(b_[t] < -.7 * b_.std(), SOL["herbe_haute"], SOL["pelouse"])))
         # allée de voiture en gravier qui grimpe : deux ornières de terre dans l'herbe, comme un vrai chemin de campagne
-        gr = (sol == SOL["gravier"]) & ~voie & ~bati
+        gr = (sol == SOL["gravier"]) & chez & ~np.isin(mat, (5, 6, 7, 10))
         dedans_ = gr | voie | bati
         lab, k = nd.label(gr & nd.binary_opening(np.pad(dedans_, 4, constant_values=False), np.ones((4, 4)))[4:-4, 4:-4])
         if k:
-            t = np.concatenate([[False], nd.mean(pend.astype(np.float32), lab, np.arange(1, k + 1)) >= .3])[lab]      # l'allée entière, ou rien
+            t = np.concatenate([[False], nd.mean((raide > .17).astype(np.float32), lab, np.arange(1, k + 1)) >= .35])[lab]      # l'allée entière, ou rien
             d_ = nd.distance_transform_cdt(np.pad(dedans_, 1, constant_values=False), "chessboard")[1:-1, 1:-1]
             sol[t] = np.where(d_[t] == 2, SOL["terre"], SOL["pelouse"])
     # le long d'une ruelle pavée, les devants de porte sont en pavés comme elle, jamais en dalles pâles
