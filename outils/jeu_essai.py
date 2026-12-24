@@ -13,7 +13,8 @@ serveur les commandes que le script demande (étape « console »).
 
 Réglages d'un script, dans son champ « options » (tous facultatifs) : {"monde": "plat"} monde plat neuf au lieu de la carte
 (essais de tir) ; {"banc": true} bots de charge sur ce serveur (cible des tirs) ; {"reseau": true} ping simulé entre le client
-et le serveur (étape « reseau » du script, Relais) ; {"taille": "640x360"} fenêtre du jeu ; {"vue": 6} distance de vue ;
+et le serveur (étape « reseau » du script, Relais) ; {"difficulte": "easy"} monstres permits (sinon le serveur démarre en paisible
+et refuse tout zombie, même posé par /summon) ; {"taille": "640x360"} fenêtre du jeu ; {"vue": 6} distance de vue ;
 {"reglages": {"heralisz_tactical-server.toml": {"places_vues": "false"}}} valeurs changées dans defaultconfigs/ ou config/ de
 CE serveur d'essai (comparer avant / après) ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
@@ -268,10 +269,13 @@ def preparer_serveur(d, carte, options):
     # la vraie carte : mêmes réglages de monde que le Ptero (pas le monde plat du démarrage d'essai)
     # paisible au départ, sinon un zombie met le faux joueur à terre pendant son inscription (essais du 23/12 : 3 mesures sur 9
     # faites couché, sans pouvoir tirer ; puis une base jamais construite, joueur mort en 10 s sur la carte). Un script qui veut
-    # des zombies le dit : {"console": "difficulty normal"}
+    # des zombies le dit dans ses options : {"difficulte": "easy"}. La commande « difficulty easy » en cours de partie ne suffit
+    # pas (24/12) : Mohist garde « aucun monstre » décidé au démarrage et jette chaque monstre qui arrive, sans rien dire
+    # (/summon répond quand même « Summoned »)
     banc_charge.proprietes(d / "server.properties", dict({"white-list": "false", "max-players": "20"},
                                                          **({"generate-structures": "false"} if plat
-                                                            else {"level-type": "minecraft\\:normal"}), difficulty="peaceful"))
+                                                            else {"level-type": "minecraft\\:normal"}),
+                                                         difficulty=options.get("difficulte", "peaceful")))
     comptes = []
     if options.get("banc"):
         jars = sorted((RACINE / "livraison" / "banc").glob("heraliz_banc-*.jar"))

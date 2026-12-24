@@ -1,9 +1,8 @@
 {
   "_lisez_moi": ["Zombies de la survie, caisses ouvertes du spawn, clés et cartes d'accès, portes et lecteurs du bunker : photos dans le vrai jeu (24/12)."],
-  "options": {"monde": "plat", "vue": 8, "largeur": 1920},
+  "options": {"monde": "plat", "vue": 8, "largeur": 1920, "difficulte": "easy", "reglages": {"heraliz_zombies-server.toml": {"chance_essai": "0.0"}}},
   "depart": 120,
   "etapes": [
-    {"console": "difficulty easy"},
     {"console": "gamerule doDaylightCycle false"},
     {"console": "gamerule doMobSpawning false"},
     {"console": "time set 5000"},
