@@ -424,6 +424,8 @@ def poste_forestier(v, alea, o):
     v.boite(25, 0, 3, 25, 0, 3, "stone_bricks"); v.boite(25, 1, 3, 25, 12, 3, "spruce_fence"); v.pose(25, 13, 3, "lightning_rod")
     # dalle devant le garage, tout-terrain, cour
     v.boite(15, 0, 14, 22, 0, 20, "gravel"); v.conteneur(18, 1, 9, "vehicules_pick_up", "south")
+    for x0, z0, x1, z1 in ((15, 20, 22, 20), (15, 15, 15, 20), (22, 15, 22, 20)):          # la cour du garage domine le chemin : mur de soutènement en pierre sèche
+        v.boite(x0, -4, z0, x1, -1, z1, "d:pierre_seche"); v.boite(x0, 0, z0, x1, 0, z1, "stone_bricks")
     v.boite(8, 0, 18, 11, 0, 20, "stone_bricks"); v.meuble(4, 1, 19, "banc_parc", "south"); v.conteneur(14, 1, 17, "t2_materiel_camping", "south")
     v.entree(9, 18, "south", 1); v.entree(9, 2, "north", 1, False); v.entree(17, 14, "south", 1, False)
     v.boite(8, 0, 0, 10, 0, 1, "stone_bricks")

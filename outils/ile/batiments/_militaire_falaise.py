@@ -55,8 +55,10 @@ def gradins(T, fenetre, creux=(), graine=7, large=14):
     T["h"][c][m], T["n"][c][m] = cible[m], 0
     T["eau"][c][sec] = -99
     for k in ("foret", "essence"):
-        T[k][c][sec] = 0
-    T["bio"][c][sec] = T["bio"][c][iz, ix][sec]
+        if k in T:
+            T[k][c][sec] = 0
+    if "bio" in T:
+        T["bio"][c][sec] = T["bio"][c][iz, ix][sec]
     banc = np.where(cible >= 76, 0, np.where(cible >= 67, 1, 2))
     mat = np.select([banc == 0, banc == 1], [np.where(nu > 0.35, M.FALAISE, M.CORNICHE_HERBE), np.where(nu > 0.25, M.ROCHE_BRUNE, M.CORNICHE_HERBE_BRUNE)], M.FALAISE)
     T["mat"][c][sec] = mat[sec]

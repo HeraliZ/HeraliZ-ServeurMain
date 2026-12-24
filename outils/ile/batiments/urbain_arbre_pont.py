@@ -6,6 +6,38 @@ from registre import batiment
 RUE = 20                                                               # de façade à façade
 
 
+def murs_nus(v, al, z0, z1, part=.85):
+    """Volets fermés et lierre sur les deux grands murs aveugles d'un immeuble (est et ouest)."""
+    import blocs as B
+    plein = lambda x, y, z: v.dedans(x, y, z) and v.lire(x, y, z) > 1 and B.DEFS[B.base(v.nom_de(x, y, z))].get("plein")  # noqa: E731
+    for cote, sens, attache in (("west", 1, "east"), ("east", -1, "west")):
+        mur = {}
+        for z in range(z0, z1 + 1):
+            for y in range(1, v.h - 1):
+                x = 0 if sens > 0 else v.l - 1
+                for k in range(4):
+                    if plein(x + sens * k, y, z):
+                        if k:
+                            mur[z, y] = x + sens * (k - 1)              # case libre juste devant le mur
+                        break
+        bois = ("spruce_trapdoor", "dark_oak_trapdoor")[int(al.integers(2))]
+        pris = set()
+        for za in (z0 + 4, z0 + 13):
+            for e in range(5):
+                c = [(za + i, 2 + 4 * e + j) for i in (0, 1) for j in (0, 1)]
+                if al.random() < part and all(q in mur for q in c) and all(mur[q] == mur[c[0]] and v.libre(mur[q], q[1], q[0]) for q in c):
+                    for z, y in c:
+                        v.pose(mur[z, y], y, z, "%s[facing=%s,half=bottom,open=true]" % (bois, cote))
+                    pris.update(c)
+        for _ in range(4):                                             # langues de lierre qui montent du sol
+            u, haut, large = float(al.uniform(z0 + 1, z1 - 1)), int(al.integers(5, 15)), float(al.uniform(1.4, 3.2))
+            for y in range(1, haut):
+                w = large * (1 - y / haut) ** .6 + .3
+                for z in range(int(u - w), int(u + w) + 1):
+                    if (z, y) in mur and (z, y) not in pris and v.libre(mur[z, y], y, z) and al.random() < .9:
+                        v.pose(mur[z, y], y, z, "vine[%s=true]" % attache)
+
+
 @batiment("urbain_arbre_pont", "ruine", (24, 34, 74), niveau=2, zones=("tcherno", "clairval"), cave=5, variantes=2, unique=False,
           note="deux immeubles face à face reliés par un arbre géant tombé en travers de la rue (la rue passe au milieu, d'est en ouest, z 34 à 53) ; ne pas aplanir")
 def arbre_pont(v, al, o):
@@ -37,6 +69,8 @@ def arbre_pont(v, al, o):
         v.avis.append("dégâts : %s" % e)
     v.vide(18, 6, 24, 19, 7, 24)                                       # cloison crevée : la chambre du fond, coupée de sa porte par le tronc, reste accessible
     v.pose(18, 6, 24, "d:gravats[taille=petit]")
+    murs_nus(v, al, za, za + 19)
+    murs_nus(v, al, zb, zb + 19)
     for x, z, f in ((4, 10, "north"), (19, 11, "north")):
         if v.libre(x, 1, z):
             v.conteneur(x, 1, z, ["t1_sacs_poubelle", "t2_caisse_outils"][x > 9], f)

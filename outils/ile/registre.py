@@ -50,6 +50,7 @@ _EN_COURS = []
 
 
 # lumière voulue dans une pièce (0 à 15, jour compris) selon le genre du bâtiment ; 7 pour les autres (maisons, commerces, bureaux, gares)
+DOUX = {"ruine": 7, "abri": 7, "bunker": 8, "souterrain": 8, "ouvrage": 8}        # lumière douce et invisible entre les lampes (9 ailleurs) : on voit les meubles
 CLARTE = {"militaire": 6, "industrie": 6, "maritime": 6, "desert": 6, "ferme": 6, "petit": 6, "ruine": 5, "abri": 5, "bunker": 5, "ouvrage": 5, "souterrain": 5}
 
 
@@ -69,4 +70,5 @@ def construire(nom, graine=0, garnir=True, eclairer=True, **o):
     if eclairer and not _EN_COURS:                                       # une lampe là où l'on n'y verrait rien (batiments/_lumiere.py) ; v.notes["sombre"] : non
         import _lumiere
         _lumiere.eclairer(v, mini=CLARTE.get(b["genre"], 7))
+        _lumiere.adoucir(v, clair=DOUX.get(b["genre"], 9))
     return v

@@ -204,15 +204,15 @@ def usure(D, C):
 
 def breche(D, C):
     # la déchirure donne dans la cale ouverte. La cloison de la soute (salle à carte) est en x 25 : rien d'abîmé à moins de deux blocs d'elle, ni trou ni rouille
-    bas = {28: (2, 3), 29: (2, 5), 30: (2, 6), 31: (2, 6), 32: (2, 5), 33: (2, 5), 34: (2, 3), 35: (2, 2)}
-    trou = {(x, y) for x, (a, f) in bas.items() for y in range(a, f + 1)}
+    bas = {28: (2, 2), 29: (2, 4), 30: (2, 6), 31: (2, 5), 32: (2, 5), 33: (2, 4), 34: (2, 3), 35: (2, 3), 36: (2, 2)}
+    trou = {(x, y) for x, (a, f) in bas.items() for y in range(a, f + 1)} | {(32, 7), (35, 5)}      # et deux petits trous plus haut
     for (x, y) in trou:
         for z in range(5, 8):
             if (x, y, z) in D.b:
                 D.ote(x, y, z)
-    for x, y in ((28, 4), (28, 5), (29, 6), (30, 7), (31, 7), (32, 6), (33, 6), (32, 7), (34, 4), (34, 5), (35, 3), (36, 2)):
+    for x, y in ((28, 3), (28, 4), (29, 5), (29, 6), (31, 6), (31, 7), (32, 6), (33, 5), (33, 6), (33, 7), (34, 4), (34, 5), (35, 4), (36, 3), (37, 2), (36, 5)):
         C.rouille(D, x, y, 1)
-    for x, y0, y1 in ((28, 2, 6), (32, 6, 6), (34, 2, 6)):                 # les membrures : deux debout aux bords du trou, une arrachée
+    for x, y0, y1 in ((28, 2, 6), (31, 6, 6), (34, 4, 6)):                 # les membrures : une debout au bord du trou, deux arrachées
         for y in range(y0, y1 + 1):
             if D.libre(x, y, 5):
                 D.s(x, y, 5, FER)

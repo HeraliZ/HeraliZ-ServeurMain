@@ -28,8 +28,12 @@ def _tronc(nom, taille, note, defaut):
     def f(v, alea, o):
         o = {**defaut, **o}
         a, b, d = o["a"], o["b"], int(o.get("d", 3))
-        k = arbre_couche(v, (a[0], a[1] - 1 - d * 0.3, a[2]), (b[0], b[1] - 1 - d * 0.3, b[2]), d, o.get("essence", "chene"), cime=o.get("cime", 0.72), racines=o.get("racines", 1), feuillage=o.get("branches", 1.0),
+        modele = len(A3.FICHES.get("geant", ())) > 6
+        k = arbre_couche(v, (a[0], a[1] - 1 - d * 0.3, a[2]), (b[0], b[1] - 1 - d * 0.3, b[2]), d, o.get("essence", "chene"), cime=o.get("cime", 0.72), racines=not modele, feuillage=o.get("branches", 1.0),
                          percer=True, mousse=0.45, degager=3, lianes=0.06)
+        if modele:
+            motte(v, k, a, b, d)
+            montee(v, k, d, abs(b[0] - a[0]) >= abs(b[2] - a[2]), o.get("cote", 1))
         rejets(v, k, o.get("rejets", 2))
         for x, y, z, e in o.get("appuis", ()):                       # marches de fortune pour monter sur le tronc
             v.pose(x, y, z, e)
@@ -37,6 +41,35 @@ def _tronc(nom, taille, note, defaut):
         miettes(v)
         bouts(v, k[2], k[-3])
     return f
+
+
+def motte(v, ligne, a, b, d):
+    """Motte de racines arrachées (pièce modelée « geant » 7 de _arbres3d) au bout du tronc, tournée vers l'extérieur."""
+    lo = abs(b[0] - a[0]) >= abs(b[2] - a[2])
+    f = ("east" if a[0] > b[0] else "west") if lo else ("south" if a[2] > b[2] else "north")
+    x, y, z = ligne[0]
+    dx, dz = VEC[f]
+    y0 = int(round(y - 1 - (d - 1) / 2 - 2))
+    for i, j, k, e in A3.blocs("geant", 6, ("north", "east", "south", "west").index(f)):
+        p = (x + dx + i, y0 + j, z + dz + k)
+        if v.dedans(*p) and "_wood" not in v.nom_de(*p):
+            v.pose(*p, e)
+
+
+def montee(v, ligne, d, lo, cote=1):
+    """La terre soulevée contre le tronc, près de la motte : quatre marches pour y monter."""
+    larg = max(2, d)
+    for i in range(4):
+        x, y, z = ligne[3 + i]
+        for e in (0, 1):
+            w = (larg - larg // 2 + e) if cote > 0 else (-larg // 2 - 1 - e)
+            p = (x, z + w) if lo else (x + w, z)
+            for q in range(y - 7, y - 3 + i - (e if i < 3 else 0)):
+                if v.dedans(p[0], q, p[1]) and v.lire(p[0], q, p[1]) < 2:
+                    v.pose(p[0], q, p[1], "rooted_dirt")
+            for q in range(y - 3 + i, y + 3):
+                if v.dedans(p[0], q, p[1]) and v.lire(p[0], q, p[1]) < 2:
+                    v.pose(p[0], q, p[1], "air")
 
 
 def miettes(v, mini=5):

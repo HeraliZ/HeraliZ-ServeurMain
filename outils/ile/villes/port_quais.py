@@ -8,8 +8,8 @@ Y = 65
 VOIES = []
 # points de vue pour les images et l'essai en vrai jeu : nom, x, y des yeux, z, lacet, tangage
 VUES = [
-    ["depuis_la_mer", -1408, 72, 415, 10, 4], ["quai_ouest", -1398, 67.7, 466, 90, -6], ["remorqueur", -1488, 68.7, 465, 245, 0], ["conteneurs", -1436, 67.7, 489, 70, -8],
-    ["darse", -1358, 67.7, 480, 60, 4], ["quai_est", -1302, 67.7, 480, 100, 0], ["jetee_feu", -1293, 68.7, 452, 180, -4],
+    ["depuis_la_mer", -1408, 72, 415, 10, 4], ["quai_ouest", -1398, 67.7, 466, 90, -6], ["remorqueur", -1488, 68.7, 465, 245, 0], ["conteneurs", -1401.5, 67.7, 483.5, 90, -6],
+    ["darse", -1359.5, 67.7, 482.5, 70, 0], ["quai_est", -1302, 67.7, 480, 100, 0], ["jetee_feu", -1293, 68.7, 452, 180, -4],
 ]
 POSES = []
 
@@ -38,7 +38,7 @@ for i in range(4):
 _p("feu_jetee", 0, -1295, 402, 0, couleur="rouge")
 for i in range(3):
     _p("jetee_module", 4 + i, -1502, 459 - 16 * i, 3)
-_p("terre_plein", 8, -1505, 475, vide=True)
+_p("terre_plein", 8, -1505, 475, vide=True, sol="eau")
 _p("feu_jetee", 1, -1500, 418, 0, couleur="vert")
 # darse des pêcheurs, entre les deux quais, jusqu'à la cale de l'atelier naval (posé par la ville en -1392, 516)
 _p("darse_pecheurs", 0, -1393, 440, 0)

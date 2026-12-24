@@ -113,6 +113,7 @@ def vertigny_grand_magasin(v, alea, o):
                         v.pose(x, y - k, zz, "vine[%s=true]" % f)
     verdure(v, X0, 0, Z0, X1, toit - 1, Z1, 0.24, portee=4)
     oublier_air(v, AX0, 7, AZ0 + 2, AX1, toit + 12, AZ1 - 2)
+    fenetres_boisees(v, R, ys[1:8], 3)
     breches(v, o)
 
 

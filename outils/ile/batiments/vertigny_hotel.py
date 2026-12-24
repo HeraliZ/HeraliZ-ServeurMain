@@ -230,6 +230,7 @@ def vertigny_hotel(v, alea, o):
     vitres_cassees(v, X0, 6, Z0, X1, 44, Z1, 0.18, 2.2)
     lierre(v, "south", 0.34, y0=1, y1=44, epais=0.5); lierre(v, ["east", "west", "north"], 0.4, y0=1, y1=44, epais=0.5)
     verdure(v, X0, 6, Z0, X1, 44, Z1, 0.2, portee=2)
+    fenetres_boisees(v, R, ys[1:8], 5)
     breches(v, o)
 
 

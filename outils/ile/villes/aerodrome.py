@@ -52,7 +52,7 @@ AVIONS = ("avion_transport", "avion_chasse_abime", "militaire_helicoptere")     
 VUES = [["piste_barree", 94, "+2.2", -1014, 268, 2], ["chasseur", 92, "+1.7", -1000, 120, 4], ["soute_rouge", 185.5, 77.62, -878.5, 15, 2], ["evacuation", 37, "+1.7", -930, 0, 0],
         ["fret", 98, "+2.6", -929, 278, 4], ["char_et_ecrans", 232, "+1.7", -925, 235, 2], ["pompiers", -98, "+1.7", -917, 0, -2], ["carburant", 290, "+3", -932, 285, -4],
         ["radio", -134, "+3", -893, 140, -4], ["parking", 78, "+2.4", -849, 105, 4], ["mess", 176, "+1.7", -823, 350, 0], ["baraquement", 200, "+3", -823, 300, -4],
-        ["remise_pompiers", -98.4, 77.62, -881.0, 230, 0], ["bar_du_mess", 177.4, 77.62, -795.0, 240, 4]]
+        ["remise_pompiers", -98.4, 77.62, -881.0, 230, 0], ["bar_du_mess", 187.2, 77.62, -794.2, 148, 3]]
 
 
 def sol():

@@ -1099,9 +1099,9 @@ def promenade(v, rue, cote, d0, d1, larg=6, parapet="parapet", sol="dalles", arb
         x, z = P + N * s * (r.demi + 2.2)
         i, j = int(math.floor(x)) - v.x0, int(math.floor(z)) - v.z0
         if m[j, i] and not bord[j, i]:
-            for a in (0, 1):
-                for b in (0, 1):
-                    if m[j + a, i + b]:
+            for a in (-1, 0, 1):                                      # fosse de trois blocs, l'arbre au milieu
+                for b in (-1, 0, 1):
+                    if 0 <= j + a < v.H and 0 <= i + b < v.W and m[j + a, i + b] and not bord[j + a, i + b]:
                         v.des.sol[j + a, i + b] = SOL["terre"]
             arbre(v, i + v.x0, j + v.z0, arbres[0], al.choice(arbres[1]), 4)
         d += pas + al.uniform(-2, 2)
@@ -1546,17 +1546,17 @@ PETITES_SCENES = [
     ("épave en travers", 5, 5, [("voiture", 0, 1.6, "EPAVE", 1), ("b", 2, .6, "d:gravats[taille=petit]", 0)]),
     ("épave rangée", 5, 4, [("voiture", 0, 1.2, "EPAVE", 0)]),
     ("voiture portes ouvertes, bagages dehors", 4, 5, [("voiture", 0, 1.4, "VOITURE", 0), ("c", -4, 1, "t1_valise_ouverte", 1), ("c", -3, 2.4, "t1_tas_vetements", 0)]),
-    ("moto couchée", 2, 3, [("voiture", 0, 1.6, "vehicules_moto", 1), ("b", 2, 1, "d:pneu[axis=y]", 0)]),
+    ("moto couchée", 2, 3, [("voiture", 0, 1.6, "vehicules_moto", 1), ("c", 2, 1, "t1_pneus", 0)]),
     ("façade écroulée sur la rue", 6, 4, [("b", 0, .3, "d:gravats[taille=grand]", 0), ("b", 1, .5, "d:gravats[taille=grand]", 0), ("b", -1, 1, "d:gravats[taille=moyen]", 0), ("b", 1, 1.6, "d:gravats[taille=moyen]", 0), ("b", 0, 2.5, "d:gravats[taille=petit]", 0), ("b", 3, .6, "d:jonchee[taille=grand]", 0)]),
     ("demi-barricade de sacs de sable", 4, 4, [("m", 0, .4, "sacs_sable", 0), ("m", 0, 1.4, "sacs_sable", 0), ("m", 0, 2.4, "sacs_sable", 0), ("m", -1, .4, "sacs_sable", 1), ("b", 1, 3, "d:jonchee[taille=petit]", 0)]),
-    ("barricade de planches", 3, 4, [("m", 0, .3, "barricade", 0), ("m", 0, 1.3, "barricade", 0), ("m", .6, 2.3, "barricade", 0), ("b", 2, 1, "d:pneu[axis=y]", 0), ("b", 2, 2, "d:pneu[axis=y]|d:pneu[axis=y]", 0)]),
+    ("barricade de planches", 3, 4, [("m", 0, .3, "barricade", 0), ("m", 0, 1.3, "barricade", 0), ("m", .6, 2.3, "barricade", 0), ("c", 2, 1.4, "t1_pneus", 0)]),
     ("meubles jetés par la fenêtre", 4, 4, [("m", 0, .5, "fauteuil_renverse", 1), ("m", 1.6, 1.6, "table_renversee", 0), ("m", -2, 1, "papiers_au_sol", 0), ("c", -1, 2.2, "t1_tiroir_tombe", 2), ("m", 3, .4, "matelas_brule", 0)]),
     ("valises abandonnées", 5, 3, [("c", 0, 1, "t2_valise", 0), ("c", 1.4, 2, "t1_valise_ouverte", 1), ("c", -1.6, 1.6, "t1_poussette", 3), ("m", 2.6, .8, "papiers_au_sol", 1)]),
     ("caddies de pillards", 3, 3, [("c", 0, 1, "t1_caddie_renverse", 1), ("c", 2, 2.2, "t1_chariot_courses", 0), ("c", -1.6, .6, "t1_cartons_ecrases", 0)]),
     ("ordures éventrées", 4, 3, [("c", 0, .4, "t1_sacs_poubelle", 0), ("c", 1.2, .5, "t1_bac_roulant", 1), ("b", 1, 1.6, "d:jonchee[taille=grand]", 0), ("m", -1.2, 1, "papiers_au_sol", 0)]),
     ("barrage routier abandonné", 3, 4, [("m", 0, .5, "barrage_routier", 0), ("m", .4, 2, "barrage_routier", 0), ("m", -1.5, 3, "panneau_danger", 0)]),
     ("vélo tombé", 3, 2, [("m", 0, 1.2, "velo_abandonne", 1)]),
-    ("brasero et pneus", 3, 3, [("c", 0, 1, "t1_fut_brule", 0), ("b", 1.4, 1.6, "d:pneu[axis=y]|d:pneu[axis=y]", 0), ("m", -1.5, 1.4, "chaise_bois_renversee", 1), ("c", 1, .2, "t1_caisses_biere", 0)]),
+    ("brasero et pneus", 3, 3, [("c", 0, 1, "t1_fut_brule", 0), ("c", 1.4, 1.6, "t1_pneus", 0), ("m", -1.5, 1.4, "chaise_bois_renversee", 1), ("c", 1, .2, "t1_caisses_biere", 0)]),
     ("flaque de sang et trousse", 2, 2, [("b", 0, 1.4, "d:tache_sang[forme=grande_flaque,pose=sol]", 0), ("b", 1, 1.6, "d:tache_sang[forme=trainee,pose=sol]", 0), ("c", -1.4, 1, "t2_trousse_secours", 0)]),
     ("hérisson et barbelés", 2, 4, [("m", 0, .6, "u:herisson", 0), ("m", 0, 2.2, "u:herisson", 1), ("m", 1.2, 1.4, "u:barbeles", 0)]),
 ]
@@ -1762,7 +1762,7 @@ TAS_PORT = [
     [("m", 0, 0, "touret_cable", "south"), ("m", 2, 1, "touret_cable", "east"), ("m", 1, 2, "cables_au_sol", None)],
     [("m", 0, 0, "fut_renverse", None), ("c", 1, 0, "t1_fut_brule", "south"), ("c", 2, 1, "t1_jerricans", None), ("b", 0, 1, "d:tas_fer[taille=moyen]", None)],
     [("c", 0, 0, "t2_caisse_peche", None), ("c", 2, 0, "t2_casier_peche", "south"), ("m", 1, 2, "filet_peche", None), ("c", 3, 2, "t2_seau", None)],
-    [("m", 0, 0, "barque_buche", "south"), ("c", 3, 0, "t3_bouee_sauvetage", "south"), ("b", 3, 2, "d:pneu[axis=y]|d:pneu[axis=y]", None)],
+    [("m", 0, 0, "barque_buche", "south"), ("c", 3, 0, "t3_bouee_sauvetage", "south"), ("c", 3, 2, "t1_pneus", None)],
     [("b", 0, 0, "spruce_log[axis=x]|spruce_log[axis=x]", None), ("b", 1, 0, "spruce_log[axis=x]|spruce_log[axis=x]", None), ("b", 0, 1, "spruce_log[axis=x]", None), ("b", 1, 1, "spruce_log[axis=x]", None), ("c", 3, 0, "t2_caisse_outils", None)],
     [("c", 0, 0, "t3_caisse_douane", "south"), ("c", 1, 0, "t1_cartons_eventres", None), ("m", 0, 2, "papiers_au_sol", None)],
 ]

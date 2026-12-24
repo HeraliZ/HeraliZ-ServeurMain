@@ -238,6 +238,7 @@ def vertigny_art_deco(v, alea, o):
     vitres_cassees(v, 4, 8, 4, 35, 50, 35, 0.15, 2.2)
     lierre(v, ["south", "east"], 0.24, y0=1, y1=50, epais=0.5); lierre(v, ["north", "west"], 0.42, y0=1, y1=45, epais=0.5)
     verdure(v, 5, 7, 5, 34, 45, 34, 0.22, portee=2)
+    fenetres_boisees(v, (5, 5, 34, 34), ys[1:8], 3)
     breches(v, o)
 
 
@@ -439,6 +440,7 @@ k....p.#
     vitres_cassees(v, X0, 1, Z0, X1, toit - 1, Z1, 0.16, 2.2)
     lierre(v, "south", 0.25, y0=1, y1=toit, epais=0.5, profondeur=12); lierre(v, ["east", "west", "north"], 0.4, y0=1, y1=toit, epais=0.5)
     verdure(v, X0, 9, Z0, X1, toit - 1, Z1, 0.22, portee=2); verdure(v, X0, 0, 24, X1, 0, 31, 0.3, portee=3)
+    fenetres_boisees(v, R, ys[1:8], 3)
     breches(v, o)
 
 

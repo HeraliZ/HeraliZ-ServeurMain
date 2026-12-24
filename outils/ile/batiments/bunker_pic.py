@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
-from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, bruit3, roche, grotte, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, suspendu, combler, oublier, etancher, paroi, sans_flottants, rallumer, eclairer_noirs)  # noqa: E402
+from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, bruit3, roche, grotte, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, suspendu, combler, oublier, etancher, paroi, sans_flottants, rallumer, eclairer_noirs, alleger, clarte)  # noqa: E402
 from _salles import porte_bunker  # noqa: E402
 
 BAS, SOL, HAUT, CIME = -8, 0, 8, 16          # planchers des quatre niveaux
@@ -56,6 +56,7 @@ def bunker_pic(v, alea, o):
         archives(v, s.x0, CIME + 1, s.z0 + 14, 11, 4, theme="polaire", niveau=5, butin=1, desordre=1)
         s = S["observatoire"]
         reserve(v, s.x0 + 5, CIME + 1, s.z0 + 19, 11, 8, themes=("polaire", "militaire"), niveau=5, butin=1, dense=0.7)
+        alleger(v, 84, garder=("t6", "munitions6"))
         for p in v.notes["pieces"]:                                              # les pannes de lumière ne laissent jamais une pièce illisible
             if p["nom"] and p["nom"] not in ("Armurerie", "Chambrée"):
                 rallumer(v, (*p["p"], p["q"][0], max(p["q"][1], p["p"][1] + 5), p["q"][2]), 5.0)
@@ -70,7 +71,14 @@ def bunker_pic(v, alea, o):
             return True
         v.notes["lampes_ajoutees"] = eclairer_noirs(v, 3, tube)
     verdure(v, alea, not o.get("nue"))
+    if not o.get("vide"):
+        clarte(v, CLARTES)
     v.notes["sol"] = "enterre"
+
+
+# clarté d'ambiance entre les lampes : laboratoire et salle blanche presque blancs, serveurs et machines plus sombres (8 ailleurs)
+CLARTES = {"Salle blanche": 13, "Laboratoire": 12, "Sas de la salle": 12, "Sas": 11, "Salle de contrôle": 11, "Sanitaires": 11, "Chambre froide": 11, "Grande caverne": 10, "Réfectoire": 10,
+           "Archives": 10, "Bureau": 10, "Bibliothèque": 10, "Armurerie": 10, "Palier": 10, "Observatoire": 10, "Hall des spécimens": 10, "Confinement": 10, "Serveurs": 9, "Machines": 9, "Chambrée": 9}
 
 
 PIERRES = tuple(B.ID(k) for k in ("stone", "andesite", "tuff", "deepslate"))
@@ -1041,7 +1049,7 @@ def aire(v, alea):
     for a in (45, 50):                                                           # réglettes blanches sous le linteau, au-dessus du lecteur
         v.pose(a, 7, 68, "d:neon_plafonnier[facing=south]")
     for a in (42, 53):
-        v.pose(a, 5, 68, "d:lampe_rouge_fixe[allume=true,facing=south]")
+        v.pose(a, 5, 68, "c:lampe_grillagee[facing=south,lit=true]")
         v.pose(a, 3, 68, "d:panneau_danger[facing=south]")
     # conteneurs maritimes en bureaux de chantier
     for x0, z0, c in ((25, 78, "gris"), (25, 83, "vert")):

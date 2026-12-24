@@ -258,7 +258,7 @@ def sentinelle_stand_tir(v, alea, o):
         v.pose(x + 1, 0, 48, "d:marquage_jaune")
         v.pose(x, 0, 48, "d:marquage_jaune")
         v.pose(x + 2, 0, 48, "d:marquage_jaune")
-    for x in (2, 13, 25):
+    for x in (2, 11, 19, 25):                                        # poteaux du toit au bout des cloisons : jamais au milieu d'une ligne de tir
         for z in (47, 57):
             v.boite(x, 1, z, x, 4, z, S)
     for x in range(1, 27):

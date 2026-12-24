@@ -57,7 +57,7 @@ def quai_module(v, alea, o):
             v.meuble(3, 1, 7, "caisse_materiel_polaire", "south"); v.conteneur(5, 1, 7, "t1_jerricans", "south"); v.conteneur(12, 1, 6, "t2_glaciere", "south")
         elif k == 4:
             v.meuble(10, 1, 6, "barrage_routier", "south"); v.meuble(12, 1, 6, "barrage_routier", "south"); v.pose(5, 1, 7, "d:gravats[taille=petit]")
-    v.notes["sol"] = ""
+    v.notes["sol"] = "eau"                                                 # massif complet : rien à aplanir, sinon le terrain relevé cache le mur, les pneus et l'échelle
     v.entree(8, 0, "north")
     mouiller(v, -3)
 
@@ -313,7 +313,7 @@ def _dalle(v, l, p, cave=10):
 def terre_plein(v, alea, o):
     _dalle(v, 16, 16)
     if o.get("vide"):
-        v.notes["sol"] = ""; v.entree(8, 15); return
+        v.notes["sol"] = o.get("sol", ""); v.entree(8, 15); return      # sol="eau" : au bout du quai, son mur descend dans la mer
     k = int(alea.integers(0, 8))
     if k == 0:
         for z in range(2, 14, 4):                                          # places de stationnement

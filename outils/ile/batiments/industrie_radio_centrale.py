@@ -617,10 +617,10 @@ def reacteur(v, alea):
         v.pose(x, PLAT, z, "cyan_concrete") if v.lire(x, PLAT, z) > 1 else None
     # fond de la cuve : graphite, coulée figée, encore tiède
     fond_h = {(x, z): max(0, int(5.2 - .55 * math.hypot(x - CX + 1, z - CZ - 2) + 1.6 * math.sin(x * 1.1) * math.cos(z * .9))) for x, z in inn}
-    fond_h = relief(v, fond_h)
+    fond_h, chaud = relief(v, fond_h), bruit(v, v.p, v.l, 3)
     for (x, z), k in fond_h.items():
         for y in range(1, k + 1):
-            v.pose(x, y, z, "basalt" if (x * 3 + z * 5 + y) % 4 else "gilded_blackstone")
+            v.pose(x, y, z, "gilded_blackstone" if chaud[z, x] > .45 else "basalt")
         d = math.hypot(x - CX + 1, z - CZ - 2)
         v.pose(x, k, z, "magma_block" if d < 1.6 else "gilded_blackstone" if d < 3.6 else "basalt") if k > 0 else v.pose(x, 0, z, "basalt")
     # brèche au pied de la cuve, vers le couloir du bas (sud-ouest), coulée qui sort
@@ -628,7 +628,7 @@ def reacteur(v, alea):
         for z in range(33, 40):
             if (x, z) in ext and (x, z) not in inn and 33 <= x <= 36 and z >= 35:
                 v.vide(x, 1, z, x, 3, z)
-                v.pose(x, 0, z, "gilded_blackstone" if (x + z) % 3 else "basalt")
+                v.pose(x, 0, z, "gilded_blackstone" if chaud[z, x] > -.2 else "basalt")
     v.pose(34, 1, 38, "d:gravats[taille=grand]")
     # ---- couvercle de la cuve, basculé, ses tubes tordus
     a = math.radians(64)
@@ -643,7 +643,7 @@ def reacteur(v, alea):
                 t = sum(i * j for i, j in zip(p, n))
                 r2 = sum(i * i for i in p) - t * t
                 if r2 <= 7.3 ** 2 and -1.0 <= t <= 1.0 and v.dedans(x, y, z):
-                    v.pose(x, y, z, "polished_deepslate" if r2 > 6.2 ** 2 else "d:panneau_carlingue_use" if (x + y) % 3 else "d:carlingue_grise")
+                    v.pose(x, y, z, "polished_deepslate" if r2 > 6.2 ** 2 else "d:carlingue_grise" if 3.3 ** 2 < r2 < 4.2 ** 2 else "d:panneau_carlingue_use")
     for i, (dx, dy) in enumerate(((-4, 2), (-2, 4), (0, 1), (2, 3), (4, 0), (-1, -2), (3, -3), (-3, -1))):
         z = None
         for q in range(CZ - 9, CZ + 12):
@@ -902,7 +902,7 @@ def cheminee(v, alea, x=12, z=36):
     v.pose(8, 5, 36, "d:lampe_urgence") if v.lire(8, 6, 36) > 1 else None
 
 
-@batiment("radio_centrale", "industrie", (80, 90, 94), niveau=6, zones=("radio",), cave=8, unique=True, note="centrale nucléaire : réacteur éventré, bloc de commande (couloir doré, salle de commande ronde), salle des turbines")
+@batiment("radio_centrale", "industrie", (80, 90, 94), niveau=5, zones=("radio",), cave=8, unique=True, note="centrale nucléaire : réacteur éventré, bloc de commande (couloir doré, salle de commande ronde), salle des turbines")
 def radio_centrale(v, alea, o):
     p = o.get("partie")                                               # essais : 1 turbines, 2 commande, 3 réacteur, 4 cheminée
     if p in (None, 1):
@@ -933,4 +933,4 @@ def radio_centrale(v, alea, o):
         eclairer(v, "d:lampe_urgence", 6, boite=(0, 0, 24, 18, 12, 48), haute="d:lampe_suspendue[taille=moyen]", maxi=16)
     if p is None:
         butin(v, (4, 6), 68, garder=("t6_poste_securite", "t6_boite_noire"))
-        moins_t6(v, 9)
+        moins_t6(v, 8)

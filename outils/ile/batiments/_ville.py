@@ -1176,11 +1176,13 @@ class Ville:
                 if not v.dedans(x, y - 1, z) or not v.libre(x, y, z) or v.lire(x, y - 1, z) < 2 or not B.DEFS[B.base(v.nom_de(x, y - 1, z))]["plein"] or N["car"](x - self.ox, z - self.oz) in "sx":
                     continue
                 forme = int(al.integers(len(F)))
-                tronc = T.blocs("jeune_bouleau", forme, q)[:F[forme]["troncs"]]
-                if not all(v.dedans(x + a, y + b, z + d) for a, b, d, _e in tronc):
+                c = [(x + a, y + b, z + d) for a, b, d, _e in T.blocs("jeune_bouleau", forme, q)]
+                pris = [p for p in c if not v.dedans(*p) or v.lire(*p) > 1]
+                vitres = [p for p in pris if v.dedans(*p) and "glass" in v.nom_de(*p)]
+                if len(pris) - len(vitres) > 0.08 * len(c):          # il sort par une fenêtre ou une brèche, jamais à travers une dalle ou un balcon
                     continue
-                for a, b, d, _e in tronc:
-                    D.casser(v, x + a, y + b, z + d)
+                for p in vitres:
+                    D.casser(v, *p)
                 if T.arbre(v, x, y, z, "jeune_bouleau", forme, q):
                     break
         # petits arbres : dessus des colonnes, bloc plein, au bord d'un vide d'au moins trois blocs

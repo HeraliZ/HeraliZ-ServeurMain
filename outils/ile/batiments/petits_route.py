@@ -425,7 +425,7 @@ def petit_passage_niveau(v, alea, o):
         v.pose(x, 1, 19, "d:rail_mine[facing=east]") if not (x in (3, 4) and alea.random() < .7) else None
     # barrières : lisses rayées sur potences, feux
     for x, z in ((14, 16), (22, 22)):
-        v.pose(x, 1, z, "polished_deepslate"); v.boite(x, 2, z, x, 3, z, "polished_deepslate_wall"); v.pose(x, 4, z, "d:lampe_rouge_fixe[facing=%s]" % ("north" if z == 16 else "south"))
+        v.pose(x, 1, z, "polished_deepslate"); v.boite(x, 2, z, x, 3, z, "polished_deepslate_wall"); v.pose(x, 4, z, "polished_deepslate_slab[type=bottom]")
     for i in range(1, 6):                                                  # une barrière baissée, l'autre brisée au sol
         None
     for x in (15, 16, 17):

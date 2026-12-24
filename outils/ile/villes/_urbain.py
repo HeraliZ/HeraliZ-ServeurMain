@@ -1051,7 +1051,7 @@ def habiller_pignon(P, p, face, quoi, graine):
     q_, pris = set(quoi.replace("+", "_").split("_")), set()
     H0 = max(haut.values())
     if "volets" in q_ and H0 >= 6 and n >= 6:                              # fenêtres aux volets fermés, bien alignées d'un étage à l'autre
-        bois = ("spruce", "dark_oak", "dark_oak", "oak")[int(rg.integers(4))]
+        bois = ("spruce", "dark_oak")[int(rg.integers(2))]
         cols = [n // 2 - 1] if n < 10 else [round(n * .27) - 1, round(n * .73) - 1]
         for f in range((H0 - 1) // 4):
             y0 = 2 + 4 * f
@@ -1073,7 +1073,7 @@ def habiller_pignon(P, p, face, quoi, graine):
         H1 = min(haut.get(u, 0) for u in col)
         T = P.T
         case = {(u, e): (lambda q: (q[0] + dx * (e - 1), q[2] + dz * (e - 1)))(monde(u, 0, 0)) for u in col for e in (1, 2)}
-        libre = all(T["occupe"][z + O, x + O] not in (1, 4, 5, 9) and T["eau"][z + O, x + O] <= T["h"][z + O, x + O] for x, z in case.values())
+        libre = all(T["occupe"][z + O, x + O] not in (1, 4, 5) and T["eau"][z + O, x + O] <= T["h"][z + O, x + O] for x, z in case.values())
         etages = [y for y in (4, 8, 12, 16) if y <= H1 + 1]
         if libre and etages:
             haut_ = etages[-1]
@@ -1262,10 +1262,10 @@ def amenager(ident, T, poses=()):
     occ, h, n, mat = T["occupe"][c], T["h"][c], T["n"][c], T["mat"][c]
     P = Pinceau(T)
     voie = (occ == 1) | (occ == 2) | (occ == 4) | (occ == 5)
-    if (occ == 1).any():                                              # accotement d'herbe d'une ruelle pavée : un trottoir clair d'une dalle de large
+    if (occ == 1).any():                                              # accotement d'herbe d'une ruelle pavée : pavé lui aussi (un trottoir d'une dalle sort par bouts sous la rive lisse du jeu)
         _, (jj, ii) = nd.distance_transform_edt(occ != 1, return_indices=True)
         t = (occ == 2) & (mat < 40) & np.isin(mat[jj, ii], (42, 56))
-        mat[t] = 43
+        mat[t] = mat[jj, ii][t]
     bati = np.zeros((H, W), bool)                                     # cases tenues par un bâtiment posé
     for p in poses:
         fi = fiche(p["nom"], p["graine"], p["quarts"], {k: v for k, v in p["opts"].items() if k not in ("chevauche", "route", "y")})
@@ -1396,9 +1396,19 @@ def amenager(ident, T, poses=()):
     up = t & (n >= 4)
     h[up] += 1
     n[t] = 0
+    murs = t & np.isin(clo, [CLO[q] for q in ("muret", "muret_mousse", "muret_beton", "parapet")])
+    lab, k = nd.label(murs, np.ones((3, 3)))
+    pente = np.zeros(k + 1, bool)                                      # muret dans une pente : blocs pleins, sinon chaque marche fait un créneau
+    if k:
+        l = np.arange(1, k + 1)
+        pente[1:] = nd.maximum(h, lab, l) > nd.minimum(h, lab, l)
     for j, i in np.argwhere(t):
         nom = CLOTURES[clo[j, i] - 1][0]
         y = int(h[j, i]) + 1
+        if murs[j, i] and pente[lab[j, i]]:
+            P.pts.append((i + x0, y, j + z0, B.ID("stone_bricks" if nom != "muret_mousse" or hachage(i + x0, j + z0, 3) > .4 else "mossy_stone_bricks")))
+            occ[j, i] = 7
+            continue
         for q, e in enumerate(pile_cloture(nom, hachage(i + x0, j + z0, 3))):
             P.pts.append((i + x0, y + q, j + z0, B.ID(e)))
         occ[j, i] = 7

@@ -107,6 +107,27 @@ class Lieu:
                 elif d < r + 1.2:
                     self.v.pose(a - self.x0, g - 1, b - self.z0, "coarse_dirt")
 
+    def pelouse(self, boite, marge=2):
+        """Rend à la végétation commune le sol libre d'un grand bâtiment enterré : boite (x0, z0, x1, z1) du monde ; seuls le bâti, les voies et une marge restent nets."""
+        x0, z0, x1, z1 = boite
+        m = np.zeros(self.h.shape, bool)
+        m[max(0, z0 - self.z0):z1 - self.z0 + 1, max(0, x0 - self.x0):x1 - self.x0 + 1] = True
+        m &= np.isin(self.occ, (8, 9)) & ~nd.binary_dilation(self.bati, iterations=marge) & ~self.voie
+        self.occ[m] = 0
+        return int(m.sum())
+
+    def sentier(self, pts, large=1.5):
+        """Sentier de terre usé par le passage : ligne douce, bords irréguliers, interrompu sur le béton et les voies."""
+        import matieres as M                                         # terrain/matieres.py (mis sur le chemin par _militaire_falaise)
+        from _militaire_piste import catmull
+        P = np.asarray(catmull(pts, 2.0), float)
+        zz, xx = np.mgrid[self.z0:self.z1 + 1, self.x0:self.x1 + 1]
+        d = np.min([np.hypot(xx - a, zz - b) for a, b in P], axis=0) + nd.gaussian_filter(self.al.normal(size=self.h.shape), 1.6) * 2.2
+        m = (d < large) & ~self.bati & ~self.voie & ~self.pris
+        self.T["mat"][self.c][m] = M.TERRE
+        self.T["n"][self.c][m] = 0
+        return int(m.sum())
+
     def finir(self):
         import _militaire_piste as P
         self.occ[nd.binary_dilation(self.pris, iterations=1) & np.isin(self.occ, (0, 3, 8))] = 7

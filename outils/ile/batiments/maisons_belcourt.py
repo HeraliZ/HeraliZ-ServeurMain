@@ -442,9 +442,9 @@ def sanatorium(v, alea, o):
     for x in (9, 58):
         cheminee(v, x, 9, 15, 21, "d:brique_claire", "stone_brick_slab", 1, 2)
     # ---- escaliers : sous-sol, étages
-    v.volee(31, 1, 4, "east", 5, "stone_brick_stairs", 2)
-    v.volee(35, 6, 8, "west", 5, "stone_brick_stairs", 2)
-    v.volee(31, 11, 4, "east", 5, "stone_brick_stairs", 2)
+    v.volee(31, 1, 4, "east", 5, "stone_brick_stairs", 2, sous="stone_bricks")
+    v.volee(35, 6, 8, "west", 5, "stone_brick_stairs", 2, sous="stone_bricks")
+    v.volee(31, 11, 4, "east", 5, "stone_brick_stairs", 2, sous="stone_bricks")
     for y in (5, 15):
         for x in range(31, 36):
             v.pose(x, y + 1, 6, "d:balustrade_fer")
@@ -519,6 +519,14 @@ def sanatorium(v, alea, o):
     # bureau du médecin-chef, sous le fronton
     SC.bureau(v, *SC.piece_de(v, 33, 16, 15), niveau=4, butin=5, alea=alea)
     v.conteneur(29, 16, 12, "t4_cantine_officier", "south") if v.libre(29, 16, 12) else None
+    # ---- grand hall : tapis usé de la porte à l'escalier, accueil bousculé, lits et fauteuils laissés dans la fuite, plafond qui tombe
+    v.boite(34, 0, Zc, 35, 0, Z1 - 1, "moquette_rouge" if "minecraft:moquette_rouge" in B.DEFS else "d:moquette_rouge")
+    garnir(v, """30 1 16 e t3_etagere_archives_tombee ; 33 1 12 o chaise_bureau_renversee ; 32 1 15 s lit_hopital ; 37 1 15 e lit_hopital_renverse ; 37 1 12 s dalle_plafond_tombee ; 32 1 18 s dalle_plafond_tombee ;
+        36 1 18 n t1_valise_ouverte ; 39 1 15 o t2_portant_vetements ; 41 1 14 o plante_renversee ; 33 1 17 s soins1_cartons_medicaux_eventres ; 30 1 18 n plante_morte ; 39 1 18 n t1_sac_a_main ; 41 1 13 o fontaine_eau ;
+        31 1 14 s papiers_au_sol ; 36 1 13 s papiers_au_sol""")
+    for x, y, z, n, f in ((28, 2, 17, "tableau_liege", "east"), (41, 2, 16, "tableau_liege", "west"), (28, 3, 13, "horloge_murale", "east"), (38, 4, 14, "neon_decroche", "south"), (31, 4, 16, "faux_plafond_casse", "south")):
+        if v.libre(x, y, z):
+            v.pose(x, y, z, "d:%s[facing=%s]" % (n, f) if "facing" in B.DEFS["heraliz_decors:" + n]["p"] else "d:" + n)
     # ---- lumières de secours
     for y in NIV:
         for x in (8, 18, 34, 50, 60):

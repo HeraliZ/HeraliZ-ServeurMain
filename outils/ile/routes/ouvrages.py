@@ -206,6 +206,8 @@ class Pont:
                 s.pose(u,H-1,w,pl if haz(u,w,3)>.06 else P_+'stripped_spruce_log[axis=%s]'%s.trav)
                 if u not in tete and d>1: s.pose(u,H-2,w,log%s.long)
                 if 0<=z+2048<4096 and 0<=x+2048<4096: s.T['occupe'][z+2048,x+2048]=5
+        u=s.a-3 if fin>0 else s.b+2                                         # le chemin arrive au ras des planches
+        for w,d in s.larg(s.ch+.01): s.plein(u,w,H-1,P_+'dirt',1); s.pose(u,H-1,w,couche(s.mat))
         for n,u in enumerate(range(s.a,s.b-1,6)):
             for c in(1,-1):
                 w=s.cote(2.5,c); s.col(u,w,s.sol(u,w)-2,H+1,log%'y')

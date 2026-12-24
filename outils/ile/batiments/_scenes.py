@@ -63,7 +63,7 @@ THEMES = {
                 {1: ("t1_jerricans",), 2: ("t2_servante", "t2_caisse_outils"), 3: ("t3_motopompe", "t3_jerricans_essence"), 4: ("t4_bobine_cable", "t4_caisse_genie"), 5: ("t5_bloc_batteries",)}),
     "polaire": (("cartons_eventres",), ("caisse_materiel_polaire", "cartons_archives"), ("table_tactique", None), "jonchee[taille=petit]",
                 {4: ("t4_jerricans", "t4_paquetage_tente", "t4_norvegiens_cuisine", "t4_caisse_lampes"), 5: ("t5_bloc_batteries", "t5_caisse_transmissions"), 6: ("t6_station_satellite", "t6_caisse_prototype")}),
-    "vetements": (("cartons_eventres",), ("cartons_archives", "mannequin", "cartons_eventres"), (None, None), "jonchee[taille=petit]",
+    "vetements": (("cartons_eventres",), ("cartons_archives", "portant_vetements", "cartons_eventres"), (None, None), "jonchee[taille=petit]",
                   {1: ("t1_tas_vetements", "t1_range_chaussures", "t1_cartons_demenagement"), 2: ("t2_boites_chaussures", "t2_valise", "t2_commode"), 3: ("t3_sac_tactique",), 4: ("t4_paquetage", "t4_caisse_rangers")}),
 }
 
@@ -208,6 +208,9 @@ class Salle:
                             a, b = i + d[0] * n + d[1] * c, k + d[1] * n + d[0] * c
                             if 0 <= a < s.l and 0 <= b < s.p:
                                 s.reserve |= s.bit(a, b)
+        for X, Z in s.regl.get("garder", ()):                            # cases à laisser libres (la porte à carte doit se voir depuis l'entrée de la pièce)
+            if 0 <= X - s.x < s.l and 0 <= Z - s.z < s.p:
+                s.reserve |= s.bit(X - s.x, Z - s.z)
         if marches:
             s.acces |= marches & libre
             s.reserve |= marches
@@ -320,6 +323,7 @@ class Objet:
         o.nom, o.a, o.b, o.face, o.j, o.m, o.pied, o.av, o.pris, o.role, o.loot = q
 
 
+UNIQUES = {"fontaine_eau", "photocopieur", "horloge_murale", "tableau_blanc", "ecran_mural", "lavabo_colonne", "machine_a_laver", "refrigerateur", "refrigerateur_ouvert", "lampadaire_salon", "meuble_tele", "table_tactique"}
 SENS = {("x", 1): "south", ("x", -1): "north", ("z", 1): "east", ("z", -1): "west"}
 
 
@@ -338,6 +342,8 @@ class Plan:
     def mets(s, nom, a, b, face, j=0, dos=False, devant="tout", role="", essai=False):
         """(a, b) : coin nord-ouest de l'encombrement. dos : mur (ou meuble) exigé derrière. devant : « tout » libre, « un » au moins, ou rien. None si ça ne va pas."""
         S = s.S
+        if nom in UNIQUES and s.deja(nom):
+            return None
         m, la, pa, ha, av, ar, _, _, plat = S.forme(nom, face)
         if a < 0 or b < 0 or a + la > S.l or b + pa > S.p:
             return None
@@ -371,6 +377,10 @@ class Plan:
                     return None
         o = Objet(nom, a, b, face, j, m, pied, av if devant and not plat else 0, pris, role, None)
         return o if essai else s.ajoute(o)
+
+    def deja(s, nom):
+        """Objet dont une pièce n'a qu'un exemplaire, et qui y est déjà."""
+        return nom in UNIQUES and (nom in s.S.regl.get("deja", ()) or any(o.nom == nom for o in s.o))
 
     def ajoute(s, o):
         s.o.append(o)
@@ -1440,7 +1450,7 @@ def couloir(v, x, y, z, l, p, style="immeuble", niveau=2, butin=None, desordre=2
     noms = COULOIRS[style] if isinstance(style, str) else tuple(style)   # ou une liste de meubles
     d = int(alea.integers(len(noms)))
     noms = noms[d:] + noms[:d]                                           # deux couloirs voisins ne commencent pas par le même objet
-    for i in range(max(2, min(10, S.surface // 8))):
+    for i in range(max(2, min(10, S.surface // S.regl.get("pas", 8)))):
         o = P.contre(noms[i % len(noms)], ecart=faits, serre=0.2, devant="un")
         if o:
             faits.append(_centre(o, S))

@@ -245,7 +245,7 @@ LEG_L = dict(LEG_R, **{
 LEG_L.pop("P_")
 
 
-@batiment("radio_labo", "industrie", (43, 20, 31), niveau=6, zones=("radio",), cave=3, unique=True,
+@batiment("radio_labo", "industrie", (43, 20, 31), niveau=5, zones=("radio",), cave=3, unique=True,
           note="laboratoire de la centrale : sas de décontamination, chimie, cellules blindées à hublots jaunes, étage de mesure ; chambre forte des sources (salle à carte bleue)")
 def radio_labo(v, alea, o):
     b = Bat(v, "panneaux", 4, 4, mur="light_gray_concrete", cadre=SOMBRE, bas=BET, dedans="d:carrelage_blanc/d:enduit_blanc", cloison="d:carrelage_blanc/d:enduit_blanc", sol="d:linoleum_vert", carrele="d:carrelage_vert",
@@ -380,3 +380,4 @@ S.....MM.....
     b.fondations(n0)
     v.pose(X + 12, 1, Z + 25, "u:panneau_radiation[facing=south]") if v.dedans(X + 12, 1, Z + 25) and v.lire(X + 12, 0, Z + 25) > 1 else None
     eclairer(v)
+    moins_t6(v, 9)                                                    # la passe commune en ajoute un : 17 en tout, dont 7 dans la chambre forte

@@ -247,6 +247,7 @@ ee.eE..F.h....
     vitres_cassees(v, X0, 1, Z0, X1, toit - 1, 37, 0.17, 2.4, ("glass",))
     lierre(v, ["south", "north"], 0.3, y0=1, y1=toit, epais=0.5); lierre(v, ["east", "west"], 0.4, y0=1, y1=toit, epais=0.5)
     verdure(v, X0, 5, Z0, X1, toit - 1, Z1, 0.2, portee=2); verdure(v, 15, 0, 22, 40, 5, 37, 0.25, portee=3)
+    fenetres_boisees(v, R, ys[1:8], 4)
     breches(v, o)
 
 

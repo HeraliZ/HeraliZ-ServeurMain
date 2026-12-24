@@ -530,6 +530,7 @@ def fenetres_boisees(v, R, ys, n=5, faces=("south", "north", "east", "west")):
         return 0
     a, mis, pris = v.alea, 0, []
     ordre = ("north", "east", "south", "west")
+    avant = len(v.controler(False))
     for _ in range(260):
         if mis >= n:
             break
@@ -542,7 +543,11 @@ def fenetres_boisees(v, R, ys, n=5, faces=("south", "north", "east", "west")):
             if g_de(v, x, y, z) != "plein" or v.lire(x, y + 1, z) != 1 or any(abs(x - p) + abs(z - q) + abs(y - r) < 9 for p, r, q in pris):
                 continue
             if all(v.lire(x + dx * i, y + j, z + dz * i) < 2 for i in range(1, k + 2) for j in (2, 3)):
+                garde = v.a.copy()
                 if A3.arbre(v, x, y + 1, z, "jeune_bouleau", int(a.integers(len(A3.FICHES["jeune_bouleau"]))), ordre.index(f)):
+                    if len(v.controler(False)) > avant:                # il boucherait une pièce : on l'enlève
+                        v.a[...] = garde
+                        continue
                     pris.append((x, y, z)); mis += 1
                     break
     return mis

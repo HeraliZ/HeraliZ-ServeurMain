@@ -75,6 +75,20 @@ def garages_accessibles(v, J):
     return J.retirer(v, refuse)
 
 
+def cours_en_pente(v, seuil=.45):
+    """Une cour pavée ou dallée sur une forte pente devient un éboulis de cubes : là où le terrain grimpe, le sol naturel (herbe ou neige) reprend sa place. À appeler après J.tout_amenager. Rend le nombre de cases."""
+    durs = [U.SOL[k] for k in ("dalles", "paves", "beton", "asphalte", "pave_rond", "pierre", "planches", "neuf")]
+    g = np.hypot(*np.gradient(nd.gaussian_filter(v.sol.astype(np.float32), 1.2)))
+    raide = nd.binary_opening(g > seuil, np.ones((3, 3), bool))
+    raide = nd.binary_dilation(raide, iterations=1)
+    voie = nd.distance_transform_edt(v.zv == 0)
+    m = raide & np.isin(v.des.sol, durs) & (v.zv == 0) & (v.pris == 0) & (voie > 2.5)
+    for p in v.places:                                                   # les places publiques, elles, sont nivelées
+        m &= ~p["m"]
+    v.des.sol[m] = 0
+    return int(m.sum())
+
+
 def adoucir(v, codes=("terre",), portee=5, graine=3):
     """Bords irréguliers aux cours de terre (jamais un rectangle net) : l'herbe y rentre par langues."""
     b = nd.gaussian_filter(np.random.default_rng(graine).normal(size=(v.H, v.W)), 1.6)

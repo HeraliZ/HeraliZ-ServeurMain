@@ -26,8 +26,8 @@ POSES = [
 
 # points de vue pour les images et l'essai en vrai jeu : nom, x, y des yeux, z, lacet, tangage
 VUES = [
-    ["plateforme_arrivee", -1872, 70, 397, 160, -10], ["plateforme_ponton", -1897.5, 65.7, 360.5, 240, -6], ["plateforme_pont_principal", -1869.5, 83.7, 353.5, 240, 0], ["plateforme_derrick", -1890, 97.7, 340, 228, -14],
-    ["plateforme_helisurface", -1899, 106.7, 342, 140, 8], ["plateforme_refectoire", -1899, 82.7, 351, 128, 6], ["plateforme_commande", -1912.5, 97.7, 326.5, 238, 8], ["plateforme_porte_rouge", -1887, 74.7, 344.5, 270, 0],
+    ["plateforme_arrivee", -1872, 70, 397, 160, -10], ["plateforme_ponton", -1897.5, 65.7, 360.5, 240, -6], ["plateforme_atelier", -1869.5, 83.7, 353.5, 240, 0], ["plateforme_derrick", -1890, 97.7, 340, 228, -14],
+    ["plateforme_helisurface", -1899, 106.7, 342, 140, 8], ["plateforme_refectoire", -1899, 82.7, 351, 128, 6], ["plateforme_commande", -1912.5, 97.7, 326.5, 238, 8], ["plateforme_porte_rouge", -1885.4, 74.7, 344.5, 270, 0],
     ["plateforme_salle_rouge", -1875, 74.7, 349.5, 228, 10], ["labo_ponton", 1809, 66, 1760, 215, 2], ["labo_dehors", 1897, 44, 1780, 138, 12], ["labo_escalier", 1836.5, 31.7, 1728.5, 340, 6], ["labo_dome", 1831, 30.7, 1733, 222, -12],
     ["labo_paillasses", 1827, 30.7, 1706.4, 215, 4], ["labo_bassin", 1860, 33.5, 1714, 320, 18], ["labo_module_noye", 1803.5, 30.7, 1748.5, 20, 16], ["labo_porte_bleue", 1803.5, 30.7, 1705, 180, 0], ["labo_chambre_forte", 1803.5, 30.7, 1699.8, 215, 8],
     ["phare", -1408, "+1.7", 1522, 70, -14], ["cargo", -880, "+1.7", 1640, 70, -8],

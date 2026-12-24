@@ -1042,6 +1042,19 @@ def arbre_couche(v, depart, arrivee, diametre=3, essence="chene", cime=0.62, rac
                     casser(v, x, y + k, z)
         A.feu = {k: e for k, e in A.feu.items() if not (k[0], k[2]) in passage or not 0 <= k[1] - passage[(k[0], k[2])] < degager}
         A.bois = {k: e for k, e in A.bois.items() if not (k[0], k[2]) in passage or not 0 <= k[1] - passage[(k[0], k[2])] < degager}
+        vu = {k for x, y, z in ligne for k in [(x, y - 1, z)] if k in A.bois}      # une branche coupée par le passage ne flotte pas : on ne garde que ce qui tient au tronc
+        pile = list(vu)
+        while pile:
+            x, y, z = pile.pop()
+            for i in (-1, 0, 1):
+                for j in (-1, 0, 1):
+                    for l_ in (-1, 0, 1):
+                        k = (x + i, y + j, z + l_)
+                        if k in A.bois and k not in vu:
+                            vu.add(k)
+                            pile.append(k)
+        A.bois = {k: e for k, e in A.bois.items() if k in vu}
+        A.feu = {k: e for k, e in A.feu.items() if any((k[0] + i, k[1] + j, k[2] + l_) in vu for i in range(-4, 5) for j in range(-3, 4) for l_ in range(-4, 5))}
     A.poser(par_dessus=percer)
     if marches:                                                      # demi-marches de planches dans la montée, pour ne pas sauter
         for i in range(len(ligne) - 1):

@@ -468,7 +468,6 @@ def f_explosifs(v, al, g):
     porte(v, 92, 27, N1, "o", "d:porte_grille", ouverte=True, prof=1, cote=0)
     v.boite(92, N1 + 1, 28, 92, N1 + 3, 28, "c:briques_sales")
     v.pose(92, N1 + 3, 27, "c:briques_sales")
-    objet(v, 93, N1 + 2, 26, "d:panneau_danger", "east") if v.libre(93, N1 + 2, 26) and v.lire(92, N1 + 2, 26) > 1 else None
     s.adosse("o", 0, "t4_etagere_mine")
     s.adosse("o", 3, "etagere_mine")
     s.adosse("o", 6, "t5_caisse_mines")
@@ -752,8 +751,8 @@ def c_portail(v, al, o):
         for x in (18, 30):
             v.boite(x, 0, 58 + i, x, hh, 58 + i, "c:briques_sales")
             v.pose(x, hh + 1, 58 + i, "smooth_stone_slab[type=bottom]")
-    v.pose(20, 3, 58, "d:panneau_danger[facing=south]")
-    v.pose(28, 3, 58, "d:panneau_danger[facing=south]")
+    for x in (20, 28):                                                           # deux lampes, pas de panneau de radiation sur une mine de charbon
+        v.pose(x, 4, 58, "c:lampe_grillagee[facing=south,lit=true]")
     v.pose(24, 7, 58, "c:lampe_grillagee[facing=south,lit=true]")
     for x in (19, 29):
         v.boite(x, 0, 58, x, 0, 60, "gravel")

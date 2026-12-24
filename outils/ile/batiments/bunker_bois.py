@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
 from volume import VEC  # noqa: E402
-from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, butte_fine, couloirs, escalier_droit, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, rallumer, eclairer_noirs)  # noqa: E402
+from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, butte_fine, couloirs, escalier_droit, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, rallumer, eclairer_noirs, alleger, clarte)  # noqa: E402
 from _salles import porte_bunker  # noqa: E402
 from _degats import plancher_effondre, tas  # noqa: E402
 
@@ -45,6 +45,7 @@ def bunker_bois(v, alea, o):
         for m in FINITIONS:
             m(v, S)
         scenes(v, S)
+        alleger(v, 87, garder=("t6",))                                           # le butin reste le même quoi que posent les scènes communes
         for p in v.notes["pieces"]:                       # pannes de courant : jamais au point de ne plus rien lire là où l'on passe
             if p["nom"] and p["nom"] not in SOMBRES:
                 rallumer(v, (*p["p"], p["q"][0], max(p["q"][1], p["p"][1] + 5), p["q"][2]), 4.0 if p["nom"] in CLAIRES else 5.0)
@@ -55,7 +56,16 @@ def bunker_bois(v, alea, o):
         v.notes["lampes_ajoutees"] = eclairer_noirs(v, 3, tube, boite=(17, -17, 41, 82, 2, 118))
     dehors(v, alea)
     colline(v, alea, arbres=not o.get("nue"))
+    if not o.get("vide"):
+        clarte(v, CLARTES)
     v.notes["sol"] = "enterre"
+
+
+# clarté d'ambiance entre les lampes : le laboratoire et les soins blancs, les bureaux et l'armurerie bien lisibles, les serveurs et les dortoirs plus sombres (8 ailleurs)
+CLARTES = {"Laboratoire": 12, "Infirmerie": 12, "Salle de soins": 12, "Douches": 12, "Sanitaires": 11, "Cuisine": 11, "Hall": 11, "Salle de commandement": 11, "Bureau mis à sac": 9, "Bureau": 10,
+           "Contrôle": 10, "Vestiaire": 10, "Poste de garde": 10, "Salle de briefing": 10, "Armurerie": 10, "Magasin": 10, "Salle de conférence": 10, "Secrétariat": 10, "Archives": 10,
+           "Pupitre": 10, "Transmissions": 10, "Foyer": 10, "Réfectoire": 10, "Réserve de vivres": 10, "Chambre des": 10, "Salle de repos": 10, "Atelier": 10, "Sas": 10,
+           "Couloir": 9, "Microfilms": 9, "Salle des serveurs": 9, "Dortoir": 9, "Chambrée": 9, "Quai": 9, "Palier": 9, "Eau": 9, "Groupe": 9, "Vestibule": 9, "Filtration": 9}
 
 
 def scenes(v, S):
@@ -376,7 +386,7 @@ def dehors(v, alea):
     for x in (44, 55):
         pass
     for x in (45, 54):
-        v.pose(x, 5, 140, "d:lampe_rouge_fixe[allume=true,facing=south]")
+        v.pose(x, 5, 140, "c:lampe_grillagee[facing=south,lit=true]")
         v.pose(x, 3, 140, "d:panneau_danger[facing=south]")
     # guérite
     v.piece(54, 0, 146, 58, 4, 150, mur=BETON, sol="smooth_stone", plafond=BETON)
@@ -573,12 +583,12 @@ def m_vestibule(v, S):
     s.adosse("o", 5, "sacs_sable")
     s.adosse("e", 5, "sacs_sable")
     for x in (2, 11):
-        s.plafond(x, 1, "d:lampe_rouge_fixe[allume=true,facing=down]")
+        s.plafond(x, 1, "d:lampe_urgence")                                       # pas de lampe d'alarme ici : elle rougit tout l'écran jusqu'à 20 blocs
     s.tubes([(2, 4), (11, 4), (6, 4), (4, 0), (9, 0)], "AAUAA")                    # deux réglettes blanches contre la porte : le lecteur se lit toujours
     # le tunnel : un tube sur deux, un conduit le long de la voûte
-    for z, e in ((119, "A"), (122, "E"), (127, "U"), (132, "A"), (137, "E")):
+    for z, e in ((119, "A"), (122, "E"), (126, "A"), (131, "R"), (137, "E")):
         n, d = niveau_tunnel(z)
-        objet(v, 49, n + 5, z, {"A": "d:neon_plafonnier", "E": "d:neon_plafonnier_eteint", "U": "d:lampe_urgence"}[e], "south")
+        objet(v, 49, n + 5, z, {"A": "d:neon_plafonnier", "E": "d:neon_plafonnier_eteint", "R": "d:lampe_rouge_fixe[allume=true,facing=down]"}[e], "south")
     for z in range(118, 137):
         n, d = niveau_tunnel(z)
         if v.libre(52, n + 4, z):

@@ -52,9 +52,9 @@ def enveloppe(h,pente,pas):
     for i in range(len(h)-2,-1,-1): bas[i]=min(bas[i],bas[i+1]+p); haut[i]=max(haut[i],haut[i+1]-p)
     return (bas+haut)/2
 
-def profil(sol,pas,pente=0.08,lissage=14.0,ancres=(),ferme=False,plancher=None):
+def profil(sol,pas,pente=0.08,lissage=14.0,ancres=(),ferme=False,plancher=None,pente_ancres=None):
     """Hauteur de la route le long de l'axe. sol : terrain sous l'axe ; ancres : [(indice, hauteur, demi-longueur plate)] ; plancher : hauteur minimale."""
-    n=len(sol); s=np.asarray(sol,float)
+    n=len(sol); s=np.asarray(sol,float); pa=pente_ancres or pente          # on peut rejoindre un pont ou un carrefour un peu plus raide que la pente de croisière
     def g(a,sig): return nd.gaussian_filter1d(a,sig/pas,mode='wrap' if ferme else 'nearest')
     h=g(s,lissage)
     if plancher is not None: h=np.maximum(h,plancher)
@@ -63,7 +63,7 @@ def profil(sol,pas,pente=0.08,lissage=14.0,ancres=(),ferme=False,plancher=None):
         for k,y,plat in ancres:
             d=np.abs(i-k*pas); 
             if ferme: d=np.minimum(d,L-d)
-            d=np.maximum(0,d-plat); h=np.clip(h,y-pente*d,y+pente*d)
+            d=np.maximum(0,d-plat); h=np.clip(h,y-pa*d,y+pa*d)
         return h
     if ferme:
         q=np.concatenate([h,h,h]); h=enveloppe(q,pente,pas)[n:2*n]

@@ -21,7 +21,8 @@ import banc_charge  # noqa: E402
 import demarrage_essai  # noqa: E402
 
 REFUS = re.compile(r"Unknown or incomplete command|Incorrect argument|<--\[HERE\]|Expected |Invalid |not loaded|Impossible|[Rr]efus|[Ii]nconnu|introuvable|"
-                   r"[Aa]ucune? (?:porte|conteneur|zone|point|place)|trop (?:grand|loin|près|petit)|n'existe pas|déjà pris|An unexpected error", re.I)
+                   r"[Aa]ucune? (?:porte|conteneur|zone|point|place)|trop (?:grand|loin|près|petit)|n'existe pas|déjà pris|An unexpected error|"
+                   r"zone\.cmd\.drapeau_[a-z_]+", re.I)                  # refus des territoires : la console n'a que la clé du texte
 TETE = re.compile(r"^\[[^\]]*\]\s*(?:\[[^\]]*\]\s*)*:?\s*")
 
 

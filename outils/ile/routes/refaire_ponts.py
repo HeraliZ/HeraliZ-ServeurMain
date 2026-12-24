@@ -33,8 +33,8 @@ RECETTES=[
  (52,[((1500,1275),None,[(1527,1277),(1541,1293),(1539,1345),('z',1538,1382,1440)],12,7)]),
 ]
 # grands ponts décidés à la main : route, axe, ligne, début, fin, hauteur de la chaussée, style (les autres sont trouvés tout seuls sur l'eau)
-OUVRAGES=[(4,'z',-1165.5,532,559,68,'beton'),(4,'z',-1149.5,251,262,67,'pierre'),(4,'x',128.5,-1286,-1263,68,'beton'),(7,'x',799.5,280,299,71,'pierre'),(24,'z',-885.5,1017,1100,84,'viaduc'),(25,'x',-948.5,1281,1461,75,'prison'),(26,'x',889.5,242,264,71,'treillis'),
- (45,'z',-923.,-1166,-1091,71,'glace'),(48,'x',-505.5,-1129,-1095,103,'viaduc'),(49,'z',-779.5,-88,-62,72,'pierre'),(51,'x',-486.,-328,-295,156,'bois'),(52,'z',1538.,1384,1441,65,'ponton')]
+OUVRAGES=[(4,'z',-1165.5,532,559,68,'beton'),(4,'z',-1149.5,251,262,67,'pierre'),(4,'x',128.5,-1286,-1263,68,'beton'),(7,'x',799.5,280,299,71,'pierre'),(24,'z',-885.5,1017,1100,83,'viaduc'),(25,'x',-948.5,1281,1461,75,'prison'),(26,'x',889.5,242,264,71,'treillis'),
+ (45,'z',-923.,-1166,-1091,71,'glace'),(48,'x',-505.5,-1129,-1095,103,'viaduc'),(49,'z',-779.5,-88,-62,72,'pierre'),(49,'z',-728.5,49,62,79,'pierre'),(51,'x',-486.,-328,-295,156,'bois'),(52,'z',1538.,1384,1441,65,'ponton')]
 def pres(P,q): return int(np.argmin(np.hypot(*(P-np.asarray(q,float)).T)))
 def refaire(P,rec,routes,nom,T,avis):
     for depuis,vers,et,R,raide in rec:

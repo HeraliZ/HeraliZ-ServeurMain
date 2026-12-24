@@ -245,7 +245,13 @@ def amenager(T, poses):
     n0 = np.zeros(h.shape, bool)
     deja = np.zeros(h.shape, bool)                                    # restes des voies (bordures, marquages) : retirés du pavage, sauf là où une chose est posée
     if len(pts):
-        q = np.asarray(pts, np.int64).reshape(-1, 4)
+        q = np.asarray(pts, np.int64).reshape(-1, 4)                  # l'outil commun raccorde les trottoirs aux maisons : pas dans une médina pavée
+        gris = np.array([any(k in B.NOMS[int(i)] for k in ("trottoir", "bordure", "caniveau", "asphalte", "marquage")) for i in q[:, 3]], bool)
+        dans = (q[:, 0] >= x0) & (q[:, 0] < x1) & (q[:, 2] >= z0) & (q[:, 2] < z1)
+        ici = np.zeros(len(q), bool)
+        ici[dans] = d[q[dans, 2] - z0, q[dans, 0] - x0]
+        ici |= np.hypot(q[:, 0] - 1400, q[:, 2] - 219) < 15
+        pts = q = q[~(gris & ici)]
         q = q[(q[:, 0] >= x0) & (q[:, 0] < x1) & (q[:, 2] >= z0) & (q[:, 2] < z1)]
         deja[q[:, 2] - z0, q[:, 0] - x0] = True
     pres_voie = nd.distance_transform_edt(~voie) < 9

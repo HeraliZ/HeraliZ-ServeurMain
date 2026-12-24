@@ -38,7 +38,7 @@ POSES = [["sentinelle_portail", 0, 903, -580, 1, {"route": 1}],
          ["sentinelle_mirador_beton", 0, 931, -659, 0], ["sentinelle_mirador_acier", 0, 1155, -558, 0], ["sentinelle_mirador_beton", 1, 1156, -465, 2], ["sentinelle_mirador_acier", 1, 931, -467, 2], ["sentinelle_mirador_acier", 0, 1056, -466, 2]]
 VUES = [["arrivee", 893, "+1.7", -590, 330, 0], ["portail", 899, "+1.7", -561, 270, 0], ["portail_de_haut", 884, "+18", -590, 315, 16], ["place_armes", 1033, "+1.7", -512, 180, -2],
         ["place_de_haut", 1046, "+22", -478, 180, 20], ["garage", 966, "+1.7", -606, 180, 0], ["depot", 1020, "+2.5", -606, 190, 2], ["porte_bleue", 1041.0, 90.62, -625.0, 180, 0],
-        ["mirador", 1143, "+1.7", -543, 249, -20], ["archives", 1026.4, 90.62, -590.7, 118, 6], ["refectoire_creve", 1095.5, 90.62, -541.5, 120, 0],
+        ["mirador", 1143, "+1.7", -543, 249, -20], ["archives", 1026.3, 90.62, -595.5, 88, 6], ["refectoire_creve", 1095.5, 90.62, -541.5, 120, 0],
         ["fosse_du_garage", 966.5, 92.62, -626.5, 195, 16], ["soute_bleue", 1045.4, 90.62, -630.6, 145, 6], ["stand_de_tir", 1149.5, 89.62, -602.5, 180, 0]]
 
 

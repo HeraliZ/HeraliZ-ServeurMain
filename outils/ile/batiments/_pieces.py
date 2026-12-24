@@ -115,8 +115,10 @@ def _morceaux(M):
 
 class Piece:
     """y : où l'on marche ; boite : (x0, z0, x1, z1) ; masque [z - z0, x - x0] ; n : cases au sol ; meubles : cases prises ; ferme : part du tour qui est bâtie ;
-    haut : hauteur libre ; noms : Counter des meubles et conteneurs ; atteint : part des cases libres où l'on arrive ; sol : bloc du plancher."""
-    __slots__ = ("y", "boite", "masque", "n", "meubles", "ferme", "haut", "noms", "atteint", "sol", "loot")
+    haut : hauteur libre ; noms : Counter des meubles et conteneurs ; atteint : part des cases libres où l'on arrive ; sol : bloc du plancher ;
+    creve : ouvertures sur le dehors (vitres tombées, mur ouvert), comptées tout autour ;
+    vue : cases (x, z) à laisser libres pour qu'une porte à carte se voie depuis chaque entrée de la pièce."""
+    __slots__ = ("y", "boite", "masque", "n", "meubles", "ferme", "haut", "noms", "atteint", "sol", "loot", "creve", "vue")
 
     @property
     def libre(s):
@@ -126,6 +128,22 @@ class Piece:
     def cotes(s):
         x0, z0, x1, z1 = s.boite
         return x1 - x0 + 1, z1 - z0 + 1
+
+
+def _vue(entrees, grandes):
+    """Cases à garder libres : devant la grande porte (6 de profondeur, une de plus de chaque côté), et tout le long du regard depuis chaque entrée."""
+    r = set()
+    for x, z, dx, dz in grandes:
+        for n in range(0, 7):
+            for c in (-1, 0, 1):
+                r.add((x - dx * n + dz * c, z - dz * n + dx * c))
+    pas = max(1, len(entrees) // 12)                                     # une grande ouverture compte pour quelques regards, pas pour cent
+    for ex, ez in entrees[::pas]:
+        for x, z, _, _ in grandes:
+            n = max(abs(x - ex), abs(z - ez), 1)
+            for i in range(n + 1):
+                r.add((round(ex + (x - ex) * i / n), round(ez + (z - ez) * i / n)))
+    return frozenset((int(x), int(z)) for x, z in r)
 
 
 def _etend(M):
@@ -180,18 +198,27 @@ def pieces(v, mini=9, vus=None, hmax=16):
             # tour : cases voisines hors de la pièce ; bâties, portes ou ouvertes
             M = np.zeros((m.shape[0] + 2, m.shape[1] + 2), bool)
             M[1:-1, 1:-1] = m
-            clos = ouvert = 0
+            clos = ouvert = creve = 0
+            entrees, grandes = [], []
             for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
                 c = np.argwhere(M & ~np.roll(np.roll(M, -dz, 0), -dx, 1))
                 for a, b in c:
                     z, x = z0 + a - 1 + dz, x0 + b - 1 + dx
+                    if 0 <= z < A.shape[1] and 0 <= x < A.shape[2]:
+                        if any(SC._grande_porte(int(A[y + h, z, x])) for h in (0, 1) if y + h < H):
+                            grandes.append((x - dx, z - dz, dx, dz))
+                        elif C[y, z, x] in (0, 2, 3, 4) and not F[y, z, x] and C[y + 1, z, x] in (0, 3, 4) and not F[y + 1, z, x] and A[y, z, x] > 0:
+                            entrees.append((x - dx, z - dz))
                     if not (0 <= z < A.shape[1] and 0 <= x < A.shape[2]) or A[y, z, x] == 0:
                         ouvert += 1
+                        creve += 1
                     elif F[y, z, x] or F[y + 1, z, x] or C[y, z, x] == 4:
                         clos += 1
+                        creve += bool(F[y, z, x] and A[y + 1, z, x] < 2)       # allège en place, plus de vitre
                     else:
                         ouvert += 1
-            q.ferme = clos / max(1, clos + ouvert)
+            q.ferme, q.creve = clos / max(1, clos + ouvert), int(creve)
+            q.vue = _vue(entrees, grandes) if grandes else frozenset()
             q.haut = int(np.median(plafond[y, z0:z1 + 1, x0:x1 + 1][m]))
             ids = np.concatenate([A[y, z0:z1 + 1, x0:x1 + 1][m], A[y + 1, z0:z1 + 1, x0:x1 + 1][m]])
             q.noms = Counter()

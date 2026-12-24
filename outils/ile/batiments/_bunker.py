@@ -675,6 +675,37 @@ def lumiere(v):
     return _propager(em[v.a].copy(), o)
 
 
+def clarte(v, voulu):
+    """Règle la lumière d'ambiance pièce par pièce : {début du nom de la pièce: clarté voulue à hauteur d'yeux (0 à 15)}. Les lampes visibles font les taches vives ; entre elles, des points
+    de lumière invisibles (minecraft:light, au-dessus de la tête, une case sur treize ; un second rang à mi-hauteur dans les salles hautes). Rien à calculer en jeu. À appeler en dernier."""
+    from _lumiere import lumiere as niveaux
+    garde = list(v.avis)
+    v.controler(False)
+    v.avis[:] = garde
+    N, J = niveaux(v)
+    L = np.maximum(N, J)
+    a, c, n = v.a, v.cave, 0
+    for p in v.notes["pieces"]:
+        but = next((q for k, q in voulu.items() if p["nom"].startswith(k)), None)
+        if but is None:
+            continue
+        ident = B.ID("minecraft:light[level=%d,waterlogged=false]" % min(15, but + 3))
+        (x0, y0, z0), (x1, y1, z1) = p["p"], p["q"]
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                if (2 * x + 3 * z) % 13:
+                    continue
+                pieds = [y for y in range(y0, min(y1, y0 + 3) + 1) if v.vu[y + c, z, x]]
+                if not pieds:
+                    continue
+                y = pieds[0]
+                for k in range(y + 2, y1 + 1, 5):                                # au-dessus de la tête, puis plus haut dans les grandes salles
+                    if a[k + c, z, x] == 1 and L[max(y + 1, k - 2) + c, z, x] < but:
+                        a[k + c, z, x] = ident
+                        n += 1
+    return n
+
+
 def eclairer_noirs(v, seuil=4, poser=None, boite=None, maxi=120, sauf=()):
     """Ajoute une lampe là où l'on marcherait dans le noir (lumière < seuil, hors du jour), en commençant par le plus grand trou noir. poser(x, y, z, plafond) -> bool : pose la lampe
     (y : case la plus haute sous le plafond, plafond : hauteur libre). sauf : boîtes (x0, y0, z0, x1, y1, z1) laissées sombres exprès. Renvoie le nombre de lampes ajoutées."""

@@ -114,23 +114,47 @@ class Voirie:
     def profils(s):
         """Hauteurs de toutes les routes. Un pont est plat, à hauteur entière, d'une rive à l'autre ; la route monte vers lui et en redescend."""
         import droit as DR
-        s._croiser(); t=DR.Terrain(s.G,s.GE,s.gx,s.gz)
+        s._croiser(); s._terrain=DR.Terrain(s.G,s.GE,s.gx,s.gz); s._appuis={}
         if s.rail is not None: s._rails()
-        for j,r in enumerate(s.routes):
-            A=r.axe; sol=s.sous(A.P); e=s.eau_sous(A.P); mouille=e>-90; i=np.arange(len(sol)); T=DR.passages(t,A.P) if mouille.any() else []; lisse=sol; anc=[(q,float(s.routes[k0].axe.h[k]),float(s.routes[k0].CH[k]+s.routes[k0].TR[k])+1) for k0,k,b,q,_ in s.carrefours if b==j]+list(r.ancres)+s._ancres_places(r); r.ouvrages=[]
-            if mouille.any(): ok=~nd.binary_dilation(mouille,iterations=3); lisse=np.interp(i,i[ok],sol[ok]) if ok.any() else np.full(len(sol),float(e.max())+3)
-            def calc(o): 
-                h=profil(lisse,A.pas,r.o['pente'],r.o.get('lissage',13.),anc+[(u['m'],u['h'],u['demi']) for u in o],r.ferme,None); return h
+        for r in s.routes: r.raide=1.0; r.lisse=None
+        for j in range(len(s.routes)): s._hauteur(j)
+        s._accorder()
+    def _hauteur(s,j):
+        """Profil d'une route : terrain lissé, carrefours avec les routes déjà calculées, voie ferrée, places, ponts."""
+        import droit as DR
+        r=s.routes[j]; A=r.axe; anc=[(q,float(s.routes[k0].axe.h[k]),float(s.routes[k0].CH[k]+s.routes[k0].TR[k])+1) for k0,k,b,q,_ in s.carrefours if b==j]+list(r.ancres)+s._ancres_places(r)+[(k,y,3.) for k,y in s._appuis.get(j,{}).items()]
+        if r.lisse is None:
+            sol=s.sous(A.P); e=s.eau_sous(A.P); mouille=e>-90; i=np.arange(len(sol)); T=DR.passages(s._terrain,A.P) if mouille.any() else []; r.lisse=sol; r.ouvrages=[]
+            if mouille.any(): ok=~nd.binary_dilation(mouille,iterations=3); r.lisse=np.interp(i,i[ok],sol[ok]) if ok.any() else np.full(len(sol),float(e.max())+3)
             for q in r.o.get('ouvrages') or ():                           # ponts décidés dans le tracé général
                 k=0 if q['axe']=='x' else 1; M=np.array([q['a'],q['c']] if k==0 else [q['c'],q['a']],float); N=np.array([q['b'],q['c']] if k==0 else [q['c'],q['b']],float); a,b=sorted((int(A.arbre.query(M)[1]),int(A.arbre.query(N)[1])))
                 if np.hypot(*(A.P[a]-(M if A.arbre.query(M)[1]==a else N)))>2: print('[routes] pont absent de sa route',r.nom,q); continue
-                w=[x[2] for x in T if x[0]<=b and x[1]>=a]; u=s._ouvrage(r,a,b,max(w) if w else None,q['h'],q); r.ouvrages.append(u)
+                w=[x[2] for x in T if x[0]<=b and x[1]>=a]; r.ouvrages.append(s._ouvrage(r,a,b,max(w) if w else None,q['h'],q))
             for i0,i1,surf in T:
                 if not any(u['p0']<=i1 and u['p1']>=i0 for u in r.ouvrages): r.ouvrages.append(s._ouvrage(r,i0,i1,surf,surf+s._tirant(r,(i1-i0)*A.pas)))
-            A.h=calc(r.ouvrages)
-            r.sol=s.sous(A.P); r.ponts=[(u['p0'],u['p1']) for u in r.ouvrages]
+            r.sol=sol; r.ponts=[(u['p0'],u['p1']) for u in r.ouvrages]
             for u in r.ouvrages:                                          # sur le pont : trottoirs d'un nombre entier de cases, jamais de lignes de rive décalées
                 if r.TR[u['m']]>.4: r.TR[u['p0']:u['p1']+1]=max(1.,math.floor(float(r.TR[u['m']])))
+        A.h=profil(r.lisse,A.pas,r.o['pente'],r.o.get('lissage',13.),anc+[(u['m'],u['h'],u['demi']) for u in r.ouvrages],r.ferme,None,r.o['pente']*r.raide)
+    def _accorder(s,tol=.08,tours=7):
+        """Deux routes qui se rejoignent sont à la même hauteur, au doigt près. Celle qui arrive prend une pente un peu plus forte ; si cela ne suffit pas, l'autre s'abaisse ou monte vers elle."""
+        R=s.routes; inv={}
+        for i,k,j,q,_ in s.carrefours: inv.setdefault(i,[]).append((k,j))
+        for tour in range(tours):
+            E=[(i,k,j,q,float(R[j].axe.h[q]-R[i].axe.h[k])) for i,k,j,q,_ in s.carrefours]; E=[x for x in E if abs(x[4])>tol]
+            if not E: break
+            file=set()
+            for i,k,j,q,d in E:
+                if R[j].raide<1.4: R[j].raide=1.25 if R[j].raide<1.2 else 1.45; file.add(j)
+                else: s._appuis.setdefault(i,{})[k]=float(R[i].axe.h[k]+d*(.7 if tour<tours-2 else 1.)); file.add(i)
+            vus=set()
+            while file:                                                   # de la plus importante à la moindre ; ce qui en dépend suit
+                j=min(file); file.discard(j)
+                if j in vus: continue
+                vus.add(j); av=R[j].axe.h.copy(); s._hauteur(j); d=np.abs(R[j].axe.h-av); file|={b for k,b in inv.get(j,()) if d[k]>.01 and b not in vus}
+        for i,k,j,q,_ in s.carrefours:
+            d=float(R[j].axe.h[q]-R[i].axe.h[k])
+            if abs(d)>.25: print('[routes] %s et %s se rejoignent avec %.1f bloc(s) de marche en (%d, %d)'%(R[i].nom,R[j].nom,abs(d),*R[i].axe.P[k]))
     def _tirant(s,r,large):
         """Hauteur du dessus du pont au-dessus de l'eau."""
         if r.o.get('tirant'): return float(r.o['tirant'])

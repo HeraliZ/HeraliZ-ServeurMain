@@ -71,7 +71,7 @@ def amenager(T, poses):
     mat[m & (mat == 46) & (b1 < 1.1 * b1.std())] = 6
     a, e = slice(-886 - Z0, -878 - Z0), slice(-806 - X0, -772 - X0)      # entre le parvis et la place de la gare : des pavés, pas une bande de neige
     mat[a, e][np.isin(mat[a, e], (0, 6)) & ~np.isin(occ[a, e], (1, 2, 4, 5))] = 42
-    pts = np.concatenate([np.asarray(pts, np.int64).reshape(-1, 4), cables(B)])
+    pts = np.concatenate([np.asarray(pts, np.int64).reshape(-1, 4), bord_place(T, B), cables(B)])
     noms = np.array([B.NOMS[i].split("[")[0].split(":")[-1] in ETE if B.NOMS[i] else False for i in range(len(B.NOMS))])
     terre = np.array([B.NOMS[i].split("[")[0].split(":")[-1] == "farmland" if B.NOMS[i] else False for i in range(len(B.NOMS))])
     p = np.asarray(pts, np.int64)
@@ -95,6 +95,33 @@ def parvis(T):
     """Le parvis de la gare, à 88 partout où il n'y a pas de voie : plus de fossé entre les deux rues et la place."""
     c, m = _parvis(T)
     T["h"][c][m], T["n"][c][m] = 87, 0
+
+
+def bord_place(T, B):
+    """Là où la place de la gare domine les deux rues : mur de pierre et balustrade, au lieu d'une tranche de pavés ou de neige."""
+    x0, z0, x1, z1 = -836, -896, -744, -846
+    c = (slice(z0 + O, z1 + O + 1), slice(x0 + O, x1 + O + 1))
+    h, n, occ, mat = (T[k][c] for k in ("h", "n", "occupe", "mat"))
+    s = h + 1 + n / 8.0
+    voie = np.isin(occ, (1, 2))
+    out = []
+    for j, i in np.argwhere(~voie & ~np.isin(occ, (4, 5, 8, 9)) & np.isin(mat, (42, 6))):
+        if not (0 < j < h.shape[0] - 1 and 0 < i < h.shape[1] - 1):
+            continue
+        v = [(j + a, i + b) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0)) if voie[j + a, i + b]]
+        if not v:
+            continue
+        bas = min(s[q] for q in v)
+        if s[j, i] - bas < .9:
+            continue
+        if n[j, i] >= 4:
+            h[j, i] += 1
+        n[j, i] = 0
+        x, z, y = int(i) + x0, int(j) + z0, int(h[j, i])
+        out += [(x, q, z, B.ID("stone_bricks")) for q in range(int(bas) - 1, y + 1)]
+        if mat[j, i] == 42:
+            out.append((x, y + 1, z, B.ID("d:balustrade_fer")))
+    return np.array(out, np.int64).reshape(-1, 4)
 
 
 def murs_parvis(T, B):
@@ -255,6 +282,7 @@ def dessiner():
         J.objet(v, "m", x, z0 + 2, n, "south")
     v.des.libre[-940 - v.z0:-930 - v.z0, -798 - v.x0:-781 - v.x0] = False
     J.tout_amenager(v)
+    print(W.cours_en_pente(v), "cases de cour rendues à la pente")
     for b in v.b:
         if b["style"] == "neige":
             jardin_neige(v, J, b)

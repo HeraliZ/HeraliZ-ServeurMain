@@ -125,7 +125,7 @@ def poser(T,v,general=None):
     V=Tampon()
     if v.rail is not None:
         p=v.plate; ecrire(p&~pris,v.sol[p&~pris]); mat[p&~pris]=MR.PLATE_RAIL; occ[p]=4
-        a=np.abs(v.rlat); x=(v.rail.G[v.ri]=='x')&(a<=2.55)&p; e=np.floor(v.rhy[x]-.30); ecrire(x,e); mat[x]=MR.PLATE_RAIL
+        a=np.abs(v.rlat); x=(v.rail.G[v.ri]=='x')&(a<=2.55)&p; e=np.floor(v.rhy[x]-.30); ecrire(x,e); mat[x]=MR.PLATE_RAIL; V.croisements=[(int(b)+v.x0,int(a)+v.z0) for a,b in zip(*np.nonzero(x))]
         PO.tunnels(V,v)
     # sous les ponts : le terrain ne dépasse jamais du tablier
     for r in v.routes:
@@ -161,6 +161,10 @@ def voie_pleine(V,v,T):
             if e is None and y<=plein or e is not None and e>1: continue
             f=d-y if y==yh else 1.0
             if f>=1/32: V.pose(X,y,Z,'heralisz_utils:voie_pleine[hauteur=%d]'%(min(16,max(1,int(round(f*16))))-1))
+    for X,Z in getattr(V,'croisements',()):                               # passage à niveau : une case du bord que la voie ne couvre pas reste de la chaussée, à sa hauteur
+        a,c=Z+DEMI,X+DEMI; y=int(h[a,c])+1
+        if any((V.b.get((X,q,Z)) or 0)>1 for q in(y,y+1)): continue
+        t=int(round(float(v.top[Z-v.z0,X-v.x0] if v.zone[Z-v.z0,X-v.x0]>0 else v.sol[Z-v.z0,X-v.x0])*8)); h[a,c]=t//8-1; nn[a,c]=t%8; T['mat'][a,c]=MR.ASPHALTE_USE if v.zone[Z-v.z0,X-v.x0]==CHAUSSEE else MR.GRAVIER_R
 def appliquer(T,reseaux,fen=None):
     t0=time.time()
     if 'occupe' not in T: T['occupe']=np.zeros_like(T['mat'],np.uint8)

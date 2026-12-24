@@ -204,6 +204,7 @@ M....#R.RR..C
     vitres_cassees(v, X0, 6, Z0, X1, 50, Z1, 0.16, 2.2)
     lierre(v, ["east", "west", "north"], 0.4, y0=1, y1=50, epais=0.5); lierre(v, "south", 0.22, y0=1, y1=50, epais=0.6)
     verdure(v, X0, 5, Z0, X1, 50, Z1, 0.2, portee=2)
+    fenetres_boisees(v, R, ys[1:8], 4)
     breches(v, o)
 
 
@@ -403,6 +404,7 @@ _#####""", {"c": "l:t1_classeur_metal", "C": "tableau_liege@1", "b": "bureau_tra
     vitres_cassees(v, X0, 6, Z0, X1, toit - 1, Z1, 0.2, 2.0)
     lierre(v, "east", 0.6, y0=1, y1=toit, epais=0.55); lierre(v, ["north", "west"], 0.42, y0=1, y1=toit, epais=0.5); lierre(v, "south", 0.2, y0=5, y1=toit, epais=0.5, profondeur=8)
     verdure(v, X0, 5, Z0, X1, toit - 1, Z1, 0.25, portee=2)
+    fenetres_boisees(v, R, ys[1:8], 4)
     breches(v, o)
 
 

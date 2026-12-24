@@ -192,6 +192,7 @@ def vertigny_chantier(v, alea, o):
     v.entree(28, 38); v.entree(4, 22, "west", principale=False)
     v.vide(6, 1, 21, 6, 3, 23)
     v.notes["sol"] = ""
+    fenetres_boisees(v, R, ys[1:8], 5)
     breches(v, o)
 
 
@@ -320,6 +321,7 @@ def vertigny_tour_coupee(v, alea, o):
     vitres_cassees(v, X0, 1, Z0, X1, toit, Z1, 0.24, 3.0)
     lierre(v, "tout", 0.28, y0=1, y1=44, epais=0.5)
     verdure(v, X0, 6, Z0, X1, 50, Z1, 0.22, portee=3)
+    fenetres_boisees(v, R, ys[1:8], 6)
     breches(v, o)
 
 
@@ -454,6 +456,7 @@ h.....
     lierre(v, "tout", 0.5, y0=1, y1=toit, profondeur=24)
     verdure(v, X0, 0, Z0, X1, toit - 1, Z1, 0.32, portee=6)
     oublier_air(v, AX - 5, 6, AZ - 3, AX + 5, 72, AZ + 6)
+    fenetres_boisees(v, R, ys[1:8], 4)
     breches(v, o)
 
 

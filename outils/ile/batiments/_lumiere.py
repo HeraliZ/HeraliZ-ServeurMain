@@ -3,6 +3,7 @@
     from _lumiere import lumiere, eclairer, pieces
     lampes, jour = lumiere(v)      niveaux 0 à 15, case par case (mêmes indices que v.a) : lampes seules, puis jour à midi (fenêtres, verrières, toits crevés)
     eclairer(v)                    ajoute les lampes manquantes et renvoie leur nombre ; lampe=None : choisie selon le genre du bâtiment et la hauteur de la pièce
+    adoucir(v)                     lumière douce et invisible (minecraft:light) dans les pièces encore trop sombres pour voir les meubles ; renvoie le nombre de points
     pieces(v)                      [(cases, niveau moyen à hauteur d'yeux, part des cases sous 5, (x, y, z) d'une case)] pour chaque pièce où l'on peut aller
 
 Règles d'eclairer : une pièce qui a déjà `mini` (jour compris) n'est pas touchée ; jamais deux lampes à moins de 7 blocs l'une de l'autre par le chemin de la lumière ;
@@ -380,4 +381,70 @@ def eclairer(v, lampe=None, mini=5, maxi=160, ecart=7):
             noir = np.maximum(N[yeux], J[yeux]) < mini
             if noir.mean() <= 0.05:
                 break
+    return pose
+
+
+# ------------------------------------------------------------------------------------------------ lumière douce
+def adoucir(v, clair=9, maxi=1200):
+    """Entre les lampes, un coin de pièce restait à 5 : on n'y voit pas les meubles. Des points de lumière invisibles (minecraft:light, un bloc au-dessus de la tête,
+    sans corps et sans image) portent toute la pièce à `clair` au moins ; les lampes gardent leurs taches plus vives. Coût en jeu : rien, la lumière est rangée dans la carte.
+    Un point toutes les treize cases (chaque case est à deux pas d'un point), puis les coins oubliés un par un."""
+    if v.notes.get("sombre"):
+        return 0
+    t, frein, faces, terre = _preparer(v)
+    N, em = _lampes(v, t, frein, faces)
+    J, couvert = _ciel(v, t, frein, faces)
+    _, P, m, _ = _marche(v, t, terre, couvert)
+    if not m:
+        return 0
+    A, H = v.a, v.a.shape[0]
+    air = (A == 1) | (A == 0) & ~terre
+    q = _file(A.size + 8)
+    libre = (em > 0).astype(np.uint8)
+    niveau = min(15, clair + 3)
+    ident = B.ID("minecraft:light[level=%d,waterlogged=false]" % niveau)
+    pose = 0
+
+    def point(y, z, x):
+        A[y, z, x] = ident
+        air[y, z, x] = False
+        if N[y, z, x] < niveau:
+            N[y, z, x] = niveau
+            libre[y, z, x] = 1
+            q[0][0], q[1][0], q[2][0] = y, z, x
+            _diffuser(N, frein, faces, libre, *q, 1)
+
+    def dessus(y, z, x):
+        """Un bloc au-dessus de la tête, sinon à hauteur des yeux (plafond bas)."""
+        for yy in (y + 2, y + 1):
+            if yy < H and air[yy, z, x]:
+                return yy
+        return -1
+
+    for i, o in enumerate(nd.find_objects(P), 1):
+        oy = o[0].start
+        c = np.argwhere(P[o] == i) + [k.start for k in o]
+        if len(c) < 3 or oy + 1 >= H:
+            continue
+        yeux = (c[:, 0] + 1, c[:, 1], c[:, 2])
+        noir = np.maximum(N[yeux], J[yeux]) < clair
+        if noir.mean() <= 0.08:
+            continue
+        D = np.zeros(A.shape[1:], bool)
+        D[c[noir, 1], c[noir, 2]] = True
+        D = nd.binary_dilation(D, nd.generate_binary_structure(2, 1), 2)
+        for y, z, x in c[(2 * c[:, 2] + 3 * c[:, 1]) % 13 == 0]:
+            if D[z, x] and pose < maxi:
+                yy = dessus(y, z, x)
+                if yy >= 0:
+                    point(yy, z, x)
+                    pose += 1
+        for y, z, x in c:
+            if pose >= maxi:
+                break
+            if max(N[y + 1, z, x], J[y + 1, z, x]) < clair - 1:
+                yy = dessus(y, z, x)
+                if yy >= 0:
+                    point(yy, z, x)
+                    pose += 1
     return pose

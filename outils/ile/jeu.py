@@ -1256,6 +1256,53 @@ def routes_ouvertes(cm, monde, poses):
     return ["", "Routes relues dans les régions : %.1f km, %d endroit(s) où une voiture ne passe pas" % (metres / 1000, len(fermees))] + fermees if metres else []
 
 
+def batiments_accessibles(cm, monde, poses):
+    """Arrive-t-on à pied à une porte de chaque bâtiment, depuis dehors, par des marches d'un bloc au plus ? Vrais blocs, portes ordinaires ouvertes."""
+    genres = {}
+
+    def genre(n):                                                    # 1 libre, 2 bas (on marche dans la case ou dessus), 0 plein
+        if n not in genres:
+            genres[n] = 2 if re.search(r":couche_|:snow$|_slab$|_stairs$|_dalle$|_escalier$", n) else 1 if PASSE.search(n) or OUVRE.search(n) else 0
+        return genres[n]
+    bats = [(p, [[c + o for c, o in zip(e["p"], (p["x"], p["y"], p["z"]))] for e in liste(p["notes"].get("entrees"))]) for p in poses if p["taille"][0] and not re.search("rempart|telepherique_cabine", p["nom"])]
+    bloc = VraisBlocs(cm, monde).charger({((x + a) >> 4, (z + b) >> 4) for _, l in bats for x, _, z in l for a in (-13, 0, 13) for b in (-13, 0, 13)}, 0, 260)
+    if not bloc.c:
+        return []
+
+    def pied(x, y, z):
+        g = genre(bloc(x, y, z))
+        return g and genre(bloc(x, y + 1, z)) == 1 and (g == 2 or genre(bloc(x, y - 1, z)) != 1 or re.search("ladder|echelle", bloc(x, y - 1, z)))
+    out, n = [], 0
+    for p, l in bats:
+        x0, z0, x1, z1 = p["x"] - 1, p["z"] - 1, p["x"] + p["taille"][0], p["z"] + p["taille"][2]
+        n += bool(l)
+        for ex, ey, ez in l:
+            file = [(ex + a, ey + h, ez + b) for a in (-1, 0, 1) for b in (-1, 0, 1) for h in (0, 1, -1) if pied(ex + a, ey + h, ez + b)]
+            vus, dehors = set(file), False
+            while file and not dehors:
+                x, y, z = file.pop()
+                loin = max(abs(x - ex), abs(z - ez))
+                dehors = loin >= 9 or loin >= 5 and not (x0 <= x <= x1 and z0 <= z <= z1)
+                for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    for h in (0, 1, -1, -2, -3):
+                        c = (x + a, y + h, z + b)
+                        if c not in vus and pied(*c) and (h < 1 or genre(bloc(x, y + 2, z)) == 1):
+                            vus.add(c)
+                            file.append(c)
+                            break
+                if re.search("ladder|echelle", bloc(x, y, z)):
+                    for c in ((x, y + 1, z), (x, y - 1, z)):
+                        if c not in vus and genre(bloc(*c)) == 1:
+                            vus.add(c)
+                            file.append(c)
+            if dehors:
+                break
+        else:
+            if l:
+                out.append("- %s (%s) vers %d %d %d : aucun chemin à pied jusqu'à sa porte" % (p["nom"], p["ville"], *l[0]))
+    return ["", "Bâtiments où l'on entre à pied : %d sur %d" % (n - len(out), n)] + out
+
+
 def apres_regions(S, monde, poses):
     """Compare chaque conteneur des zones de loot aux blocs vraiment écrits dans les régions ; retire les absents (lierre, feuillage ou autre bâtiment posé dessus) et les dit."""
     sys.path.insert(0, str(DEPOT / "outils"))
@@ -1304,7 +1351,7 @@ def apres_regions(S, monde, poses):
     t += ["- " + " ".join(map(str, p)) + " : %s, recouvert (il y a %s)" % (attendus[p], vrais.get(p, "autre chose")) for p in sorted(absents)[:60]]
     t += ["- %d %d %d : %s, pas déclaré par son programme" % (*p, vrais[p]) for p in dehors[:20]]
     l = json.loads(poses.read_text(encoding="utf-8"))
-    train = voie_libre(cm, monde, l) + salles_fermees(cm, monde, l) + routes_ouvertes(cm, monde, l)
+    train = voie_libre(cm, monde, l) + routes_ouvertes(cm, monde, l) + salles_fermees(cm, monde, l) + batiments_accessibles(cm, monde, l)
     f = S / "controle.txt"
     ecrire(f, (f.read_text(encoding="utf-8") if f.exists() else "").rstrip("\n") + "\n" + "\n".join(t + train) + "\n")
     print("\n".join(t[1:3] + train))
@@ -1351,7 +1398,7 @@ def main():
     for c, t in reglages_du_depot(I, froid).items():
         ecrire(S / "depot" / c, t)
     ext = extractions(I, B, radio)                                   # en premier : leurs clairières changent la végétation
-    if I.plan is not None and getattr(I, "clairieres", 0):
+    if I.plan is not None and getattr(I, "clairieres", 0) and o.terrain == ICI / "cache/plan.pkl":            # le plan que lira « assembler.py regions », jamais un autre
         tmp = o.terrain.with_name("%s_%d.tmp" % (o.terrain.stem, os.getpid()))
         tmp.write_bytes(pickle.dumps(dict(I.plan, T={k: v for k, v in I.T.items() if not k.startswith("_")}), 4))
         tmp.replace(o.terrain)
