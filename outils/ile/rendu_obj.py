@@ -166,9 +166,9 @@ def morceaux(k, tirage):
             for q in A._cuire(A.pile(), v["model"], v.get("x", 0), v.get("y", 0), v.get("uvlock", False), brut=True):
                 lo, hi = np.floor(q.p.min(0) + 1e-4).astype(int), np.ceil(q.p.max(0) - 1e-4).astype(int)
                 hi = np.maximum(hi, lo + 1)
-                for dx in range(max(lo[0], -5), min(hi[0], 6)):
-                    for dy in range(max(lo[1], -4), min(hi[1], 6)):
-                        for dz in range(max(lo[2], -5), min(hi[2], 6)):
+                for dx in range(max(lo[0], -9), min(hi[0], 10)):
+                    for dy in range(max(lo[1], -9), min(hi[1], 10)):
+                        for dz in range(max(lo[2], -9), min(hi[2], 10)):
                             d = (dx, dy, dz)
                             if _touche(q, d):
                                 r_ = _copie(q)

@@ -1,0 +1,165 @@
+"""Bellerive : la grande ville du sud. Vieille ville sur sa colline autour de l'église et de la mairie, boulevard de la gare bordé d'immeubles, quartier des barres,
+hôpital au nord-est, faubourgs de pavillons, boulevard de la mer, plage, grand hôtel et petit port de plaisance ; gare au nord."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _urbain as U  # noqa: E402
+
+ID = "tcherno"
+VOIES, POSES = U.lire(ID)
+
+
+def amenager(T, poses):
+    return U.amenager(ID, T, poses)
+
+
+MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre", "maison_colombages"]
+BOURG = ["mitoyenne_boutique", "mitoyenne_brique", "mitoyenne_oriel", "mitoyenne_porche", "mitoyenne_redents"]
+IMM = ["ville_immeuble_boulangerie", "ville_immeuble_pharmacie", "ville_immeuble_cafe", "ville_immeuble_epicerie", "ville_immeuble_coiffeur", "ville_immeuble_librairie", "ville_immeuble_vetements",
+       "ville_immeuble_armurerie"]
+
+
+def rues(v):
+    n1, d5, d8 = (v.porte(q)[0] for q in ("N1", "D5", "D8"))
+    v.rue("bd_gare", "avenue", [(-341, 1240), (-337, 1264), (-323, 1298), (-313, 1334), (-316, 1370), (-306, 1406), (-293, 1442), (-292, 1480), (-303, 1516), (-303, 1552), (-291, 1590), (-286, 1618), (-292, 1642)])
+    v.rue("av_ouest", "avenue", [d5, (-598, 1563), (-560, 1548), (-518, 1541), (-476, 1552), (-432, 1561), (-388, 1549), (-346, 1545), ("bd_gare", -303, 1552)])
+    v.rue("av_est", "avenue", [("bd_gare", -303, 1552), (-262, 1543), (-222, 1523), (-182, 1514), (-144, 1521), (-108, 1508), (-86, 1476), (-84, 1438), (-96, 1398), (-98, 1352), (-107, 1306), d8])
+    v.rue("route_nord", "avenue", [n1, (-251, 1212), (-243, 1250), (-233, 1290), (-238, 1328), (-260, 1362), (-286, 1386), ("bd_gare", -307, 1402)])
+    v.rue("bd_mer", "avenue", [("av_ouest", -603, 1565), (-592, 1602), (-562, 1626), (-526, 1637), (-488, 1650), (-450, 1652), (-412, 1662), (-374, 1660), (-344, 1644), (-318, 1637), ("bd_gare", -291, 1640),
+                                 (-256, 1650), (-218, 1652), (-178, 1660), (-138, 1648), (-106, 1628), (-82, 1602), (-76, 1570), (-88, 1540), ("av_est", -108, 1510)])
+    # vieille ville : rempart en ovale, grande rue du nord au sud, rue des halles, ruelles
+    v.rue("rempart", "rue", [(-404, 1354), (-362, 1362), (-336, 1394), (-329, 1436), (-343, 1478), (-380, 1503), (-430, 1509), (-478, 1498), (-508, 1462), (-507, 1416), (-478, 1378), (-440, 1358), (-404, 1354)], R=22)
+    v.rue("grande_rue", "rue", [("av_ouest", -404, 1554), (-399, 1530), ("rempart", -402, 1507), (-396, 1486), (-398, 1464)], R=14)
+    v.rue("rue_gare", "rue", [("rempart", -384, 1356), (-392, 1330), (-384, 1302), (-364, 1276), ("bd_gare", -339, 1254)], R=20)
+    v.rue("rue_halles", "rue", [("rempart", -507, 1412), (-480, 1406), (-452, 1414)], R=14)
+    v.rue("rue_basse", "rue", [(-378, 1436), (-354, 1441), ("rempart", -330, 1436)], R=14)
+    v.rue("rue_descente", "rue", [("rempart", -332, 1410), (-318, 1418), ("bd_gare", -299, 1424)], R=14)
+    v.rue("ruelle_nord", "ruelle", [("rempart", -374, 1360), (-374, 1384), (-369, 1404), (-376, 1426)])
+    v.rue("rue_plage", "rue", [("av_ouest", -420, 1560), (-426, 1588), (-416, 1620), ("bd_mer", -418, 1660)], R=18)
+    # faubourg ouest
+    v.rue("rue_vignes", "rue", [("av_ouest", -556, 1547), (-562, 1514), (-580, 1478), (-574, 1436), (-550, 1410), (-528, 1412), ("rempart", -507, 1420)], R=24, onde=(1.5, 80))
+    v.rue("rue_moulins", "rue", [("rue_vignes", -580, 1470), (-612, 1456), (-622, 1420), (-604, 1386), (-566, 1374), (-540, 1384), ("rue_vignes", -541, 1410)], R=20)
+    v.rue("rue_depot", "rue", [("rempart", -470, 1372), (-480, 1346), (-496, 1318), (-500, 1284), (-474, 1258), (-436, 1250), (-398, 1254), ("rue_gare", -364, 1276)], R=24, onde=(1.5, 90))
+    # quartier des barres
+    v.rue("allee_parc", "rue", [("bd_gare", -292, 1470), (-258, 1468), (-226, 1450), (-190, 1456), (-156, 1444), (-120, 1450), ("av_est", -84, 1442)], R=22)
+    v.rue("rue_tilleuls", "rue", [("route_nord", -252, 1354), (-222, 1372), (-206, 1400), (-214, 1430), ("allee_parc", -224, 1451)], R=20)
+    v.rue("rue_hopital", "rue", [("route_nord", -235, 1306), (-204, 1322), (-168, 1330), (-132, 1322), ("av_est", -104, 1318)], R=22)
+    # plateau du sud-est
+    v.rue("rue_falaises", "rue", [("av_est", -250, 1538), (-248, 1570), (-226, 1598), (-190, 1606), (-154, 1594), (-118, 1590), ("bd_mer", -80, 1586)], R=24, onde=(1.5, 80))
+    v.rue("rue_mouettes", "rue", [("rue_falaises", -190, 1606), (-184, 1630), ("bd_mer", -190, 1658)], R=14)
+
+
+def batir(v):
+    R = lambda x0, z0, x1, z1: J.reserver(v, J.cases(v, x0=x0, z0=z0, x1=x1, z1=z1))  # noqa: E731
+    # ce qui reste libre : gare, plage et promenade, stade, parkings
+    R(-436, 1190, -262, 1246)
+    R(-506, 1364, -418, 1413)
+    J.reserver(v, J.cases(v, [(-660, 1610), (-590, 1616), (-560, 1640), (-486, 1662), (-410, 1674), (-370, 1672), (-340, 1656), (-318, 1648), (-256, 1662), (-178, 1672), (-130, 1660), (-60, 1610), (0, 1600), (0, 1760), (-660, 1760)]))
+    R(-592, 1288, -520, 1338)
+    R(-131, 1343, -106, 1400)
+    # vieille ville
+    v.poser("ville_eglise", -414, 1370, 0, style="public")
+    v.poser("ville_mairie", -493, 1417, 3, style="public")
+    # grands bâtiments
+    v.sur("ville_hopital", "rue_hopital", (-160, 1329), "g", retrait=9, style="public")
+    v.sur("ville_pompiers", "route_nord", (-242, 1256), "g", retrait=4, style="public")
+    v.sur("ville_commissariat", "bd_gare", (-314, 1340), "g", retrait=3, style="public")
+    v.sur("ville_ecole", "rue_depot", (-440, 1250), "d", retrait=3, style="public")
+    v.sur("ville_bureaux", "bd_gare", (-330, 1278), "g", retrait=2, style="public")
+    v.sur("ville_hotel", "bd_mer", (-362, 1658), "g", retrait=5, style="public")
+    v.sur("ville_marche_couvert", "av_ouest", (-368, 1547), "d", retrait=4, style="public")
+    v.poser("ville_supermarche", -178, 1346, 3, style="commerce")
+    v.sur("ville_station_service", "av_est", (-104, 1286), "d", retrait=1, style="commerce")
+    v.sur("ville_garage", "av_ouest", (-588, 1558), "g", retrait=2, style="commerce")
+    v.poser("entrepot_brique", -472, 1214, 0, style="industrie")
+    v.sur("urbain_garage", "rue_depot", (-480, 1262), "g", retrait=3, style="industrie") if False else None
+    # barres et tours
+    R(-141, 1461, -97, 1498)
+    for d, c in (((-254, 1468), "d"), ((-178, 1452), "d")):
+        v.sur("ville_barre", "allee_parc", d, c, retrait=5, style="barre")
+    v.sur("ville_tour", "allee_parc", (-172, 1450), "g", retrait=7, style="barre")
+    v.sur("ville_tour", "allee_parc", (-124, 1447), "g", retrait=7, style="barre")
+    v.sur("ville_barre", "rue_tilleuls", (-240, 1362), "g", retrait=5, style="barre") if False else None
+    # boulevard de la gare et avenue : immeubles mitoyens, avec quelques maisons de ville
+    M = dict(style="mitoyen", ecart=0, retrait=1, degats=.2)
+    v.remplir("bd_gare", "d", 34, 150, IMM, **M)
+    v.remplir("bd_gare", "d", 164, 292, IMM + BOURG[:2], **M)
+    v.remplir("bd_gare", "g", 60, 150, IMM, **M)
+    v.remplir("bd_gare", "g", 172, 222, IMM, **M)
+    v.remplir("bd_gare", "g", 236, 300, IMM, **M)
+    v.remplir("bd_gare", "d", 318, 396, IMM, **M)
+    v.remplir("av_ouest", "g", 150, 322, IMM + BOURG, **M)
+    v.remplir("av_ouest", "d", 214, 325, IMM, **M)
+    v.remplir("av_est", "d", 10, 48, IMM, **M)
+    # vieille ville : rangées de maisons étroites le long du rempart, des deux côtés, avec des trous
+    vieux = BOURG + ["maison_colombages"]
+    v.remplir("rempart", "d", 6, 100, vieux, **M)
+    v.remplir("rempart", "d", 116, 236, vieux + IMM[2:3], **M)
+    v.remplir("rempart", "d", 262, 330, vieux, **M)
+    v.remplir("rempart", "g", 64, 150, vieux, **M)
+    v.remplir("rempart", "g", 250, 330, vieux + ["maison_de_maitre"], **M)
+    v.remplir("grande_rue", "g", 8, 40, vieux, **M)
+    v.remplir("grande_rue", "d", 8, 40, vieux, **M)
+    v.remplir("rue_gare", "g", 12, 110, BOURG + IMM[:4], **M)
+    v.remplir("rue_gare", "d", 12, 60, BOURG, **M)
+    # petit port de plaisance : jetée, feu, voiliers
+    for k in range(4):
+        v.poser("jetee_module", -452, 1690 + 16 * k, 1, graine=k, style="rien", verifier=False, y=65)
+    v.poser("feu_jetee", -450, 1754, 0, style="rien", verifier=False, y=65, o_couleur="rouge")
+    v.poser("voilier", -474, 1716, 0, style="rien", verifier=False, y=62)
+    v.poser("voilier", -436, 1732, 2, graine=1, style="rien", verifier=False, y=62)
+    # bord de mer
+    v.remplir("bd_mer", "g", 150, 330, IMM + ["villa_tour", "maison_de_maitre"], style="mitoyen", ecart=(0, 5), retrait=(2, 3))
+    v.remplir("rue_plage", "g", 14, 92, BOURG, **M)
+    v.remplir("rue_plage", "d", 14, 92, BOURG + ["pecheur_haute"], **M)
+    # faubourgs
+    P = dict(style="pavillon", ecart=(6, 10), retrait=(2, 4))
+    for r, n in (("rue_vignes", 9), ("rue_moulins", 8), ("rue_depot", 7), ("rue_falaises", 8), ("rue_mouettes", 3), ("route_nord", 5), ("rue_hopital", 4), ("av_est", 7), ("bd_mer", 9), ("av_ouest", 6), ("rue_tilleuls", 3)):
+        for c in ("g", "d"):
+            v.remplir(r, c, 8, -6, MAISONS[:6], limite=n, **P)
+
+
+def decors(v):
+    J.terrain_foot(v, -590, 1290, 70, 44)
+    J.parking(v, -131, 1343, -107, 1400, "z", entrees=(22,))
+    # jardin de la mairie, contre l'église
+    J.parc(v, [(-502, 1420), (-506, 1408), (-478, 1372), (-440, 1352), (-404, 1350), (-404, 1420), (-456, 1414)], allees=[[(-470, 1398), (-452, 1386), (-436, 1392), (-420, 1412)], [(-452, 1386), (-440, 1372), (-424, 1364)]], bancs=7)
+    # pied des barres : jeux et pelouse
+    J.parc(v, J.cases(v, x0=-141, z0=1461, x1=-97, z1=1498), allees=[[(-140, 1470), (-120, 1482), (-100, 1474)]], bancs=4, massifs=1, arbres=.007)
+    # bord de mer
+    J.promenade(v, "bd_mer", "d", 40, 330, 7, descentes=(70, 118, 166, 214, 262))
+    J.plage(v, [(-660, 1610), (-560, 1640), (-400, 1668), (-330, 1680), (-330, 1740), (-660, 1740)], n=30)
+
+
+def dessiner():
+    global J
+    import _jardins as J
+    v = U.Ville(ID, marge=60, graine=21)
+    rues(v)
+    v.place("place_eglise", [(-456, 1412), (-416, 1419), (-378, 1420), (-370, 1450), (-388, 1468), (-436, 1468), (-456, 1462)], "paves")
+    v.place("place_gare", [(-386, 1219), (-296, 1219), (-300, 1240), (-326, 1252), (-352, 1252), (-384, 1236)], "paves")
+    v.tracer()
+    batir(v)
+    J.annexes(v)
+    v.parcelles()
+    decors(v)
+    J.tout_amenager(v)
+    J.place_vivante(v, "place_eglise", arbres=8, bancs=8, etals=4, jardinieres=8, lampes=6, voitures=1)
+    v.cloturer(lambda b: b.get("clot"))
+    J.poteaux(v)
+    J.breches(v)
+    J.lampadaires(v)
+    J.trottoirs(v)
+    J.garees(v)
+    v.sauver()
+    return v
+
+
+if __name__ == "__main__":
+    import time
+    t = time.time()
+    v = dessiner()
+    print("%.1f s" % (time.time() - t), sum(b.get("parent") is None for b in v.b), "bâtiments", len(v.b), "avec annexes", [(r.nom, round(r.L), "droit", r.droit()) for r in v.rues.values() if r.droit() > 56])
+    print("\n".join(v.avis))
+    print(v.image(str(U.ILE / "planches/villes/tcherno_plan.jpg"), 2, noms="noms" in sys.argv))

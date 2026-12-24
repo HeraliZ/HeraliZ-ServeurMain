@@ -59,7 +59,7 @@ def ecole(v, alea, o):
     for x in (1, L - 5):
         b.escalier(x, 7, 0, 5, "north", 2, premier=True)
         b.garde({"y": 5, (x + 2, 5): "n", (x + 3, 5): "n"})
-    b.terrasse(E, 10, "gravel", 1, P["dalle"], P["mur"])
+    b.terrasse(E, 10, "smooth_stone", 1, P["dalle"], P["mur"])
     b.chainage(R, 2, 9)
     # gymnase accolé au sud-est
     zg = oz + R["D"]

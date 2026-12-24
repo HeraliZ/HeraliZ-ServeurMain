@@ -85,6 +85,17 @@ class Voirie:
                     if q in(0,b.axe.n-1) and D[q]>.4 and not b.ferme:       # le bout rejoint l'axe de l'autre route
                         m=max(2,int(min(24,b.axe.n//3))); w=np.linspace(1,0,m)**2; sg=slice(0,m) if q==0 else slice(b.axe.n-1,b.axe.n-1-m,-1); P=b.axe.P.copy(); P[sg]+=(a.axe.P[k[q]]-b.axe.P[q])[None]*w[:,None]; b.axe.P=P; b.axe.arbre=cKDTree(P); b.axe.T=tangentes(P,2,False)
                     s.carrefours.append((i,int(k[q]),j,q,a.axe.P[k[q]]))
+    def _ancres_places(s,r):
+        """Un bout de rue qui arrive sur une place à hauteur imposée (cour de gare) s'y raccorde."""
+        o=[]
+        if r.ferme: return o
+        for P,mat,y in s.places:
+            if y is None: continue
+            a,b=P.min(0)-3,P.max(0)+3
+            for q in(0,r.axe.n-1):
+                c=r.axe.P[q]
+                if (c>=a).all() and (c<=b).all(): o.append((q,float(y),4.0))
+        return o
     def _rails(s):
         """Croisements avec la voie ferrée : au ras des rails, ou pont si l'écart est trop grand."""
         v=s.rail; s.niveaux=[]
@@ -106,7 +117,7 @@ class Voirie:
             if (e>-90).any():
                 em=nd.maximum_filter1d(e,int(26/A.pas)); pl=np.where(nd.binary_dilation(eau,iterations=int(5/A.pas)),em+r.o.get('tirant',3.0 if r.genre in('chemin','piste','sentier') else 4.8),-99.)
                 i=np.arange(len(sol)); ok=~eau; sol=np.interp(i,i[ok],sol[ok]) if ok.any() else np.full(len(sol),float(em.max())+3)
-            anc=[(q,float(s.routes[i].axe.h[k]),float(s.routes[i].CH[k]+s.routes[i].TR[k])+1) for i,k,b,q,_ in s.carrefours if b==j]+list(r.ancres)
+            anc=[(q,float(s.routes[i].axe.h[k]),float(s.routes[i].CH[k]+s.routes[i].TR[k])+1) for i,k,b,q,_ in s.carrefours if b==j]+list(r.ancres)+s._ancres_places(r)
             A.h=profil(sol,A.pas,r.o['pente'],r.o.get('lissage',13.),anc,r.ferme,pl); r.sol=s.sous(A.P); v=(A.h-r.sol>r.o.get('vide',4.6))|(e>-90)
             v=nd.binary_closing(np.pad(v,30),iterations=20)[30:-30]; L,n=nd.label(v); r.ponts=[(max(0,x[0].start-5),min(A.n-1,x[0].stop+5)) for x in nd.find_objects(L) if (x[0].stop-x[0].start)*A.pas>=(4 if r.genre!='sentier' else 3)]
     # ------------------------------------------------------------------------------------------------ emprise
@@ -146,7 +157,7 @@ class Voirie:
                 im=Image.new('L',(W,H)); ImageDraw.Draw(im).polygon([(float(x-s.x0),float(z-s.z0)) for x,z in P],fill=1); m=np.asarray(im).astype(bool)&~ch&(s.zone!=BORDURE)
                 if not m.any(): continue
                 b=nd.binary_dilation(m,iterations=3)&(s.zone>0)&np.isfinite(s.h)&~m; yy=y if y is not None else float(np.median(s.h[b])) if b.any() else float(np.median(s.sol0[m]))
-                s.zone[m]=PLACE; s.mat_place[n]=(np.nonzero(m),mat); s.h[m]=yy; htr[m]=.25 if b.any() else 0; s.qui[m]=np.where(s.qui[m]>=0,s.qui[m],0)
+                s.zone[m]=PLACE; s.mat_place[n]=(np.nonzero(m),mat); s.h[m]=yy; htr[m]=.25 if b.any() and y is None else 0; s.qui[m]=np.where(s.qui[m]>=0,s.qui[m],0)
         z=s.zone; b=np.where(z>0,s.h,0); m=(z==TROTTOIR)|(z==BORDURE)|(z==PLACE)|(z==ILOT); b[m]+=htr[m]; m=(z==CHAUSSEE)&~s.carref; b[m]+=bo[m]; s.top=(np.round(b*8)/8).astype(np.float32)
     # ------------------------------------------------------------------------------------------------ terrain
     def terrasser(s,remblai=.5,deblai=.72,portee=64):
@@ -155,6 +166,7 @@ class Voirie:
         if s.rail is not None: s._plate_rail(re,de)
         base=s.sol.copy(); D,(iz,ix)=nd.distance_transform_edt(~pris,return_indices=True); D=D.astype(np.float32); hors=(z==0)&(D<=portee)&~s.pont; Z,X=np.nonzero(hors); a,b=iz[Z,X],ix[Z,X]; bord=s.h[a,b]; d=D[Z,X]; r=re[Z,X]; e=de[Z,X]; rural=z[a,b]==ACCOT
         fosse=np.where(rural,-.5*np.clip(1-np.abs(d-1.6)/1.3,0,1),0); haut=bord+fosse+e*np.maximum(0,d-np.where(rural,2.6,1.4)); bas=bord-r*np.maximum(0,d-1.0); t=np.clip(base[Z,X],np.minimum(bas,haut),haut); p=s.plate[Z,X]; t=np.where(p,base[Z,X],t)
+        q=z[a,b]==PLACE; u=base[Z,X]-bord; k=np.clip((d-1.0)/np.clip(5*np.abs(u)+7,9,34),0,1); t=np.where(q&~p,bord+u*k*k*(3-2*k),t)          # autour d'une place ou d'une cour : pente douce, jamais un bord carré
         s.sol[Z,X]=t; s.touche=np.abs(s.sol-s.sol0)>.05; s.sol[pris]=s.top[pris]; s.Db=D
         f=nd.gaussian_filter(s.sol,1.2); m=hors&(D>2.6)&(D<=16)&s.touche&~s.plate; s.sol[m]=f[m]
         q=(s.eau>-90)&(s.sol0<s.eau)&~pris; s.sol[q]=np.minimum(s.sol[q],s.sol0[q]); return s.sol          # jamais de remblai dans l'eau

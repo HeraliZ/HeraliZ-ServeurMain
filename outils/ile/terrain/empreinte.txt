@@ -1,0 +1,3 @@
+h, n, eau (toute l'île) = a65fe8774cdd4ee607b059e23a44dd5a6ce4ff70a4672a7c82006162ba62e2c9
+h, n, eau (zones gelées) = e6b344b8b5c1e28859da363d6a4450e63bdb836f821fe5c25d17302e9a8d2540
+matières, biomes, forêts = 9ce7a989a6d11c7690422406e1e6d06f5c1474f52fcd27b9e5b125e481486561

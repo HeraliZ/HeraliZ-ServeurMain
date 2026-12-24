@@ -15,7 +15,7 @@ LEG_R = dict(LEGENDE, **{
 })
 
 
-def atome(v, x, y, z, face="west", fond_="d:enduit_blanc", c1="yellow_terracotta", c2="blue_terracotta", c3="red_concrete", r=5):
+def atome(v, x, y, z, face="west", fond_="d:enduit_blanc", c1="yellow_terracotta", c2="d:enduit_bleu", c3="red_concrete", r=5):
     """Mosaïque : un atome (trois orbites et son noyau), sur un mur aveugle ; (x, y, z) : centre."""
     dx, dz = VEC[DROITE[face]]
     for i in range(-r - 1, r + 2):
@@ -44,10 +44,15 @@ def radio_administration(v, alea, o):
         for x in (14, 15):
             t.met("h", (x, 0))
         return t
+
+    def coin(t, txt):
+        l = txt.strip("\n").split("\n")
+        l.remove("...........")
+        t.colle(24, 8, "\n".join(l))
     # ---- rez-de-chaussée
     t = base()
-    t.met("d", (12, 8), (12, 9), (23, 3), (23, 9)).mur(24, 6, 34, 6).met("O", (14, 13), (15, 13), (20, 13), (21, 13)).met("D", (17, 13), (18, 13)).met("B", (16, 13), (19, 13)) if False else None
-    t.met("d", (12, 8), (12, 9), (23, 4), (23, 9)).mur(24, 6, 34, 6).met("O", (13, 13), (14, 13), (15, 13), (20, 13), (21, 13), (22, 13)).met("B", (17, 13), (18, 13))
+    t.met("d", (12, 8), (12, 9), (23, 6), (23, 10)).mur(24, 7, 34, 7).met("O", (14, 13), (15, 13), (20, 13), (21, 13)).met("D", (17, 13), (18, 13)).met("B", (16, 13), (19, 13)) if False else None
+    t.met("d", (12, 8), (12, 9), (23, 6), (23, 10)).mur(24, 7, 34, 7).met("O", (13, 13), (14, 13), (15, 13), (20, 13), (21, 13), (22, 13)).met("B", (17, 13), (18, 13))
     t.colle(1, 1, """
 u.........p
 ...11.1111.
@@ -62,7 +67,7 @@ M..11.1111.
 ...11.11C1.
 f..........""".replace("C1", "11"))
     t.colle(13, 6, """
-f........p
+f.........
 .p......c.
 ...RRRR...
 ...c..c...
@@ -76,7 +81,7 @@ V.bb..bb..X
 ...........
 ...........
 k.K....vvVv""")
-    t.colle(24, 7, """
+    coin(t, """
 A.A.N..5.8.
 ...........
 ...........
@@ -86,8 +91,8 @@ S.........x""")
     n0 = b.etage(t.texte(), 0, 4, LEG_R, soub=1, sols=[(18, 1, 22, 4, "d:carrelage_blanc", "d:carrelage_blanc"), (1, 1, 11, 12, "d:parquet_clair", "d:lambris_blanc/d:enduit_blanc")])
     # ---- premier : bureaux
     t = base()
-    t.met("s", *[(x, z) for x in (13, 14, 15, 16) for z in (1, 2, 3)]).mur(1, 6, 11, 6).mur(24, 6, 34, 6).mur(6, 1, 6, 5).met("d", (12, 4), (12, 9), (23, 4), (23, 9), (6, 4))
-    t.colle(1, 1, "k.bb.\\n..c..\\n.....\\n.....\\nK...p").colle(7, 1, "bb..k\\nc....\\n.....\\n.....\\ny..x.")
+    t.met("s", *[(x, z) for x in (13, 14, 15, 16) for z in (1, 2, 3)]).mur(1, 6, 11, 6).mur(24, 7, 34, 7).mur(6, 1, 6, 5).met("d", (12, 4), (12, 9), (23, 6), (23, 10), (6, 4))
+    t.colle(1, 1, "k.bb.\n..c..\n.....\n.....\nK...p").colle(7, 1, "bb..k\nc....\n.....\n.....\ny..x.")
     t.colle(1, 7, """
 k.k..K....p
 ...........
@@ -95,14 +100,14 @@ k.k..K....p
 .c..c...c..
 bb.bb..bb..
 ...........""")
-    t.colle(13, 7, "f........p\\n..........\\n..........\\n..........\\n.nn..nn...\\n..........")
+    t.colle(13, 7, "f........p\n..........\n..........\n..........\n.nn..nn...\n..........")
     t.colle(24, 1, """
 EEEE.EEEE.x
 ...........
 ...........
 ..c........
 .bb..EEEE..""")
-    t.colle(24, 7, """
+    coin(t, """
 k....K...ym
 ...........
 ...........
@@ -112,7 +117,7 @@ k....K...ym
     n1 = b.etage(t.texte(), 5, 3, LEG_R, bande="blue_concrete", sols=[(18, 1, 22, 4, "d:carrelage_blanc", "d:carrelage_blanc")])
     # ---- deuxième : cellule de crise des secours (lits de camp, radio, tables), service de dosimétrie
     t = base()
-    t.met("s", *[(x, z) for x in (13, 14, 15, 16) for z in (1, 2, 3)]).mur(24, 6, 34, 6).met("d", (12, 4), (12, 9), (23, 4), (23, 9))
+    t.met("s", *[(x, z) for x in (13, 14, 15, 16) for z in (1, 2, 3)]).mur(24, 7, 34, 7).met("d", (12, 4), (12, 9), (23, 6), (23, 10))
     t.colle(1, 1, """
 ?..?..?..?.
 ...........
@@ -126,14 +131,14 @@ QQ.QQ......
 ..........3
 ...........
 4..X.22...w""".replace("6..........\n6..........", "66.........\n..........."))
-    t.colle(13, 7, "f........p\\n..........\\n..........\\n.n........\\n.n........\\n.......J..")
+    t.colle(13, 7, "f........p\n..........\n..........\n.n........\n.n........\n.......J..")
     t.colle(24, 1, """
 rr..rr..rr.
 ...........
 ...........
 ...........
 9....8...5.""")
-    t.colle(24, 7, """
+    coin(t, """
 bb..bb..k.K
 .c...c.....
 ...........
@@ -143,8 +148,8 @@ A.A.A..N.N.""")
     n2 = b.etage(t.texte(), 9, 3, LEG_R, bande="blue_concrete", sols=[(18, 1, 22, 4, "d:carrelage_blanc", "d:carrelage_blanc")])
     # ---- troisième : direction
     t = base()
-    t.met("s", *[(x, z) for x in (13, 14, 15, 16) for z in (1, 2, 3)]).mur(1, 5, 11, 5).met("d", (12, 3), (12, 9), (23, 4), (23, 9), (5, 5)).mur(24, 6, 34, 6)
-    t.colle(1, 1, "uuu.....k.q\\n...........\\n...........\\n0....f.....")
+    t.met("s", *[(x, z) for x in (13, 14, 15, 16) for z in (1, 2, 3)]).mur(1, 5, 11, 5).met("d", (12, 3), (12, 9), (23, 6), (23, 10), (5, 5)).mur(24, 7, 34, 7)
+    t.colle(1, 1, "uuu.....k.q\n...........\n...........\n0....f.....")
     t.colle(1, 6, """
 7..........
 ....ZZ...uu
@@ -154,9 +159,9 @@ A.A.A..N.N.""")
 .....a..a..
 .....bb...p""")
     t.g[11][6] = "a"
-    t.colle(13, 7, "J.TT......\\nJ........p\\n..........\\n.......c..\\n.k....bb..\\n..........")
-    t.colle(24, 1, "k.k.bb..K.x\\n.....c.....\\n...........\\n...........\\n..EEEE.....")
-    t.colle(24, 7, """
+    t.colle(13, 7, "J.TT......\nJ........p\n..........\n.......c..\n.k....bb..\n..........")
+    t.colle(24, 1, "k.k.bb..K.x\n.....c.....\n...........\n...........\n..EEEE.....")
+    coin(t, """
 .ccccccc...
 .MMMMMMM..u
 .MMMMMMM..u
@@ -245,16 +250,16 @@ def radio_labo(v, alea, o):
     # 35 x 23 : aile ouest (sas, chimie), milieu (couloir, escalier), aile est (cellules blindées et chambre forte)
     t = Toile(35, 23).cadre()
     t.mur(13, 1, 13, 21).mur(18, 1, 18, 21).mur(1, 8, 13, 8).mur(1, 15, 13, 15)
-    t.colle(14, 1, "....\\n....\\n....\\n....\\n....\\n....\\n....")
-    t.met("d", (13, 5), (13, 11), (13, 18)).met("o", *[(x, 0) for x in (2, 3, 6, 7, 10, 11)], *[(0, z) for z in (3, 4, 10, 11, 18, 19)], *[(x, 22) for x in (3, 4, 9, 10)]).met("D", (15, 22), (16, 22)).met("h", (15, 0), (16, 0))
+    t.colle(14, 1, "....\n....\n....\n....\n....\n....\n....")
+    t.met("d", (13, 5), (13, 11), (13, 18)).met("o", *[(x, 0) for x in (2, 3, 4, 6, 7, 8, 10, 11)], *[(0, z) for z in (2, 3, 4, 5, 10, 11, 12, 17, 18, 19, 20)], *[(x, 22) for x in (2, 3, 4, 8, 9, 10)]).met("D", (15, 22), (16, 22)).met("h", (15, 0), (16, 0))
     # chimie (nord-ouest), microscopie (milieu), sas de décontamination (sud-ouest)
     t.colle(1, 1, """
 aa.Aa.aa..uu
 ............
 ............
 ...aa.aa....
-...aa.Aa...f
-............
+...aa.Aa....
+...........f
 7..k.k...1..""".replace("Aa", "AA"))
     t.colle(1, 9, """
 qq..Q.q.q.6
@@ -270,29 +275,29 @@ U|U|..J.J.N.
 ......nnn...
 ............
 5..3v.vvVv..""".replace("5..3v.vvVv..", "5..33.vvVv.."))
-    t.colle(14, 8, "....\\n....\\n....\\n....\\n....\\n....\\n....\\n.RR.\\n.c..\\n....\\nn..p\\nn...\\n....\\n....")
+    t.colle(14, 8, "....\n....\n....\n....\n....\n....\n....\n.RR.\n.c..\n....\n...p\n....\nn...\nn...")
     # aile est : couloir de service, quatre cellules, chambre forte
     t.met("d", (18, 10), (18, 19)).mur(18, 7, 34, 7).mur(19, 13, 34, 13)
     t.mur(23, 1, 23, 6).mur(28, 1, 28, 6)
-    t.colle(19, 1, "4.X.\\n....\\n..q.\\n....\\n....\\n....").colle(24, 1, "X.2.\\n....\\n.aa.\\n....\\n....\\n....").colle(29, 1, "..Y.8\\n.....\\n.q...\\n.....\\n.....\\n.....")
+    t.colle(19, 1, "4.X.\n....\n..q.\n....\n....\n....").colle(24, 1, "X.2.\n....\n.aa.\n....\n....\n....").colle(29, 1, "..Y.8\n.....\n.q...\n.....\n.....\n.....")
     t.met("e", (20, 7), (26, 7), (32, 7))
     t.colle(19, 8, """
-................
-................
-...cc....c......
-...bb...bb.....W
-rr...rr....k.k.x""".replace("\n...bb...bb.....W", "\n..bb....bb.....W").replace("...cc....c......", "...c....c......."))
+...............
+...............
+...c....c......
+..bb....bb....W
+rr...rr...k.k.x""")
     # chambre forte (salle à carte bleue) : 19..33 x 14..21
     t.mur(19, 14, 20, 21).mur(20, 14, 20, 21)
     t.colle(21, 14, """
-0.T.w.8.6.22.
+0.T.w.8.6.2..
 .............
 S............
 ............Z
 S.....MM.....
-......MM....1
+......MM.....
 .............
-4..V..33..T.f""")
+4..V..33.....""")
     txt = t.texte()
     n0 = b.etage(txt, 0, 4, LEG_L, soub=1, sols=[(1, 1, 12, 7, "d:carrelage_blanc"), (1, 16, 12, 21, "d:carrelage_vert", "d:carrelage_vert"), (21, 14, 33, 21, SOMBRE, BET), (19, 1, 33, 6, "d:tole_larmee", BET)])
     X, Z = b.ox, b.oz
@@ -314,20 +319,20 @@ S.....MM.....
             v.pose(X + 18, y, Z + z, "air")
     porte_a_carte(v, X + 19, 1, Z + 18, "water_door", "west")
     # cellules blindées : hublots de verre au plomb, éclairage jaune
-    for a in (21, 25, 30):
-        for x in (a + 1, a + 2) if a != 25 else (24, 25):
+    for a, w in ((21, (21, 22)), (26, (24, 25)), (31, (29, 30))):
+        for x in w:
             for y in (2, 3):
                 v.pose(X + x, y, Z + 7, "yellow_stained_glass")
         v.pose(X + a, 4, Z + 3, "d:lampe_urgence")
     # ---- étage : salle de mesure, bureaux, stockage ; ouvert sur une terrasse à l'est
     t = Toile(19, 23).cadre()
     t.mur(13, 1, 13, 21).mur(1, 8, 13, 8).mur(1, 15, 13, 15).met("d", (13, 4), (13, 11), (13, 18)).met("D", (18, 11), (18, 12))
-    t.met("o", *[(x, 0) for x in (2, 3, 6, 7, 10, 11)], *[(0, z) for z in (3, 4, 10, 11, 18, 19)], *[(x, 22) for x in (3, 4, 9, 10)], (15, 22), (16, 22), (18, 3), (18, 4), (18, 17), (18, 18))
+    t.met("o", *[(x, 0) for x in (2, 3, 4, 6, 7, 8, 10, 11)], *[(0, z) for z in (2, 3, 4, 5, 10, 11, 12, 17, 18, 19, 20)], *[(x, 22) for x in (2, 3, 4, 8, 9, 10)], (15, 22), (16, 22), (18, 3), (18, 4), (18, 17), (18, 18))
     t.met("s", *[(x, z) for x in (14, 15, 16, 17) for z in (1, 2, 3)])
-    t.colle(1, 1, "rr.rrr..rr.r\\n............\\n..cc..c.....\\n..bb..bb....\\n............\\n............\\nk.K....9...f".replace("..cc..c.....", "..c...c....."))
-    t.colle(1, 9, "aa.AA.aa.u.u\\n............\\n............\\n............\\n............\\n7...aa.aa..V")
-    t.colle(1, 16, "k.k...EEEE.x\\n............\\n............\\n..c....c....\\n.bb...bb..m.\\n............".replace("m", "Z"))
-    t.colle(14, 16, "....\\n....\\n....\\nn..p\\nn...\\n....")
+    t.colle(1, 1, "rr.rrr..rr.r\n............\n..cc..c.....\n..bb..bb....\n............\n............\nk.K....9...f".replace("..cc..c.....", "..c...c....."))
+    t.colle(1, 9, "aa.AA.aa.u.u\n............\n............\n............\n............\n7...aa.aa..V")
+    t.colle(1, 16, "k.k...EEEE.x\n............\n............\n..c....c....\n.bb...bb..m.\n............".replace("m", "Z"))
+    t.colle(14, 16, "....\n....\n....\nn..p\nn...\n....")
     n1 = b.etage(t.texte(), 5, 3, LEG_L, bande=SOMBRE, plafond="smooth_stone")
     cage(v, X + 14, 0, Z + 5, 5, "north", 2, bloc="stone_brick_stairs")
     b.tremie(n1, sauf={(14, 3), (15, 3)})

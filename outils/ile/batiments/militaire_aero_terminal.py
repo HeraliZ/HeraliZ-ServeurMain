@@ -1,6 +1,6 @@
 """Aérodrome : aérogare civile (hall, enregistrement, embarquement, bagages, douane, bar, bureaux à l'étage)."""
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, avec, etage, ventilation, coin, garde_corps, rail, lampes  # noqa: F401
+from _militaire import batiment, avec, etage, rampe, retirer, ventilation, coin, garde_corps, rail, lampes  # noqa: F401
 
 VUES = {"aero_terminal": [("Hall public", 40.5, 2.62, 21.3, 130, 2), ("Comptoirs d'enregistrement", 26.5, 2.62, 21.4, 120, 8), ("Salle d'embarquement", 43.5, 2.62, 10.8, 108, 5),
                           ("Mezzanine", 20.5, 7.62, 11.4, 250, 12), ("Bar", 47.5, 2.62, 13.6, 300, 8), ("Tri des bagages", 16.8, 2.62, 14.3, 120, 8)]}
@@ -56,13 +56,14 @@ def aero_terminal(v, alea, o):
     v.boite(40, 5, 13, 44, 5, 15, P)
     v.boite(41, 5, 12, 44, 5, 15, LINO)
     v.volee(41, 1, 20, "north", 5, "polished_deepslate_stairs", 2, sous=M, degager=4)
-    v.boite(19, 6, 12, 40, 6, 12, "d:balustrade_fer")
-    v.boite(40, 6, 13, 40, 6, 15, "d:balustrade_fer")
-    v.boite(43, 6, 15, 44, 6, 15, "d:balustrade_fer")
+    rail(v, 19, 12, 39, 12, 6, "south")
+    rail(v, 40, 13, 40, 15, 6, "west")
+    rail(v, 43, 15, 44, 15, 6, "south")
     for x in (40, 43):                                               # limons et rampes
         for i in range(5):
-            v.boite(x, 1, 20 - i, x, 1 + i, 20 - i, M)
-            v.pose(x, 2 + i, 20 - i, "d:balustrade_fer")
+            v.boite(x, 1, 20 - i, x, i, 20 - i, M) if i else None
+    rampe(v, 41, 1, 20, "north", 5, "west")
+    rampe(v, 42, 1, 20, "north", 5, "east")
     v.vide(43, 1, 16, 43, 5, 18)
     # poteaux du hall
     for x in (26, 37):
@@ -98,11 +99,11 @@ def aero_terminal(v, alea, o):
          "=......+L.W+l.p",
          "=.B,.q.+..W+l.p",
          "=..n.,.+...+..P",
-         "#Q.R...+...+..P",
+         "#Q.R.i,+...+..P",
          "###==####=###=#"]
     legw = {"V": "t2_valise s", "W": "toilettes w", "h": "etagere_garage w", "c": "convoyeur s", "b": "t1_valise_ouverte s", "Z": "t2_sac_sport s", "z": "t1_tas_vetements s",
             "y": "t2_valise s", "k": "t1_chariot_menage s", "G": "t1_palette_cartons n",
-            "K": "t3_bureau_police s", "C": "t3_caisse_douane s", "H": "t3_cage_scelles s", "Q": "t3_casier_police n", "R": "t3_casier_police n", "q": "classeur_tombe n", "n": "chaise_bureau n", "B": "bureau_metal s",
+            "K": "t3_bureau_police s", "C": "t3_caisse_douane s", "H": "t3_cage_scelles s", "i": "t3_etagere_scelles_penchee n", "Q": "t3_casier_police n", "R": "t3_casier_police n", "q": "t3_classeur_tombe n", "n": "chaise_bureau n", "B": "bureau_metal s",
             "L": "lavabo_colonne e; miroir_mural e 2", "l": "lavabo_colonne e; miroir_mural e 2", "p": "toilettes w", "P": "toilettes w"}
     etage(v, 0, 4, a, legw, 3, 8, mur=B_, cloison=M, sol="light_gray_concrete", sols=[(4, 16, 9, 20, "d:sol_prison"), (11, 16, 17, 20, "white_wool")], vitre=VITRE_G, lum=0.5,
           portes={">": "b:door_office e"}, bas=None, linteau=None)
@@ -126,7 +127,7 @@ def aero_terminal(v, alea, o):
          "rR..z+EQPQE.C,#",
          ".....+........=",
          "F....+..T,T,..=",
-         "F....+........#",
+         ".....+........#",
          "S....+N.uU...D#",
          "+++v+++++oo++v+",
          "H.........bbbB#",
@@ -136,8 +137,8 @@ def aero_terminal(v, alea, o):
          "..............#",
          "J.t,...m...t,.#",
          "##%%%%#%%%%#%%#"]
-    lege = {"r": "t2_frigo s", "R": "t2_congelateur_coffre s", "z": "t1_caisses_biere s", "F": "t2_etagere_conserves e", "S": "nourriture3_loot_nourriture_1 e", "E": "cuisine_meuble_bas s; cuisine_meuble_haut s 2",
-            "Q": "cuisine_evier s; cuisine_meuble_haut s 2", "P": "cuisine_plaques s; cuisine_hotte s 2", "C": "refrigerateur_ouvert s", "T": "d:table_metal s", "N": "poubelle_bureau s", "u": "t1_cuisiniere n",
+    lege = {"r": "t2_frigo s", "R": "t2_congelateur_coffre s", "z": "t1_caisses_biere s", "F": "nourriture3_etagere_conserves e", "S": "nourriture3_loot_nourriture_1 e", "E": "nourriture2_cuisine_meuble_bas s; nourriture1_cuisine_meuble_haut s 2",
+            "Q": "cuisine_evier s; cuisine_meuble_haut s 2", "P": "cuisine_plaques s; cuisine_hotte s 2", "C": "nourriture2_refrigerateur_ouvert s", "T": "d:table_metal s", "N": "poubelle_bureau s", "u": "t1_cuisiniere n",
             "U": "nourriture2_cuisine_meuble_bas n", "D": "cuisine_meuble_bas w", "H": "t1_frigo_boissons s", "b": "comptoir_accueil s", "B": "t2_caisse_bouteilles s", "i": "tabouret_bar n", "t": "table_cuisine s",
             "k": "chaise_bois n", "J": "t1_distributeur_snacks e", "m": "table_renversee s"}
     etage(v, 0, 4, e, lege, 46, 8, mur=B_, cloison=M, sol="white_wool", sols=[(46, 15, 59, 20, "spruce_planks")], vitre=VITRE, lum=0.5, porte="b:door_office", allege=1, hv=2,
@@ -158,9 +159,9 @@ def aero_terminal(v, alea, o):
          ".C,C,..l+.....=",
          "p......p+I,I,.#",
          "##==#===##===##"]
-    legu = {"K": "t1_classeur_metal s", "F": "bibliotheque s", "B": "bureau_travail s", "n": "chaise_bureau n", "D": "poubelle_bureau e", "d": "t2_sacoche w", "G": "cuisine_meuble_bas s; cuisine_meuble_haut s 2",
-            "g": "fontaine_eau s", "T": "table_cuisine s", "c": "chaise_bois n", "A": "etagere_archives s", "a": "cartons_eventres s", "Y": "cartons_archives w", "t": "tableau_blanc s 2", "C": "table_cuisine s",
-            "x": "chaise_bureau n", "L": "cuisine_meuble_bas w", "l": "photocopieur w", "p": "plante_morte n", "H": "t2_classeur_metal s", "h": "classeur_metal s", "o": "t1_bureau_ecolier w", "I": "etagere_archives_vide n"}
+    legu = {"K": "classeur_metal s", "F": "bibliotheque s", "B": "t2_bureau_travail s", "n": "chaise_bureau n", "D": "poubelle_bureau e", "d": "poubelle_bureau w", "G": "cuisine_meuble_bas s; cuisine_meuble_haut s 2",
+            "g": "fontaine_eau s", "T": "table_cuisine s", "c": "chaise_bois n", "A": "t2_etagere_archives s", "a": "t2_cartons_eventres s", "Y": "cartons_archives w", "t": "tableau_blanc s 2", "C": "table_cuisine s",
+            "x": "chaise_bureau n", "L": "cuisine_meuble_bas w", "l": "photocopieur w", "p": "plante_morte n", "H": "t2_classeur_metal s", "h": "classeur_metal s", "o": "t1_bureau_ecolier w", "I": "t2_etagere_archives_penchee n"}
     etage(v, 5, 3, u, legu, 46, 8, mur=B_, cloison=M, sol="d:sol_prison", vitre=VITRE_G, lum=0.5, plafond=P)
     v.vide(45, 6, 14, 45, 8, 15)                                     # liaison mezzanine
     v.boite(45, 5, 14, 45, 5, 15, "d:sol_prison")
@@ -225,6 +226,10 @@ def aero_terminal(v, alea, o):
     ventilation(v, 53, 11, 11)
     ventilation(v, 56, 11, 11)
     v.boite(12, 6, 15, 14, 6, 17, "d:verriere")
+    # bagages : le tas de valises oubliées est la pièce « signature » (étagères de consigne, une penchée, une tombée)
+    retirer(v, (6, 1, 9), (4, 1, 9), (9, 1, 13), (11, 1, 13), (46, 1, 13), (47, 1, 9), (50, 1, 9), (54, 1, 13), (59, 1, 15), (24, 1, 24), (39, 1, 24), (44, 1, 21), (25, 6, 9), (39, 6, 8), (19, 1, 11), (40, 1, 11), (58, 6, 9))
+    for x, z, n, f in ((4, 9, "t2_etagere_vetements", "south"), (9, 14, "t2_etagere_vetements_penchee", "north"), (12, 14, "etagere_vetements", "north"), (13, 9, "t2_etagere_vetements_tombee", "south")):
+        coin(v, x, 1, z, n, f)
     # soubassement
     for x0, z0, x1, z1 in ((3, 8, 17, 8), (3, 8, 3, 21), (3, 21, 17, 21), (46, 8, 60, 8), (60, 8, 60, 21), (46, 21, 60, 21)):
         for x in range(x0, x1 + 1):

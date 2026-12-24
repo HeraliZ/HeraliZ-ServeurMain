@@ -11,9 +11,6 @@ from blocs import avec, DEFS  # noqa: E402
 from registre import batiment  # noqa: E402,F401
 from volume import Volume, VEC, OPP, DROITE, GAUCHE, CONT, PROPS, cellule  # noqa: E402,F401
 
-for _k in CONT:                                                      # meubles à fouiller annoncés, pas encore dans blocs_mods.json
-    DEFS.setdefault("heraliz_loot:" + _k, {"p": {"facing": ["north", "east", "south", "west"]}, "lum": 0, "plein": False, "opaque": False, "dur": True, "be": False})
-
 # ------------------------------------------------------------------------------------------------ matières (texture de côté du pack)
 BETON, BETON_P, BETON_G, BETON_N = "d:beton_banche", "d:beton_piste", "d:beton_polaire", "c:beton_bunker"
 CREPI, CREPI_U = "d:enduit_blanc", "d:enduit_blanc_use"
@@ -293,6 +290,34 @@ def rail(v, x0, z0, x1, z1, y, cote, e="d:garde_corps"):
             garde_corps(v, x, y, z, *c)
 
 
+def rampe(v, x, y, z, vers, n, cote):
+    """Garde-corps fin le long d'une volée de n marches : (x, y, z) première marche, `cote` : bord de la marche."""
+    dx, dz = VEC[vers]
+    for i in range(n):
+        garde_corps(v, x + dx * i, y + 1 + i, z + dz * i, cote)
+
+
+def retirer(v, *cases):
+    """Enlève en entier ce qui est posé en (x, y, z) (meuble, conteneur et son butin) : place libre."""
+    from _degats import enlever
+    for x, y, z in cases:
+        enlever(v, x, y, z)
+
+
+def changer(v, nom, *cases):
+    """Remplace ce qui est posé en (x, y, z) par `nom`, tourné pareil, dans la même emprise."""
+    from _degats import enlever
+    for x, y, z in cases:
+        f = B.decouper(v.nom_de(x, y, z))[1].get("facing", "south")
+        enlever(v, x, y, z)
+        (v.conteneur if est_cont(nom) else v.meuble)(x, y, z, nom, f)
+
+
+def part_neuve(v):
+    """Part du butin posée dans les meubles neufs (de 0 à 1)."""
+    return sum("prop" in CONT[l[3]] for l in v.loot) / max(1, len(v.loot))
+
+
 def echelle(v, x, y0, y1, z, face, bloc="ladder"):
     """Échelle contre le mur derrière elle ; face : côté d'où l'on grimpe."""
     for y in range(y0, y1 + 1):
@@ -396,6 +421,7 @@ def etage(v, y, h, lignes, leg=None, x0=0, z0=0, mur=CREPI, cloison=None, sol=LI
     carte = {(x0 + i, z0 + j): c for j, l in enumerate(lignes) for i, c in enumerate(l)}
     plein = "#+=%"
     PO = "^v<>"
+    ouvert = "" if "o" in leg else "o"                               # « o » dans la légende : un objet, pas un passage
     passage = passage or min(h, 3)
     for (x, z), c in carte.items():
         if c == " ":
@@ -406,12 +432,12 @@ def etage(v, y, h, lignes, leg=None, x0=0, z0=0, mur=CREPI, cloison=None, sol=LI
             v.boite(x, y, z, x, y + h, z, cloison)
             if bas:
                 v.boite(x, y + 1, z, x, y + hbas, z, bas)
-        elif c in PO or c in portes or c == "o":
+        elif c in PO or c in portes or c == ouvert:
             voisins = [carte.get((x + a, z + b), " ") for a, b in VEC.values()]
             m = mur if sum(q in "#=%" for q in voisins) >= 1 and "+" not in voisins else cloison
             v.boite(x, y, z, x, y + h, z, m)
             v.pose(x, y, z, sol)
-            v.vide(x, y + 1, z, x, y + (passage if c == "o" else 2), z)
+            v.vide(x, y + 1, z, x, y + (passage if c == ouvert else 2), z)
         else:
             v.pose(x, y, z, sol)
             v.vide(x, y + 1, z, x, y + h, z)
@@ -540,3 +566,27 @@ def nervure(v, cx, y0, z, R, H, mat, n=2.0, axe="z"):
             if y == g[a] and hv < y and a:
                 m = avec(e, facing=("west" if d > 0 else "east") if axe == "z" else ("north" if d > 0 else "south"), half="bottom")
             v.pose(*((cx + d, y0 + y, z) if axe == "z" else (z, y0 + y, cx + d)), m)
+
+
+# ------------------------------------------------------------------------------------------------ dégâts au choix, ceintures, soubassements
+def abimer(v, o, *actions):
+    """o["degats"] de 0 à 3 : lance autant d'actions de la liste (fonctions sans argument), dans l'ordre."""
+    for f in actions[:int(o.get("degats", 0))]:
+        f()
+
+
+def bandeau(v, x0, z0, x1, z1, y, e):
+    """Ceinture de blocs (contour donné) à la hauteur y."""
+    v.murs(x0, y, z0, x1, y, z1, e)
+
+
+def socle(v, x0, z0, x1, z1, e, haut=1, prof=3, de=None):
+    """Soubassement : remplace la matière `de` (celle du mur) par `e` sur les rangées 0 à haut, et descend les fondations."""
+    v.murs(x0, -prof, z0, x1, -1, z1, e)
+    pareil = None if de is None else {B.etat(k).split("[")[0] for k in ([de] if isinstance(de, str) else de)}
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if x in (x0, x1) or z in (z0, z1):
+                for y in range(0, haut + 1):
+                    if v.lire(x, y, z) > 1 and (pareil is None or B.base(v.lire(x, y, z)) in pareil):
+                        v.pose(x, y, z, e)

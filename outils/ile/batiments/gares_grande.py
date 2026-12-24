@@ -22,7 +22,7 @@ RDC = """
 #l..d...............+....................igc.c.+...*.....QQ..#
 #l..+...qqqqqqqq....+..%..............%..ig....d............W#
 #++++...............+......p......p......++++++++++++++++++++#
-#aaa+...............d........*..*........+................+..#
+#.aa+...............d........*..*........+................+..#
 #...d....TT..TT.....d..%..............%..d.NN..NN..NN..ffy+..#
 #uu.+...qqqqqqqq....+......qqqqqqqq......d.ee..ee..eJ..H.U+..#
 #uu.+...*.......*...+....................+.......*.....*.R+..#
@@ -41,11 +41,11 @@ ETAGE = """
 #kk.........+.......+ssssssssssssssssssss++++++d+++++++++++d+#
 #K..aa.aa...+..*....+ssssssssssssssssssss+..............+..ss#
 #...........+.......+ssssssssssssssssssss+.LL..*..A.....+..ss#
-#++++d+++++++++d++++#ssssssssssssssssssss+.LL.....A.....d..ss#
+#++++d+++++++++d++++#ssssssssssssssssssss+.LL.....A.....+..ss#
 #....................ssssssssssssssssssss+..........NN..+..ss#
-#.jj...*...kk...*....ssssssssssssssssssss+QQ........ee.f+..ss#
-#..c....v...a........ssssssssssssssssssss+QQ...........y+..ss#
-#...................pssssssssssssssssssss+..............+..ss#
+#.jj...*...kk...*....ssssssssssssssssssss+QQ........ee.f+....#
+#..c....v...a........ssssssssssssssssssss+QQ............d....#
+#...................pssssssssssssssssssss+.............y+....#
 #oo##oo##oo##oo##oo#######PPPPPPPP#########oo##oo##oo##oo##oo#
 """
 
@@ -62,7 +62,7 @@ def gare_grande(v, alea, o):
     b = Ville(v, o.get("palette", "creme_pierre"), ox, oz)
     P = b.P
     P.update(sol="smooth_stone", porte="birch_door", porte_int="d:porte_motel", poteau="quartz_pillar", lampe="d:lampe_suspendue")
-    parvis(v, ox - 6, ox + 67, oz + 15, oz + 20)
+    parvis(v, ox - 6, ox + 71, oz + 15, oz + 20)
     r = b.etage(RDC, 0, 4, LEG, dessous=3, bas=1, bande=P["bas"], planches=0.08)
     e = b.etage(ETAGE, 5, 4, LEG, bande=P["cadre"], allege=P["cadre"], sol="spruce_planks", plafond="smooth_stone")
     # sols
@@ -80,8 +80,8 @@ def gare_grande(v, alea, o):
         if x not in (23, 38):
             v.pose(ox + x, 6, oz + 3, "d:garde_corps[south=true]")
     b.escalier(59, 13, 0, 5, "north", 1, premier=True, trou=0)
-    for z in range(8, 14):
-        v.pose(ox + 58, 6, oz + z, "d:garde_corps[east=true]") if v.lire(ox + 58, 6, oz + z) in (0, 1) else None
+    for z in range(8, 11):
+        v.pose(ox + 58, 6, oz + z, "d:garde_corps[east=true]")
     # panneaux du hall
     for x in (27, 33):
         v.pose(ox + x, 4, oz + 1, "u:tableau_gare[facing=south,genre=horaire]")
@@ -124,7 +124,8 @@ def gare_grande(v, alea, o):
         v.pose(tx0 + 1, y, tz0 + 3, "ladder[facing=east]")
     v.boite(tx0 + 1, 16, tz0 + 1, tx0 + 5, 16, tz0 + 5, "spruce_planks")
     v.pose(tx0 + 1, 16, tz0 + 3, "ladder[facing=east]")
-    v.porte(tx0, 1, tz0 + 3, "birch_door", "west")
+    v.porte(tx0 + 3, 1, tz0 + 6, "birch_door", "south")
+    perron(v, tx0 + 2, tx0 + 4, tz0 + 7)
     for y in (5, 9, 13):
         v.pose(tx0 + 3, y, tz0 + 6, "glass_pane")
         v.pose(tx0 + 6, y, tz0 + 3, "glass_pane")
@@ -136,7 +137,7 @@ def gare_grande(v, alea, o):
     m = np.zeros((v.p, v.l), bool)
     m[tz0:tz0 + 7, tx0:tx0 + 7] = True
     b.croupes(m, 24, 4, raide=True)
-    v.conteneur(tx0 + 4, 17, tz0 + 2, "t4_caisse_munitions" if "t4_caisse_munitions" in CONT else "t3_caisse_cartouches", "south")
+    v.conteneur(tx0 + 4, 17, tz0 + 4, "t4_caisse_munitions" if "t4_caisse_munitions" in CONT else "t3_caisse_cartouches", "south")
     # halle : arcs de fer et verre au-dessus du quai et de la voie
     a0, a1 = ox - 2, ox + 63
     for x in range(a0, a1 + 1):

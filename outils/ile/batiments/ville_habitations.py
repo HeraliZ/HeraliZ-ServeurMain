@@ -99,7 +99,7 @@ def ville_barre(v, alea, o):
                         v.pose(ox + c + x, y, z, pan)
         v.boite(ox + c + 11, 3, zf + 1, ox + c + 14, 3, zf + 3, "smooth_stone_slab[type=top]")
         v.boite(ox + c + 10, 0, zf + 1, ox + c + 15, 0, zf + 3, "smooth_stone")
-    b.terrasse(N[-1], 4 * ne, "gravel", 1, P["dalle"], P["cadre"], corniche=False)
+    b.terrasse(N[-1], 4 * ne, "smooth_stone", 1, P["dalle"], P["cadre"], corniche=False)
     for c in (0, 25):                                                # édicules, antennes, ventilations
         v.boite(ox + c + 10, 4 * ne + 1, oz + 1, ox + c + 15, 4 * ne + 3, oz + 5, pan)
         v.boite(ox + c + 9, 4 * ne + 4, oz, ox + c + 16, 4 * ne + 4, oz + 6, "smooth_stone_slab[type=bottom]")
@@ -164,7 +164,7 @@ def ville_tour(v, alea, o):
             b.balcon(ox + x0, ox + x1, 4 * i, zf + 1, "south", 1 if i % 2 else 2, "smooth_stone")
     # toit : terrasse accessible, édicule, réservoir, antennes
     yt = 4 * ne
-    b.terrasse(N[-1], yt, "gravel", 1, P["dalle"], P["mur"])
+    b.terrasse(N[-1], yt, "smooth_stone", 1, P["dalle"], P["mur"])
     b.escalier(10, 7, yt - 4, 4, "north", 2, "d:beton_banche_escalier", "smooth_stone", premier=False, fond=1)
     v.boite(ox + 9, yt, oz + 0, ox + 14, yt + 4, oz + 8, pan)
     v.vide(ox + 10, yt, oz + 1, ox + 13, yt + 3, oz + 5)
@@ -315,7 +315,7 @@ def ville_bureaux(v, alea, o):
         b.sol(9, 9, 13, 10, 5 + 4 * i, "d:carrelage_blanc")
     niv = [0] + [5 + 4 * i for i in range(ne + 1)]
     yt = niv[-1]
-    b.terrasse(N[-1], yt, "gravel", 1, P["dalle"], P["cadre"], corniche=False)
+    b.terrasse(N[-1], yt, "smooth_stone", 1, P["dalle"], P["cadre"], corniche=False)
     for i in range(ne + 1):
         H = niv[i + 1] - niv[i]
         b.escalier(10, 7, niv[i], H, "north", 2, "d:beton_banche_escalier", "smooth_stone", premier=i == 0, fond=0 if H == 5 else 1)

@@ -499,8 +499,7 @@ def parking(v, x0, z0, x1, z1, sens="x", al=None, plein=.28, sol="asphalte", lam
     """Parking : rangées de places de 4 × 7 séparées par des bandes, allées de 7 entre deux rangées. sens : direction des rangées."""
     al = al or random.Random(graine_de(v.id, x0, z0, "parking"))
     m = cases(v, x0=x0, z0=z0, x1=x1, z1=z1)
-    etaler(v, m, sol, True)
-    v.des.plats.append([x0, z0, x1, z1, None, "pente"])
+    v.des.nappe |= etaler(v, m, sol, True)
     L, P = (x1 - x0 + 1, z1 - z0 + 1) if sens == "x" else (z1 - z0 + 1, x1 - x0 + 1)
     j, k = 0, 0
     rangees = []
@@ -650,6 +649,7 @@ def cour(v, b):
         elif f == "north":
             for k in range(1, 9):
                 lo.sol(i, j - k, i + 1, j - k, "dalles", prendre=True)
+    v.des.nappe |= (v.lot == lo.n) & (v.zv == 0)
     f0 = -p
     for nom, n, ch in (("t1_bac_roulant", 1, .7), ("t1_sacs_poubelle", 1, .5), ("t1_bac_recyclage", 1, .35), ("t1_cartons_ecrases", 1, .25)):
         if al.random() < ch:
@@ -679,6 +679,7 @@ def parvis(v, b, sol="dalles", arbres=2):
     w, p = lo.w, lo.p
     lo.sol(-20, -p - 20, w + 20, 30, "pelouse")
     lo.sol(-1, -4, w, 30, sol)
+    v.des.nappe |= (v.lot == lo.n) & (v.des.sol == SOL[sol]) & (v.zv == 0)
     for i, j, f, pr in entrees_locales(lo):
         if f == "south":
             allee(lo, i, j + 1, sol, 4, 1, 30)
@@ -702,6 +703,7 @@ def abords(v, b):
     lo, al = Lot(v, b), seme(v, b, "abords")
     w, p = lo.w, lo.p
     lo.sol(-20, -p - 20, w + 20, 30, "asphalte")
+    v.des.nappe |= (v.lot == lo.n) & (v.zv == 0)
     for k in range(3):
         c = lo.chercher(2, 1, 0, w - 2, -p - 7, -p - 2, 0, al=al)
         if c:
@@ -742,3 +744,369 @@ def tout_amenager(v):
             abords(v, b)
         elif s == "ferme":
             corps_de_ferme(v, b)
+
+
+def place_vivante(v, nom, al=None, arbres=8, fam="hetre", ks=(1, 2, 3), bancs=6, etals=0, jardinieres=6, lampes=4, voitures=0, marge=4):
+    """Garnit une place : arbres au bord, bancs tournés vers le milieu, jardinières, lampadaires, étals ou voitures."""
+    al = al or random.Random(graine_de(v.id, nom, "place"))
+    m = next(p["m"] for p in v.places if p["nom"] == nom)
+    from scipy import ndimage as nd
+    bord = nd.distance_transform_edt(m & (v.pris == 0))
+    jj, ii = np.nonzero(m)
+    cx, cz = ii.mean(), jj.mean()
+    pris = []
+
+    def loin(j, i, d):
+        return all((j - a) ** 2 + (i - b) ** 2 >= max(d, e) ** 2 for a, b, e in pris)
+
+    def tirer(d0, d1, ecart, n, fait):
+        c = [(int(j), int(i)) for j, i in zip(jj, ii) if d0 <= bord[j, i] < d1 and v.des.libre[j, i]]
+        al.shuffle(c)
+        k = 0
+        for j, i in c:
+            if k >= n:
+                break
+            if loin(j, i, ecart) and fait(j, i) is not False:
+                pris.append((j, i, 2))
+                k += 1
+
+    def f_arbre(j, i):
+        if v.pris[max(0, j - 4):j + 5, max(0, i - 4):i + 5].any():
+            return False
+        x, z = i + v.x0, j + v.z0
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                if m[j + a, i + b]:
+                    v.des.sol[j + a, i + b] = SOL["terre"]
+        v.des.objet("arbre", x, z, fam, al.choice(ks), 5)
+        v.des.libre[j - 1:j + 2, i - 1:i + 2] = False
+        pris.append((j, i, 9))
+
+    def vers_centre(j, i):
+        a, b = cx - i, cz - j
+        return ("east" if a > 0 else "west") if abs(a) > abs(b) else ("south" if b > 0 else "north")
+
+    def f_banc(j, i):
+        v.des.objet("m", i + v.x0, j + v.z0, "banc_parc" if al.random() < .75 else "banc_parc_casse", vers_centre(j, i))
+        v.des.libre[j, i] = False
+
+    def f_jard(j, i):
+        v.des.objet("m", i + v.x0, j + v.z0, "jardiniere", vers_centre(j, i))
+        v.des.libre[j, i] = False
+
+    def f_lampe(j, i):
+        v.des.objet("b", i + v.x0, j + v.z0, "|".join(["u:lampadaire_pied[facing=%s]"] + ["u:lampadaire_mat[facing=%s]"] * 3 + ["u:lampadaire_tete_allumee[facing=%s]"]), vers_centre(j, i))
+        v.des.libre[j, i] = False
+
+    def f_etal(j, i):
+        f = al.choice(("south", "north", "east", "west"))
+        v.des.objet("c", i + v.x0, j + v.z0, al.choice(("t1_etal_marche", "t1_etal_marche", "t1_cagettes_marche", "t2_caisses_pommes", "t1_caddie_renverse")), f)
+        v.des.libre[j - 1:j + 2, i - 1:i + 2] = False
+
+    def f_voiture(j, i):
+        f = al.choice(("south", "north", "east", "west"))
+        v.des.objet("voiture", i + v.x0, j + v.z0, al.choice(VOITURES + EPAVES * 2), f)
+        v.des.libre[j - 3:j + 4, i - 3:i + 4] = False
+    tirer(marge, marge + 3, 9, arbres, f_arbre)
+    tirer(3, 9, 5, bancs, f_banc)
+    tirer(2, 4, 5, jardinieres, f_jard)
+    tirer(3, 12, 8, lampes, f_lampe)
+    tirer(6, 30, 5, etals, f_etal)
+    tirer(5, 30, 10, voitures, f_voiture)
+
+
+def abribus(v, rue, d, cote):
+    """Arrêt de bus sur le trottoir : abri, poteau, corbeille."""
+    r = v.rues[rue]
+    P, T, N = r.a(d)
+    s = 1 if cote == "d" else -1
+    n = -N * s
+    f = max(("south", "west", "north", "east"), key=lambda q: dict(south=n[1], north=-n[1], east=n[0], west=-n[0])[q])
+    x, z = P + N * s * (r.demi - .9)
+    v.des.objet("m", math.floor(x), math.floor(z), "abribus", f, {"rue": 1})
+    x, z = P + N * s * (r.demi - .9) + T * 5
+    v.des.objet("c", math.floor(x), math.floor(z), "t1_corbeille_rue", f, {"rue": 1})
+
+
+def trottoirs(v, rues=None, pas=17):
+    """Petites choses sur les trottoirs : poubelles, sacs, vélo, borne à incendie, cabine, bancs, parcmètres."""
+    al = random.Random(graine_de(v.id, "trottoirs"))
+    l = [("c", "t1_sacs_poubelle", 1), ("c", "t1_bac_roulant", 1), ("m", "borne_incendie", 0), ("m", "poubelle_ville", 0), ("m", "poubelle_ville", 0), ("m", "banc_parc", 0), ("m", "parcmetre", 0),
+         ("c", "t1_corbeille_rue", 1), ("c", "t1_presentoir_journaux", 1), ("m", "velo_abandonne", 0), ("m", "cabine_telephone", 0), ("c", "t1_poubelle_metal", 1), ("c", "t2_valise", 1), ("c", "t1_poussette", 1)]
+    for r in v.rues.values():
+        if (rues and r.nom not in rues) or r.tr < 2:
+            continue
+        for s in (1, -1):
+            d = al.uniform(6, 20)
+            while d < r.L - 5:
+                P, T, N = r.a(d)
+                x, z = P + N * s * (r.demi - .7)
+                i, j = int(math.floor(x)) - v.x0, int(math.floor(z)) - v.z0
+                if 0 <= i < v.W and 0 <= j < v.H and v.zv[j, i] == 3 and v.des.libre[j, i] and not v.vo.pont[j, i]:
+                    n = -N * s
+                    f = max(("south", "west", "north", "east"), key=lambda q: dict(south=n[1], north=-n[1], east=n[0], west=-n[0])[q])
+                    t, nom, _ = al.choice(l)
+                    if nom == "parcmetre" and r.classe != "avenue":
+                        nom = "poubelle_ville"
+                    v.des.objet(t, i + v.x0, j + v.z0, nom, f, {"rue": 1})
+                    v.des.libre[j, i] = False
+                d += al.uniform(pas * .6, pas * 1.6)
+
+
+def courbe_pts(pts, pas=.5):
+    from courbes import courbe
+    return courbe(pts, 5, pas)
+
+
+def sentier(v, pts, code="gravier", large=2.0, lisse=True):
+    """Allée courbe peinte dans un parc ou un terrain libre (ni voie, ni bâtiment)."""
+    P = courbe_pts(pts) if lisse and len(pts) > 2 else np.asarray(pts, float)
+    if not lisse or len(pts) <= 2:
+        L = []
+        for a, b in zip(P, P[1:]):
+            n = max(2, int(np.hypot(*(b - a)) * 2))
+            L += [a + (b - a) * k / n for k in range(n + 1)]
+        P = np.array(L)
+    r = large / 2
+    for x, z in P:
+        for j in range(int(math.floor(z - r)), int(math.ceil(z + r)) + 1):
+            for i in range(int(math.floor(x - r)), int(math.ceil(x + r)) + 1):
+                if (i + .5 - x) ** 2 + (j + .5 - z) ** 2 <= (r + .25) ** 2:
+                    a, b = i - v.x0, j - v.z0
+                    if 0 <= a < v.W and 0 <= b < v.H and v.zv[b, a] in (0, 7) and not v.eau[b, a] and not v.des.cloture[b, a]:
+                        v.des.sol[b, a] = SOL[code]
+                        v.des.libre[b, a] = False
+
+
+def parc(v, poly, al=None, arbres=.011, fams=(("hetre", (1, 2, 3, 4)), ("chene", (2, 3, 4)), ("bouleau", (2, 3, 4))), bancs=6, allees=(), massifs=5, cloture=None, herbe="pelouse", lampes=4):
+    """Parc ou square : pelouse, allées courbes, arbres espacés, bancs au bord des allées, massifs. Prend seulement les cases libres."""
+    al = al or random.Random(graine_de(v.id, str(poly[0]), "parc"))
+    m = (v.masque(poly) if isinstance(poly, list) else poly) & (v.zv == 0) & ~v.eau & (v.pris == 0)
+    if getattr(v, "lot", None) is not None:
+        m &= v.lot == 0
+        v.lot[m] = 0
+    v.des.sol[m] = SOL[herbe]
+    for a in allees:
+        sentier(v, a, "gravier", 2.6)
+    from scipy import ndimage as nd
+    d = nd.distance_transform_edt(m)
+    jj, ii = np.nonzero(m & (d > 3))
+    c = list(zip(jj.tolist(), ii.tolist()))
+    al.shuffle(c)
+    pl, n = [], int(m.sum() * arbres)
+    for j, i in c:
+        if len(pl) >= n:
+            break
+        if not v.des.libre[max(0, j - 1):j + 2, max(0, i - 1):i + 2].all() or any((j - a) ** 2 + (i - b) ** 2 < 81 for a, b in pl):
+            continue
+        f, ks = al.choice(fams)
+        if arbre(v, i + v.x0, j + v.z0, f, al.choice(ks), 5):
+            pl.append((j, i))
+    # bancs et lampadaires au bord des allées
+    g = SOL["gravier"]
+    bord = m & v.des.libre & (nd.binary_dilation(v.des.sol == g)) & (v.des.sol != g)
+    b = np.argwhere(bord).tolist()
+    al.shuffle(b)
+    pose = []
+    for j, i in b:
+        if len(pose) >= bancs + lampes:
+            break
+        if any((j - a) ** 2 + (i - e) ** 2 < 90 for a, e in pose):
+            continue
+        for f, (dx, dz) in dict(south=(0, 1), north=(0, -1), east=(1, 0), west=(-1, 0)).items():
+            if v.des.sol[j + dz, i + dx] == g:
+                if len(pose) % 5 < 3:
+                    v.des.objet("m", i + v.x0, j + v.z0, "banc_parc" if al.random() < .8 else "banc_parc_casse", f)
+                else:
+                    v.des.objet("b", i + v.x0, j + v.z0, "|".join(["u:lampadaire_pied[facing=%s]"] + ["u:lampadaire_mat[facing=%s]"] * 2 + ["u:lampadaire_tete[facing=%s]"]), f)
+                v.des.libre[j, i] = False
+                pose.append((j, i))
+                break
+    # massifs de fleurs ronds
+    for _ in range(massifs):
+        for j, i in c[al.randrange(max(1, len(c))):][:60]:
+            if v.des.libre[j - 2:j + 3, i - 2:i + 3].all() and d[j, i] > 4:
+                k = al.choice((("rose_bush", "oxeye_daisy"), ("lilac", "azure_bluet"), ("peony", "white_tulip")))
+                for a in range(-2, 3):
+                    for e in range(-2, 3):
+                        q = a * a + e * e
+                        if q <= 5:
+                            v.des.sol[j + a, i + e] = SOL["terre"]
+                            if al.random() < .8:
+                                n_ = k[0] if q < 2 else k[1]
+                                v.des.objet("b", i + e + v.x0, j + a + v.z0, n_ + "[half=lower]|" + n_ + "[half=upper]" if q < 2 else n_)
+                            v.des.libre[j + a, i + e] = False
+                break
+    if cloture:
+        t = m & ~nd.binary_erosion(m) & v.des.libre
+        v.des.cloture[t] = CLO[cloture]
+    return m
+
+
+def promenade(v, rue, cote, d0, d1, larg=6, parapet="parapet", sol="dalles", arbres=("pin", (0, 1, 2)), pas=15, bancs=17, descentes=()):
+    """Promenade plantée le long d'une rue, au bord de la mer : dallage à la hauteur du trottoir, petit mur au bord, bancs tournés vers le large, escaliers vers la plage."""
+    from scipy import ndimage as nd
+    r = v.rues[rue]
+    al = random.Random(graine_de(v.id, rue, "promenade"))
+    d1 = r.L + d1 if d1 <= 0 else d1
+    s = 1 if cote == "d" else -1
+    m = np.zeros((v.H, v.W), bool)
+    bord = np.zeros((v.H, v.W), bool)
+    for d in np.arange(d0, d1, .5):
+        P, T, N = r.a(d)
+        for e in np.arange(r.demi - 1, r.demi + larg + 1.2, .5):
+            x, z = P + N * s * e
+            i, j = int(math.floor(x)) - v.x0, int(math.floor(z)) - v.z0
+            if 0 <= i < v.W and 0 <= j < v.H and v.zv[j, i] == 0 and v.pris[j, i] == 0 and not v.eau[j, i]:
+                m[j, i] = True
+                if e > r.demi + larg:
+                    bord[j, i] = True
+    m = nd.binary_closing(m) & (v.zv == 0) & ~v.eau & (v.pris == 0)
+    dehors = ~m & (v.zv == 0)
+    bord = m & nd.binary_dilation(dehors, np.ones((3, 3), bool)) & (v.D > larg - 1.5)
+    dd, (jj, ii) = nd.distance_transform_edt(v.zv == 0, return_indices=True)
+    y = np.floor(v.top[jj, ii] + .3).astype(int)
+    if not hasattr(v.des, "quai"):
+        v.des.quai = np.zeros((v.H, v.W), np.uint8)
+        v.des.quai_y = np.zeros((v.H, v.W), np.int16)
+    v.des.quai[m] = 1
+    v.des.quai[bord] = 2
+    v.des.quai_y[m] = y[m]
+    v.des.sol[m] = SOL[sol]
+    v.des.cloture[bord] = CLO[parapet]
+    for d in descentes:                                               # escalier : ouverture du parapet, volée vers la plage
+        P, T, N = r.a(d)
+        v.des.objet("descente", *(P + N * s * (r.demi + larg + .5)), float(N[0] * s), float(N[1] * s), 3, 14)
+        x, z = P + N * s * (r.demi + larg)
+        i, j = int(x) - v.x0, int(z) - v.z0
+        v.des.cloture[max(0, j - 2):j + 3, max(0, i - 2):i + 3] = 0
+    d = d0 + 6
+    while d < d1 - 5:
+        P, T, N = r.a(d)
+        x, z = P + N * s * (r.demi + 2.2)
+        i, j = int(math.floor(x)) - v.x0, int(math.floor(z)) - v.z0
+        if m[j, i] and not bord[j, i]:
+            for a in (0, 1):
+                for b in (0, 1):
+                    if m[j + a, i + b]:
+                        v.des.sol[j + a, i + b] = SOL["terre"]
+            arbre(v, i + v.x0, j + v.z0, arbres[0], al.choice(arbres[1]), 4)
+        d += pas + al.uniform(-2, 2)
+    d = d0 + 11
+    while d < d1 - 5:
+        P, T, N = r.a(d)
+        n = N * s
+        x, z = P + n * (r.demi + larg - 1.6)
+        f = max(("south", "west", "north", "east"), key=lambda q: dict(south=n[1], north=-n[1], east=n[0], west=-n[0])[q])
+        i, j = int(math.floor(x)) - v.x0, int(math.floor(z)) - v.z0
+        if m[j, i] and v.des.libre[j, i] and not bord[j, i]:
+            v.des.objet("m", i + v.x0, j + v.z0, "banc_parc", f)
+            v.des.libre[j, i] = False
+        d += bancs + al.uniform(-3, 3)
+    return m
+
+
+def plage(v, poly, al=None, n=26, surprises=(("t3_sac_secours", 1), ("t4_sac_marin", 1), ("t3_caisse_securite_civile", 1))):
+    """Vie de la plage : parasols, transats, barques, valises échouées, bois flotté, deux ou trois belles trouvailles."""
+    al = al or random.Random(graine_de(v.id, str(poly[0]), "plage"))
+    m = v.masque(poly) & (v.zv == 0) & ~v.eau & (v.pris == 0) & np.isin(v.mat0, (5, 10, 1, 12))
+    if hasattr(v.des, "quai"):
+        m &= v.des.quai == 0
+    from scipy import ndimage as nd
+    d = nd.distance_transform_edt(m)
+    c = np.argwhere((d > 2) & (v.mat0 == 5)).tolist()
+    al.shuffle(c)
+    pose = []
+    l = ["parasol", "transats", "transats", "barque", "valise", "bois", "epave", "glaciere", "filet", "bouee", "chateau"]
+
+    def loin(j, i, r):
+        return all((j - a) ** 2 + (i - b) ** 2 >= r * r for a, b in pose)
+    k = 0
+    for nom, nb in surprises:
+        for _ in range(nb):
+            for j, i in c:
+                if loin(j, i, 60):
+                    v.des.objet("c", i + v.x0, j + v.z0, nom, al.choice(("south", "north", "east", "west")))
+                    pose.append((j, i))
+                    break
+    for j, i in c:
+        if k >= n:
+            break
+        if not loin(j, i, 9):
+            continue
+        x, z = i + v.x0, j + v.z0
+        t = l[k % len(l)]
+        f = al.choice(("south", "north", "east", "west"))
+        if t in ("parasol", "transats"):
+            v.des.objet("m", x, z, "parasol", f)
+            v.des.objet("m", x + 2, z, "transat", "south")
+            if t == "transats":
+                v.des.objet("m", x - 2, z, "transat", "south")
+        elif t == "barque":
+            v.des.objet("m", x, z, "d:barque_buche", f)
+        elif t == "valise":
+            v.des.objet("c", x, z, al.choice(("t1_valise_ouverte", "t2_valise", "t1_sac_a_main")), f)
+        elif t == "glaciere":
+            v.des.objet("c", x, z, "t2_glaciere", f)
+        elif t == "bois":
+            v.des.objet("arbre", x, z, "couche_oak", al.randrange(4), 3)
+        elif t == "epave":
+            v.des.objet("c", x, z, "t2_caisse_peche", f)
+        elif t == "filet":
+            v.des.objet("m", x, z, "filet_peche", f)
+        elif t == "bouee":
+            v.des.objet("c", x, z, "t3_bouee_sauvetage", f)
+        else:
+            v.des.objet("c", x, z, "t2_sac_sport", f)
+        pose.append((j, i))
+        k += 1
+
+
+def pied_de_barre(v, b):
+    """Pied d'immeuble : dalle devant les halls, pelouses pelées, parking, jeux, bennes, bancs."""
+    lo, al = Lot(v, b), seme(v, b, "barre")
+    w, p = lo.w, lo.p
+    lo.sol(-30, -p - 30, w + 30, 40, "pelouse")
+    lo.sol(-2, 1, w + 1, 4, "dalles")
+    for i, j, f, pr in entrees_locales(lo):
+        if f == "south":
+            allee(lo, i, j + 1, "dalles", 3, 1, 40)
+        elif f == "north":
+            for k in range(1, 14):
+                lo.sol(i, j - k, i + 1, j - k, "dalles", prendre=True)
+    # parking derrière
+    if lo.rect(2, -p - 9, w - 3, -p - 3, 0):
+        for i in range(2, w - 2):
+            for j in range(-p - 9, -p - 2):
+                lo.sol(i, j, i, j, "asphalte", prendre=True)
+        for i in range(2, w - 6, 5):
+            for j in range(-p - 9, -p - 3):
+                x, z = lo.m(i, j)
+                v.des.objet("sol", x, z, "d:marquage_blanc")
+            if al.random() < .45:
+                x, z = lo.m(i + 2, -p - 6)
+                nom = al.choice(EPAVES) if al.random() < .45 else al.choice(VOITURES)
+                v.des.objet("voiture", x, z, nom, lo.face(al.choice(("south", "north"))))
+    for nom in ("t1_benne", "t1_bac_roulant", "t1_bac_recyclage", "t1_sacs_poubelle"):
+        c = lo.chercher(2, 1, -8, w + 5, -6, 3, 0, al=al)
+        if c:
+            lo.loot(c[0], c[1], nom, "south")
+    for k in range(4):
+        c = lo.chercher(1, 1, 0, w - 1, 5, 9, 0, al=al)
+        if c:
+            lo.prop(c[0], c[1], "banc_parc" if al.random() < .5 else "banc_parc_casse", al.choice(("south", "north")))
+    verger(lo, -11, w + 10, -p - 13, 13, al, 5, 9)
+    b["clot"] = None
+
+
+_ancien_tout = tout_amenager
+
+
+def tout_amenager(v):
+    """Aménage chaque parcelle selon son style."""
+    _ancien_tout(v)
+    for b in v.b:
+        if b.get("parent") is None and b["style"] == "barre":
+            pied_de_barre(v, b)
+        elif b.get("parent") is None and b["style"] == "industrie":
+            abords(v, b)

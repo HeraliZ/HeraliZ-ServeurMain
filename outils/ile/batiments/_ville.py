@@ -127,7 +127,7 @@ LETTRES = {k: v.split("/") for k, v in {
     "A": "###/#.#/###/#.#/#.#", "B": "##./#.#/##./#.#/##.", "C": "###/#../#../#../###", "D": "##./#.#/#.#/#.#/##.", "E": "###/#../##./#../###", "F": "###/#../##./#../#..", "G": "###/#../#.#/#.#/###",
     "H": "#.#/#.#/###/#.#/#.#", "I": "#/#/#/#/#", "J": "..#/..#/..#/#.#/###", "K": "#.#/#.#/##./#.#/#.#", "L": "#../#../#../#../###", "M": "#...#/##.##/#.#.#/#...#/#...#",
     "N": "#..#/##.#/#.##/#..#/#..#", "O": "###/#.#/#.#/#.#/###", "P": "###/#.#/###/#../#..", "R": "###/#.#/##./#.#/#.#", "S": "###/#../###/..#/###", "T": "###/.#./.#./.#./.#.",
-    "U": "#.#/#.#/#.#/#.#/###", "V": "#.#/#.#/#.#/#.#/.#.", "X": "#.#/#.#/.#./#.#/#.#", "Y": "#.#/#.#/.#./.#./.#.", "Z": "###/..#/.#./#../###", " ": ".../.../.../.../..."}.items()}
+    "U": "#.#/#.#/#.#/#.#/###", "0": "###/#.#/#.#/#.#/###", "1": ".#/##/.#/.#/.#", "2": "###/..#/###/#../###", "3": "###/..#/.##/..#/###", "-": ".../.../###/.../...", "V": "#.#/#.#/#.#/#.#/.#.", "X": "#.#/#.#/.#./#.#/#.#", "Y": "#.#/#.#/.#./.#./.#.", "Z": "###/..#/.#./#../###", " ": ".../.../.../.../..."}.items()}
 
 
 EQUIV = {"t1_vestiaire": "casiers_ecole", "t1_classeur_metal": "classeur_metal", "t1_fauteuil": "fauteuil_use", "t1_canape": "canape_use", "t1_bibliotheque": "bibliotheque", "t1_lave_linge": "machine_a_laver",
@@ -136,6 +136,26 @@ EQUIV = {"t1_vestiaire": "casiers_ecole", "t1_classeur_metal": "classeur_metal",
          "t1_cartons_ecrases": "cartons_eventres", "t2_cartons": "cartons_archives", "t1_etagere_garage": "=air", "t2_commode": "=air", "t2_armoire": "=air", "t1_matelas": "=air", "t1_bureau_ecolier": "pupitre_ecole",
          "t1_range_chaussures": "=air", "t1_tas_vetements": "=air", "t1_sacs_poubelle": "=air", "t2_valises_anciennes": "=air", "t1_coffre_jouets": "=air", "t1_poussette": "=air", "t2_etagere_conserves": "=air",
          "t1_panier_linge": "=air", "t1_valise_ouverte": "=air"}
+
+
+# vieux conteneur -> meubles neufs qui racontent la même chose (essayés dans un ordre tiré au sort ; le premier qui tient est posé)
+RENOUVEAU = {k: v.split() for k, v in {
+    "t1_classeur_metal": "t1_classeur_metal_haut t1_classeur_ouvert t2_classeur_ouvert", "t1_bibliotheque": "t1_bibliotheque_haute t2_bibliotheque", "t1_vestiaire": "t1_casiers_ecole t1_casiers_ecole_ouverts t2_casiers_ecole_ouverts",
+    "t1_etagere_garage": "t1_etagere_garage_double t2_etagere_garage_penchee t2_etagere_garage_tombee t1_rayon_magasin", "t1_table_chevet": "t1_table_chevet_lampe", "t1_cartons_demenagement": "t1_cartons_archives t1_cartons_eventres",
+    "t1_cartons_ecrases": "t1_cartons_eventres", "t1_lave_linge": "t1_machine_a_laver", "t1_meuble_vasque": "soins1_lavabo_colonne", "t1_bureau_ecolier": "t1_pupitre_ecole",
+    "t1_frigo_boissons": "nourriture1_refrigerateur_ouvert nourriture2_refrigerateur", "t1_element_cuisine": "t1_cuisine_meuble_bas nourriture1_cuisine_meuble_bas", "t1_cuisiniere": "t1_cuisine_meuble_casse",
+    "t1_canape": "t1_canape_use", "t1_meuble_tv": "t1_meuble_tele", "t1_etal_marche": "nourriture1_etal_bois nourriture2_etal_bois t1_etal_bois", "t1_caddie_renverse": "nourriture1_chariot_courses t1_chariot_courses",
+    "t1_poubelle_metal": "t1_poubelle_ville", "t1_poubelle_cuisine": "t1_poubelle_bureau", "t1_palette_cartons": "t1_cartons_archives t1_cartons_eventres", "t2_armoire": "t2_armoire_chambre t2_armoire_renversee",
+    "t2_frigo": "nourriture3_refrigerateur nourriture2_refrigerateur_ouvert", "t2_etagere_conserves": "nourriture2_etagere_conserves nourriture2_etagere_conserves_penchee nourriture2_etagere_conserves_tombee nourriture2_rayon_magasin",
+    "t2_cartons": "t2_cartons_archives t2_cartons_eventres", "t2_commode": "t2_table_chevet", "t2_buffet": "t2_meuble_tele", "t2_vaisselier": "t2_etagere_poteries", "t2_etabli": "t2_etabli_outils",
+    "t2_servante": "t2_etagere_atelier t2_etagere_atelier_penchee t2_etabli_outils", "t2_caisse_outils": "t2_etagere_atelier_penchee t2_cartons_eventres", "t2_sacoche": "t2_classeur_ouvert", "t2_trousse_secours": "soins2_cartons_medicaux_eventres",
+    "t2_boites_chaussures": "t2_etagere_vetements t2_etagere_vetements_penchee", "t2_malle": "t2_cartons_eventres", "t3_casier_police": "t3_casiers_ecole_ouverts t3_casiers_ecole t3_casier_militaire_ouvert",
+    "t3_cage_scelles": "t3_etagere_scelles t3_etagere_scelles_penchee", "t3_caisse_preuves": "t3_cartons_archives t3_cartons_eventres", "t3_caisse_police": "t3_cartons_eventres", "t3_bureau_police": "t3_bureau_travail",
+    "t3_armoire_fusils": "t3_armoire_fusils_ouverte", "t3_ratelier_chasse": "t3_armoire_fusils_ouverte", "t3_trousse_soins": "soins3_cartons_medicaux_eventres", "t3_sac_secours": "soins3_cartons_medicaux_eventres",
+    "t3_caisse_securite_civile": "t3_etagere_atelier t3_etagere_atelier_penchee", "t3_malle_pompier": "t3_etabli_outils t3_etagere_garage", "t3_malle_balisage": "t3_etagere_garage_tombee t3_etagere_garage",
+    "soins1_loot_medical_1": "soins1_cartons_medicaux_eventres", "soins2_loot_medical_3": "soins2_armoire_pharmacie soins2_cartons_medicaux_eventres", "nourriture1_loot_nourriture_10": "nourriture1_cuisine_meuble_casse nourriture1_cuisine_meuble_bas",
+    "nourriture2_loot_nourriture_4": "nourriture2_cuisine_meuble_bas", "t1_cagettes_marche": "nourriture1_sacs_epices nourriture2_sacs_epices"}.items()}
+EQUIV.update({"t1_pneus": "pneu", "t1_pots_peinture": "=air"})
 
 
 def butin(leg, alea, garder=0.4):
@@ -553,19 +573,39 @@ class Ville:
                 v.pose(x, y, z, dessus)
         return y, m
 
-    def terrasse(self, N, y, sol="gravel", acrotere=1, cap=None, mur=None, corniche=True):
-        """Toit plat : gravier, acrotère d'un ou deux blocs coiffé d'une dalle, corniche."""
+    def terrasse(self, N, y, sol="smooth_stone", acrotere=1, cap=None, mur=None, corniche=True):
+        """Toit plat : béton clair (vu de dessous, c'est le plafond), acrotère d'un ou deux blocs coiffé d'une dalle, corniche."""
         v = self.v
+        tache = v.taches((N["D"], N["W"]), 0.2, 2.4)
         for z in range(N["D"]):
             for x in range(N["W"]):
                 if N["g"][z][x] != " ":
-                    v.pose(self.ox + x, y, self.oz + z, sol)
+                    v.pose(self.ox + x, y, self.oz + z, "andesite" if tache[z, x] and sol == "smooth_stone" else sol)
         for X, Z, n, c in self.coque(N):
             for k in range(0, acrotere + 1):
                 v.pose(X, y + k, Z, mur or self.P["mur"])
             v.pose(X, y + acrotere + 1, Z, avec(cap or self.P["dalle"], type="bottom"))
         if corniche:
             self.corniche(N, y)
+
+    def pilastres(self, N, y0, y1, pas=5, faces=("west", "east", "north"), bloc=None):
+        """Relief sur les longs murs aveugles : pilastres d'un bloc de saillie, là où il n'y a ni porte ni fenêtre."""
+        v, P = self.v, self.P
+        bloc = bloc or P["cadre"]
+        for f in faces:
+            dx, dz = VEC[f]
+            L = N["W"] if dz else N["D"]
+            k = max(1, round(L / pas))
+            for i in range(1, k):
+                u = round(i * L / k)
+                for d in (0, 1, -1):
+                    x, z = (self.ox + u + d, self.oz + (N["D"] + 1 if dz > 0 else -2)) if dz else (self.ox + (N["W"] + 1 if dx > 0 else -2), self.oz + u + d)
+                    if not v.dedans(x, 0, z):
+                        break
+                    if all(v.libre(x, y, z) and v.lire(x - dx, y, z - dz) > 1 and B.DEFS[B.base(v.nom_de(x - dx, y, z - dz))]["plein"] for y in range(y0, y1 + 1)):
+                        v.boite(x, y0, z, x, y1, z, bloc)
+                        v.pose(x, y0 - 1, z, P["bas"])
+                        break
 
     def toit_rue(self, N, y, rangs=4, dessus=None, cheminees=True):
         """Comble mitoyen : N est l'étage sous les toits (murs avant et arrière rentrés d'un bloc). Versants raides devant et derrière, puis pente douce et plat ; murs coupe-feu
@@ -742,29 +782,91 @@ class Ville:
                     if i > 1 and B.base(i) in d:
                         self.v.pose(self.ox + x, y, self.oz + z, bloc)
 
+    def _cases(self, x, y, z, n, f):
+        return [(x + d[0], y + d[1], z + d[2]) for d in (cellule(c, f) for c in CONT[n]["cellules"])]
+
+    def _calme(self, x, y, z):
+        """Aucune porte ni marche autour : un meuble posé là ne gêne personne."""
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                k = B.base(self.v.nom_de(x + i, y, z + j) or "")
+                if "door" in k or "porte_" in k or k.endswith("_stairs") or k.endswith("_escalier"):
+                    return False
+        return self.v.lire(x, y - 1, z) > 1
+
+    def renouveler(self, l):
+        """Remplace un vieux conteneur par un meuble neuf de même sens, au même endroit. Vrai si c'est fait."""
+        v = self.v
+        x, y, z, n = l
+        noms = RENOUVEAU.get(n)
+        if not noms:
+            return False
+        f = B.decouper(v.nom_de(x, y, z))[1].get("facing", "south")
+        vieilles = self._cases(x, y, z, n, f)
+        garde = [int(v.a[c[1] + v.cave, c[2], c[0]]) for c in vieilles]
+        for c in vieilles:
+            v.pose(*c, "air")
+        for m in [noms[int(i)] for i in self.alea.permutation(len(noms))]:
+            for k in range(max(c[0] for c in CONT[m]["cellules"]) + 1):
+                e = cellule((-k, 0, 0), f)
+                places = self._cases(x + e[0], y, z + e[2], m, f)
+                if all(v.dedans(*c) and v.libre(*c) for c in places) and all(self._calme(*c) for c in places if c[1] == y and c not in vieilles):
+                    v.loot.remove(l)
+                    v.conteneur(x + e[0], y, z + e[2], m, f)
+                    if len({(c[0], c[2]) for c in places}) > len({(c[0], c[2]) for c in vieilles}):
+                        self.larges.append((l, f, (x + e[0], y, z + e[2], m)))
+                    return True
+        for c, i in zip(vieilles, garde):
+            v.a[c[1] + v.cave, c[2], c[0]] = i
+        return False
+
     def repartir(self, total, niveau=2, soin=False):
-        """Butin du bâtiment : `total` conteneurs, la moitié dans les meubles neufs (étagères, classeurs, bureaux, armoires, rayons…), la moitié dans nos conteneurs d'avant.
-        Les vieux conteneurs civils en trop deviennent du simple mobilier. niveau : 1 à 3 (danger du lieu)."""
+        """Butin du bâtiment : `total` conteneurs, la moitié au moins dans les meubles neufs (étagères, classeurs, bureaux, armoires, rayons…), le reste dans nos conteneurs d'avant.
+        Les vieux conteneurs civils en trop deviennent du simple mobilier, puis les autres laissent la place au meuble neuf de même sens. niveau : 1 à 3 (danger du lieu)."""
         v, al = self.v, self.alea
-        deja = [l for l in v.loot if l[3].split("_", 1)[-1] in FOUILLE or l[3] in _VIEUX]
+        v.loot[:] = [l for l in v.loot if B.base(v.nom_de(*l[:3]) or "") == "heraliz_loot:" + l[3]]      # écrasés depuis (échelle, mur) : oubliés
+        deja = [l for l in v.loot if "prop" in CONT[l[3]]]
         vieux = [l for l in v.loot if l not in deja]
         moitie = max(1, total // 2)
-        # 1. trop de vieux conteneurs : les civils redeviennent des meubles (ou disparaissent)
+        surplus = len(v.loot) - total
+        self.larges = []
+        # 1. trop de conteneurs : les vieux conteneurs civils redeviennent des meubles (ou disparaissent)
         ordre = [vieux[i] for i in al.permutation(len(vieux))]
         ordre.sort(key=lambda l: (l[3] not in EQUIV, l[3][:2] in ("t3", "t4", "t5")))
         for x, y, z, n in ordre:
-            if len(vieux) <= moitie or n not in EQUIV:
+            if (surplus <= 0 and len(vieux) <= moitie + 4) or n not in EQUIV:
                 break
             f = B.decouper(v.nom_de(x, y, z))[1].get("facing", "south")
-            for c in CONT[n]["cellules"]:
-                d = cellule(c, f)
-                v.pose(x + d[0], y + d[1], z + d[2], "air")
+            for c in self._cases(x, y, z, n, f):
+                v.pose(*c, "air")
             v.loot.remove((x, y, z, n))
             vieux.remove((x, y, z, n))
+            surplus -= 1
             q = EQUIV[n].split(" ")[0]
             if not q.startswith("="):
                 if v.meuble(x, y, z, q, f):
                     self.props.append((x, y, z, q, f))
+        for i in al.permutation(len(vieux)):
+            if len(v.loot) - len(deja) <= moitie:
+                break
+            avant = len(v.loot)
+            if self.renouveler(vieux[int(i)]) and len(v.loot) == avant:
+                deja.append(v.loot[-1])
+        # un meuble plus large qui couperait un passage : l'ancien conteneur reprend sa place
+        import re
+        for _ in range(6):
+            q = [re.search(r"\((-?\d+), (-?\d+), (-?\d+)\)", k) for k in v.controler(False) if "atteinte" in k or "sans accès" in k] if self.larges else []
+            q = [tuple(map(int, k.groups())) for k in q if k]
+            if not q:
+                break
+            w = min(self.larges, key=lambda k: abs(k[2][0] - q[0][0]) + 2 * abs(k[2][1] - q[0][1]) + abs(k[2][2] - q[0][2]))
+            self.larges.remove(w)
+            for c in self._cases(*w[2], w[1]):
+                v.pose(*c, "air")
+            v.loot.remove(w[2])
+            deja.remove(w[2])
+            v.conteneur(*w[0], w[1])
+        vieux = [l for l in v.loot if l not in deja]
         # 2. une partie des meubles neufs se fouille : d'abord ce qui raconte (étagères, tombés, ouverts), bien répartis entre les pièces
         reste = total - len(vieux) - len(deja)
         cand = [p for p in self.props if p[3] in FOUILLE and v.lire(p[0], p[1], p[2]) > 1 and B.base(v.lire(p[0], p[1], p[2])) == "heraliz_decors:" + p[3]]
@@ -873,10 +975,121 @@ class Ville:
                 _, a0, b0, a1, b1, g = q[-1]
                 D.incendie(v, ox + a0, k["y"], oz + b0, ox + a1, k["y"] + k["h"], oz + b1, force=0.55)
         if veg > 0:
-            faces = ["south", "north", "west", "east"]
-            for f in [faces[int(i)] for i in al.permutation(4)[:min(4, n + (1 if veg > 0.5 else 0))]]:
-                D.lierre(v, f, densite=0.18 + 0.35 * veg)
-            D.verdure(v, 0, 0, 0, v.l - 1, haut["y"] + haut["h"], v.p - 1, densite=0.15 + 0.5 * veg)
+            self.envahir(D, niv, veg, n, coin)
+
+    def envahir(self, D, niv, veg, n, coin=None):
+        """Végétation sans régularité : quelques étages verts, la plupart presque nus ; une façade couverte de lierre, une autre à peine ; de grandes coulées qui tombent du toit
+        d'un seul côté ; un arbre qui a poussé dans un étage ouvert."""
+        v, al, ox, oz = self.v, self.alea, self.ox, self.oz
+        for N in niv:
+            f = 0.55 if N["y"] == 0 else float(al.choice((0.0, 0.12, 0.4, 0.95), p=(0.42, 0.28, 0.2, 0.1)))
+            if f * veg > 0.04:
+                D.verdure(v, 0, N["y"], 0, v.l - 1, N["y"] + N["h"], v.p - 1, densite=f * veg * 0.8, arbustes=0.03)
+        W, P_ = max(M["W"] for M in niv), max(M["D"] for M in niv)
+        faces = ["south", "north", "west", "east"]
+        if coin:                                                     # le côté écroulé d'abord
+            pres = "south" if coin[1] > oz + P_ / 2 else "north"
+            cote = "west" if coin[0] < ox + W / 2 else "east"
+            faces = [cote, pres] if al.random() < 0.2 else [pres, cote]
+        else:
+            faces = [faces[int(i)] for i in al.permutation(4)[:2]]
+        D.lierre(v, faces[1], densite=0.12 + 0.35 * veg, y1=niv[min(len(niv) - 1, 1 + len(niv) // 2)]["y"])
+        # coulées depuis le toit, serrées du même côté de la façade
+        L = W if faces[0] in ("south", "north") else P_
+        gauche = (coin[0] < ox + W / 2) if coin and faces[0] in ("south", "north") else (coin[1] < oz + P_ / 2) if coin else al.random() < 0.5
+        haut = niv[-1]["y"] + niv[-1]["h"]
+        for i in range(1 + int(round(3.4 * veg))):
+            u = (0.08 + 0.42 * al.random() ** 1.2) * L
+            u = u if gauche else L - u
+            self.coulee(faces[0], u, float(al.uniform(3.0, 4.5 + 4.5 * veg)), haut * float(al.uniform(0.35, 0.95)) * (0.6 + 0.5 * veg))
+        if veg >= 0.3 and n >= 2 and len(niv) > 2:
+            self.arbre_facade(D, niv, faces[0], gauche, veg)
+
+    def _bord(self, face, u, y):
+        """(case de coque, case devant, propriété de liane) à la position u le long d'une façade."""
+        ox, oz = self.ox, self.oz
+        N = max(self.niv, key=lambda M: M["W"] * M["D"])
+        if face in ("south", "north"):
+            z = oz + N["D"] if face == "south" else oz - 1
+            return (ox + u, z), (ox + u, z + (1 if face == "south" else -1))
+        x = ox + N["W"] if face == "east" else ox - 1
+        return (x, oz + u), (x + (1 if face == "east" else -1), oz + u)
+
+    def coulee(self, face, u0, demi, longueur):
+        """Rideau de lierre qui tombe du haut du mur : long au milieu, court aux bords, cœur en feuillage."""
+        v, al = self.v, self.alea
+        att = OPP[face]
+        f1, f2 = al.random(2) * 6.28
+        U0 = int(u0 - demi) - 1
+        touffes = v.taches((int(2 * demi) + 5, int(longueur) + 12), 0.24, 2.3)      # feuillage par touffes, le reste en lianes
+        for u in range(U0, int(u0 + demi) + 2):
+            t = (u - u0) / (demi + 0.01)
+            if abs(t) > 1:
+                continue
+            (sx, sz), (dx, dz) = self._bord(face, u, 0)
+            if not v.dedans(dx, 0, dz) or not v.dedans(sx, 0, sz):
+                continue
+            c = v.a[:, sz, sx]
+            p = np.flatnonzero(c > 1)
+            if not len(p):
+                continue
+            y = int(p[-1]) - v.cave
+            l = int(longueur * (1 - abs(t) ** 1.7) * (0.78 + 0.22 * np.sin(u * 1.1 + f1) + 0.16 * np.sin(u * 2.9 + f2)) + al.integers(0, 3))
+            if v.dedans(sx, y + 1, sz) and v.libre(sx, y + 1, sz) and al.random() < 0.7:
+                v.pose(sx, y + 1, sz, "oak_leaves[persistent=true]")
+            vide = 0
+            for k in range(l):
+                yy = y - k
+                if yy < 1:
+                    break
+                if not v.libre(dx, yy, dz):
+                    vide = 99                                        # corniche, balcon : le rideau repart dessous s'il y a un mur
+                    continue
+                mur = v.lire(sx, yy, sz) > 1 and B.DEFS[B.base(v.lire(sx, yy, sz))]["plein"]
+                if vide == 99 and not mur:
+                    continue
+                vide = 0
+                coeur = mur and k < l - 2 and bool(touffes[min(u - U0, touffes.shape[0] - 1), min(k, touffes.shape[1] - 1)])
+                v.pose(dx, yy, dz, "oak_leaves[persistent=true]" if coeur else "vine[%s=true]" % att)
+                if coeur:
+                    vide = 99 if not mur else 0
+
+    def arbre_facade(self, D, niv, face, gauche, veg):
+        """Un arbre a poussé dans un étage et sort par la façade : tronc penché, houppier léger."""
+        v, al = self.v, self.alea
+        N0 = niv[0]
+        L = N0["W"] if face in ("south", "north") else N0["D"]
+        nx, nz = VEC[face]
+        etages = [N for N in niv[1:-1]] or niv[1:]
+        for _ in range(24):
+            N = etages[int(al.integers(len(etages)))]
+            u = int(al.uniform(0.12, 0.55) * L)
+            u = u if gauche else L - 1 - u
+            (sx, sz), (dx, dz) = self._bord(face, u, N["y"])
+            y = N["y"]
+            a, c = sx - nx * 2, sz - nz * 2                          # pied : deux cases derrière la façade
+            if not v.dedans(a, y, c) or v.lire(a, y, c) < 2 or not v.libre(a, y + 1, c) or any(g_ in "sx" for g_ in (N["car"](a - self.ox, c - self.oz),)):
+                continue
+            chemin = [(a, y + 1, c), (a, y + 2, c), (a + nx, y + 2, c + nz), (a + 2 * nx, y + 3, c + 2 * nz), (a + 3 * nx, y + 4, c + 3 * nz), (a + 3 * nx, y + 5, c + 3 * nz), (a + 3 * nx, y + 6, c + 3 * nz)]
+            if not all(v.dedans(*q) for q in chemin):
+                continue
+            axe = "x" if nx else "z"
+            for i, q in enumerate(chemin):
+                D.casser(v, *q)
+                v.pose(*q, "oak_log[axis=%s]" % (axe if i in (2, 3) else "y"))
+            D.casser(v, a + 2 * nx, y + 2, c + 2 * nz)
+            q = chemin[-1]
+            r = 2.1 + 1.2 * veg
+            for dx_ in range(-4, 5):
+                for dy in range(-2, 4):
+                    for dz_ in range(-4, 5):
+                        d = (dx_ * dx_ + dz_ * dz_) ** 0.5 + abs(dy) * 1.15
+                        p_ = (q[0] + dx_, q[1] + dy, q[2] + dz_)
+                        if d < r + al.random() * 0.8 and v.dedans(*p_) and v.libre(*p_) and (abs(dx_) + abs(dy) + abs(dz_)) % 5 != 3:
+                            v.pose(*p_, "oak_leaves[persistent=true]")
+            v.pose(a, y, c, "d:mousse_sol")
+            return True
+        return False
 
     def finir(self, detail=True, total=0, niveau=2):
         """À la fin (total : nombre de conteneurs voulu, voir repartir) : pièces des plans encore fermées signalées ; les creux où personne ne va (toits, dessus de meubles) redeviennent « rien »."""

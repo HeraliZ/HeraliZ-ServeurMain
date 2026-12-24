@@ -36,7 +36,7 @@ def dessiner():
     v.rue("rue_jardins", "rue", [("grand_rue", 4, 530), (2, 508), (-14, 484), (-16, 456), (2, 436), (28, 436), (46, 452), ("grand_rue", 60, 490)], R=24)
     v.rue("chemin_moulin", "chemin", [("rue_stade", 142, 567), (138, 548), (126, 530), (124, 512)])
     # place du marché, entre la Grand-Rue, le quai et une rangée d'immeubles
-    v.place("place_marche", [(147, 420), (196, 424), (194, 466), (170, 470), (158, 456), (148, 438)], "pave")
+    v.place("place_marche", [(138, 412), (204, 415), (206, 500), (190, 500), (168, 482), (150, 462), (136, 438)], "paves")
     v.tracer()
     ilot = J.cases(v, [(104, 462), (128, 462), (166, 500), (170, 520), (140, 520), (104, 484)])
     J.reserver(v, ilot)
@@ -51,7 +51,7 @@ def dessiner():
     v.sur("ville_eglise", "grand_rue", (233, 421), "g", retrait=2, style="public")
     v.poser("ville_supermarche", 262, 588, 1, style="commerce")
     v.sur("ville_station_service", "pont_neuf", (209, 622), "g", retrait=1, style="commerce")
-    v.sur("ville_garage", "route_lac", (47, 574), "d", retrait=2, style="commerce")
+    v.sur("ville_garage", "grand_rue", (-18, 536), "d", retrait=2, style="commerce")
     v.sur("ferme_longere", "route_nord", (60, 308), "d", retrait=3, style="ferme")
     v.poser("ferme_silo", 6, 270, 0, style="annexe", verifier=False)
     # moulin entre son bief et la rivière
@@ -79,10 +79,13 @@ def dessiner():
         J.arbre(v, x, z, f, k, 5)
     J.parking(v, 234, 590, 259, 640, "z", entrees=(20,))
     J.tout_amenager(v)
+    J.place_vivante(v, "place_marche", arbres=9, bancs=7, etals=6, jardinieres=8, lampes=5, voitures=2)
+    J.abribus(v, "grand_rue", 262, "d")
     v.cloturer(lambda b: b.get("clot"))
     J.poteaux(v)
     J.breches(v)
     J.lampadaires(v)
+    J.trottoirs(v)
     J.garees(v)
     v.sauver()
     return v

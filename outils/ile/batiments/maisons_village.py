@@ -143,8 +143,8 @@ def maison_brique_equerre(v, alea, o):
 
 @maison("maison_plain_pied", "maison", (23, 8, 17), niveau=1, zones=("clairval", "tcherno"), cave=3, note="plain-pied des années 60, abri voiture, 2 chambres")
 def maison_plain_pied(v, alea, o):
-    p = choix(alea, o, "palette", [Pal("orange_concrete", "stone_bricks", "spruce_planks", TUILE_GRISE, None, "dark_oak_door", chainage=False), Pal("white_concrete", "d:pierre_seche", "dark_oak_planks", TOLE, None, "cherry_door", chainage=False),
-                                   Pal("d:brique_claire", "stone_bricks", "spruce_planks", TOLE, None, "dark_oak_door", chainage=False)])
+    p = choix(alea, o, "palette", [Pal("orange_concrete", "stone_bricks", "spruce_planks", TUILE_GRISE, None, "dark_oak_door", chainage=False), Pal("white_concrete", "d:pierre_seche", "dark_oak_planks", ARDOISE, None, "cherry_door", chainage=False),
+                                   Pal("d:brique_claire", "stone_bricks", "spruce_planks", TUILE_BRUNE, None, "dark_oak_door", chainage=False)])
     c = choix(alea, o, "carrelage", ["white_wool", "d:carrelage_damier"])
     pp = papiers(alea, 2)
     m = meubles(T=("meuble_tele", "east"), S=("canape_use", "west"), m=("table_basse", "west"), A=("fauteuil_use", "north"), b=("bibliotheque", "north"), j=("l:t1_bibliotheque", "north"), X=("baignoire", "south"),

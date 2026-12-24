@@ -177,22 +177,13 @@ def fontaine(v, x, y, z, r=1, zel="d:zellige_bleu", pierre="d:pierre_sable", dal
 
 
 def palmier(v, x, y, z, h=7, alea=None, penche=None):
-    """Palmier dattier avec les nouveaux modèles (tronc rond, cœur, palmes arquées) ; (x, y, z) : premier bloc de tronc."""
-    for k in range(h):
-        v.pose(x, y + k, z, "d:palmier_stipe[facing=south]")
-    t = y + h
-    v.pose(x, t, z, "d:palmier_coeur[facing=south]")
-    for f in H4:
-        dx, dz = VEC[f]
-        ex, ez = VEC[DROITE[f]]
-        for a, b, c, n in ((dx, 0, dz, "palme"), (dx + ex, 0, dz + ez, "palme_diagonale"), (dx * 2, 0, dz * 2, "palme_retombante")):
-            if v.libre(x + a, t + b, z + c):
-                v.pose(x + a, t + b, z + c, "d:%s[facing=%s]" % (n, f))
-    if alea is not None and alea.random() < 0.6:
-        f = H4[int(alea.integers(4))]
-        dx, dz = VEC[f]
-        if v.libre(x + dx, t - 1, z + dz):
-            v.pose(x + dx, t - 1, z + dz, "d:palme_seche[facing=%s]" % f)
+    """Palmier dattier des nouveaux modèles (`_palmiers.py`) ; (x, y, z) : premier bloc de tronc ; penche : côté où il penche (au hasard sinon)."""
+    import _palmiers as P
+    r = alea.random() if alea is not None else ((x * 7 + z * 13) % 10) / 10
+    h = max(7, min(14, h))
+    courbe = "leger" if (penche and h < 9) or 0.35 < r < 0.75 else "fort" if (penche or r >= 0.75) and h >= 9 else None
+    sens = penche if penche in H4 else H4[int(r * 97) % 4]
+    P.palmier(v, x, y, z, hauteur=h, courbe=courbe, sens=sens, couronne=int(r * 31) % 3, tour=int(r * 53) % 4)
 
 
 def plafonner(v, x0, z0, x1, z1, y, bloc="d:bois_palmier"):

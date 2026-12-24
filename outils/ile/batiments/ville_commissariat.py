@@ -112,7 +112,7 @@ def commissariat(v, alea, o):
         v.pose(ox + x + 9, 2, oz + 18, "air")
     # façade et toit
     b.chainage(r, 3, 9)
-    b.terrasse(e, 10, "gravel", 1, P["dalle"], P["mur"])
+    b.terrasse(e, 10, "smooth_stone", 1, P["dalle"], P["mur"])
     v.boite(ox + 10, 4, oz + 20, ox + 15, 4, oz + 22, "smooth_stone")
     for x in (10, 15):
         b.colonne(ox + x, oz + 22, 0, 3, P["cadre"])

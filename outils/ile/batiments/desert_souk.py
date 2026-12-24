@@ -188,7 +188,7 @@ def armurier(e):
     e.linteau(); v.boite(0, 1, 5, 5, 3, 5, "d:tole_blanche"); v.vide(4, 1, 5, 4, 2, 5); v.pose(4, 3, 5, "d:tole_blanche")
     v.pose(4, 1, 6, "d:gravats[taille=petit]")
     e.c(0, 0, "t3_armoire_fusils", "south"); e.c(1, 0, "t3_caisse_cartouches", "south"); e.m(2, 0, "ratelier_vide", "south"); e.c(4, 0, "munitions2_loot_munitions_3", "south")
-    e.m(1, 3, "table_renversee", "south"); e.c(5, 2, "t3_housse_fusil", "west"); e.lampe(2, 2, "c:ampoule_fil[lit=true]"); e.m(0, 3, "caisse_douane", "east") if D.connu("caisse_douane") else None
+    e.m(1, 3, "table_renversee", "south"); e.c(5, 2, "t3_housse_fusil", "west"); e.lampe(2, 2, "c:ampoule_fil[lit=true]")
 
 
 def barbier(e):
@@ -204,7 +204,7 @@ def radios(e):
     e.linteau(); e.auvent("bleue", 0, 5)
     e.c(0, 0, "t1_meuble_tv", "south"); e.b(2, 0, "c:tele_crt[facing=south,lit=false]"); e.b(3, 0, "d:radio_militaire[facing=south]")
     e.m(5, 1, "etagere_archives", "west"); e.m(0, 5, "comptoir_accueil", "south"); e.m(1, 5, "comptoir_accueil", "south"); e.c(0, 3, "t1_cartons_ecrases", "east"); e.lampe(3, 2, "c:ampoule_fil[lit=true]")
-    e.m(5, 6, "parabole_sol", "south") if False else e.b(5, 6, "d:antenne_parabolique[facing=south]")
+    e.b(5, 6, "d:antenne_parabolique[facing=south]")
 
 
 def ferme(e):
@@ -303,7 +303,7 @@ def desert_souk_allee(v, alea, o):
             k += 1
         for x in (6, 12):                                                             # jours hauts de la nef, au-dessus des toits
             for d in (1, 2, 4, 5):
-                D.fenetre(v, x, 8, z + (d if d < 3 else d - 0) - (0 if d < 3 else 0), "west" if x == 6 else "east", "claustra", 1)
+                D.fenetre(v, x, 8, z + d, "west" if x == 6 else "east", "claustra", 1)
     for z in (0, 7):
         _doubleau(v, z)
     for z in (3, 10):                                                                 # oculus au sommet de la voûte, lanternes
@@ -324,7 +324,7 @@ def desert_souk_allee(v, alea, o):
     # toits : jarres, linge, climatiseur
     v.pose(2, 7, 4, "d:jarre[taille=grand]")
     v.meuble(15, 7, 10, "corde_linge", "south")
-    v.pose(3, 7, 11, "d:antenne_parabolique[facing=south]") if alea.random() < 0.5 else v.conteneur(3, 7, 11, "t2_tonneau", "south")
+    v.pose(3, 7, 11, "d:antenne_parabolique[facing=south]" if alea.random() < 0.5 else "barrel[facing=up]")
     D.user(v, 0, 1, 0, 18, 12, 13, M, 0.08)
     v.entree(9, 13, "south")
     v.entree(9, 0, "north")
@@ -505,9 +505,9 @@ def desert_souk_porte(v, alea, o):
     v.vide(6, 1, 2, 6, 2, 2)
     v.porte(6, 1, 2, "dark_oak_door", "east")
     v.boite(1, 0, 1, 5, 0, 5, "d:carreaux_terre_cuite")
-    v.meuble(1, 1, 1, "lit_simple", "south") if False else v.meuble(1, 1, 2, "lit_simple", "south")
+    v.meuble(1, 1, 2, "lit_simple", "south")
     v.conteneur(3, 1, 1, "t2_armoire", "south")
-    v.meuble(3, 1, 4, "bureau_metal", "north") if False else v.meuble(4, 1, 5, "bureau_metal", "north")
+    v.meuble(4, 1, 5, "bureau_metal", "north")
     v.meuble(3, 1, 4, "chaise_bois_renversee", "south")
     v.conteneur(1, 1, 5, "t2_malle", "north")
     v.pose(3, 4, 3, "d:lanterne_orientale[pose=plafond]")
@@ -520,9 +520,8 @@ def desert_souk_porte(v, alea, o):
     v.boite(17, 1, 5, 17, 4, 5, br)
     v.vide(17, 5, 5, 17, 7, 5)
     v.volee(17, 5, 4, "north", 2, M.esc, sous=br)
-    v.vide(13, 5, 5, 16, 7, 5) if False else None
     v.pose(14, 1, 1, "d:jarre[taille=grand]")
-    v.conteneur(16, 1, 1, "t1_chariot_menage", "south") if False else v.conteneur(15, 1, 1, "t1_chariot_menage", "south")
+    v.conteneur(15, 1, 1, "t1_chariot_menage", "south")
     D.fenetre(v, 18, 3, 3, "east", "claustra", 1)
     D.fenetre(v, 16, 3, 6, "south", "claustra", 1)
     # abords

@@ -1,6 +1,6 @@
 """Terrain de la nouvelle île : terrain.npz (4096 x 4096, indice [z + 2048, x + 2048]).
 
-    python terrain.py [refaire] [etape2] : recalcule tout (ou depuis l'étape 2)
+    python terrain.py [refaire | etape2 | matieres] : recalcule tout, depuis l'étape 2, depuis l'étape 3 (sans rien), ou seulement les matières, forêts et biomes
 h : y du dernier bloc PLEIN ; n : 0 à 7 huitièmes au-dessus (couche fine) ; eau : y du dernier bloc d'eau au-dessus du sol (-99 : aucune) ;
 mat, bio, foret, essence : voir matieres.py. Routes, rails et plateformes : retoucher.py. Après chaque nouvelle version : python coffre.py ranger."""
 import pickle
@@ -206,8 +206,8 @@ def etape3(seuil=60000.0):
         for v, ii, _ in niv: v["n"][ii] = lv
         lacs.append((s, m, lv, nom)); print("   lac", nom, (int(x), int(z)), "eau y", lv + MER, "rivières", len(niv), "surface", int(m.sum()))
     # bras mort de Vertigny : un ancien méandre en croissant
-    cx, cz, rr, la = ve["x"] + 62, ve["z"] - 46, 44, 5.5; s = (slice(cz + 2048 - 60, cz + 2048 + 60), slice(cx + 2048 - 60, cx + 2048 + 60))
-    a_ = np.arctan2(zz[s] - cz, xx[s] - cx); m = (np.abs(np.hypot(xx[s] - cx, zz[s] - cz) - rr) < la * np.clip(1.25 - np.abs(a_) / 2.4, 0, 1) + 2 * n2[s]) & (np.abs(a_) < 2.3)
+    cx, cz, la = ve["x"] + 62, ve["z"] - 46, 5.5; s = (slice(cz + 2048 - 60, cz + 2048 + 60), slice(cx + 2048 - 60, cx + 2048 + 60))
+    a_ = np.arctan2(zz[s] - cz, xx[s] - cx); rr = 43 * (1 + 0.15 * np.sin(2 * a_ + 0.7) + 0.09 * np.sin(3 * a_ + 2.1)) + 5 * n2[s]; la = la * (0.85 + 0.35 * np.sin(4 * a_ + 1.0)); m = (np.abs(np.hypot(xx[s] - cx, zz[s] - cz) - rr) < la * np.clip(1.25 - np.abs(a_) / 2.4, 0, 1) + 2 * n2[s]) & (np.abs(a_) < 2.3)
     v = min((q for q in riv if q is not None), key=lambda q: np.hypot(q["x"] - cx, q["z"] - cz).min()); lv = int(v["n"][np.hypot(v["x"] - cx, v["z"] - cz).argmin()])
     lacs.append((s, m, lv, "bras mort")); print("   bras mort", (cx, cz), "eau y", lv + MER, "surface", int(m.sum()))
     # ---------------------------------------------------------------- lac de barrage
@@ -215,25 +215,29 @@ def etape3(seuil=60000.0):
     r_ = barrage(h, riv, lacs)
     if r_: ouvrages["barrage"] = r_
     # ---------------------------------------------------------------- rivières
-    ident = np.zeros((n, n), np.int32); W, L, PE = [0.0], [0], [0.0]
+    libre = libres()
+    ident = np.zeros((n, n), np.int32); W, L, PE, LS = [0.0], [0], [0.0], [0.0]
     for q in riv:
         if q is None: continue
         i, j = np.clip(np.rint(q["z"] + 2048).astype(int), 0, n - 1), np.clip(np.rint(q["x"] + 2048).astype(int), 0, n - 1)
-        o = len(W); W += q["w"].tolist(); L += q["n"].tolist(); PE += q["pente"].tolist()
-        v = np.arange(o, o + len(i)); libre = ident[i, j] == 0; ident[i[libre], j[libre]] = v[libre]
-    W, L, PE = np.array(W, f32), np.array(L, np.int16), np.array(PE, f32)
+        o = len(W); W += q["w"].tolist(); L += q["n"].tolist(); PE += q["pente"].tolist(); LS += nd.gaussian_filter1d(q["n"].astype(float), 11, mode="nearest").tolist()
+        v = np.arange(o, o + len(i)); vide = ident[i, j] == 0; ident[i[vide], j[vide]] = v[vide]
+    W, L, PE, LS = np.array(W, f32), np.array(L, np.int16), np.array(PE, f32), np.array(LS, f32)
     dist, (ii, jj) = nd.distance_transform_edt(ident == 0, return_indices=True); dist = dist.astype(f32)
     q = ident[ii, jj]; del ii, jj, ident
-    w, wl, pe = W[q], L[q].astype(f32), PE[q]; del q
+    w, wl, pe, ws = W[q], L[q].astype(f32), PE[q], LS[q]; del q
     e_ = dist - w * (1 + 0.25 * n2); F = np.clip(7 + 4.2 * w * lisse(0.05, 0.006, pe), 7, 75)
     prof = (1.3 + 0.36 * w) * np.clip(1 - (dist / np.maximum(w * 1.1, 0.5)) ** 2, 0, 1) ** 0.8
     gorge = lisse(0.80, 1.15, nd.gaussian_filter(np.hypot(*np.gradient(h)), 9))
     bl = np.clip((e_ - 1.5) / F, 0, 1); bl = bl * bl * (3 - 2 * bl)
     ec = np.clip(e_, 0, None); rive = 0.125 * ec + 0.05 * np.clip(ec - 3, 0, None)                       # un huitième par bloc au bord
-    plaine = wl + np.minimum(rive, 0.9 + 0.045 * ec)
-    h = np.where((e_ > 0) & (e_ < 95), np.minimum(h, wl + rive + mix(0.52, 1.9, gorge) * np.clip(ec - 4.0, 0, None)), h)
+    wt = wl + (ws - wl) * lisse(1.0, 12.0, e_) * libre; del ws
+    plaine = wt + np.minimum(rive, 0.9 + 0.045 * ec)
+    h = np.where((e_ > 0) & (e_ < 95), np.minimum(h, wt + rive + mix(0.52, 1.9, gorge) * np.clip(ec - 4.0, 0, None)), h)
     h = np.where(e_ < F + 2, np.where(e_ > 0, plaine + (h - plaine) * bl, wl - np.maximum(prof, 0.6)), h).astype(f32)
     eau = np.where(e_ <= 0, wl, -99).astype(np.int16)
+    axe = nd.gaussian_filter(((np.hypot(*np.gradient(dist)) < 0.80) & (e_ > 8) & (e_ < 95)).astype(f32), 4) * libre       # crête trop droite entre deux versants : adoucie
+    h = (h + (nd.gaussian_filter(h, 4) - h) * np.clip(axe * 3.5, 0, 1)).astype(f32); del axe, wt
     del plaine, bl, F, prof, pe, rive, ec, gorge; dire("rivières creusées")
     for s, m, lv, nom in lacs:
         s, m = elargir(s, m)
@@ -244,7 +248,7 @@ def etape3(seuil=60000.0):
         h[s] = np.where(m, lv - np.clip(0.8 + 0.22 * di, 0.8, 11), np.where(cours, hs, pl + (hs - pl) * g)); ea = eau[s]; ea[m] = lv; eau[s] = ea
     # ---------------------------------------------------------------- hors des zones gelées : sources qui s'amincissent, cratères de la zone morte
     quais(h, e_, next((s, m) for s, m, _, nom in lacs if nom == "bras mort"), n1)
-    libre = libres(); filets = R.tetes(e, brut, riv, h, libre); h, eau = ruisseaux(h, eau, filets, n2, libre)
+    filets = R.tetes(e, brut, riv, h, libre); h, eau = ruisseaux(h, eau, filets, n2, libre)
     print("  ", len(filets), "ruisseaux en tête,", sum(len(q["x"]) for q in filets), "blocs")
     rg = np.random.default_rng(GRAINE + 95); trous = []; crat = np.zeros((n, n), f32); n3 = b(40.0, 3, 94)
     for _ in range(1500):
@@ -307,7 +311,7 @@ def matieres(o):
     m[(g + 0.30 * br > 1.02)] = MA.TERRE
     m[pied & (g > 0.45) & (br > -0.05)] = MA.GRAVIER; m[pied & (g > 0.45) & (br <= -0.05) & (br > -0.18)] = MA.TERRE
     m[(g + 0.30 * br > 1.18) | ((h > 98 + 22 * br) & (g > 0.62))] = MA.ROCHE
-    m[(h > 112 + 26 * br) & (g < 1.0)] = MA.NEIGE
+    m[((h > 112 + 26 * br) & (g < 1.0)) | ((h > 98 + 34 * br + 22 * mo) & (g < 0.72))] = MA.NEIGE
     q = des > 0.5; m[q] = MA.SABLE; m[q & (mo + 0.6 * br > 0.12)] = MA.SABLE_TASSE; m[q & (g > 0.95)] = MA.GRES
     m[q & (o["e"] > 0) & (o["e"] < 4 + 11 * np.clip(br + 0.7 * mo + 0.32, 0, 1)) & (g < 0.8)] = MA.HERBE_SECHE       # ruban d'herbe le long des rivières du désert
     pr_ = np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.LITIERE, MA.MOUSSE)); m[mort & pr_] = MA.HERBE_MORTE
@@ -317,6 +321,7 @@ def matieres(o):
     fr = friche & np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.LITIERE)); t = br + 0.6 * mo; m[fr] = MA.HERBE_SECHE; t = ta + 0.15 * br; m[fr & (t + 0.10 * mo2 > 0.22)] = MA.TERRE; m[fr & (tb - 0.4 * ta > 0.29)] = MA.GRAVIER; m[fr & (mo2 + 0.5 * ta > 0.50) & (m == MA.HERBE_SECHE)] = MA.HERBE_MORTE
     m[froid & (g < 1.35 + 0.3 * br)] = MA.NEIGE; m[froid & (g >= 1.35 + 0.3 * br)] = MA.ROCHE
     m[terre & (g > 1.6)] = np.where(des[terre & (g > 1.6)] > 0.5, MA.GRES, MA.FALAISE)
+    m[np.isin(m, (MA.ROCHE, MA.FALAISE)) & (b(62.0, 3, 99) + 0.10 * br + 0.012 * (h % 17 - 8) > 0.15)] = MA.ROCHE_BRUNE        # nappes et bancs de roche brune
     pl = terre & (d < o["larg"] * (0.75 + 0.8 * br)) & (h < 3.6) & (o["fal"] < 0.62) & ~froid; m[pl] = MA.SABLE
     m[~terre] = MA.SABLE; m[~terre & (h < -9 + 6 * br)] = MA.GRAVIER; m[~terre & (o["fal"] > 0.6) & (d > -40)] = MA.GALETS
     lit = terre & (eau > -90); m[lit] = MA.GRAVIER; m[lit & (br > 0.05)] = MA.SABLE; m[lit & (h > eau - 1.6)] = MA.GALETS
@@ -355,7 +360,7 @@ def finir(o, m, g):
 
 
 COUL = np.array([(0.36, 0.49, 0.23), (0.50, 0.52, 0.28), (0.44, 0.34, 0.24), (0.52, 0.49, 0.45), (0.50, 0.49, 0.47), (0.82, 0.74, 0.55), (0.93, 0.95, 0.99), (0.76, 0.62, 0.42), (0.30, 0.40, 0.19), (0.38, 0.36, 0.25),
-                 (0.74, 0.65, 0.46), (0.47, 0.42, 0.25), (0.56, 0.56, 0.54), (0.75, 0.86, 0.95), (0.47, 0.46, 0.45), (0.30, 0.42, 0.16)], f32)
+                 (0.74, 0.65, 0.46), (0.47, 0.42, 0.25), (0.56, 0.56, 0.54), (0.75, 0.86, 0.95), (0.47, 0.46, 0.45), (0.30, 0.42, 0.16), (0.45, 0.41, 0.38)], f32)
 
 
 def empreinte(T, libre=None):
@@ -395,13 +400,16 @@ if __name__ == "__main__":
     CACHE.mkdir(exist_ok=True)
     if "refaire" in sys.argv: etape1(True)
     if "refaire" in sys.argv or "etape2" in sys.argv: etape2(True)
-    o, riv, ouvrages = etape3()
+    if "matieres" in sys.argv:                                           # matières, forêts et biomes seulement : le relief gardé
+        q = np.load(CACHE / "relief.npz"); o = {k: q[k] for k in q.files}; riv = pickle.load(open(CACHE / "rivieres.pkl", "rb")); ouvrages = None
+    else:
+        o, riv, ouvrages = etape3(); np.savez(CACHE / "relief.npz", **o)
     m, bi, fo, es, g = matieres(o); dire("matières")
     y, n, eau = finir(o, m, g)
     T = dict(h=y, n=n, eau=eau, mat=m, bio=bi, foret=fo, essence=es)
-    np.savez_compressed(ICI / "terrain.npz", **T); pickle.dump(riv, open(CACHE / "rivieres.pkl", "wb")); np.savez(CACHE / "relief.npz", h=o["h"], d=o["d"], g=g, e=o["e"], fal=o["fal"], froid=o["froid"], des=o["des"], mor=o["mor"], zw=o["zw"])
+    np.savez_compressed(ICI / "terrain.npz", **T); pickle.dump(riv, open(CACHE / "rivieres.pkl", "wb"))
     import json
-    json.dump(ouvrages, open(ICI / "ouvrages.json", "w"), indent=1)
+    if ouvrages is not None: json.dump(ouvrages, open(ICI / "ouvrages.json", "w"), indent=1)
     empreinte(T, o["libre"])
     dire("terrain.npz : sommet y %d, terre %.1f %%" % (y.max(), 100 * (o["d"] > 0).mean()))
     rendu(T); rendu(T, "rendu_zones", 1800, True); dire("images")

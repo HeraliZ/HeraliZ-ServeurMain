@@ -349,14 +349,6 @@ k.k.......EEEE.$
         cage(v, DX0 + 54, y, DZ0 + 5, 5, "south", 2, "d:beton_banche_escalier", "d:beton_piste")
     for n in (n1, n2):
         b.tremie(n, sauf={(3, 7), (4, 7), (53, 7), (54, 7)})
-    # ---- couloir doré : panneaux d'aluminium anodisé, plafond lumineux un sur deux
-    for x in range(DX0 + 1, DX1):
-        for y in range(11, 16):
-            for z in (DZ0, DZ0 + 4):
-                if "door" not in v.nom_de(x, y, z) and "porte" not in v.nom_de(x, y, z) and v.lire(x, y, z) > 1:
-                    v.pose(x, y, z, DORE if y < 15 else BET)
-        for z in range(DZ0 + 1, DZ0 + 4):
-            v.pose(x, 15, z, "glowstone" if x % 6 == 3 and z == DZ0 + 2 and alea.random() < .55 else "d:plafond_dalles")
     # ---- salle de commande ronde
     commande(v, alea, CX, DZ0 + 12)
     # lampes, câbles sous les plafonds
@@ -394,6 +386,17 @@ k.k.......EEEE.$
     v.pose(DX0 + 8, 11, DZ0 + 2, "d:jonchee[taille=grand]"), v.pose(DX0 + 40, 11, DZ0 + 2, "d:jonchee[taille=moyen]")
     v.meuble(DX0 + 34, 11, DZ0 + 3, "gaine_tombee", "east")
     return b
+
+
+def couloir_dore(v, alea):
+    """Panneaux d'aluminium anodisé sur les deux murs, plafond lumineux par endroits (posé en dernier : un des murs est celui du réacteur)."""
+    for x in range(DX0 + 1, DX1):
+        for y in range(11, 16):
+            for z in (DZ0, DZ0 + 4):
+                if "door" not in v.nom_de(x, y, z) and "porte" not in v.nom_de(x, y, z) and v.lire(x, y, z) > 1:
+                    v.pose(x, y, z, DORE if y < 15 else BET)
+        for z in range(DZ0 + 1, DZ0 + 4):
+            v.pose(x, 15, z, "glowstone" if x % 6 == 3 and z == DZ0 + 2 and alea.random() < .55 else "d:plafond_dalles")
 
 
 def commande(v, alea, cx, cz, y=10, r=7, h=5):
@@ -864,6 +867,8 @@ def radio_centrale(v, alea, o):
         reacteur(v, alea)
     if p in (None, 4):
         cheminee(v, alea)
+    if p in (None, 2):
+        couloir_dore(v, alea)
     if p in (None, 1):
         machines(v, TX0, 5, TZ0, TX1, 20, TZ1)
         machines(v, 32, 1, 71, 40, 5, 79)

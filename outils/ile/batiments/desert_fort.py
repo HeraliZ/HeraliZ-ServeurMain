@@ -453,7 +453,7 @@ M........M
     for x, z in ((31, 10), (33, 10), (35, 10), (37, 10), (39, 10)):                   # mâchicoulis : consoles sous la plate-forme
         for a, b, f in ((x, 10, "south"), (x + 1, 21, "north")):
             v.pose(a, 19, b, "d:pierre_sable_escalier[facing=%s,half=top]" % f)
-        for a, b, f in ((30, z + x - 20, "east"), (41, z + x - 21, "west")):
+        for a, b, f in ((30, x - 20, "east"), (41, x - 19, "west")):
             v.pose(a, 19, b, "d:pierre_sable_escalier[facing=%s,half=top]" % f)
     for y in (12, 16):
         D.bande(v, 31, 11, 40, 20, y, M, "d:pierre_sable_frise")
@@ -469,6 +469,10 @@ M........M
     v.meuble(33, 21, 12, "antenne_mobile", "south")
     for a in ("t4_sacs_sable",):
         v.conteneur(35, 21, 20, a, "north")
+    D.tapis(v, 35, 13, 37, 17, 1, "berbere")                                          # hall du commandement
+    v.meuble(33, 1, 14, "comptoir_accueil", "east"); v.meuble(33, 1, 15, "comptoir_accueil", "east"); v.meuble(32, 1, 13, "classeur_tombe", "south"); v.meuble(33, 1, 18, "banc_eglise", "north")
+    v.pose(32, 2, 16, "d:carte_murale_tactique[facing=east]"); v.meuble(37, 1, 18, "chaise_bois_renversee", "north"); v.pose(39, 1, 18, "d:jarre[taille=grand]")
+    v.meuble(33, 5, 18, "bibliotheque", "north"); v.meuble(36, 5, 18, "canape_use", "north"); D.tapis(v, 35, 15, 36, 17, 5, "kilim")
     # ------------------------------------------------------------------ poudrière : escalier sous le hall, antichambre, porte à carte bleue
     v.boite(12, -7, 6, 40, -1, 16, PS)
     v.vide(31, -4, 9, 34, -2, 11)

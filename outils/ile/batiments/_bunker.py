@@ -427,3 +427,116 @@ def suspension(s, x, z, y, long=3, axe="x", etat="A"):
     for k, (a, b) in enumerate(c):
         if k % 2 == 1 or long == 1:
             objet(v, a, Y, b, {"A": "d:neon_plafonnier", "E": "d:neon_plafonnier_eteint", "D": "d:neon_decroche"}[etat], "south" if axe == "x" else "east")
+
+
+# ------------------------------------------------------------------------------------------------ roche : piton, grottes
+def bruit3(alea, forme, taille):
+    """Bruit doux [y, z, x] entre -1 et 1 environ. taille : nombre ou (y, z, x)."""
+    t = (taille,) * 3 if not isinstance(taille, tuple) else taille
+    g = alea.normal(size=[int(math.ceil(n / k)) + 3 for n, k in zip(forme, t)]).astype(np.float32)
+    o = g
+    for ax, (n, k) in enumerate(zip(forme, t)):
+        i = np.arange(n) / k + alea.random()
+        j = np.floor(i).astype(int)
+        u = (i - j).astype(np.float32)
+        u = (u * u * (3 - 2 * u)).reshape([-1 if q == ax else 1 for q in range(3)])
+        o = np.take(o, j, ax) * (1 - u) + np.take(o, j + 1, ax) * u
+    return o
+
+
+def roche(alea, forme):
+    """Tableau d'identifiants de roche de falaise [y, z, x] : pierre, andésite, tuf par grandes veines (mêmes matières que les falaises de l'île)."""
+    n = bruit3(alea, forme, (4, 11, 11)) + 0.35 * bruit3(alea, forme, 3)
+    a, b = np.quantile(n[::2, ::3, ::3], (0.62, 0.90))
+    return np.where(n < a, B.ID("stone"), np.where(n < b, B.ID("andesite"), B.ID("tuff"))).astype(np.uint16)
+
+
+def grotte(v, alea, x0, z0, x1, z1, f, h, amp=2.0, dome=3.0, sol=None, bord="gravel", nom=""):
+    """Salle taillée dans la roche : contour irrégulier autour du rectangle (jusqu'à `amp` blocs au-delà), voûte qui se resserre en haut. Renvoie une Salle (rectangle utile)."""
+    m = int(math.ceil(amp)) + 1
+    X0, X1, Z0, Z1 = x0 - m, x1 + m, z0 - m, z1 + m
+    z, x = np.mgrid[Z0:Z1 + 1, X0:X1 + 1]
+    d = np.maximum(np.maximum(x0 - x, x - x1), np.maximum(z0 - z, z - z1)).astype(float)
+    coin = np.hypot(np.maximum(np.maximum(x0 + 2.5 - x, x - x1 + 2.5), 0), np.maximum(np.maximum(z0 + 2.5 - z, z - z1 + 2.5), 0)) - 2.5
+    d = np.maximum(d, coin)
+    n = bruit3(alea, (h + 1, Z1 - Z0 + 1, X1 - X0 + 1), (3.5, 5.0, 5.0))
+    for k in range(1, h + 1):
+        ouvert = d <= amp * (0.45 + 0.75 * n[k]) - dome * (k / h) ** 4
+        if k <= 3:
+            ouvert |= d <= 0
+        s = v.a[f + k + v.cave, Z0:Z1 + 1, X0:X1 + 1]
+        s[ouvert] = 1
+        if k == 1:
+            bas = ouvert.copy()
+    s = v.a[f + v.cave, Z0:Z1 + 1, X0:X1 + 1]
+    if sol:
+        s[bas] = B.ID(bord)
+        s[bas & (d <= -0.6 + 0.8 * n[0])] = B.ID(sol)
+    g = Salle.__new__(Salle)
+    g.v, g.x0, g.z0, g.x1, g.z1, g.f, g.h, g.nom, g.murs, g.bas, g.dalle = v, x0, z0, x1, z1, f, h, nom, "stone", None, sol
+    if nom:
+        v.notes.setdefault("pieces", []).append({"p": [x0, f + 1, z0], "q": [x1, f + h, z1], "nom": nom})
+    return g
+
+
+def suspendu(v, x, y, z, etat="A", face="south", plafond=40):
+    """Tube sous une plaque de tôle pendue par une chaîne jusqu'à la roche."""
+    if not v.libre(x, y, z):
+        return
+    v.pose(x, y + 1, z, "d:tole_larmee_dalle[type=bottom]")
+    q = y + 2
+    while q < y + plafond and v.dedans(x, q, z) and v.libre(x, q, z):
+        v.pose(x, q, z, "chain[axis=y]")
+        q += 1
+    objet(v, x, y, z, {"A": "d:neon_plafonnier", "E": "d:neon_plafonnier_eteint", "D": "d:neon_decroche", "U": "d:lampe_urgence"}[etat], face)
+
+
+def combler(v, tours=4, maxi=70, matiere=None):
+    """Comble les corniches de roche où l'on tiendrait sans pouvoir y monter (caprices des parois de grotte) : le contrôle ne trouve plus d'endroit sans accès."""
+    ok = [B.ID(k) for k in ("stone", "andesite", "tuff", "gravel", "cobblestone", "deepslate")] + ([B.ID(matiere)] if matiere else [])
+    for _ in range(tours):
+        v.avis_garde = list(v.avis)
+        v.controler(False)
+        A = v.a
+        H = A.shape[0]
+        plein = np.array([B.famille(i)[1] for i in range(len(B.NOMS))])
+        sol = np.zeros(A.shape, bool)
+        sol[1:] = plein[A[:-1]]
+        t = (A == 1) & sol & ~v.vu
+        t[:-1] &= A[1:] == 1
+        from scipy import ndimage as nd
+        lab, n = nd.label(t, structure=np.array([[[0, 0, 0], [0, 0, 0], [0, 0, 0]], [[0, 1, 0], [1, 1, 1], [0, 1, 0]], [[0, 0, 0], [0, 0, 0], [0, 0, 0]]]))
+        if not n:
+            return
+        taille = np.bincount(lab.ravel())
+        fait = 0
+        for y, z, x in np.argwhere(t):
+            if taille[lab[y, z, x]] <= maxi and y > 0 and int(A[y - 1, z, x]) in ok:
+                A[y, z, x] = A[y - 1, z, x]
+                fait += 1
+        if not fait:
+            return
+
+
+def oublier(v, x0, y0, z0, x1, y1, z1):
+    """Rend au terrain l'air posé dans cette boîte (dessus d'un toit, vide devant une falaise)."""
+    s = v.boite_vue(x0, y0, z0, x1, y1, z1)
+    s[s == 1] = 0
+
+
+def etancher(v, x0, y0, z0, x1, y1, z1, epais=3, matiere="stone"):
+    """Aucun jour dans la voûte : autour de l'air creusé dans cette boîte, tout ce qui n'a jamais été posé devient de la roche (sur `epais` blocs)."""
+    from scipy import ndimage as nd
+    a = v.a[max(0, y0 + v.cave):y1 + v.cave + 1, max(0, z0):z1 + 1, max(0, x0):x1 + 1]
+    pres = nd.binary_dilation(a == 1, iterations=epais)
+    a[pres & (a == 0)] = B.ID(matiere)
+
+
+def paroi(v, x0, y0, z0, x1, y1, z1, table, epais=1):
+    """Dans cette boîte, les roches qui touchent l'air creusé changent de matière (table : {ancienne: nouvelle}) : parois intérieures plus froides que la falaise."""
+    from scipy import ndimage as nd
+    a = v.a[max(0, y0 + v.cave):y1 + v.cave + 1, max(0, z0):z1 + 1, max(0, x0):x1 + 1]
+    pres = nd.binary_dilation(a == 1, iterations=epais)
+    b = a.copy()
+    for k, w in table.items():
+        a[pres & (b == B.ID(k))] = B.ID(w)

@@ -175,6 +175,8 @@ def disposer(T):
     bos = ch(95.0, 301); p = np.maximum(p, np.where(vert & (bos > 0.21), 0.42 * lisse(0.21, 0.32, bos), np.where(vert, 0.010, 0)))
     rive = lisse(9, 3, deau[z, x]) * (h[z, x] - 62 < 45); p = np.maximum(p, np.where(vert, 0.16 * rive * lisse(-0.05, 0.15, ch(60.0, 302)), 0))      # saules et aulnes le long de l'eau
     des = (np.isin(m, (MA.SABLE, MA.SABLE_TASSE)) & np.isin(T["bio"][z, x], (8, 9))) | ((T["bio"][z, x] == 9) & (deau[z, x] < 20)); p = np.where(des, np.maximum(0.30 * lisse(16, 5, deau[z, x]) * lisse(-0.10, 0.10, ch(70.0, 303)), 0.0006), p)
+    chaud = nd.gaussian_filter((T["bio"][2::4, 2::4] == 8).astype(f32), 26); pla = (T["bio"][z, x] == 2) & (m == MA.SABLE) & (chaud > 0.03)          # plages chaudes, près du désert
+    p = np.where(pla, 0.075 * lisse(-0.05, 0.15, ch(80.0, 307)), p); des = des | pla
     mo = (m == MA.HERBE_MORTE) | ((T["bio"][z, x] == 14) & np.isin(m, (MA.TERRE, MA.HERBE_MORTE))); p = np.where(mo, np.maximum(0.55 * lisse(0.04, 0.30, ch(110.0, 304)), 0.015), p)
     ne = (m == MA.NEIGE) & (T["bio"][z, x] == 10); p = np.where(ne, 0.50 * lisse(0.02, 0.22, ch(150.0, 305, 4)) * lisse(48, 30, alt), p)
     e = np.where(des, 7, np.where(mo, 6, np.where(ne, 8, e)))
@@ -388,13 +390,15 @@ def chiffres(T):
     P, F = disposer(T), formes(); inv = {i + q: k for k, l in F["idx"].items() for i in l for q in range(F["quarts"][i])}; c = {}
     for i, n in zip(*np.unique(P[:, 2], return_counts=True)): c[inv[i]] = c.get(inv[i], 0) + int(n)
     print(len(P), "plantes :", c)
-    fe, he = np.zeros((256, 256), np.int64), np.zeros((256, 256), np.int64); plantes = None
+    fe, he, ar, fa = (np.zeros((256, 256), np.int64) for _ in range(4)); t = P[(P[:, 4] == 0)]; np.add.at(ar, (t[:, 1] >> 4, t[:, 0] >> 4), 1); np.add.at(fa, (P[:, 1] >> 4, P[:, 0] >> 4), F["faces"][P[:, 2]])
     for z in range(-O, O, 512):
         for x in range(-O, O, 512):
             A = planter(T, x, z, 512, 512); f = np.array(["_leaves" in B.NOMS[i] for i in range(len(B.NOMS))]); g = np.array([B.NOMS[i].split("[")[0].split(":")[-1] in ("grass", "fern", "tall_grass", "large_fern", "dandelion", "azure_bluet", "oxeye_daisy", "cornflower", "dead_bush", "seagrass", "tall_seagrass") for i in range(len(B.NOMS))])
             i, j = (A[:, 2] + O) >> 4, (A[:, 0] + O) >> 4; np.add.at(fe, (i, j), f[A[:, 3]]); np.add.at(he, (i, j), g[A[:, 3]])
-    for n, v in (("feuilles", fe), ("herbes", he)):
+    for n, v in (("arbres", ar), ("feuilles", fe), ("herbes", he), ("faces des modèles 3D", fa)):
+        if not v.any(): continue
         w = v[v > 0]; print("%s par tronçon : total %d, tronçons %d, médiane %.0f, 90 %% %.0f, 99 %% %.0f, max %d" % (n, v.sum(), len(w), np.median(w), np.percentile(w, 90), np.percentile(w, 99), w.max()))
+        q = nd.uniform_filter(v.astype(np.float64), 7); i, j = np.unravel_index(q.argmax(), q.shape); print("    le plus dense (carré de 7 tronçons, 112 blocs) : %.1f par tronçon en moyenne, autour de (%d, %d)" % (q.max(), j * 16 + 8 - O, i * 16 + 8 - O))
 
 
 def decoupage(T, x=-1200, z=1350):

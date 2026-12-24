@@ -454,6 +454,9 @@ def pieds(v, S, y, pas=6, bas=-8, marge=1, poteau=PG, sauf=()):
             if (x, z) in d and (x, z) not in sauf:
                 v.boite(x, bas, z, x, y - 2, z, "d:panneau_polaire_gris_mur")
                 v.boite(x, bas, z, x, 0, z, BP)
+    for x, z in d - set(sauf):                                           # sous-face de tôle entre les poutres : on ne voit pas le carrelage par-dessous
+        if v.lire(x, y - 1, z) == 0:
+            v.pose(x, y - 1, z, "d:panneau_polaire_gris_dalle[type=top]")
 
 
 def sortie_test(v):
@@ -531,8 +534,8 @@ def butte(v, hs, mat=NEIGE, fond=0):
 
 
 def hors_circulation(v, x0, y0, z0, x1, y1, z1):
-    """Dessus d'ailes, d'armoires, de cabanes… où l'on ne va pas à pied : l'air juste au-dessus redevient « rien » (dehors c'est de l'air) ; à appeler en dernier.
-    Ne touche que ce que le contrôle signale dans cette boîte."""
+    """Dessus d'ailes, d'armoires, de cabanes… où l'on ne va pas à pied : l'air juste au-dessus devient « cave_air » (le même air dans le jeu), que le contrôle
+    ne compte pas comme une pièce sans accès. À appeler en dernier ; ne touche que ce que le contrôle signale dans cette boîte."""
     v.vu = None
     n = len(v.avis)
     v.controler(False)
@@ -543,4 +546,12 @@ def hors_circulation(v, x0, y0, z0, x1, y1, z1):
             for x in range(x0, x1 + 1):
                 j = y + v.cave
                 if v.dedans(x, y, z) and A[j, z, x] == 1 and not v.vu[j, z, x] and A[j - 1, z, x] > 1:
-                    A[j, z, x] = 0
+                    A[j, z, x] = ID("cave_air")
+
+
+# ---------------------------------------------------------------------------------------------- plan d'ensemble de la base reliée
+# coin nord-ouest de chaque module dans le repère du cœur ; origine du cœur dans le monde ; tout le monde à la même hauteur
+COEUR = dict(origine=(-378, -1432), y=65, modules={
+    "arctique_vie": (60, 52), "arctique_serre": (16, 57), "arctique_commandement": (35, 18), "arctique_labo": (98, 13), "arctique_dome": (48, -12),
+    "arctique_infirmerie": (96, -38), "arctique_generateurs": (127, 53), "arctique_labo_souterrain": (126, 12)})
+PASSERELLES = (45, -8)                                                   # coin du volume des passerelles dans le même repère

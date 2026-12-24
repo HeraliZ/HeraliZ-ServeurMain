@@ -37,7 +37,7 @@ def station_service(v, alea, o):
     v.boite(1, 0, oz + 13, 44, 0, 36, "black_wool")                  # piste en bitume, îlots
     N = b.etage(BOUTIQUE, 0, 4, BOU, sol="d:linoleum_gris", bas=1, casse=0.2, planches=0.2)
     b.sol(1, 1, 7, 3, 0, "smooth_stone")
-    b.terrasse(N, 5, "gravel", 0, P["dalle"], teinte, corniche=False)
+    b.terrasse(N, 5, "smooth_stone", 0, P["dalle"], teinte, corniche=False)
     b.ventilation(15, 3, 6)
     # auvent
     z0, z1, x0, x1 = oz + 16, oz + 27, ox + 1, ox + 24
@@ -48,7 +48,7 @@ def station_service(v, alea, o):
                 v.pose(x, 6, z, teinte)
                 v.pose(x, 7, z, "polished_deepslate_slab[type=bottom]")
             else:
-                v.pose(x, 7, z, "gravel" if alea.random() < 0.0 else "smooth_stone_slab[type=bottom]")
+                v.pose(x, 7, z, "smooth_stone_slab[type=bottom]")
     for x in (ox + 5, ox + 20):
         for z in (oz + 18, oz + 25):
             pass

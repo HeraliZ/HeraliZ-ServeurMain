@@ -124,10 +124,11 @@ def cinema(v, alea, o):
             v.pose(X(x), y, Z(31), "air")
             v.pose(X(x), y, Z(30), "glass_pane" if alea.random() > 0.1 else "air")
     # toits
-    b.terrasse(N, 10, "gravel", 1, P["dalle"], P["mur"])
+    b.terrasse(N, 10, "smooth_stone", 1, P["dalle"], P["mur"])
     b.ventilation(6, 6, 11)
     b.ventilation(20, 6, 11)
     b.chainage(N, 2, 9)
+    b.pilastres(N, 1, 9)
     # marquise, enseigne, affiches
     zf = Z(31)
     v.boite(X(6), 5, zf + 1, X(23), 5, zf + 4, "smooth_stone")
@@ -171,16 +172,16 @@ COFFRES = """
 BANQUE = """
 ##oo##oo###hh###oo##oo####
 #jj..k.+t.+....+.jj..K..K#
-#.c....+l.+....+..c......#
-#....*.d..+....+.....*...#
+o.c....+l.+....+..c......o
+o....*.d..+....+.....*...o
 #KK..C.++++....+.CC...TT.#
 #+++d+++..+....+++++d+++++
 #........*..............*#
 #...jj..jj..jj..jj.......#
 #...c...z...c...c....v...#
 #.gggggg.ggg.ggggggggggg.#
-#........................#
-#........v...............#
+o........................o
+o........v...............o
 #p.....................p.#
 #..C.TT..%......%..TT.C..#
 #XX......................#
@@ -195,8 +196,8 @@ def banque(v, alea, o):
     b = Ville(v, o.get("palette", ("pierre_beige", "pierre_grise")[int(alea.integers(2))]), 3, 3)
     P, ox, oz = b.P, b.ox, b.oz
     P.update(porte="d:porte_cloutee_sombre", porte_int="dark_oak_door", sol="c:damier_marbre", poteau="quartz_pillar")
-    b.etage(COFFRES, -5, 4, BAN, sol="smooth_stone", mur="smooth_stone", dedans="d:beton_banche", cloison="d:beton_banche", casse=0)
-    for y in range(-4, 0):                                           # blindage de la salle des coffres, passage découpé au chalumeau
+    b.etage(COFFRES, -5, 3, BAN, sol="smooth_stone", plafond="smooth_stone", mur="smooth_stone", dedans="d:beton_banche", cloison="d:beton_banche", casse=0)
+    for y in range(-4, -1):                                          # blindage de la salle des coffres, passage découpé au chalumeau
         for z in range(0, 9):
             v.pose(ox, y, oz + z, "d:tole_larmee")
             if v.lire(ox + 10, y, oz + z) > 1 and z != 6:
@@ -209,19 +210,17 @@ def banque(v, alea, o):
     b.sol(1, 1, 6, 4, 0, "d:parquet_sombre")
     b.sol(16, 1, 24, 4, 0, "d:parquet_sombre")
     b.sol(8, 1, 9, 5, 0, "d:carrelage_blanc")
-    b.escalier(11, 7, -5, 5, "north", 2, "stone_brick_stairs", "smooth_stone", premier=True) if False else None
     # escalier droit de deux de large, du couloir derrière les guichets vers les coffres
-    v.volee(ox + 13, -4, oz + 6, "north", 5, "stone_brick_stairs", 2) if False else None
     v.volee(ox + 11, -4, oz + 5, "north", 5, "stone_brick_stairs", 2)
     v.volee(ox + 11, -4, oz + 5, "north", 5, "stone_brick_stairs", 2)
     b.chainage(r, 2, 6)
-    b.terrasse(r, 7, "gravel", 2, P["dalle"], P["cadre"])
+    b.terrasse(r, 7, "smooth_stone", 2, P["dalle"], P["cadre"])
     zf = oz + 17
     v.boite(ox + 6, 0, zf + 1, ox + 19, 0, zf + 4, "smooth_stone")
     for x in (7, 10, 15, 18):
         b.colonne(ox + x, zf + 3, 1, 6, "quartz_pillar", P["cadre"], P["cadre"])
     v.boite(ox + 6, 7, zf + 1, ox + 19, 7, zf + 3, P["cadre"])
-    v.toit_pentes(ox + 6, zf + 1, ox + 19, zf + 3, 8, P["toit"], "z", P["cadre"], debord=0, faitage=P["toit_plein"])
+    v.toit_pentes(ox + 6, zf + 1, ox + 19, zf + 3, 8, P["toit"], "z", P["cadre"], debord=0, faitage=avec(P["toit_dalle"], type="bottom"), pente=0.5)
     b.fondations(r)
     b.user(2, 6, 0.05)
     v.entree(ox + 12, zf + 5, "south", 1)
@@ -298,7 +297,7 @@ def bibliotheque(v, alea, o):
     for X, Z, n, c in b.coque(e):
         v.pose(X, 10, Z, P["cadre"])
     b.corniche(e, 10)
-    b.terrasse(e, 10, "gravel", 1, P["dalle"], P["cadre"], corniche=False)
+    b.terrasse(e, 10, "smooth_stone", 1, P["dalle"], P["cadre"], corniche=False)
     for z in range(3, 12):                                           # verrière à deux pans
         for x in range(6, 14):
             v.pose(ox + x, 10, oz + z, "air")

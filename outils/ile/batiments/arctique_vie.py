@@ -147,7 +147,7 @@ def arctique_vie(v, alea, o):
     meubler(v, 4, y + 1, 9, """
         29 8 e d:armoire_combinaisons ; 29 9 e casier_militaire ; 29 10 e t5_casier_militaire_ouvert ; 29 11 e casier_militaire ; 29 12 e t4_casier_militaire ; 32 12 n t4_caisse_rangers
         31 12 n t4_paquetage ; 33 8 o d:skis_croises ; 35 12 e d:skis_croises ; 38 12 o t4_sac_a_dos ; 38 8 o extincteur_mural
-        40 8 s machine_a_laver ; 41 8 . =d:tole_larmee ; 43 9 o machine_a_laver ; 43 10 o machine_a_laver ; 43 12 n t1_panier_linge ; 40 12 e d:cartons ; 40 10 e t4_cantine
+        40 8 s machine_a_laver ; 41 8 . =d:tole_larmee ; 43 9 o machine_a_laver ; 43 10 o machine_a_laver ; 43 12 n t1_panier_linge ; 40 12 e d:cartons ; 43 11 o t4_cantine
         37 1 s toilettes ; 39 1 s toilettes ; 39 3 o lavabo_colonne ; 39 3 o miroir_mural 1 ; 41 1 s douche ; 43 1 s douche ; 43 3 o lavabo_colonne ; 43 3 o miroir_mural 1
         40 5 s radiateur_mural""".replace("40 12 e d:cartons ;", "40 11 e t3_etagere_vetements ;").replace("41 8 . =d:tole_larmee ;", ""))
     for i, j in ((31, 6), (38, 6), (42, 10), (36, 10), (31, 10)):

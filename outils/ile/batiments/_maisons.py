@@ -115,12 +115,11 @@ class Etage:
                     e = None
                     if k == ":":
                         e = s.cloison2
-                    else:                                                # papier peint de la pièce voisine (jamais son carrelage)
-                        for a, b in VEC.values():
-                            r = s.c(i + a, j + b) not in MURS + " ,|:DO" and s.piece_de(i + a, j + b)
-                            if r and len(r) > 6 and r[6] and r[6] not in CARREAUX:
-                                e = r[6]
-                                break
+                    elif k == "|":                                       # papier peint entre deux chambres ; côté couloir (pièce sans papier) : cloison unie
+                        r = [q_ for q_ in (s.c(i + a, j + b) not in MURS + " ,|:DO" and s.piece_de(i + a, j + b) for a, b in VEC.values()) if q_]
+                        m_ = [q_[6] for q_ in r if len(q_) > 6 and q_[6] and q_[6] not in CARREAUX]
+                        if m_ and all(len(q_) > 6 and q_[6] for q_ in r):
+                            e = m_[0]
                     s._paroi(x, y, z, e)
                 elif k == "v":
                     v.boite(x, y, z, x, y + h - 1, z, "air")
@@ -144,7 +143,6 @@ class Etage:
         e = e or s.p.cloison
         bas, haut = e if isinstance(e, tuple) else (e, e)
         s.v.boite(x, y + 1, z, x, y + s.h - 1, z, haut)
-        s.v.pose(x, y, z, haut)
         if bas != haut:
             s.v.pose(x, y + 1, z, bas)
 
@@ -212,6 +210,8 @@ class Etage:
             X, Z = x + dx * i, z + dz * i
             for j in range(h):
                 v.pose(X, y + j, Z, "air" if large else p.vitre)
+            if appui and "papier_peint" in v.nom_de(X, y - 1, Z):         # sous une fenêtre : lambris peint, jamais du papier sur l'appui
+                v.pose(X, y - 1, Z, "d:lambris_blanc")
             if s.double:
                 A, C = X + ox, Z + oz
                 for j in range(h):
@@ -280,7 +280,21 @@ class Etage:
                             q.append(n)
                 for e in s.m[k] if isinstance(s.m[k], list) else [s.m[k]]:
                     s._un(e, grp)
+                if k in "kqQ":
+                    s._haut_cuisine(k, i, j)
         return s
+
+    def _haut_cuisine(s, k, i, j):
+        """Placard au-dessus d'un plan de travail, hotte au-dessus de la cuisinière, s'il y a un vrai mur derrière."""
+        v, x, y, z = s.v, s.x0 + i, s.y + 1, s.z0 + j
+        n = v.nom_de(x, y, z)
+        f = B.decouper(n)[1].get("facing") if n else None
+        if not f or not v.libre(x, y + 1, z) or not v.libre(x, y + 2, z):
+            return
+        dx, dz = VEC[f]
+        a = v.lire(x - dx, y + 1, z - dz)
+        if a > 1 and B.DEFS[B.base(a)]["plein"] and v.lire(x, y + 2, z) == 1:
+            v.meuble(x, y + 1, z, "cuisine_hotte" if k in "qQ" else "cuisine_meuble_haut", f)
 
     def _un(s, e, grp):
         v = s.v

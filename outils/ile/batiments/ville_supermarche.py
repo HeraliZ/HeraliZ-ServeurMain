@@ -69,7 +69,7 @@ def supermarche(v, alea, o):
     for x in (6, 16, 26):
         for z in (10, 21, 27):
             b.colonne(ox + x, oz + z, 1, 6, "smooth_stone")
-    b.terrasse(N, 7, "gravel", 1, P["dalle"], P["cadre"], corniche=False)
+    b.terrasse(N, 7, "smooth_stone", 1, P["dalle"], P["cadre"], corniche=False)
     for x in (4, 12, 20, 28):
         for z in range(12, 20):
             for k in (0, 1):

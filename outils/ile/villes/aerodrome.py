@@ -15,7 +15,7 @@ AX0, AX1, AZ0, AZ1 = -122, 292, -958, -899                           # aire de s
 # route publique : de la porte de la N11 (ouest) à celle de la N5 (est)
 ROUTE = [(-258.2, -963.9), (-238, -945), (-216, -916), (-188, -886), (-148, -861), (-102, -845), (-52, -838), (-4, -839), (44, -842), (92, -837), (136, -829), (180, -826), (224, -830), (268, -838), (310, -846), (346, -853),
          (377.3, -858.2)]
-ACCES_TOUR = [(-47, -838), (-48.5, -850), (-48, -866), (-47, -872)]
+ACCES_TOUR = [(-47, -838), (-48.5, -848), (-48, -858), (-47.5, -866)]
 PORTAIL = [(118, -833), (113, -843), (107, -852), (101, -866), (98, -882), (101, -898)]
 
 
@@ -32,6 +32,10 @@ POSES = [["aero_tour_controle", 0, -62, -901, 0, {"y": Y}],
          ["aero_hangar_entretien", 0, 237, -903, 2, {"y": Y}],
          ["avion_transport", 0, 168, -948, 1, {"y": Y, "route": 1}],
          ["avion_chasse_abime", 0, 62, -1016, 1, {"y": Y, "route": 1}]]
+
+VUES = [["piste_ouest", -185, "+1.7", -1012, 270, 2], ["survol", 60, "+80", -760, 180, 30], ["aire_hangars", 80, "+6", -950, 310, 6], ["aerogare_rue", 40, "+1.7", -846, 180, 0], ["tour_et_aerogare", 125, "+25", -1000, 60, 14],
+        ["chasseur", 92, "+1.7", -1000, 120, 4], ["transport", 148, "+1.7", -930, 270, 2], ["cratere", 196, "+1.7", -1002, 180, 16], ["vigie_dedans", -33.5, 103.62, -891.5, 20, 6], ["aerogare_hall", 46.5, 77.62, -881.7, 130, 2],
+        ["hangar_arche_dedans", 138.5, 77.62, -897.0, 0, 0], ["hangar_charpente_dedans", 195.0, 78.6, -893.0, 0, 0], ["soute_rouge", 185.5, 77.62, -878.5, 15, 2], ["hangar_entretien_galerie", 248.5, 82.62, -868.5, 225, 20]]
 
 
 def sol():
@@ -83,7 +87,7 @@ def sol():
     t.peindre(park & (((t.zz <= -863) | (t.zz >= -856)) & (t.xx % 5 == 4)), P.BLANC)
     acc = t.rect(34, -851, 41, -846)
     t.peindre(acc, P.ASPHALTE)
-    t.peindre(t.rect(18, -871, 58, -869), "smooth_stone")
+    t.peindre(t.rect(18, -874, 58, -869), "smooth_stone")
     return t, tout | bord | park | acc
 
 
@@ -97,7 +101,7 @@ def amenager(T, poses):
     c = (slice(t.z0 + O, t.z1 + O + 1), slice(t.x0 + O, t.x1 + O + 1))
     occ = T["occupe"][c]
     libre = ~np.isin(occ, (1, 2, 4))                                 # chaussées et trottoirs du réseau : on n'y touche pas
-    v = Volume(t.forme[1], 16, t.forme[0], cave=1, nom="sol_aerodrome")
+    v = Volume(t.forme[1], 16, t.forme[0], cave=4, nom="sol_aerodrome")
     bati = np.zeros(t.forme, bool)
     for p in poses:
         if p.get("ville") != "aerodrome":
@@ -112,7 +116,7 @@ def amenager(T, poses):
     large = nd.binary_dilation(m, iterations=6) & (occ == 0)         # bande dégagée autour du revêtement
     occ[large] = 7
     pk = k & ~bati
-    v.a[1][pk] = t.m[pk]
+    v.a[v.cave][pk] = t.m[pk]
     X, Z = -t.x0, -t.z0
     P.balises(v, t, XA, XB, ZC, LARGE)
     # clôture, avec brèches ; portails laissés aux routes
@@ -138,11 +142,9 @@ def amenager(T, poses):
                     p = int(round((1 - (d / (ry + 0.6)) ** 2) * 2.2))
                     if p:
                         T["h"][z + O, x + O] = Y - p
-                        v.pose(x + X, 0, z + Z, "air")
-                        if p > 1:
-                            v.pose(x + X, -1, z + Z, "air")
-                        if p == 1:
-                            v.pose(x + X, -1, z + Z, "coarse_dirt")
+                        for q in range(p):
+                            v.pose(x + X, -q, z + Z, "air")
+                        v.pose(x + X, -p, z + Z, "coarse_dirt" if al.random() < 0.7 else "gravel")
                     else:
                         v.pose(x + X, 0, z + Z, "gravel" if al.random() < 0.6 else "coarse_dirt")
     pts, loot = P.vers_points(v, t.x0, Y, t.z0)

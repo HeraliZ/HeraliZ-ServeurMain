@@ -56,6 +56,9 @@ def ecrire(n, pr):
     return n + ("[" + ",".join("%s=%s" % (k, pr[k]) for k in sorted(pr)) + "]" if pr else "")
 
 
+_DITS = set()
+
+
 def etat(s):
     """État complet et contrôlé (faute de frappe : BlocInconnu avec les noms proches)."""
     r = _CACHE.get(s)
@@ -66,6 +69,12 @@ def etat(s):
     if d is None:
         import difflib
         raise BlocInconnu("%s : bloc inconnu ; proches : %s" % (s, ", ".join(difflib.get_close_matches(n, DEFS, 6, 0.5))))
+    if n.startswith("heraliz_decors:"):                               # nos blocs neufs évoluent : une propriété retirée est ignorée (dite une fois)
+        for k in [k for k in pr if k not in d["p"]]:
+            if (n, k) not in _DITS:
+                _DITS.add((n, k))
+                print("! %s : propriété %s ignorée (il a : %s)" % (n, k, ", ".join(d["p"]) or "aucune"))
+            pr.pop(k)
     for k, v in pr.items():
         if k not in d["p"]:
             raise BlocInconnu("%s : pas de propriété %s (%s)" % (s, k, ", ".join(d["p"]) or "aucune"))

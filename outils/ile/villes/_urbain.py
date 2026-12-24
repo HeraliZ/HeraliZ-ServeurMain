@@ -213,7 +213,7 @@ class Ville:
         r.o = o
         return r
 
-    def place(s, nom, poly, mat="pave", y=None):
+    def place(s, nom, poly, mat="paves", y=None):
         s.places.append(dict(nom=nom, poly=[[float(a), float(b)] for a, b in poly], mat=mat, y=y))
 
     def masque(s, poly):
@@ -228,7 +228,7 @@ class Ville:
     def voies(s):
         """Les voies de la ville, au format de l'assembleur (axes déjà lissés, un point tous les deux blocs)."""
         l = [{"classe": r.classe, "nom": r.nom, "points": [[round(float(a), 2), round(float(b), 2)] for a, b in np.concatenate([r.P[:-1:4], r.P[-1:]])], **r.o} for r in s.rues.values()]
-        return l + [{k: v for k, v in dict(classe="place", nom=p["nom"], mat=p["mat"], points=p["poly"], y=p["y"]).items() if v is not None} for p in s.places]
+        return l
 
     def tracer(s, bavard=True):
         """Calcule l'emprise exacte des voies avec l'outil de l'équipe des routes (coins arrondis, trottoirs, talus, ponts, voie ferrée)."""
@@ -245,6 +245,10 @@ class Ville:
         s.D = nd.distance_transform_edt((s.zv == 0) & ~s.rail).astype(np.float32)
         s.noneau = nd.distance_transform_edt(~s.eau).astype(np.float32)
         s.zv[s.rail & (s.zv == 0)] = 5
+        for p in s.places:                                            # places : dallées par nous, en nappe souple entre les trottoirs
+            p["m"] = s.masque(p["poly"]) & ((s.zv == 0) | (s.zv == 4)) & ~s.eau
+            s.zv[p["m"]] = 7
+        s.D = nd.distance_transform_edt(s.zv == 0).astype(np.float32)
         if bavard:
             for r in s.rues.values():
                 d = r.droit()
@@ -512,10 +516,10 @@ SOLS = [
     ("pelouse", 0, None, (118, 156, 80)),
     ("gravier", 3, None, (164, 158, 146)),
     ("terre", 2, None, (134, 112, 84)),
-    ("dalles", None, ("smooth_stone", "d:couche_trottoir"), (186, 182, 172)),
-    ("paves", None, ("stone_bricks", None), (150, 146, 138)),
-    ("beton", None, ("d:beton_banche", "d:couche_beton"), (170, 166, 154)),
-    ("asphalte", None, ("green_wool", "d:couche_asphalte_use"), (92, 92, 94)),
+    ("dalles", None, ("d:couche_trottoir[niveau=8]", "d:couche_trottoir"), (186, 182, 172)),
+    ("paves", None, ("d:couche_pave[niveau=8]", "d:couche_pave"), (150, 146, 138)),
+    ("beton", None, ("d:couche_beton[niveau=8]", "d:couche_beton"), (170, 166, 154)),
+    ("asphalte", None, ("d:couche_asphalte_use[niveau=8]", "d:couche_asphalte_use"), (92, 92, 94)),
     ("labour", None, ("farmland[moisture=7]", None), (92, 66, 44)),
     ("litiere", 8, None, (104, 110, 66)),
     ("sable", 5, None, (222, 206, 160)),
@@ -527,7 +531,7 @@ SOLS = [
     ("piste_stade", None, ("purple_concrete", None), (176, 92, 80)),
     ("dalle_sable", None, ("d:dallage_sable", None), (205, 180, 130)),
     ("eau", None, None, (80, 128, 160)),
-    ("neuf", None, ("black_wool", "d:couche_asphalte"), (70, 70, 74)),
+    ("neuf", None, ("d:couche_asphalte[niveau=8]", "d:couche_asphalte"), (70, 70, 74)),
 ]
 SOL = {n[0]: i for i, n in enumerate(SOLS)}
 # (nom, couleur du plan) ; la pile de blocs est donnée par `pile_cloture`
@@ -607,6 +611,7 @@ class Dessin:
         s.sol = np.zeros((v.H, v.W), np.uint8)
         s.cloture = np.zeros((v.H, v.W), np.uint8)
         s.libre = np.ones((v.H, v.W), bool)                         # rien de posé dans la case
+        s.nappe = np.zeros((v.H, v.W), bool)                         # sol tendu entre ses bords (places, parkings, cours)
         s.obj, s.plats, s.canaux = [], [], []
 
     def objet(s, *e):
@@ -787,6 +792,9 @@ def parcelles(s, reste_max=170):
             lot[c][t & (lab != g)] = 0
     s.lot = lot
     s.des = Dessin(s)
+    for p in s.places:
+        s.des.sol[p["m"]] = SOL[p["mat"]]
+        s.des.nappe[p["m"]] = True
     for b in s.b:                                                     # cases tenues par les murs
         f = fiche(b["nom"], b["graine"], b["q"], {k: o for k, o in b["opts"].items() if k not in ("chevauche", "route", "y")})
         i, j = b["x"] - s.x0, b["z"] - s.z0
@@ -849,7 +857,7 @@ def sauver(s):
     d = {"voies": voies, "poses": poses, "x0": s.x0, "z0": s.z0, "objets": s.des.obj, "plats": s.des.plats, "canaux": s.des.canaux, "fini": time_()}
     (ICI / ("_%s.json" % s.id)).write_text(json.dumps(d, ensure_ascii=False))
     q = getattr(s.des, "quai", np.zeros((1, 1), np.uint8))
-    np.savez_compressed(ICI / ("_%s.npz" % s.id), sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)))
+    np.savez_compressed(ICI / ("_%s.npz" % s.id), sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, nappe=s.des.nappe, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)))
 
 
 def time_():
@@ -944,6 +952,56 @@ class Pinceau:
             s.pts.append((x + e[0], y + e[1], z + e[2], B.ID(B.avec(full, **pr) if pr else full)))
 
 
+def tendre_nappe(h, n, m):
+    """Remplace les hauteurs des cases du masque par une membrane accrochée à tout ce qui l'entoure (équation de Laplace)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.linalg import spsolve
+    m = m.copy()
+    m[0] = m[-1] = False
+    m[:, 0] = m[:, -1] = False
+    lab, k = nd.label(m)
+    s = h.astype(np.float64) + 1 + n / 8.0
+    for q, ob in enumerate(nd.find_objects(lab)):
+        t = lab == q + 1
+        jj, ii = np.nonzero(t)
+        N = len(jj)
+        if N < 4 or N > 60000:
+            continue
+        num = np.full(h.shape, -1, np.int64)
+        num[jj, ii] = np.arange(N)
+        L, C, V, b = [np.arange(N)], [np.arange(N)], [np.full(N, 4.0)], np.zeros(N)
+        for dj, di in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            v = num[jj + dj, ii + di]
+            d = v >= 0
+            L.append(np.arange(N)[d])
+            C.append(v[d])
+            V.append(np.full(int(d.sum()), -1.0))
+            b[~d] += s[jj[~d] + dj, ii[~d] + di]
+        A = coo_matrix((np.concatenate(V), (np.concatenate(L), np.concatenate(C))), shape=(N, N)).tocsc()
+        r = spsolve(A, b)
+        e = np.round(r * 8).astype(np.int64)
+        h[jj, ii] = e // 8 - 1
+        n[jj, ii] = e % 8
+
+
+def soutenements(T, c, x0, z0, zone, bati, bloc="stone_bricks"):
+    """Petits murs de pierre là où le sol fait une marche de plus d'un bloc (au lieu de terre ou de gravier à nu)."""
+    h, n, eau = T["h"][c], T["n"][c], T["eau"][c]
+    s = np.where(eau > h, eau - 2, h).astype(np.int32)
+    v = np.full(s.shape, 9999, np.int32)
+    v[1:] = np.minimum(v[1:], s[:-1])
+    v[:-1] = np.minimum(v[:-1], s[1:])
+    v[:, 1:] = np.minimum(v[:, 1:], s[:, :-1])
+    v[:, :-1] = np.minimum(v[:, :-1], s[:, 1:])
+    t = (h - v >= 2) & zone & ~bati & (eau <= h)
+    i = B.ID(bloc)
+    out = []
+    for j, k in np.argwhere(t):
+        for y in range(int(v[j, k]), int(h[j, k])):
+            out.append((k + x0, y, j + z0, i))
+    return out
+
+
 _ARBRES = None
 
 
@@ -1010,7 +1068,7 @@ def amenager(ident, T, poses=()):
         qu, qy = z["quai"], z["quai_y"]
         t = (qu > 0) & ~voie & ~bati
         T["eau"][c][t] = -99
-        bas = nd.minimum_filter(np.where(T["eau"][c] > h, h, 999), 3)
+        bas = nd.minimum_filter(np.where(t, 999, h), 3)
         h[t], n[t] = qy[t] - 1, 0
         i1, i2 = B.ID("stone_bricks"), B.ID("mossy_stone_bricks")
         for j, i in np.argwhere(t & (qu == 2)):
@@ -1019,6 +1077,14 @@ def amenager(ident, T, poses=()):
                 lit = int(qy[j, i]) - 4
             for y in range(lit - 1, int(qy[j, i])):
                 P.pts.append((i + x0, y, j + z0, i2 if y < T["eau"][c].max() and hachage(i, j, y) < .35 and y <= int(qy[j, i]) - 3 else i1))
+    # nappes : places, parkings et cours tendus entre trottoirs et bâtiments, sans marche ni creux
+    if "nappe" in z.files and z["nappe"].any():
+        plat = np.zeros((H, W), bool)
+        for p in poses:
+            if p.get("sol", "") == "":
+                a, b = p["z"] - z0, p["x"] - x0
+                plat[max(0, a - 1):max(0, a + p["p"] + 1), max(0, b - 1):max(0, b + p["l"] + 1)] = True
+        tendre_nappe(h, n, z["nappe"] & ~voie & ~plat & ~(T["eau"][c] > h))
     # sols
     for k, (nom, m, blocs, _) in enumerate(SOLS):
         t = (sol == k) & ~voie
@@ -1119,6 +1185,29 @@ def amenager(ident, T, poses=()):
                             P.pts.append((x + a, y + 1, z_ + b, B.ID("spruce_fence")))
                         else:
                             P.pts.append((x + a, y + 1, z_ + b, 1))
+            elif t == "descente":                                       # escalier de pierre droit, depuis un quai ou une promenade, vers (dx, dz)
+                dx, dz, larg, loin = float(e[3]), float(e[4]), int(e[5]), int(e[6])
+                f = max(("south", "west", "north", "east"), key=lambda q: dict(south=dz, north=-dz, east=dx, west=-dx)[q])
+                ux, uz = dict(south=(0, 1), north=(0, -1), east=(1, 0), west=(-1, 0))[f]
+                haut = None
+                for q in range(-3, 1):                                   # hauteur du quai juste derrière
+                    haut = max(haut or -99, int(T["h"][z_ + uz * q + O, x + ux * q + O]))
+                y, q = haut, 0
+                while q < loin:
+                    a, b_ = x + ux * q, z_ + uz * q
+                    if q > 0 and int(T["h"][b_ + O, a + O]) >= y:
+                        break
+                    for w in range(larg):
+                        X, Z = a + uz * (w - larg // 2), b_ + ux * (w - larg // 2)
+                        if T["occupe"][Z + O, X + O] in (1, 2):
+                            continue
+                        P.pts.append((X, y, Z, B.ID("stone_brick_stairs[facing=%s,half=bottom]" % dict(south="north", north="south", east="west", west="east")[f] if q else "stone_bricks")))
+                        for r in range(1, 4):
+                            P.pts.append((X, y + r, Z, 1))
+                        for r in range(int(T["h"][Z + O, X + O]), y):
+                            P.pts.append((X, r, Z, B.ID("stone_bricks")))
+                    y -= 1
+                    q += 1
             elif t == "sol":                                            # bloc du sol lui-même
                 P.pts.append((x, int(T["h"][z_ + O, x + O]), z_, B.ID(e[3])))
             elif t == "voiture":
@@ -1133,6 +1222,7 @@ def amenager(ident, T, poses=()):
                     P.pts.append((x, y, z_, B.ID("%s[facing=%s]" % (e[3], e[4]))))
         except Exception as ex:  # noqa: BLE001
             print("[%s] %s : %s: %s" % (ident, e, type(ex).__name__, ex))
-    occ[((lot > 0) | (sol > 0)) & (occ == 0)] = 7
+    occ[((lot > 0) | (sol > 0)) & ((occ == 0) | (occ == 3))] = 7
+    P.pts += soutenements(T, c, x0, z0, (lot > 0) | (z["nappe"] if "nappe" in z.files else False) | voie, bati)
     out = [np.asarray(q, np.int64).reshape(-1, 4) if isinstance(q, np.ndarray) else np.array([q], np.int64) for q in P.pts]
     return (np.concatenate(out) if out else np.zeros((0, 4), np.int64)), P.loot

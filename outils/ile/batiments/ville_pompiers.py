@@ -35,7 +35,7 @@ RDC = """
 """
 ETAGE = """
 ##oo####oo####oo####oo####hh####oo##
-#nb.bn.A+nb.bn.A+uwuQ.f.+ssss+kK.aa#
+#nb.bn.A+nb.bn.A+uwuQ.f.+ssss+.K.aa#
 #.b.b..2+.b.b...+.......+ssss+.....#
 #.......+.......+...*...+ssss+.jj..#
 #...*...+...*...+.NNN...+ssss+..c..#
@@ -68,7 +68,7 @@ def pompiers(v, alea, o):
     e = b.etage("\n".join(e_[:18]), 6, 4, LEG, bande=P["cadre"], allege=P["cadre"], sol="d:linoleum_vert")
     b.sol(1, 1, 15, 6, 6, "d:parquet_clair")
     b.sol(9, 12, 25, 16, 6, "d:parquet_clair")
-    b.sol(17, 1, 23, 6, 6, "d:carrelage_damier")
+    b.sol(17, 1, 23, 6, 6, "d:carrelage_blanc")
     b.sol(1, 12, 7, 16, 6, "d:carrelage_blanc")
     b.escalier(25, 7, 0, 6, "north", 2, premier=True)
     b.garde({"y": 6, (27, 6): "n", (28, 6): "n"})
@@ -85,7 +85,7 @@ def pompiers(v, alea, o):
             v.pose(ox + x - 1, y, oz + 18, P["cadre"])
             v.pose(ox + x + 4, y, oz + 18, P["cadre"])
     b.chainage(r, 2, 10)
-    b.terrasse(e, 11, "gravel", 1, P["dalle"], P["mur"])
+    b.terrasse(e, 11, "smooth_stone", 1, P["dalle"], P["mur"])
     # tour de séchage et d'exercice, à l'angle nord-est
     X0, X1, Z0, Z1 = ox + 29, ox + 35, oz + 7, oz + 13
     X0, X1, Z0, Z1 = ox + 28, ox + 36, oz - 1, oz + 7

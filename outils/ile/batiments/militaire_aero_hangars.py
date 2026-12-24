@@ -1,6 +1,6 @@
 """Aérodrome : trois hangars (arche de tôle avec le chasseur, charpente et portes coulissantes avec la soute à carte rouge, entretien avec avion démonté)."""
 from _militaire import *  # noqa: F401,F403
-from _militaire import alea_choix, hazard, hors_jeu, pose_si_libre, porte_salle, batiment, avec, etage, arche, pignon, nervure, profil, coin, ventilation, lampes, rail, garde_corps, engin  # noqa: F401
+from _militaire import alea_choix, changer, rampe, retirer, hazard, hors_jeu, pose_si_libre, porte_salle, batiment, avec, etage, arche, pignon, nervure, profil, coin, ventilation, lampes, rail, garde_corps, engin  # noqa: F401
 import _militaire_avions as AV
 
 VUES = {"aero_hangar_arche": [("Entrée", 20.5, 2.62, 41.0, 180, 0), ("Le chasseur", 9.5, 2.62, 33.0, 215, 6), ("Atelier ouest", 7.5, 2.62, 8.5, 335, 8), ("Fond du hangar", 31.0, 2.62, 30.0, 140, 4),
@@ -79,22 +79,22 @@ def aero_hangar_arche(v, alea, o):
                 v.pose(x, 0, z, "d:marquage_jaune")
     # bureau préfabriqué à l'est, plate-forme au-dessus
     b = ["#=#=#=#", "#B,K.C#", "=.n...#", "=....c#", "<.....#", "#T,.mh#", "#=#=#=#"]
-    etage(v, 0, 3, b, {"B": "bureau_travail s", "K": "classeur_ouvert s", "C": "t4_porte_cartes s", "n": "chaise_bureau n", "c": "t1_vestiaire w", "T": "canape_use n", "m": "t1_mini_frigo n", "h": "t1_vestiaire n"},
+    etage(v, 0, 3, b, {"B": "bureau_travail s", "K": "t4_classeur_ouvert s", "C": "t4_porte_cartes s", "n": "chaise_bureau n", "c": "t4_casier_militaire_ouvert w", "T": "canape_use n", "m": "poubelle_bureau n", "h": "t4_casier_militaire n"},
           29, 10, mur="d:panneau_polaire_blanc", sol=LINO, vitre=VITRE_G, plafond="d:tole_larmee", porte="b:door_office", lum=0.9)
     for i in range(4):                                               # escalier métallique vers le dessus du bureau
         v.pose(29 + i, 1 + i, 17, "d:tole_larmee_escalier[facing=east]")
         if i:
             v.pose(29 + i, i, 17, "u:echaf_croix[facing=south]")
     v.boite(33, 4, 17, 34, 4, 17, "d:tole_larmee")
-    for x in range(29, 33):
-        v.pose(x, 5, 16, "d:balustrade_fer")
-    v.boite(29, 5, 10, 29, 5, 16, "d:balustrade_fer")
-    for x, z, n_, f in ((31, 10, "t4_filet_camouflage", "south"), (33, 11, "t4_caisse_genie", "west"), (31, 14, "t2_cartons", "south")):
+    rail(v, 29, 16, 32, 16, 5, "south")
+    rail(v, 29, 10, 29, 16, 5, "west")
+    rampe(v, 29, 1, 17, "east", 4, "south")
+    for x, z, n_, f in ((31, 10, "t4_filet_camouflage", "south"), (33, 11, "t4_caisse_genie", "west"), (31, 13, "t4_etagere_militaire_tombee", "south")):
         coin(v, x, 5, z, n_, f)
     # atelier à l'ouest : établis le long de la voûte
     x = cx - R + 2
-    for z, n_ in ((6, "t2_etabli"), (9, "t2_servante"), (10, "t3_etagere_atelier"), (12, "t4_caisse_genie"), (14, "t2_etabli"), (16, "etagere_archives_vide"), (19, "t5_caisse_pieces_blinde"), (22, "t2_caisse_outils"),
-                  (24, "etagere_garage"), (28, "t4_futs"), (31, "pompe_industrielle"), (33, "t1_jerricans")):
+    for z, n_ in ((6, "t3_etabli_outils"), (8, "t2_servante"), (10, "t3_etagere_atelier"), (12, "t4_etagere_atelier_penchee"), (15, "t2_etabli_outils"), (17, "etagere_atelier"), (20, "t5_caisse_pieces_blinde"),
+                  (23, "t3_etagere_garage"), (25, "etagere_garage"), (28, "t4_futs"), (31, "pompe_industrielle")):
         coin(v, x, 1, z, n_, "east")
     coin(v, x + 4, 1, 8, "t4_table_armurier", "east")
     coin(v, x + 5, 1, 20, "touret_cable", "east")
@@ -108,7 +108,7 @@ def aero_hangar_arche(v, alea, o):
     coin(v, x - 5, 1, 29, "t5_robot_demineur", "west")
     # fond : siège, bâche, caisses
     for x_, z, n_, f in ((13, 5, "t5_sac_parachute", "south"), (15, 5, "d:siege_avion", "south"), (17, 5, "t5_caisse_transmissions", "south"), (22, 5, "t4_caisse_filet", "south"), (25, 5, "t1_palette_cartons", "south"),
-                         (15, 14, "t2_servante", "east"), (24, 22, "t2_caisse_outils", "west"), (12, 25, "cables_au_sol", "south")):
+                         (24, 22, "t2_caisse_outils", "west"), (12, 25, "cables_au_sol", "south"), (28, 5, "t4_caisses_militaires_renversees", "south")):
         coin(v, x_, 1, z, n_, f)
     # projecteurs suspendus sous les nervures
     for z in (9, 21, 33):
@@ -230,14 +230,12 @@ def aero_hangar_charpente(v, alea, o):
     for i in range(1, 8):
         v.boite(31, max(1, i - 1), 13 - i, 32, i, 13 - i, S)
     v.boite(31, 8, 4, 32, 8, 5, TOLE)
-    for i in range(8):
-        v.pose(30, 1 + i, 13 - i, S) if i else None
-        v.pose(30, 2 + i, 13 - i, "d:balustrade_fer")
-    v.boite(30, 9, 4, 30, 9, 5, "d:balustrade_fer")
-    v.boite(33, 9, 13, 46, 9, 13, "d:balustrade_fer")
-    v.boite(33, 9, 6, 33, 9, 12, "d:balustrade_fer")
-    for x, z, n, f in ((35, 4, "t5_sac_parachute", "south"), (37, 4, "t5_palette_largage", "south"), (40, 4, "t4_filet_camouflage", "south"), (43, 4, "t5_reservoir_souple", "south"), (45, 9, "t4_paquetage_tente", "west"),
-                       (39, 10, "t4_caisse_bois_longue", "south")):
+    rampe(v, 31, 1, 13, "north", 8, "west")
+    rail(v, 31, 4, 31, 5, 9, "west")
+    rail(v, 33, 13, 46, 13, 9, "south")
+    rail(v, 33, 6, 33, 13, 9, "west")
+    for x, z, n, f in ((35, 4, "t5_sac_parachute", "south"), (37, 4, "t4_etagere_militaire", "south"), (39, 4, "t5_etagere_militaire", "south"), (41, 4, "etagere_militaire", "south"), (43, 4, "munitions5_etagere_militaire_penchee", "south"), (37, 8, "t4_etagere_militaire", "south"),
+                       (39, 8, "t4_etagere_militaire_tombee", "south"), (42, 8, "etagere_militaire", "south"), (44, 8, "t5_etagere_militaire", "south"), (36, 11, "t4_caisses_militaires_renversees", "south"), (41, 11, "t4_filet_camouflage", "south")):
         coin(v, x, 9, z, n, f)
     # ------------------------------------------------------------ rayonnages au fond à gauche
     for z in (6, 11):
@@ -256,17 +254,16 @@ def aero_hangar_charpente(v, alea, o):
                 r = alea.random()
                 if r < 0.62:
                     v.pose(x, y, z + int(alea.integers(2)), alea_choix(v, ["orange_wool", "terracotta", "iron_block", "orange_wool", "terracotta"]))
-    for x, z, n, f in ((14, 7, "t4_caisses_munitions", "south"), (18, 7, "t4_caisse_lampes", "south"), (23, 7, "t4_rations", "south"), (27, 7, "t4_caisse_rangers", "south"), (15, 12, "t4_caisse_medicale", "south"),
-                       (20, 12, "t4_caisse_conserves", "south"), (24, 12, "t5_caisse_munitions_lourdes", "south"), (28, 12, "t4_caisse_radio", "south")):
+    for x, z, n, f in ((14, 7, "t4_caisses_munitions", "south"), (23, 7, "t4_rations", "south"), (24, 12, "t5_caisse_munitions_lourdes", "south"), (13, 14, "t4_etagere_militaire", "east"), (13, 16, "t5_etagere_militaire_penchee", "east")):
         coin(v, x, 1, z, n, f)
     # ------------------------------------------------------------ milieu : camion-citerne, chariot, palettes, groupe
     v.conteneur(21, 1, 27, "vehicules_camion_citerne_vert", "south")
     v.conteneur(40, 1, 29, "vehicules_camionnette_verte", "south")
     engin(v, 29, 1, 17, "chariot_elevateur", "west")
     engin(v, 31, 1, 33, "tracteur_portuaire", "south")
-    coin(v, 13, 1, 18, "u:generateur", "east")
-    for x, z, n, f in ((27, 21, "t5_palette_largage", "south"), (31, 22, "t1_palette_cartons", "west"), (12, 22, "t5_groupe_electrogene", "east"), (45, 18, "t5_caisse_pieces_blinde", "west"), (45, 21, "t2_etabli", "west"),
-                       (45, 24, "t2_servante", "west"), (45, 26, "etagere_garage_penchee", "west"), (45, 33, "t4_futs", "west"), (12, 35, "t3_extincteurs", "east"), (29, 27, "t2_caisse_outils", "south")):
+    coin(v, 13, 1, 20, "u:generateur", "east")
+    for x, z, n, f in ((27, 21, "t5_palette_largage", "south"), (31, 22, "t1_palette_cartons", "west"), (12, 22, "t5_groupe_electrogene", "east"), (45, 18, "t5_caisse_pieces_blinde", "west"), (45, 21, "t3_etabli_outils", "west"),
+                       (45, 24, "t3_etagere_atelier", "west"), (45, 26, "etagere_garage_penchee", "west"), (45, 33, "t4_futs", "west"), (12, 35, "t3_extincteurs", "east"), (29, 27, "t2_caisse_outils", "south")):
         coin(v, x, 1, z, n, f)
     for x, y, z in ((30, 1, 22), (30, 2, 22), (30, 1, 23), (32, 1, 24), (35, 1, 18), (35, 2, 18), (36, 1, 18)):
         pose_si_libre(v, x, y, z, "orange_wool" if (x + z) % 2 else "iron_block")
@@ -283,10 +280,10 @@ def aero_hangar_charpente(v, alea, o):
          "=B,.C.D.#", "=..n....#", "=.......>", "#R......#", "#Q..S,.F#", "#+++++++#",
          "#d..+L.t#", "#d..+l.t#", "#d..o...#", "#++++o+++", "=V......>", "=V.b....#", "#V.,...W#", "#+++++++#",
          "#fkq...j#", "=......J#", "=.x,....>", "#.i.i..M#", "#########"]
-    leg = {"G": "t3_etagere_atelier s", "A": "etagere_atelier s", "H": "t4_caisse_genie s", "E": "etagere_garage e", "T": "t2_etabli s", "K": "t4_ratelier_campagne s", "c": "t2_bac_rangement e", "p": "t2_etabli n",
-           "B": "bureau_travail s", "n": "chaise_bureau n", "C": "classeur_metal s", "D": "t4_classeur_ouvert s", "R": "t4_porte_cartes e", "Q": "bibliotheque e", "S": "canape_use n",
+    leg = {"G": "t3_etagere_atelier s", "A": "etagere_atelier s", "H": "t4_caisse_genie s", "E": "etagere_garage e", "T": "etabli_outils s", "K": "t4_armoire_fusils_ouverte s", "c": "t2_bac_rangement e", "p": "t2_etabli_outils n",
+           "B": "t4_bureau_travail s", "n": "chaise_bureau n", "C": "classeur_metal s", "D": "t4_classeur_ouvert s", "R": "t4_porte_cartes e", "Q": "bibliotheque e", "S": "canape_use n",
            "F": "fontaine_eau n", "d": "douche e", "L": "lavabo_colonne s; miroir_mural s 2", "l": "lavabo_colonne s", "t": "toilettes w", "V": "casier_militaire e", "b": "table_basse e", "W": "t4_casier_militaire_ouvert w",
-           "f": "t2_frigo s", "k": "cuisine_meuble_bas s; cuisine_meuble_haut s 2", "q": "cuisine_evier s", "j": "cuisine_meuble_casse s", "J": "d:radiateur_mural w", "M": "plante_morte w", "x": "table_cuisine s", "i": "chaise_bois n"}
+           "f": "nourriture3_refrigerateur s", "k": "cuisine_meuble_bas s; cuisine_meuble_haut s 2", "q": "cuisine_evier s", "j": "cuisine_meuble_casse s", "J": "d:radiateur_mural w", "M": "plante_morte w", "x": "table_cuisine s", "i": "chaise_bois n"}
     etage(v, 0, 4, a, leg, 2, 8, mur=Q, cloison=CREPI, sol="light_gray_concrete", vitre=VITRE_G, plafond=P, porte="b:door_office", lum=0.6,
           sols=[(3, 22, 9, 24, "white_wool"), (3, 16, 9, 20, "d:sol_prison"), (3, 30, 9, 33, "spruce_planks")])
     for z in range(8, 35):
@@ -384,8 +381,9 @@ def aero_hangar_entretien(v, alea, o):
         v.pose(33 - i, 1 + i, 16, "d:tole_larmee_escalier[facing=west]")
         if i in (2, 5):
             v.boite(33 - i, 1, 16, 33 - i, i, 16, "d:tole_larmee_mur")
-        v.pose(33 - i, 2 + i, 14, "d:balustrade_fer")
-    v.boite(21, 7, 14, 27, 7, 14, "d:balustrade_fer")
+    rampe(v, 33, 1, 15, "west", 6, "north")
+    rampe(v, 33, 1, 16, "west", 6, "south")
+    rail(v, 21, 15, 27, 15, 7, "north")
     # pont roulant jaune
     for z in range(z0 + 1, z1):
         v.pose(x0 + 1, 10, z, S)
@@ -404,52 +402,49 @@ def aero_hangar_entretien(v, alea, o):
         for x in (12, 39):
             v.pose(x, 0, z, "d:marquage_jaune")
     # postes de travail
-    for x, z, n, f in ((5, 20, "t2_etabli", "east"), (5, 22, "t2_servante", "east"), (5, 23, "t2_etagere_garage", "east"), (5, 25, "t2_etabli", "east"), (5, 27, "t4_caisse_genie", "east"), (5, 29, "pompe_industrielle", "east"),
+    for x, z, n, f in ((5, 20, "t3_etabli_outils", "east"), (5, 22, "t2_servante", "east"), (5, 23, "t2_etagere_garage", "east"), (5, 25, "etabli_outils", "east"), (5, 27, "t4_caisse_genie", "east"), (5, 29, "pompe_industrielle", "east"),
                        (5, 33, "t4_futs", "east"), (46, 15, "t5_caisse_pieces_blinde", "west"), (46, 18, "etagere_atelier", "west"),
-                       (46, 22, "t2_etabli", "west"), (46, 25, "t5_bloc_batteries", "west"), (46, 27, "t3_extincteur_chariot", "west"), (46, 30, "t1_pneus", "west"), (46, 34, "t4_caisse_lampes", "west"),
+                       (46, 22, "t3_etabli_outils", "west"), (46, 25, "t5_bloc_batteries", "west"), (46, 27, "t3_extincteur_chariot", "west"), (46, 30, "t2_etagere_garage_penchee", "west"),
                        (34, 22, "t2_caisse_outils", "south"), (20, 33, "t2_servante", "south"), (30, 35, "t4_table_armurier", "south"), (41, 24, "t5_caisse_fusees", "west"), (28, 21, "cables_au_sol", "south"),
-                       (10, 17, "touret_cable", "south"), (42, 30, "t5_groupe_electrogene", "west")):
+                       (10, 17, "touret_cable", "south")):
         coin(v, x, 1, z, n, f)
     engin(v, 42, 1, 34, "chariot_elevateur", "west")
     # ------------------------------------------------------------ bloc nord : services en bas, bureaux et galerie en haut
     a = ["#===######==###==##^#####==###==###=##==####",
-         "#Aa.B#G.g.G.g.Q#....#T,..T,..M.#t.t#L.l...V#",
+         "#Aa.B#G.g.k.g.Q#....#T,..T,..M.#t.t#L.l...V#",
          "=....#.........#....#..........#...#......V=",
-         "=....#g.G.G.G..#....#p.........#...#..D...W=",
+         "=....#g.G.q...R#....#p.........#...#..D...W=",
          "#....#.........#....#..E,..E,..#..L#..D...W#",
-         "#c..e#rrr...r.R#....#J.......mm#..L#d.....V#",
+         "#c..e#rrr...r..#....#J,.....m,.#..L#d.....V#",
          "#....#.........#....#..........#...#d......#",
          "##v###v########oooo###v#########v####v######"]
-    leg = {"A": "armoire_electrique s", "a": "armoire_electrique_ouverte s", "B": "t5_bloc_batteries s", "c": "touret_cable e", "e": "t4_bobine_cable w", "G": "etagere_atelier s", "g": "t3_etagere_atelier s", "Q": "t4_caisse_genie w", "r": "comptoir_accueil n",
-           "R": "t4_caisse_radio n", "T": "t2_etabli s; tableau_liege s 2", "M": "t2_servante s", "p": "pompe_industrielle e", "E": "t5_caisse_pieces_blinde s", "J": "t1_pots_peinture e", "m": "t2_bac_rangement n",
+    leg = {"A": "armoire_electrique s", "a": "armoire_electrique_ouverte s", "B": "t5_bloc_batteries s", "c": "touret_cable e", "e": "t4_bobine_cable w", "G": "etagere_atelier s", "g": "t3_etagere_atelier s", "k": "t4_etagere_atelier_penchee s", "q": "t3_etagere_atelier_tombee s", "Q": "t4_caisse_genie w", "r": "comptoir_accueil n",
+           "R": "t4_caisse_radio n", "T": "t3_etabli_outils s", "M": "t2_servante s", "p": "pompe_industrielle e", "E": "t5_caisse_pieces_blinde s", "J": "etagere_garage n", "m": "etabli_outils n",
            "t": "toilettes s", "L": "lavabo_colonne s; miroir_mural s 2", "l": "lavabo_colonne s", "V": "casier_militaire w", "W": "t3_casier_militaire w", "D": "d:banc_parc w", "d": "douche e"}
     etage(v, 0, 4, a, leg, 4, 3, mur=W, cloison="d:panneau_polaire_blanc", sol="light_gray_concrete", vitre=VITRE_G, porte="d:porte_atelier", lum=0.6, sols=[(36, 4, 38, 9, "white_wool"), (40, 4, 46, 9, "white_wool")])
     u = ["#===##===##==##==#==##==##==##==##==##==####",
-         "#P,.P,.b.#D.tt.#F,F,F,C#K..B,k#S,....#R.qE.#",
+         "#P,.P,.b.#D.tt.#F,o,F,C#K..B,k#S,....#R.qE.#",
          "=........#.....#.......#......#......#....f=",
-         "=..n..x..#..Y,.#F,F,...#...n..#..X,..#.Z,..=",
+         "=..n..x..#..Y,.#o,F,...#...n..#..X,..#.Z,..=",
          "#B,...G,.#..y..#......c#Q.....#..x...#.i.i.#",
          "#.n......#.....#p......#.....h#......#s....#",
-         "#o.......#m....#.....g,#......#w.....#....a#",
+         "#O.......#m....#.....g,#......#w.....#....a#",
          "##v#########v####v#######v######v######v####"]
-    leg = {"P": "table_cuisine s", "b": "t4_porte_cartes s", "n": "chaise_bureau n", "x": "chaise_bureau n", "B": "bureau_travail s", "G": "etagere_archives s", "o": "plante_morte e",
-           "D": "t3_classeur_metal s", "t": "classeur_metal s", "Y": "bureau_travail s", "y": "chaise_bureau n", "m": "t2_sacoche n", "F": "etagere_archives s", "C": "cartons_archives s", "c": "cartons_eventres w",
-           "p": "papiers_au_sol s", "g": "etagere_archives_penchee n", "K": "t3_valise_scientifique s", "k": "classeur_ouvert s", "Q": "bibliotheque e", "h": "poubelle_bureau w", "S": "tableau_blanc s 2",
+    leg = {"P": "table_cuisine s", "b": "t4_porte_cartes s", "n": "chaise_bureau n", "x": "chaise_bureau n", "B": "bureau_travail s", "G": "etagere_archives s", "O": "plante_morte e", "o": "etagere_archives s",
+           "D": "t3_classeur_metal s", "t": "classeur_metal s", "Y": "t3_bureau_travail s", "y": "chaise_bureau n", "m": "poubelle_bureau n", "F": "t3_etagere_archives s", "f": "etagere_archives s", "C": "cartons_archives s", "c": "cartons_eventres w",
+           "p": "papiers_au_sol s", "g": "t4_etagere_archives_penchee n", "K": "classeur_metal s", "k": "classeur_ouvert s", "Q": "bibliotheque e", "h": "poubelle_bureau w", "S": "tableau_blanc s 2",
            "X": "table_cuisine s", "w": "t2_materiel_camping n", "R": "nourriture3_refrigerateur s", "q": "cuisine_evier s; cuisine_meuble_haut s 2", "E": "cuisine_plaques s; cuisine_hotte s 2", "f": "cuisine_meuble_bas w", "Z": "table_cuisine s",
            "i": "chaise_bois n", "s": "fauteuil_use e", "a": "t1_distributeur_snacks w"}
     etage(v, 5, 3, u, leg, 4, 3, mur=W, cloison="d:panneau_polaire_blanc", sol="d:sol_prison", vitre=VITRE_G, porte="b:door_office", lum=0.55, plafond=P)
     # galerie au-dessus de l'atelier
     v.boite(x0 + 1, 5, z0 + 1, x1 - 1, 5, z0 + 3, TOLE)
-    v.boite(x0 + 1, 6, z0 + 3, x1 - 1, 6, z0 + 3, "d:balustrade_fer")
+    rail(v, x0 + 3, z0 + 3, x1 - 1, z0 + 3, 6, "south")
     for x in range(x0 + 7, x1 - 2, 8):
         v.boite(x, 1, z0 + 3, x, 4, z0 + 3, S)
     v.volee(5, 1, 18, "north", 5, "d:tole_larmee_escalier", 2, degager=4)
     for i in range(1, 5):
         v.boite(5, i, 18 - i, 6, i, 18 - i, S)
-    v.boite(5, 6, z0 + 3, 6, 6, z0 + 3, AIR)
-    for i in range(5):
-        v.pose(7, 1 + i, 18 - i, S) if i else None
-        v.pose(7, 2 + i, 18 - i, "d:balustrade_fer")
+    rampe(v, 6, 1, 18, "north", 5, "east")
     # toit du bloc nord
     v.boite(x0 - 1, 9, 2, x1 + 1, 9, 2, S)
     for x in (x0 - 1, x1 + 1):

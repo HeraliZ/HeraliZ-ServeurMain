@@ -39,11 +39,13 @@ def bruit(X,Z,ech,g=0,octaves=2):
         e=ech/2**k; x,z=X/e+17.3*k,Z/e-9.1*k; i,j=np.floor(x).astype(np.int64),np.floor(z).astype(np.int64); u,w=x-i,z-j; u=u*u*(3-2*u); w=w*w*(3-2*w); q=lambda a,b: hachage(i+a,j+b,g+31*k)
         o=o+((q(0,0)*(1-u)+q(1,0)*u)*(1-w)+(q(0,1)*(1-u)+q(1,1)*u)*w)/2**k; p+=1/2**k
     return o/p
-NOMS_MAT={'neuf':MR.ASPHALTE,'use':MR.ASPHALTE_USE,'pave':MR.PAVE,'sable':MR.PISTE,'neige':MR.NEIGE_R,'gravier':MR.GRAVIER_R,'terre':MR.TERRE_R,'sentier':MR.TERRE_R,'beton':MR.BETON,'medina':MR.DALLE_MEDINA}
+HERBE_ICI=255
+NOMS_MAT={'herbe':HERBE_ICI,'neuf':MR.ASPHALTE,'use':MR.ASPHALTE_USE,'pave':MR.PAVE,'sable':MR.PISTE,'neige':MR.NEIGE_R,'gravier':MR.GRAVIER_R,'terre':MR.TERRE_R,'sentier':MR.TERRE_R,'beton':MR.BETON,'medina':MR.DALLE_MEDINA}
 CODE=np.array([NOMS_MAT[m] for m in MATIERES_ROUTE],np.uint8)
+import cours_gares as CG
 def peindre(v,bio):
     """Matière de chaque case de voie (code de matieres_routes), 0 : garder celle du terrain. Usure par grandes plaques et reprises dans le sens de la route."""
-    k,i=np.nonzero(v.zone); z=v.zone[k,i]; X,Z=(i+v.x0).astype(float),(k+v.z0).astype(float); q=v.qui[k,i]; ix=v.ix[k,i]; d=v.d[k,i]; ab=v.ab[k,i]; o=np.zeros(len(k),np.uint8); D=v.D[k,i]; b=bio[k,i]; carr=v.carref[k,i]
+    k,i=np.nonzero(v.zone); z=v.zone[k,i]; X,Z=(i+v.x0).astype(float),(k+v.z0).astype(float); q=v.qui[k,i]; ix=v.ix[k,i]; d=np.where(np.isfinite(v.d[k,i]),v.d[k,i],0); ab=v.ab[k,i]; o=np.zeros(len(k),np.uint8); D=v.D[k,i]; b=bio[k,i]; carr=v.carref[k,i]
     ch=np.zeros(len(k),np.float32); ma=np.zeros(len(k),np.int64); gr=np.zeros(len(k),np.int64); tr=np.zeros(len(k),np.float32); G=list(GENRES)
     for j in np.unique(q):
         r=v.routes[j]; m=q==j; n=np.minimum(ix[m],r.axe.n-1); ch[m]=r.CH[n]; ma[m]=r.MA[n]; tr[m]=r.TR[n]; gr[m]=G.index(r.genre)
@@ -64,6 +66,7 @@ def peindre(v,bio):
     a=z==ACCOT; froid=(b==10)|(b==11); sec=(b==8); g=a&((D<1.25)|(n2>.47)); o[g]=MR.GRAVIER_R; o[g&sec]=MR.PISTE; o[a&froid]=MR.NEIGE_R; o[a&(ma==MATIERES_ROUTE.index('terre'))&(n2<.62)]=0; o[a&(ma==MATIERES_ROUTE.index('sable'))]=np.where(n2[a&(ma==MATIERES_ROUTE.index('sable'))]>.5,MR.PISTE,0)
     for m,mat in v.mat_place.values():
         t=np.zeros(v.zone.shape,bool); t[m]=True; o[t[k,i]&(z==PLACE)]=NOMS_MAT.get(mat,MR.PAVE)
+    o[o==HERBE_ICI]=0
     return k,i,o
 def surface(T): return T['h'].astype(np.float32)+1+T['n'].astype(np.float32)/8
 def chantier(T,reseaux,fen=None):
@@ -73,6 +76,8 @@ def chantier(T,reseaux,fen=None):
     for q in g.get('routes',()):
         t=[(a,b,{**TRAVERSEE,'axe':1}) for _,a,b in q.get('traversees',())] if GENRES[q['classe']]['rive'] else []; o={k:q[k] for k in('pont','rail','tirant') if q.get(k)}
         v.route(q['nom'],q['classe'],axe=reechantillonner(q['points'],.5),troncons=t,**o)
+    if g.get('gares'):                                                   # cours des gares : terrain plat sous les quais, place devant
+        for P,mat,y in CG.cours(g['gares']): v.place(P,mat,y)
     for n,q in enumerate(reseaux.get('villes',())):
         c=q.get('classe','rue'); P=q.get('points') or []; nom=q.get('nom') or '%s_%d'%(q.get('ville',''),n)
         try:
@@ -92,7 +97,7 @@ def chantier(T,reseaux,fen=None):
             for j in range(int(-L)-1,int(L)+2):
                 if rail.G[(i+j)%rail.n] not in 'TP': rail.G[(i+j)%rail.n]='x'
     return v
-def poser(T,v):
+def poser(T,v,general=None):
     """Écrit le chantier dans T et rend le tampon des blocs hors sol."""
     H,W=v.H,v.W; S=(slice(v.z0+DEMI,v.z0+DEMI+H),slice(v.x0+DEMI,v.x0+DEMI+W)); h,n,mat,eau,occ,bio=T['h'][S],T['n'][S],T['mat'][S],T['eau'][S],T['occupe'][S],T['bio'][S]
     def ecrire(m,y):
@@ -116,7 +121,7 @@ def poser(T,v):
             if len(t.k):
                 o=h[t.k,t.i]>=t.yb-2; a,b=t.k[o],t.i[o]; h[a,b]=t.yb[o]-3; n[a,b]=0; w=eau[a,b]; w[w<=h[a,b]]=-99; eau[a,b]=w; occ[t.k,t.i]=5
     if v.rail is not None: voie_pleine(V,v,T)
-    MO.poser(V,v,T)
+    MO.poser(V,v,T,general)
     MO.objets(V,T)
     return V
 def voie_pleine(V,v,T):
@@ -143,7 +148,7 @@ def voie_pleine(V,v,T):
 def appliquer(T,reseaux,fen=None):
     t0=time.time()
     if 'occupe' not in T: T['occupe']=np.zeros_like(T['mat'],np.uint8)
-    v=chantier(T,reseaux,fen); t1=time.time(); V=poser(T,v); appliquer.v=v; appliquer.V=V
+    v=chantier(T,reseaux,fen); t1=time.time(); V=poser(T,v,reseaux.get('general')); appliquer.v=v; appliquer.V=V
     try: ecrire_train(v.rail,ICI/'reseau_v4.json') if v.rail is not None and fen is None else None
     except Exception as e: print('[routes] réseau du train non écrit :',e)
     print('[routes] %d voies, %d ponts, %d passages à niveau, %d blocs hors sol, %.0f s (calcul %.0f s)'%(len(v.routes),sum(len(r.ponts) for r in v.routes),sum(q[3]=='niveau' for q in v.niveaux),len(V.b),time.time()-t0,t1-t0),flush=True); return T,V.tableau()

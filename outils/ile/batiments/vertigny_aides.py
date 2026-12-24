@@ -648,3 +648,33 @@ def escalier_droit(v, x, z, y0, y1, face, bloc="d:beton_banche_escalier", larg=2
             if sous:
                 for q in range(y0 + 1, y0 + 1 + i):
                     v.pose(a, q, c, sous)
+
+
+def raser(v, x0, y0, z0, x1, y1, z1):
+    """Vide une boîte proprement : meubles et conteneurs retirés en entier (butin compris), cloisons abattues."""
+    for y in range(y0, y1 + 1):
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                if v.lire(x, y, z) > 1:
+                    if genre(v.lire(x, y, z)) == "objet":
+                        enlever(v, x, y, z)
+                    v.pose(x, y, z, "air")
+
+
+def rangs(ys, toit):
+    """y -> (numéro d'étage, hauteur au-dessus de son plancher, hauteur de l'étage), pour écrire une règle de façade quand les étages n'ont pas tous la même hauteur."""
+    l = list(ys) + [toit]
+    return {y: (i, y - a, b - a) for i, (a, b) in enumerate(zip(l, l[1:])) for y in range(a, b)}
+
+
+def plafonds(v, R, ys, toit, lesquels, e="d:plafond_dalles", sauf=None):
+    """Plafond clair sous la dalle du dessus, pour les étages meublés (indices de ys) : l'étage doit faire 5 de haut au moins. sauf : rectangle du noyau à ne pas toucher."""
+    l = list(ys) + [toit]
+    for i in lesquels:
+        y = l[i + 1] - 1
+        for z in range(R[1], R[3] + 1):
+            for x in range(R[0], R[2] + 1):
+                if sauf and sauf[0] <= x <= sauf[2] and sauf[1] <= z <= sauf[3]:
+                    continue
+                if v.lire(x, y, z) == 1:
+                    v.pose(x, y, z, e)

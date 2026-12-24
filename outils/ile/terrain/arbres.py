@@ -250,8 +250,8 @@ def buisson(g, essence):
 
 def rocher(g, R, H, matiere):
     """Rocher cabossé, à demi enterré ; dessus adouci en couches de roche."""
-    r = np.random.default_rng(g); M = {"gris": (["stone"] * 6 + ["andesite"] * 3 + ["tuff"], "d:couche_roche"), "moussu": (["stone"] * 4 + ["andesite"] * 2 + ["mossy_cobblestone"] * 3, "d:couche_mousse"),
-                                       "sable": (["sandstone"] * 4 + ["smooth_sandstone"] * 5, "d:couche_sable"), "neige": (["stone"] * 5 + ["andesite"] * 3, "snow")}[matiere]
+    r = np.random.default_rng(g); M = {"gris": (["stone"], "d:couche_roche"), "moussu": (["stone"] * 3 + ["mossy_cobblestone"], "d:couche_mousse"),
+                                       "sable": (["sandstone"], "d:couche_sable"), "neige": (["stone"], "snow")}[matiere]
     ph = r.uniform(0, 6.28, 6); C = {}; n = int(R * 1.5) + 2; al = r.uniform(0.7, 1.0); inc = r.uniform(-0.25, 0.25, 2)
     bl = [B.ID(b) for b in M[0]]
     for x in range(-n, n + 1):

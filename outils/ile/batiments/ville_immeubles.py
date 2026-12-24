@@ -234,6 +234,24 @@ _+++_+..*..pp
 gC...........
 .q.......K.Q.
 m.m......m.m."""),
+    "laverie": dict(enseigne="d:lambris_blanc", sol="d:carrelage_blanc", leg={
+        "1": "machine_a_laver", "L": "l:t1_machine_a_laver", "2": "machine_a_laver + machine_a_laver@1", "T": "table_metal", "W": "l:t1_panier_linge", "q": "=d:siege_gare", "X": "l:t1_distributeur_snacks",
+        "y": "l:t1_tas_vetements", "E": "etagere_vetements", "e": "etagere_vetements_tombee", "S": "cartons_eventres", "p": "plante_morte", "5": "l:t1_presentoir_journaux", "t": "toilettes", "l": "lavabo_colonne", "j": "bureau_travail",
+        "c": "chaise_bureau", "K": "classeur_ouvert", "k": "papiers_au_sol", "P": "portant_vetements", "u": "cuisine_evier", "m": "l:t2_machine_coudre", "Q": "l:t1_grand_cabas"}, plan="""
+EE.S...+t.+jj
+.......+.l+c.
+PP..*..++d+d+
+ee..k.....d..
+....S..m.u..K
+++++++d++++++
+11L11...1L11L
+.............
+2...1L1.11..2
+2...1.1.L1..2
+2..*....*...2
+......y......
+qqq..........
+p.X..Q.TT.W.5"""),
     "armurerie": dict(enseigne="d:carlingue_kaki", sol="spruce_planks", niveau=3, leg={
         "S": "l:t3_coffre_chasse", "E": "l:t2_etabli", "e": "etagere_archives_vide", "R": "l:t3_ratelier_chasse", "A": "l:t3_armoire_fusils", "t": "toilettes", "l": "lavabo_colonne", "j": "bureau_metal",
         "c": "chaise_bureau", "K": "l:t1_classeur_metal", "k": "l:t3_caisse_cartouches", "g": "comptoir_accueil", "C": "=d:comptoir_caisse", "r": "ratelier_vide", "u": "l:t3_sac_chasse", "T": "l:t3_caisse_pieges",
@@ -300,7 +318,7 @@ def immeuble(v, alea, commerce, palette, etages=3, balcon=True, plans=None, o={}
         N.append(b.etage(t, y, 3, logis(alea), sol=PARQUETS[int(alea.integers(4))], bande=P["cadre"] if i == 0 else None, allege=allege,
                          dedans=PAPIERS[int(alea.integers(5))], cloison=PAPIERS[int(alea.integers(5))]))
         q = N[-1]
-        for x0, z0, x1, z1, s in ((6, 1, 8, 4, "d:carrelage_blanc"), (11, 9, 18, 14, "d:carrelage_damier" if alea.random() < 0.5 else "d:carrelage_blanc"), (15, 1, 18, 7, "smooth_stone")):
+        for x0, z0, x1, z1, s in ((6, 1, 8, 4, "d:carrelage_blanc"), (11, 9, 18, 14, "d:linoleum_gris" if alea.random() < 0.5 else "d:carrelage_blanc"), (15, 1, 18, 7, "smooth_stone")):
             v.boite(ox + x0, y, oz + z0, ox + x1, y, oz + z1, s)
         y += 4
     ya = y
@@ -352,7 +370,7 @@ def immeuble(v, alea, commerce, palette, etages=3, balcon=True, plans=None, o={}
 _L = [("boulangerie", ("creme_blanc", "sable_blanc", "beige_blanc", "terre_blanc"), 3), ("pharmacie", ("blanche_gris", "creme_gris", "gris_vert", "gris_blanc"), 3),
       ("cafe", ("brique_blanc", "creme_pierre", "beige_blanc", "claire_pierre"), 2), ("epicerie", ("gris_vert", "brique_gris", "sable_blanc", "gris_blanc"), 3),
       ("coiffeur", ("sable_blanc", "blanche_gris", "creme_pierre", "claire_gris"), 2), ("librairie", ("creme_pierre", "brique_blanc", "gris_vert", "pierre_beige"), 4),
-      ("vetements", ("beige_blanc", "creme_blanc", "blanche_gris", "gris_blanc"), 3), ("armurerie", ("creme_gris", "brique_gris", "pierre_beige", "terre_blanc"), 2)]
+      ("vetements", ("beige_blanc", "creme_blanc", "blanche_gris", "gris_blanc"), 3), ("armurerie", ("creme_gris", "brique_gris", "pierre_beige", "terre_blanc"), 2), ("laverie", ("claire_gris", "creme_blanc", "brique_gris", "sable_pierre"), 3)]
 for _nom_c, _pal, _et in _L:
     def _f(v, alea, o, c=_nom_c, pal=_pal, et=_et):
         immeuble(v, alea, c, o.get("palette", pal[int(alea.integers(len(pal)))]), et, balcon=alea.random() < 0.75, o=o)

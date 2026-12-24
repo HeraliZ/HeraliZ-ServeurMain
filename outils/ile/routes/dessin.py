@@ -1,6 +1,6 @@
 """Rendu d'un chantier : blocs + rubans dessinés (marquages, voie ferrée) avec la bonne profondeur."""
 import sys,math,os; S='atelier'
-sys.path[:0]=[S+'/carte_routes/neuf',S+'/carte_routes/outils','maquettes/visuel_23dec/outils']
+sys.path[:0]=[S+'/carte_routes/outils','maquettes/visuel_23dec/outils']
 os.environ.setdefault('NUMBA_CACHE_DIR',S+'/ville/nbcache')
 import numpy as np
 from numba import njit
@@ -65,6 +65,7 @@ def raster(P,U,T,K,tex,tsz,cam,av,dr,ht,tx,ty,lum,fog,f0,f1,img,prof,ech):
                 img[j,i,0]=img[j,i,0]*(1-a_)+a_*(c0*s*lum[0]*(1-q)+fog[0]*q); img[j,i,1]=img[j,i,1]*(1-a_)+a_*(c1*s*lum[1]*(1-q)+fog[1]*q); img[j,i,2]=img[j,i,2]*(1-a_)+a_*(c2*s*lum[2]*(1-q)+fog[2]*q)
                 if t<4: img[j,i,3]=0; prof[j,i]=dist
 def image(sc,cam,lacet,tangage,L=1280,H=720,champ=70.0,heure=6000,vue=9,tri=()):
+    heure=6000 if heure is None else heure
     """tri : listes (sommets, uv, texture, teinte) à dessiner par-dessus les blocs."""
     h=Sc.Heure(heure); a,b=math.radians(lacet),math.radians(tangage)
     av=np.array([-math.sin(a)*math.cos(b),-math.sin(b),math.cos(a)*math.cos(b)]); dr=np.array([-math.cos(a),0.,-math.sin(a)]); ht=np.cross(dr,av)

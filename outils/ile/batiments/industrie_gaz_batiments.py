@@ -542,6 +542,7 @@ def gaz_atelier(v, alea, o):
           note="appontement : quai à terre (au sud), estacade de 48 sur pieux avec sa nappe de tuyaux, plateforme de chargement (3 bras, tour passerelle), 4 ducs-d'Albe reliés ; la mer est au nord")
 def gaz_quai(v, alea, o):
     BET, PIEU = "d:beton_piste", "d:beton_banche"
+    v.notes["sol"] = "eau"                                            # posé au bord de l'eau, rien n'est aplani
 
     def pieu(x, z, l=1):
         v.boite(x, -v.cave, z, x + l - 1, -2, z + l - 1, PIEU)

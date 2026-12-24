@@ -118,11 +118,11 @@ def hopital(v, alea, o):
     # toits
     y = 20
     haut = {"g": E3["g"], "W": E3["W"], "D": E3["D"], "coque": E3["coque"], "coins": E3["coins"], "car": E3["car"], "y": 20, "h": 0}
-    b.terrasse(haut, y, "gravel", 1, P["dalle"], P["mur"])
+    b.terrasse(haut, y, "smooth_stone", 1, P["dalle"], P["mur"])
     for z in range(17, 30):                                          # toit de l'aile
         for x in range(0, 26):
             if R0["car"](x, z) != " ":
-                v.pose(ox + x, 5, oz + z, "gravel")
+                v.pose(ox + x, 5, oz + z, "smooth_stone")
     for (x, z), l in R0["coque"].items():
         if z >= 17:
             v.pose(ox + x, 5, oz + z, P["cadre"])

@@ -230,3 +230,57 @@ def arctique_mat(v, alea, o):
     meubler(v, c, 1, c, "4 0 s t5_caisse_transmissions ; 5 0 s armoire_electrique ; 6 0 s t6_brouilleur ; 4 2 e t4_caisse_radio ; 6 2 o t4_bobine_cable".replace("6 0 s t6_brouilleur ; ", "6 0 s t6_station_satellite ; "))
     v.pose(c + 5, 3, c + 1, "c:ampoule_fil")
     neige(v, c + 2, c - 2, c + 8, c + 4, 3, 0.7, 3)
+
+
+@batiment("arctique_conteneurs", "arctique", (35, 11, 21), niveau=4, zones=("arctique",), cave=3, variantes=3, note="parc à conteneurs et à fûts sur un remblai de neige : deux conteneurs ouverts, l'un aménagé en atelier")
+def arctique_conteneurs(v, alea, o):
+    v.notes["sol"] = "enterre"
+    n = bruit(v, (v.p, v.l), 4.0)
+    for x in range(1, v.l - 1):
+        for z in range(1, v.p - 1):
+            b = min(x - 1, z - 1, v.l - 2 - x, v.p - 2 - z) + n[z, x] * 0.8
+            if b >= 2:
+                v.pose(x, 1, z, TASSEE)
+            elif b > 0:
+                v.pose(x, 1, z, "snow[layers=%d]" % int(max(1, min(7, b * 4))))
+
+    def boite(x, y, z, l, col, sens, ouvert=False):
+        """Conteneur de 3 de large (dehors), long de l, portes au bout est (e) ou sud (s)."""
+        L, P = (l, 4) if sens == "e" else (4, l)
+        for a in range(L):
+            for c in range(P):
+                for h in range(4):
+                    if a in (0, L - 1) or c in (0, P - 1) or h in (0, 3):
+                        long_ = sens == "e"
+                        f = "south" if long_ else "east"
+                        v.pose(x + a, y + h, z + c, "d:conteneur_paroi_%s[facing=%s]" % (col, f))
+                    else:
+                        v.pose(x + a, y + h, z + c, "air")
+        for k in range(4):
+            for h in range(4):
+                q = (x + L - 1, y + h, z + k) if sens == "e" else (x + k, y + h, z + P - 1)
+                v.pose(*q, "d:conteneur_porte_%s[facing=%s]" % (col, FA[sens]))
+        if ouvert:
+            for k in (1, 2):
+                for h in (1, 2):
+                    q = (x + L - 1, y + h, z + k) if sens == "e" else (x + k, y + h, z + P - 1)
+                    v.pose(*q, "air")
+    boite(4, 2, 3, 9, "gris", "e", True)
+    boite(4, 6, 3, 9, "blanc", "e")
+    boite(4, 2, 9, 9, "orange", "e")
+    boite(18, 2, 3, 10, "blanc", "s", True)
+    boite(23, 2, 3, 10, "gris", "s")
+    v.pose(12 + 1, 2, 4, st("d:tole_larmee_escalier", "o")); v.pose(13, 2, 5, st("d:tole_larmee_escalier", "o"))
+    v.pose(19, 2, 13, st("d:tole_larmee_escalier", "n")); v.pose(20, 2, 13, st("d:tole_larmee_escalier", "n"))
+    v.entree(20, 19, "south", 2)
+    choix = (("t5_etagere_polaire", "t6_caisse_scellee"), ("t5_etagere_militaire", "t5_caisse_nrbc"), ("t5_etagere_polaire_penchee", "t5_caisse_optiques"))[int(alea.integers(0, 3))]
+    meubler(v, 0, 3, 0, "6 4 s etagere_polaire ; 9 4 s %s ; 5 5 e %s ; 19 5 s t4_etabli_outils ; 20 9 o t4_caisse_genie ; 19 10 e d:poele_a_bois_arctique ; 20 7 o chaise_bois_renversee" % choix)
+    v.pose(8, 4, 5, "c:ampoule_fil") if v.lire(8, 4, 5) == 1 else None
+    v.pose(19, 4, 8, "c:ampoule_fil") if v.lire(19, 4, 8) == 1 else None
+    for x in range(28, 32):
+        for z in (5, 6, 8, 9, 11, 12):
+            if alea.random() < 0.75:
+                v.pose(x, 2, z, "d:fut_gele[facing=%s]" % ("south", "east")[int(alea.integers(0, 2))])
+    meubler(v, 0, 2, 0, "5 15 s d:caisse_materiel_polaire ; 6 15 s d:caisse_materiel_polaire ; 8 15 s t5_palette_largage ; 11 16 n t4_caisse_bois_longue ; 15 15 s touret_cable ; 24 16 s d:traineau ; 29 15 s t4_futs")
+    hors_circulation(v, 3, 6, 2, 30, 10, 14)
+    neige(v, 0, 0, v.l - 1, v.p - 1, 4, 0.6, 4)

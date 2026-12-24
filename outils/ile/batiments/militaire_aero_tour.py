@@ -1,13 +1,13 @@
 """Aérodrome : tour de contrôle (7 niveaux)."""
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, avec, etage, escalier_u, lampes, terrasse, rail, garde_corps, ventilation, engin, coin, VEC  # noqa: F401
+from _militaire import batiment, avec, etage, rampe, retirer, escalier_u, lampes, terrasse, rail, garde_corps, ventilation, engin, coin, VEC  # noqa: F401
 
 VUES = {"aero_tour_controle": [
     ("Hall d'accueil", 17.5, 2.62, 18.3, 145, 8), ("Salle de briefing des équipages", 3.6, 2.62, 18.4, 215, 8), ("Bureau des plans de vol", 8.4, 2.62, 10.4, 110, 10),
     ("Local énergie", 20.5, 2.62, 19.4, 235, 8), ("Garage du groupe électrogène", 32.6, 2.62, 17.3, 215, 8), ("Cage d'escalier", 24.4, 2.62, 13.6, 140, -12),
     ("Étage : couloir", 18.3, 7.62, 12.9, 90, 6), ("Bureau du commandant", 3.5, 7.62, 18.4, 215, 8), ("Salle des cartes", 10.4, 7.62, 11.3, 115, 10),
-    ("Coin repas", 12.6, 7.62, 11.3, 235, 10), ("Archives des vols", 20.5, 11.62, 19.4, 235, 8), ("Chambre de repos", 20.5, 15.62, 19.4, 235, 8),
-    ("Transmissions et serveurs", 20.5, 19.62, 19.4, 235, 8), ("Salle radar", 19.6, 23.62, 20.4, 235, 8), ("Vigie", 19.8, 28.62, 14.8, 250, 8), ("Vigie, vers le sud", 28.5, 28.62, 9.5, 20, 6)]}
+    ("Coin repas", 12.6, 7.62, 11.3, 235, 10), ("Archives des vols", 24.5, 11.62, 15.6, 215, 8), ("Chambre de repos", 20.5, 15.62, 19.4, 235, 8),
+    ("Transmissions et serveurs", 20.5, 19.62, 19.4, 235, 8), ("Salle radar", 29.4, 23.62, 14.6, 45, 10), ("Vigie", 19.8, 28.62, 14.8, 250, 8), ("Vigie, vers le sud", 28.5, 28.62, 9.5, 20, 6)]}
 
 
 @batiment("aero_tour_controle", "militaire", (43, 46, 27), niveau=4, zones=("aerodrome",), cave=4, unique=True,
@@ -50,13 +50,13 @@ def aero_tour_controle(v, alea, o):
          "####=====####"]
     c = [8 * " ", 8 * " ", "########", "q......#", "......l#", ".......#", "..X....#", "......O#", ".......#", "e.....d#", "e......#", "##ooooo#", 8 * " ", 8 * " "]
     c[11] = "#ooooo##"
-    leg = {"K": "classeur_metal s", "B": "bureau_travail s; tableau_liege s 3", "H": "classeur_ouvert s", "c": "chaise_bureau n", "D": "classeur_metal e",
-           "L": "lavabo_colonne e; miroir_mural e 2", "W": "toilettes w", "w": "toilettes w", "E": "etagere_archives s", "R": "t3_etagere_archives s", "Q": "t2_trousse_secours s",
+    leg = {"K": "classeur_metal s", "B": "t3_bureau_travail s; tableau_liege s 3", "H": "classeur_ouvert s", "c": "chaise_bureau n", "D": "classeur_metal e",
+           "L": "lavabo_colonne e; miroir_mural e 2", "W": "toilettes w", "w": "toilettes w", "E": "etagere_archives s", "R": "t3_etagere_archives_penchee s", "Q": "t2_trousse_secours s",
            "J": "cartons_archives e", "G": "t1_chariot_menage w", "T": "tableau_blanc s 2", "m": "d:carte_murale_tactique s 2", "p": "pupitre_ecole n",
            "s": "d:chaise_metal n", "S": "t3_sac_tactique n", "F": "plante_morte n", "f": "poubelle_bureau n", "N": "t4_porte_cartes e", "C": "comptoir_accueil e",
            "n": "chaise_bureau e", "M": "t6_armoire_cles e", "U": "d:siege_gare w", "Y": "plante_pot n", "V": "t1_distributeur_snacks n",
            "A": "armoire_electrique s", "Z": "armoire_electrique_ouverte s", "b": "t5_bloc_batteries w", "a": "armoire_electrique w", "x": "t1_pots_peinture e",
-           "g": "etagere_archives_vide n", "h": "t2_caisse_outils n", "i": "touret_cable n", "j": "t4_bobine_cable n", "k": "t4_caisse_lampes n",
+           "g": "t3_etagere_atelier n", "h": "t2_caisse_outils n", "i": "touret_cable n", "j": "t4_bobine_cable n", "k": "t3_cartons_archives n",
            "q": "t4_jerricans e", "l": "t3_etagere_atelier w", "X": "moteur_diesel s", "O": "t2_servante w", "e": "t1_pneus e", "d": "t4_futs w"}
     etage(v, 0, 4, coller(a, t, c), leg, 2, 7, sol=LINO, sols=[(10, 8, 12, 10, "white_wool"), (20, 9, 30, 19, "light_gray_concrete"), (32, 10, 38, 17, "light_gray_wool"),
                                                               (3, 8, 8, 10, "d:sol_prison"), (3, 12, 9, 18, "d:sol_prison")],
@@ -81,7 +81,7 @@ def aero_tour_controle(v, alea, o):
          "#.....+K..J.#",
          "#.....+K....#",
          "#.....+K...S#",
-         "#.....+K...s#",
+         "#.....+k...s#",
          "<.....+K...S#",
          "#++v+++.....#",
          "#x.....A,A,.#",
@@ -97,7 +97,7 @@ def aero_tour_controle(v, alea, o):
            "A": "canape_use n", "V": "plante_renversee n", "M": "lavabo_colonne s; miroir_mural s 2", "m": "porte_serviettes w 2", "W": "toilettes n"}
     leg["B"] = "bureau_travail s"
     leg["Y"] = "plante_pot e"
-    leg2 = {"K": "casier_militaire e", "J": "t4_cantine s", "S": "casier_militaire w", "s": "t4_casier_militaire_ouvert w", "x": "t4_sac_marin e", "A": "lit_simple s", "B": "table_cuisine s", "c": "chaise_bois n", "n": "chaise_bois_renversee n",
+    leg2 = {"K": "casier_militaire e", "k": "t4_casier_militaire e", "J": "t4_cantine s", "S": "casier_militaire w", "s": "t4_casier_militaire_ouvert w", "x": "t4_sac_marin e", "A": "lit_simple s", "B": "table_cuisine s", "c": "chaise_bois n", "n": "chaise_bois_renversee n",
             "P": "d:radiateur_mural w 2", "H": "etagere_archives n", "L": "t2_sac_sport n", "j": "t4_paquetage n"}
     etage(v, 5, 3, a[:-1], leg, 2, 7, sol="d:sol_prison", sols=[(11, 8, 18, 10, "white_wool"), (17, 15, 18, 18, "white_wool")], **D)
     etage(v, 5, 3, t[1:], leg2, 19, 8, sol=LINO, **D)
@@ -109,26 +109,26 @@ def aero_tour_controle(v, alea, o):
         for z, s_ in l:
             r[z - 8] = s_
         return r
-    arch = garnir((9, "#.....+E,E,C#"), (11, "#.....+F,F,.#"), (13, "#.....+T,...#"), (14, "#++v+++,,.p.#"), (15, "#..........c#"), (16, "#....B,.....#"),
+    arch = garnir((9, "#.....+E,e,C#"), (11, "#.....+F,f,.#"), (13, "#.....+T,.q.#"), (14, "#++v+++,,.p.#"), (15, "#..........c#"), (16, "#....B,.....#"),
                   (17, "<....u......#"), (18, "#p.........K#"), (19, "#H,I,.J.k.KK#"))
-    etage(v, 9, 3, arch, {"E": "etagere_archives s", "C": "cartons_archives s", "F": "etagere_archives_penchee n", "T": "etagere_archives_tombee s", "p": "papiers_au_sol s", "c": "classeur_metal w",
-                          "B": "bureau_metal s", "u": "chaise_bureau n", "K": "classeur_metal n", "H": "etagere_archives n", "I": "t3_etagere_archives n", "J": "t3_cartons_archives n", "k": "cartons_eventres n"},
-          19, 8, sol="d:sol_prison", **D)
+    etage(v, 9, 3, arch, {"E": "t4_etagere_archives s", "e": "etagere_archives s", "C": "cartons_archives s", "F": "t4_etagere_archives_penchee n", "f": "etagere_archives n", "T": "t5_etagere_archives_tombee s", "p": "papiers_au_sol s",
+                          "q": "t3_cartons_eventres s", "c": "t4_classeur_ouvert w", "B": "t3_bureau_metal s", "u": "chaise_bureau n", "K": "classeur_metal n", "H": "etagere_archives n", "I": "t3_etagere_archives n",
+                          "J": "t3_cartons_archives n", "k": "cartons_eventres n"}, 19, 8, sol="d:sol_prison", **D)
     repos = garnir((9, "#.....+A.A.N#"), (10, "#.....+,.,..#"), (12, "#.....+....L#"), (13, "#.....+....L#"), (15, "#C.........T#"), (16, "#C......b,..#"), (17, "#...R.......#"), (18, "#.....a.....#"),
                    (19, "#FQZ.D,..r.S#"))
-    etage(v, 13, 3, repos, {"A": "lit_simple s", "N": "table_chevet s", "L": "casier_militaire w", "C": "t4_casier_militaire e", "T": "poubelle_bureau w", "b": "table_basse s", "R": "fauteuil_use e", "a": "chaise_bois n",
+    etage(v, 13, 3, repos, {"A": "lit_simple s", "N": "table_chevet s", "L": "t4_casier_militaire_ouvert w", "C": "t4_casier_militaire e", "T": "poubelle_bureau w", "b": "table_basse s", "R": "fauteuil_use e", "a": "chaise_bois n",
                             "F": "nourriture3_refrigerateur n", "Q": "cuisine_evier n; cuisine_meuble_haut n 2", "Z": "cuisine_plaques n", "D": "canape_use n", "r": "d:radiateur_mural n", "S": "t2_sac_sport n"},
           19, 8, sol="light_gray_concrete", **D)
     trans = garnir((9, "#.....+S.S.S#"), (11, "#.....+S.s.O#"), (13, "#.....+S.x.S#"), (15, "#R.......,..#"), (16, "#r..........#"), (17, "#....M,..N..#"), (18, "#...........#"), (19, "#P,.W,W,.q.Q#"))
-    etage(v, 17, 3, trans, {"S": "baie_serveurs s", "s": "baie_serveurs_eteinte s", "O": "baie_serveurs_ouverte s", "x": "cables_au_sol s", "R": "t5_sac_radio e", "r": "t4_caisse_radio e", "M": "t4_poste_radio s", "N": "chaise_bureau w",
-                            "P": "t4_bureau_militaire n; tableau_liege n 3", "W": "table_tactique n", "q": "t5_caisse_transmissions n", "Q": "armoire_electrique n"},
+    etage(v, 17, 3, trans, {"S": "baie_serveurs s", "s": "baie_serveurs_eteinte s", "O": "t5_baie_serveurs_ouverte s", "x": "cables_au_sol s", "R": "t5_sac_radio e", "r": "t4_caisse_radio e", "M": "t4_poste_radio s", "N": "chaise_bureau w",
+                            "P": "t4_bureau_militaire n; tableau_liege n 3", "W": "t4_table_tactique n", "q": "t5_caisse_transmissions n", "Q": "armoire_electrique n"},
           19, 8, sol="d:sol_prison", **D)
     # ---------------------------------------------------------------- salle radar (y = 21, plafond à 26), en encorbellement d'un bloc
     radar = ["###############", "", "", "", "", "", "", "#+++v+++......#", "#...........T,#", "#E............#", "#e.R,.R,.R,...#", "#...n..n..x..D#", "#............D#",
              "#K,Q,.G.H.I,..#", "###############"]
     radar[1:7] = ["########C,C,..#", "##.....+......#", "##.....+.n..n.#", "##.....+A,A,.J#", "##.....+.....J#", "##.....+......#"]
-    etage(v, 21, 4, radar, {"C": "console_radar s", "A": "table_tactique n", "n": "chaise_bureau n", "x": "chaise_bureau_renversee n", "T": "ecran_mural_casse s 2", "E": "t5_sac_radio e", "e": "t4_porte_cartes e",
-                            "R": "console_radar s", "D": "d:console_sonar w", "K": "etagere_archives n", "Q": "t5_poste_commandement n", "G": "t5_caisse_optiques n", "H": "armoire_electrique n", "I": "ecran_mural n 2",
+    etage(v, 21, 4, radar, {"C": "console_radar s", "A": "t5_table_tactique n", "n": "chaise_bureau n", "x": "chaise_bureau_renversee n", "T": "ecran_mural_casse s 2", "E": "t5_sac_radio e", "e": "t4_porte_cartes e",
+                            "R": "console_radar s", "D": "d:console_sonar w", "K": "t4_etagere_archives n", "Q": "t5_bureau_militaire n", "G": "t5_caisse_optiques n", "H": "armoire_electrique n", "I": "ecran_mural n 2",
                             "J": "d:console_navigation w"}, 18, 7, sol="d:sol_prison", mur=M, cloison="cyan_terracotta", porte="b:metal_door", lum=0.3, pas=6)
     # ---------------------------------------------------------------- vigie (y = 26, toit à 31)
     for x in range(16, 35):
@@ -165,11 +165,11 @@ def aero_tour_controle(v, alea, o):
     for y in (5, 9, 13, 17):
         escalier_u(v, 20, y, 12, 4, **esc)
     escalier_u(v, 20, 21, 12, 5, paliers=1, **esc)
-    v.boite(20, 27, 13, 22, 27, 13, "d:balustrade_fer")
-    v.boite(25, 27, 9, 25, 27, 12, "d:balustrade_fer")
-    v.boite(22, 27, 12, 22, 27, 10, "d:balustrade_fer")
-    v.boite(19, 27, 9, 19, 27, 13, "d:balustrade_fer")
-    v.boite(20, 27, 8, 25, 27, 8, "d:balustrade_fer")
+    rail(v, 20, 13, 21, 13, 27, "north")                             # garde-corps fin autour de la trémie
+    rail(v, 25, 9, 25, 12, 27, "west")
+    rail(v, 20, 8, 24, 8, 27, "south")
+    rail(v, 19, 9, 19, 12, 27, "east")
+    rail(v, 22, 10, 22, 12, 27, "west")
     v.boite(19, 26, 9, 19, 26, 13, LINO)
     v.boite(20, 26, 8, 25, 26, 8, LINO)
     v.boite(21, 4, 8, 23, 5, 8, VITRE_G)                             # fenêtres d'escalier, à hauteur des paliers
@@ -177,17 +177,16 @@ def aero_tour_controle(v, alea, o):
         v.boite(21, y + 3, 8, 23, y + 4 - (y == 17), 8, VITRE_G)
     # mobilier de la vigie : pupitres face aux vitres
     for x in (22, 25, 28):
-        coin(v, x, 27, 20, "pupitre_commande" if x != 25 else "pupitre_commande_eteint", "north")
+        coin(v, x, 27, 20, "pupitre_commande" if x != 25 else "t5_pupitre_commande_eteint", "north")
     for x, k in ((23, "chaise_bureau"), (26, "chaise_bureau_renversee"), (29, "chaise_bureau")):
         coin(v, x, 27, 18, k, "south")
     for z in (11, 14, 17):
         coin(v, 31, 27, z, "d:console_navigation" if z != 14 else "d:console_sonar", "west")
     coin(v, 29, 27, 14, "chaise_bureau", "east")
     coin(v, 19, 27, 15, "t5_poste_observation", "east")
-    coin(v, 19, 27, 17, "t4_poste_radio", "east")
     coin(v, 27, 27, 8, "t6_poste_securite", "south")
     coin(v, 30, 27, 9, "t5_caisse_transmissions", "south")
-    coin(v, 24, 27, 15, "table_tactique", "south")
+    coin(v, 24, 27, 15, "t5_table_tactique", "south")
     coin(v, 27, 27, 16, "papiers_au_sol", "south")
     coin(v, 20, 27, 19, "t4_sac_a_dos", "north")
     lampes(v, 30, [(22, 16), (28, 11), (28, 17)], eteintes=(1,))
@@ -289,6 +288,8 @@ def aero_tour_controle(v, alea, o):
         v.boite(x, 33, z, x, 36, z, "lightning_rod[facing=up]")
     v.pose(30, 33, 19, "d:antenne_parabolique[facing=south]")
     v.pose(29, 33, 18, "d:antenne_parabolique[facing=east]")
+    # butin : ni trop, ni des meubles vides partout
+    retirer(v, (20, 1, 16), (18, 1, 8), (18, 1, 10), (23, 1, 19), (28, 1, 19), (30, 1, 10), (32, 1, 17), (38, 1, 14), (8, 6, 18), (9, 6, 10), (28, 6, 19), (30, 6, 19), (30, 14, 19), (20, 18, 16), (20, 27, 19), (30, 27, 9), (19, 22, 16), (8, 1, 17))
     # usure du béton
     v.usure(16, -1, 5, 34, 26, 23, "d:beton_banche", "d:beton_piste", 0.06)
     v.usure(2, 1, 7, 39, 25, 21, "d:enduit_blanc", "d:enduit_blanc_use", 0.12)
