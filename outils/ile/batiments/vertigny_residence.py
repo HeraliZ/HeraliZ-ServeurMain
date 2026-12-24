@@ -33,7 +33,7 @@ def appartement(v, x, z, y, miroir, etat, papier=("d:papier_peint_fleurs", "d:pa
     but = [("a", "l:t2_armoire"), ("F", "l:t2_frigo"), ("w", "l:t1_lave_linge"), ("M", "l:t1_meuble_tv"), ("k", "l:t1_canape"), ("p", "l:t2_valise"), ("A", "l:t2_commode"), ("n", "l:t1_table_chevet"), ("E", "l:t1_element_cuisine")]
     leg.pop("a")
     if etat == 1:
-        leg.update(B="bibliotheque_renversee" if False else "bibliotheque", c="chaise_bois_renversee", p="plante_renversee")
+        leg.update(B="bibliotheque", c="chaise_bois_renversee", p="plante_renversee")
     if etat == 2:
         leg = {"z": "toilettes", "v": "lavabo_colonne", "H": "cuisine_evier", "E": "cuisine_meuble_casse"}
         if a.random() < 0.5:
@@ -112,7 +112,7 @@ def vertigny_residence(v, alea, o):
             appartement(v, x, 7, y, miroir, e)
             v.porte(19 if not miroir else 24, y + 1, 11, "dark_oak_door", "east" if not miroir else "west", ouverte=bool(alea.random() < 0.6))
         if i % 3 == 0:
-            v.meuble(23, y + 1, 8, "velo_abandonne", "west") if False else v.meuble(23, y + 1, 7, "plante_morte")
+            v.meuble(23, y + 1, 7, "plante_morte")
     # balcons : dalles de 2, garde-corps plein, un étage sur deux décalé ; la nature a pris les bacs
     for i, y in enumerate(ys[1:], 1):
         for miroir in (False, True):
@@ -137,7 +137,7 @@ def vertigny_residence(v, alea, o):
             xp = 6 + 4 if not miroir else 37 - 4
             v.vide(xp, y + 1, 19, xp, y + 2, 20); v.porte(xp, y + 1, 19, "birch_door", "south", ouverte=bool(alea.random() < 0.6))
             if alea.random() < 0.3:
-                poser(v, xp + 2, y + 1, 21, ("chaise_bistrot", "transat", "corde_linge")[int(alea.integers(3))], "north" if False else "south")
+                poser(v, xp + 2, y + 1, 21, ("chaise_bistrot", "transat", "corde_linge")[int(alea.integers(3))], "south")
     for x in (4, 5, 19, 24, 38, 39):                                 # refends verticaux qui tiennent les balcons
         v.boite(x, 0, 21, x, toit + 1, 22 if x not in (5, 38) else 21, BETON)
     # rez-de-chaussée : hall traversant, laverie, loge du gardien, local à vélos, petite épicerie
@@ -170,12 +170,10 @@ Mp...#......r
 M....#R.RR..C
 .....#......C
 .............
-""", {"L": "lit_simple", "n": "l:t1_table_chevet", "b": "bureau_travail", "c": "chaise_bureau", "C": "l:t3_caisse_police" if False else "l:t1_classeur_metal", "z": "lavabo_colonne", "t": "toilettes", "k": "canape_use", "f": "fauteuil_use", "T": "table_basse",
+""", {"L": "lit_simple", "n": "l:t1_table_chevet", "b": "bureau_travail", "c": "chaise_bureau", "C": "l:t1_classeur_metal", "z": "lavabo_colonne", "t": "toilettes", "k": "canape_use", "f": "fauteuil_use", "T": "table_basse",
           "M": "meuble_tele", "p": "plante_morte", "R": "rayon_magasin", "r": "l:t2_etagere_conserves"}, h=3, porte="acacia_door", sol="d:linoleum_gris")
     v.vide(19, 1, 11, 19, 2, 11); v.vide(24, 1, 11, 24, 2, 11)
-    v.vide(18, 1, 12, 18, 2, 18) if False else None
     v.boite(20, 0, 12, 23, 0, 22, "smooth_stone")
-    v.porte(23, 1, 12, "acacia_door", "south") if False else None
     # entrée du hall : le palier du rez-de-chaussée se rejoint par les deux ailes
     for x, s in ((15, 1), (28, -1)):
         v.vide(x, 1, 19, x, 2, 20); v.porte(x, 1, 19, "birch_door", "south", ouverte=True); v.entree(x, 21, principale=s == 1)
@@ -311,7 +309,7 @@ _.....r
         v.conteneur(x, 1, 14, "t2_boite_aux_lettres", "south") if x == 14 else None
     # atelier de couture au premier, loft habité au deuxième
     y = ys[1]
-    plan(v, 6, 14, y, ATELIER.replace("%", "."), {"E": "l:t2_boites_chaussures" if False else "etagere_archives", "s": "l:t2_machine_coudre", "a": "portant_vetements", "c": "chaise_bois", "t": "table_cuisine", "C": "l:t2_cartons"}, h=3)
+    plan(v, 6, 14, y, ATELIER.replace("%", "."), {"E": "etagere_archives", "s": "l:t2_machine_coudre", "a": "portant_vetements", "c": "chaise_bois", "t": "table_cuisine", "C": "l:t2_cartons"}, h=3)
     plan(v, 6, 7, y, """
 rrRr...
 .......
@@ -344,7 +342,7 @@ b.............tt...e..
 M.....S.......tt......
 M..............c...V..
 ......................
-""", {"B": "bibliotheque", "f": "fauteuil_use", "T": "table_basse", "k": "l:t1_canape", "b": "bibliotheque", "M": "meuble_tele", "S": "sac_frappe", "E": "cuisine_meuble_bas", "P": "cuisine_plaques", "H": "cuisine_evier", "F": "l:t2_frigo" if False else "refrigerateur_ouvert",
+""", {"B": "bibliotheque", "f": "fauteuil_use", "T": "table_basse", "k": "l:t1_canape", "b": "bibliotheque", "M": "meuble_tele", "S": "sac_frappe", "E": "cuisine_meuble_bas", "P": "cuisine_plaques", "H": "cuisine_evier", "F": "refrigerateur_ouvert",
           "c": "chaise_bois", "t": "table_cuisine", "e": "l:nourriture2_loot_nourriture_4", "V": "l:t2_vaisselier"}, h=3)
     plan(v, 22, 7, y, """
 .cCC..
@@ -377,8 +375,6 @@ _#####""", {"c": "l:t1_classeur_metal", "C": "tableau_liege@1", "b": "bureau_tra
             if x == a0 or x >= a0 + 6:
                 v.pose(x, y, 26, avec("d:tole_larmee_dalle", type="top")) if y > 5 else v.pose(x, y, 26, "d:tole_larmee")
             v.vide(x, y + 1, 25, x, y + 2, 26)
-        for x in (a0 - 1, a0 + 9):
-            gardecorps(v, [(x, 25, "o" if x < a0 else "e")], y + 1) if False else None
         H = (ys + [toit])[i + 1] - y
         for k in range(H):                                           # la volée, sur la file de dehors
             v.pose(a0 + 1 + k, y + 1 + k, 26, avec("d:tole_larmee_escalier", facing="east", half="bottom"))
@@ -387,8 +383,6 @@ _#####""", {"c": "l:t1_classeur_metal", "C": "tableau_liege@1", "b": "bureau_tra
                 if v.lire(x, y + 1, 26) < 2:
                     gardecorps(v, [(x, 26, "s" + ("o" if x == a0 else "e" if x == a0 + 8 else ""))], y + 1)
         v.vide(a0 + 7, y + 1, 23, a0 + 7, y + 2, 24)                  # fenêtre arrachée : on entre dans l'étage
-    for k in range(5):                                               # l'échelle du bas, déployée
-        v.pose(a0 + 8, 1 + k, 26, avec("d:echelle_jaune", facing="south")) if False else None
     for x, z in ((a0 - 1, 26), (a0 + 9, 26)):
         v.boite(x, 1, z, x, toit, z, "polished_deepslate_wall")
     for k in range(5):

@@ -878,6 +878,48 @@ def gravats(v, cases, y, part=0.5, gros=0.25, alea=None):
             v.pose(x, y, z, "d:gravats[taille=%s]" % ("grand" if r.random() < gros else "moyen" if r.random() < 0.5 else "petit"))
 
 
+def chaos(v, poids, y0=1, n=20, blocs=12, fers=10, haut=4.5, mur="d:beton_banche", clair="d:enduit_blanc_use", mats=None, ecart=4.0, rayon=3.6):
+    """Éboulement irrégulier dans un volume : tas de toutes tailles, gros morceaux, fers tordus. poids : {(x, z): 0 à 1} (1 : là où c'est tombé). y0 : première case au-dessus du sol."""
+    from _degats import tas as _tas
+    r = v.alea
+    mats = mats or (mur, mur, "light_gray_concrete", mur, "gray_wool", mur, "cobblestone")
+
+    def dessus(x, z):
+        y = y0 - 1
+        while v.dedans(x, y + 1, z) and v.lire(x, y + 1, z) > 1 and B.DEFS[B.base(v.lire(x, y + 1, z))]["plein"]:
+            y += 1
+        return y
+    l = sorted(poids, key=lambda c: -poids[c] * r.random() ** .6)
+    pris = []
+
+    def places(k, e):
+        out = []
+        for c in l:
+            if len(out) >= k:
+                break
+            if all((c[0] - a) ** 2 + (c[1] - b) ** 2 >= e * e for a, b in pris):
+                pris.append(c), out.append(c)
+        return out
+    for i, (x, z) in enumerate(places(n, ecart)):
+        t = poids[x, z]
+        _tas(v, x, dessus(x, z) + 1, z, 1.4 + rayon * t * (.4 + .6 * r.random()), .8 + haut * t * (.45 + .65 * r.random()), mats[i % len(mats)], garder=0)
+    pris.clear()
+    for x, z in places(blocs, 4.5):                                   # gros morceaux, un angle cassé, à moitié pris dans les tas
+        a, b, c = int(r.integers(2, 5)), int(r.integers(1, 4)), int(r.integers(1, 4))
+        y, e = dessus(x, z), clair if r.random() < .25 else mur
+        for i in range(a):
+            for j in range(c):
+                for k in range(0, b + 1):
+                    if k == b and (i in (0, a - 1) and j in (0, c - 1) or (i + j) % 3 == 0):
+                        continue
+                    if v.dedans(x + i, y + k, z + j) and v.lire(x + i, y + k, z + j) < 2 and v.lire(x + i, y + k - 1, z + j) > 1:
+                        v.pose(x + i, y + k, z + j, e)
+    pris.clear()
+    for x, z in places(fers, 4.0):
+        f = HOR[int(r.integers(4))]
+        poutre(v, x, dessus(x, z) + 1, z, f, ("1x1", "2x1", "1x2")[int(r.integers(3))], int(r.integers(3, 7)), "rouille" if r.random() < .6 else "acier")
+
+
 def lampadaire(v, x, z, face="south", y=1, h=4, allume=False):
     """Lampadaire d'usine : pied, mât, tête."""
     v.pose(x, y, z, "u:lampadaire_pied[facing=%s]" % face)

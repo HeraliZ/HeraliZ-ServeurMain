@@ -1013,12 +1013,35 @@ def apercu(I, f, terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux,
 
 
 # ------------------------------------------------------------------------------------------------ programme
-# ce qui n'arrête pas un train : l'air, l'eau, les plantes sans corps, et la voie elle-même (collision invisible sous les rails dessinés)
-TRAIN_PASSE = re.compile(r":(air|cave_air|void_air|water|snow|light|vine|rail|(?:wall_)?torch|glow_lichen|hanging_roots|cobweb|dead_bush|grass|fern|tall_grass|large_fern|sugar_cane|voie_pleine|"
-                         r".*(?:_carpet|_leaves|sapling|lierre.*|herbe.*|toile.*|fleur.*)|dandelion|poppy|cornflower|azure_bluet|oxeye_daisy|allium|lily_of_the_valley)$")
+class VraisBlocs:
+    """Noms des blocs vraiment écrits dans les régions, pour les tronçons demandés (deux octets par bloc, sections utiles seulement)."""
+
+    def __init__(self, cm, monde):
+        self.cm, self.dossier, self.c = cm, monde / "region", {}
+
+    def charger(self, troncons, bas=-64, haut=319):
+        par = defaultdict(set)
+        for x, z in troncons:
+            if (x, z) not in self.c:
+                par[x >> 5, z >> 5].add((z & 31) * 32 + (x & 31))
+        for (rx, rz), ks in sorted(par.items()):
+            f = self.dossier / ("r.%d.%d.mca" % (rx, rz))
+            for k, data in self.cm.chunks_region(f) if f.exists() else ():
+                if k in ks:
+                    c = self.cm.lire_chunk(data)
+                    self.c[c["xPos"], c["zPos"]] = {s["Y"]: (s["pal"], self.cm.indices(s["data"], len(s["pal"]), 4096, 4).astype(np.uint16)) for s in c["sections"] if bas >> 4 <= s["Y"] <= haut >> 4}
+        return self
+
+    def __call__(self, x, y, z):
+        s = self.c.get((x >> 4, z >> 4), {}).get(y >> 4)
+        return s[0][s[1][(y & 15) << 8 | (z & 15) << 4 | (x & 15)]] if s else "minecraft:air"
 
 
-SILHOUETTE = [(1.0, 2.1), (1.6, 2.1), (2.3, 2.1), (3.0, 2.1), (3.7, 2.1), (4.4, 2.1), (4.7, 1.8), (4.95, 1.5)]       # (hauteur au-dessus du rail, demi-largeur) du modèle, moins 10 cm
+# ce qui n'arrête personne : l'air, l'eau, les plantes et les décors sans corps, et la voie du train (collision invisible sous les rails dessinés)
+PASSE = re.compile(r":(air|cave_air|void_air|water|snow|light|vine|rail|ladder|lever|redstone_wire|(?:wall_)?torch|glow_lichen|hanging_roots|cobweb|dead_bush|grass|fern|tall_grass|large_fern|sugar_cane|voie_pleine|"
+                   r"dandelion|poppy|cornflower|azure_bluet|oxeye_daisy|allium|lily_of_the_valley|.*(?:_carpet|_leaves|_button|_sign|_banner|pressure_plate|sapling|lierre.*|herbe.*|toile.*|fleur.*|tache.*|jonchee.*|"
+                   r"papiers.*|tapis.*|cables_au_sol.*|flaque.*))$")
+SILHOUETTE = [(1.0, 2.1), (1.6, 2.1), (2.3, 2.1), (3.0, 2.1), (3.7, 2.1), (4.4, 2.1), (4.7, 1.8), (4.95, 1.5)]       # train : (hauteur au-dessus du rail, demi-largeur) du modèle, moins 10 cm
 
 
 def voie_libre(cm, monde, poses):
@@ -1032,44 +1055,18 @@ def voie_libre(cm, monde, poses):
     t = (np.roll(P, -1, 0) - np.roll(P, 1, 0))[:, [0, 2]]
     t /= np.maximum(1e-6, np.hypot(t[:, 0], t[:, 1]))[:, None]
     travers = np.stack([-t[:, 1], t[:, 0]], 1)
-    C, noms, ind, par = {}, ["minecraft:air"], {"minecraft:air": 0}, defaultdict(set)
-    for q in (-5, -2.5, 0, 2.5, 5):
-        for x, z in set(map(tuple, (np.floor(P[:, [0, 2]] + travers * q) // 16).astype(int).tolist())):
-            par[x >> 5, z >> 5].add((z & 31) * 32 + (x & 31))
-    for (rx, rz), ks in sorted(par.items()):
-        g = monde / "region" / ("r.%d.%d.mca" % (rx, rz))
-        for k, data in cm.chunks_region(g) if g.exists() else ():
-            if k in ks:
-                c = cm.lire_chunk(data)
-                a = np.zeros((384, 16, 16), np.int32)
-                for s in c["sections"]:
-                    if 0 <= s["Y"] * 16 + 64 < 384:
-                        for b in s["pal"]:
-                            if b not in ind:
-                                ind[b] = len(noms)
-                                noms.append(b)
-                        a[s["Y"] * 16 + 64:][:16] = np.array([ind[b] for b in s["pal"]])[cm.indices(s["data"], len(s["pal"]), 4096, 4)].reshape(16, 16, 16)
-                C[c["xPos"], c["zPos"]] = a
-    if not C:
-        return ["- voie du train : pas dans ces régions"]
-
-    def bloc(x, y, z):
-        a = C.get((x >> 4, z >> 4))
-        return "minecraft:air" if a is None or not -64 <= y < 320 else noms[a[y + 64, z & 15, x & 15]]
-    gene = []
+    bloc = VraisBlocs(cm, monde).charger({(int(x), int(z)) for q in (-5, -2.5, 0, 2.5, 5) for x, z in np.floor(P[:, [0, 2]] + travers * q) // 16}, int(P[:, 1].min()) - 6, int(P[:, 1].max()) + 8)
+    if not bloc.c:
+        return ["", "Voie du train : pas dans ces régions"]
+    groupes = []
     for i, ((x, y, z), (a, b)) in enumerate(zip(P.tolist(), travers.tolist())):
         vus = {}
         for c in {(math.floor(x + a * q), math.floor(y + 0.32 + h), math.floor(z + b * q)) for h, w in SILHOUETTE for q in (-w, -w / 2, 0, w / 2, w)}:
-            n_ = bloc(*c)
-            if not TRAIN_PASSE.search(n_):
-                vus[c] = n_
-        if vus:
-            gene.append((i, vus))
-    groupes = []
-    for i, vus in gene:
-        if groupes and i - groupes[-1][-1][0] < 8:
+            if not PASSE.search(bloc(*c)):
+                vus[c] = bloc(*c)
+        if vus and groupes and i - groupes[-1][-1][0] < 8:
             groupes[-1].append((i, vus))
-        else:
+        elif vus:
             groupes.append([(i, vus)])
     gros = [g for g in groupes if len(g) > 2]
     out = ["", "Voie du train : %d blocs de voie relus dans les régions, %d vrai(s) obstacle(s), %d frôlement(s)" % (n, len(gros), len(groupes) - len(gros))]
@@ -1086,11 +1083,57 @@ def voie_libre(cm, monde, poses):
         for k in range(-20, 21, 4):
             j = (i + k) % n
             c = [math.floor(P[j, 0] + travers[j, 0] * 3.4 * g["cote"]), math.floor(P[j, 2] + travers[j, 1] * 3.4 * g["cote"])]
-            h = next((y for y in range(g["yquai"] + 1, g["yquai"] - 5, -1) if not TRAIN_PASSE.search(bloc(c[0], y, c[1]))), None)
+            h = next((y for y in range(g["yquai"] + 1, g["yquai"] - 5, -1) if not PASSE.search(bloc(c[0], y, c[1]))), None)
             faux[None if h is None else h + 1 - g["yquai"]] += 1
         if faux.most_common(1)[0][0] != 0:
             out.append("- quai de %s : à %s bloc(s) du plancher du train" % (g["nom"], faux.most_common(1)[0][0]))
     return out
+
+
+OUVRE = re.compile(r"^minecraft:.*(?:_door|_trapdoor|_fence_gate)$|^heraliz_decors:porte_")                        # portes ordinaires : tout le monde les ouvre
+CASSE = re.compile(r"^minecraft:.*glass(?:_pane)?$|^cfm:vb_4$")                                                     # vitres : une balle les casse (heralisz_tactical, [vitres])
+
+
+def salles_fermees(cm, monde, poses):
+    """Entre-t-on dans une salle à carte sans sa carte ? Eau qui coule dans les vrais blocs : trou, porte ordinaire, puis vitre qu'une balle casse. Un trou d'une seule case compte
+    (on s'allonge, et on fouille à travers)."""
+    out, bien = [], 0
+    salles = [(p, s) for p in poses for s in liste(p["notes"].get("salle")) if s.get("boite")]
+    bloc = VraisBlocs(cm, monde)
+    M = 12
+    boites = [[s["boite"][k] + (p["x"], p["y"], p["z"])[k % 3] for k in range(6)] for p, s in salles]
+    bloc.charger({(x, z) for b in boites for x in range((b[0] - M) >> 4, ((b[3] + M) >> 4) + 1) for z in range((b[2] - M) >> 4, ((b[5] + M) >> 4) + 1)})
+    for (p, s), b in zip(salles, boites):
+        x0, y0, z0, x1, y1, z1 = b[0] - M, b[1] - 6, b[2] - M, b[3] + M, b[4] + 8, b[5] + M
+        if not any((x >> 4, z >> 4) in bloc.c for x in (b[0], b[3]) for z in (b[2], b[5])):
+            continue
+        lect = [[u + o for u, o in zip(c, (p["x"], p["y"], p["z"]))] for c in ([s["lecteur"]] if isinstance(s.get("lecteur"), list) and not isinstance(s["lecteur"][0], list) else s.get("lecteur") or [])]
+        for mot, plus in (("un trou", ()), ("une porte ordinaire", (OUVRE,)), ("une vitre cassée", (OUVRE, CASSE))):
+            def passe(c):
+                n = bloc(*c)
+                return bool(PASSE.search(n)) or any(r.search(n) for r in plus)
+
+            def dans(c):
+                return b[0] <= c[0] <= b[3] and b[1] <= c[1] <= b[4] and b[2] <= c[2] <= b[5]
+            depart = [(c[0] + a, c[1] + e, c[2] + d) for c in lect for a in (-1, 0, 1) for e in (-1, 0) for d in (-1, 0, 1)]
+            depart += [(x, y, z) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1) for z in ((z0, z1) if x0 < x < x1 else range(z0, z1 + 1))]
+            vus = {c for c in depart if not dans(c) and passe(c)}
+            file, entree = list(vus), None
+            while file and not entree:
+                x, y, z = file.pop()
+                for c in ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1), (x, y - 1, z), (x, y + 1, z)):
+                    if c not in vus and x0 <= c[0] <= x1 and y0 <= c[1] <= y1 and z0 <= c[2] <= z1 and passe(c):
+                        vus.add(c)
+                        file.append(c)
+                        if dans(c):
+                            entree = c
+                            break
+            if entree:
+                out.append("- salle à carte de %s (%s) : on y entre sans la carte par %s vers %d %d %d" % (p["nom"], p["ville"], mot, *entree))
+                break
+        else:
+            bien += 1
+    return ["", "Salles à carte fermées dans les vrais blocs : %d sur %d" % (bien, bien + len(out))] + out if bien or out else []
 
 
 def apres_regions(S, monde, poses):
@@ -1140,7 +1183,8 @@ def apres_regions(S, monde, poses):
     t += ["- recouverts : " + ", ".join("%s %d" % q for q in par.most_common(20))] if absents else []
     t += ["- " + " ".join(map(str, p)) + " : %s, recouvert (il y a %s)" % (attendus[p], vrais.get(p, "autre chose")) for p in sorted(absents)[:60]]
     t += ["- %d %d %d : %s, pas déclaré par son programme" % (*p, vrais[p]) for p in dehors[:20]]
-    train = voie_libre(cm, monde, json.loads(poses.read_text(encoding="utf-8")))
+    l = json.loads(poses.read_text(encoding="utf-8"))
+    train = voie_libre(cm, monde, l) + salles_fermees(cm, monde, l)
     f = S / "controle.txt"
     ecrire(f, (f.read_text(encoding="utf-8") if f.exists() else "").rstrip("\n") + "\n" + "\n".join(t + train) + "\n")
     print("\n".join(t[1:3] + train))

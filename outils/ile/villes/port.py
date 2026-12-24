@@ -14,7 +14,7 @@ def amenager(T, poses):
     return U.amenager(ID, T, poses)
 
 
-VUES = [["place_du_port", -1330, "+1.7", 555, 150, 0], ["quai_ouest", -1440, "+1.7", 512, 170, -2], ["anse", -1398, "+1.7", 557, 200, 0], ["capitainerie", -1312, "+1.7", 545, 180, -6], ["grande_rue", -1344, "+1.7", 640, 200, 4],
+VUES = [["place_du_port", -1338, "+1.7", 560, 160, 0], ["quai_ouest", -1440, "+1.7", 512, 120, 0], ["anse", -1398, "+1.7", 557, 200, 0], ["capitainerie", -1312, "+1.7", 545, 180, -6], ["grande_rue", -1348, "+1.7", 638, 200, 2],
         ["terrasse_haute", -1418, "+1.7", 735, 190, 4], ["vue_du_port", -1330, "+16", 690, 175, 14], ["rue_des_filets", -1440, "+1.7", 595, 95, 0], ["montee", -1420, "+1.7", 650, 180, 4], ["gare", -1170, "+1.7", 650, 270, 0],
         ["plage", -1545, "+1.7", 560, 200, 0], ["entrepots", -1480, "+1.7", 522, 300, 0]]
 
@@ -77,6 +77,7 @@ def dessiner():
     W.hauteurs(v)
     J.au_ras(v)
     J.annexes_au_sec(v)
+    W.garages_accessibles(v, J)
     J.teindre(v)
     v.parcelles()
     # cour du port : du dur partout entre la rue du quai et les quais, jamais une bande d'herbe
@@ -91,6 +92,7 @@ def dessiner():
         J.objet(v, "m", x, z, n, f)
     for x, z, f in ((-1470, 508, "east"), (-1436, 507, "west"), (-1300, 536, "north")):
         J.objet(v, "voiture", x, z, "vehicules_camionnette_verte" if f != "north" else "vehicules_pick_up", f)
+    J.quai_vivant(v, m, n=30, pas=8)
     J.tout_amenager(v)
     J.fleurir_facades(v)
     W.details(v, J, 6)

@@ -250,7 +250,7 @@ def buisson(g, essence):
 
 def rocher(g, R, H, matiere):
     """Rocher d'un seul tenant, à demi enterré, taillé en facettes ; dessus adouci d'une couche fine."""
-    r = np.random.default_rng(g); blocs_, co = {"gris": (["stone"], "d:couche_roche"), "moussu": (["stone", "stone", "mossy_cobblestone"], "d:couche_mousse"), "sable": (["sandstone"], "d:couche_sable"), "neige": (["stone"], "snow")}[matiere]
+    r = np.random.default_rng(g); blocs_, co = {"gris": (["stone"], "d:couche_roche"), "moussu": (["stone", "stone", "mossy_cobblestone"], "d:couche_mousse"), "sable": (["sandstone"], "d:couche_sable"), "neige": (["stone"], "d:couche_neige" if "heraliz_decors:couche_neige" in B.DEFS else "snow")}[matiere]
     bl = [B.ID(b) for b in blocs_]; n = int(R * 1.5) + 2; al = r.uniform(0.70, 1.0); C = set(); ph = r.uniform(0, 6.28, 3)
     P = [(r.uniform(0, 6.28), r.uniform(-0.15, 0.95), r.uniform(0.66, 0.92)) for _ in range(6)]
     for x in range(-n, n + 1):

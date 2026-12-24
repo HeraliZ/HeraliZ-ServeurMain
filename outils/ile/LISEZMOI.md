@@ -99,6 +99,15 @@ entasser. Rien d'animé. Blocs à données (lits de Minecraft, bannières, tête
 Aucun prénom, pseudo, marque, enseigne réelle, adresse. Pas de croix rouge sur fond blanc (croix blanche sur fond vert ou rouge). Pas de lieu de culte hors église et chapelle, pas de symbole politique ni
 d'armée réelle. Blocs de commande, barrières, blocs de structure, spawners, blocs de base (`crac:`) : jamais.
 
+## Vérifier avant un envoi (24/12)
+
+- `python assembler.py verifier 3` : construit une fois chaque bâtiment posé (2 minutes) et dit ceux qui échouent. La fabrication s'arrête si un seul lieu manque.
+- Une ville seule : `python villes/_essai.py <ville> plan`, puis `vue x z rayon image.jpg --oeil "x,+1.7,z,lacet,tangage;…"`.
+- Sans occuper la machine : `python outils/ile/atelier_github.py <nom> '<commande>'` fait tourner la même commande sur une machine de GitHub et ramène les images.
+- Les aperçus de pièces sont éclairés à 7 au moins : ajouter `--vraie-lumiere` à `apercu.py` pour voir l'obscurité du jeu.
+- `lampe_rouge_fixe`, `gyrophare` et les lampes de bunker rougissent TOUT l'écran à moins de 20 blocs : seulement devant une porte à carte.
+- `large_vehicle_door` (bunker) est dessinée de travers dans le jeu : prendre `vault_door`.
+
 ## Photos du vrai jeu (24/12)
 Chaque `villes/<lieu>.py` peut donner une liste écrite telle quelle : `VUES = [["place", 128, "+1.7", 432, 250, 2], ["entrepot_dedans", -1400, 67.7, 455, 90, 5]]` : nom, x, hauteur de l'œil au-dessus du sol ("+1.7") ou y exact de l'œil
 (dedans, sur un toit), z, lacet (0 sud, 90 ouest, 180 nord, 270 est), tangage (+ vers le bas). 8 à 14 vues par lieu : c'est ce que le vrai jeu photographie à chaque version de l'île ; je vous renvoie les photos. La machine d'ici est très chargée :

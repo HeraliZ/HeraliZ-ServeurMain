@@ -61,6 +61,117 @@ def etangs(T, poses):
             T[c][s] = w
 
 
+CHEMINS = ("gravier", "dalles", "paves", "pave_rond", "pierre", "beton", "dalle_sable")
+MURS = ("mur_haut", "mur_grille", "mur_brique", "mur_enduit", "pilier_haut", "pilier_brique")
+VERS4 = (("south", 0, 1), ("north", 0, -1), ("east", 1, 0), ("west", -1, 0))
+
+
+def soigner(T, q, ici):
+    """U.amenager, puis les retouches propres aux hameaux : haies en buissons modelés (plus de cubes de feuilles), murs jamais plus hauts qu'un bloc et demi vus de la rue,
+    marches de pierre dans les allées raides, herbe d'une seule couleur au bord de l'eau dans la zone jaunie."""
+    import json
+    import numpy as np
+    if str(U.ILE / "batiments") not in sys.path:
+        sys.path.insert(1, str(U.ILE / "batiments"))
+    import _arbres3d as A3
+    import blocs as B
+    O, ici_ = 2048, Path(__file__).resolve().parent
+    z, d = np.load(ici_ / ("_%s.npz" % q)), json.loads((ici_ / ("_%s.json" % q)).read_text())
+    clo, sol, lot, x0, z0 = z["cloture"], z["sol"], z["lot"], d["x0"], d["z0"]
+    H, W = clo.shape
+    c = (slice(z0 + O, z0 + O + H), slice(x0 + O, x0 + O + W))
+    bio = T["bio"][c]
+    if (bio == 14).mean() > .5:                                              # le biome de la rivière dessinait des carrés d'herbe verte
+        bio[bio == 3] = 14
+    vrai = U.pile_cloture
+    U.pile_cloture = lambda nom, h: [] if nom.startswith("haie") else ["stone_bricks", "stone_brick_slab"] if nom == "mur_haut" else vrai(nom, h)
+    try:
+        pts, butin = U.amenager(q, T, ici)
+    finally:
+        U.pile_cloture = vrai
+    pts = np.asarray(pts, np.int64).reshape(-1, 4)
+    h, n, occ = T["h"][c], T["n"][c], T["occupe"][c]
+    nom = np.array([""] + [k[0] for k in U.CLOTURES])[clo]
+    libre = ~np.isin(occ, (1, 2, 4, 5, 9))
+    plus = []
+    # ---- murs : la hauteur se compte depuis le sol le plus bas du voisinage (la rue)
+    bas = np.zeros((H, W), np.int32)
+    mur = np.isin(nom, MURS) & libre
+    for j, i in np.argwhere(mur):
+        a, b, e, g = max(0, j - 2), max(0, i - 2), j + 3, i + 3
+        v = (lot[a:e, b:g] != lot[j, i]) | ~libre[a:e, b:g]
+        if v.any():
+            bas[j, i] = max(0, int(h[j, i]) - int(h[a:e, b:g][v].min()))
+    retouche = mur & (bas >= 1)
+    if retouche.any() and len(pts):
+        ids = {B.ID(e) for m in MURS for u in (0., .5, 1.) for e in vrai(m, u)}
+        jj, ii = pts[:, 2] - z0, pts[:, 0] - x0
+        k = (jj >= 0) & (jj < H) & (ii >= 0) & (ii < W)
+        s = np.zeros(len(pts), bool)
+        s[k] = retouche[jj[k], ii[k]] & (pts[k, 1] > h[jj[k], ii[k]])
+        pts = pts[~(s & np.isin(pts[:, 3], list(ids)))]
+        plus += [(int(i) + x0, int(h[j, i]) + 1, int(j) + z0, B.ID("stone_brick_slab")) for j, i in np.argwhere(retouche & (bas == 1))]
+    # ---- allées raides : une marche de pierre partout où le sol monte d'un bloc
+    al = np.isin(sol, [U.SOL[k] for k in CHEMINS]) & (lot > 0) & libre
+    s8 = (h.astype(np.int32) + 1) * 8 + n
+    for _ in range(30):                                                      # jamais plus d'un bloc entre deux cases : on remblaie
+        m = np.full((H, W), -9999, np.int32)
+        w = np.where(al, s8, -9999)
+        m[1:], m[:-1] = np.maximum(m[1:], w[:-1]), np.maximum(m[:-1], w[1:])
+        m[:, 1:], m[:, :-1] = np.maximum(m[:, 1:], w[:, :-1]), np.maximum(m[:, :-1], w[:, 1:])
+        monte = al & (m - 8 > s8)
+        if not monte.any():
+            break
+        s8[monte] = m[monte] - 8
+    marche = {}
+    for j, i in np.argwhere(al):
+        mieux = None
+        for f, dx, dz in VERS4:
+            a, b = j + dz, i + dx
+            if 0 <= a < H and 0 <= b < W and al[a, b] and s8[a, b] - s8[j, i] >= 6:
+                opp = (j - dz, i - dx)
+                note = s8[a, b] - s8[j, i] + (3 if 0 <= opp[0] < H and 0 <= opp[1] < W and (al[opp] or not libre[opp]) and s8[opp] <= s8[j, i] + 2 else 0)
+                if mieux is None or note > mieux[0]:
+                    mieux = (note, f, int(round(s8[a, b] / 8)))
+        if mieux:
+            marche[(int(j), int(i))] = mieux[1:]
+    pierre = B.ID("stone_bricks")
+    for (j, i), (f, haut) in marche.items():
+        h[j, i], n[j, i] = haut - 2, 0
+        plus += [(i + x0, haut - 1, j + z0, B.ID("stone_brick_stairs[facing=%s]" % f))] + [(i + x0, haut - 2 - k, j + z0, pierre) for k in range(3)]
+        dx, dz = next((a, b) for g, a, b in VERS4 if g == f)
+        if (j + dz, i + dx) not in marche:                                   # le palier au-dessus : sol entier, tranche de pierre
+            h[j + dz, i + dx], n[j + dz, i + dx] = haut - 1, 0
+            plus += [(i + dx + x0, haut - 1 - k, j + dz + z0, pierre) for k in range(1, 3)]
+    if marche:                                                               # plus rien de l'ancien sol dans les marches
+        jj, ii = pts[:, 2] - z0, pts[:, 0] - x0
+        s = np.fromiter(((int(a), int(b)) in marche for a, b in zip(jj, ii)), bool, len(pts))
+        y = np.zeros(len(pts), np.int64)
+        y[s] = h[jj[s], ii[s]]
+        pts = pts[~(s & (pts[:, 1] >= y - 2) & (pts[:, 1] <= y + 1))]
+    # ---- haies : des buissons modelés tous les deux blocs, qui se touchent
+    F = A3.FICHES["buisson"]
+    formes = {"haie_basse": [k for k, f in enumerate(F) if f["hauteur"] <= 2 and f["couronne"] < 2.1]}
+    pris = {(int(a), int(b), int(e)) for a, b, e, g in pts if g > 1}
+    centres = np.zeros((0, 2))
+    for j, i in np.argwhere(np.char.startswith(nom, "haie") & libre):
+        if len(centres) and np.hypot(centres[:, 0] - j, centres[:, 1] - i).min() < (1.45 if nom[j, i] == "haie_basse" else 1.95):
+            continue
+        X, Z, y = int(i) + x0, int(j) + z0, int(h[j, i]) + 1
+        if (X, y, Z) in pris:
+            continue
+        l = formes.get(nom[j, i]) or list(range(len(F)))
+        for k, (dx, dy, dz, e) in enumerate(A3.blocs("buisson", l[int(U.hachage(X, Z, 41) * len(l)) % len(l)], int(U.hachage(X, Z, 42) * 4))):
+            a, b = int(j) + dz, int(i) + dx
+            p = (X + dx, y + dy, Z + dz)
+            if not (0 <= a < H and 0 <= b < W) or p in pris or p[1] <= int(h[a, b]) + (1 if n[a, b] else 0) or k and not libre[a, b]:
+                continue
+            pris.add(p)
+            plus.append((*p, B.ID(e)))
+        centres = np.concatenate([centres, [[j, i]]])
+    return np.concatenate([pts, np.array(plus, np.int64).reshape(-1, 4)]), butin
+
+
 def amenager(T, poses):
     import numpy as np
     import plan as PL
@@ -75,7 +186,7 @@ def amenager(T, poses):
             continue
         if q == "les_etangs":
             etangs(T, ici)
-        a, b = U.amenager(q, T, ici)
+        a, b = soigner(T, q, ici)
         P.append(np.asarray(a, np.int64).reshape(-1, 4))
         L += list(b)
     return np.concatenate(P), L
@@ -141,7 +252,6 @@ def valdoree(v):
     v.poser("hameau_puits", -196, 551, 0, style="rien", verifier=False)
     v.sur("maison_de_maitre", "rue_vignes", (-181, 490), "g", retrait=4, style="maison")
     v.sur("hameau_chai", "rue_vignes", (-214, 508), "g", retrait=2, style="commerce")
-    v.sur("mitoyenne_redents", nom(v, -190, 575), (-190, 575), "g", retrait=1, style="village") if False else None
     v.remplir("rue_vignes", "d", 6, -6, VILLAGE, "village", ecart=(4, 8), limite=5)
     v.remplir("rue_vignes", "g", 60, -4, VILLAGE, "village", ecart=(5, 9), limite=3)
     v.remplir(nom(v, -200, 577), "d", 20, 90, VILLAGE + ["maison_plain_pied"], "village", ecart=(5, 9), limite=2)
@@ -207,7 +317,6 @@ def fontclaire(v):
     v.place("place_fontaine", [(240, 734), (262, 738), (264, 756), (246, 764), (236, 752)], "pave_rond")
     v.tracer()
     v.poser("hameau_fontaine", 246, 742, 0, style="rien", verifier=False)
-    v.poser("petit_lavoir", 262, 790, 3, style="rien", verifier=False) if False else None
     v.remplir("rue_fontaine", "g", 6, -6, VILLAGE, "village", ecart=(4, 8), limite=4)
     v.remplir(nom(v, 210, 700), "d", 40, 130, VILLAGE + ["maison_plain_pied"], "village", ecart=(5, 9), limite=3)
     v.remplir(nom(v, 190, 795), "g", 10, 70, VILLAGE, "village", ecart=(5, 9), limite=2)
@@ -253,11 +362,9 @@ def pont_rouge(v):
     v.rue("rue_pres", "chemin", [grande(v, -191, 1002), (-194, 1024), (-212, 1042), (-236, 1036), (-244, 1012), (-232, 988), grande(v, -204, 962)], onde=(1.0, 60))
     v.tracer()
     v.poser("hameau_puits", -222, 1008, 0, style="rien", verifier=False)
-    v.sur("ferme_cour", "rue_pres", (-206, 1040), "g", retrait=2, style="ferme") if False else None
     FE = ["ferme_maison_seule", "ferme_longere_seule", "ferme_grange", "ferme_etable", "ferme_hangar"]
     v.sur("ferme_grange", "rue_pres", (-212, 1042), "g", retrait=2, style="ferme")
     v.sur("ferme_silo", "rue_pres", (-236, 1036), "g", retrait=2, style="annexe")
-    v.sur("ferme_silo", "rue_pres", (-240, 1000), "g", retrait=2, style="annexe") if False else None
     v.remplir("rue_pres", "d", 4, -4, FE, "ferme", ecart=(8, 12), limite=5)
     v.remplir("rue_pres", "g", 4, -4, FE + ["ferme_poulailler"], "ferme", ecart=(8, 12), limite=4, loin=400)
     v.remplir(nom(v, -200, 950), "g", 6, 80, ["ferme_longere_seule", "ferme_maison_seule", "maison_village_lucarnes"], "village", ecart=(6, 10), limite=2)
@@ -304,7 +411,6 @@ def hautecol(v):
     v.tracer()
     v.poser("hameau_puits", 651, -424, 0, style="rien", verifier=False)
     CH = ["chalet_montagne", "chalet_rondins", "chalet_pointu", "maison_bucheron"]
-    v.sur("chalet_montagne", nom(v, 636, -440), (636, -432), "d", retrait=3, style="chalet") if False else None
     v.remplir("rue_col", "g", 2, -2, CH, "chalet", ecart=(4, 8), limite=3, dmax=7)
     v.remplir(nom(v, 636, -440), "d", 10, 150, CH, "chalet", ecart=(5, 9), limite=2, dmax=9)
     v.sur("petit_refuge", nom(v, 636, -440), (668, -376), "d", retrait=3, style="chalet")
@@ -315,12 +421,12 @@ def hautecol(v):
 def rive_est(v):
     """Hameau en quarantaine : poste sanitaire sur la place, portes condamnées, barrages."""
     v.rue("rue_ouest", "ruelle", [grande(v, 899, 984), (874, 988), (857, 1006), (862, 1030), grande(v, 894, 1038)], onde=(.6, 40))
-    v.place("place_tri", [(868, 996), (890, 994), (890, 1018), (870, 1020)], "gravier" if False else "pave_rond")
+    v.place("place_tri", [(868, 996), (890, 994), (890, 1018), (870, 1020)], "pave_rond")
     v.tracer()
     v.poser("hameau_quarantaine", 871, 1000, 0, style="rien", verifier=False)
     MA = VILLAGE + ["maison_plain_pied"]
     v.remplir("rue_ouest", "g", 6, -6, MA, "village", ecart=(5, 9), limite=4, degats=.35)
-    v.remplir(nom(v, 897, 1000), "g", 6, 100, MA, "village", ecart=(5, 9), limite=3, degats=.35) if False else v.remplir(nom(v, 897, 1000), "d", 6, 100, MA, "village", ecart=(5, 9), limite=2, degats=.35)
+    v.remplir(nom(v, 897, 1000), "d", 6, 100, MA, "village", ecart=(5, 9), limite=2, degats=.35)
     v.remplir(nom(v, 897, 1000), "g", 6, 100, MA, "village", ecart=(5, 9), limite=2, degats=.35)
     finir(v, arbres=3, garees=.2)
 

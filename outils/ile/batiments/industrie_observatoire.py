@@ -125,4 +125,5 @@ def observatoire(v, alea, o):
     for y in range(11, 16):
         v.pose(X + 1, y, Z + 1, "iron_bars")
     machines(v, 0, 5, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v)
     butin(v, (3, 5), 26, garder=("t5_poste_observation", "t4_sac_a_dos"))

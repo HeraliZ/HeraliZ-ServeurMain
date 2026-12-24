@@ -224,7 +224,7 @@ def vertigny_pont(v, alea, o):
                     v.pose(x, y, z, e_(x, y) if alea.random() < 0.7 else "cobblestone" if alea.random() < 0.5 else "mossy_cobblestone")
     for s, x0 in ((1, W + 3), (-1, E - 4)):                           # éboulis qui montent aux deux moignons, en demi-marches
         for i in range(9):
-            x = x0 + s * (i - 5) if False else x0 - s * i
+            x = x0 - s * i
             h2 = i + 1
             y = -5 + h2 // 2
             for z in range(9, 14):
@@ -303,7 +303,7 @@ def vertigny_metro(v, alea, o):
                 if z == 18 and porte:
                     v.pose(x, -9, z, "d:carlingue_grise")
                     continue
-                v.pose(x, -11, z, "d:carlingue_grise"); v.pose(x, -10, z, "glass"); v.pose(x, -9, z, "d:carlingue_grise" if bout else "glass" if False else "d:carlingue_grise")
+                v.pose(x, -11, z, "d:carlingue_grise"); v.pose(x, -10, z, "glass"); v.pose(x, -9, z, "d:carlingue_grise" if bout else "d:carlingue_grise")
             if bout:
                 for z in (19, 20):
                     v.pose(x, -11, z, "d:carlingue_grise") if z == 20 else None
@@ -324,7 +324,7 @@ def vertigny_metro(v, alea, o):
     for z in (7, 13, 20):
         tas(v, 57, -12, z, 5.5, 4.0, "stone", vegetal=0.2, garder=0); tas(v, 1, -12, z, 3.0, 4.0, "stone", vegetal=0.2, garder=0)
     # salle des billets
-    v.vide(13, -5, 5, 46, -3, 21); v.boite(13, -6, 5, 46, -6, 21, "polished_andesite"); v.boite(13, -6, 18, 46, -6, 18, VERT); v.boite(12, -5, 4, 47, -3, 22, CAR) if False else None
+    v.vide(13, -5, 5, 46, -3, 21); v.boite(13, -6, 5, 46, -6, 21, "polished_andesite"); v.boite(13, -6, 18, 46, -6, 18, VERT)
     for z in (4, 22):
         v.boite(12, -5, z, 47, -3, z, CAR); v.boite(12, -4, z, 47, -4, z, VERT)
     for x in (12, 47):
@@ -365,7 +365,6 @@ CC.CC#............#.............
         for z in range(a - 1, b + 2):                                # tête de bouche, côté opposé à la descente
             v.pose(x0 - s, 0, z, "stone_bricks"); v.pose(x0 - s, 1, z, "stone_brick_wall")
         lampadaire(v, x0 + s * 6, 1, a - 1, 5, "south" if s < 0 else "north", allume=s > 0)
-        v.meuble(x0 - s, 2, b, "panneau_gare", "west" if s < 0 else "east") if False else None
         v.entree(x0 + s * 7, (a + b) // 2, "west" if s < 0 else "east", 1, principale=s < 0)
         for z in (a, b):                                              # lianes et eau qui goutte
             for y in range(-1, -4, -1):
@@ -377,7 +376,7 @@ CC.CC#............#.............
     for z in (12, 14, 18, 20):
         v.pose(17, -5, z, "light_gray_concrete"); v.pose(17, -4, z, "smooth_stone_slab[type=bottom]")
     v.boite(30, -5, 17, 34, -5, 17, "d:beton_peint_vert"); v.boite(30, -5, 18, 30, -5, 20, "d:beton_peint_vert"); v.boite(34, -5, 18, 34, -5, 19, "d:beton_peint_vert"); v.boite(30, -3, 17, 34, -3, 20, "d:tole_grise")
-    v.boite(30, -4, 20, 30, -4, 20, "d:beton_peint_vert"); v.meuble(31, -5, 21, "rayonnage_boutique", "north") if False else None
+    v.boite(30, -4, 20, 30, -4, 20, "d:beton_peint_vert")
     butin(v, [(31, -5, 18, "t1_paquets_journaux", "north"), (33, -5, 18, "t2_carton_renverse" if "t2_carton_renverse" in CONT else "t2_cartons_eventres", "west")])
     for x in (21, 22, 23, 24, 37, 38, 39):
         v.meuble(x, -5, 21, "siege_gare", "north")

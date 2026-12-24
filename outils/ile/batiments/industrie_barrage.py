@@ -313,6 +313,7 @@ def barrage_voute(v, alea, o):
         v.entree(x, z, f, 1, False)
     machines(v, ux0, P + 2, uz0 - 6, ux1, P + 13, uz1, True)
     machines(v, 0, -27, 0, v.l - 1, -1, 50, True)                       # marches de la face aval : personne n'y monte
+    eclairer(v, "d:lampe_urgence")
     butin(v, (2, 4), 30)
 
 
@@ -349,5 +350,6 @@ def barrage_gardien(v, alea, o):
     b.lampes([(3, 3), (3, 9), (10, 8), (10, 14)], 3, "d:lampe_suspendue[taille=petit]")
     b.user(1, 3, .05, "d:pierre_seche", "cobblestone")
     b.fondations(n0)
+    eclairer(v, "d:lampe_suspendue[taille=petit]")
     butin(v, (2, 3), 11)
 

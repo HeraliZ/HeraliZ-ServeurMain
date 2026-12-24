@@ -136,6 +136,53 @@ def desert_marchandises(v, alea, o):
     v.entree(3, 3)
 
 
+# ======================================================================================================================= charrette, ombrière de marché
+@batiment("desert_charrette", "petit", (7, 5, 4), niveau=1, zones=Z, variantes=3, note="charrette à bras : paille, jarres ou tapis (option genre 0 à 2), brancards au sol, brouette à côté")
+def desert_charrette(v, alea, o):
+    v.vide(0, 1, 0, 6, 4, 3)
+    for x in range(1, 5):                                             # plateau de lattes, à un mètre du sol
+        for z in (1, 2):
+            v.pose(x, 1, z, "spruce_slab[type=top]")
+    for x in (2, 3):                                                  # roues pleines contre le plateau
+        v.pose(x, 1, 0, "dark_oak_trapdoor[facing=north,half=bottom,open=true]"); v.pose(x, 1, 3, "dark_oak_trapdoor[facing=south,half=bottom,open=true]")
+    for z in (1, 2):
+        D.bout(v, 5, 1, z, "east")
+    g = int(o.get("genre", alea.integers(3))) % 3
+    if g == 0:
+        for x, y, z in ((1, 2, 1), (1, 2, 2), (2, 2, 1), (2, 2, 2), (3, 2, 2), (1, 3, 1), (2, 3, 2)):
+            v.pose(x, y, z, "hay_block[axis=%s]" % ("x" if (x + z) % 2 else "z"))
+        v.pose(5, 1, 3, "d:jonchee[taille=petit]")
+    elif g == 1:
+        for x, z, t in ((1, 1, "grand"), (2, 2, "moyen"), (3, 1, "grand"), (4, 2, "petit"), (1, 2, "moyen")):
+            v.pose(x, 2, z, "d:jarre[taille=%s]" % t)
+        v.pose(5, 1, 0, "d:jarre[taille=grand]"); v.pose(6, 1, 3, "d:gravats[taille=petit]")
+    else:
+        for x in (1, 2):
+            v.meuble(x, 2, 1, "rouleaux_tapis", "south")
+        D.tapis(v, 3, 1, 4, 2, 2, "kilim"); v.meuble(1, 2, 2, "sacs_epices", "south"); v.pose(6, 1, 0, "d:jarre[taille=moyen]")
+    v.conteneur(0, 1, 3, ("t2_seau", "t1_cagettes_marche", "t2_malle")[g], "south")
+    v.entree(6, 2, "east")
+
+
+@batiment("desert_ombriere", "petit", (8, 6, 7), niveau=1, zones=Z, variantes=4, note="ombrière de marché : quatre perches fines, grand voile, étals dessous (option genre 0 à 3)")
+def desert_ombriere(v, alea, o):
+    v.vide(0, 1, 0, 7, 5, 6)
+    for x in (1, 6):
+        for z in (1, 5):
+            v.boite(x, 1, z, x, 3, z, "dark_oak_fence")
+    for x in range(0, 8):
+        for z in range(0, 7):
+            if (x in (0, 7)) and (z in (0, 6)):
+                continue
+            v.pose(x, 4, z, "d:toile_tendue[facing=south]")
+    g = int(o.get("genre", alea.integers(4))) % 4
+    v.meuble(2, 1, 2, "etal_bois", "south"); v.meuble(4, 1, 2, ("sacs_epices", "etagere_poteries", "rouleaux_tapis", "sacs_epices")[g], "south"); v.conteneur(5, 1, 2, ("nourriture1_sacs_epices", "t1_etagere_poteries", "t2_malle", "t2_caisses_pommes")[g], "south")
+    v.meuble(5, 1, 5, "etal_bois", "north"); v.pose(2, 1, 5, "d:jarre[taille=grand]"); v.pose(3, 1, 5, "d:jarre[taille=moyen]"); v.pose(1, 1, 3, "barrel[facing=up]")
+    v.meuble(6, 1, 3, "tabouret_bar" if g == 3 else "chaise_bois_renversee", "west")
+    v.pose(3, 3, 3, "d:lanterne_orientale[pose=plafond]")
+    v.entree(3, 6)
+
+
 # ======================================================================================================================= marchand de tapis, palmier en bac, voitures abandonnées
 @batiment("desert_marchand_tapis", "petit", (11, 4, 9), niveau=2, zones=Z, variantes=2, note="marchand de tapis à même la place : tapis étalés, rouleaux, thé, coffre")
 def desert_marchand_tapis(v, alea, o):

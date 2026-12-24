@@ -187,6 +187,7 @@ def radio_barre(v, alea, o):
         incendie(v, X + 17, 8, Z, X + 26, 12, Z + 13, .55)
     if d > 2:
         trou_toit(v, X + 36, Z + 8, 4)
+    eclairer(v, "c:ampoule_fil[lit=true]")
     butin(v, (4, 6), 46)
     moins_t6(v, 2)
 
@@ -305,7 +306,7 @@ def radio_tour_logements(v, alea, o):
     v.meuble(X + 10, 30, Z + 7, "armoire_electrique", "south"), v.conteneur(X + 10, 30, Z + 12, "t5_caisse_transmissions", "east")
     for y in range(35, 38):
         v.pose(X + 12, y, Z + 10, "u:lampadaire_mat")
-    v.pose(X + 12, 38, Z + 10, "d:lampe_rouge_clignotante[allume=true,facing=south]")
+    v.pose(X + 12, 38, Z + 10, "lightning_rod[facing=up]")
     b.user(1, 29, .04)
     b.fondations(N[0])
     # l'angle nord-est : effondré du 4e au dernier, gravats en bas
@@ -333,6 +334,7 @@ def radio_tour_logements(v, alea, o):
                 v.pose(x, 0, z, "gravel")
     if d > 2:
         incendie(v, X, 20, Z + 12, X + 10, 24, Z + 22, .6)
+    eclairer(v, "c:ampoule_fil[lit=true]")
     butin(v, (4, 6), 44)
     moins_t6(v, 2)
 
@@ -457,5 +459,6 @@ def radio_foyer(v, alea, o):
         mur_ouvert(v, X + 30, 14, Z - 1, "north", 6, 4), plancher_effondre(v, X + 27, Z + 1, X + 30, Z + 4, 13, vers="east") if d > 1 else None
     if d > 2:
         trou_toit(v, X + 6, Z + 24, 4)
+    eclairer(v)
     butin(v, (4, 6), 45)
     moins_t6(v, 0)

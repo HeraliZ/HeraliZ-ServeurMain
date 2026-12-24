@@ -69,22 +69,31 @@ class Pont:
                 if d<s.ch: s.pose(u,s.H-1,w,couche(s.mat)); s.pose(u,s.H-2,w,corps)
                 elif d<s.W: s.pose(u,s.H-1,w,couche('beton')); s.pose(u,s.H-2,w,corps)
                 else: s.pose(u,s.H-1,w,bord or corps); s.pose(u,s.H-2,w,bord or corps)
-    def culee(s,S,ailes=5,parapet='plein',epais=3):
-        """Culées et murs en retour : le pont sort du talus, jamais posé dessus."""
+    def culee(s,S,ailes=2,parapet='plein',epais=3):
+        """Culées et murs en retour : le pont sort du talus, et le parapet s'abaisse dans l'accotement (la route est encore droite à cet endroit)."""
         for bout in(-1,1):
             for k in range(epais+ailes):
-                u=s.a-1-k if bout<0 else s.b+k
+                u=s.a-1-k if bout<0 else s.b+k; fin=k==epais+ailes-1
                 for w,d in s.larg(s.W+1.1):
                     if k<epais: s.plein(u,w,s.H-1,S['corps'],3)
                     elif d>s.W: s.plein(u,w,s.H,S['corps'],3)
                     if d>s.W:
                         s.pose(u,s.H-1,w,S['corps'])
-                        fin=k==epais+ailes-1
                         for y in range(s.H,s.H+5): s.pose(u,y,w,'air')
-                        if parapet=='plein' or fin or k<1: s.pose(u,s.H,w,S['clair'] if fin or k==0 else S['corps'])
-                        elif parapet=='fer': s.garde(u,s.H,w)
-                        if fin or k==0: s.pose(u,s.H+1,w,S['dalle']+'[type=bottom]')
+                        if fin: s.pose(u,s.H,w,S['esc']+'[facing=%s,half=bottom]'%(s.up if bout<0 else s.um))
+                        elif k==0: s.pose(u,s.H,w,S['clair']); s.pose(u,s.H+1,w,S['dalle']+'[type=bottom]')
+                        elif parapet=='plein': s.pose(u,s.H,w,S['corps'])
+                        else: s.garde(u,s.H,w)
                     elif k>=epais: s.rabattre(u,w,s.H)
+    def berges(s,loin=12):
+        """Rives adoucies autour du pont : pentes en huitièmes au lieu de gradins, roche claire au ras de l'eau, terrain ramené contre les culées."""
+        from scipy import ndimage as nd
+        W=int(s.W+1)+loin; p,q=s.P(s.a-5-loin,-W),s.P(s.b+5+loin,W); x0,x1=max(-2048,min(p[0],q[0])),min(2047,max(p[0],q[0])); z0,z1=max(-2048,min(p[1],q[1])),min(2047,max(p[1],q[1])); S=(slice(z0+2048,z1+2049),slice(x0+2048,x1+2049)); T=s.T; h,n,e,o,m=(T[k][S] for k in('h','n','eau','occupe','mat')); H=h+1.+n/8.
+        zz,xx=np.mgrid[z0:z1+1,x0:x1+1]; U,L=(xx,zz-s.k) if s.axe=='x' else (zz,xx-s.k); L=np.abs(L+(0 if s.imp else .5)); r=np.hypot(np.maximum(0,L-s.W-1),np.maximum(0,np.maximum(s.a-5-U,U-s.b-4))); f=np.clip(1-(r-3)/(loin-3.),0,1); mouille=e>=h+1
+        libre=(np.isin(o,(0,3))|((o==5)&(H<s.H-3)))&~mouille; g=nd.gaussian_filter(H,1.7,mode='nearest'); N=H+(g-H)*f
+        if s.eau is not None: N=np.where(H>=s.eau+1,np.maximum(N,s.eau+1.125),N)
+        N=np.where(o==5,np.minimum(N,s.H-3),N); v=np.round(N*8).astype(np.int32); c=libre&(np.abs(N-H)>.06)&(r<loin); h[c]=(v[c]//8-1); n[c]=v[c]%8
+        if s.eau is not None: D=nd.distance_transform_edt(~mouille); k=libre&(D<=3.2+1.1*np.sin(xx*.7+zz*.4))&(r<loin-2.5)&(H<s.eau+4.5); m[k]=4
     def arches(s,L,e,n):
         """Ouvertures égales, celle du milieu un peu plus large : [(début, longueur)]."""
         S=L-(n-1)*e; l=[S//n]*n; q=S-n*(S//n); m=n//2
@@ -99,7 +108,7 @@ class Pont:
         o=[]; u=s.a
         for x in l: o.append((u,x)); u+=x+e
         return o
-    def maconnerie(s,S,n,e,rond=False,parapet='plein',ailes=5):
+    def maconnerie(s,S,n,e,rond=False,parapet='plein',ailes=2):
         """Pont en maçonnerie : voûtes, bandeau, piles et avant-becs, cordon, parapet et piliers."""
         H=s.H; s.degager(); O=s.arches(s.L,e,n); base=s.eau+1 if s.eau is not None else min(s.sol(u,0) for u in range(s.a,s.b))+2; ext=s.W+.5; F=[s.cote(ext,c) for c in(1,-1)]
         def pierre(u,y,w): return S['mousse'] if haz(u//2,y,w//2,s.g)<(.42 if y<=base+1 else .07) else S['corps']
@@ -161,7 +170,7 @@ class Pont:
             for c in(1,-1):
                 s.pose(u,H-1,s.cote(ext+1,c),S['dalle']+'[type=top]')
                 if s.a<=u<s.b: s.garde(u,H,s.cote(ext,c),(u==s.a,u==s.b-1))
-        s.culee(S,5,'plein')
+        s.culee(S,2,'plein')
     def bois(s):
         """Passerelle ou pont de chemin en rondins et planches ; chevalets contreventés quand c'est haut."""
         H=s.H; s.degager(6); ext=s.W+.5; F=[s.cote(ext,c) for c in(1,-1)]; log=P_+'spruce_log[axis=%s]'; pl=P_+'spruce_planks'; bas=[s.sol(u,0) for u in range(s.a,s.b)]; haut=H-min(bas) if bas else 3
@@ -237,7 +246,7 @@ class Pont:
                 if not nu(1)<=u<=nu(n-1) and s.V.lire(*(lambda x,z:(x,H,z))(*s.P(u,w))) in(None,0,1): s.garde(u,H,w)
         for k in {1,n-1}|({n//2} if n>=5 and n%2==0 else set()):
             w0=s.cote(s.W-.5,-1); x,z=s.P(nu(k),w0); DI.poutre(s.t,x,H+4,z,s.wp,'plate',len(s.larg(s.W)),mat,(False,False))
-        s.culee(BETON,5,'fer')
+        s.culee(BETON,2,'fer')
     # ---------------------------------------------------------------- neige, épaves, barrages
     def congeres(s,u0,u1,dose=1.):
         """Neige poussée par le vent contre les bords ; le milieu reste dégagé."""
@@ -301,7 +310,7 @@ class Pont:
                     for y in(H-3,H-2,H-1,H): s.pose(u,y,w,'air')
         for k,w in enumerate([w for w,d in s.larg(ext+.6) if (w>=0)==(c>0)]):
             if k%2==0: x,z=s.P(t0+7,w); DI.poutre(s.t,*(s.P(t0+7-4+(k//2)%2,w)[0],H-6+(k//2)%2,s.P(t0+7-4+(k//2)%2,w)[1]),s.up,'1x1',4-(k//2)%2,'acier')
-        s.congeres(s.a-3,s.b+3,1.); s.culee(BETON,6,'fer'); s.chicane(s.a+1,1,False); s.chicane(s.b-2,-1); s.barge(q2+14,1)
+        s.congeres(s.a-3,s.b+3,1.); s.culee(BETON,2,'fer'); s.chicane(s.a+1,1,False); s.chicane(s.b-2,-1); s.barge(q2+14,1)
         s.prop(m1+13,H,s.cote(1.5,1),'vehicules_pick_up',s.up); s.prop(s.b-14,H,s.cote(1.5,-1),'vehicules_camionnette_verte',s.um)
     def barge(s,u0,c):
         """Barge à fond plat prise dans la glace, bien droite, à une trentaine de mètres du pont ; cabine à l'arrière, cale ouverte."""
@@ -406,7 +415,7 @@ class Pont:
         X,Z=s.P(p,w0); DI.poutre(s.t,X,H+11,Z,s.wp,'1x1',n,'acier'); X,Z=s.P(p,w1); DI.poutre(s.t,X,H+11,Z,s.wm,'1x1',n,'acier')
         for c in(1,-1): s.pose(p,H+haut+2,s.cote(ext+2,c),D_+'lampe_rouge_fixe' if D_+'lampe_rouge_fixe' in B.DEFS else 'air')
 def batir(V,v,T,r,u,style):
-    s=Pont(V,v,T,r,u); getattr(s,style)(); return s
+    s=Pont(V,v,T,r,u); s.berges(8 if r.genre in('sentier','chemin') else 12); getattr(s,style)(); return s
 STYLES=('pierre','gres','viaduc','beton','bois','ponton','treillis','glace','prison')
 def choisir(v,r,u,biome=''):
     if u.get('style') in STYLES: return u['style']

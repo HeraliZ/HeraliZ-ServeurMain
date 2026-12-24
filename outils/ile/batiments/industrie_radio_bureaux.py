@@ -230,6 +230,7 @@ p.........f""")
         plancher_effondre(v, X + 25, Z + 8, X + 33, Z + 11, 9, vers="west")
     if d > 2:
         trou_toit(v, X + 29, Z + 8, 4)
+    eclairer(v)
     butin(v, (4, 6), 38)
     moins_t6(v, 1)
 
@@ -378,3 +379,4 @@ S.....MM.....
     b.user(1, 11, .08, "light_gray_concrete", "light_gray_wool")
     b.fondations(n0)
     v.pose(X + 12, 1, Z + 25, "u:panneau_radiation[facing=south]") if v.dedans(X + 12, 1, Z + 25) and v.lire(X + 12, 0, Z + 25) > 1 else None
+    eclairer(v)

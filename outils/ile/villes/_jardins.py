@@ -1684,24 +1684,37 @@ def arbres_modeles(v):
 
 # maisons en rangée : (numéros de palette clairs, numéros de pierre ou de brique sombre)
 TEINTES = {"bourg_etroite": ((3, 4, 5, 6, 7), (0, 1, 2)), "bourg_galerie": ((3, 4, 5, 6, 7), (0, 1, 2)), "bourg_echoppe": ((3, 4, 5, 6, 7), (0, 1, 2)), "bourg_passage": ((3, 4, 5, 6, 7), (0, 1, 2)),
-           "mitoyenne_oriel": ((2, 0), (1,)), "mitoyenne_boutique": ((1, 3, 2), (0,)), "mitoyenne_porche": ((2, 1), (0,)), "mitoyenne_brique": ((1, 0), (2,)), "mitoyenne_redents": ((0, 2), (1,)),
+           "mitoyenne_oriel": ((2, 0), (1,)), "mitoyenne_boutique": ((1, 3, 2), (0,)), "mitoyenne_porche": ((3, 4, 5, 6, 7), (1, 2)), "mitoyenne_brique": ((1, 0), (2,)), "mitoyenne_redents": ((0, 2), (1,)),
            "pecheur_pierre": ((1, 3), (0, 2)), "maison_village_lucarnes": ((3, 0), (2, 1))}
 
 
+BRUNE = {3, 4, 6}                                                      # palettes à toit de tuile brune, dans les familles à huit palettes
+
+
 def teindre(v, pierre=.25):
-    """Trois maisons sur quatre en enduit clair, une en pierre ou en brique ; jamais deux voisines de la même teinte. À appeler après les hauteurs, avant les parcelles."""
+    """Trois maisons sur quatre en enduit clair, une en pierre ou en brique ; jamais deux voisines de la même teinte ni, si possible, du même toit. À appeler après les hauteurs, avant les parcelles."""
     vus = []
     for b in sorted((b for b in v.b if b["nom"] in TEINTES), key=lambda b: (str(b.get("rue")), str(b.get("cote")), b.get("d") or 0, b["x"])):
         if "palette" in b["opts"]:
             continue
-        fam = b["nom"].split("_")[0]
         clairs, sombres = TEINTES[b["nom"]]
+        huit = len(clairs) == 5
         x, z = b["x"] + b["l"] / 2, b["z"] + b["p"] / 2
         pres = [(math.hypot(x - a, z - c), f, n, k) for a, c, f, n, k in vus if abs(x - a) < 60 and abs(z - c) < 60]
         l = sombres if U.hachage(b["x"], b["z"], 91) < pierre * 1.7 and not any(d < 30 and k for d, _, _, k in pres) else clairs
-        n = min(l, key=lambda n: sum((1.4 if f == fam else .2) * (60 - d) / 60 for d, f, m, _ in pres if m == n) + .35 * U.hachage(b["x"] + n, b["z"], 92))
+
+        def note(n):
+            s = .35 * U.hachage(b["x"] + n, b["z"], 92)
+            for d, f, m, _ in pres:
+                p = (60 - d) / 60
+                if f == huit and m == n:
+                    s += 1.4 * p
+                if huit and f and d < 24 and (n in BRUNE) == (m in BRUNE):
+                    s += .55 * p
+            return s
+        n = min(l, key=note)
         b["opts"]["palette"] = n
-        vus.append((x, z, fam, n, l is sombres))
+        vus.append((x, z, huit, n, l is sombres))
     return len(vus)
 
 
@@ -1739,3 +1752,49 @@ def fleurir_facades(v, part=.55, styles=("mitoyen", "centre")):
                     n += 1
             i += long + al.randint(0, 2)
     return n
+
+
+# petits tas d'objets d'un port de pêche ou d'un dépôt : [(type, dx, dz, nom, face ou None : au hasard)]
+TAS_PORT = [
+    [("m", 0, 0, "casier_peche", "south"), ("m", 1, 0, "casier_peche", "south"), ("m", 2, 0, "casier_peche", "south"), ("m", 0, 1, "casier_peche", "east"), ("m", 2, 2, "filet_peche", None)],
+    [("c", 0, 0, "t1_palette_cartons", "south"), ("c", 0, 2, "t1_palette_cartons", "south"), ("c", 3, 1, "t1_cartons_ecrases", None)],
+    [("m", 0, 0, "touret_cable", "south"), ("m", 2, 1, "touret_cable", "east"), ("m", 1, 2, "cables_au_sol", None)],
+    [("m", 0, 0, "fut_renverse", None), ("c", 1, 0, "t1_fut_brule", "south"), ("c", 2, 1, "t1_jerricans", None), ("b", 0, 1, "d:tas_fer[taille=moyen]", None)],
+    [("c", 0, 0, "t2_caisse_peche", None), ("c", 2, 0, "t2_casier_peche", "south"), ("m", 1, 2, "filet_peche", None), ("c", 3, 2, "t2_seau", None)],
+    [("m", 0, 0, "barque_buche", "south"), ("c", 3, 0, "t3_bouee_sauvetage", "south"), ("b", 3, 2, "d:pneu[axis=y]|d:pneu[axis=y]", None)],
+    [("b", 0, 0, "spruce_log[axis=x]|spruce_log[axis=x]", None), ("b", 1, 0, "spruce_log[axis=x]|spruce_log[axis=x]", None), ("b", 0, 1, "spruce_log[axis=x]", None), ("b", 1, 1, "spruce_log[axis=x]", None), ("c", 3, 0, "t2_caisse_outils", None)],
+    [("c", 0, 0, "t3_caisse_douane", "south"), ("c", 1, 0, "t1_cartons_eventres", None), ("m", 0, 2, "papiers_au_sol", None)],
+]
+
+
+def quai_vivant(v, masque, n=26, pas=9, tas=None, al=None):
+    """Cour de port ou de dépôt : petits tas de matériel, espacés, jamais alignés, passage toujours libre entre eux. Rend le nombre de tas."""
+    import blocs as B
+    from volume import CONT
+    al = al or random.Random(graine_de(v.id, "quai_vivant"))
+    from scipy import ndimage as nd
+    d = nd.distance_transform_edt(masque & (v.pris == 0) & (v.zv == 0) & v.des.libre)
+    c = np.argwhere(d > 2.4).tolist()
+    al.shuffle(c)
+    faits, k, l = [], 0, list(tas or TAS_PORT)
+    al.shuffle(l)
+    for j, i in c:
+        if k >= n:
+            break
+        if any((j - a) ** 2 + (i - b) ** 2 < pas * pas for a, b in faits):
+            continue
+        g, sx, sz = l[k % len(l)], al.choice((-1, 1)), al.choice((-1, 1))
+        mis = 0
+        for t, a, b, nom, f in g:
+            jj, ii = j + b * sz, i + a * sx
+            if not (0 <= jj < v.H and 0 <= ii < v.W) or not masque[jj, ii] or v.pris[jj, ii] or not v.des.libre[jj, ii]:
+                continue
+            if t == "c" and nom not in CONT or t == "m" and "heraliz_decors:" + nom not in B.DEFS:
+                continue
+            v.des.objet(t, ii + v.x0, jj + v.z0, nom, f or al.choice(U.FACES))
+            v.des.libre[jj, ii] = False
+            mis += 1
+        if mis:
+            faits.append((j, i))
+            k += 1
+    return k

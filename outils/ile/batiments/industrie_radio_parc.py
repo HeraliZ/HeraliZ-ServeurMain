@@ -141,6 +141,7 @@ def radio_grande_roue(v, alea, o):
     v.conteneur(24, 3, 12, "t4_sac_infirmier", "west")
     v.entree(19, 19), v.entree(2, 9, "west", principale=False)
     machines(v, 0, 3, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v, "d:lampe_suspendue[taille=petit]")
 
 
 @batiment("radio_autos_tamponneuses", "loisir", (34, 13, 27), niveau=4, zones=("radio",), cave=3, unique=True, note="piste d'autos tamponneuses sous son grand toit, un angle affaissé ; caisse et local du mécanicien")
@@ -197,6 +198,7 @@ def radio_autos_tamponneuses(v, alea, o):
         v.pose(x, 6, 12, "d:lampe_suspendue[taille=grand]") if v.lire(x, 7, 12) > 1 else None
     v.entree(17, 23), v.entree(1, 12, "west", principale=False)
     machines(v, 0, 3, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v, "d:lampe_suspendue[taille=petit]")
 
 
 @batiment("radio_carrousel", "loisir", (23, 16, 23), niveau=4, zones=("radio",), cave=2, unique=True, note="manège de chevaux de bois sous son toit conique rouge et blanc, un quartier de toile envolé")
@@ -294,6 +296,7 @@ def radio_parc_entree(v, alea, o):
         v.pose(x, 5, 5, "d:lampe_urgence")
     v.entree(10, 11), v.entree(10, 1, "north", principale=False)
     machines(v, 0, 3, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v, "d:lampe_suspendue[taille=petit]")
 
 
 @batiment("radio_stand", "loisir", (11, 8, 9), niveau=4, zones=("radio",), cave=2, note="baraque de fête : tir, confiserie ou loterie (option genre), auvent rayé, comptoir")
@@ -318,6 +321,7 @@ def radio_stand(v, alea, o):
         objet(v, x, 1, z, n if n != "jonchee" else "=d:jonchee[taille=grand]", "south")
     v.entree(8, 7)
     v.pose(5, 4, 3, "d:lampe_suspendue[taille=petit]")
+    eclairer(v, "d:lampe_suspendue[taille=petit]")
 
 
 @batiment("radio_montagnes_russes", "loisir", (52, 24, 36), niveau=5, zones=("radio",), cave=3, unique=True, note="petites montagnes russes : gare couverte, montée avec escalier de service, bosse dont la voie s'est rompue")
@@ -424,3 +428,4 @@ def radio_montagnes_russes(v, alea, o):
     v.entree(6, 25, "west"), v.entree(26, 33, principale=False)
     machines(v, 0, 3, 0, v.l - 1, v.h - 1, v.p - 1)
     moins_t6(v, 1)
+    eclairer(v, "d:lampe_suspendue[taille=petit]")

@@ -132,6 +132,7 @@ def carriere_concasseur(v, alea, o):
     v.conteneur(11, 9, 10, "t4_paquetage", "north")
     v.entree(x0 - 1, z1 + 1), v.entree(38, 5, "east", principale=False)
     machines(v, 0, 1, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v, "d:lampe_urgence")
 
 
 @batiment("carriere_bureau", "industrie", (28, 12, 18), niveau=2, zones=("carriere",), cave=3, unique=True, note="bureaux de la carrière : pesée, vestiaire des mineurs, bureau du géomètre, carothèque (échantillons en rayons)")
@@ -157,6 +158,7 @@ def carriere_bureau(v, alea, o):
     b.fondations(n)
     if o.get("degats", 1):
         trou_toit(v, X + 18, Z + 8, 2.4)
+    eclairer(v)
     butin(v, (2, 4), 15)
 
 
@@ -196,6 +198,7 @@ def carriere_poudriere(v, alea, o):
 
 
 # ------------------------------------------------------------------------------------------------ casse auto
+    eclairer(v, "d:lampe_urgence")
 @batiment("casse_bureau", "commerce", (34, 12, 21), niveau=2, zones=("casse",), cave=3, unique=True, note="casse auto : comptoir, atelier avec fosse et pont, grand magasin de pièces en rayons, logement du ferrailleur")
 def casse_bureau(v, alea, o):
     b = Bat(v, "tole", 3, 3, mur="d:tole_grise", cadre=SOMBRE, bas=BET, dedans="light_gray_concrete", cloison="light_gray_concrete", sol=CLAIR, porte="spruce_door", porte_int="d:porte_atelier", dalle="polished_deepslate_slab")
@@ -235,6 +238,7 @@ AAAA....AA..
     b.fondations(n)
     if o.get("degats", 1):
         trou_toit(v, X + 4, Z + 9, 2.2)
+    eclairer(v)
     butin(v, (2, 4), 24)
 
 
@@ -304,6 +308,7 @@ def casse_presse(v, alea, o):
             pass
     v.entree(12, 19), v.entree(0, 13, "west", principale=False)
     machines(v, 0, 1, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v, "d:lampe_suspendue[taille=petit]")
 
 
 @batiment("casse_ratelier", "industrie", (22, 13, 9), niveau=2, zones=("casse",), cave=3, note="râtelier d'épaves : trois étages de carcasses sur des poutres, on grimpe entre elles")

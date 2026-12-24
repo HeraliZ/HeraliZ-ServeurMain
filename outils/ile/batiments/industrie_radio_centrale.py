@@ -144,7 +144,7 @@ def salle_turbines(v, alea):
         for z in range(TZ0 + 1, TZ1):
             if trou(x, z) or trou(x, z + 1) and trou(x, z - 1):
                 continue
-            v.pose(x, TH, z, TREILLIS)
+            treillis(v, x, TH, z, "south", "plate", 1, "acier")
     # pont roulant
     for x in range(TX0 + 1, TX1):
         v.pose(x, 13, TZ0 + 1, "polished_deepslate_slab[type=top]"), v.pose(x, 13, TZ1 - 1, "polished_deepslate_slab[type=top]")
@@ -684,7 +684,7 @@ def reacteur(v, alea):
             if z > 41 + 3.2 * math.sin(x * .43) + 2 * br[x % 400] + (6 if 26 < x < 37 else 0):
                 v.pose(x, RH + 1, z, "d:tole_grise" if z < Z1 else SOMBRE)
                 if (x - X0) % 7 == 3 and z < Z1:
-                    v.pose(x, RH, z, TREILLIS)
+                    treillis(v, x, RH, z, "south", "plate", 1, "acier")
                 if x in (X0, X1) and v.lire(x, RH, z) < 2:
                     v.pose(x, RH, z, "d:enduit_blanc_use")
     for x in range(X0, X1 + 1):
@@ -694,20 +694,22 @@ def reacteur(v, alea):
         for x, m in ((X0 + 1, X0), (X1 - 1, X1)):
             if v.lire(m, 34, z) > 1 and v.lire(m, 33, z) > 1:
                 v.pose(x, 33, z, SOMBRE)
-    # la poutre : posée sur le chemin ouest au sud, l'autre bout planté dans le hall : on la monte à pied
-    x_a, z_a, x_b, z_b = X0 + 1, 44, X1 - 3, 42
-    N = x_b - x_a
-    for i in range(N + 1):
-        x = x_a + i
-        z = int(round(z_a + (z_b - z_a) * i / N))
-        y = 33.5 - (33.5 - PLAT - .5) * i / N
-        k, demi = int(y), y - int(y) >= .5
-        for dz in (0, 1):
-            v.pose(x, k, z + dz, "yellow_terracotta") if k > PLAT else None
-            if demi and k + 1 < 34:
-                v.pose(x, k + 1, z + dz, "d:tole_larmee_dalle[type=bottom]")
-            if k - 1 > PLAT and i > 1:
-                v.pose(x, k - 1, z + dz, TREILLIS) if v.libre(x, k - 1, z + dz) else None
+    # la poutre : posée sur le chemin ouest au sud, l'autre bout planté dans le hall : on la monte à pied, entre ses deux treillis (1 pour 2)
+    x_b, N = X0 + 1 + 2 * (33 - PLAT), 2 * (33 - PLAT)
+    for z in (42, 45):
+        for k in (0, 1):                                              # membrure haute et basse
+            treillis(v, x_b - 1 - 2 * k * 0, PLAT + 1 + k, z, "west", "1x2", N, "jaune", True)
+        for i in range(0, N, 6):
+            for q in range(3):
+                x, y = x_b - 1 - i, PLAT + 1 + i // 2 + q
+                v.pose(x, y, z, "yellow_terracotta") if q < 2 and i % 12 == 0 and v.dedans(x, y, z) else None
+    for i in range(N):
+        x, y, demi = x_b - 1 - i, PLAT + 1 + i // 2, i % 2
+        for z in (43, 44):
+            v.pose(x, y, z, "d:tole_larmee_dalle[type=%s]" % ("top" if demi else "bottom"))
+            for q in range(1, 4):
+                if v.lire(x, y + q, z) > 1:
+                    v.pose(x, y + q, z, "air")
     for z in range(38, 48):
         if v.lire(X0 + 1, 33, z) > 1:
             v.pose(X0 + 2, 33, z, "d:tole_larmee")
@@ -885,7 +887,7 @@ def cheminee(v, alea, x=12, z=36):
     for a, c in pl:
         v.pose(a, 58, c, "d:tole_larmee")
     garde(v, pl | s, 58)
-    v.pose(x + 3, 59, z + 1, "d:lampe_rouge_fixe[allume=true,facing=south]"), v.pose(x - 3, 59, z - 1, "d:lampe_rouge_fixe[allume=true,facing=north]")
+    v.pose(x + 3, 59, z + 1, "lightning_rod[facing=up]"), v.pose(x - 3, 59, z - 1, "lightning_rod[facing=up]")
     # gaine qui vient du réacteur, ventilateurs dedans
     for a in range(15, 20):
         for c in (35, 36, 37):
@@ -920,6 +922,12 @@ def radio_centrale(v, alea, o):
         machines(v, RX0, 1, RZ0, RX1, 14, RZ1)
     if p in (None, 4):
         machines(v, 5, 1, 26, 18, 11, 46)
+    if p in (None, 1):
+        eclairer(v, boite=(TX0, -8, TZ0, TX1, 30, TZ1))
+    if p in (None, 2):
+        eclairer(v, boite=(DX0, -8, DZ0, DX1, 30, DZ1), maxi=90)
+    if p in (None, 3):                                                # réacteur : lampes de secours seulement, on se repère
+        eclairer(v, "d:lampe_urgence", 5, boite=(0, -8, 0, 79, 60, DZ0 - 1), haute=None, maxi=70)
     if p is None:
         butin(v, (4, 6), 68, garder=("t6_poste_securite", "t6_boite_noire"))
         moins_t6(v, 9)

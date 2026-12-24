@@ -771,6 +771,23 @@ def breches(v, o):
     v.notes["sol"] = "air"                                           # villes/vertigny.py prépare le sol au plus juste, sous les murs seulement
     if v.nom in BUTIN:
         fouiller(v, *BUTIN[v.nom])
+    rebords(v)
+
+
+def rebords(v, maxi=8):
+    """Appuis de fenêtres cassées, bouts de corniche : quelques cases où l'on tiendrait debout mais où l'on n'entre pas. Ce ne sont pas des pièces : leur air redevient « rien »."""
+    from scipy import ndimage as nd
+    v.controler(False)
+    A = v.a
+    plein = np.array([i > 1 and genre(i) in ("plein", "demi") for i in range(int(A.max()) + 1)])
+    t = np.zeros(A.shape, bool)
+    t[1:-1] = (A[1:-1] == 1) & (A[2:] == 1) & plein[A[:-2]] & ~v.vu[1:-1]
+    t[:v.cave + 1] = False
+    lab, n = nd.label(t, np.array([[[0, 0, 0]] * 3, [[0, 1, 0], [1, 1, 1], [0, 1, 0]], [[0, 0, 0]] * 3]))
+    if n:
+        petit = np.bincount(lab.ravel()) <= maxi
+        petit[0] = False
+        A[petit[lab]] = 0
 
 
 def flottants(v):

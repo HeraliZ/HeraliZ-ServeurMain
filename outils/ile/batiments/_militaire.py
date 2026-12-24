@@ -466,6 +466,22 @@ def _objets(v, x, y, z, desc):
         coin(v, x, y + (int(m[2]) if len(m) > 2 else 1), z, m[0], SENS[m[1]] if len(m) > 1 else "south")
 
 
+def _facade(lignes, murs):
+    """Un bout de cloison (« + ») pris dans le mur du pourtour devient du mur, sinon la matière de la cloison ressort en façade."""
+    if len({len(q) for q in lignes}) != 1:
+        return lignes                                                # etage() dira quelle ligne est trop courte
+    g, H, W = [list(q) for q in lignes], len(lignes), len(lignes[0])
+    for j in range(H):
+        for i in range(W):
+            if lignes[j][i] != "+":
+                continue
+            if i in (0, W - 1) and 0 < j < H - 1 and lignes[j - 1][i] in murs and lignes[j + 1][i] in murs:
+                g[j][i] = "#"
+            elif j in (0, H - 1) and 0 < i < W - 1 and lignes[j][i - 1] in murs and lignes[j][i + 1] in murs:
+                g[j][i] = "#"
+    return ["".join(q) for q in g]
+
+
 def etage(v, y, h, lignes, leg=None, x0=0, z0=0, mur=CREPI, cloison=None, sol=LINO, sols=(), vitre=VITRE_G, porte="b:door_office", portes=None, allege=1, hv=2,
           plafond=None, lum=0.6, pas=5, casse=0.0, linteau=None, passage=None, bas=None, hbas=1):
     """Un étage dessiné en texte : une lettre par case. y : plancher ; h : hauteur libre (le plafond est à y+h+1).
@@ -473,6 +489,7 @@ def etage(v, y, h, lignes, leg=None, x0=0, z0=0, mur=CREPI, cloison=None, sol=LI
     « . » et « , » sol, espace : rien. bas : matière du bas des cloisons (hbas rangées), pour un mur peint en deux tons. Les autres signes sont expliqués par leg : « nom sens [hauteur] ; … » (coin nord-ouest de l'objet)."""
     leg, portes = leg or {}, portes or {}
     cloison = cloison or mur
+    lignes = _facade(lignes, "#=%^v<>" + "".join(portes))
     W = len(lignes[0])
     for j, l in enumerate(lignes):
         if len(l) != W:

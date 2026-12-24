@@ -181,6 +181,7 @@ def radio_fetes(v, alea, o):
     if d > 1:
         lierre(v, "east", .25)
     machines(v, x0, 1, 3, x1, H3, 41)
+    eclairer(v)
     butin(v, (4, 6), 28)
     moins_t6(v, 1)
 
@@ -405,5 +406,6 @@ SS..SS
         mur_ouvert(v, X + 46, 10, Z + 12, "east", 5, 4)
     if d > 2:
         incendie(v, X, ETA[4], Z, X + 20, ETA[4] + 4, Z + 17, .6)
+    eclairer(v)
     butin(v, (4, 6), 42)
     moins_t6(v, 1)

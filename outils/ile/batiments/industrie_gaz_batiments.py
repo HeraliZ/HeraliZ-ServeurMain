@@ -113,6 +113,7 @@ o........_........D
         plancher_effondre(v, X + 20, Z + 8, X + 26, Z + 10, 5, vers="west")
     if d > 2:
         incendie(v, X, 9, Z, X + 9, 13, Z + 11, .5)
+    eclairer(v)
     butin(v, (1, 3), 18)
 
 
@@ -204,6 +205,7 @@ D...........p........d.jj.jj.jj.jJ.o
         mur_ouvert(v, X - 1, 1, Z + 6, "west", 4, 3)
     if d > 2:
         incendie(v, X + 21, 0, Z - 1, X + 36, 8, Z + 5, .7)
+    eclairer(v)
     butin(v, (1, 3), 15)
 
 
@@ -257,6 +259,7 @@ def gaz_garde(v, alea, o):
         for z in range(3, 15):
             if v.lire(x, 0, z) == 0:
                 v.pose(x, 0, z, "black_wool")
+    eclairer(v)
     butin(v, (2, 3), 7)
 
 
@@ -371,6 +374,7 @@ def gaz_pompage(v, alea, o):
     d = o.get("degats", 0)
     if d:
         trou_toit(v, 10, int(zc), 1.5 + d)
+    eclairer(v)
     butin(v, (2, 4), 9)
 
 
@@ -540,6 +544,7 @@ def gaz_atelier(v, alea, o):
         trou_toit(v, 13, 8, 1.5 + d)
     if d > 1:
         mur_ouvert(v, x0, 1, 18, "west", 5, 5)
+    eclairer(v)
     butin(v, (2, 4), 22)
 
 

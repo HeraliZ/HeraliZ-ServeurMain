@@ -98,7 +98,10 @@ def dessiner():
     for x, z, q, g, a in ((1214, 272, 0, 3, "safran"), (1240, 269, 0, 1, None), (1254, 267, 0, 4, "bleue"), (1206, 285, 2, 0, None), (1215, 285, 2, 4, "rouge"), (1242, 282, 2, 2, None), (1200, 290, 2, 1, None)):
         v.poser("desert_marchandises", x, z, q, g, o_genre=g, **dict(R, **({"o_auvent": a} if a else {})))
     v.poser("desert_epave_rue", 1244, 271, 1, 0, o_genre=0, **R)
-    v.poser("desert_epave_rue", 1203, 274, 0, 1, o_genre=1, **R)
+    v.poser("desert_epave_rue", 1206, 274, 0, 1, o_genre=1, **R)
+    for nom, x, z, q, g, o in (("desert_charrette", 1220, 276, 0, 0, dict(o_genre=0)), ("desert_charrette", 1236, 280, 2, 1, dict(o_genre=1)), ("desert_etal", 1235, 270, 0, 6, dict(o_genre=2)), ("desert_etal", 1220, 283, 2, 7, dict(o_genre=0)),
+                               ("desert_ombriere", 1257, 273, 0, 2, dict(o_genre=2)), ("desert_marchandises", 1199, 272, 1, 3, dict(o_genre=3))):
+        v.poser(nom, x, z, q, g, **o, **R)
     R.pop("y")
     for x, z, y, d in ((1207, 271, 71, 1), (1216, 271, 71, 0), (1242, 268, 71, 1)):
         v.poser("desert_toile_rue", x, z, 1, d, y=y, o_dechire=d, chevauche=True, **R)
@@ -137,6 +140,8 @@ def dessiner():
                                ("desert_etal", 1282, 251, 0, 0, dict(o_genre=0)), ("desert_etal", 1274, 252, 0, 1, dict(o_genre=1)), ("desert_pergola", 1273, 261, 0, 0, {}), ("desert_etal", 1275, 274, 3, 2, dict(o_genre=3)),
                                ("desert_marchand_tapis", 1280, 281, 2, 0, {}), ("desert_etal", 1306, 283, 2, 4, dict(o_genre=5)), ("desert_marchandises", 1316, 277, 1, 2, dict(o_genre=2)), ("desert_marchandises", 1327, 255, 3, 0, dict(o_genre=0)),
                                ("desert_etal", 1312, 251, 0, 3, dict(o_genre=2)), ("desert_etal", 1291, 176, 0, 5, dict(o_genre=4)), ("desert_epave_rue", 1326, 272, 1, 3, dict(o_genre=3)),
+                               ("desert_ombriere", 1267, 281, 0, 0, dict(o_genre=0)), ("desert_ombriere", 1310, 264, 1, 1, dict(o_genre=1)), ("desert_charrette", 1282, 269, 1, 2, dict(o_genre=2)), ("desert_charrette", 1304, 250, 0, 0, dict(o_genre=0)),
+                               ("desert_etal", 1288, 250, 0, 8, dict(o_genre=1)), ("desert_charrette", 1318, 285, 3, 1, dict(o_genre=1)),
                                ("desert_campement", 1478, 292, 0, 0, {}), ("desert_tente", 1110, 180, 2, 1, {}), ("desert_tente", 1244, 90, 1, 2, {}), ("desert_pompe_petrole", 1478, 112, 0, 0, {}),
                                ("desert_voiture_ensablee", 1194, 56, 1, 1, {}), ("desert_voiture_ensablee", 1152, 454, 0, 0, {}), ("desert_voiture_ensablee", 1434, 330, 2, 3, {}),
                                ("desert_ruine_pise", 1420, 300, 0, 0, {}), ("desert_ruine_pise", 1450, 336, 1, 1, {}), ("desert_ruine_pise", 1284, 108, 3, 2, {}), ("desert_ruine_pise", 1282, 424, 2, 3, {}), ("desert_ruine_pise", 1356, 118, 0, 4, {}),
@@ -206,7 +211,7 @@ def amenager(T, poses):
     fixe = ~d | coeur
     H0 = np.where(coeur, 71.0, H)
     for p in poses:                                                   # sous chaque chose posée, le sol est plat, à sa hauteur : la pente s'étale entre elles
-        if p["sol"] == "":
+        if p["sol"] == "" or p["nom"] == "desert_porte_ville":
             q = (slice(max(0, p["z"] - z0), max(0, p["z"] - z0 + p["p"])), slice(max(0, p["x"] - x0), max(0, p["x"] - x0 + p["l"])))
             H0[q], fixe[q] = p["y"] + 1.0, True
     H = H0.copy()
@@ -241,22 +246,31 @@ def amenager(T, poses):
     occ[d & ~voie] = 7
     # ---- rampe du fort : pavée, droite, bordée de deux murets ; demi-marches tous les trois blocs
     a0, a1, zc = 1437, 1459, 430
+    bas = float(h[zc - z0, a0 - x0]) + 1
+    fine = "heraliz_decors:couche_dallage_sable" in B.DEFS
     for x in range(a0, a1 + 1):
         i = x - x0
-        bas = float(h[zc - z0, a0 - x0]) + 1
-        y2 = int(round(2 * (bas + (80 - bas) * min(1.0, (x - a0) / (a1 - a0 - 2.0)))))
+        y8 = int(round(8 * (bas + (80 - bas) * min(1.0, (x - a0) / (a1 - a0 - 2.0)))))
+        y8 = y8 if fine else y8 // 4 * 4
         for z in range(zc - 5, zc + 6):
             j_ = z - z0
             if bati[j_, i]:
                 continue
             bord_ = abs(z - zc) == 5
-            haut = y2 // 2 + (1 if bord_ else 0)
-            for y_ in range(min(int(h[j_, i]), haut - 1), haut):
-                P.pts.append((x, y_, z, B.ID("d:pierre_sable" if bord_ or y_ < haut - 1 else "d:dallage_sable")))
-            if y2 % 2 or bord_:
-                P.pts.append((x, haut, z, B.ID("d:pierre_sable_dalle[type=bottom]")))
-            for k in range(1 if y2 % 2 or bord_ else 0, 4):
-                P.pts.append((x, haut + k, z, B.ID("air")))
+            haut, reste = y8 // 8, y8 % 8
+            if bord_:                                                 # muret droit, un bloc au-dessus de la rampe, coiffé d'une dalle
+                for y_ in range(min(int(h[j_, i]), haut - 1), haut + 1):
+                    P.pts.append((x, y_, z, B.ID("d:pierre_sable")))
+                P.pts.append((x, haut + 1, z, B.ID("d:pierre_sable_dalle[type=bottom]")))
+                libres = haut + 2
+            else:
+                for y_ in range(min(int(h[j_, i]), haut - 1), haut):
+                    P.pts.append((x, y_, z, B.ID("d:dallage_sable")))
+                if reste:
+                    P.pts.append((x, haut, z, B.ID("d:couche_dallage_sable[niveau=%d]" % reste if fine else "d:pierre_sable_dalle[type=bottom]")))
+                libres = haut + (1 if reste else 0)
+            for y_ in range(libres, haut + 5):
+                P.pts.append((x, y_, z, B.ID("air")))
             h[j_, i], n[j_, i] = haut - 1, 0
             occ[j_, i] = 7
             libre[j_, i] = False
@@ -297,6 +311,13 @@ def amenager(T, poses):
     bloc(herbe & (u < .20), "grass", 1)
     bloc(herbe & (u >= .20) & (u < .235), "fern", 1)
     occ[jardin | herbe] = 7
+    creux = _dans(OASIS, xx, zz) & libre & ~lit & ~bord & ~jardin & ~herbe & (occ != 1) & (occ != 2)
+    G0 = h + 1 + n / 8.0
+    G = G0.copy()
+    for _ in range(12):
+        G = np.where(creux, nd.gaussian_filter(G, 1.2), G0)
+    g8 = np.round(G * 8).astype(int)
+    h[creux], n[creux] = (g8 // 8 - 1)[creux], (g8 % 8)[creux]
     # ---- palmeraie : serrée dans l'oasis, clairsemée le long de l'avenue et sur la place
     bon = libre & ~lit & ~bord & ~jardin & (dv > 2.3) & ~n0
     H4 = ("north", "east", "south", "west")

@@ -93,6 +93,7 @@ def eolienne(v, alea, o):
                 v.pose(x, 1, z + j, BLANC) if v.dedans(x, 1, z + j) else None
         v.pose(cx + 10, 2, cz + 4, "d:gravats[taille=petit]")
     machines(v, 0, 3, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v, "d:lampe_urgence")
 
 
 @batiment("eolienne_couchee", "industrie", (62, 14, 27), niveau=4, zones=("ferme_vent",), cave=4, unique=True, note="éolienne abattue : mât couché en deux tronçons où l'on marche, nacelle éventrée, pales brisées")
@@ -159,6 +160,7 @@ def eolienne_couchee(v, alea, o):
     v.pose(34, 1, 20, "d:cables_au_sol[facing=south]"), v.pose(20, 1, 18, "d:tas_fer[taille=petit]")
     v.entree(10, 13, "west"), v.entree(29, 17), v.entree(47, 16, "west", principale=False)
     machines(v, 0, 2, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v, "d:lampe_urgence")
 
 
 @batiment("eolienne_poste", "industrie", (22, 9, 15), niveau=3, zones=("ferme_vent", "relais"), cave=3, note="poste technique : transformateur, cellule de commande, atelier")
@@ -173,6 +175,7 @@ def eolienne_poste(v, alea, o):
     b.lampes([(3, 4), (10, 4)], 4)
     b.fondations(n)
     v.pose(19, 0, 6, CLAIR), v.pose(20, 0, 6, CLAIR), v.pose(19, 0, 5, CLAIR), v.pose(20, 0, 5, CLAIR), v.meuble(19, 1, 6, "transformateur", "south")
+    eclairer(v)
     butin(v, (2, 4), 7)
 
 
@@ -246,6 +249,7 @@ def chateau_eau_beton(v, alea, o):
         tas(v, c + 7, 1, c + 7, 2.4, 1.6, BLANC, garder=0)
     v.usure(0, 1, 0, v.l - 1, H, v.p - 1, BET, "d:enduit_gris", .05)
     machines(v, 0, 2, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v, "d:lampe_urgence")
 
 
 @batiment("chateau_eau_acier", "ouvrage", (17, 34, 17), niveau=2, zones=("campagne", "gare"), cave=3, note="réservoir d'eau en acier sur quatre pieds croisillonnés, échelle et passerelle ronde, toit conique")
@@ -346,4 +350,5 @@ def relais_radio(v, alea, o):
     v.conteneur(6, 1, 21, "t5_groupe_electrogene", "south"), v.meuble(10, 1, 21, "moteur_diesel", "south"), v.conteneur(26, 1, 19, "t4_jerricans", "west"), v.conteneur(3, 1, 3, "t2_caisse_outils", "south"), v.pose(24, 1, 20, "d:fut_renverse[facing=south]")
     v.entree(13, 25), v.entree(30, 6, "east", principale=False)
     machines(v, 0, 3, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v)
     butin(v, (3, 5), 14, garder=("t5_poste_observation", "t5_sac_radio", "t3_valise_scientifique"))

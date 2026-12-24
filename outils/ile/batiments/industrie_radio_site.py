@@ -122,7 +122,7 @@ def radio_tour(v, alea, o):
     for a in range(0, 360, 90):
         x, z = int(round(cx + rayon(58) * math.sin(math.radians(a + 45)))), int(round(cz + rayon(58) * math.cos(math.radians(a + 45))))
         if (x, z) in cour:
-            v.pose(x, p["H"] + 1, z, "d:lampe_rouge_fixe[allume=%s,facing=south]" % ("true" if a % 180 == 0 else "false"))
+            v.pose(x, p["H"] + 1, z, "lightning_rod[facing=up]")
     # butin : bivouac de guetteur en haut, matériel abandonné en bas
     top = p["H"] + 1
     best = sorted(cour, key=lambda q: (q[1], q[0]))
@@ -177,14 +177,15 @@ def radio_tour_effondree(v, alea, o):
                     pass
     pan(41, 40, 35, 10, 6, 1, 3.2), pan(47, 24, 100, 8, 5, 1, 2.6), pan(26, 45, 170, 9, 4, 1, 2.2)
     # talus tout autour de la brèche
-    H = {}
+    H, W = {}, {}
     for x in range(8, 58):
         for z in range(8, 58):
             d, a = math.hypot(x - cx, z - cz), (math.degrees(math.atan2(x - cx, z - cz)) + 360) % 360
             dd = min(abs(a - 35), 360 - abs(a - 35))
             if dd < 105:
                 k = 6.5 - abs(d - 22) * .62 - (dd / 105) ** 2 * 4 + 1.6 * math.sin(x * .6 + z * .2) + 1.1 * math.cos(z * .7 - x * .3)
-                H[x, z] = max(0, int(k))
+                W[x, z] = max(0.0, min(1.0, k / 6.5))
+                H[x, z] = max(0, int(k * .42))                        # un fond bas ; le relief vient des tas
     for x, z in list(H):
         if x in (8, 57) or z in (8, 57):
             H[x, z] = 0
@@ -196,10 +197,10 @@ def radio_tour_effondree(v, alea, o):
     for (x, z), k in H.items():
         if (x, z) in fond_ and k > 0 and v.lire(x, 0, z) == 1:
             v.pose(x, 0, z, BET)
-    H2 = {(x, z): max(0, int(5 - .42 * math.hypot(x - 33, z - 33) + 1.2 * math.sin(x * .8) + math.cos(z * .9))) for x, z in rond(33, 33, 12)}
+    H2 = {(x, z): max(0, int(2.4 - .22 * math.hypot(x - 33, z - 33) + .8 * math.sin(x * .8) + .7 * math.cos(z * .9))) for x, z in rond(33, 33, 11)}
     eboulis(v, relief(v, H2), 0)
-    for x, z, dx, dz, l in ((38, 44, 1, 0, 6), (46, 34, 0, 1, 6), (30, 38, -1, 0, 5), (24, 30, 0, -1, 5), (50, 28, 1, 0, 5)):
-        ferraille(v, x, 1, z, dx, dz, l, "d:barreaux")
+    chaos(v, {c: w for c, w in W.items() if w > .12 and 4 < c[0] < 56 and 4 < c[1] < 56}, 1, 34, 20, 16, 5.2, ecart=3.6, rayon=4.2)
+    chaos(v, {(x, z): max(.15, 1 - math.hypot(x - 33, z - 33) / 13) for x, z in rond(33, 33, 11)}, 0, 9, 5, 5, 3.6)
     # chaussée et îlot : ce qui en reste
     for x, z in rond(cx, cz, 4):
         if v.libre(x, 0, z):
@@ -323,6 +324,7 @@ def portique_ht(v, x0, x1, z, y1, haut=3):
         x = x0 + (x1 - x0) * k // 4
         v.pose(x, y1 - 1, z, "chain"), v.pose(x, y1 - 2, z, "end_rod[facing=down]")
         P.append(x)
+    eclairer(v)
     return P
 
 
@@ -400,3 +402,4 @@ def poste_electrique(v, alea, o):
     v.pose(16, 1, 31, "d:panneau_danger[facing=south]") if v.dedans(16, 1, 31) else None
     v.entree(19, 31), v.entree(24, 31, principale=False)
     lampadaire(v, 23, 21, "west", 1, 5)
+    eclairer(v)

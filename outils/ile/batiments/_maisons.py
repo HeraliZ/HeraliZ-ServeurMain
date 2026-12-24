@@ -1099,6 +1099,9 @@ def enneiger(v, alea, dose=2):
         for _ in range(3):                                               # ni marche seule, ni trou d'un bloc
             f = nd.uniform_filter(couvert.astype(float), 3) / np.maximum(nd.uniform_filter(dedans.astype(float), 3), 1e-6)
             couvert = dedans & (f > .5) & ~(chaud & (dose < 3))
+        lot, n = nd.label(couvert)                                       # ni plaque isolée de quelques blocs
+        if n:
+            couvert &= np.bincount(lot.ravel())[lot] >= 7
     s = np.quantile(b, 1 - part)
     V4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 

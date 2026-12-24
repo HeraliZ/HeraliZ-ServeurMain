@@ -575,7 +575,7 @@ def gaz_torchere(v, alea, o):
     for x, z in pl:
         v.pose(x, H - 7, z, "d:tole_larmee")
     garde(v, pl | {(cx, cz)}, H - 7)
-    v.pose(cx + 2, H - 6, cz + 2, "d:lampe_rouge_fixe[allume=true,facing=south]"), v.pose(cx - 2, H - 6, cz - 2, "d:lampe_rouge_fixe[allume=true,facing=north]")
+    v.pose(cx + 2, H - 6, cz + 2, "lightning_rod[facing=up]"), v.pose(cx - 2, H - 6, cz - 2, "lightning_rod[facing=up]")
     # échelle à crinoline sur le fût, paliers
     for y in range(1, H - 6):
         v.pose(cx, y, cz + 1, "d:echelle_jaune[facing=south]")
@@ -651,6 +651,7 @@ def colonne(v, cx, cz, r, y0, y1, e, paliers=(), bande=None, bouchon="d:carlingu
             q.discard((cx + dx, cz + dz))
     for y, q in P:
         garde(v, q | s | ({(cx + ech[0], cz + ech[1])} if ech else set()), y)
+    eclairer(v)
     return s
 
 
@@ -838,3 +839,4 @@ def gaz_distillation(v, alea, o):
         v.pose(x, 1, z, "d:barrage_routier[facing=south]") if v.libre(x, 1, z) and False else None
     v.entree(28, 34)
     v.entree(3, 34, principale=False), v.entree(53, 34, principale=False), v.entree(28, 1, "north", principale=False)
+    eclairer(v, "d:lampe_urgence")

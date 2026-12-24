@@ -17,6 +17,7 @@ import bruit as BR  # noqa: E402
 import plan as PL  # noqa: E402
 
 N, O, MER = 4096, 2048, 62
+NEIGE = "d:couche_neige[niveau=%d]" if "heraliz_decors:couche_neige" in B.DEFS else "snow[layers=%d]"
 f32 = np.float32
 
 
@@ -161,7 +162,7 @@ def banquise(T):
 def paysage(T, x0, z0, L, D):
     a, b = x0 + O, z0 + O; l = []; u, v, w, q = max(0, a), max(0, b), min(N, a + L), min(N, b + D)
     if w > u and q > v:
-        ids = np.array([B.ID("packed_ice"), B.ID("blue_ice"), B.ID("snow[layers=1]"), B.ID("snow[layers=2]")], np.int64); k = (u, v, w - u, q - v, T["h"], T["eau"], banquise(T), T["occupe"], ids)
+        ids = np.array([B.ID("packed_ice"), B.ID("blue_ice"), B.ID(NEIGE % 1), B.ID(NEIGE % 2)], np.int64); k = (u, v, w - u, q - v, T["h"], T["eau"], banquise(T), T["occupe"], ids)
         n = _banquise(*k, np.zeros((1, 4), np.int64), False)
         if n: A = np.zeros((n, 4), np.int64); _banquise(*k, A, True); A[:, 0] -= O; A[:, 2] -= O; l.append(A)
     for x, z, y, f in places(T):

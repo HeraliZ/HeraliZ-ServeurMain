@@ -117,6 +117,7 @@ AAAA.YY.AAAA..
     if d > 1:
         lierre(v, "west", .4)
     machines(v, X, 2, Z, X + 29, 13, Z + 31)
+    eclairer(v)
     butin(v, (2, 4), 34)
 
 
@@ -205,4 +206,5 @@ def silo_cooperative(v, alea, o):
     v.conteneur(28, H + 2, 8, "t4_paquetage", "west"), v.conteneur(14, H + 2, 16, "t5_poste_observation", "east"), v.pose(20, H + 2, 16, "d:jonchee[taille=grand]")
     v.usure(0, 2, 0, v.l - 1, H, v.p - 1, BET, "d:enduit_gris", .05)
     machines(v, 0, 2, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v, "d:lampe_urgence")
     butin(v, (2, 4), 14, garder=("t4_sac_a_dos", "t3_sac_carabine", "t4_paquetage", "t5_poste_observation"))

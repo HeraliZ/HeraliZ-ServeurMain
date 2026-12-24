@@ -184,20 +184,19 @@ def bassin(v, x0, z0, x1, z1, y, bord="d:pierre_sable", fond="d:zellige_bleu", m
 
 
 def fontaine(v, x, y, z, r=1, zel="d:zellige_bleu", pierre="d:pierre_sable", dalle="d:pierre_sable_dalle[type=bottom]"):
-    """Fontaine de patio : bassin octogonal d'environ 2r+3, vasque au centre ; (x, z) au milieu, y : sol."""
+    """Fontaine basse au ras du sol : bassin octogonal d'environ 2r+3 à margelle d'un demi-bloc, fond de zellige, vasque au milieu ; (x, z) au centre, y : sol."""
     R = r + 1
     for dx in range(-R, R + 1):
         for dz in range(-R, R + 1):
             if abs(dx) == R and abs(dz) == R:
                 continue
             bord = abs(dx) == R or abs(dz) == R or (abs(dx) + abs(dz) == 2 * R - 1 and R > 2)
-            v.pose(x + dx, y, z + dz, zel)
-            v.pose(x + dx, y + 1, z + dz, pierre if bord else "water")
-            if bord:
-                v.pose(x + dx, y + 2, z + dz, dalle)
-    v.pose(x, y + 1, z, pierre)
-    v.pose(x, y + 2, z, "d:pierre_sable_mur")
-    v.pose(x, y + 3, z, dalle)
+            v.pose(x + dx, y - 1, z + dz, pierre if bord else zel)
+            v.pose(x + dx, y, z + dz, pierre if bord else "water")
+            v.pose(x + dx, y + 1, z + dz, dalle if bord else "air")
+    v.pose(x, y, z, pierre)
+    v.pose(x, y + 1, z, "d:pierre_sable_mur")
+    v.pose(x, y + 2, z, dalle)
 
 
 def eboulis(v, x, z, r=3, y=1, passage="z", large=1):
@@ -494,10 +493,10 @@ def auvent_z(v, x, z0, z1, y, face="east", couleur="rouge"):
             v.meuble(x, y, z, "auvent_toile_" + couleur, face)
 
 
-def pergola(v, x0, z0, x1, z1, y, h=3, poteau="stripped_spruce_log", lames="d:bois_palmier_dalle[type=top]", pas=2, axe="x", toile_=None):
-    """Pergola : poteaux, lames espacées à y + h ; toile_ : voile fin entre les lames."""
+def pergola(v, x0, z0, x1, z1, y, h=3, poteau="dark_oak_fence", lames="d:bois_palmier_dalle[type=bottom]", pas=2, axe="x", toile_=None):
+    """Pergola légère : poteaux et cadre fins, lattes espacées à y + h ; toile_ : voile entre les lattes."""
     px = sorted({x0, x1} | ({(x0 + x1) // 2} if x1 - x0 > 6 else set()))
-    pz = sorted({z0, z1} | ({(z0 + z1) // 2} if z1 - z0 > 6 else set()))
+    pz = sorted({z0, z1} | ({(z0 + z1) // 2} if z1 - z0 > 6 else set())) if z1 - z0 > 1 else [z1]                  # étroite : poteaux devant seulement, l'autre bord tient au mur
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             k = (z - z0) if axe == "x" else (x - x0)
@@ -505,10 +504,12 @@ def pergola(v, x0, z0, x1, z1, y, h=3, poteau="stripped_spruce_log", lames="d:bo
                 v.pose(x, y + h, z, lames)
             elif toile_:
                 v.pose(x, y + h, z, "d:toile_tendue[facing=south]")
+            if (x in (x0, x1) or z in (pz[0], pz[-1])) and v.libre(x, y + h - 1, z):  # cadre fin qui relie les têtes de poteaux
+                v.pose(x, y + h - 1, z, poteau)
     for x in px:
         for z in pz:
-            if (x in (x0, x1)) or (z in (z0, z1)):
-                v.boite(x, y, z, x, y + h, z, poteau)
+            if x in (x0, x1) or z in (z0, z1):
+                v.boite(x, y, z, x, y + h - 1, z, poteau)
 
 
 def massif(v, x0, z0, x1, z1, y, alea, bord=None, plantes=("azalea", "fern", "flowering_azalea", "dead_bush")):

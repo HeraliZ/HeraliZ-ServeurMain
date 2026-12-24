@@ -226,6 +226,23 @@ class Salle:
         s.libre = 0
         for f in s.zones:
             s.libre |= f
+        s.devants = []                                                   # conteneurs déjà là : on garde une case libre devant chacun
+        for X, Y, Z, nom in v.loot:
+            if not s.y - 1 <= Y <= s.y + 1 or not -3 <= X - s.x <= s.l + 2 or not -3 <= Z - s.z <= s.p + 2:
+                continue
+            f = B.decouper(v.nom_de(X, Y, Z) or "air")[1].get("facing", "south")
+            m = 0
+            for a, b, c in _cases(nom, f):
+                if Y + b == s.y and -1 <= X + a - s.x <= s.l and -1 <= Z + c - s.z <= s.p:
+                    m |= s.bit(X + a - s.x, Z + c - s.z)
+            if not m:
+                continue
+            d = s.vers(m, f) & ~m & s.libre
+            if not d:
+                for g in FACES:
+                    d |= s.vers(m, g) & ~m & s.libre
+            if d:
+                s.devants.append(d)
         p0 = (porte or tour)[:2]
         s.entree = (sum(q[0] for q in p0) / len(p0), sum(q[1] for q in p0) / len(p0)) if p0 else (s.l / 2, s.p - 1.0)
         s.surface = bin(s.libre).count("1")
@@ -348,6 +365,9 @@ class Plan:
                 return None
             for o in s.o:
                 if o.av and not o.av & reste:
+                    return None
+            for d in S.devants:
+                if not d & reste:
                     return None
         o = Objet(nom, a, b, face, j, m, pied, av if devant and not plat else 0, pris, role, None)
         return o if essai else s.ajoute(o)

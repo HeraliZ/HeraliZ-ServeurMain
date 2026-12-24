@@ -106,7 +106,7 @@ LIENS = [
     # au-dessus de la rivière
     lien("vertigny_grue_couchee", (430, 108, 225), (493, 98, 222), bas=12), lien("vertigny_tronc_riviere", (504, 74, 322), (432, 85, 312), bas=14, d=4),
     # rive est
-    lien("vertigny_passerelle_6", (500, 81, 200), (500, 82, 206), fleche=0.3), lien("vertigny_passerelle_4", (536, 80, 172), (536, 81, 187), fleche=0.8) if False else None,
+    lien("vertigny_passerelle_6", (500, 81, 200), (500, 82, 206), fleche=0.3), None,
     lien("vertigny_tronc_ile", (508, 73, 317), (511, 80, 268), bas=10, d=4),
     # en travers de la rue des Tilleuls : il a cassé le coin de l'immeuble de brique
     lien("vertigny_tronc_tilleuls", (358, 78, 299), (407, 85, 309), bas=12, d=4),

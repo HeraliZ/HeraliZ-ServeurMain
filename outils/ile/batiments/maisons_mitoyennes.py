@@ -350,7 +350,11 @@ def mitoyenne_boutique(v, alea, o):
 
 @maison("mitoyenne_porche", "maison", (12, 20, 18), niveau=1, zones=("tcherno", "valmont"), cave=3, note="passage couvert vers la cour, loge de gardien, deux niveaux à pans de bois")
 def mitoyenne_porche(v, alea, o):
-    bois, torchis, toit = choix(alea, o, "palette", [("stripped_dark_oak_log", "d:enduit_gris", TUILE_GRISE), ("spruce_log", "orange_concrete", ARDOISE), ("stripped_dark_oak_log", "orange_concrete", TUILE_BRUNE)])
+    if o.get("palette", 0) >= 3:                                         # 3 à 7 : seulement si on les demande (mêmes numéros que les maisons de bourg)
+        bois, torchis, toit = [("stripped_dark_oak_log", "d:enduit_blanc", TUILE_BRUNE), ("spruce_log", "d:enduit_sable", TUILE_BRUNE), ("stripped_dark_oak_log", "d:enduit_blanc_use", ARDOISE),
+                               ("stripped_dark_oak_log", "white_concrete", TUILE_BRUNE), ("spruce_log", "orange_concrete", TUILE_GRISE)][(o["palette"] - 3) % 5]
+    else:
+        bois, torchis, toit = choix(alea, o, "palette", [("stripped_dark_oak_log", "d:enduit_gris", TUILE_GRISE), ("spruce_log", "orange_concrete", ARDOISE), ("stripped_dark_oak_log", "orange_concrete", TUILE_BRUNE)])
     p = Pal("d:pierre_seche", "d:pierre_seche", PIERRE_, toit, None, "dark_oak_door", chainage=False)
     h = Pal(torchis, torchis, None, toit, None, chainage=False)
     pp = papiers(alea, 4, 3)

@@ -85,6 +85,7 @@ def radio_maternelle(v, alea, o):
         verdure(v, X + 1, 0, Z + 18, X + 10, 5, Z + 25, .45)
     if d > 1:
         lierre(v, "west", .35)
+    eclairer(v)
     butin(v, (4, 6), 26)
     moins_t6(v, 0)
 
@@ -222,6 +223,7 @@ def radio_piscine(v, alea, o):
         trou_toit(v, 30, 26, 2.4 + d * .7)
     v.usure(x0, 1, z0, x1, H, z1, BL, "d:enduit_blanc_use", .06)
     machines(v, x0, 1, z0, x1, H + 1, z1)
+    eclairer(v)
     butin(v, (4, 6), 24)
     moins_t6(v, 1)
 
@@ -283,5 +285,6 @@ def radio_supermarche(v, alea, o):
     d = o.get("degats", 2)
     if d:
         toit_effondre(v, X + 26, Z + 11, X + 37, Z + 11 + 3 + d * 2, vers="west") if False else trou_toit(v, X + 33, Z + 15, 2.4 + d * .7)
+    eclairer(v)
     butin(v, (4, 6), 30)
     moins_t6(v, 1)

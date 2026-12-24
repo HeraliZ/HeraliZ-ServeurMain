@@ -24,13 +24,13 @@ def desert_puits(v, alea, o):
     D.puits(v, 3, 0, 3, SABLE, 4, treuil=False)
     for x in (1, 5):
         for z in (1, 5):
-            v.boite(x, 1, z, x, 4, z, "stripped_dark_oak_log")
+            v.boite(x, 1, z, x, 4, z, "dark_oak_fence")
     v.boite(0, 5, 0, 6, 5, 6, "air")
-    v.murs(1, 5, 1, 5, 5, 5, "stripped_dark_oak_log[axis=x]")
+    v.murs(1, 5, 1, 5, 5, 5, "dark_oak_slab[type=top]")
     v.boite(0, 6, 0, 6, 6, 6, "d:palmes_sechees"); v.boite(1, 7, 1, 5, 7, 5, "d:palmes_sechees"); v.boite(2, 8, 2, 4, 8, 4, "d:bois_palmier_dalle[type=bottom]")
     v.vide(2, 5, 2, 4, 5, 4)
     v.vide(2, 6, 2, 4, 6, 4)
-    v.boite(2, 5, 3, 4, 5, 3, "stripped_dark_oak_log[axis=x]")
+    v.boite(2, 5, 3, 4, 5, 3, "dark_oak_slab[type=top]")
     v.pose(3, 4, 3, "chain"); v.pose(3, 3, 3, "chain"); v.pose(3, 2, 3, "u:seau_corde[facing=south]")
     v.pose(1, 1, 3, "d:jarre[taille=moyen]"); v.pose(5, 1, 3, "d:jarre[taille=petit]")
     v.entree(3, 6)
@@ -50,7 +50,7 @@ def desert_fontaine(v, alea, o):
             if dedans:
                 v.pose(x, 0, z, zel); v.pose(x, 1, z, "water")
             elif bord:
-                v.pose(x, 1, z, zel); v.pose(x, 2, z, DAL)
+                v.pose(x, 1, z, PS)
             else:
                 v.vide(x, 1, z, x, 2, z)
     v.boite(4, 1, 4, 4, 2, 4, PS); v.pose(4, 3, 4, "d:stuc_sculpte"); v.pose(4, 4, 4, DAL)

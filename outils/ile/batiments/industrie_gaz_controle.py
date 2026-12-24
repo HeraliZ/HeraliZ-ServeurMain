@@ -94,7 +94,7 @@ O...................#
         v.pose(ox + x, 12, oz + z, "d:antenne_parabolique[facing=%s]" % f)
     for y in range(12, 19):
         v.pose(ox + 26, y, oz + 1, "u:lampadaire_mat")
-    v.pose(ox + 26, 19, oz + 1, "d:lampe_rouge_clignotante[allume=true,facing=south]")
+    v.pose(ox + 26, 19, oz + 1, "lightning_rod[facing=up]")
     echelle(v, ox + 26, oz + 11, 6, 12, "south")
     v.vide(ox + 26, 12, oz + 10, ox + 26, 13, oz + 10)
     # brise-soleil et nervures de la grande baie
@@ -129,5 +129,6 @@ O...................#
     v.pose(ox + 16, 9, oz + 9, "d:cables_pendants")
     b.fondations(n0)
     v.usure(0, 1, 0, v.l - 1, 4, v.p - 1, "d:beton_banche", "light_gray_concrete", .10)
+    eclairer(v)
     butin(v, (2, 4), 24)
     return n0

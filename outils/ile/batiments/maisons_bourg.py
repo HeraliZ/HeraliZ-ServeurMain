@@ -1,5 +1,5 @@
 """Maisons de bourg en pierre, étroites et mitoyennes, pour Valmont : murs aveugles à l'est et à l'ouest, façade à 3 cases du bord sud (z = p - 3), comme les autres mitoyennes.
-Options : palette (0 à 2), degats (0 à 3)."""
+Options : palette (0 à 2 : pierre ; 3 à 7 : crème, ocre pâle, blanc cassé, rose passé, sable clair, avec soubassement et chaînes d'angle en pierre), degats (0 à 3)."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -16,10 +16,20 @@ REGLAGES.update({
 })
 
 
+PIERRES = [("d:pierre_seche", "stone_bricks", TUILE_BRUNE, "spruce_trapdoor", "d:porte_cloutee_sombre"), ("d:pierre_seche", "cobblestone", TUILE_GRISE, "dark_oak_trapdoor", "cherry_door"),
+           ("d:pierre_seche", "stone_bricks", ARDOISE, "spruce_trapdoor", "dark_oak_door")]
+ENDUITS = [("d:enduit_blanc", "stone_bricks", TUILE_BRUNE, "spruce_trapdoor", "d:porte_cloutee_sombre"),         # 3 : crème
+           ("d:enduit_sable", "stone_bricks", TUILE_BRUNE, "dark_oak_trapdoor", "dark_oak_door"),                 # 4 : ocre pâle
+           ("d:enduit_blanc_use", "stone_bricks", ARDOISE, "spruce_trapdoor", "dark_oak_door"),                   # 5 : blanc cassé
+           ("white_concrete", "stone_bricks", TUILE_BRUNE, "dark_oak_trapdoor", "d:porte_cloutee_sombre"),        # 6 : rose passé
+           ("orange_concrete", "stone_bricks", TUILE_GRISE, "dark_oak_trapdoor", "cherry_door")]                  # 7 : sable clair
+
+
 def palette(alea, o):
-    """(mur, soubassement, toit, volets, porte) : pierre sèche partout, ce qui change est la pierre du bas, le toit et les menuiseries."""
-    return choix(alea, o, "palette", [("d:pierre_seche", "stone_bricks", TUILE_BRUNE, "spruce_trapdoor", "d:porte_cloutee_sombre"), ("d:pierre_seche", "cobblestone", TUILE_GRISE, "dark_oak_trapdoor", "cherry_door"),
-                                      ("d:pierre_seche", "stone_bricks", ARDOISE, "spruce_trapdoor", "dark_oak_door")])
+    """(mur, soubassement, toit, volets, porte). 0 à 2 : pierre sèche, tirées au sort ; 3 à 7 : enduit clair sur soubassement de pierre et chaînes d'angle, seulement si on les demande."""
+    if o.get("palette", 0) >= 3:
+        return ENDUITS[(o["palette"] - 3) % len(ENDUITS)]
+    return choix(alea, o, "palette", PIERRES)
 
 
 def arc(v, x0, x1, z, y, m="stone_brick_stairs", clef="chiseled_stone_bricks"):
@@ -37,7 +47,7 @@ def corniche(v, x0, x1, z, y, m="stone_brick_stairs", f="south"):
 @maison("bourg_etroite", "maison", (9, 21, 19), niveau=1, zones=ZB, cave=6, note="maison de bourg étroite en pierre : cuisine à foyer, chambre, mansarde sous les ardoises, cave voûtée")
 def bourg_etroite(v, alea, o):
     mur, soub, toit, vol, porte = palette(alea, o)
-    p = Pal(mur, soub, TAILLE_, toit, vol, porte, chainage=False, cloison="white_concrete")
+    p = Pal(mur, soub, TAILLE_, toit, vol, porte, chainage=mur != "d:pierre_seche", cloison="white_concrete")
     pp = papiers(alea, 2)
     v.piece(1, -5, 2, 7, -1, 9, mur="stone_bricks", sol="cobblestone", plafond="stone_bricks")
     rdc = Etage(v, 1, 2, 0, [
@@ -110,7 +120,7 @@ def bourg_etroite(v, alea, o):
 @maison("bourg_echoppe", "commerce", (11, 22, 20), niveau=1, zones=ZB, cave=3, note="maison de bourg en pierre avec échoppe de cordonnier : devanture en arc, atelier derrière, logement sur deux niveaux")
 def bourg_echoppe(v, alea, o):
     mur, soub, toit, vol, porte = palette(alea, o)
-    p = Pal(mur, soub, TAILLE_, toit, vol, porte, chainage=False, cloison="white_concrete")
+    p = Pal(mur, soub, TAILLE_, toit, vol, porte, chainage=mur != "d:pierre_seche", cloison="white_concrete")
     pp = papiers(alea, 3)
     rdc = Etage(v, 1, 2, 0, [
         "##ww#E###",
@@ -184,7 +194,7 @@ def bourg_echoppe(v, alea, o):
 @maison("bourg_passage", "maison", (12, 22, 19), niveau=1, zones=ZB, cave=3, note="maison de bourg en pierre sur passage voûté vers la cour : cuisine en bas, bibliothèque et chambre au-dessus, mansardes")
 def bourg_passage(v, alea, o):
     mur, soub, toit, vol, porte = palette(alea, o)
-    p = Pal(mur, soub, TAILLE_, toit, vol, porte, chainage=False, cloison="white_concrete")
+    p = Pal(mur, soub, TAILLE_, toit, vol, porte, chainage=mur != "d:pierre_seche", cloison="white_concrete")
     pp = papiers(alea, 3)
     rdc = Etage(v, 1, 2, 0, [
         "##ww##",
@@ -259,7 +269,7 @@ def bourg_passage(v, alea, o):
 @maison("bourg_galerie", "maison", (10, 21, 19), niveau=1, zones=ZB, cave=3, note="maison de vigneron en pierre : chai et salle en bas, logement, galerie de bois sous l'avant-toit")
 def bourg_galerie(v, alea, o):
     mur, soub, toit, vol, porte = palette(alea, o)
-    p = Pal(mur, soub, TAILLE_, toit, vol, porte, chainage=False, cloison="white_concrete")
+    p = Pal(mur, soub, TAILLE_, toit, vol, porte, chainage=mur != "d:pierre_seche", cloison="white_concrete")
     pp = papiers(alea, 2)
     rdc = Etage(v, 1, 2, 0, [
         "##h##E##",

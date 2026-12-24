@@ -117,14 +117,14 @@ def vertigny_art_deco(v, alea, o):
     v.vide(17, 1, 5, 17, 2, 6); v.vide(16, 1, 34, 17, 3, 34); v.vide(16, 1, 33, 17, 3, 33); v.porte_double(17, 1, 33, "birch_door", "south", True); v.entree(16, 35, principale=False)
     v.vide(5, 1, 13, 6, 2, 13); v.porte(6, 1, 13, "iron_door", "west", ouverte=True); v.entree(4, 13, "west", principale=False)
     for x, z in ((12, 24), (20, 22), (27, 25)):
-        v.pose(x, 5, z, "d:lustre_oriental") if False else v.pose(x, 5, z, "d:lampe_suspendue")
+        v.pose(x, 5, z, "d:lampe_suspendue")
     # marquise de l'arrondi
     for z, x in np.argwhere(masque(v, (5, 5, 37, 37), {"se": 13}) & ~M0):
         if x > 22 and z > 22 and math.hypot(x - 24, z - 24) < 13.4 and abs(x - z) < 9:
             v.pose(int(x), 6, int(z), avec("polished_deepslate_slab", type="top"))
     # premier : étude de notaire à l'ouest, salle d'attente, dentiste à l'est
-    plan(v, 7, 17, 7, NOTAIRE, {"B": "etagere_archives", "f": "fauteuil_use", "b": "bureau_travail", "c": "chaise_bureau", "a": "bureau_metal", "A": "classeur_metal", "k": "chaise_bois", "v": "classeur_tombe" if False else "l:t1_classeur_metal", "V": "l:t6_coffre_sol" if False else "l:t3_caisse_preuves",
-                                "T": "table_basse", "p": "plante_morte", "z": "lit_hopital" if False else "paillasse_labo", "Z": "l:t2_trousse_secours", "h": "lampe_operation@2"}, garde=dans, cloison="d:papier_peint_vert")
+    plan(v, 7, 17, 7, NOTAIRE, {"B": "etagere_archives", "f": "fauteuil_use", "b": "bureau_travail", "c": "chaise_bureau", "a": "bureau_metal", "A": "classeur_metal", "k": "chaise_bois", "v": "l:t1_classeur_metal", "V": "l:t3_caisse_preuves",
+                                "T": "table_basse", "p": "plante_morte", "z": "paillasse_labo", "Z": "l:t2_trousse_secours", "h": "lampe_operation@2"}, garde=dans, cloison="d:papier_peint_vert")
     plan(v, 7, 7, 7, """
 .LL..#
 .LL.n#
@@ -253,7 +253,7 @@ def vertigny_banque(v, alea, o):
         if y == toit:
             return {0: PIERRE, 1: "quartz_stairs/t", -1: "smooth_stone"}
         i, k, H = N[y]
-        w = (u - 1) % 4 if c in "ns" else (u + 1) % 4 if False else (u - 1) % 4
+        w = (u - 1) % 4 if c in "ns" else (u - 1) % 4
         if i == 0:
             if k == 8:
                 return {0: PIERRE, 1: "quartz_stairs/t", -1: "d:lambris_blanc"}
@@ -278,7 +278,6 @@ def vertigny_banque(v, alea, o):
         v.boite(7, y, 6, 32, y, 29, e)
     noy = (15, 6, 26, 12)
     boite(v, noy, 1, toit, "d:lambris_blanc")
-    cage(v, 16, 7, ys + [toit], "north", 1, "d:lambris_blanc", porte="dark_oak_door") if False else None
     cage(v, 16, 7, [9] + ys[2:] + [toit], "north", 1, "d:enduit_blanc", porte="dark_oak_door")
     gaine(v, 22, 10, ys, "south", "d:enduit_blanc", cabine=14, sommet=5)
     gaine(v, 25, 10, ys, "south", "d:enduit_blanc", ouvertes=0.4, sommet=5)
@@ -286,7 +285,6 @@ def vertigny_banque(v, alea, o):
     plafonds(v, I, ys, toit, (1, 2, 7), "d:plafond_dalles", noy)
     # portique : perron, six colonnes, fronton
     v.boite(X0, 0, 32, X1, 0, 36, "stone_bricks")
-    v.boite(X0 + 1, 0, 37, X1 - 1, 0, 37, avec("stone_brick_stairs", facing="north", half="bottom")) if False else None
     for x in (7, 12, 17, 22, 27, 32):
         v.boite(x, 1, 35, x, 8, 35, FUT); v.pose(x, 1, 35, PIERRE); v.pose(x, 8, 35, PIERRE)
     v.boite(X0, 9, 32, X1, 10, 36, PIERRE); v.boite(X0, 9, 32, X1, 9, 35, "smooth_quartz")
@@ -304,7 +302,7 @@ def vertigny_banque(v, alea, o):
         for z in (15, 21, 27):
             v.boite(x, 1, z, x, 8, z, FUT)
     leg = {"C": "comptoir_accueil>s", "c": "chaise_bureau", "g": "=glass@1", "b": "banc_eglise", "T": "table_bistrot", "p": "plante_morte", "P": "plante_renversee", "D": "distributeur_billets", "a": "l:t6_distributeur_billets", "s": "l:t2_sacoche", "S": "l:t1_sac_a_main",
-           "x": "papiers_au_sol", "k": "l:t1_classeur_metal", "f": "barriere_file_attente", "r": "chaise_bureau_renversee", "v": "l:t3_caisse_securite_civile" if False else "l:t2_malle"}
+           "x": "papiers_au_sol", "k": "l:t1_classeur_metal", "f": "barriere_file_attente", "r": "chaise_bureau_renversee", "v": "l:t2_malle"}
     plan(v, 7, 13, 0, """
 ..........................
 ..........................
@@ -329,7 +327,7 @@ a...bb................bb..
             v.pose(x, 2, 18, "glass")
     v.vide(20, 1, 18, 20, 3, 18)                                     # le portillon entre deux guichets
     for x in (13, 26):
-        v.pose(x, 8, 22, "d:lustre_oriental") if False else v.pose(x, 7, 22, "d:lampe_suspendue")
+        v.pose(x, 7, 22, "d:lampe_suspendue")
     # derrière le hall : bureau du directeur d'agence (ouest), escalier d'honneur (est)
     v.boite(7, 1, 12, 14, 8, 12, "d:lambris_blanc")
     plan(v, 7, 6, 0, """
@@ -351,11 +349,9 @@ k....p.#
     for k in range(5):
         v.boite(31, 5 + k, 8 + k, 32, 5 + k, 8 + k, avec("quartz_stairs", facing="south", half="bottom"))
     v.vide(28, 5, 8, 30, 9, 12)
-    v.boite(30, 1, 8, 30, 4, 12, "d:lambris_blanc"); v.boite(30, 5, 8, 30, 5, 12, "d:enduit_blanc") if False else None
+    v.boite(30, 1, 8, 30, 4, 12, "d:lambris_blanc")
     # premier étage : palier de l'escalier, bureaux du change et salle d'attente
     v.boite(28, 9, 13, 32, 9, 13, "d:parquet_sombre")
-    for x in range(28, 31):
-        gardecorps(v, [(x, 13, "n")], 10) if False else None
     plan(v, 7, 13, 9, """
 ..........................
 ..................#.......
@@ -373,7 +369,7 @@ k....p.#
 .A.v......x......s........
 ..A......A.....A...A......
 ..........................
-""", {"a": "bureau_travail", "c": "chaise_bureau", "A": "classeur_metal", "k": "chaise_metal" if False else "fauteuil_use", "t": "table_basse", "T": "table_basse", "p": "plante_morte", "r": "chaise_bureau_renversee", "x": "papiers_au_sol", "v": "l:t2_cartons", "s": "l:t1_classeur_metal"},
+""", {"a": "bureau_travail", "c": "chaise_bureau", "A": "classeur_metal", "k": "fauteuil_use", "t": "table_basse", "T": "table_basse", "p": "plante_morte", "r": "chaise_bureau_renversee", "x": "papiers_au_sol", "v": "l:t2_cartons", "s": "l:t1_classeur_metal"},
          cloison="d:lambris_blanc", h=3)
     plan(v, 7, 6, 9, """
 .AA.AA..
@@ -403,7 +399,7 @@ k....p.#
 ..............#..........#
 ..............############
 """, {"c": "chaise_bureau", "t": "table_cuisine", "r": "chaise_bureau_renversee", "f": "fauteuil_use", "p": "plante_morte", "T": "table_basse", "B": "bibliotheque", "V": "l:t2_buffet", "h": "horloge_murale@1", "a": "bureau_travail", "k": "canape_use", "x": "papiers_au_sol",
-           "S": "casiers_ecole", "M": "l:t3_cage_scelles", "G": "l:t3_bureau_police" if False else "table_metal"}, cloison="d:lambris_blanc")
+           "S": "casiers_ecole", "M": "l:t3_cage_scelles", "G": "table_metal"}, cloison="d:lambris_blanc")
     v.conteneur(31, 15, 28, "t4_cantine", "west")
     # derniers étages : vides, sauf la direction tout en haut
     for i in range(3, 7):
@@ -423,14 +419,14 @@ k....p.#
 .............g.......#....
 .VV................p.#....
 .....................#....
-""", {"B": "bibliotheque", "f": "fauteuil_use", "T": "table_basse", "k": "canape_use", "b": "bureau_travail", "c": "chaise_bureau", "g": "tapis_kilim", "V": "l:t2_buffet", "p": "plante_morte", "G": "l:t6_coffre_fort_grand" if False else "l:t4_cantine_officier"},
+""", {"B": "bibliotheque", "f": "fauteuil_use", "T": "table_basse", "k": "canape_use", "b": "bureau_travail", "c": "chaise_bureau", "g": "tapis_kilim", "V": "l:t2_buffet", "p": "plante_morte", "G": "l:t4_cantine_officier"},
          cloison="d:lambris_blanc")
     # sous-sol : escalier depuis le hall (derrière les guichets), sas, salle des coffres à carte bleue
     sous_sol_coffres(v, alea)
     # toit : terrasse, verrière brisée, groupe froid
     v.murs(X0, toit + 1, Z0, X1, toit + 1, Z1, PIERRE)
     boite(v, (15, 6, 26, 12), toit + 1, toit + 4, PIERRE); v.vide(16, toit + 1, 7, 25, toit + 3, 11)
-    v.vide(16, toit, 7, 18, toit, 10); cage(v, 16, 7, [34, toit], "north", 1, "d:enduit_blanc") if False else None
+    v.vide(16, toit, 7, 18, toit, 10)
     v.vide(20, toit + 1, 12, 20, toit + 2, 12); v.porte(20, toit + 1, 12, "iron_door", "south", ouverte=True)
     v.conteneur(31, toit + 1, 28, "t4_paquetage_tente", "north"); v.conteneur(29, toit + 1, 28, "t3_sac_carabine", "north")
     prairie(v, X0 + 1, 13, X1 - 1, Z1 - 1, toit, 0.5)
@@ -466,7 +462,7 @@ def sous_sol_coffres(v, alea):
     v.boite(10, -6, 14, 10, -2, 20, B_)
     v.vide(11, -6, 14, 14, -2, 27)
     v.boite(8, -6, 24, 14, -2, 24, "iron_bars"); v.vide(11, -6, 24, 12, -4, 24)
-    v.meuble(9, -6, 27, "bureau_metal", "north"); v.meuble(9, -6, 26, "chaise_bureau_renversee", "south"); v.conteneur(14, -6, 27, "t3_casier_police", "north") if False else v.conteneur(13, -6, 27, "t3_casier_police", "north")
+    v.meuble(9, -6, 27, "bureau_metal", "north"); v.meuble(9, -6, 26, "chaise_bureau_renversee", "south"); v.conteneur(13, -6, 27, "t3_casier_police", "north")
     v.conteneur(14, -6, 14, "t3_caisse_preuves", "south"); v.meuble(12, -6, 14, "etagere_archives_penchee", "south")
     v.vide(10, -6, 22, 10, -4, 23)
     # la chambre forte : 14 x 14 de béton, porte étanche tournée vers l'ouest

@@ -258,6 +258,25 @@ def _perdu(v, avant):
     return avant & ~dessus & (d != 1) & (tete != 1) & (tete != 2) & ~Q.vu(v)
 
 
+_AUTOUR = [(a, b, c) for b in (0, -1, 1, -2) for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2), (1, 1), (-1, 1), (1, -1), (-1, -1))]
+
+
+def _hors(v, vus):
+    """Places des conteneurs que l'on ne peut pas atteindre (même règle que Volume.controler)."""
+    H, P, L = vus.shape
+    r = set()
+    for x, y, z, n in v.loot:
+        f = B.decouper(v.nom_de(x, y, z) or "air")[1].get("facing", "south")
+        if not any(0 <= y + v.cave + q[1] + b < H and 0 <= z + q[2] + c < P and 0 <= x + q[0] + a < L and vus[y + v.cave + q[1] + b, z + q[2] + c, x + q[0] + a] for q in SC._cases(n, f) for a, b, c in _AUTOUR):
+            r.add((x, y, z))
+    return r
+
+
+def _casse(v, avant, hors0):
+    """Vrai si la passe a coupé un passage ou mis un conteneur hors d'atteinte."""
+    return bool(_perdu(v, avant).any()) or bool(_hors(v, Q.vu(v)) - hors0)
+
+
 def _interdits(v):
     s = v.notes.get("salle")
     l = [q["boite"] for q in (s if isinstance(s, list) else [s] if isinstance(s, dict) else []) if isinstance(q, dict) and isinstance(q.get("boite"), (list, tuple)) and len(q["boite"]) == 6]
@@ -286,14 +305,14 @@ def _garnir(v, nom, genre, niveau, trace):
     avant = Q.vu(v)
     if not avant.any():
         return 0
-    interdits = _interdits(v)
+    interdits, hors0 = _interdits(v), _hors(v, avant)
     e = v.alea.bit_generator.state["state"]["state"]
     alea = np.random.default_rng([zlib.crc32(nom.encode()), int(e) & 0xFFFFFFFF])
     n0 = len(v.loot)
     laids = [l for l in v.loot if LAIDS.search(l[3]) and not any(b[0] <= l[0] <= b[3] and b[1] <= l[1] <= b[4] and b[2] <= l[2] <= b[5] for b in interdits)]
     if laids:
         etat_ = _etat(v)
-        if _echanger(v, laids, alea) and _perdu(v, avant).any():
+        if _echanger(v, laids, alea) and _casse(v, avant, hors0):
             _remettre(v, etat_)
     ps = Q.pieces(v, 9, avant)
     l_ = [q for q in ps if _permise(q, interdits)]
@@ -339,23 +358,23 @@ def _garnir(v, nom, genre, niveau, trace):
         for i, (q, zone, c, p) in enumerate(travail):
             etat_ = _etat(v) if prudent else None
             n += _une(v, q, zone, c, parts[i], niveau, nom, faites, trace, p, alea)
-            if prudent and _perdu(v, avant).any():                       # cette scène coupe un passage : on l'enlève
+            if prudent and _casse(v, avant, hors0):                       # cette scène coupe un passage : on l'enlève
                 _remettre(v, etat_)
                 n = max(0, n - 1)
                 del trace[len(trace) - 1:], faites[len(faites) - 1:]
-        if prudent or not _perdu(v, avant).any():
+        if prudent or not _casse(v, avant, hors0):
             break
         _remettre(v, depart)
         del trace[debut:]
     if besoin:
-        n += _insister(v, avant, interdits, nom, genre, niveau, droit, trace, alea)
+        n += _insister(v, avant, hors0, interdits, nom, genre, niveau, droit, trace, alea)
     return n
 
 
 SACRES = ("culte", "spectacle", "rail", "eau")
 
 
-def _insister(v, avant, interdits, nom, genre, niveau, droit, trace, alea):
+def _insister(v, avant, hors0, interdits, nom, genre, niveau, droit, trace, alea):
     """Toujours pas de pépite : on essaie les pièces à moitié meublées, de la plus vide à la plus remplie, et on ne garde que si le résultat en est une."""
     ps = Q.pieces(v, 9, Q.vu(v))
     if any(pepite(q) for q in ps):
@@ -367,7 +386,7 @@ def _insister(v, avant, interdits, nom, genre, niveau, droit, trace, alea):
             e, t = _etat(v), []
             zone = (*q.boite[:2], *q.cotes) if q.libre <= 130 else next(iter(_ilots(v, q, 1, alea)), None)
             l = _choix_pepite(q, nom, genre)
-            if zone and _une(v, q, zone, l[tour % len(l):] + l[:tour % len(l)], min(1, droit), niveau, nom, [], t, True, alea) and not _perdu(v, avant).any():
+            if zone and _une(v, q, zone, l[tour % len(l):] + l[:tour % len(l)], min(1, droit), niveau, nom, [], t, True, alea) and not _casse(v, avant, hors0):
                 x0, z0, _, _ = q.boite
                 if any(pepite(u) for u in Q.pieces(v, 9, None) if u.y == q.y and u.boite[0] <= q.boite[2] and u.boite[2] >= x0 and u.boite[1] <= q.boite[3] and u.boite[3] >= z0):
                     trace += t

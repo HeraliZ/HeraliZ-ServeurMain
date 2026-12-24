@@ -90,7 +90,6 @@ def vertigny_hopital(v, alea, o):
         for z in (12, 15):
             v.boite(6, y + 1, z, 49, y + 3, z, "d:carrelage_vert" if y < 15 else "d:enduit_blanc")
     boite(v, noy, 1, toit, "d:enduit_blanc")
-    cage(v, 24, 8, ys + [toit], "north", 1, "d:enduit_blanc", porte="acacia_door") if False else None
     escalier_hopital(v, ys, toit)
     gaine(v, 30, 10, ys, "south", "d:enduit_blanc", cabine=20, sommet=5)
     gaine(v, 33, 10, ys, "south", "d:enduit_blanc", ouvertes=0.4, sommet=5)
@@ -215,7 +214,6 @@ ee.eE..F.h....
                 v.vide(x + c, y + 1, zc, x + c, y + 2, zc)
                 if alea.random() < 0.75:
                     v.porte(x + c, y + 1, zc, "d:porte_sanitaires", "south" if nord else "north", ouverte=bool(alea.random() < 0.5))
-        v.boite(48, y + 1, 7, 48, y + 3, 11, "d:enduit_blanc") if False else None
     y = ys[3]
     for x in (12, 40):                                               # quarantaine : bâches, sacs, matériel de décontamination
         v.boite(x, y + 1, 13, x, y + 3, 14, "d:bache_kaki"); v.vide(x, y + 1, 13, x, y + 2, 13)
