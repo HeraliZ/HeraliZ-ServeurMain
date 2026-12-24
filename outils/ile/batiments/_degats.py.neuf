@@ -635,7 +635,8 @@ def mur_ouvert(v, x, y, z, face="south", largeur=4, hauteur=4, epaisseur=3, mati
 
 
 # ------------------------------------------------------------------------------------------------ feu
-_BOIS = ("plank", "wood", "_log", "parquet", "lambris", "moquette", "wool", "bardeau", "bardage", "papier_peint", "bookshelf", "palettes", "oak", "spruce", "birch", "jungle", "mangrove")
+_BOIS = ("plank", "wood", "_log", "parquet", "lambris", "moquette", "wool", "bardeau", "bardage", "bookshelf", "palettes", "oak", "spruce", "birch", "jungle", "mangrove", "bois_", "rondin", "plancher", "chaume", "palmes")
+_TISSU = ("moquette", "wool")                                                                           # brûle comme le bois, ne roussit pas
 SUIE, SUIE_CLAIRE, VOILE = "smooth_red_sandstone", "polished_deepslate", "light_gray_concrete"      # noir de fumée, gris de fumée, voile gris (sur les murs clairs seulement)
 CHARBON, ROUSSI = "acacia_planks", "dark_oak_planks"                                                   # bois brûlé, bois roussi
 _FIXE = ("ladder", "echelle", "trapdoor", "portillon", "gate", "garde_corps", "escalier", "rampe", "ascenseur")
@@ -743,7 +744,7 @@ def incendie(v, x0, y0, z0, x1, y1, z1, force=0.6, suie=True, meubles=True):
             if top < H and dur[top, z, x]:
                 U[top, z, x] = min(U[top, z, x], d[z, x] / (R * 1.04))
             if dur[sol, z, x]:
-                U[sol, z, x] = min(U[sol, z, x], (d[z, x] + 0.3) / max(3.0, 0.52 * R))
+                U[sol, z, x] = min(U[sol, z, x], (d[z, x] + 0.2) / max(4.0, 0.58 * R))
     U = U + 0.10 * N
     dehors = np.zeros(I.shape, bool)
     for y, z, x in np.argwhere(dur & np.isfinite(U)):
@@ -797,9 +798,10 @@ def incendie(v, x0, y0, z0, x1, y1, z1, force=0.6, suie=True, meubles=True):
     T = np.zeros(I.shape, np.int8)
     T[U < PALIERS[2]], T[U < PALIERS[1]], T[U < PALIERS[0]] = 3, 2, 1
     bois = np.array([int(i) > 1 and any(t in B.base(int(i)).split(":")[1] for t in _BOIS) for i in us])[inv].reshape(I.shape)
+    tissu = np.array([int(i) > 1 and any(t in B.base(int(i)) for t in _TISSU) for i in us])[inv].reshape(I.shape)
     cl = np.array([clarte(int(i)) if int(i) > 1 else 0 for i in us])[inv].reshape(I.shape)
     cube = G == "plein"
-    T[(T == 3) & ~np.where(bois, cl > 112, (cl > 168) & cube)] = 0
+    T[(T == 3) & ~np.where(bois, (cl > 112) & ~tissu, (cl > 150) & cube)] = 0
     T[(T == 2) & ~bois & (cl < 118)] = 0
     T[~dur] = 0
     vu = dur & np.isfinite(U)
@@ -1000,8 +1002,14 @@ def verdure(v, x0, y0, z0, x1, y1, z1, densite=0.35, mousse="moss_block", arbust
             if not coeur[z, x]:
                 v.pose(X, y + 1, Z, "d:couche_mousse[niveau=%d]" % (2 if _voisines(pris)[z, x] > 2 else 1))
                 continue
-            v.pose(X, y, Z, mousse)
             r = a.random()
+            if fine and v.dedans(X, y - 1, Z) and v.lire(X, y - 1, Z) == 1:       # plancher d'un seul bloc : la mousse reste dessus, le plafond de la pièce du dessous garde sa matière
+                if r < 0.34:
+                    touffe_sol(v, X, y + 1, Z)
+                else:
+                    v.pose(X, y + 1, Z, "d:couche_mousse[niveau=3]")
+                continue
+            v.pose(X, y, Z, mousse)
             if r < arbustes and g_de(v, X, y + 2, Z) == "vide":
                 v.pose(X, y + 1, Z, ("azalea", "oak_sapling", "azalea", "jungle_sapling")[int(a.integers(4))])
             elif r < 0.24:

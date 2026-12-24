@@ -93,6 +93,7 @@ def dessiner():
     J.teindre(v)
     J.abimer(v, .25)
     v.parcelles()
+    J.eviter_voisins(v)
     J.quai(v, "quai_droit", "d", 2, 128)
     J.alignement(v, "quai_droit", "d", 30, 126, 1.6, 13, "platane", (0, 1, 2))
     J.terrain_foot(v, 80, 594, 70, 44)
@@ -130,6 +131,7 @@ def dessiner():
     J.grand_objet(v, "charrette_foin", 40, 300, "east", rayon=18, devant=1, lot=True)
     J.grand_objet(v, "tracteur_rouille", 24, 292, "south", rayon=20, devant=1, lot=True)
     J.arbres_modeles(v)
+    J.retirer_voisins(v)
     J.degager_vues(v, VUES)
     v.sauver()
     return v

@@ -82,6 +82,7 @@ def dessiner():
     J.colorer(v, 4, zone=(-1600, 500, -1200, 640))                      # port de pêche : une façade sur quatre côté quai, en teintes passées
     J.abimer(v, .25)
     v.parcelles()
+    J.eviter_voisins(v)
     # cour du port : du dur partout entre la rue du quai et les quais, jamais une bande d'herbe
     cour = J.cases(v, [(-1506, 498), (-1506, 522), (-1490, 514), (-1455, 511), (-1424, 520), (-1406, 540), (-1386, 560), (-1356, 559), (-1334, 540), (-1306, 532), (-1284, 540), (-1284, 498)])
     m = J.etaler(v, cour, "paves")                                      # vieux port pavé, dalles de béton seulement au bord de l'eau
@@ -123,6 +124,7 @@ def dessiner():
         J.grand_objet(v, "table_pique_nique", x, z, f, rayon=16, zones=(0, 7), devant=1, lot=True)
     J.grand_objet(v, "t1_caravane_abandonnee", -1238, 772, "east", rayon=26, genre="c", lot=True, devant=1)
     J.arbres_modeles(v)
+    J.retirer_voisins(v)
     J.degager_vues(v, VUES)
     v.sauver()
     return v

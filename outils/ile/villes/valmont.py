@@ -83,6 +83,7 @@ def dessiner():
     J.teindre(v)
     J.abimer(v, .25)
     v.parcelles()
+    J.eviter_voisins(v)
     v.des.canaux.append(dict(pts=[(-689, 789), (-699, 797), (-704.5, 804), (-704.5, 822), (-704, 833), (-698, 843)], demi=2.4, y=71, prof=2))
     J.objet(v, "passerelle", -709, 824, 10, 4, "x")
     v.des.nappe |= J.etaler(v, ilot & (v.lot == 0), "pelouse")
@@ -124,6 +125,7 @@ def dessiner():
     J.grand_objet(v, "charrette_foin", -628, 792, "east", rayon=18, devant=1, lot=True)
     J.grand_objet(v, "tracteur_rouille", -590, 834, "south", rayon=18, devant=1, lot=True)
     J.arbres_modeles(v)
+    J.retirer_voisins(v)
     J.degager_vues(v, VUES)
     v.sauver()
     return v

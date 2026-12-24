@@ -67,8 +67,8 @@ def batir(v):
     v.poser("urbain_monument", -426, 1434, 0, style="rien", verifier=False, route=1)
     v.poser("urbain_kiosque", -474, 1384, 0, style="rien", verifier=False)
     v.poser("urbain_refugies", -446, 1378, 0, style="rien", verifier=False)
-    v.poser("urbain_presse", -372, 1229, 0, style="rien", verifier=False, route=1)
-    v.poser("urbain_sanisette", -308, 1228, 0, style="rien", verifier=False, route=1)
+    v.poser("urbain_presse", -381, 1244, 3, style="rien", verifier=False, route=1)      # sur la place pavée, devant la gare (le bâtiment de la gare tient jusqu'à z 1236)
+    v.poser("urbain_sanisette", -309, 1244, 1, style="rien", verifier=False, route=1)
     v.poser("urbain_presse", -384, 1450, 0, graine=1, style="rien", verifier=False, route=1)
     # deux immeubles reliés par un platane tombé en travers de l'avenue
     r = v.rues["av_ouest"]
@@ -100,7 +100,7 @@ def batir(v):
     J.angles(v, lieux=[(-303, 1552), (-307, 1402), (-420, 1560), (-108, 1510), (-291, 1640), (-292, 1470), (-404, 1554)], maxi=7)
     v.sur("ville_cabinet_medical", "rue_hopital", (-196, 1324), "d", retrait=2, style="public")
     # scènes de route : barrage de police à l'entrée nord, bus en travers, accident
-    J.sur_route(v, "petit_barrage", "route_nord", 58)
+    J.sur_route(v, "petit_barrage", "route_nord", 82)
     J.sur_route(v, "petit_bus_travers", "av_est", (-90, 1420))
     J.sur_route(v, "petit_accident", "bd_mer", (-228, 1652))
     J.sur_route(v, "petit_barrage", "av_ouest", 22)
@@ -168,7 +168,7 @@ def dessiner():
     v = U.Ville(ID, marge=60, graine=21)
     rues(v)
     v.place("place_eglise", [(-456, 1412), (-416, 1419), (-378, 1420), (-370, 1450), (-388, 1468), (-436, 1468), (-456, 1462)], "paves")
-    v.place("place_gare", [(-386, 1219), (-296, 1219), (-300, 1240), (-326, 1252), (-352, 1252), (-384, 1236)], "paves")
+    v.place("place_gare", [(-383, 1238), (-299, 1238), (-299, 1250), (-306, 1256), (-376, 1256), (-383, 1250)], "paves")      # la place peinte par l'équipe des gares, devant le bâtiment
     v.tracer()
     batir(v)
     J.annexes(v)
@@ -180,6 +180,7 @@ def dessiner():
     J.colorer(v, 8)                                                     # une façade sur huit, teintes passées, jamais deux voisines
     J.abimer(v, .25)
     v.parcelles()
+    J.eviter_voisins(v)
     decors(v)
     J.tout_amenager(v)
     J.pentes_au_naturel(v)
@@ -187,7 +188,7 @@ def dessiner():
     W.details(v, J, 28)
     import numpy as np
     zz, xx = np.mgrid[0:v.H, 0:v.W]
-    J.place_vivante(v, "place_gare", masque=(v.zv == 7) & (zz + v.z0 > 1219) & (zz + v.z0 < 1262) & (xx + v.x0 > -396) & (xx + v.x0 < -290), rue=True, arbres=9, bancs=9, etals=0, jardinieres=8, lampes=6, voitures=3, bus=3, bagages=16)
+    J.place_vivante(v, "place_gare", masque=(v.zv == 7) & (zz + v.z0 > 1237) & (zz + v.z0 < 1262) & (xx + v.x0 > -396) & (xx + v.x0 < -290), rue=True, arbres=9, bancs=9, etals=0, jardinieres=8, lampes=6, voitures=3, bus=3, bagages=16)
     J.place_vivante(v, "place_eglise", arbres=8, bancs=8, etals=4, jardinieres=8, lampes=6, voitures=1)
     for b in v.b:
         if b["nom"] == "ville_hopital":
@@ -206,13 +207,14 @@ def dessiner():
     J.garees(v)
     J.scenes_de_rue(v, 16)
     J.vie_de_rue(v)
-    J.grand_objet(v, "kiosque_journaux", -312, 1232, "south", rayon=22, zones=(7,), masque=~v.vo.pont)
+    J.grand_objet(v, "kiosque_journaux", -322, 1249, "south", rayon=16, zones=(7,), masque=(zz + v.z0 > 1238) & ~v.vo.pont)
     J.grand_objet(v, "kiosque_journaux", -386, 1432, "south", rayon=18, zones=(7,))
     J.affiches(v, [("av_ouest", 30, "d"), ("av_est", -34, "d"), ("route_nord", 30, "g"), ("bd_mer", -60, "g"), ("rue_depot", 90, "d")])
     for x, z, f in ((-446, 1390, "south"), (-428, 1396, "east"), (-122, 1476, "south"), (-240, 1672, "north"), (-128, 1664, "south")):
         J.grand_objet(v, "table_pique_nique", x, z, f, rayon=14, zones=(0, 7), devant=1)
     J.grand_objet(v, "t2_caravane_abandonnee", -476, 1316, "east", rayon=34, genre="c", lot=True, devant=1)
     J.arbres_modeles(v)
+    J.retirer_voisins(v)
     J.degager_vues(v, VUES)
     a, b = v.tours                                                      # passerelle de planches et de lianes, de toit à toit, à trente-six blocs du sol
     monte = b["opts"]["y"] - a["opts"]["y"]

@@ -43,6 +43,26 @@ def regler(ville):
     return lv
 
 
+def autres_equipes(ville, poses):
+    """L'essai ne contient que la ville : on compare aussi ses bâtiments à ceux des autres équipes (gares, quais, petits lieux…) du dernier plan commun, sorties/poses.json."""
+    import json
+    f = ILE / "sorties" / "poses.json"
+    if not f.exists():
+        return
+    ici = [p for p in poses if p["ville"] == ville]
+    n = 0
+    for q in json.loads(f.read_text()):
+        l, h, p, _ = q["taille"]
+        if not l or q["ville"] == ville:
+            continue
+        for b in ici:
+            c = max(0, min(b["x"] + b["l"], q["x"] + l) - max(b["x"], q["x"])) * max(0, min(b["z"] + b["p"], q["z"] + p) - max(b["z"], q["z"]))
+            if c > 6 and "chevauche" not in b["opts"] and q["y"] + h > b["y"]:          # un ouvrage entièrement sous la ville (égouts) ne gêne pas
+                print("  - %s : %s (%d, %d) chevauche %s (%d, %d) de « %s » sur %d blocs" % (ville, b["nom"], b["x"], b["z"], q["nom"], q["x"], q["z"], q["ville"], c))
+                n += 1
+    print("%d chevauchement(s) avec les autres équipes" % n)
+
+
 def main():
     ville, quoi, a = sys.argv[1], sys.argv[2], sys.argv[3:]
     regler(ville)
@@ -56,6 +76,7 @@ def main():
         if "noms" not in d:                                          # identifiants gardés par leur nom
             d["noms"] = list(B.NOMS)
             pickle.dump(d, open(f, "wb"), 4)
+        autres_equipes(ville, d["poses"])
         return
     charge = AS.charger_plan
 

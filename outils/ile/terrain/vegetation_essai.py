@@ -251,17 +251,17 @@ def _peindre(M, x, z, r):
                 if (a - z[k]) ** 2 + (b - x[k]) ** 2 <= r[k] * r[k]: M[a, b] = 1
 
 
-def _entiers(T, F, bas, x, z, forme, ecart=1, replis=()):
+def _entiers(T, F, bas, x, z, forme, loin, ecart=1, replis=()):
     """Grands objets posés entiers ou pas du tout (une case manquante ferait un trou) : pied au plus haut du sol de leur emprise, qui varie d'un bloc au plus. forme : version tournée voulue ;
-    replis : pas à soustraire à cette version pour essayer plus petit. bas : places interdites, complété. Renvoie (gardés, formes)."""
-    h, eau, oc = T["h"], T["eau"], T["occupe"]; pris = np.zeros(len(x), bool); fin = forme.copy()
+    replis : pas à soustraire à cette version pour essayer plus petit. bas : places interdites, complété ; loin : voies, bâtiments et leurs abords. Renvoie (gardés, formes)."""
+    h, eau = T["h"], T["eau"]; pris = np.zeros(len(x), bool); fin = forme.copy()
     for moins in (0, *replis):
         for f in np.unique(forme[~pris]):
             g = f - moins
             if g < F["deb_famille"][f]: continue
             m = np.flatnonzero((forme == f) & ~pris); a, b = x[m], z[m]; C = F["b"][F["deb"][g]:F["deb"][g + 1], :3]; bon = np.ones(len(m), bool); haut, creux = np.full(len(m), -99), np.full(len(m), 999)
             for dx, dy, dz in C:
-                X, Z = a + dx, b + dz; bon &= (eau[Z, X] < -90) & (oc[Z, X] == 0) & (bas[Z, X] == 0)
+                X, Z = a + dx, b + dz; bon &= (eau[Z, X] < -90) & ~loin[Z, X] & (bas[Z, X] == 0)
                 if dy == 0: haut, creux = np.maximum(haut, h[Z, X]), np.minimum(creux, h[Z, X])
             bon &= haut - creux <= ecart
             for dx, dy, dz in C:
@@ -308,15 +308,19 @@ def disposer(T):
     poser(c & con, "buisson_sombre", v); poser(c & (esp == 2), "buisson_bouleau", v); poser(c & fl, "buisson_fleuri", v); poser(c & (w4 < 0.5), "buisson_vert", v); poser(c, "buisson_clair", v)
     # rochers : au pied des parois, en montagne, sur les côtes rocheuses, quelques-uns dans les prés
     paroi = nd.maximum_filter(g, 13)[z, x] > 1.4; t = np.clip(v ** 1.7, 0, 0.999); q = u - 0.35
-    pr = np.where(paroi, 0.085, 0.004) + 0.045 * lisse(0.70, 1.0, g[z, x]) * lisse(0.2, 0.5, d) + 0.02 * lisse(35, 60, alt); pr = np.where(zone, pr * 0.25, pr); c = (q >= 0) & (q < pr) & (g[z, x] < 1.6)
-    sab = np.isin(m, (MA.SABLE, MA.SABLE_TASSE, MA.GRES)) & np.isin(bio, (8, 9)); nei = m == MA.NEIGE
+    pr = np.where(paroi, 0.085, 0.004) + 0.045 * lisse(0.70, 1.0, g[z, x]) * lisse(0.2, 0.5, d) + 0.02 * lisse(35, 60, alt); sab = np.isin(m, (MA.SABLE, MA.SABLE_TASSE, MA.GRES)) & np.isin(bio, (8, 9)); nei = m == MA.NEIGE
+    if "rocher_gris" in F["modeles"]:                                 # rochers modelés : aussi en lisière, et par groupes sur les plages (grès) et les côtes de galets
+        gr = lisse(-0.02, 0.18, ch(48.0, 313)); mer = nd.distance_transform_edt((eau != PL.MER) | (h >= PL.MER)).astype(f32)[z, x]; cote = lisse(22, 10, mer) * gr; pr = pr + np.where(vert, 0.010 * lis, 0) + np.where(m == MA.GALETS, 0.05 * cote, 0)
+        plage = (m == MA.SABLE) & ~sab; pr = np.where(plage, 0.035 * cote, pr); sab = sab | plage
+    pr = np.where(zone, pr * 0.25, pr); c = (q >= 0) & (q < pr) & (g[z, x] < 1.6)
     poser(c & sab, "rocher_sable", t, 2); poser(c & nei, "rocher_neige", t, 2); poser(c & ((d > 0.25) | (m == MA.MOUSSE)), "rocher_moussu", t, 2); poser(c & (m != MA.SABLE), "rocher_gris", t, 2)
     if "buisson_neige" in F["modeles"]: poser((u < 0.02) & nei & plat & (alt < 60), "buisson_neige", v)
-    tour = tirages(5, 16, M2); bas = pris.copy(); _peindre(bas, P[0][:, 0].astype(np.int64), P[0][:, 1].astype(np.int64), (F["bas"][P[0][:, 2]] + 0.7).astype(np.float64))
-    k = (fm >= 0) & (so == 2) & ("rocher_gris" in F["modeles"]); X, Z, G = x[k], z[k], fm[k] + (tour[k] * 4).astype(np.int32)         # rochers modelés
-    if len(X): g, G = _entiers(T, F, bas, X, Z, G, 1, (4, 8, 12, 16, 20, 24)); P.append(np.stack([X[g], Z[g], G[g], X[g] * 0, X[g] * 0 + 4], 1).astype(np.int32)); fm[k] = -1
-    k = fm >= 0; P.append(_tourner(np.stack([x[k], z[k], fm[k], so[k] * 0, so[k]], 1).astype(np.int32), tour[k], F))
-    q = np.zeros((N, N), np.uint8); q[P[-1][:, 1], P[-1][:, 0]] = 1; q = nd.maximum_filter(q, 3); pris |= q; bas |= q; pris |= bas & (nd.maximum_filter(pris, 3) == 0)
+    tour = tirages(5, 16, M2); bas = pris.copy(); _peindre(bas, P[0][:, 0].astype(np.int64), P[0][:, 1].astype(np.int64), (F["bas"][P[0][:, 2]] + 0.7).astype(np.float64)); roc = np.zeros((N, N), bool)      # bas : pieds et branches basses
+    k = (fm >= 0) & (so == 2) & ("rocher_gris" in F["modeles"])
+    if k.any():                                                       # rochers modelés, entiers ; plus petits là où le sol est trop en pente
+        X, Z, G = x[k], z[k], fm[k] + (tour[k] * 4).astype(np.int32); av = bas.copy(); g, G = _entiers(T, F, bas, X, Z, G, nd.maximum_filter(oc, 5) > 0, 1, (4, 8, 12, 16, 20, 24)); P.append(np.stack([X[g], Z[g], G[g], X[g] * 0, X[g] * 0 + 4], 1).astype(np.int32)); fm[k] = -1; roc = bas > av
+    k = (fm >= 0) & ~nd.maximum_filter(roc, 3)[z, x]; P.append(_tourner(np.stack([x[k], z[k], fm[k], so[k] * 0, so[k]], 1).astype(np.int32), tour[k], F))
+    q = np.zeros((N, N), np.uint8); q[P[-1][:, 1], P[-1][:, 0]] = 1; q = nd.maximum_filter(q, 3); pris |= q; pris |= roc; bas |= q
     if "roseau" in F["modeles"]: P.append(_roseaux(T, F, pris, bas))
     P.append(_troncs(T, F, pris, bas))
     T["_plantes"], T["_pris"] = np.concatenate(P), pris
@@ -352,25 +356,29 @@ def _hasards(x, z, g):
 
 
 def _troncs(T, F, pris, bas):
-    """Quelques gros troncs couchés dans les bois : entiers, sur un sol plat à deux huitièmes près, jamais contre un arbre, une voie ou un bâtiment. Marque leur place dans pris."""
-    vide = np.zeros((0, 5), np.int32); K = F["idx"].get("tronc", [])
+    """Quelques gros troncs couchés dans les bois : entiers, sur un sol plat à deux huitièmes près, jamais contre un arbre, une voie ou un bâtiment ; de feuillu, ou de résineux dans les bois de résineux.
+    Marque leur place dans pris."""
+    vide = np.zeros((0, 5), np.int32); sens = lambda n: [[i + r for r in range(4)] for i in F["idx"].get(n, [])]  # noqa: E731
+    feuillus = ([F["idx"]["tronc"]] if F["idx"].get("tronc") else []) + sens("tronc_feuillu"); K = feuillus + sens("tronc_resineux")
     if not K or TRONCS <= 0: return vide
     M = 372; h, n8, eau, oc, mat, fo = (T[k] for k in ("h", "n", "eau", "occupe", "mat", "foret")); z, x = np.mgrid[0:M, 0:M].astype(np.int32) * 11
-    x, z = x + (tirages(11, 21, M) * 11).astype(np.int32), z + (tirages(11, 22, M) * 11).astype(np.int32); u, v = tirages(11, 23, M), tirages(11, 24, M)
-    ok = (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24); x, z, u, v = x[ok], z[ok], u[ok], v[ok]
-    ok = (u < TRONCS * lisse(0.30, 0.70, fo[z, x] / f32(255))) & np.isin(mat[z, x], VERT); x, z, u, v = x[ok], z[ok], u[ok], v[ok]; forme, sorte = np.full(len(x), -1, np.int32), np.full(len(x), 4, np.int32)
-    for q in range(4):                                                # la première direction qui tient, en partant d'une direction au hasard
-        for i, f in enumerate(K):
-            m = (forme < 0) & (((v * 4).astype(int) + q) % 4 == i)
-            if not m.any(): continue
-            a, b = x[m], z[m]; bon = np.ones(len(a), bool); bas, haut, plein = np.full(len(a), 9e9), np.full(len(a), -9e9), np.full(len(a), -99)
-            for dx, dy, dz, *_ in F["b"][F["deb"][f]:F["deb"][f + 1]]:
-                if dy: continue
-                X, Z = a + dx, b + dz; s = h[Z, X] + n8[Z, X] / 8.0; bas, haut, plein = np.minimum(bas, s), np.maximum(haut, s), np.maximum(plein, h[Z, X]); bon &= (eau[Z, X] < -90) & (oc[Z, X] == 0) & (pris[Z, X] == 0) & np.isin(mat[Z, X], VERT)
-            y = np.rint((bas + haut) / 2); bon &= (haut - y <= 0.26) & (y - bas <= 0.26) & (y >= plein) & (y <= plein + 1); i = np.flatnonzero(m)[bon]; forme[i] = f; sorte[i] = 4 + (y - plein)[bon]
+    x, z = x + (tirages(11, 21, M) * 11).astype(np.int32), z + (tirages(11, 22, M) * 11).astype(np.int32); u, v, w = tirages(11, 23, M), tirages(11, 24, M), tirages(11, 25, M)
+    ok = (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24); x, z, u, v, w = x[ok], z[ok], u[ok], v[ok], w[ok]
+    ok = (u < TRONCS * lisse(0.30, 0.70, fo[z, x] / f32(255))) & np.isin(mat[z, x], VERT); x, z, u, v, w = x[ok], z[ok], u[ok], v[ok], w[ok]; forme, sorte = np.full(len(x), -1, np.int32), np.full(len(x), 4, np.int32)
+    res = np.isin(T["essence"][z, x], (3, 4)); nf, nr = len(feuillus), len(K) - len(feuillus); quel = np.where(res & (nr > 0) | (nf == 0), nf + (w * max(nr, 1)).astype(int), (w * max(nf, 1)).astype(int))
+    for m_, sens_ in enumerate(K):
+        for q in range(4):                                            # la première direction qui tient, en partant d'une direction au hasard
+            for i, f in enumerate(sens_):
+                m = (forme < 0) & (quel == m_) & (((v * 4).astype(int) + q) % 4 == i)
+                if not m.any(): continue
+                a, b = x[m], z[m]; bon = np.ones(len(a), bool); creux, haut, plein = np.full(len(a), 9e9), np.full(len(a), -9e9), np.full(len(a), -99)
+                for dx, dy, dz, *_ in F["b"][F["deb"][f]:F["deb"][f + 1]]:
+                    if dy: continue
+                    X, Z = a + dx, b + dz; s = h[Z, X] + n8[Z, X] / 8.0; creux, haut, plein = np.minimum(creux, s), np.maximum(haut, s), np.maximum(plein, h[Z, X]); bon &= (eau[Z, X] < -90) & (oc[Z, X] == 0) & (bas[Z, X] == 0) & (pris[Z, X] == 0) & np.isin(mat[Z, X], VERT)
+                y = np.rint((creux + haut) / 2); bon &= (haut - y <= 0.26) & (y - creux <= 0.26) & (y >= plein) & (y <= plein + 1); i = np.flatnonzero(m)[bon]; forme[i] = f; sorte[i] = 4 + (y - plein)[bon]
     k = forme >= 0; x, z, u, forme, sorte = x[k], z[k], u[k], forme[k], sorte[k]
     g = _glouton(np.argsort(u, kind="stable"), x, z, np.full(len(x), 15.0), np.full((256, 256), -1, np.int64), np.full(len(x), -1, np.int64), 256).astype(bool); x, z, forme, sorte = x[g], z[g], forme[g], sorte[g]
-    for f in K:
+    for f in np.unique(forme):
         for dx, dy, dz, *_ in F["b"][F["deb"][f]:F["deb"][f + 1]]: pris[z[forme == f] + dz, x[forme == f] + dx] = 1
     return np.stack([x, z, forme, x * 0, sorte], 1).astype(np.int32)
 
@@ -384,7 +392,7 @@ def _blocs(P, fb, deb, h, n8, eau, oc, x0, z0, L, D, out, sable, ecrire):
         px, pz, f, rot, sorte = P[p, 0], P[p, 1], P[p, 2], P[p, 3], P[p, 4]
         h0 = h[pz, px]
         if sorte == 1 and n8[pz, px] >= 5: h0 += 1                         # buisson : posé sur la couche si elle est haute, à sa place sinon
-        if sorte >= 4 or sorte == 2:                                       # tronc couché (4 ; 5 : posé un bloc plus haut, sur des couches presque pleines) ; rocher : posé au plus bas de son pied
+        if sorte == 4 or sorte == 5 or sorte == 2:                         # rocher ou tronc modelé, entier (4 ; 5 : posé un bloc plus haut, sur des couches presque pleines) ; 2 : rocher en blocs : posé au plus bas de son pied
             hb, hh = 999, -999
             for q in range(deb[f], deb[f + 1]):
                 if fb[q, 1] > 0: continue
@@ -419,6 +427,8 @@ def _blocs(P, fb, deb, h, n8, eau, oc, x0, z0, L, D, out, sable, ecrire):
                 if y <= s or o != 0: continue
                 if dy <= -1: bas = max(s + 1, y - 5)
                 if rg == 0 and y <= w: continue
+            elif sorte == 6:                                              # roseau les pieds dans l'eau : il prend la place du bloc d'eau posé sur le fond
+                if o != 0: continue
             else:
                 if y <= s or o != 0 or w > -90: continue
                 if rg >= 3 and sorte == 3: y = s + 1; bas = y
@@ -581,7 +591,7 @@ def liste_arbres(T):
     nom = {}
     for i in np.unique(P[:, 2]):
         b = F["b"][F["deb"][i]]; e = B.NOMS[b[3]]
-        if e.startswith("heraliz_decors:arbre_"): n, p = B.decouper(e); nom[int(i)] = (n.split(":arbre_")[1], ("north", "east", "south", "west").index(p["facing"]))
+        if e.startswith("heraliz_decors:arbre_") and not e.split(":arbre_")[1].startswith(INERTES): n, p = B.decouper(e); nom[int(i)] = (n.split(":arbre_")[1], ("north", "east", "south", "west").index(p["facing"]))
     for x, z, f, _, _ in P.tolist():
         if f in nom: out.append([x - O, int(T["h"][z, x]) + 1, z - O, *nom[f]])
     return out

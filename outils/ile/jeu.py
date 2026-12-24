@@ -52,6 +52,7 @@ QUARTIER = 220                                     # conteneurs par quartier de 
 PETITE = 10                                        # zone de loot plus petite : réunie à sa voisine de même niveau
 EXTRACTIONS, RAYON_EXTRACTION = 28, 8
 VILLE_MAX = 560                                    # une extraction à moins de tant de blocs du centre de chaque ville
+LOIN_BUNKER = 180                                  # et jamais à moins de tant de blocs du bord d'un bunker
 ARRIVEES = 24
 VALEUR_NEUVES = {"vertigny": 3}                    # territoires qui n'existaient pas : leur valeur (villes 2, prison 4, militaire 5)
 BORDURE = 4500
@@ -539,10 +540,11 @@ def place_du_drapeau(I, B, q):
 
 # ------------------------------------------------------------------------------------------------ 5. extractions
 def loin_des_lieux(I, X, Z, zone, autres, radio):
-    """Vrai là où l'on est à `zone` blocs du bord des grandes zones, à `autres` des petits lieux, hors de la radiation."""
+    """Vrai là où l'on est à `zone` blocs du bord des grandes zones, à `autres` des petits lieux (LOIN_BUNKER des bunkers : on n'en sort pas les T6 et le coffre T7 en dix
+    secondes de course), hors de la radiation."""
     ok = np.ones(X.shape, bool)
     for q in I.lieux:
-        ok &= np.hypot(X - q["x"], Z - q["z"]) > q["r"] + (zone if q["sorte"] == "zone" else autres)
+        ok &= np.hypot(X - q["x"], Z - q["z"]) > q["r"] + (zone if q["sorte"] == "zone" else LOIN_BUNKER if q.get("genre") == "bunker" else autres)
     e, d = dans(radio, X, Z)
     return ok & ~e & (d > 60)
 

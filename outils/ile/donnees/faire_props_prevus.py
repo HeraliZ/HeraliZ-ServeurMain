@@ -343,6 +343,10 @@ voilier_echoue_avant|5x4x3|voilier couché sur le flanc : proue ; le pont regard
 voilier_echoue_milieu|5x4x4|rouf, quille, moignon de mât, mât tombé
 voilier_echoue_arriere|5x4x3|cockpit, safran
 """)
+# vague 11 (24/12, 13 h 20) : la barque sur l'eau (l'autre, faite pour la plage, paraissait posée sur la surface)
+p("exterieur", 11, """
+barque_a_flot|3x2x7|barque de pêcheur sur l'eau : à poser dans la première case AU-DESSUS de l'eau (y 63 en mer), la coque descend dans l'eau ; face = l'avant
+""")
 json.dump(L, open(Path(__file__).with_name("props_prevus.json"), "w"), ensure_ascii=False, indent=0)
 from collections import Counter
 print(len(L), Counter((v["qui"], v["vague"]) for v in L.values()))

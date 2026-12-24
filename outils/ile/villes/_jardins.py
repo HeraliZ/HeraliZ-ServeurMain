@@ -1862,6 +1862,78 @@ def grand_objet(v, nom, x, z, face="south", rayon=9, zones=(0,), genre="m", lot=
     return None
 
 
+AUTRES = ("gares", "port_quais", "petits_lieux", "bunkers")              # lieux des autres équipes qui touchent mes villes
+
+
+def voisins(v):
+    """Cases où un bâtiment d'une autre équipe (gare, quais du port, petits lieux, bunkers) pose ses propres blocs au niveau du sol. Il passe après nos objets : ce qui serait dessous disparaîtrait, ou sortirait coupé."""
+    if getattr(v, "_voisins", None) is not None:
+        return v._voisins
+    import contextlib
+    import importlib.util
+    import io
+    import registre as R
+    m = np.zeros((v.H, v.W), bool)
+    for n in AUTRES:
+        f = U.ICI / (n + ".py")
+        if not f.exists():
+            continue
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                s = importlib.util.spec_from_file_location("voisin_" + n, f)
+                g = importlib.util.module_from_spec(s)
+                s.loader.exec_module(g)
+            l = list(getattr(g, "POSES", []))
+        except Exception as e:  # noqa: BLE001
+            v.avis.append("voisins : %s ne se charge pas (%s)" % (n, e))
+            continue
+        for p in l:
+            if p[0] not in R.TOUS:
+                continue
+            a, _, c = R.TOUS[p[0]]["taille"][:3]
+            if p[4] % 2:
+                a, c = c, a
+            if p[2] >= v.x0 + v.W or p[2] + a <= v.x0 or p[3] >= v.z0 + v.H or p[3] + c <= v.z0:
+                continue
+            o = {k: w for k, w in (p[5] if len(p) > 5 and isinstance(p[5], dict) else {}).items() if k not in ("y", "route", "chevauche", "recycleur")}
+            w = R.construire(p[0], p[1], **o)
+            w = w.tourne(p[4]) if p[4] else w
+            q = (w.a[w.cave + 1:w.cave + 4] != 0).any(0)
+            i0, j0 = p[2] - v.x0, p[3] - v.z0
+            a0, a1, c0, c1 = max(0, j0), min(v.H, j0 + w.p), max(0, i0), min(v.W, i0 + w.l)
+            if a0 < a1 and c0 < c1:
+                m[a0:a1, c0:c1] |= q[a0 - j0:a1 - j0, c0 - i0:c1 - i0]
+    v._voisins = m
+    return m
+
+
+def eviter_voisins(v):
+    """Après les parcelles : aucun objet tiré au hasard ne tombe sous un bâtiment d'une autre équipe."""
+    m = voisins(v)
+    if m.any():
+        v.des.libre &= ~nd_dilate(m, 1)
+    return int(m.sum())
+
+
+def retirer_voisins(v):
+    """À la fin : ce qui y est quand même (objets placés à la main) s'en va, au lieu d'être effacé ou coupé en deux dans le jeu."""
+    m, garde, n = voisins(v), [], 0
+    if not m.any():
+        return 0
+    for e in v.des.obj:
+        ote = False
+        if e[0] not in ("sol", "plaque"):
+            i, j = int(e[1]) - v.x0, int(e[2]) - v.z0
+            l = {(0, 0)} if e[0] in ("arbre", "b") else cases_objet(e[0], e[3], e[4] if len(e) > 4 and isinstance(e[4], str) else "south")
+            ote = any(0 <= j + b < v.H and 0 <= i + a < v.W and m[j + b, i + a] for a, b in l)
+        if ote:
+            n += 1
+        else:
+            garde.append(e)
+    v.des.obj[:] = garde
+    return n
+
+
 def degager_vues(v, vues, pres=4.0, loin=11.0, angle=30):
     """Aucun arbre ni grand objet juste devant les points de vue des photos : on retire ce qui bouche l'image. (nom, x, y, z, lacet, tangage)."""
     n = 0
