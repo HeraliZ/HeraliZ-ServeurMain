@@ -73,8 +73,8 @@ public final class DecorClientTicker {
      * Reglette qui gresille (19/11, audit des images par seconde) : le client joue la suite d'a-coups que jouait le serveur
      * (FlickerDecorBlock.next, memes rafales et memes delais), sans rien changer au bloc ni a sa lumiere ; le modele la
      * suit comme avant (flicker, clientFlickerAt). Pendant une saute faible ou une coupure, la salle s'assombrit pres de
-     * la reglette par la teinte de la lumiere (Eclairage : toute la lumiere de bloc a moins de 6 blocs, plus rien a 16),
-     * au lieu de refaire l'eclairage du monde.
+     * la reglette par la teinte de la lumiere (Eclairage : la part de cette reglette parmi celles d'autour, toute sa part a
+     * moins de 6 blocs, plus rien a 16), au lieu de refaire l'eclairage du monde.
      */
     private static void gresiller(Level level, BlockPos pos, BlockState state, DecorBlockEntity be, long gt) {
         if (!state.getValue(DecorBlock.ON)) {
@@ -95,12 +95,13 @@ public final class DecorClientTicker {
             }
             be.flickerNext = gt + Math.max(1, st.delay());
         }
-        if (be.clientFlicker == 0) return;
         Player p = Minecraft.getInstance().player;
         if (p == null) return;
         double d = Math.sqrt(p.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));
         float pres = d <= 6 ? 1f : (float) Math.max(0, 1 - (d - 6) / 10);
-        if (pres > 0) Eclairage.demander(pres * (be.clientFlicker == 2 ? 1f : 0.5f));
+        // toutes les reglettes allumees comptent, pas seulement celle qui saute (Eclairage.lampe) ; sur la carte, il reste toujours un peu de lumiere, comme
+        // pendant la seconde noire des lampes d'alarme (24/12) : la salle reste lisible
+        if (pres > 0) Eclairage.lampe(pres, be.clientFlicker == 0 ? 0f : (be.clientFlicker == 2 ? 1f : 0.5f) * (level.dimension() == Level.OVERWORLD ? 0.6f : 1f));
     }
 
     /**
