@@ -662,11 +662,13 @@ def conduite(lignes):
     if not b:
         return
     sortie = ["| tronçon | résultat | parcouru | vitesse moyenne (max) | plus long arrêt | écart à la ligne, moyen (max) | roues au-dessus de la route : moyenne (de ... à ...) "
-              "| plus grosse secousse | plus grosse bascule |", "|---|---|---|---|---|---|---|---|---|"]
+              "| plus grosse secousse | plus grosse bascule | à l'image : tremblement moyen (max), images à reculons, saut de caméra | marche arrière |", "|" + "---|" * 11]
     for q in b:
-        sortie.append("| %s | %s | %d blocs en %d s (%d %% de la ligne) | %d km/h (%d) | %.1f s | %.1f bloc (%.1f) | %+.2f bloc (%+.2f à %+.2f) | %.2f bloc | %.1f° |" % (
+        sortie.append("| %s | %s | %d blocs en %d s (%d %% de la ligne) | %d km/h (%d) | %.1f s | %.1f bloc (%.1f) | %+.2f bloc (%+.2f à %+.2f) | %.2f bloc | %.1f° | %s | %s |" % (
             q["titre"], q["resultat"], q["blocs"], q["secondes"], q["ligne"], q["moyenne"], q["max"], q["arret"], q["ecart"], q["ecart_max"], q["roues"],
-            q["roues_min"], q["roues_max"], q["saut_max"], q["bascule"]))
+            q["roues_min"], q["roues_max"], q["saut_max"], q["bascule"], "%.3f (%.3f), %d, %.2f bloc ; %d images/s" % (
+                q["tremblement"], q["tremblement_max"], q["images_en_arriere"], q["camera"], q["images"]) if "tremblement" in q else "",
+            "%.1f blocs" % q["recul"] if "recul" in q else ""))
     print("\n".join(["===== conduite"] + sortie), flush=True)
     s = os.environ.get("GITHUB_STEP_SUMMARY")
     if s:

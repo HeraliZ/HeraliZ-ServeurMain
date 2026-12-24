@@ -149,7 +149,7 @@ public final class Morceaux {
             }
             Vec3 o = mc.gameRenderer.getMainCamera().getPosition();
             double x = pos.getX() + 0.5 - o.x, y = pos.getY() + 0.5 - o.y, z = pos.getZ() + 0.5 - o.z;
-            boolean entier = g.entier(pos, x * x + y * y + z * z < 64);
+            boolean entier = g.entier(pos, x * x + y * y + z * z < Regard.PROCHE * Regard.PROCHE);
             if (n == ENTIER && !entier) n = LOIN;
         }
         if (attend && n > 0) m.attend = true;

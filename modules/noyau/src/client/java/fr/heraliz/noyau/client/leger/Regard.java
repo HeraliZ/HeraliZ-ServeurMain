@@ -15,8 +15,11 @@ import net.minecraft.world.phys.Vec3;
  * plusieurs secondes : tourner autour d'un mur ne fait rien clignoter. Quelques millionièmes de seconde par passage.
  */
 final class Regard {
-    /** En entier sans rien demander, à cette distance de l'œil (blocs). */
-    private static final int PROCHE = 8;
+    /**
+     * En entier sans rien demander, à cette distance de l'œil (blocs). Douze : en courant dans une maison, un meuble que l'on voit à moins de dix blocs n'est
+     * alors jamais montré en photo (2 % du temps avec huit).
+     */
+    static final int PROCHE = 12;
     /** Une case perd ses faces après ce temps sans être vue (ticks) et autant de rayons arrêtés. */
     private static final int MEMOIRE = 100, ARRETES = 24;
     /** Entre deux retours aux photos d'un même morceau (ticks). */

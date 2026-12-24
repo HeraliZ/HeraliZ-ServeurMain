@@ -228,8 +228,9 @@ final class Script {
             appui(mc, o.get("appui"), o.has("ticks") ? o.get("ticks").getAsInt() : 2);
         } else if (o.has("position")) {
             // {"position": "nom"} : position, pose et appui au sol du joueur dans le journal
-            journal(mc, String.format(Locale.ROOT, "position %s : %.3f %.3f %.3f pose=%s sol=%s accroupi=%s", o.get("position").getAsString(),
-                mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getPose(), mc.player.onGround(), mc.player.isShiftKeyDown()));
+            journal(mc, String.format(Locale.ROOT, "position %s : %.3f %.3f %.3f pose=%s sol=%s accroupi=%s a_bord=%s", o.get("position").getAsString(),
+                mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getPose(), mc.player.onGround(), mc.player.isShiftKeyDown(),
+                mc.player.getVehicle() == null ? "non" : mc.player.getVehicle().getDisplayName().getString()));
         } else if (o.has("plan")) {
             // {"plan": "triangle_floor", "rotation": 0} : pièce choisie dans la roue du plan de construction (CRac)
             try {

@@ -103,7 +103,10 @@ def conifere(P, forme, g, niveau=0):
 
 
 # ------------------------------------------------------------------------------------------------ arbres à masses de feuilles
-PART = 0.66                                                              # part de la surface de la couronne habillée par ses touffes
+PART = 0.62                                                              # part de la surface de la couronne habillée par ses touffes
+
+
+LOIN = dict(R=1.45, part=0.62, fond=0.30, carte=0.86)                    # version de loin : grandeur des touffes, part de la surface habillée, pied, carte à plat
 
 
 def nombre_touffes(forme, R, part):
@@ -190,12 +193,12 @@ def feuillu(P, forme, g, niveau=0):
             frange(m, P, forme["images"], C, np.random.default_rng(g + 3), forme["frange"], kc - 0.04)
             if forme.get("frange2"):                                    # couronne haute : une seconde, à mi-hauteur, qui se relève
                 frange(m, P, forme["images"], C, np.random.default_rng(g + 4), forme["frange2"], kc - 0.04, chute=-7.0, y=0.42)
-        for i, q in enumerate(cen if niveau == 0 else cen[:nombre_touffes(forme, Rb * 1.45, 0.70)]):
+        for i, q in enumerate(cen if niveau == 0 else cen[:nombre_touffes(forme, Rb * LOIN["R"], LOIN["part"])]):
             if niveau == 0:
                 d = np.asarray(dehors[i], float)                         # deux pixels vers le cœur, qui s'arrête un peu plus tôt que ses pans : pas de jour entre les deux
                 touffe(m, P, forme["images"], q - 2.0 * d / np.linalg.norm(d), R * r.uniform(0.90, 1.05), r, d, i % 5 < 4, r.uniform(0.95, 1.06), apl)
             else:                                                       # de loin : trois fois moins de touffes, plus grandes, portées par les mêmes cases
-                touffe(m, P, forme["images"], q * 0.92 + C.c * 0.08, R * 1.45, r, dehors[i], True, r.uniform(0.95, 1.04), apl, reste=50.0, haut=0.62, fond=0.30)      # la carte à plat cache la croix des deux autres, vues de face
+                touffe(m, P, forme["images"], q * 0.92 + C.c * 0.08, R * LOIN["R"], r, dehors[i], True, r.uniform(0.95, 1.04), apl, reste=50.0, haut=0.62, fond=LOIN["fond"], carte=LOIN["carte"])      # la carte à plat cache la croix des deux autres, vues de face
     if niveau:
         for fo, rf, tige in haut:                                       # le tronc va jusqu'au cœur
             tube(m, P, eco2, [fo - (0, 3, 0), C.c * (1, 0, 1) + (0, max(fo[1] + 8, C.c[1] - 0.45 * C.a[1]), 0)], [rf, rf * 0.7], 4, tour=1.0)      # parti d'un peu plus bas : pas de jour au raccord
@@ -508,14 +511,14 @@ def _f(base, **k):
     return dict(base, **k)
 
 
-_CH = dict(elague=0.08, frange=9, branches=5,  images=("chene0",), plein="chene_plein", ecorce="ecorce_chene", R=1.36)
+_CH = dict(elague=0.10, frange=9, branches=5,  images=("chene0",), plein="chene_plein", ecorce="ecorce_chene", R=1.36)
 _BO = dict(elague=0.04, frange=7, frange2=7, teinte_coeur=0.92, coeur=0.60, branches=4,  images=("bouleau0",), plein="bouleau_plein", ecorce="ecorce_bouleau", R=1.26, lobes=3, bosses=0.02, fin=0.62, aplati=0.92)
-_HE = dict(elague=0.08, frange=9, branches=6,  images=("hetre0",), plein="hetre_plein", ecorce="ecorce_hetre", R=1.38, bosses=0.03)
-_PI = dict(elague=0.08, frange=8, branches=5,  images=("pin0",), plein="pin_plein", ecorce="ecorce_pin", ecorce_haut="ecorce_pin_haut", R=1.34, aplati=0.66, fin=0.60, lobes=3)
-_SA = dict(elague=0.08, plancher=-0.42, frange=9, branches=5,  images=("saule0",), plein="saule_plein", ecorce="ecorce_saule", R=1.32, bosses=0.09)
-_TI = dict(elague=0.08, frange=8, branches=5, images=("tilleul0",), plein="tilleul_plein", ecorce="ecorce_tilleul", R=1.30, lobes=5, lobes_feuilles=8, creux=0.22)
-_PL = dict(elague=0.08, frange=8, branches=6, images=("platane0",), plein="platane_plein", ecorce="ecorce_platane", R=1.38, bosses=0.05, lobes_feuilles=9, creux=0.32)
-_MA = dict(elague=0.08, frange=8, branches=5, images=("marronnier0",), plein="marronnier_plein", ecorce="ecorce_tilleul", R=1.38, lobes=5, lobes_feuilles=11, creux=0.18)
+_HE = dict(elague=0.10, frange=9, branches=6,  images=("hetre0",), plein="hetre_plein", ecorce="ecorce_hetre", R=1.38, bosses=0.03)
+_PI = dict(elague=0.10, frange=8, branches=5,  images=("pin0",), plein="pin_plein", ecorce="ecorce_pin", ecorce_haut="ecorce_pin_haut", R=1.34, aplati=0.66, fin=0.60, lobes=3)
+_SA = dict(elague=0.10, plancher=-0.42, frange=9, branches=5,  images=("saule0",), plein="saule_plein", ecorce="ecorce_saule", R=1.32, bosses=0.09)
+_TI = dict(elague=0.10, frange=8, branches=5, images=("tilleul0",), plein="tilleul_plein", ecorce="ecorce_tilleul", R=1.30, lobes=5, lobes_feuilles=8, creux=0.22)
+_PL = dict(elague=0.10, frange=8, branches=6, images=("platane0",), plein="platane_plein", ecorce="ecorce_platane", R=1.38, bosses=0.05, lobes_feuilles=9, creux=0.32)
+_MA = dict(elague=0.10, frange=8, branches=5, images=("marronnier0",), plein="marronnier_plein", ecorce="ecorce_tilleul", R=1.38, lobes=5, lobes_feuilles=11, creux=0.18)
 _PO = dict(branches=4, boules=8, images=("pommier0",), plein="pommier_plein", ecorce="ecorce_tilleul", R=1.30, tordu=0.7, bosses=0.10, lobes_feuilles=6, creux=0.26)
 _CY = dict(ecorce="ecorce_saule")
 _NE = dict(images=("neige0", "neige1", "neige2"), pointe="fleche_neige")

@@ -32,7 +32,9 @@ import java.util.function.Consumer;
  * <pre>{@code {"conduire": "N1_plaine", "titre": "N1 en plaine", "points": [[x, y, z, gauche, droite], ...], "secondes": 50, "vitesse": 58,
  *  "photos": [[12, 0, 14], [30, 80, 8]]}}</pre>
  * {@code points} : la ligne, avec la place libre de chaque côté (blocs) et, dans un passage étroit, une vitesse à ne pas dépasser (km/h) ; {@code vitesse} : à ne pas dépasser (km/h) ; {@code photos} :
- * seconde, regard tourné de tant de degrés par rapport à la route, tangage ; image {@code conduite_<nom>_<seconde>.png}.
+ * seconde, regard tourné de tant de degrés par rapport à la route, tangage ; image {@code conduite_<nom>_<seconde>.png}. En plus :
+ * {@code "photos_ligne"} (pareil, mais en blocs parcourus sur la ligne), {@code "arriere": 4} (à l'arrivée, recule tant de secondes),
+ * {@code "dedans": true} (vue du conducteur au lieu de la vue de derrière).
  * <p>Journal : une ligne « conduite <nom> <s> s » par seconde, puis « conduite <nom> BILAN {...} » (tableau de
  * {@code outils/jeu_essai.py}). RATÉ si la voiture reste bloquée plus de 3 secondes ou sort de la route. La hauteur des roues est
  * comptée depuis ce que l'on voit sous elles : la chaussée dessinée ({@code RoutesRendu.surface}) ou, sans elle, le dessus des blocs.
@@ -60,6 +62,14 @@ final class Conduire {
     private double sSaut, sMin = 9, sMax = -9;
     private int surRoute;
     private String rate;
+    private final int arriere;
+    private final boolean dedans;
+    private final double[][] photosLigne;
+    private int recule;
+    private double recul;
+    // à chaque image : la voiture et la caméra tremblent-elles ?
+    private double ix, iy, iz, camera, tremble, trembleMax, cameraMax;
+    private int vues, reculs;
 
     private Conduire(Minecraft mc, JsonObject o, Consumer<String> journal) {
         this.journal = journal;
@@ -81,6 +91,15 @@ final class Conduire {
             JsonArray p = el.getAsJsonArray();
             photos[k++] = new double[]{p.get(0).getAsDouble(), p.size() > 1 ? p.get(1).getAsDouble() : 0, p.size() > 2 ? p.get(2).getAsDouble() : 14};
         }
+        JsonArray pl = o.has("photos_ligne") ? o.getAsJsonArray("photos_ligne") : new JsonArray();
+        photosLigne = new double[pl.size()][];
+        k = 0;
+        for (JsonElement el : pl) {
+            JsonArray p = el.getAsJsonArray();
+            photosLigne[k++] = new double[]{p.get(0).getAsDouble(), p.get(1).getAsDouble(), p.get(2).getAsDouble(), 0};
+        }
+        arriere = o.has("arriere") ? o.get("arriere").getAsInt() * 20 : 0;
+        dedans = o.has("dedans") && o.get("dedans").getAsBoolean();
         avant = reglage(mc, "forward");
         frein = reglage(mc, "backward");
         gauche = reglage(mc, "left");
@@ -109,10 +128,45 @@ final class Conduire {
         }
         enCours = new Conduire(mc, o, journal);
         mc.setWindowActive(true);
+        if (enCours.dedans) changerVue(mc);
+    }
+
+    /** Vrai appui sur la touche « changer de vue » du véhicule. */
+    private static void changerVue(Minecraft mc) {
+        int touche = reglage(mc, "switch_view").getKey().getValue();
+        for (int action = 1; action >= 0; action--) mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), touche, 0, action, 0);
     }
 
     private static void imagePeinte(TickEvent.RenderTickEvent e) {
-        if (enCours != null && e.phase == TickEvent.Phase.END) enCours.images++;
+        Conduire c = enCours;
+        if (c == null || e.phase != TickEvent.Phase.END) return;
+        c.images++;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.getVehicle() instanceof WheeledVehicle v && c.t > DEPART) c.trembler(mc, v);
+    }
+
+    /**
+     * Une image : la voiture telle qu'elle vient d'être dessinée. Dans une pente régulière elle ne fait qu'avancer le long de la route ;
+     * ce qui s'en écarte en hauteur est du tremblement, et une image où elle recule en roulant se voit comme un à-coup. Pour la caméra,
+     * la distance à la voiture d'une image à l'autre.
+     */
+    private void trembler(Minecraft mc, WheeledVehicle voiture) {
+        float f = mc.getFrameTime();
+        double x = Mth.lerp(f, voiture.xo, voiture.getX()), y = Mth.lerp(f, voiture.yo, voiture.getY()), z = Mth.lerp(f, voiture.zo, voiture.getZ());
+        Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+        double loin = cam.distanceTo(new Vec3(x, y, z));
+        if (vues++ > 0 && v > 0.1 && recule == 0) {
+            double lacet = Math.toRadians(voiture.getYRot()), avance = (z - iz) * Math.cos(lacet) - (x - ix) * Math.sin(lacet);
+            double ecart = Math.abs(y - iy + avance * Math.tan(Math.toRadians(voiture.getXRot())));
+            if (avance < -0.01) reculs++;
+            tremble += ecart * ecart;
+            trembleMax = Math.max(trembleMax, ecart);
+            cameraMax = Math.max(cameraMax, Math.abs(loin - camera));
+        }
+        ix = x;
+        iy = y;
+        iz = z;
+        camera = loin;
     }
 
     private static void debutTick(TickEvent.ClientTickEvent e) {
@@ -150,9 +204,12 @@ final class Conduire {
                 voiture.getMainCubeOBB().depth, limite, retard);
         boolean arrive = fin >= 0;
         appuyer(avant, !arrive && pilote.avant);
-        appuyer(frein, arrive ? v > 0.05 : pilote.frein);
-        appuyer(gauche, pilote.gauche);
-        appuyer(droite, pilote.droite);
+        if (arrive && arriere > 0 && v < 0.03 && recule == 0) recule = t;   // arrêtée : marche arrière, volant droit
+        boolean enArriere = recule > 0 && t - recule < arriere;
+        if (enArriere) recul -= (z - z0) * Math.cos(Math.toRadians(e.getYRot())) - (x - x0) * Math.sin(Math.toRadians(e.getYRot()));
+        appuyer(frein, enArriere || (arrive ? recule == 0 && v > 0.05 : pilote.frein));
+        appuyer(gauche, !arrive && pilote.gauche);
+        appuyer(droite, !arrive && pilote.droite);
         regarder(mc, e);
         mesurer(mc.level, voiture, x, y, z, monte, pas);
         x0 = x;
@@ -165,8 +222,14 @@ final class Conduire {
             seconde(e, x, y, z);
         }
         for (double[] p : photos) if (t == (int) (p[0] * 20)) Screenshot.grab(mc.gameDirectory, "conduite_" + nom + "_" + (int) p[0] + ".png", mc.getMainRenderTarget(), m -> { });
+        for (double[] p : photosLigne) {
+            if (p[3] == 0 && pilote.avance >= p[0]) {
+                p[3] = 1;
+                Screenshot.grab(mc.gameDirectory, "conduite_" + nom + "_a" + (int) p[0] + ".png", mc.getMainRenderTarget(), m -> { });
+            }
+        }
         if (arrive) {
-            if (v < 0.02 || t - fin > 100) finir();
+            if (recule > 0 ? t - recule >= arriere + 60 || t - recule >= arriere && v < 0.02 : arriere == 0 && v < 0.02 || t - fin > 160) finir();
             return;
         }
         if (arrete > 60 || dehors > 12) {
@@ -192,6 +255,12 @@ final class Conduire {
             }
         }
         float vers = (float) Mth.wrapDegrees(e.getYRot() + lacet);
+        for (double[] p : photosLigne) {
+            if (p[3] == 0 && pilote.avance > p[0] - 6) {
+                lacet = p[1];
+                tangage = p[2];
+            }
+        }
         mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees(vers - mc.player.getYRot()) * 0.6f);
         mc.player.setXRot((float) tangage);
     }
@@ -303,6 +372,7 @@ final class Conduire {
 
     private void finir() {
         for (KeyMapping k : new KeyMapping[]{avant, frein, gauche, droite}) k.setDown(false);
+        if (dedans) changerVue(Minecraft.getInstance());
         int n = Math.max(1, mesures);
         JsonObject b = new JsonObject();
         b.addProperty("nom", nom);
@@ -324,6 +394,12 @@ final class Conduire {
         nombre(b, "saut", Math.sqrt(sautSomme / n));
         nombre(b, "saut_max", sautMax);
         nombre(b, "bascule", basculeMax);
+        nombre(b, "tremblement", Math.sqrt(tremble / Math.max(1, vues)));
+        nombre(b, "tremblement_max", trembleMax);
+        b.addProperty("images_en_arriere", reculs);
+        nombre(b, "camera", cameraMax);
+        nombre(b, "images", vues / Math.max(1.0, (t - DEPART) / 20.0));
+        if (arriere > 0) nombre(b, "recul", recul);
         journal.accept("conduite " + nom + " BILAN " + b);
         enCours = null;
     }

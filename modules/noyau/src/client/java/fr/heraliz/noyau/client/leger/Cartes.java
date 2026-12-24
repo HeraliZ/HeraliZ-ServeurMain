@@ -2,6 +2,7 @@ package fr.heraliz.noyau.client.leger;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,9 @@ import java.util.Map;
  * <p>
  * Une pièce loin derrière la photo (l'écran posé au fond du bureau, vu de côté) n'est gardée que là où elle se voit le mieux, sinon elle
  * paraîtrait en double ; ce qui reste loin derrière mais compte (papiers au sol autour d'une étagère tombée) a sa propre photo, à sa place.
+ * <p>
+ * On ne voit jamais à travers ({@link #boucher}) : vu de biais, il resterait des trous entre les photos, et un joueur caché derrière se verrait. Quelques
+ * vraies faces du modèle les bouchent ; si elles n'y suffisent pas, l'objet reste entier.
  * <p>
  * Java pur, sans Minecraft : le même calcul sert au jeu (au chargement des ressources, {@link Legers}) et à l'aperçu hors du jeu.
  */
@@ -30,6 +34,15 @@ public final class Cartes {
     private static final float ECART = 0.3f;
     /** Deux photos pour un même côté si elles rapprochent ce qu'on voit de sa vraie place d'au moins ça, en moyenne (blocs). */
     private static final float GAIN = 0.05f;
+    /**
+     * Voit-on à travers ? Petit dessin de l'objet ({@code DESSIN} points au plus) sous {@code TOURS} angles tout autour et à ces hauteurs (degrés). Trou permis :
+     * {@code TROU} blocs carrés, à plus de {@code BORD} blocs du contour. Vraies faces ajoutées au plus pour les boucher : {@code BOUCHONS}.
+     */
+    private static final int DESSIN = 72, TOURS = 12, BOUCHONS = 20;
+    private static final float[] HAUTEURS = {-10, 2, 18, 40};
+    private static final float TROU = 0.02f, BORD = 0.12f;
+    /** Surface visible (blocs carrés) à partir de laquelle un objet peut cacher un joueur, même couché : il ne disparaît jamais. */
+    private static final float CACHETTE = 0.3f;
     /** Côtés, dans l'ordre de Minecraft : bas, haut, nord, sud, ouest, est. Pour chacun : sa normale, sa droite et son bas, vus de dehors. */
     private static final float[][] NORMALE = {{0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}};
     private static final float[][] DROITE = {{1, 0, 0}, {1, 0, 0}, {-1, 0, 0}, {1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
@@ -56,6 +69,8 @@ public final class Cartes {
         public boolean ombre, lumineuse;
         /** Numéro de sa pièce (faces reliées par un coin). */
         private int piece;
+        /** Son image est-elle pleine (1), trouée (0), toute transparente (-1, une vitre) ? */
+        private int plein = 1;
 
         float aire() {
             return triangle(0, 1, 2) + triangle(0, 2, 3);
@@ -91,16 +106,17 @@ public final class Cartes {
         public int x, y;
     }
 
-    /** Gabarit : grand (visible de très loin), petit, ou à plat (papiers, plaque, câbles : une épaisseur de rien). */
+    /** Gabarit : grand (un joueur peut s'y cacher, même couché : toujours dessiné), petit, ou à plat (papiers, plaque, câbles : une épaisseur de rien). */
     public enum Gabarit { GRAND, PETIT, PLAT }
 
     /**
-     * Ce qui remplace le modèle de loin : ses photos et ses faces lumineuses, gardées telles quelles. Sans photo : il a déjà trop peu de faces pour y
-     * gagner, le modèle entier reste. {@code taille} : sa plus grande longueur (blocs).
+     * Ce qui remplace le modèle de loin : ses photos, ses faces lumineuses et celles qui bouchent les trous ({@link #boucher}), gardées telles quelles. Sans
+     * photo, le modèle entier reste : il a déjà trop peu de faces pour y gagner, ou on verrait à travers ({@code troue}). {@code taille} : sa plus
+     * grande longueur (blocs).
      */
-    public record Version(List<Carte> cartes, List<Face> lumieres, Gabarit gabarit, float taille) {
+    public record Version(List<Carte> cartes, List<Face> lumieres, List<Face> bouchons, Gabarit gabarit, float taille, boolean troue) {
         public int faces() {
-            return cartes.size() + lumieres.size();
+            return cartes.size() + lumieres.size() + bouchons.size();
         }
     }
 
@@ -119,9 +135,9 @@ public final class Cartes {
             if (f.ombre) ombrees++;
         }
         float bas = min[1], l = max[0] - min[0], h = max[1] - min[1], p = max[2] - min[2];
-        Gabarit gabarit = h <= 0.2f && bas < 0.1f ? Gabarit.PLAT : Math.max(Math.max(l, p) * h, l * p * 0.5f) >= 1f ? Gabarit.GRAND : Gabarit.PETIT;
+        Gabarit gabarit = h <= 0.2f && bas < 0.1f ? Gabarit.PLAT : Math.max(Math.max(l, p) * h, l * p * 0.5f) >= CACHETTE ? Gabarit.GRAND : Gabarit.PETIT;
         float taille = Math.max(h, Math.max(l, p));
-        Version entier = new Version(List.of(), List.of(), gabarit, taille);
+        Version entier = new Version(List.of(), List.of(), List.of(), gabarit, taille, false);
         if (faces.size() <= 8) return entier;
         int fin = Math.round(finesse * Math.max(0.667f, Math.min(1, (float) Math.sqrt(2 / taille))));
         boolean ombre = ombrees * 2 >= faces.size();
@@ -157,16 +173,148 @@ public final class Cartes {
             // grande boîte presque vide (mât, cadre) : ce qu'on en voit vraiment
             float vue = 0;
             for (Carte c : cartes) vue = Math.max(vue, c.cote <= 1 ? c.aire * 0.5f : c.aire);
-            if (vue < 0.6f) gabarit = Gabarit.PETIT;
+            if (vue < CACHETTE) gabarit = Gabarit.PETIT;
         }
         List<Face> lumieres = new ArrayList<>();
         for (Face f : faces) if (f.lumineuse && f.aire() > 0.02f) lumieres.add(f);
         lumieres.sort((a, b) -> Float.compare(b.aire(), a.aire()));
         while (lumieres.size() > 2) lumieres.remove(lumieres.size() - 1);
-        Version v = new Version(cartes, lumieres, gabarit, taille);
-        int points = 0;
+        int points = 0, simples = cartes.size() + lumieres.size();
         for (Carte c : cartes) points += c.largeur * c.hauteur;
-        return v.faces() * 2 <= faces.size() && points <= CHER * (faces.size() - v.faces()) ? v : entier;
+        if (simples * 2 > faces.size() || points > CHER * (faces.size() - simples)) return entier;
+        List<Face> bouchons = boucher(faces, cartes, lumieres, min, max);
+        if (bouchons == null) return new Version(List.of(), List.of(), List.of(), Gabarit.GRAND, taille, true);
+        Version v = new Version(cartes, lumieres, bouchons, gabarit, taille, false);
+        return v.faces() * 2 <= faces.size() ? v : entier;
+    }
+
+    /**
+     * Vraies faces du modèle à garder pour qu'on ne voie jamais à travers sa version légère : à chaque tour, celle qui bouche le plus de ce qui reste ouvert,
+     * tous angles réunis. Null : il en faudrait trop.
+     */
+    private static List<Face> boucher(List<Face> faces, List<Carte> cartes, List<Face> lumieres, float[] min, float[] max) {
+        float[] centre = {(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2};
+        float a = max[0] - min[0], b = max[1] - min[1], c = max[2] - min[2], points = Math.min(28, DESSIN / (float) Math.sqrt(a * a + b * b + c * c));
+        int t = DESSIN + 4, bord = (int) Math.ceil(BORD * points), permis = Math.round(TROU * points * points), ouverts = 0;
+        // par face : numéros des points ouverts qu'elle boucherait ; par angle : premier numéro
+        for (Face f : faces) f.plein = plein(f);
+        int[][] listes = new int[faces.size()][];
+        int[] tailles = new int[faces.size()], debuts = new int[TOURS * HAUTEURS.length + 1];
+        float[] x = new float[4], y = new float[4];
+        for (int k = 0; k < TOURS * HAUTEURS.length; k++) {
+            debuts[k] = ouverts;
+            int rang = k / TOURS;
+            double tour = Math.PI * 2 * (k % TOURS + (rang & 1) * 0.5 + 0.02) / TOURS, haut = Math.toRadians(HAUTEURS[rang]);
+            float[] d = {(float) (Math.cos(tour) * Math.cos(haut)), (float) Math.sin(haut), (float) (Math.sin(tour) * Math.cos(haut))};
+            float[] u = {(float) -Math.sin(tour), 0, (float) Math.cos(tour)}, w = {d[1] * u[2], d[2] * u[0] - d[0] * u[2], -d[1] * u[0]};
+            boolean[] entier = new boolean[t * t], leger = new boolean[t * t];
+            for (Face f : faces) if (f.plein >= 0 && f.vers(d) > 0) remplir(f.p, null, f, u, w, centre, points, t, entier, x, y);
+            for (Carte f : cartes) if (produit(NORMALE[f.cote], d, 0) > 0) remplir(f.p, f, null, u, w, centre, points, t, leger, x, y);
+            for (Face f : lumieres) if (f.plein >= 0 && f.vers(d) > 0) remplir(f.p, null, f, u, w, centre, points, t, leger, x, y);
+            // ouvert : dans l'objet, loin de son contour, et sans photo à un point près
+            boolean[] dedans = entier;
+            for (int i = 0; i < bord; i++) dedans = reduit(dedans, t);
+            int[] numero = new int[t * t];
+            int ici = 0;
+            for (int q = t; q < t * t - t; q++) {
+                if (!dedans[q] || leger[q] || leger[q - 1] || leger[q + 1] || leger[q - t] || leger[q + t]) continue;
+                numero[q] = ouverts + ++ici;
+            }
+            if (ici <= permis) continue;
+            ouverts += ici;
+            for (int i = 0; i < listes.length; i++) {
+                Face f = faces.get(i);
+                if (f.plein < 0 || f.vers(d) <= 0) continue;
+                boolean[] seule = new boolean[t * t];
+                remplir(f.p, null, f, u, w, centre, points, t, seule, x, y);
+                for (int q = t; q < t * t - t; q++) {
+                    if (numero[q] == 0 || !(seule[q] || seule[q - 1] || seule[q + 1] || seule[q - t] || seule[q + t])) continue;
+                    if (listes[i] == null) listes[i] = new int[64];
+                    else if (tailles[i] == listes[i].length) listes[i] = Arrays.copyOf(listes[i], tailles[i] * 2);
+                    listes[i][tailles[i]++] = numero[q] - 1;
+                }
+            }
+        }
+        debuts[debuts.length - 1] = ouverts;
+        List<Face> out = new ArrayList<>();
+        BitSet bouches = new BitSet(ouverts);
+        while (true) {
+            boolean reste = false;
+            for (int k = 0; k + 1 < debuts.length && !reste; k++) {
+                int n = debuts[k + 1] - debuts[k];
+                reste = n > permis && n - bouches.get(debuts[k], debuts[k + 1]).cardinality() > permis;
+            }
+            if (!reste) return out;
+            if (out.size() == BOUCHONS) return null;
+            int mieux = -1, gain = 0;
+            for (int i = 0; i < listes.length; i++) {
+                if (tailles[i] <= gain) continue;
+                int g = 0;
+                for (int j = 0; j < tailles[i]; j++) if (!bouches.get(listes[i][j])) g++;
+                if (g > gain) {
+                    gain = g;
+                    mieux = i;
+                }
+            }
+            if (mieux < 0) return null;
+            for (int j = 0; j < tailles[mieux]; j++) bouches.set(listes[mieux][j]);
+            tailles[mieux] = 0;
+            out.add(faces.get(mieux));
+        }
+    }
+
+    private static int plein(Face f) {
+        int trous = 0;
+        for (int j = 0; j < 6; j++) {
+            for (int i = 0; i < 6; i++) {
+                float a = (i + 0.5f) / 6, b = (j + 0.5f) / 6;
+                if (!opaque(f, (1 - a) * (1 - b), (1 - a) * b, a * b, a * (1 - b))) trous++;
+            }
+        }
+        return trous == 0 ? 1 : trous == 36 ? -1 : 0;
+    }
+
+    /** Point de son image à ces parts de ses quatre coins : opaque ? */
+    private static boolean opaque(Face f, float a, float b, float c, float d) {
+        int u = (int) Math.floor(a * f.uv[0] + b * f.uv[2] + c * f.uv[4] + d * f.uv[6]), v = (int) Math.floor(a * f.uv[1] + b * f.uv[3] + c * f.uv[5] + d * f.uv[7]);
+        return f.image.point(Math.max(0, Math.min(f.image.largeur() - 1, u)), Math.max(0, Math.min(f.image.hauteur() - 1, v))) >>> 24 >= 128;
+    }
+
+    /** Dessine un quadrilatère de la photo ou de la face, vu dans le plan de u (droite) et w (haut) ; les points transparents de son image laissent passer. */
+    private static void remplir(float[] p, Carte photo, Face face, float[] u, float[] w, float[] centre, float points, int t, boolean[] out, float[] x, float[] y) {
+        for (int k = 0; k < 4; k++) {
+            float a = p[k * 3] - centre[0], b = p[k * 3 + 1] - centre[1], c = p[k * 3 + 2] - centre[2];
+            x[k] = (a * u[0] + b * u[1] + c * u[2]) * points + t / 2f;
+            y[k] = t / 2f - (a * w[0] + b * w[1] + c * w[2]) * points;
+        }
+        for (int m = 1; m < 3; m++) {
+            float ex = x[m] - x[0], ey = y[m] - y[0], gx = x[m + 1] - x[0], gy = y[m + 1] - y[0], det = ex * gy - gx * ey;
+            if (Math.abs(det) < 1e-6f) continue;
+            int i0 = Math.max(0, (int) Math.floor(Math.min(x[0], Math.min(x[m], x[m + 1])))), i1 = Math.min(t - 1, (int) Math.ceil(Math.max(x[0], Math.max(x[m], x[m + 1]))));
+            int j0 = Math.max(0, (int) Math.floor(Math.min(y[0], Math.min(y[m], y[m + 1])))), j1 = Math.min(t - 1, (int) Math.ceil(Math.max(y[0], Math.max(y[m], y[m + 1]))));
+            for (int j = j0; j <= j1; j++) {
+                for (int i = i0; i <= i1; i++) {
+                    float px = i + 0.5f - x[0], py = j + 0.5f - y[0], tb = (px * gy - gx * py) / det, tc = (ex * py - px * ey) / det;
+                    if (tb < -1e-4f || tc < -1e-4f || tb + tc > 1.0001f) continue;
+                    if (photo != null) {
+                        // coins : haut gauche, bas gauche, bas droit, haut droit
+                        float droite = m == 1 ? tc : tb + tc, bas = m == 1 ? tb + tc : tb;
+                        int l = Math.min(photo.largeur - 1, (int) (droite * photo.largeur)), h = Math.min(photo.hauteur - 1, (int) (bas * photo.hauteur));
+                        if (photo.image[Math.max(0, h) * photo.largeur + Math.max(0, l)] == 0) continue;
+                    } else if (face.plein == 0 && !opaque(face, 1 - tb - tc, m == 1 ? tb : 0, m == 1 ? tc : tb, m == 1 ? 0 : tc)) {
+                        continue;
+                    }
+                    out[j * t + i] = true;
+                }
+            }
+        }
+    }
+
+    /** Sans le tour d'un point. */
+    private static boolean[] reduit(boolean[] m, int t) {
+        boolean[] o = new boolean[m.length];
+        for (int q = t; q < m.length - t; q++) o[q] = m[q] && m[q - 1] && m[q + 1] && m[q - t] && m[q + t];
+        return o;
     }
 
     /** Numérote les pièces : deux faces qui ont un coin commun vont ensemble. Rend leur nombre. */

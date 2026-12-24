@@ -8,17 +8,21 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -85,6 +89,20 @@ public final class Legers {
     /** Photos envoyées à la carte graphique au plus par tick. */
     private static final int PAR_TICK = 160;
 
+    /**
+     * Pourquoi un modèle à beaucoup de faces reste entier à toute distance. Compté et écrit dans le journal après chaque chargement : le 24/12, tous les
+     * meubles OBJ l'étaient sans un mot.
+     */
+    private enum Refus {
+        TEINTE("colorés par le lieu"), VARIANTES("à variantes au hasard"), PARTIES("en plusieurs parties"), SIMPLE("sans rien à y gagner"), TROUE("on verrait à travers"), ERREUR("en erreur"), PLACE("faute de place");
+
+        final String dit;
+
+        Refus(String dit) {
+            this.dit = dit;
+        }
+    }
+
     /** Un modèle qui attend sa version légère : toutes ses orientations partagent les mêmes photos. */
     private static final class Demande {
         final Object cle;
@@ -98,6 +116,8 @@ public final class Legers {
         int nombre;
         Cartes.Version version;
         Map<Cartes.Face, BakedQuad> origines;
+        /** Pourquoi il n'en aura pas (null : il en a une). */
+        Refus refus;
 
         Demande(Object cle, Supplier<List<BakedQuad>> faces, Famille famille, Matrix4f premier) {
             this.cle = cle;
@@ -117,6 +137,29 @@ public final class Legers {
         Cartes.Place rangement;
         int mips, faits, entieres, legeres, photos;
         boolean dit;
+        /** Modèles gardés entiers, par raison : leur nom et leur nombre de faces. */
+        final Map<Refus, Map<String, Integer>> refus = new EnumMap<>(Refus.class);
+
+        void refuser(Refus r, String nom, int faces) {
+            synchronized (refus) {
+                refus.computeIfAbsent(r, k -> new TreeMap<>()).put(nom, faces);
+            }
+        }
+
+        /** « 12 colorés par le lieu (lierre 96, mousse 72…) », les plus lourds d'abord ; vide si tout a sa version légère. */
+        String refus(Refus... voulus) {
+            StringBuilder t = new StringBuilder();
+            synchronized (refus) {
+                for (Refus r : voulus) {
+                    Map<String, Integer> m = refus.get(r);
+                    if (m == null) continue;
+                    t.append(t.isEmpty() ? "" : " ; ").append(m.size()).append(' ').append(r.dit).append(m.entrySet().stream()
+                            .sorted((a, b) -> b.getValue() - a.getValue()).limit(5).map(e -> e.getKey() + ' ' + e.getValue())
+                            .collect(Collectors.joining(", ", " (", m.size() > 5 ? "…)" : ")")));
+                }
+            }
+            return t.toString();
+        }
     }
 
     private static volatile Lot lot = new Lot();
@@ -179,8 +222,11 @@ public final class Legers {
                             neuf = new ModeleLeger(entier, Famille.ARBRES, enArbre, loin, horizon, false);
                             livres++;
                         } else {
-                            neuf = v.size() == 1 && (meuble || DECORS.contains(mod) && toutes(entier).size() >= LOURD) ? calculee(e, cle, entier) : entier;
+                            // en plusieurs parties : compté une fois par bloc, dans son état de base
+                            int faces = !DECORS.contains(mod) || v.isEmpty() && s != b.defaultBlockState() ? 0 : toutes(entier, s).size();
+                            neuf = v.size() == 1 && (meuble || faces >= LOURD) ? calculee(e, cle, entier) : entier;
                             if (neuf != entier) calcules++;
+                            else if (faces >= LOURD) lot.refuser(v.isEmpty() ? Refus.PARTIES : Refus.VARIANTES, BuiltInRegistries.BLOCK.getKey(b).getPath(), faces);
                         }
                         faits.put(entier, neuf);
                     }
@@ -273,14 +319,41 @@ public final class Legers {
     public static BakedModel calculee(ModelEvent.ModifyBakingResult e, ResourceLocation cle, BakedModel entier) {
         if (entier instanceof ModeleLeger || !(e.getModelBakery().getModel(cle) instanceof MultiVariant m) || m.getVariants().size() != 1) return entier;
         Variant v = m.getVariants().get(0);
-        return envelopper(v.getModelLocation(), entier, v.getRotation(), () -> toutes(entier), Famille.DECOR);
+        return envelopper(v.getModelLocation(), entier, v.getRotation(), () -> sansTeinte(toutes(entier), cle), Famille.DECOR);
+    }
+
+    /**
+     * Ces faces, sans leur marque de teinte si leur bloc ({@code cle} : son état) ne reçoit aucune couleur du lieu. Le chargeur OBJ de Forge met la teinte 0 à
+     * toute matière qui ne dit rien : sans ce tri, aucun meuble OBJ n'aurait de version légère.
+     */
+    private static List<BakedQuad> sansTeinte(List<BakedQuad> l, ResourceLocation cle) {
+        BlockState s = BuiltInRegistries.BLOCK.get(new ResourceLocation(cle.getNamespace(), cle.getPath())).defaultBlockState();
+        Map<Integer, Boolean> colorees = new HashMap<>();
+        l.replaceAll(q -> !q.isTinted() || colorees.computeIfAbsent(q.getTintIndex(), t -> coloree(s, t)) ? q
+                : new BakedQuad(q.getVertices(), -1, q.getDirection(), q.getSprite(), q.isShade(), q.hasAmbientOcclusion()));
+        return l;
+    }
+
+    /** Ce bloc reçoit-il vraiment une couleur pour cette teinte (herbe, feuillage, arbres) ? Au moindre doute, oui. */
+    private static boolean coloree(BlockState s, int teinte) {
+        try {
+            BlockColors c = Minecraft.getInstance().getBlockColors();
+            return c.getColor(s, null, null, teinte) != -1 || c.getColor(s, null, BlockPos.ZERO, teinte) != -1;
+        } catch (RuntimeException ex) {
+            return true;
+        }
     }
 
     /** Toutes les faces d'un modèle, passes et côtés réunis. */
     public static List<BakedQuad> toutes(BakedModel m) {
+        return toutes(m, null);
+    }
+
+    /** Pareil dans cet état de bloc (un modèle en plusieurs parties est vide sans lui). */
+    private static List<BakedQuad> toutes(BakedModel m, BlockState s) {
         RandomSource r = RandomSource.create(42);
-        List<BakedQuad> l = new ArrayList<>(m.getQuads(null, null, r, ModelData.EMPTY, null));
-        for (Direction d : Direction.values()) l.addAll(m.getQuads(null, d, r, ModelData.EMPTY, null));
+        List<BakedQuad> l = new ArrayList<>(m.getQuads(s, null, r, ModelData.EMPTY, null));
+        for (Direction d : Direction.values()) l.addAll(m.getQuads(s, d, r, ModelData.EMPTY, null));
         return l;
     }
 
@@ -288,6 +361,8 @@ public final class Legers {
         try {
             calculer(d, d.faces.get());
         } catch (RuntimeException | LinkageError ex) {
+            d.version = null;
+            d.refus = Refus.ERREUR;
             HeralizNoyau.LOG.warn("Version légère impossible pour {} : modèle entier à toute distance", d.cle, ex);
         }
         l.finies.add(d);
@@ -297,14 +372,18 @@ public final class Legers {
         Map<TextureAtlasSprite, Cartes.Image> images = new IdentityHashMap<>();
         Map<Cartes.Face, BakedQuad> origines = new IdentityHashMap<>();
         List<Cartes.Face> faces = new ArrayList<>(quads.size());
+        d.nombre = quads.size();
         for (BakedQuad q : quads) {
-            if (q.isTinted()) return;                          // couleur donnée par le lieu (herbe, feuillage) : une photo ne la suivrait pas
+            if (q.isTinted()) {                                // couleur donnée par le lieu (herbe, feuillage) : une photo ne la suivrait pas
+                d.refus = Refus.TEINTE;
+                return;
+            }
             Cartes.Face f = face(q, images);
             faces.add(f);
-            if (f.lumineuse) origines.put(f, q);
+            origines.put(f, q);
         }
-        d.nombre = faces.size();
         d.version = Cartes.calculer(faces, d.famille.finesse);
+        if (d.version.cartes().isEmpty()) d.refus = d.version.troue() ? Refus.TROUE : Refus.SIMPLE;
         d.origines = origines;
     }
 
@@ -375,17 +454,19 @@ public final class Legers {
         fils.shutdown();
     }
 
-    /** Qui fait les faces autour du joueur (HeraliZ Capture, jamais livré). */
+    /** Qui fait les faces autour du joueur, et quels modèles n'ont pas de version légère (HeraliZ Capture, jamais livré). */
     public static String detail() {
-        return CommandeLegers.detail();
+        String r = lot.refus(Refus.values());
+        return CommandeLegers.detail() + (r.isEmpty() ? "" : "gardes entiers : " + r);
     }
 
     /** Où en est-on autour du joueur, en une ligne (mesures automatiques, lu par HeraliZ Capture). */
     public static String etat() {
         int[] n = Morceaux.compte(), f = CommandeLegers.faces();
         Cartes.Place r = lot.rangement;
-        return String.format(java.util.Locale.ROOT, "morceaux entiers %d, legers %d, horizon %d ; %d objets, %d faces au lieu de %d%s", n[0], n[1], n[2], f[0], f[1], f[2],
-                r == null || r.refusees == 0 ? "" : " ; " + r.refusees + " PHOTOS REFUSEES faute de place");
+        String suspects = lot.refus(Refus.TEINTE, Refus.ERREUR, Refus.PLACE);
+        return String.format(java.util.Locale.ROOT, "morceaux entiers %d, legers %d, horizon %d ; %d objets, %d faces au lieu de %d%s%s", n[0], n[1], n[2], f[0], f[1], f[2],
+                r == null || r.refusees == 0 ? "" : " ; " + r.refusees + " PHOTOS REFUSEES faute de place", suspects.isEmpty() ? "" : " ; ENTIERS A TOUTE DISTANCE, A REGARDER : " + suspects);
     }
 
     /** Morceaux de carte refaits par ce système depuis le début de la partie (mesures en mouvement, lu par HeraliZ Capture). */
@@ -422,6 +503,9 @@ public final class Legers {
                 if (r.refusees > 0) {
                     HeralizNoyau.LOG.warn("Place des photos pleine : {} refusées, leurs objets restent dessinés en entier à toute distance (moins d'images par seconde)", r.refusees);
                 }
+                String normaux = l.refus(Refus.VARIANTES, Refus.PARTIES, Refus.SIMPLE, Refus.TROUE), suspects = l.refus(Refus.TEINTE, Refus.ERREUR, Refus.PLACE);
+                if (!normaux.isEmpty()) HeralizNoyau.LOG.info("Modèles dessinés en entier à toute distance (faces) : {}", normaux);
+                if (!suspects.isEmpty()) HeralizNoyau.LOG.warn("Modèles dessinés en entier à toute distance (faces), à regarder : {}", suspects);
             }
             return;
         }
@@ -478,6 +562,9 @@ public final class Legers {
             l.faits++;
             l.legeres += v.faces();
             l.entieres += d.nombre;
+        } else if (d.refus != Refus.SIMPLE || d.nombre >= LOURD) {
+            String nom = String.valueOf(d.cle);
+            l.refuser(d.refus == null ? Refus.PLACE : d.refus, nom.substring(nom.lastIndexOf('/') + 1), d.nombre);
         }
         d.version = null;
         d.origines = null;
@@ -491,7 +578,12 @@ public final class Legers {
         boolean droit = tour.equals(new Matrix4f(), 1e-3f);
         for (Cartes.Carte c : v.cartes()) (c.pleine ? pleines : trouees)[6].add(droit ? quad(l, c) : ModeleFige.tourner(quad(l, c), tour));
         for (Cartes.Face f : v.lumieres()) {
-            BakedQuad q = devant(d.origines.get(f));
+            BakedQuad q = decaler(d.origines.get(f), 0.02f);
+            trouees[6].add(droit ? q : ModeleFige.tourner(q, tour));
+        }
+        // vraies faces qui bouchent les trous : un rien en retrait, la photo posée au même endroit passe devant
+        for (Cartes.Face f : v.bouchons()) {
+            BakedQuad q = decaler(d.origines.get(f), -0.01f);
             trouees[6].add(droit ? q : ModeleFige.tourner(q, tour));
         }
         List<RenderType> passes = new ArrayList<>();
@@ -527,15 +619,15 @@ public final class Legers {
         return new BakedQuad(v, -1, d, p, c.ombre, false);
     }
 
-    /** Face lumineuse avancée d'un rien : elle passe devant la photo posée au même endroit. */
-    private static BakedQuad devant(BakedQuad q) {
+    /** Face avancée d'un rien (lumineuse : elle passe devant la photo posée au même endroit) ou reculée. */
+    private static BakedQuad decaler(BakedQuad q, float r) {
         int[] v = q.getVertices().clone();
         int pas = v.length / 4;
         Direction d = q.getDirection();
         for (int k = 0; k < 4; k++) {
-            v[k * pas] = Float.floatToRawIntBits(Float.intBitsToFloat(v[k * pas]) + d.getStepX() * 0.02f);
-            v[k * pas + 1] = Float.floatToRawIntBits(Float.intBitsToFloat(v[k * pas + 1]) + d.getStepY() * 0.02f);
-            v[k * pas + 2] = Float.floatToRawIntBits(Float.intBitsToFloat(v[k * pas + 2]) + d.getStepZ() * 0.02f);
+            v[k * pas] = Float.floatToRawIntBits(Float.intBitsToFloat(v[k * pas]) + d.getStepX() * r);
+            v[k * pas + 1] = Float.floatToRawIntBits(Float.intBitsToFloat(v[k * pas + 1]) + d.getStepY() * r);
+            v[k * pas + 2] = Float.floatToRawIntBits(Float.intBitsToFloat(v[k * pas + 2]) + d.getStepZ() * r);
         }
         return new BakedQuad(v, q.getTintIndex(), d, q.getSprite(), q.isShade(), q.hasAmbientOcclusion());
     }
