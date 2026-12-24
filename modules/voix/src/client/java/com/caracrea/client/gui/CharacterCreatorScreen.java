@@ -319,7 +319,7 @@ public class CharacterCreatorScreen extends Screen {
         if (changed) {
             contentFade = 0;
             // chaque page a son angle ; et un personnage tourné de dos revient de face : on choisit un visage en le voyant
-            yaw.target = Math.round((yaw.target - category.yaw) / 360F) * 360F + category.yaw;
+            faceFront();
             pitch.target = category.pitch;
         }
         if (changed || instant) {
@@ -327,6 +327,11 @@ public class CharacterCreatorScreen extends Screen {
             scrollTarget = 0;
         }
         rebuild();
+    }
+
+    /** Tourne le personnage vers l'angle de la page, par le plus court chemin. */
+    private void faceFront() {
+        yaw.target = Math.round((yaw.target - category.yaw) / 360F) * 360F + category.yaw;
     }
 
     /** Les lignes de la page : elles changent avec le choix (la seconde couleur seulement pour un haut qui en a deux). */
@@ -476,6 +481,9 @@ public class CharacterCreatorScreen extends Screen {
         }
         set(next);
         newStep = true;
+        if (Math.abs(Mth.wrapDegrees(yaw.target)) > 100) {
+            faceFront();                               // tourné de dos : le nouveau venu se montre
+        }
     }
 
     private void confirm() {
