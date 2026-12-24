@@ -12,8 +12,11 @@ import net.minecraft.world.item.ItemStack;
 public final class MeleeRenderHooks {
    @FunctionalInterface
    public interface Hook {
-      /** @return le type de rendu à utiliser (original si l'arme n'est pas concernée) */
-      RenderType apply(ItemStack stack, BedrockModel model, ResourceLocation texture, RenderType original);
+      /**
+       * @param enMain l'arme que le joueur tient, vue par ses yeux ; faux : autres joueurs, sol, cadre, écrans
+       * @return le type de rendu à utiliser (original si l'arme n'est pas concernée)
+       */
+      RenderType apply(ItemStack stack, BedrockModel model, ResourceLocation texture, RenderType original, boolean enMain);
    }
 
    private static volatile Hook hook;
@@ -25,13 +28,13 @@ public final class MeleeRenderHooks {
       hook = h;
    }
 
-   public static RenderType apply(ItemStack stack, BedrockModel model, ResourceLocation texture, RenderType original) {
+   public static RenderType apply(ItemStack stack, BedrockModel model, ResourceLocation texture, RenderType original, boolean enMain) {
       Hook h = hook;
       if (h == null || model == null || texture == null) {
          return original;
       }
       try {
-         return h.apply(stack, model, texture, original);
+         return h.apply(stack, model, texture, original, enMain);
       } catch (RuntimeException e) {
          return original;
       }

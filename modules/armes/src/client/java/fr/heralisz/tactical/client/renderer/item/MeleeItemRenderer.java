@@ -95,7 +95,7 @@ public class MeleeItemRenderer extends AnimateGeoItemRenderer<CustomBedrockModel
          this.doExtraTransforms(poseStack, model, stack);
          model.setEffectVisible(true);
          model.render(poseStack, ctx, fr.heralisz.tactical.api.client.MeleeRenderHooks.apply(stack, model, this.getTextureLocation(stack),
-            this.getRenderType(stack)), light, OverlayTexture.NO_OVERLAY);
+            this.getRenderType(stack), true), light, OverlayTexture.NO_OVERLAY);
          model.setEffectVisible(false);
          model.cleanAnimationTransform();
          poseStack.popPose();
@@ -151,7 +151,7 @@ public class MeleeItemRenderer extends AnimateGeoItemRenderer<CustomBedrockModel
                      }
                   }
                   model.render(poseStack, ctx, fr.heralisz.tactical.api.client.MeleeRenderHooks.apply(stack, model, this.getTextureLocation(stack),
-                     RenderType.entityCutout(this.getTextureLocation(stack))), light, overlay);
+                     RenderType.entityCutout(this.getTextureLocation(stack)), false), light, overlay);
                   if (dual) {
                      DualWieldLayer.showOnly(model, false, true);
                   }

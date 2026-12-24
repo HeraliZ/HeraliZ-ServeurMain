@@ -215,6 +215,11 @@ def _etoiles():
     return env["ETOILES"]
 
 
+# lames ajoutées le 24/12, dans aucune caisse tant que le propriétaire n'a pas choisi : vider cette liste pour que les skins y
+# entrent d'après leur rang
+LAMES_A_PART = ("kukri", "katana")
+
+
 def couteaux_par_etoiles(noel=False):
     """{étoiles: [récompense sans poids]} : couteaux TaCZ (heralisz_skins) et armes de mêlée (heralisz_melee) skinnées,
     sauf les couteaux de Noël (NOEL : caisse Noël seulement) ; noel : seulement les couteaux de Noël."""
@@ -228,6 +233,8 @@ def couteaux_par_etoiles(noel=False):
     if noel:
         return out
     for f in sorted((RACINE / "modules/armes/src/serveur/resources/data/heralisz_melee/index/melee").glob("*__*.json")):
+        if f.stem.partition("__")[0] in LAMES_A_PART:
+            continue
         out.setdefault(et.get(f.stem, 4), []).append({"item": "heralisz_tactical:melee", "count": 1,
                                                       "nbt": '{MeleeWeaponId:"heralisz_melee:%s"}' % f.stem})
     return out

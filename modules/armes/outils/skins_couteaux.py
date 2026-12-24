@@ -378,6 +378,22 @@ OBJETS_CS = [
     ("cs2_stiletto", "doppler_black_pearl", "Doppler Black Pearl"), ("cs2_stiletto", "slaughter", "Slaughter"),
 ]
 OBJETS_CS = [(FINITIONS_CS[f], c, f, n, "ultime", None, [], None, None) for c, f, n in OBJETS_CS]
+# lames HeraliZ (24/12) : Kukri et Katana, dessins à nous (outils/lames) ; les skins reprennent des finitions déjà dans le jeu, sans
+# programme ni numéro en plus. Aucune caisse ne les prend tant que le propriétaire n'a pas choisi (outils/caisses.py : LAMES_A_PART)
+_FINITIONS = {**{x[2]: x[0] for x in SKINS}, **FINITIONS_CS}
+OBJETS_LAMES = [
+    ("kukri", "forest_ddpat", "Forest DDPAT"), ("kukri", "stonewash", "Stonewash"),
+    ("kukri", "damascus_steel", "Damascus Steel"), ("kukri", "slaughter", "Slaughter"),
+    ("kukri", "crimson_web", "Crimson Web"), ("kukri", "tiger_tooth", "Tiger Tooth"), ("kukri", "fade", "Fade"),
+    ("kukri", "case_hardened", "Case Hardened"), ("kukri", "doppler_ruby", "Doppler Ruby"),
+    ("kukri", "gamma_emerald", "Gamma Doppler"),
+    ("katana", "night_ops", "Night Ops"), ("katana", "satin", "Satin"),
+    ("katana", "damascus_steel", "Damascus Steel"), ("katana", "midnight_fade", "Midnight Fade"),
+    ("katana", "sakura", "Sakura"), ("katana", "lore", "Lore"), ("katana", "fade", "Fade"),
+    ("katana", "doppler_sapphire", "Doppler Sapphire"), ("katana", "doppler_ruby", "Doppler Ruby"),
+    ("katana", "doppler_black_pearl", "Doppler Black Pearl"),
+]
+OBJETS_CS += [(_FINITIONS[f], c, f, n, "ultime", None, [], None, None) for c, f, n in OBJETS_LAMES]
 
 TOUS = list(SKINS)
 SKINS = [x for x in SKINS if x[2] not in RETIRES.get(x[1], ())]
@@ -482,6 +498,16 @@ MELEE = {
     "cs2_skeleton": "cs2_skeleton_skin",
     "cs2_push": "cs2_push_skin",
     "cs2_stiletto": "cs2_stiletto_skin",
+    # lames HeraliZ : le modèle est déjà rangé pour les skins (une face = un morceau de texture) ; seule la texture change :
+    # sans l'éclat écrit dans la transparence, que lit l'acier d'origine (client/AcierOrigine.java)
+    "kukri": ("kukri_geo", "kukri_skin_uv"),
+    "katana": ("katana_geo", "katana_skin_uv"),
+}
+# manche assorti à la lame : même modèle, autre texture (outils/lames/katana_modele.py : SOIES)
+TEXTURES_A_PART = {
+    ("katana", "doppler_ruby"): "katana_rouge_uv", ("katana", "doppler_sapphire"): "katana_bleu_uv",
+    ("katana", "doppler_black_pearl"): "katana_violet_uv", ("katana", "midnight_fade"): "katana_violet_uv",
+    ("katana", "sakura"): "katana_blanc_uv",
 }
 # Vitesse en main des armes de mêlée de LR (part de la vitesse de base, attribut minecraft:generic.movement_speed en
 # « percent ») : 03/11, demande du propriétaire, tous les couteaux à +10 % (avant : +5 % pour toute la mêlée, 19/10) ; la
@@ -569,7 +595,9 @@ for _n, _cles in {
         # 28/10 (liste du propriétaire) : couteaux du pack CS2 ; Push à 1 étoile par défaut
         "cs2_push__blued_steel", "cs2_push__arctic_camo", "cs2_push__damascus", "cs2_push__rust_veil",
         "cs2_skeleton__black_laminate", "cs2_skeleton__boreal_forest", "cs2_skeleton__crimson_web",
-        "cs2_stiletto__vendetta", "cs2_stiletto__nero_marble"],
+        "cs2_stiletto__vendetta", "cs2_stiletto__nero_marble",
+        # 24/12 : Kukri et Katana (rangs proposés)
+        "kukri__forest_ddpat", "kukri__stonewash", "katana__night_ops", "katana__satin"],
     2: ["ct_knife__ranger_digital", "ct_knife__navy_worn", "ct_knife__cobalt_damascus", "ct_knife__ice_shard",
         "butterfly__marble_fade", "ct_knife__blue_circuit", "butterfly__neon_stripe", "karambit__coyote",
         "karambit__splatter", "creed__midnight_camo", "creed__freehand", "m9__night_ops", "m9__slaughter",
@@ -581,7 +609,8 @@ for _n, _cles in {
         "sea_gleam__deep_hammered", "tac_dagger__satin_bronze", "tac_dagger__snow_leopard",
         "tac_dagger__tiger_stripe", "tac_dagger__urban_worn",
         "cs2_push__tiger_tooth", "cs2_skeleton__ossuary", "cs2_skeleton__stained", "cs2_stiletto__rosso",
-        "cs2_stiletto__slaughter"],
+        "cs2_stiletto__slaughter",
+        "kukri__damascus_steel", "kukri__slaughter", "katana__damascus_steel", "katana__midnight_fade"],
     3: ["ct_knife__glacier_marble", "butterfly__polar_spray", "butterfly__scorched", "karambit__tiger_tooth",
         "m9__autotronic", "baseball_bat__graffiti", "baseball_bat__midnight_fade", "creed__blackout",
         "creed__imperial_marble", "sea_gleam__aquamarine", "executor__toxic_splatter", "executor__toxic_fade",
@@ -592,7 +621,9 @@ for _n, _cles in {
         # Glace Sculptée à 4 (rang par défaut)
         "karambit__sucre_orge", "m9__guirlande",
         "cs2_push__crimson_web", "cs2_push__marble_fade", "cs2_skeleton__fade", "cs2_skeleton__volt",
-        "cs2_stiletto__lore", "cs2_stiletto__mirage"],
+        "cs2_stiletto__lore", "cs2_stiletto__mirage",
+        "kukri__crimson_web", "kukri__tiger_tooth", "kukri__fade", "katana__sakura", "katana__lore",
+        "katana__fade"],
     # 4 étoiles (rappel, c'est aussi le rang par défaut) : Push Doppler Sapphire, Skeleton Case Hardened et Doppler Ruby,
     # Stiletto Doppler Black Pearl et Gamma Doppler
     4: ["cs2_push__doppler_sapphire", "cs2_skeleton__case_hardened_cs", "cs2_skeleton__doppler_ruby",
@@ -741,7 +772,7 @@ def ecrire_objets():
             geo, tex = m if isinstance(m, tuple) else (m + "_geo", m + "_uv")
             affichage = lire_json(MELEE_ASSETS / "display" / "melee" / (couteau + ".json"))
             affichage["model"] = "heralisz_melee:melee/%s" % geo
-            affichage["texture"] = "heralisz_melee:melee/%s" % tex
+            affichage["texture"] = "heralisz_melee:melee/%s" % TEXTURES_A_PART.get((couteau, f), tex)
             affichage["slot_texture"] = "heralisz_melee:melee/slot/%s" % cle
             ecrire_json(MELEE_ASSETS / "display" / "melee" / (cle + ".json"), affichage)
             for i, l in enumerate(LANGUES):
