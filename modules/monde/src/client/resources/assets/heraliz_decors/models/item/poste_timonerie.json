@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/poste_timonerie",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.813,
+    -1.104,
+    1.582
+   ],
+   "scale": [
+    0.462,
+    0.462,
+    0.462
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.834,
+    0.736,
+    0.007
+   ],
+   "scale": [
+    0.229,
+    0.229,
+    0.229
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.669,
+    -0.527,
+    -0.013
+   ],
+   "scale": [
+    0.459,
+    0.459,
+    0.459
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.439,
+    1.558,
+    1.525
+   ],
+   "scale": [
+    0.283,
+    0.283,
+    0.283
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.439,
+    1.558,
+    1.525
+   ],
+   "scale": [
+    0.283,
+    0.283,
+    0.283
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.622,
+    1.633,
+    1.811
+   ],
+   "scale": [
+    0.319,
+    0.319,
+    0.319
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.622,
+    1.633,
+    1.811
+   ],
+   "scale": [
+    0.319,
+    0.319,
+    0.319
+   ]
+  }
+ }
+}

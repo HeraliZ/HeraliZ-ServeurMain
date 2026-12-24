@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/chariot_linge",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.018,
+    1.074,
+    0.291
+   ],
+   "scale": [
+    0.791,
+    0.791,
+    0.791
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.039,
+    1.456,
+    -0.023
+   ],
+   "scale": [
+    0.507,
+    0.507,
+    0.507
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.077,
+    0.913,
+    0.046
+   ],
+   "scale": [
+    1.014,
+    1.014,
+    1.014
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.01,
+    2.711,
+    0.087
+   ],
+   "scale": [
+    0.488,
+    0.488,
+    0.488
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.01,
+    2.711,
+    0.087
+   ],
+   "scale": [
+    0.488,
+    0.488,
+    0.488
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.011,
+    2.495,
+    0.012
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.011,
+    2.495,
+    0.012
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  }
+ }
+}

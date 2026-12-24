@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/casier_mineur_suspendu",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -1.352,
+    -7.653,
+    -3.604
+   ],
+   "scale": [
+    0.686,
+    0.686,
+    0.686
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.153,
+    -2.848,
+    -0.181
+   ],
+   "scale": [
+    0.31,
+    0.31,
+    0.31
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.306,
+    -7.697,
+    0.362
+   ],
+   "scale": [
+    0.621,
+    0.621,
+    0.621
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.624,
+    -2.79,
+    -0.859
+   ],
+   "scale": [
+    0.388,
+    0.388,
+    0.388
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.624,
+    -2.79,
+    -0.859
+   ],
+   "scale": [
+    0.388,
+    0.388,
+    0.388
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.688,
+    -3.302,
+    -0.027
+   ],
+   "scale": [
+    0.428,
+    0.428,
+    0.428
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.688,
+    -3.302,
+    -0.027
+   ],
+   "scale": [
+    0.428,
+    0.428,
+    0.428
+   ]
+  }
+ }
+}

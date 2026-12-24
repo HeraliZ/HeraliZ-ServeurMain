@@ -649,5 +649,19 @@
  "block.heraliz_decors.rouleaux_tapis": "Рулоны ковров",
  "block.heraliz_decors.bout_poutre": "Торец балки",
  "block.heraliz_decors.climatiseur": "Кондиционер",
- "block.heraliz_decors.etal_bois": "Деревянный прилавок"
+ "block.heraliz_decors.etal_bois": "Деревянный прилавок",
+ "block.heraliz_decors.caisse_scelles_ouverte": "Открытая коробка с вещдоками",
+ "block.heraliz_decors.ratelier_pompier": "Стеллаж пожарного снаряжения",
+ "block.heraliz_decors.table_autopsie": "Секционный стол",
+ "block.heraliz_decors.brancard_renverse": "Опрокинутые носилки",
+ "block.heraliz_decors.chariot_linge": "Тележка для белья",
+ "block.heraliz_decors.comptoir_pharmacie_saccage": "Разгромленный аптечный прилавок",
+ "block.heraliz_decors.coffre_fort_ouvert": "Открытый банковский сейф",
+ "block.heraliz_decors.casier_mineur_suspendu": "Подвесной шкафчик шахтёра",
+ "block.heraliz_decors.wagonnet_renverse": "Опрокинутая шахтная вагонетка",
+ "block.heraliz_decors.etagere_mine": "Стеллаж с шахтными инструментами",
+ "block.heraliz_decors.table_navigation": "Штурманский стол",
+ "block.heraliz_decors.poste_timonerie": "Пост рулевого",
+ "block.heraliz_decors.couchette_marin": "Матросские койки",
+ "block.heraliz_decors.treuil_pont": "Палубная лебёдка"
 }

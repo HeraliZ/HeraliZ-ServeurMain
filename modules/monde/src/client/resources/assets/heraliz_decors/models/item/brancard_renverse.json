@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/brancard_renverse",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    2.433,
+    0.415,
+    3.229
+   ],
+   "scale": [
+    0.52,
+    0.52,
+    0.52
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.42,
+    2.031,
+    3.028
+   ],
+   "scale": [
+    0.412,
+    0.412,
+    0.412
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.841,
+    2.062,
+    -6.056
+   ],
+   "scale": [
+    0.825,
+    0.825,
+    0.825
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.567,
+    2.604,
+    1.346
+   ],
+   "scale": [
+    0.278,
+    0.278,
+    0.278
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.567,
+    2.604,
+    1.346
+   ],
+   "scale": [
+    0.278,
+    0.278,
+    0.278
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.766,
+    2.784,
+    1.402
+   ],
+   "scale": [
+    0.313,
+    0.313,
+    0.313
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.766,
+    2.784,
+    1.402
+   ],
+   "scale": [
+    0.313,
+    0.313,
+    0.313
+   ]
+  }
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/comptoir_pharmacie_saccage",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.999,
+    -0.94,
+    1.161
+   ],
+   "scale": [
+    0.436,
+    0.436,
+    0.436
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.823,
+    0.67,
+    -0.182
+   ],
+   "scale": [
+    0.228,
+    0.228,
+    0.228
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.646,
+    -0.661,
+    0.363
+   ],
+   "scale": [
+    0.456,
+    0.456,
+    0.456
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.568,
+    1.445,
+    1.281
+   ],
+   "scale": [
+    0.269,
+    0.269,
+    0.269
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.568,
+    1.445,
+    1.281
+   ],
+   "scale": [
+    0.269,
+    0.269,
+    0.269
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.768,
+    1.561,
+    1.543
+   ],
+   "scale": [
+    0.303,
+    0.303,
+    0.303
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.768,
+    1.561,
+    1.543
+   ],
+   "scale": [
+    0.303,
+    0.303,
+    0.303
+   ]
+  }
+ }
+}

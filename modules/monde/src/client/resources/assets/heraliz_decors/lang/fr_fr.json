@@ -649,5 +649,19 @@
  "block.heraliz_decors.rouleaux_tapis": "Rouleaux de tapis",
  "block.heraliz_decors.bout_poutre": "Bout de poutre",
  "block.heraliz_decors.climatiseur": "Climatiseur",
- "block.heraliz_decors.etal_bois": "Étal en bois"
+ "block.heraliz_decors.etal_bois": "Étal en bois",
+ "block.heraliz_decors.caisse_scelles_ouverte": "Caisse de scellés ouverte",
+ "block.heraliz_decors.ratelier_pompier": "Râtelier de pompier",
+ "block.heraliz_decors.table_autopsie": "Table d'autopsie",
+ "block.heraliz_decors.brancard_renverse": "Brancard renversé",
+ "block.heraliz_decors.chariot_linge": "Chariot à linge",
+ "block.heraliz_decors.comptoir_pharmacie_saccage": "Comptoir de pharmacie saccagé",
+ "block.heraliz_decors.coffre_fort_ouvert": "Coffre-fort ouvert",
+ "block.heraliz_decors.casier_mineur_suspendu": "Casier de mineur suspendu",
+ "block.heraliz_decors.wagonnet_renverse": "Wagonnet de mine renversé",
+ "block.heraliz_decors.etagere_mine": "Étagère à outils de mine",
+ "block.heraliz_decors.table_navigation": "Table à cartes marines",
+ "block.heraliz_decors.poste_timonerie": "Poste de timonerie",
+ "block.heraliz_decors.couchette_marin": "Couchettes de marin",
+ "block.heraliz_decors.treuil_pont": "Treuil de pont"
 }

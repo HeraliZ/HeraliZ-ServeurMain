@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles/chariot_linge"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles/chariot_linge",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles/chariot_linge",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles/chariot_linge",
+   "y": 270
+  }
+ }
+}

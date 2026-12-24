@@ -649,5 +649,19 @@
  "block.heraliz_decors.rouleaux_tapis": "Rolled Rugs",
  "block.heraliz_decors.bout_poutre": "Beam End",
  "block.heraliz_decors.climatiseur": "Air Conditioner",
- "block.heraliz_decors.etal_bois": "Wooden Market Stall"
+ "block.heraliz_decors.etal_bois": "Wooden Market Stall",
+ "block.heraliz_decors.caisse_scelles_ouverte": "Open Evidence Box",
+ "block.heraliz_decors.ratelier_pompier": "Firefighter Gear Rack",
+ "block.heraliz_decors.table_autopsie": "Autopsy Table",
+ "block.heraliz_decors.brancard_renverse": "Overturned Stretcher",
+ "block.heraliz_decors.chariot_linge": "Laundry Cart",
+ "block.heraliz_decors.comptoir_pharmacie_saccage": "Ransacked Pharmacy Counter",
+ "block.heraliz_decors.coffre_fort_ouvert": "Open Bank Safe",
+ "block.heraliz_decors.casier_mineur_suspendu": "Hanging Miner's Locker",
+ "block.heraliz_decors.wagonnet_renverse": "Overturned Mine Cart",
+ "block.heraliz_decors.etagere_mine": "Mine Tool Shelf",
+ "block.heraliz_decors.table_navigation": "Chart Table",
+ "block.heraliz_decors.poste_timonerie": "Ship's Helm Station",
+ "block.heraliz_decors.couchette_marin": "Sailor's Bunks",
+ "block.heraliz_decors.treuil_pont": "Deck Winch"
 }
