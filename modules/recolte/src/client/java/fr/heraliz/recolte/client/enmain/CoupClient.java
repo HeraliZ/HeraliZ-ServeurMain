@@ -1,6 +1,7 @@
 package fr.heraliz.recolte.client.enmain;
 
 import fr.heraliz.recolte.arbres.Troncs;
+import fr.heraliz.recolte.client.arbres.BoisVu;
 import fr.heraliz.recolte.entites.Arbre;
 import fr.heraliz.recolte.entites.Gisement;
 import fr.heraliz.recolte.objets.OutilRecolte;
@@ -11,7 +12,6 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -97,7 +97,7 @@ public final class CoupClient {
     /** Touche d'inspection des armes (cherchée une fois), encore enfoncée depuis le tick d'avant. */
     private static KeyMapping inspecter;
     private static boolean inspecterCherchee, inspecterTenue = true;
-    /** Dernier « il faut une hache » (ms). */
+    /** Dernier coup sans hache dit au serveur (ms). */
     private static long refusMs;
     /** Vrai pendant que l'évènement de clic est posté ici (il ne doit pas être annulé par {@link #touche}). */
     private static boolean posteIci;
@@ -219,19 +219,29 @@ public final class CoupClient {
         }
         if (trouve == 0) {
             BlockHitResult b = e.level().clip(new ClipContext(oeil, bout, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e));
-            if (b.getType() == HitResult.Type.BLOCK && Troncs.coupable(e.level().getBlockState(b.getBlockPos()))) {
+            if (b.getType() == HitResult.Type.BLOCK && Troncs.coupable(e.level().getBlockState(b.getBlockPos()))
+                    || BoisVu.tronc(e.level(), oeil, e.getLookAngle(), Math.min(Troncs.PORTEE, b.getLocation().distanceTo(oeil))) != null) {
                 trouve = 1;
             }
         }
         return trouve;
     }
 
-    /** Le bloc de tronc d'un vrai arbre de la carte que vise le joueur, à portée d'outil ; null sinon. */
+    /**
+     * Le bloc de tronc d'un vrai arbre de la carte que vise le joueur, à portée d'outil ; null sinon. Un tronc fin n'est pas solide partout :
+     * le bois que l'on voit compte aussi ({@link BoisVu}).
+     */
     private static BlockPos tronc(Minecraft mc) {
         LocalPlayer j = mc.player;
-        return j != null && mc.level != null && mc.hitResult instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK
-                && b.getLocation().distanceToSqr(j.getEyePosition()) <= Troncs.PORTEE * Troncs.PORTEE && Troncs.coupable(mc.level.getBlockState(b.getBlockPos()))
-                ? b.getBlockPos() : null;
+        if (j == null || mc.level == null || !(mc.hitResult instanceof BlockHitResult b)) {
+            return null;
+        }
+        Vec3 oeil = j.getEyePosition();
+        double loin = b.getLocation().distanceTo(oeil);
+        if (b.getType() == HitResult.Type.BLOCK && loin <= Troncs.PORTEE && Troncs.coupable(mc.level.getBlockState(b.getBlockPos()))) {
+            return b.getBlockPos();
+        }
+        return BoisVu.tronc(mc.level, oeil, j.getLookAngle(), Math.min(loin, Troncs.PORTEE));
     }
 
     // ------------------------------------------------------------------------------------------------ ticks et touches
@@ -415,7 +425,7 @@ public final class CoupClient {
                 return false;
             }
             if (!outil.coupeLesArbres()) {
-                ilFautUneHache(joueur);   // la pioche sur un tronc
+                sansHache(t);   // la pioche sur un tronc
                 return false;
             }
             ReseauRecolte.CANAL.sendToServer(new ReseauRecolte.Coup(t));
@@ -486,17 +496,23 @@ public final class CoupClient {
         if (joueur != null && joueur.getMainHandItem().getItem() instanceof OutilRecolte) {
             e.setCanceled(true);
             e.setSwingHand(false);
-        } else if (joueur != null && joueur.getMainHandItem().isEmpty() && !joueur.isSpectator() && tronc(mc) != null) {
-            ilFautUneHache(joueur);   // à mains nues sur un tronc, comme sur un arbre à abattre d'avant
+        } else if (joueur != null && joueur.getMainHandItem().isEmpty() && !joueur.isSpectator()) {
+            BlockPos t = tronc(mc);
+            if (t != null) {
+                sansHache(t);   // à mains nues sur un tronc, comme sur un arbre à abattre d'avant
+            }
         }
     }
 
-    /** « Il faut une hache » au-dessus de la barre, une fois toutes les 2 s au plus. */
-    private static void ilFautUneHache(LocalPlayer joueur) {
+    /**
+     * Un tronc frappé sans hache : le serveur répond « il faut une hache », sauf devant un arbre qui ne se coupe pas (spawn, figuier géant),
+     * ce que lui seul sait. Une fois toutes les 2 s au plus.
+     */
+    private static void sansHache(BlockPos tronc) {
         long t = System.currentTimeMillis();
         if (t - refusMs > 2000L) {
             refusMs = t;
-            joueur.displayClientMessage(Component.translatable("heraliz_recolte.refus.outil_arbre"), true);
+            ReseauRecolte.CANAL.sendToServer(new ReseauRecolte.Coup(tronc));
         }
     }
 

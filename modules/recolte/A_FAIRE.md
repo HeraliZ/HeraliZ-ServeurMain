@@ -201,7 +201,8 @@ Demande du propriétaire : « qu'on puisse vraiment tous les miner », et qu'ils
 entités, et l'ancienne carte ne change pas, même si le staff y plante quelques arbres.
 
 - **Couper** : un coup sur n'importe quel bloc du tronc compte pour l'arbre (`client/enmain/CoupClient`, paquet
-  `reseau/ReseauRecolte.Coup` ; le serveur juge tout : `serveur/Coups`, comme pour un gisement). Jamais par la casse de blocs de
+  `reseau/ReseauRecolte.Coup` ; le serveur juge tout : `serveur/Coups`, comme pour un gisement). Un tronc fin ou penché n'est pas solide
+  partout : le bois que l'on voit compte aussi (`client/arbres/BoisVu`, au moment du coup seulement). Jamais par la casse de blocs de
   Minecraft (refusée partout par CRac et WorldGuard). Coups et bûches selon la taille, même bois par coup que `ressources.arbre`.
   Des fissures montrent l'avancée.
 - **Tomber** : toutes ses cases partent dans le même tick, un seul paquet dit aux joueurs vers où il tombe, et leur jeu dessine

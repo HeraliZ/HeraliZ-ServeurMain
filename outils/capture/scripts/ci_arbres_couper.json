@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Vrais arbres de la carte (24/12) : un chêne moyen (12 coups), un grand épicéa (18), un palmier penché (12), un tronc mort de 4 blocs (8) et un jeune bouleau très penché (8) abattus à la hache, chute de face et de profil, départ en miettes, souche, jeune arbre à mi-délai, retour à l'identique ; pioche et main nue refusées ; durée des images avant, pendant et après une chute, même regard.",
+  "Vrais arbres de la carte (24/12) : un chêne moyen (12 coups), un grand épicéa (18), un palmier penché (12), un tronc mort de 4 blocs (8) et un jeune bouleau très penché (8, visé à hauteur d'yeux) abattus à la hache, chute de face et de profil, départ en miettes, souche, jeune arbre à mi-délai, retour à l'identique ; pioche et main nue refusées ; un arbre du spawn frappé à mains nues (aucun message) puis à la hache (il ne se coupe pas) ; durée des images avant, pendant et après une chute, même regard.",
   "Demande les commandes /recolte arbres planter et avancer (HeraliZ Récolte) et les arbres modelés (heraliz_decors:arbre_*). « avancer » vieillit les arbres abattus autour ; un spectateur ne les empêche pas de repousser."
  ],
  "options": {
@@ -1183,7 +1183,7 @@
    "cacher_hud": false
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1330.5 -60 800.7 0 6"
+   "console": "execute in minecraft:overworld run tp @j 1330.65 -60 800.7 0 6"
   },
   {
    "attendre": 30
@@ -1212,6 +1212,9 @@
   },
   {
    "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_1_coup_01"
   },
   {
    "attendre": 20
@@ -1839,6 +1842,98 @@
   },
   {
    "capture": "d_vingt_arbres"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "execute in heralisz:spawn run forceload add -84 16 -36 64"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -61.5 266 30.5 0 0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -84 264 16 -36 264 64 minecraft:grass_block"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -84 265 16 -36 285 64 minecraft:air"
+  },
+  {
+   "console": "execute in heralisz:spawn positioned -61.5 265 40.5 rotated 180 0 run recolte arbres planter chene_3"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -61.5 265 37.7 0 6"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "case": 0
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "h_spawn_main_nue"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:hache"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "h_spawn_hache"
+  },
+  {
+   "attendre": 20
   },
   {
    "console": "recolte info"
