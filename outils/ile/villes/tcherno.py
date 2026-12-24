@@ -177,7 +177,7 @@ def dessiner():
     J.annexes_au_sec(v)
     W.garages_accessibles(v, J)
     J.teindre(v)
-    J.colorer(v, 8)                                                     # une façade sur huit, teintes passées, jamais deux voisines
+    J.colorer(v, 8, tons=("bleu", "sauge", "terre"))                                                     # une façade sur huit, teintes passées, jamais deux voisines
     J.abimer(v, .25)
     v.parcelles()
     J.eviter_voisins(v)

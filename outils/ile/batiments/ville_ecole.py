@@ -21,10 +21,10 @@ def mod(l, p="++d+++++d++", f="#ooo#o#ooo#"):
 
 # modules de 11 de large, 7 de profond (ligne 0 contre la fenêtre)
 CL1 = mod("J..r.r..L../a.a.a.a.a./b.b.b.b.z./........k../a.e.a.a.a./b.b.b.b.b./...WW.jj...")
-CL2 = mod("r.r.J...r../a.a.a.e.a./b.b.z.b.b./...v......./a.a.a.a.a./b.b.b.b.b./.WW..jj..k.")
-CL3 = mod("rr..L..J..5/.a.a...a.a./.b.b...b.z./....v....../.a.a.a.e.R./.b.z.b...R./..WW.jj....", "++d++++d+++")
+CL2 = mod("r.r.J...r../a.a.a.e.a./b.b.z.b.b./...v......./a.a.a.a.a./b.b.b.b.b./...WWjj..k.")
+CL3 = mod("rr..L..J..5/.a.a...a.a./.b.b...b.z./....v....../.a.a.a.e.R./.b.z.b...R./...WWjj....", "++d++++d+++")
 BIBLI = mod("rrr.rLr.rrr/.........../.r.r...r.r./.r.L...r.r./.r.r.R.r.r./.....R...../jj..NN..NN.", "+++d+++d+++")
-MAITRES = mod("f..uwu.X.CC/........TT./NN.NN....CC/HH.HH....../.........p./K.y.K..3.../........n..", "++d+++++d++")
+MAITRES = mod("f..uwu.X.CC/........TT./NN.NN....CC/HH.HH....../.........p./K.y.K..3.../......n....", "++d+++++d++")
 DIREC = mod("K.y.+pCC.Q./....+....../.jj.+.TT.../..c.+....../v...+.jj..K/....d.c..../K.A.+......", "++d++++d+++")
 SANIT = mod("t+t+t+t+t+t/.+.+.+.+.+./d+d+d+d+d+d/.........../l.l.l.l.l.M/.........../...........", "+++d+++d+++", "#hhh#h#hhh#")
 CANT = mod("NN.NN.NN.NN/HH.HH.HH.HH/.........../NN.NN.NN.NN/HH.zH.HH.HH/.........../...........", "++__+++__++")

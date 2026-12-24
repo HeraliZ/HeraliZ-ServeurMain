@@ -233,19 +233,19 @@ PLATEAUX = ["""
 #.c....c.+....+.c..z..c.#
 #...*....+....+....*....#
 O........d....d.........O
-O.v.....+++++++.....v...O
-Ojj.jj..+t.l.f+.jj.jj...O
+O.v.....+++++++n....v...O
+Ojj.jj..+t.l.f+njj.jj...O
 O.c..c..++d++++..c..c...O
 O.........*.............O
-OKK.jj.jj..p...jj.jj.nn.O
+OKK.jj.jj..p...jj.jj....O
 O....c..z.......c..c....O
 #Y.3.................p.X#
 #OOOOOOOOOOOOOOOOOOOOOOO#
 """, """
 #OOOOOOOOO#oo##OOOOOOOOO#
-#EE......+ssss+aa.aa.aa.#
-#..NNNN..+ssss+.........#
-#.cNNNNc.+ssss+aa.AA.aa.#
+#........+ssss+aa.aa.aa.#
+#E.NNNN..+ssss+.........#
+#EcNNNNc.+ssss+aa.AA.aa.#
 #.cNNNNc.+ssss+.....v..k#
 #..z..c..+....+uu.aa.aa.#
 #...*....+....+uu..*..y.#
@@ -267,13 +267,13 @@ Ojj.jj.jj..jj.jj..jj.jj.O
 #..T..V..+....+.....*...#
 #...*...2+....+p...v...F#
 #++d++++++....++++d+++++#
-O........d....d.........O
+O........d....dWW...EE..O
 O.......+++++++.........O
 Ojj.jj..+t.l.f+.NNNNNN..O
 O.c..z..++d++++.NNNNNN..O
 O.........*....cccc.cc..O
 OJj.jj.jj...............O
-#..7..c..v....WW....EE.p#
+#..7..c..v.............p#
 #OOOOOOOOOOOOOOOOOOOOOOO#
 """, """
 #OOOOOOOOO#oo##OOOOOOOOO#
@@ -387,8 +387,8 @@ O....c..z....c..c..O
 #OOOOOOOOOOOOOOOOOO#
 """, """
 #OOOOOO##oo##OOOOOO#
-#EE....+ssss+aa.aa.#
-#.NNNN.+ssss+......#
+#E.....+ssss+aa.aa.#
+#ENNNN.+ssss+......#
 #cNNNN.+ssss+aa.AA.#
 #.NNNNc+ssss+...v..#
 #..z...+....+uu.aa.#
@@ -411,13 +411,13 @@ O.*......*......*..O
 #..T...+....+......#
 #...*.2+....+..*..1#
 #++d++++....++++d++#
-O..................O
+O....WW......EE....O
 O.*...........*....O
 Ojj.jj..NNNNNN..jj.O
 O.c..z..NNNNNN..c..O
 O.......cccc.c.....O
 OJj.jj......7....S.O
-#.v....WW.......EE.#
+#.v................#
 #OOOOOOOOOOOOOOOOOO#
 """]
 

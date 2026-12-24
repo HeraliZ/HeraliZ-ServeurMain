@@ -1774,7 +1774,7 @@ def teindre(v, pierre=.25):
 
 
 # façades de couleur : teintes sourdes seulement (bleu gris, vert sauge, ocre rouge passé), rares, jamais deux voisines
-TONS = {"bleu": "lapis_block", "sauge": "prismarine_bricks", "ocre": "light_gray_terracotta"}
+TONS = {"bleu": "lapis_block", "sauge": "prismarine_bricks", "ocre": "light_gray_terracotta", "terre": "d:enduit_terre"}      # le rouge passé sort assez fort dans le jeu : une seule petite maison, au port
 COLORABLES = ("pecheur_pierre", "pecheur_haute", "mitoyenne_boutique", "mitoyenne_oriel", "bourg_galerie", "bourg_echoppe", "bourg_etroite", "bourg_passage", "maison_village_lucarnes", "maison_plain_pied",
               "pavillon_garage", "maison_bois_galerie")
 
