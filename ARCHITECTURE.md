@@ -627,7 +627,7 @@ monde ; on change un programme et l'île est refabriquée par GitHub.
 | Bâtiments | `batiments/<thème>_*.py`, un programme par bâtiment (`registre.py`, `volume.py`) ; aides `_scenes.py` (pièces meublées), `_salles.py` (salles à carte), `_degats.py`, `_arbres3d.py` | 650 bâtiments différents environ |
 | Pièces garnies et lumière, sur chaque bâtiment, toutes seules (`registre.construire`) | `batiments/_garnir.py` (meubles d'usage dans les pièces pauvres, passages et portes à carte dégagés), puis `batiments/_lumiere.py` : `eclairer` (lampes manquantes) et `adoucir` (points invisibles `minecraft:light` : 9 au moins dans une pièce, 8 en souterrain, 7 en ruine) | aucune pièce vide ni noire |
 | Végétation | `terrain/vegetation.py`, `arbres.py` | arbres modelés, herbes |
-| Assemblage | `assembler.py plan`, puis `regions` ; montée de niveau de quelques meubles : `niveaux.py` | `region/*.mca` |
+| Assemblage | `assembler.py plan`, puis `regions` ; montée de niveau de quelques meubles : `niveaux.py` ; dernière passe `finitions` (lianes et mousses sans support retirées, lumières invisibles sous l'eau remplies d'eau) | `region/*.mca` |
 | Données de jeu | `jeu.py` (zones de loot, territoires, extractions, arrivées, masque des bases, commandes) | `sorties/jeu/`, dont `depot/` (mis dans le dépôt par `outils/reglages_carte.py`) |
 
 - Règles communes, goûts du propriétaire et mode d'emploi : `outils/ile/LISEZMOI.md` ; catalogue : `CATALOGUE.md`. Aperçu hors du jeu : `apercu.py`, `villes/_essai.py`.
@@ -641,7 +641,8 @@ monde ; on change un programme et l'île est refabriquée par GitHub.
 - **Atelier GitHub** (`outils/ile/atelier_github.py`, tâche « atelier » de `analyse_statique.yml`) : lance n'importe quelle commande de l'île (essai, aperçu, plan complet) sur
   une machine de GitHub, 2 à 4 minutes, sans rien fabriquer ; à utiliser quand plusieurs essais tournent en même temps.
 - **Contrôles qui arrêtent la fabrication** : un lieu ou un bâtiment manquant ; `routes/controle_marches.py` (marches sur la chaussée, ponts fermés aux voitures) ;
-  `jeu.py --apres-regions` écrit le reste dans `controle.txt` (rails enterrés, salle à carte ouverte, voitures bloquées), à lire à chaque fabrication.
+  `jeu.py --apres-regions` écrit le reste dans `controle.txt` (rails enterrés, salle à carte ouverte, voitures bloquées, warps du staff mal posés, meuble qui flotte, sans mur ou
+  coupé : `poses_meubles.py`), à lire à chaque fabrication.
 - **Photos et mesures dans le vrai jeu** : option `"carte": "carte-ile"` des scripts de `outils/capture/scripts/` ; `"carte_avant"` compare deux cartes sur la même
   machine (`ci_deux_cartes.json`). Banc de 150 joueurs simulés sur l'île : champ « carte » de « Banc de charge ». Mesuré le 24/12 : 20 TPS, 26,2 ms par tick en moyenne (médiane 25,3 ; 99 % sous 48) avec la
   carte éclairée d'avance, contre 34,4 sans (limite d'un tick : 50).
@@ -661,5 +662,8 @@ Ce que l'île a apporté aux mods :
 - **Arbres modelés** `heraliz_decors:arbre_<espèce>_<n>[facing, case]` : une forme par bloc, tronc solide, couronne libre ; mesurés 27 à 34 % plus fluides que les
   mêmes arbres en blocs (24/12). Tous s'abattent à la hache, laissent leur souche (`arbre_souche_<forme>`) et repoussent à leur place, 45 min plus tard
   (HeraliZ Récolte : `modules/recolte/A_FAIRE.md` section 9, `arbres_carte` de `recolte.json`) ; les arbres-entités n'existent plus que sur l'ancienne carte.
+- **Rochers, roseaux, troncs moussus, arbustes de neige** (`arbre_<nom>` aussi, même bloc) : semés par `terrain/vegetation.py` et `paysage.py` ; un rocher arrête les
+  balles, un roseau non ; aucun ne se coupe. Barque sur l'eau : `barque_a_flot`, jamais `barque_peche` (posée au ras de la surface).
+- **Conteneurs de loot** : les 246 anciens, dessinés en Java, sont devenus des modèles (184 599 faces → 15 559) ; programmes : `modules/monde/outils/rue2/conteneurs_*.py`.
 - **Meubles à fouiller** `heraliz_loot:<niveau>_<meuble>` : même modèle que le meuble, écrits par `python modules/loot/outils/meubles_fouillables.py` (à relancer après
   chaque nouveau meuble).

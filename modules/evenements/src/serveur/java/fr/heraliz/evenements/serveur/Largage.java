@@ -108,6 +108,9 @@ final class Largage implements Evenement {
         @Nullable
         CompletableFuture<Optional<CompoundTag>> lecture;
         boolean ticket;
+        /** Contrôlé et bon, en attente de ceux tirés avant lui. */
+        @Nullable
+        BlockPos bon;
         long limiteMs;
 
         Candidat(int x, int z, long limiteMs) {
@@ -352,15 +355,18 @@ final class Largage implements Evenement {
     /**
      * Un pas de la recherche (au lancement, puis chaque seconde) : avance les candidats en cours (lecture du disque faite ?
      * tronçon chargé ?), contrôle ceux qui sont prêts, en tire de nouveaux. Rien n'est lu sur le disque par ce fil.
+     * 24/12 : le premier TIRÉ gagne, plus le premier lu. Un tronçon de neige, presque vide, se lit bien plus vite qu'une forêt ou une
+     * ville : à l'essai, 7 largages sur 16 tombaient en Arctique, pour 12 places bonnes sur 100.
      */
     private void chercher(MinecraftServer server) {
         ServerLevel level = server.overworld();
         long maintenant = System.currentTimeMillis();
+        boolean devant = false;   // un point tiré avant celui-ci n'est pas encore lu
         for (Iterator<Candidat> it = candidats.iterator(); it.hasNext(); ) {
             Candidat c = it.next();
-            boolean fini = false;
-            BlockPos p = null;
-            if (!c.ticket && c.lecture != null) {
+            boolean fini = c.bon != null;
+            BlockPos p = c.bon;
+            if (!fini && !c.ticket && c.lecture != null) {
                 if (c.lecture.isDone()) {
                     if (completSurDisque(c.lecture)) {
                         level.getChunkSource().addRegionTicket(TICKET, c.cp, 0, c.cp);
@@ -385,7 +391,14 @@ final class Largage implements Evenement {
                     fini = true;
                 }
             }
-            if (!fini) continue;
+            if (!fini) {
+                devant = true;
+                continue;
+            }
+            if (p != null && devant) {
+                c.bon = p;   // bon, mais pas son tour : ceux d'avant ont au plus ATTENTE_MS pour répondre
+                continue;
+            }
             it.remove();
             if (c.ticket) level.getChunkSource().removeRegionTicket(TICKET, c.cp, 0, c.cp);
             if (p != null) {
