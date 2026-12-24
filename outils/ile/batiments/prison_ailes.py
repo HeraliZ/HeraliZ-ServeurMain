@@ -176,8 +176,39 @@ def prison_aile_a(v, alea, o):
     eclairer(v)
 
 
+def decombres(v, alea, x0, x1, z0, z1, etages):
+    """Ce que l'effondrement a laissé dans les étages restés debout : serré contre le trou (x0), puis de moins en moins vers x1. Les murs, les sols et les plafonds gardent chacun
+    leur seule matière : seuls des gravats, une mince couche de gravillon au bord du trou et des fers tordus disent ce qui s'est passé."""
+    from _degats import genre
+    n = bruit(v, (v.p, v.l), 3.0)
+    for y in (k + 1 for k in etages):
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                if v.lire(x, y, z) != 1 or genre(v.lire(x, y - 1, z)) != "plein":
+                    continue
+                d = (x - x0) / (x1 - x0) + 0.16 * n[z, x]                # 0 : au bord du trou ; 1 : plus rien
+                u = alea.random()
+                if d < 0.16 and u < 0.6 or d < 0.34 and u < 0.26 or d < 0.55 and u < 0.07:
+                    v.pose(x, y, z, "d:gravats[taille=%s]" % ("grand" if d < 0.16 and u < 0.3 and z0 + 6 <= z <= z1 - 6 else "moyen" if d < 0.34 else "petit"))
+                elif d < 0.30:
+                    v.pose(x, y, z, "d:couche_gravier[niveau=%d]" % (2 if d < 0.14 else 1))
+    # fers à béton tordus et câbles, au bord cassé de chaque plancher
+    for y in (4, 8, 12):
+        for z in range(z0, z1 + 1):
+            x = next((k for k in range(x0 - 4, x0 + 8) if genre(v.lire(k, y, z)) == "plein"), None)
+            if x is None or v.lire(x - 1, y, z) != 1:
+                continue
+            u = alea.random()
+            if u < 0.5:
+                v.pose(x - 1, y, z, "chain[axis=x]")
+                if u < 0.2 and v.lire(x - 2, y, z) == 1:
+                    v.pose(x - 2, y, z, "chain[axis=x]")
+            if u > 0.8 and v.lire(x, y - 1, z) == 1:
+                v.pose(x, y - 1, z, "d:cables_pendants")
+
+
 @batiment("prison_aile_b", "militaire", (53, 20, 25), niveau=4, zones=("prison",), cave=4, unique=True, variantes=1,
-          note="aile de béton des années 70 : 54 cellules sur trois niveaux ; la mutinerie l'a brûlée, le bout ouest s'est effondré sur trois étages")
+          note="aile de béton des années 70 : 54 cellules sur trois niveaux ; le bout ouest s'est effondré sur trois étages pendant la mutinerie")
 def prison_aile_b(v, alea, o):
     n, D = 9, 2
 
@@ -246,9 +277,9 @@ def prison_aile_b(v, alea, o):
         43 7 o table_renversee ; 43 11 o table_renversee ; 44 6 n casier_militaire_tombe ; 44 12 s t3_classeur_tombe ; 41 8 s matelas_brule ; 38 10 e chaise_bois_renversee ; 46 14 e t3_boucliers ; 47 15 n t4_caisse_fumigenes
         50 1 s t3_casier_police ; 49 1 s t3_casier_militaire_ouvert ; 50 17 n t3_extincteurs ; 46 17 n t1_sacs_poubelle ; 34 9 s papiers_au_sol ; 30 8 s cartons_eventres ; 27 10 s matelas_brule ; 22 9 s t3_sac_secours ; 45 1 s banc_eglise""")
     import _degats as G
-    G.incendie(v, 9, 1, z(1), 30, 12, z(17), force=0.45, meubles=False)
     G.toit_effondre(v, 1, z(1), 13, z(17), vers="west", matiere=BET)
     G.mur_ouvert(v, 5, 5, z(18), "south", largeur=6, hauteur=5, matiere=BET)
+    decombres(v, alea, 12, 30, z(1), z(17), Y)
     if v.lire(24, 12, z(8)) > 1 and v.lire(24, 11, z(8)) == 1:
         v.pose(24, 11, z(8), "d:cables_pendants")
     for y in Y:

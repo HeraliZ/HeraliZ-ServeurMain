@@ -159,12 +159,13 @@ def oasis_camion(v, alea, o):
     h = np.zeros((v.p, v.l))
     for z in range(v.p):
         for x in range(v.l):
-            r = math.hypot((x - 7.6) / (7.6 if x < 7.6 else 10.5), (z - 7.4) / (6.8 if z < 7.4 else 5.6))
-            t = 2.9 * max(0, 1 - r ** 1.6)                            # le dos de la dune, contre le vent d'ouest, sur le capot et le flanc nord
-            t = max(t, 2.2 * max(0, 1 - math.hypot((x - 17.5) / 6.4, (z - 14.6) / 3.4) ** 1.6))       # une corne au sud cache l'arrière
-            t = min(t, 1.1 + .5 * n[z, x]) if x0 - 1 <= x <= x0 + 7 and z == z0 + 3 else t          # le flanc sud se voit encore
+            r = math.hypot((x - 9.0) / (8.6 if x < 9 else 9.0), (z - 8.0) / (7.4 if z < 8 else 5.8))
+            t = 3.0 * max(0, 1 - r ** 1.7)                            # le dos de la dune : tout le capot et le flanc nord sont pris
+            if z == z0 + 3:
+                t = min(t, 2.0 - .24 * max(0, x - x0))                # au sud, le sable descend le long de la cabine
+            t = max(t, 2.1 * max(0, 1 - math.hypot((x - 18.0) / 6.4, (z - 15.2) / 3.4) ** 1.6))       # une corne au sud cache l'arrière
             t *= min(1, max(0, (math.hypot((x - 18.0) / 3.4, (z - 9.4) / 3.2) - .75) * 2.2))         # creux derrière la ridelle
-            h[z, x] = max(0, t + .22 * n[z, x] * min(1, t))
+            h[z, x] = max(0, t + .15 * n[z, x] * min(1, t))
     butte(v, h, 1, "sand", "sand", "d:couche_sable")
     # l'arrière : on a creusé, glissé des planches, puis tout laissé
     for x, z in ((16, 8), (17, 8), (16, 9), (17, 9), (18, 9), (16, 10), (17, 10), (18, 8), (19, 8), (18, 10)):
@@ -178,15 +179,14 @@ def oasis_camion(v, alea, o):
 def oasis_tombe(v, alea, o):
     v.boite(0, 0, 0, 10, 0, 8, "")
     v.notes["garnir"] = False
-    e = "d:pierre_sable_escalier[facing=%s,half=bottom]"
-    for x in range(2, 8):                                             # le tertre : pierres plates montées à sec, tête à l'ouest
+    for x in range(2, 8):                                             # le tertre : pierres sèches ramassées autour, tête à l'ouest
         for z in (3, 4, 5):
-            v.pose(x, 0, z, "d:pierre_sable")
-            v.pose(x, 1, z, "d:pierre_sable" if z == 4 and 2 < x < 7 else e % ("south" if z == 3 else "north" if z == 5 else "east" if x == 2 else "west"))
-    v.pose(4, 1, 5, "d:pierre_sable_dalle[type=bottom]"); v.pose(6, 1, 3, "d:pierre_sable_dalle[type=bottom]")
-    v.pose(3, 2, 4, "d:pierre_sable_mur"); v.pose(3, 3, 4, "d:pierre_sable_dalle[type=bottom]")
-    v.pose(5, 2, 4, "d:pierre_sable_dalle[type=bottom]"); v.pose(6, 2, 4, "d:pierre_sable_dalle[type=bottom]")
-    for x, z, t in ((1, 3, "moyen"), (1, 5, "petit"), (8, 3, "petit"), (4, 6, "petit"), (7, 6, "moyen"), (5, 2, "petit")):
+            v.pose(x, 0, z, "cobblestone")
+            v.pose(x, 1, z, "brown_concrete" if z == 4 and 2 < x < 7 else "cobblestone_stairs[facing=%s,half=bottom]" % ("south" if z == 3 else "north" if z == 5 else "east" if x == 2 else "west"))
+    v.pose(4, 1, 5, "cobblestone_slab[type=bottom]"); v.pose(6, 1, 3, "cobblestone_slab[type=bottom]")
+    v.boite(3, 2, 4, 3, 3, 4, "cobblestone_wall")
+    v.pose(5, 2, 4, "cobblestone_slab[type=bottom]"); v.pose(6, 2, 4, "d:rocher[taille=petit]")
+    for x, z, t in ((1, 3, "grand"), (1, 5, "moyen"), (8, 3, "moyen"), (4, 6, "petit"), (7, 6, "moyen"), (5, 2, "petit"), (3, 2, "moyen"), (6, 7, "petit")):
         v.pose(x, 1, z, "d:rocher[taille=%s]" % t)
     v.pose(9, 1, 5, "d:lanterne_fer[pose=sol,facing=south]"); v.pose(9, 1, 3, "potted_dead_bush")
     v.conteneur(3, 1, 7, "t2_sac_randonnee", "north")

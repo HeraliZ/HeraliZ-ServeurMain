@@ -121,7 +121,7 @@ def chatelet(s):
     v.vide(30, 1, 52, 34, 5, 61)
     s.voute_z(30, 34, 52, 61, 5)
     v.boite(30, 0, 52, 34, 0, 61, CB)
-    v.vide(30, 8, 54, 34, 11, 60); v.boite(30, 7, 54, 34, 7, 60, BOIS)
+    v.vide(30, 8, 54, 34, 11, 60); v.boite(30, 7, 54, 34, 7, 60, BOIS); v.boite(30, 10, 60, 34, 11, 60, PB)
     for x in (28, 29, 35, 36):
         percer(v, x, 59, x, 59, 8)
     for cx in (25, 39):
@@ -230,6 +230,15 @@ def donjon(s):
                             v.pose(x, y, z, "air")
                 elif mur and d < w + b + 1.4 and v.lire(x, y, z) > 1 and "stone_bricks" in v.nom_de(x, y, z):
                     v.pose(x, y, z, CB)
+    for y in (7, 12, 17):                                                 # cordons d'étage, interrompus par la brèche
+        for k in range(X0, X1 + 1):
+            for a, c, b, d in ((k, Z1 + 1, k, Z1), (k, Z0 - 1, k, Z0)):
+                if v.lire(b, y, d) > 1:
+                    s.bandeau(a, y, c)
+        for k in range(Z0, Z1 + 1):
+            for a, c, b, d in ((X1 + 1, k, X1, k), (X0 - 1, k, X0, k)):
+                if v.lire(b, y, d) > 1:
+                    s.bandeau(a, y, c)
     for x, y, z in ((35, 17, 9), (36, 17, 9), (36, 17, 10), (34, 17, 12), (34, 17, 13), (33, 17, 13), (33, 17, 14), (35, 17, 13), (34, 17, 14), (33, 17, 12), (35, 17, 12)):
         v.pose(x, y, z, "air")                                             # dernier plancher à moitié parti
 
@@ -259,11 +268,11 @@ def logis(s):
     s.baie_gothique(47, 2, 26, "west", 1, 2, 1); percer(v, 47, 24, 47, 24)
     percer(v, 49, 29, 50, 29); v.pose(49, 3, 29, esc("west", True)); v.pose(50, 3, 29, esc("east", True))
     # cheminée monumentale, sa souche dépasse du toit
-    v.boite(51, 1, 28, 55, 7, 30, PB); v.vide(52, 1, 29, 54, 3, 30); v.boite(52, 1, 28, 54, 3, 28, CB)
+    v.boite(51, 1, 28, 55, 7, 30, PB); v.vide(52, 1, 30, 54, 3, 30); v.boite(52, 1, 29, 54, 3, 29, CB); v.vide(52, 1, 28, 54, 2, 28); v.boite(52, 3, 28, 54, 3, 28, "stone_brick_slab[type=top]")
     v.boite(51, 1, 31, 51, 3, 31, PB); v.boite(55, 1, 31, 55, 3, 31, PB); v.boite(51, 4, 31, 55, 4, 31, PB)
     v.boite(51, 5, 31, 55, 5, 31, esc("north")); v.boite(52, 8, 28, 54, 16, 30, PB); v.vide(53, 4, 29, 53, 16, 29)
     v.boite(52, 17, 28, 54, 17, 30, DAL); v.pose(53, 17, 29, "air"); v.pose(54, 16, 30, "air"); v.pose(54, 17, 30, "air"); v.pose(54, 17, 29, "air"); v.pose(54, 15, 30, DAL)
-    v.pose(52, 1, 29, "stripped_oak_log[axis=x]"); v.pose(54, 1, 29, "d:couche_litiere[niveau=2]"); v.pose(53, 1, 29, "stripped_oak_log[axis=z]")
+    poutre(v, 52, 1, 30, "east", "plate_bas", 2, "bois"); v.pose(54, 1, 30, "d:couche_litiere[niveau=2]"); v.pose(53, 1, 28, "d:couche_litiere[niveau=1]"); v.pose(52, 1, 28, "d:jarre[taille=petit]")
     # charpente à nu : fermes tous les trois blocs, pannes, faîtière
     for z in (31, 34, 37, 40, 43):
         if z != 40:
@@ -317,7 +326,6 @@ def chapelle(s):
                 v.boite(x, 1, z, x, int(round(h)), z, PB)
             else:
                 v.vide(x, 1, z, x, 14, z)
-    v.boite(8, 1, 21, 16, 1, 27, "air")
     for x in range(8, 17):                                               # chœur surélevé
         for z in range(22, 28):
             if v.lire(x, 1, z) == 1:
@@ -359,19 +367,14 @@ def ecuries(s):
     for x in range(14, 25):
         for z in range(7, 14):
             n3, n1 = s.e(x, z)
-            y2 = 13 - (z - 7)                                             # demi-blocs : 6,5 au mur, 3,5 devant
+            y2 = 14 - (z - 7)                                             # demi-blocs : 7 au mur, 4 devant
             y = y2 // 2
             if x >= 21 and z >= 10 - (x - 21):
                 continue
             v.pose(x, y, z, "d:chaume_dalle[type=%s]" % ("top" if y2 % 2 else "bottom"))
-    for x in (14, 17, 20, 24):
-        v.boite(x, 1, 13, x, 2, 13, "stripped_spruce_log")
-        if x < 24:
-            v.pose(x, 3, 13, "stripped_spruce_log") if v.libre(x, 3, 13) else None
-    v.boite(14, 2, 13, 20, 2, 13, "air")
     for x in (14, 17, 20):
-        v.boite(x, 1, 13, x, 2, 13, "stripped_spruce_log")
-        v.boite(x, 1, 8, x, 1, 12, "spruce_fence")
+        poutre(v, x, 1, 13, "north", "droite", 3, "bois")
+    poutre(v, 24, 1, 13, "north", "droite", 2, "bois")
     v.boite(17, 1, 8, 17, 1, 12, BOIS); v.boite(20, 1, 8, 20, 1, 12, BOIS); v.boite(14, 1, 10, 14, 1, 12, BOIS)
     v.pose(14, 1, 8, "air"); v.pose(14, 1, 9, "air")
     poutre(v, 21, 1, 12, "north", "1x1", 5, "bois"); poutre(v, 23, 1, 12, "north", "1x1", 5, "bois")
@@ -468,12 +471,12 @@ def eboulis(s):
             for z in range(max(0, z0), min(v.p - 1, z1) + 1):
                 d = math.hypot(x - cx, z - cz)
                 h = haut - pente * d + .55 * s.e(x, z)[1]
-                if d < r and h > .3 and v.libre(x, 1, z) and v.lire(x, 0, z) != 1:
+                if d < r and h > .3 and v.lire(x, 0, z) != 1 and (v.libre(x, 1, z) or "cobblestone_stairs" in v.nom_de(x, 1, z)):
                     H[(x, z)] = max(.5, h)
         return s.eboulis(lisser(H))
     cone(55, 10, 7.7, .62, 14, 41, 0, 65, 22)
     cone(41, 19, 4.6, .6, 9, 33, 12, 51, 28)
-    cone(5, 46, 2.9, .5, 6, 0, 41, 11, 51)
+    cone(5, 46, 2.9, .5, 6, 0, 43, 11, 49)
 
 
 # ---------------------------------------------------------------------- sol de la cour
@@ -547,6 +550,8 @@ def chateau_ruines(v, alea, o):
     fosse(s); enceinte(s); tours(s); chatelet(s); donjon(s); logis(s); chapelle(s); ecuries(s); forge(s); cave(s); cachots(s); puits(s)
     cour(s); eboulis(s)
     s.patiner()
+    import _degats as D
+    D.arbre_couche(v, (25, 1, 22), (6, 7, 17), diametre=3, essence="chene", cime=.72, racines=True, feuillage=.5, percer=True, mousse=.4, lianes=.06)
     pont(s)
     if not o.get("nu"):
         import _chateau_meubles as M
@@ -582,19 +587,45 @@ def chateau_passage(v, alea, o):
         y = 25 - z if z < 10 else 15 if z < 15 else 30 - z
         gaine(X - 1, y - 1, z, X + 1, y + 4, z)
     gaine(1, 14, 8, X + 1, 19, 14)
-    # la bouche : une grotte basse au pied de l'à-pic
-    v.vide(X - 1, 1, 30, X + 1, 3, 35); v.vide(X - 1, 4, 33, X + 1, 6, 35); v.boite(X - 1, 0, 30, X + 1, 0, 35, "coarse_dirt")
-    for x in (X - 2, X + 2):
-        for z in (30, 31, 32):
-            v.boite(x, 0, z, x, 3 if z < 32 else 2, z, "stone")
-    v.boite(X - 2, 4, 30, X + 2, 4, 32, "stone"); v.boite(X - 1, 5, 30, X + 1, 5, 31, "stone")
-    for x, z in ((X - 1, 32), (X, 32), (X + 1, 32), (X - 1, 31), (X + 1, 30), (X, 29)):
-        if v.libre(x, 3, z):
-            v.pose(x, 3, z, "d:mousse_pendante")
-    v.pose(X + 1, 1, 33, "d:rocher[taille=moyen]"); v.pose(X - 1, 1, 34, "d:rocher[taille=petit]")
+    # la bouche : une grotte basse sous un rocher en surplomb, au pied de l'à-pic
+    for x in range(1, 14):
+        for y in range(0, 9):
+            for z in range(25, 35):
+                n3, n1 = s.e(x, z + y)
+                if ((x - 7) / 5.4) ** 2 + ((y - 1.3) / 5.4) ** 2 + ((z - 29.4) / 4.3) ** 2 < 1 + .22 * n1 and v.lire(x, y, z) in (0, 1) and not (x == X and z < 30):
+                    v.pose(x, y, z, "andesite" if s.e(y + 20, z + x)[0] > .9 else "stone")
+    v.vide(X - 1, 1, 30, X + 1, 3, 35); v.vide(X - 2, 1, 33, X + 2, 4, 35); v.boite(X - 1, 0, 30, X + 1, 0, 35, "coarse_dirt")
+    v.pose(X - 1, 3, 30, "stone"); v.pose(X + 1, 1, 31, "stone"); v.pose(X + 1, 3, 32, "stone")
+    for x in range(1, 14):                                                # mousse sur le dessus du rocher
+        for z in range(25, 35):
+            for y in range(8, 0, -1):
+                if v.lire(x, y, z) > 1:
+                    if "stone" in v.nom_de(x, y, z) and s.e(x + 9, z)[0] > .1 and v.lire(x, y + 1, z) < 2:
+                        v.pose(x, y, z, "d:mousse_sol")
+                    break
+    for x in range(X - 2, X + 3):
+        for z in range(31, 35):
+            if v.libre(x, 3, z) and v.lire(x, 4, z) > 1:
+                v.pose(x, 3, z, "d:mousse_pendante")
+    v.pose(X + 1, 1, 34, "d:rocher[taille=moyen]"); v.pose(X - 2, 1, 34, "d:rocher[taille=petit]")
     v.pose(5, 17, 12, "d:mousse_pendante")
     v.conteneur(2, 16, 10, "t5_coffre_fort_ouvert", "east"); v.conteneur(2, 16, 13, "t4_sac_a_dos", "east")
     v.pose(4, 16, 9, "d:gravats[taille=petit]"); v.pose(3, 16, 13, "d:couche_litiere[niveau=1]")
     s.patiner()
     v.entree(X, 35, "south", 1); v.entree(X, 0, "north", 26)
+    v.notes["sol"] = "pilotis"
+
+
+# ---------------------------------------------------------------------- l'esplanade d'arrivée : parking des visiteurs, tables, panneau
+@batiment("chateau_esplanade", "ruine", (32, 6, 18), niveau=2, zones=("chateau",), variantes=1, unique=True, garnir=False,
+          note="esplanade du château : parking des anciens visiteurs, coin pique-nique ; le chemin passe au milieu, le sol reste celui du terrain")
+def chateau_esplanade(v, alea, o):
+    c, m, p = v.conteneur, v.meuble, v.pose
+    m(22, 1, 2, "panneau_affichage", "south"); p(25, 1, 2, "d:banc_parc[facing=south]"); m(27, 1, 2, "poubelle_ville", "south")
+    c(24, 1, 9, "vehicules_pick_up", "north"); c(29, 1, 10, "vehicules_voiture_civile_1_verte", "south"); m(21, 1, 14, "velo_abandonne", "west")
+    m(4, 1, 6, "table_pique_nique", "south"); p(9, 1, 4, "d:banc_parc_casse[facing=west]"); m(3, 1, 9, "poubelle_ville", "east"); m(6, 1, 1, "tronc_couche", "south")
+    c(8, 1, 7, "t2_sac_randonnee", "south"); c(27, 1, 6, "t2_glaciere", "east"); m(5, 1, 13, "panneau_direction", "west")
+    for x, z, t in ((1, 3, "moyen"), (13, 2, "petit"), (31, 3, "moyen"), (20, 16, "petit"), (2, 12, "petit"), (30, 16, "moyen")):
+        p(x, 1, z, "d:rocher[taille=%s]" % t)
+    v.entree(18, 17, "south", 1)
     v.notes["sol"] = "pilotis"

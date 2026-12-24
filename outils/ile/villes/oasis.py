@@ -82,6 +82,14 @@ def amenager(T, poses):
     dist, bruit = _creuser(T, rg)
     S = Sol(T)
     I = B.ID
+    cote = {"n": "north", "e": "east", "s": "south", "w": "west"}
+
+    def objet(x, z, nom, face="s", grand=False):
+        if grand:
+            return S.grand(x, z, nom, cote.get(face, face))
+        if nom.startswith("u:"):
+            return S.objet(x, z, nom, face, poseur=lambda v: v.pose(6, 1, 6, nom + "[facing=%s]" % cote[face]))
+        return S.objet(x, z, "=" + nom if "[" in nom and nom[0] != "=" else nom, cote.get(face, face))
 
     def eau_a(x, z):
         return dist[z - z0, x - x0] if x0 <= x < x1 and z0 <= z < z1 else 99
@@ -105,7 +113,7 @@ def amenager(T, poses):
     def caser(x, z, nom, face, grand=False, r=3):
         for q in range(r + 1):
             for a, b in sorted({(a, b) for a in range(-q, q + 1) for b in range(-q, q + 1) if max(abs(a), abs(b)) == q}):
-                if (S.grand if grand else S.objet)(x + a, z + b, nom, face):
+                if objet(x + a, z + b, nom, face, grand):
                     return True
         print("[oasis] pas de place pour", nom, x, z)
         return False
@@ -129,7 +137,7 @@ def amenager(T, poses):
                 n[z + 2048, x + 2048] = 0
                 S.pts.append((x, S.haut(x, z), z, I(nom))); S.pris.add((x, z))
             else:
-                S.objet(x, z, nom, f)
+                objet(x, z, nom, f)
 
     # ---------------------------------------------------------------- palmeraie : d'abord les palmiers choisis, puis un semis serré près de l'eau
     pieds = []
@@ -162,7 +170,7 @@ def amenager(T, poses):
             elif u < .78:
                 planter(a, b, modele("buisson", int(rg.integers(len(FICHES["buisson"]))), int(rg.integers(4))))
             else:
-                S.objet(a, b, "d:palme_seche[facing=%s,au_sol=true]" % SENS[int(rg.integers(4))], "s")
+                objet(a, b, "d:palme_seche[facing=%s,au_sol=true]" % SENS[int(rg.integers(4))], "s")
     for z in range(z0 + 1, z1 - 1):
         for x in range(x0 + 1, x1 - 1):
             b, i, j = bruit[z - z0, x - x0], z + 2048, x + 2048

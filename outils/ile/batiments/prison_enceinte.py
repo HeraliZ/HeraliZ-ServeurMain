@@ -39,7 +39,6 @@ def prison_mur_droit(v, alea, o):
         v.conteneur(21, RONDE + 1, 9, "t3_caisse_police", "south")
     if k == 2:
         v.meuble(9, RONDE + 1, 11, "sacs_sable", "south"); v.meuble(10, RONDE + 1, 11, "sacs_sable", "south"); v.meuble(11, RONDE + 1, 11, "sacs_sable", "south")
-    v.usure(0, 2, 9, 27, RONDE - 1, 12, BET, LISSE, 0.05)
     v.entree(14, 2, "north", 1, False); v.entree(1, 10, "west", RONDE + 1, False)
 
 

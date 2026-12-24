@@ -4,7 +4,8 @@
 
 Lancé par le workflow « Nouvelle carte » après outils/ile/eclairer.py, dans le même dossier (serveur et monde déjà prêts) ; un dossier vide est préparé
 pareil (127.0.0.1, aucun secret). Les réglages de la carte (dossier depot/ de l'archive) remplacent ceux du dépôt dans ce serveur d'essai seulement.
-Contrôles : chaque commande acceptée ; autant de salles, d'extractions, d'arrivées, de points T7 et de territoires dans les listes que dans le lot ; une
+Avant le lot, deux régions WorldGuard d'une « ancienne carte » sont retirées comme le fait outils/carte_loot.py ; après lui, seule la protection de toute la
+carte doit rester. Contrôles : chaque commande acceptée ; autant de salles, d'extractions, d'arrivées, de points T7 et de territoires dans les listes que dans le lot ; une
 porte et des conteneurs pleins dans chaque salle à carte ; 60 arrivées de joueurs tirées au hasard. Code 1 si quelque chose ne va pas ; l'archive et le
 monde éclairé ne sont jamais modifiés (le monde d'essai, si : drapeaux posés, salles déclarées)."""
 import argparse
@@ -17,11 +18,32 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RACINE / "outils"))
 import banc_charge  # noqa: E402
+import carte_loot  # noqa: E402
 import demarrage_essai  # noqa: E402
 
 REFUS = re.compile(r"Unknown or incomplete command|Incorrect argument|<--\[HERE\]|Expected |Invalid |not loaded|Impossible|[Rr]efus|[Ii]nconnu|introuvable|"
                    r"[Aa]ucune? (?:porte|conteneur|zone|point|place)|trop (?:grand|loin|près|petit)|n'existe pas|déjà pris|An unexpected error|"
                    r"zone\.cmd\.drapeau_[a-z_]+", re.I)                  # refus des territoires : la console n'a que la clé du texte
+# ce qu'un serveur pourrait avoir gardé de l'ancienne carte : un carré sans combat, et une région fille
+VIEILLES_REGIONS = """regions:
+    __global__:
+        flags: {passthrough: deny}
+        type: global
+        priority: 0
+    zone-calme:
+        min: {x: -760.0, y: -64.0, z: 760.0}
+        max: {x: -560.0, y: 319.0, z: 960.0}
+        flags: {pvp: deny, chest-access: deny, interact: deny}
+        type: cuboid
+        priority: 5
+    vieux_bunker:
+        min: {x: 100.0, y: -64.0, z: 100.0}
+        max: {x: 200.0, y: 319.0, z: 200.0}
+        flags: {entry: deny}
+        parent: zone-calme
+        type: cuboid
+        priority: 6
+"""
 TETE = re.compile(r"^\[[^\]]*\]\s*(?:\[[^\]]*\]\s*)*:?\s*")
 
 
@@ -67,6 +89,10 @@ def main():
         if f.name != "heralisz_train.dat":
             f.unlink()
     lots = ouvrir(carte, d, monde)
+    regions = d / "plugins/WorldGuard/worlds" / monde / "regions.yml" if list((d / "plugins").glob("worldguard*.jar")) else None
+    if regions:
+        regions.parent.mkdir(parents=True, exist_ok=True)
+        regions.write_text(VIEILLES_REGIONS, encoding="utf-8")
     if a.lot not in lots:
         sys.exit("[lot] « %s » absent de l'archive (%s)" % (a.lot, ", ".join(lots) or "aucun lot"))
     cmds = [l.strip().lstrip("/") for l in lots[a.lot].splitlines() if l.strip() and not l.strip().startswith("#")]
@@ -92,12 +118,24 @@ def main():
         r = [TETE.sub("", l).rstrip() for l in s.depuis(i) if not re.search(r"\] ?(?:WARN|ERROR)|^\s+at ", l)]
         return [l for l in r if l and not l.startswith("[")]
 
+    def nommees():
+        return [n for n, _ in carte_loot.regions_worldguard(regions.read_text(encoding="utf-8")) if n != "__global__"]
+
+    for c in ["rg remove -w %s -u %s" % (monde, n) for n in nommees()] if regions else []:
+        rapport += ["> " + c] + ["    " + l[:300] for l in jouer(c, 10, 1.0)]
     for c in cmds:
         r = jouer(c)
         mal = [l for l in r if REFUS.search(l)]
         if mal or not r:
             faux.append("%s -> %s" % (c, " | ".join(mal)[:260] if mal else "aucune réponse"))
         rapport += ["> " + c] + ["    " + l[:300] for l in r[:6]]
+    if regions:                                                      # le fichier de WorldGuard après le lot : plus de région nommée, et la protection demandée
+        rapport += ["", "== régions WorldGuard"] + ["    " + l[:300] for l in jouer("rg save -w " + monde, 10, 4.0)]
+        g = dict(carte_loot.regions_worldguard(regions.read_text(encoding="utf-8"))).get("__global__", "")
+        voulus = ["%s: %s" % m for m in (re.findall(r"^rg flag __global__ -w \S+ (\S+) (\S+)$", "\n".join(cmds), re.M))]
+        rapport += ["    __global__ " + g]
+        faux += ["région de l'ancienne carte encore là : " + n for n in nommees()] + ["protection de la carte incomplète : " + v for v in voulus if v not in g]
+        comptes.append("protection de la carte %d règles sur %d, anciennes régions restantes %d" % (sum(v in g for v in voulus), len(voulus), len(nommees())))
     # autant d'éléments dans les listes que dans le lot
     def compte(motif):
         return sum(1 for c in cmds if re.search(motif, c))

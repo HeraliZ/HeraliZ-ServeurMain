@@ -243,4 +243,5 @@ if __name__ == "__main__":
         o = onduler(T, np.unpackbits(np.load(ICI / "cache/occupe_plan.npz")["pris"]).reshape(T["h"].shape).astype(bool)); print("côtes et ruisseaux ondulés (sens, ligne, début, longueur) :", o); c += len(o)
     if "nappes" in sys.argv:
         r = ICI / "cache/crateres.npz"; k_, d, e = nappes(T, np.unpackbits(np.load(r)["crat"]).reshape(T["h"].shape) if r.exists() else None); c += k_; print("sol : cases changées", k_, "; cases seules ou par deux :", d, "->", e)
-    if k or f_ or c or p: np.savez_compressed(ICI / "terrain.npz", **T)
+    out = next((w.split("=", 1)[1] for w in sys.argv if w.startswith("sortie=")), "terrain.npz")          # sortie=cache/terrain_neuf.npz : essai, terrain.npz n'est pas touché
+    if k or f_ or c or p: np.savez_compressed(ICI / out, **T); print("écrit :", out)

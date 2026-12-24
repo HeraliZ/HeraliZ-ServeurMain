@@ -6,6 +6,7 @@ VOIES = [{"classe": "chemin", "points": [[-1141.3, 1200.1], [-1141.0, 1206.0], [
 POSES = [
     ["chateau_ruines", 0, -1124, 1184, 1, {"y": 130}],
     ["chateau_passage", 0, -1053, 1210, 3, {"y": 90}],
+    ["chateau_esplanade", 0, -1142, 1198, 1, {"y": 130}],
 ]
 
 

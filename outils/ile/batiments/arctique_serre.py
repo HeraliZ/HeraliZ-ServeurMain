@@ -51,7 +51,7 @@ def arctique_serre(v, alea, o):
         for z in range(z0 + 1, z1):
             if v.lire(x, y + 1, z) != 1:
                 continue
-            terre = v.nom_de(x, y, z).split(":")[1] in ("rooted_dirt", "podzol")
+            terre = v.nom_de(x, y, z).split("[")[0].split(":")[1] in ("rooted_dirt", "podzol")
             f = (x - 14) / 5.0 + gel[z, x] * 0.5                          # < 0 : gelé ; > 0 : vivant
             if f < -0.1:
                 r = alea.random()
@@ -67,22 +67,16 @@ def arctique_serre(v, alea, o):
                     v.pose(x, y + 1, z, "fern")
                 elif r < 0.66:
                     v.plante(x, y + 1, z, "tall_grass")
-                elif r < 0.80 and x > 17:
-                    v.pose(x, y + 1, z, "azalea")
-                elif r < 0.88:
-                    v.pose(x, y + 1, z, "azalea_leaves[persistent=true]")
-                    if x > 20 and v.lire(x, y + 2, z) == 1:
-                        v.pose(x, y + 2, z, "azalea_leaves[persistent=true]")
+                elif r < 0.78:
+                    v.pose(x, y + 1, z, "azalea" if r < 0.73 else "flowering_azalea")
+                elif r < 0.88 and v.lire(x, y + 2, z) == 1:
+                    v.pose(x, y + 1, z, "big_dripleaf_stem[facing=south]"); v.pose(x, y + 2, z, "big_dripleaf[facing=south,tilt=none]")
     for x in range(17, x1):                                              # les plantes grimpent au mur du fond et sous le faîtage
         n = int(3 + gel[4, x] * 2 + (x - 17) * 0.35)
         for k in range(max(0, n)):
             yy = y + 9 - k
             if yy > y + 1 and v.lire(x, yy, z0 + 1) == 1:
                 v.pose(x, yy, z0 + 1, "vine[south=false,north=true]")
-        if alea.random() < 0.45 and v.lire(x, y + 9, z0 + 2) == 1:
-            for k in range(int(alea.integers(1, 4))):
-                if v.lire(x, y + 9 - k, z0 + 2) == 1:
-                    v.pose(x, y + 9 - k, z0 + 2, "azalea_leaves[persistent=true]")
     # ------------------------------------------------------------------ verrière crevée à l'ouest
     for x in range(x0, 14):
         for z in range(z0 + 2, z1 + 1):

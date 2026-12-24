@@ -622,8 +622,9 @@ def extractions(I, B, radio):
         I.T["foret"][a, b] = avant
         return False
 
-    # aucune ville à plus de VILLE_MAX blocs d'une extraction (Silo et Arctique : montagnes et côte raide) : règles de moins en moins strictes, la clairière est faite exprès
-    for q in sorted((q for q in I.lieux if q["sorte"] == "zone" and q["genre"] != "mer"), key=lambda q: -min((math.hypot(q["x"] - a, q["z"] - b) for a, b in out), default=1e9)):
+    # aucune ville de la grande île à plus de VILLE_MAX blocs d'une extraction (Silo : montagnes) : règles de moins en moins strictes, la clairière est faite exprès. L'Arctique est
+    # de l'autre côté de la mer : la côte d'en face à cette distance, c'est Belcourt ou la piste de l'aérodrome ; on en revient par le pont, comme sur l'ancienne carte
+    for q in sorted((q for q in I.lieux if q["sorte"] == "zone" and I.grande[I.i(q["x"], q["z"])]), key=lambda q: -min((math.hypot(q["x"] - a, q["z"] - b) for a, b in out), default=1e9)):
         if min((math.hypot(q["x"] - a, q["z"] - b) for a, b in out), default=1e9) <= VILLE_MAX:
             continue
         D = np.hypot(X - q["x"], Z - q["z"])
@@ -670,8 +671,9 @@ def nommer_extractions(I, pts):
 
 
 # ------------------------------------------------------------------------------------------------ 6. arrivées de la borne
-def arrivees(I, terr, radio, froid, reg):
-    """Zones d'arrivée : rivages et bois tranquilles, sans ville, sans loot ni zone dangereuse à côté (les règles de la borne), à portée de marche des villes faciles."""
+def arrivees(I, terr, radio, froid, reg, ext):
+    """Zones d'arrivée : rivages et bois tranquilles, sans ville, sans loot ni zone dangereuse à côté (les règles de la borne), à portée de marche des villes faciles ; jamais
+    contre une zone d'extraction, que la borne ne regarde pas : on n'arrive pas les mains vides au milieu de ceux qui repartent chargés."""
     pas = 8
     zz, xx = np.mgrid[pas // 2:COTE:pas, pas // 2:COTE:pas]
     X, Z = xx - DEMI, zz - DEMI
@@ -702,6 +704,7 @@ def arrivees(I, terr, radio, froid, reg):
         if n >= 3 or q["sorte"] == "lieu" and q["genre"] == "bunker":
             dur = np.minimum(dur, d)
     cote = nd.distance_transform_edt(~I.mer)[zz, xx]
+    sortie = np.min([np.hypot(X - e[2], Z - e[4]) for e in ext], 0) if ext else np.full(X.shape, 1e9)
     out = []
     note0 = lisse(1000, 300, facile) * 0.7 + lisse(150, 420, dur) * 0.8 + 0.8 * lisse(150, 50, cote) - 0.9 * lisse(110, 140, I.s[zz, xx])
     pris = np.zeros((0, 2))
@@ -712,7 +715,7 @@ def arrivees(I, terr, radio, froid, reg):
         part = nd.convolve(chance.astype(f32), dis / dis.sum(), mode="constant")
         while len(out) < combien:
             d = np.min(np.hypot(X[..., None] - pris[:, 0], Z[..., None] - pris[:, 1]), -1) if len(pris) else np.full(X.shape, 1e9)
-            n = np.where((part > 0.42) & (d > 2.1 * ray + 90) & (cote < bord), note0 + part + 0.5 * lisse(200, 800, d), -1)
+            n = np.where((part > 0.42) & (d > 2.1 * ray + 90) & (cote < bord) & (sortie > ray + 90), note0 + part + 0.5 * lisse(200, 800, d), -1)
             i, j = np.unravel_index(int(np.argmax(n)), n.shape)
             if n[i, j] < 0.9:
                 break
@@ -1219,6 +1222,8 @@ def apres_regions(S, monde, poses):
     t += ["- %d %d %d : %s, pas déclaré par son programme" % (*p, vrais[p]) for p in dehors[:20]]
     l = json.loads(poses.read_text(encoding="utf-8"))
     vus = controles.voie_libre(cm, monde, l) + controles.routes_ouvertes(cm, monde, l) + controles.salles_fermees(cm, monde, l) + controles.batiments_accessibles(cm, monde, l)
+    if (S / "points.json").exists():
+        vus += controles.points_du_lot(cm, monde, json.loads((S / "points.json").read_text(encoding="utf-8")))
     f = S / "controle.txt"
     ecrire(f, (f.read_text(encoding="utf-8") if f.exists() else "").rstrip("\n") + "\n" + "\n".join(t + vus) + "\n")
     print("\n".join(t[1:3] + vus))
@@ -1270,7 +1275,7 @@ def main():
         tmp.write_bytes(pickle.dumps(dict(I.plan, T={k: v for k, v in I.T.items() if not k.startswith("_")}), 4))
         tmp.replace(o.terrain)
     drapeaux = [(z["id"], *place_du_drapeau(I, B, PLAN.ZONE[z["id"]])) for z in terr]
-    arr, part = arrivees(I, terr, radio, froid, {"villes": 200, "loot": 40})
+    arr, part = arrivees(I, terr, radio, froid, {"villes": 200, "loot": 40}, ext)
     chambres = salles(I)
     bunkers = portes_de_bunker(I, B)
     t7 = points_t7(I, B, chambres)

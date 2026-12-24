@@ -1510,7 +1510,7 @@ def sur_route(v, nom, rue, d, **o):
 
 
 def au_ras(v, styles=("mitoyen", "centre", "commerce", "public"), loin=10.5):
-    """Après W.hauteurs : les façades sur rue s'ouvrent exactement au niveau du trottoir devant leur porte. Les autres maisons, si la rue est à moins de huit blocs de leur porte, restent à une marche d'elle
+    """Après W.hauteurs : les façades sur rue s'ouvrent exactement au niveau du trottoir devant leur porte. Les autres maisons, si la rue est à moins de treize blocs de leur porte, restent à une marche d'elle, un peu plus si elle est loin
     (jamais deux blocs au-dessus ou au-dessous) ; le jardin de derrière rattrape la pente (seuil_arriere)."""
     voie = np.isin(v.zv, (1, 2, 3))
     for b in v.b:
@@ -1534,8 +1534,9 @@ def au_ras(v, styles=("mitoyen", "centre", "commerce", "public"), loin=10.5):
                 m = float(np.floor(r + .3))
             else:
                 continue
-        elif k <= 8.5:
-            bas, haut = (r - .6, r + 1.15) if k <= 4.5 else (r - 1.0, r + 1.6)
+        elif k <= 12.5:
+            loin_ = max(0.0, k - 4.5)
+            bas, haut = r - .6 - .07 * loin_, r + 1.15 + .11 * loin_
             m = float(b["_marche"])
             if bas <= m <= haut:
                 continue

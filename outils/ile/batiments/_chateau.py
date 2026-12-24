@@ -66,6 +66,14 @@ class Ruine:
                 x, z = (t, fixe + k) if axe == "x" else (fixe + k, t)
                 ext = k == (0 if dehors < 0 else ep - 1)
                 s.colonne(x, z, y0, h)
+                if h >= 1:
+                    s.colonne(x, z, y0, 1, CB)
+                if ext:                                               # pied en fruit et cordon sous le parapet
+                    a, c = (x, z + dehors) if axe == "x" else (x + dehors, z)
+                    if h >= 2:
+                        s.socle(a, c, ("south" if dehors < 0 else "north") if axe == "x" else ("east" if dehors < 0 else "west"))
+                    if lp[i] == 0:
+                        s.bandeau(a, haut, c)
                 if lp[i] and not ext:                                 # la brèche montre le cœur du mur : des moellons
                     s.colonne(x, z, max(1, h - 1), h, CB)
                 if ext and creneaux and lp[i] == 0:
@@ -79,6 +87,16 @@ class Ruine:
                 elif lp[i] and h > 1 and s.e(x, z)[1] > .9:
                     s.v.pose(x, h + 1, z, DALC)
         return dict(zip(range(a0, a1 + 1), lp))
+
+    def socle(s, x, z, f, y=1):
+        """Pied de mur en fruit : une marche de moellons contre le mur (f : vers le mur)."""
+        if s.v.dedans(x, y, z) and s.v.libre(x, y, z) and s.v.lire(x, y - 1, z) != 1 and s.e(x, z)[1] < 1.0:
+            s.v.pose(x, y, z, esc(f, False, "cobblestone"))
+
+    def bandeau(s, x, y, z):
+        """Cordon de pierre en saillie, usé par endroits."""
+        if s.v.dedans(x, y, z) and s.v.libre(x, y, z) and s.e(x, z)[1] < 1.15:
+            s.v.pose(x, y, z, "stone_brick_slab[type=top]")
 
     def meurtriere(s, x, y, z, face, prof=3):
         """Fente d'un bloc de large et deux de haut, ébrasée vers l'intérieur."""
@@ -103,6 +121,15 @@ class Ruine:
                 h = int(round(haut - m - (max(0, n3) * 1.2 * erode if m <= 0 else .8 * n1)))
                 if d > r - ep:
                     s.colonne(x, z, y0, h)
+                    if h >= 1:
+                        s.colonne(x, z, y0, 1, CB)
+                    if d > r - .75:                                    # corbeaux sous la couronne, pied en fruit
+                        f = ("west" if x > cx else "east") if abs(x - cx) >= abs(z - cz) else ("north" if z > cz else "south")
+                        a, c = x - VEC[f][0], z - VEC[f][1]
+                        if math.hypot(a - cx, c - cz) > r + .35 and v.dedans(a, 1, c):
+                            s.socle(a, c, f)
+                            if h >= haut and v.libre(a, haut, c):
+                                v.pose(a, haut, c, esc(f, True))
                     if d > r - .75 and creneaux and m <= 0 and h >= haut:
                         a = int(round(math.degrees(math.atan2(z - cz, x - cx)) / 22.5))
                         v.pose(x, h + 1, z, PB)

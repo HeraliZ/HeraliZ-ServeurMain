@@ -35,7 +35,12 @@ def arctique_carburant(v, alea, o):
     v.boite(2, -3, 3, 28, 0, 31, BP)
     v.boite(3, -1, 4, 27, -1, 30, "d:beton_piste"); v.vide(3, 0, 4, 27, 8, 30)
     v.murs(2, 1, 3, 28, 1, 31, BP)
-    v.usure(3, -1, 4, 27, -1, 30, "d:beton_piste", TASSEE, 0.35)
+    nb = bruit(v, (v.p, v.l), 4.0)                                       # la neige est entrée par l'ouest et le nord : pleine au pied du muret, puis de plus en plus mince
+    for x in range(3, 28):
+        for z in range(4, 31):
+            e = 9 - 2.0 * min(x - 3, (z - 4) * 1.4) + 2.2 * nb[z, x]
+            if e >= 1:
+                v.pose(x, 0, z, COUCHE % int(min(6, e)))
     for x, z in ((2, 17), (28, 17)):                                     # marches par-dessus le muret
         for zz in (17, 18):
             v.pose(x, 1, zz, TL)

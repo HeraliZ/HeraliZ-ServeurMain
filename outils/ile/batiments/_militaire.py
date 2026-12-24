@@ -231,6 +231,8 @@ def porte_salle(v, x, y, z, porte_, face, nom, boite, lecteur=None):
     """Porte à carte de plusieurs cases dans un mur déjà fait, avec son lecteur, et la salle derrière (aides communes : _salles.py)."""
     from _salles import porte_a_carte, salle
     porte_a_carte(v, x, y, z, porte_, face, lecteur=lecteur)
+    if porte_ != "vault_door" and (x, y, z) in v.donnees:             # sans « modelType », le jeu dessine l'ancien modèle de la porte, tourné d'un quart (vu en jeu, 24/12)
+        v.donnees[(x, y, z)].update(modelType="modern", skin="default")
     salle(v, nom, boite)
 
 

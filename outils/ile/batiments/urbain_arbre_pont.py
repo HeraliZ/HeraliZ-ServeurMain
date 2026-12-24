@@ -6,8 +6,62 @@ from registre import batiment
 RUE = 20                                                               # de façade à façade
 
 
+def rien_en_l_air(v):
+    """Aucun bloc de l'arbre sans appui : une branche garde ce qui touche le tronc par une face, ou ce qui repose sur un toit, un plancher ou un mur ; le reste (et le lierre qui y pendait) s'en va. Rend le nombre de blocs ôtés."""
+    import blocs as B
+    import numpy as np
+    from scipy import ndimage as nd
+    noms = [n or "" for n in B.NOMS]
+    bois = np.array([any(q in n for q in ("_log", "_wood", "mangrove_roots")) for n in noms])
+    feuille = np.array(["_leaves" in n for n in noms])
+    plein = np.array([i > 1 and bool(n) and bool(B.DEFS[n.split("[")[0]].get("plein")) for i, n in enumerate(noms)])
+    a, ote = v.a, 0
+    for famille in (bois, feuille):
+        m = famille[a]
+        lab, k = nd.label(m)
+        if not k:
+            continue
+        appui = plein[a] & ~m
+        touche = np.zeros(a.shape, bool)
+        for axe, sens in ((0, 1), (0, -1), (1, 1), (1, -1), (2, 1), (2, -1)):
+            q = np.roll(appui, sens, axe)
+            q[tuple((0 if sens > 0 else -1) if e == axe else slice(None) for e in range(3))] = False
+            touche |= q
+        taille = np.bincount(lab.ravel(), minlength=k + 1)
+        taille[0] = 0
+        tenu = np.unique(lab[touche & m])
+        garde = np.zeros(k + 1, bool)
+        garde[tenu] = True
+        if famille is bois:
+            garde[taille.argmax()] = True
+        garde[0] = True
+        t = ~garde[lab]
+        ote += int(t.sum())
+        a[t] = 1
+    cote = {"north": (0, -1, 0), "south": (0, 1, 0), "west": (0, 0, -1), "east": (0, 0, 1), "up": (1, 0, 0)}
+    for _ in range(12):                                                # lierre : une face posée contre un bloc plein, ou la même face sur la liane du dessus
+        n = 0
+        for y, z, x in np.argwhere(np.isin(a, [i for i, q in enumerate(noms) if q.startswith("minecraft:vine")])):
+            faces = [f for f in cote if f + "=true" in noms[a[y, z, x]]]
+            ok = False
+            for f in faces:
+                dy, dz, dx = cote[f]
+                Y, Z, X = y + dy, z + dz, x + dx
+                if 0 <= Y < a.shape[0] and 0 <= Z < a.shape[1] and 0 <= X < a.shape[2] and (plein[a[Y, Z, X]] or feuille[a[Y, Z, X]]):
+                    ok = True
+                elif f != "up" and y + 1 < a.shape[0] and noms[a[y + 1, z, x]].startswith("minecraft:vine") and f + "=true" in noms[a[y + 1, z, x]]:
+                    ok = True
+            if not ok:
+                a[y, z, x] = 1
+                n += 1
+        ote += n
+        if not n:
+            break
+    return ote
+
+
 def murs_nus(v, al, z0, z1, part=.85):
-    """Volets fermés et lierre sur les deux grands murs aveugles d'un immeuble (est et ouest)."""
+    """Fenêtres et lierre sur les deux grands murs aveugles d'un immeuble (est et ouest) : une sur deux a ses volets fermés, l'autre les a ouverts, store baissé derrière."""
     import blocs as B
     plein = lambda x, y, z: v.dedans(x, y, z) and v.lire(x, y, z) > 1 and B.DEFS[B.base(v.nom_de(x, y, z))].get("plein")  # noqa: E731
     for cote, sens, attache in (("west", 1, "east"), ("east", -1, "west")):
@@ -20,13 +74,20 @@ def murs_nus(v, al, z0, z1, part=.85):
                         if k:
                             mur[z, y] = x + sens * (k - 1)              # case libre juste devant le mur
                         break
-        bois = ("spruce_trapdoor", "dark_oak_trapdoor")[int(al.integers(2))]
-        pris = set()
-        for za in (z0 + 4, z0 + 13):
+        bois = ("spruce_trapdoor", "spruce_trapdoor", "dark_oak_trapdoor")[int(al.integers(3))]
+        pris, tour = set(), int(al.integers(2))
+        for ka, za in enumerate((z0 + 4, z0 + 13)):
             for e in range(5):
                 c = [(za + i, 2 + 4 * e + j) for i in (0, 1) for j in (0, 1)]
                 if al.random() < part and all(q in mur for q in c) and all(mur[q] == mur[c[0]] and v.libre(mur[q], q[1], q[0]) for q in c):
-                    for z, y in c:
+                    battants = [(za + i, 2 + 4 * e + j) for i in (-1, 2) for j in (0, 1)]
+                    if (ka + e + tour) % 2 == 0 and all(q in mur and mur[q] == mur[c[0]] and v.libre(mur[q], q[1], q[0]) for q in battants):
+                        for z, y in c:
+                            v.pose(mur[z, y], y, z, "d:store_venitien[facing=%s]" % cote)
+                        c = battants + c
+                    else:
+                        battants = c
+                    for z, y in battants:
                         v.pose(mur[z, y], y, z, "%s[facing=%s,half=bottom,open=true]" % (bois, cote))
                     pris.update(c)
         for _ in range(4):                                             # langues de lierre qui montent du sol
@@ -71,6 +132,7 @@ def arbre_pont(v, al, o):
     v.pose(18, 6, 24, "d:gravats[taille=petit]")
     murs_nus(v, al, za, za + 19)
     murs_nus(v, al, zb, zb + 19)
+    rien_en_l_air(v)
     for x, z, f in ((4, 10, "north"), (19, 11, "north")):
         if v.libre(x, 1, z):
             v.conteneur(x, 1, z, ["t1_sacs_poubelle", "t2_caisse_outils"][x > 9], f)

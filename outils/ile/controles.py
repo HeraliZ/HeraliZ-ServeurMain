@@ -4,6 +4,7 @@
   routes_ouvertes          une voiture passe-t-elle partout entre les villes ?
   salles_fermees           entre-t-on dans une salle à carte sans sa carte ?
   batiments_accessibles    arrive-t-on à pied à une porte de chaque bâtiment ?
+  points_du_lot            drapeaux, extractions, warps, coffres T7 et recycleurs : bien posés, sur un sol, à l'air libre quand il le faut ?
 
 Ils disent où regarder, ils ne corrigent rien. cm : outils/carte_monde.py (lecture des régions) ; monde : dossier qui contient region/ ; poses : sorties/poses.json."""
 import json
@@ -288,3 +289,40 @@ def batiments_accessibles(cm, monde, poses):
             if l:
                 out.append("- %s (%s) vers %d %d %d : aucun chemin à pied jusqu'à sa porte" % (p["nom"], p["ville"], *l[0]))
     return ["", "Bâtiments où l'on entre à pied : %d sur %d" % (n - len(out), n)] + out
+
+
+def points_du_lot(cm, monde, pts):
+    """Les places du lot de commandes, relues dans les vrais blocs : le terrain a pu changer depuis leur choix, un bâtiment ou une plante s'y poser. pts : points.json de jeu.py."""
+    def bas(n):                                                      # on marche dans la case, ou dessus (« couche_herbe » a l'air d'une plante : à regarder avant PASSE)
+        return bool(re.search(r":couche_|:snow$|_slab$|_stairs$|_dalle$|_escalier$", n))
+
+    def plein(n):
+        return not bas(n) and not PASSE.search(n) and not OUVRE.search(n)
+    l = [("drapeau", i, x, y, z) for i, x, y, z, _ in pts.get("drapeaux", [])] + [("extraction", i, x, y, z) for i, _, x, y, z in pts.get("extractions", [])]
+    l += [("warp", i, x, y, z) for i, _, x, y, z, _ in pts.get("warps", [])] + [("coffre T7", i, x, y, z) for i, _, x, y, z, _ in pts.get("t7", [])]
+    l += [("recycleur", q, x, y, z) for x, y, z, _, _, q in pts.get("recycleurs", [])]
+    bloc = VraisBlocs(cm, monde).charger({(math.floor(x) >> 4, math.floor(z) >> 4) for _, _, x, _, z in l})
+    if not bloc.c:
+        return []
+    out = []
+    for quoi, nom, x, y, z in l:
+        x, z, k = math.floor(x), math.floor(z), math.ceil(y - 0.01)
+        ici, sous = bloc(x, k, z), bloc(x, k - 1, z)
+        if quoi == "recycleur":
+            mal = "" if "recycleur" in ici else "pas de recycleur (%s)" % ici
+        elif not plein(sous) and not bas(sous):
+            mal = "rien dessous (%s)" % sous
+        elif quoi == "drapeau":
+            haut = [bloc(x, k + h, z) for h in range(1, 6)]
+            mal = "place prise (%s)" % ici if not re.search(r":(?:air|cave_air|grass|fern|dead_bush|tall_grass)$", ici) else "mât dans %s" % next(n for n in haut if plein(n)) if any(map(plein, haut)) else ""
+        elif plein(ici) or quoi == "coffre T7" and bas(ici):
+            mal = "dans %s" % ici
+        elif quoi != "coffre T7" and (plein(bloc(x, k + 1, z)) or ici == "minecraft:water"):
+            mal = "tête dans %s" % bloc(x, k + 1, z) if ici != "minecraft:water" else "dans l'eau"
+        else:
+            toit = next((bloc(x, h, z) for h in range(k + 1, min(319, k + 60)) if plein(bloc(x, h, z)) or bas(bloc(x, h, z))), None) if quoi == "extraction" else None
+            mal = "pas à ciel ouvert (%s)" % toit if toit else ""
+        if mal:
+            out.append("- %s %s en %d %d %d : %s" % (quoi, nom, x, k, z, mal))
+    n = Counter(q[0] for q in l)
+    return ["", "Places du lot relues dans les vrais blocs : %s ; %d à revoir" % (", ".join("%s %d" % q for q in n.items()), len(out))] + out

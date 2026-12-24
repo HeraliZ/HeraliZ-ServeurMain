@@ -12,7 +12,7 @@ import numpy as np  # noqa: E402
 import scipy.ndimage as nd  # noqa: E402
 
 O = 2048
-X0, Z0, X1, Z1 = -1785, -30, -1575, 112                              # fenêtre des aménagements
+X0, Z0, X1, Z1 = -1785, -30, -1575, 118                              # fenêtre des aménagements
 VOIES = []
 POSES = [["avion_ecrase_cabine", 0, -1678, 30, 3, {"y": 80, "route": 1}], ["avion_ecrase_nez", 0, -1637, 32, 3, {"y": 79, "route": 1}], ["avion_ecrase_queue", 0, -1709, 1, 0, {"y": 78, "route": 1}],
          ["avion_ecrase_aile", 0, -1668, -6, 3, {"y": 80, "route": 1}], ["avion_ecrase_bout_aile", 0, -1690, 66, 1, {"y": 79, "route": 1}], ["avion_ecrase_reacteur", 0, -1757, 48, 3, {"y": 63, "route": 1}]]
@@ -21,8 +21,9 @@ SILLONS = [([(-1707, 58), (-1698, 57), (-1688, 54), (-1680, 51), (-1673, 50)], 4
            ([(-1707, 44), (-1702, 34), (-1699, 25)], 3.4, 0.5, 1.0), ([(-1768, 55), (-1761, 54), (-1754, 54)], 2.4, 0.4, 1.0)]
 # sol remis à plat sous les morceaux : rectangle, hauteur
 ASSISES = [((-1674, 44, -1648, 56), 80), ((-1635, 37, -1617, 49), 79), ((-1705, 0, -1693, 26), 78), ((-1666, 2, -1648, 26), 80), ((-1756, 49, -1742, 59), 63)]
-VUES = [["arrivee", -1604, "+1.7", 63, 72, -3], ["cabine_eventree", -1662, "+1.7", 69, 186, 0], ["dans_la_cabine", -1670.5, 83.62, 49.5, 270, 2], ["soute", -1677.5, 80.62, 50.5, 270, 0], ["queue", -1684, "+2", 38, 143, -8],
-        ["plage", -1752, "+2.4", 84, 62, -2]]
+SENTIERS = [[(-1619, 60), (-1629, 63), (-1636, 65), (-1643, 68)], [(-1610, 116), (-1613, 104), (-1621, 91), (-1631, 80), (-1640, 73)]]      # du chemin ; du sud, dans la suite du sentier des petits lieux
+VUES = [["arrivee", -1603, "+1.7", 61, 140, -4], ["cabine_eventree", -1662, "+1.7", 69, 186, 0], ["dans_la_cabine", -1670.5, 83.62, 49.5, 270, 2], ["soute", -1677.5, 80.62, 50.5, 270, 0], ["queue", -1688, "+2", 45, 160, -6],
+        ["plage", -1776, 66.5, 64, 283, 2]]
 
 
 def _relief(T):
@@ -73,8 +74,12 @@ def _relief(T):
         T["mat"][c][k] = M.BOUE
     for (a, b, d, e), _ in ASSISES:
         coupe |= (xx > a - 6) & (xx < d + 6) & (zz > b - 6) & (zz < e + 6)
+    coupe |= (xx > -1652) & (xx < -1621) & (zz > 63) & (zz < 78) | (xx > -1624) & (xx < -1604) & (zz > 49) & (zz < 58)      # campement ; du chemin, on aperçoit le nez
+    for (a, b), (d, e) in [q for l in SENTIERS for q in zip(l[:-1], l[1:])]:                                  # et les sentiers qui y mènent
+        t = np.clip(((xx - a) * (d - a) + (zz - b) * (e - b)) / max((d - a) ** 2 + (e - b) ** 2, 1), 0, 1)
+        coupe |= np.hypot(xx - a - t * (d - a), zz - b - t * (e - b)) < 3.5
     T["foret"][c][coupe] = 0
-    bois = (np.hypot(xx + 1619, (zz - 40) * 1.1) < 30) & terre & ~nd.binary_dilation(voie, iterations=5) & ~((xx > -1640) & (xx < -1612) & (zz > 33) & (zz < 57)) & ~((xx < -1622) & (zz > 52))
+    bois = ~coupe & (np.hypot(xx + 1619, (zz - 40) * 1.1) < 30) & terre & ~nd.binary_dilation(voie, iterations=5) & ~((xx > -1640) & (xx < -1612) & (zz > 33) & (zz < 57)) & ~((xx < -1622) & (zz > 52))
     T["foret"][c][bois] = np.maximum(T["foret"][c], 215)[bois]
     T["essence"][c][bois & (T["essence"][c] == 0)] = 5
 
@@ -127,7 +132,8 @@ def amenager(T, poses):
     for x, z, n, f in ((rive + 1, 68, "t2_valise", "south"), (rive + 3, 81, "t1_valise_ouverte", "east"), (rive + 8, 73, "t3_gilet_caisse", "south"), (rive + 7, 79, "siege_avion_double", "north"), (rive + 5, 64, "t3_bouee_sauvetage", "south"),
                        (rive + 12, 76, "t1_sac_a_main", "south")):
         L.pose(x, z, n, f)
-    L.sentier([(-1620, 61), (-1629, 63), (-1636, 65), (-1643, 68)], 1.2)
+    for l in SENTIERS:
+        L.sentier(l, 1.2)
     return L.finir()
 
 

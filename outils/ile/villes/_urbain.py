@@ -1079,15 +1079,23 @@ def habiller_pignon(P, p, face, quoi, graine):
     q_, pris = set(quoi.replace("+", "_").split("_")), set()
     H0 = max(haut.values())
     if "volets" in q_ and H0 >= 6 and n >= 6:                              # fenêtres aux volets fermés, bien alignées d'un étage à l'autre
-        bois = ("spruce", "dark_oak")[int(rg.integers(2))]
+        bois = ("spruce", "spruce", "dark_oak")[int(rg.integers(3))]
+        tour = int(rg.integers(2))                                       # une fenêtre sur deux : volets ouverts, store baissé
         cols = [n // 2 - 1] if n < 10 else [round(n * .27) - 1, round(n * .73) - 1]
         for f in range((H0 - 1) // 4):
             y0 = 2 + 4 * f
-            for u0 in cols:
+            for ku, u0 in enumerate(cols):
                 c = [(u0 + i, y0 + j) for i in (0, 1) for j in (0, 1)]
                 if rg.random() < (.45 if f == 0 else .12) or not all((u, y + j) in mur and mur[u, y] == mur[c[0]] for u, y in c for j in (0, 1)):
                     continue
-                for u, y in c:
+                battants = [(u0 + i, y0 + j) for i in (-1, 2) for j in (0, 1)]
+                if (f + ku + tour) % 2 == 0 and all(mur.get(q) == mur[c[0]] for q in battants):
+                    for u, y in c:
+                        P.pts.append((*monde(u, y, mur[u, y]), B.ID("d:store_venitien[facing=%s]" % face)))
+                    c = battants + c
+                else:
+                    battants = c
+                for u, y in battants:
                     P.pts.append((*monde(u, y, mur[u, y]), B.ID("%s_trapdoor[facing=%s,half=bottom,open=true]" % (bois, face))))
                 pris.update(c)
                 if "clim" in q_ and f and rg.random() < .3 and (u0 + 3, y0) in mur:
@@ -1425,7 +1433,8 @@ def amenager(ident, T, poses=()):
     voie = (occ == 1) | (occ == 2) | (occ == 4) | (occ == 5)
     if (occ == 1).any():                                              # accotement d'herbe d'une ruelle pavée : pavé lui aussi (un trottoir d'une dalle sort par bouts sous la rive lisse du jeu)
         _, (jj, ii) = nd.distance_transform_edt(occ != 1, return_indices=True)
-        t = (occ == 2) & (mat < 40) & np.isin(mat[jj, ii], (42, 56))
+        loin_ = nd.distance_transform_edt(~((occ == 1) & np.isin(mat, (40, 41, 45)))) > 4.5      # bouts de trottoir égarés le long d'une ruelle
+        t = (occ == 2) & ((mat < 40) | np.isin(mat, (43, 44)) & loin_) & np.isin(mat[jj, ii], (42, 56))
         mat[t] = mat[jj, ii][t]
     bati = np.zeros((H, W), bool)                                     # cases tenues par un bâtiment posé
     for p in poses:
@@ -1500,6 +1509,17 @@ def amenager(ident, T, poses=()):
         for k in d.get("canaux", ()):
             m &= ~(T["occupe"][c] == 7)
         tendre_nappe(h, n, m, np.where(mouille, T["eau"][c] + .6, -999))
+    # grande étendue de gravier (ou cour de béton) sur un talus : herbe et terre à la place ; le gravier reste sur les allées, étroites, et sur le plat
+    dur_ = np.isin(sol, [SOL[q] for q in ("gravier", "beton", "pave_rond")]) & ~voie & ~bati
+    if dur_.any():
+        y_, x_ = np.mgrid[-3:4, -3:4]
+        vaste = nd.binary_dilation(nd.binary_opening(dur_, y_ ** 2 + x_ ** 2 <= 7), np.ones((3, 3)), 2) & dur_
+        pend = np.hypot(*np.gradient(nd.gaussian_filter((h + n / 8.0).astype(np.float32), 1.5)))
+        pend = nd.maximum_filter(pend, 3) > .30
+        t = vaste & nd.binary_closing(np.pad(pend, 6), np.ones((3, 3)), iterations=3)[6:-6, 6:-6] & (sol == SOL["gravier"]) | vaste & pend & (nd.distance_transform_edt(~bati) >= 4)
+        if t.any():
+            b_ = nd.gaussian_filter(np.random.default_rng(graine_de(ident, "talus")).normal(size=(H, W)), 2.2)
+            sol[t] = np.where(b_[t] > 1.05 * b_.std(), SOL["terre"], np.where(b_[t] < -.7 * b_.std(), SOL["herbe_haute"], SOL["pelouse"]))
     # le long d'une ruelle pavée, les devants de porte sont en pavés comme elle, jamais en dalles pâles
     d_rue, (jr, ir) = nd.distance_transform_edt(~voie, return_indices=True)
     ruelle = np.isin(mat[jr, ir], (42, 56)) & np.isin(occ[jr, ir], (1, 2))

@@ -8,10 +8,11 @@ for _p in (str(ILE), str(ILE / "batiments"), str(ILE / "routes"), str(ILE / "ter
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+PIEU = "d:poutre_pente_bois[bout=non,facing=east,pente=droite,waterlogged=%s]"
 EAU = 70                                                              # surface du lac
 ALLEE = [[-101.8, 949.8], [-107, 941], [-111, 926], [-112, 910], [-110, 895], [-103, 881], [-93, 871], [-80, 866], [-65, 863.5], [-50, 863], [-35, 863.5], [-22, 866], [-13, 870]]
 COL = [[-107, 941], [-95, 941], [-82, 943], [-68, 947], [-54, 951], [-40, 955], [-29, 956], [-19.0, 953.7]]
-HAUT = [[-89, 869], [-84, 879], [-77, 889], [-67, 898], [-55, 903], [-44, 904], [-34, 905]]
+HAUT = [[-89, 869], [-84, 879], [-77, 889], [-67, 898], [-57, 902.5], [-47, 903.5]]
 VOIES = [{"classe": "chemin", "mat": "gravier", "points": ALLEE}, {"classe": "chemin", "mat": "gravier", "pente": .18, "points": COL}, {"classe": "sentier", "points": HAUT}]
 POSES = [
     ["camping_accueil", 0, -134, 918, 3, {}],
@@ -33,7 +34,7 @@ POSES = [
     ["camping_emplacement", 13, -52, 907, 2, {"genre": 7}],
     ["camping_emplacement", 14, -38, 908, 2, {"genre": 0}], ["camping_emplacement", 15, -9, 876, 2, {"genre": 2}], ["camping_emplacement", 16, -107, 848, 0, {"genre": 1}],
 ]
-VUES = [["arrivee", -104, "+1.7", 946, 60, -4], ["allee", -109, "+1.7", 905, 160, -2], ["plage", -58, "+1.7", 862, 215, -2], ["ponton", -33.5, 73.2, 836, 0, 4], ["lac", -30, "+16", 838, 45, 16],
+VUES = [["arrivee", -102, "+1.7", 946, 128, -4], ["allee", -109, "+1.7", 905, 160, -2], ["plage", -58, "+1.7", 862, 215, -2], ["ponton", -33.5, 73.2, 836, 0, 4], ["lac", -30, "+16", 838, 45, 16],
         ["plateau", -47, "+1.7", 905, 60, -2], ["refuge", 1, "+1.7", 954, 180, -4], ["vue_haute", -50, "+36", 960, 170, 24]]
 
 
@@ -55,10 +56,10 @@ def ponton(d):
     for z in range(fin, bord, 4):
         for x in (x0 - 1, x0 + 3):
             for y in range(int(T["h"][z + 2048, x + 2048]) + 1, EAU + 3):
-                d.bloc(x, y, z, "spruce_log[axis=y]")
+                d.bloc(x, y, z, PIEU % ("true" if y <= EAU else "false"))
     for x in range(x0 - 7, x0 + 11, 4):
         for y in range(int(T["h"][fin - 1 + 2048, x + 2048]) + 1, EAU + 3):
-            d.bloc(x, y, fin - 1, "spruce_log[axis=y]")
+            d.bloc(x, y, fin - 1, PIEU % ("true" if y <= EAU else "false"))
     return x0, bord, fin
 
 
@@ -84,13 +85,16 @@ def pedalo(d, x, z, vers=1, retourne=False):
     if any(t in d.pris for t in c):
         return
     y = max(EAU + 1, max(d.haut(*t) for t in c)) if any(d.T["eau"][t[1] + 2048, t[0] + 2048] <= d.T["h"][t[1] + 2048, t[0] + 2048] for t in c) else EAU + 1
+    f = "south" if vers > 0 else "north"
     for a in range(3):
         for b in range(4):
-            e = "smooth_quartz_slab[type=bottom]"
+            e = "d:neige_dalle[type=bottom]"
             if b == 2 and a != 1:
-                e = "smooth_quartz_stairs[facing=%s,half=bottom,shape=straight]" % ("south" if vers > 0 else "north")
+                e = "d:neige_escalier[facing=%s,half=bottom,shape=straight]" % f
             elif b == 3 and a == 1:
-                e = "d:toile_rayee_bleue"
+                e = "d:beton_peint_bleu"
+            elif b == 0 and a == 1:
+                continue
             d.bloc(*(q(a, b)[0], y, q(a, b)[1]), e)
     d.pris |= set(c)
 
@@ -124,8 +128,13 @@ def amenager(T, poses):
     h, e, occ, mat = (d.fenetre(*fen, k) for k in ("h", "eau", "occupe", "mat"))
     loin = nd.distance_transform_edt(e <= h)
     xs = np.arange(fen[0], fen[2] + 1)[None, :]
-    large = 6.0 + 3.0 * np.exp(-((xs + 38) / 20.0) ** 2) + 1.2 * np.sin(xs * .35)
-    mat[(e <= h) & (loin <= large) & np.isin(occ, (0, 3, 7, 8)) & (h <= EAU + 3)] = 5
+    bouts = np.clip(np.minimum(xs + 82, 4 - xs) / 14.0, 0, 1)                                                       # la plage s'amincit à ses deux bouts
+    large = (6.0 + 3.0 * np.exp(-((xs + 38) / 20.0) ** 2) + 1.2 * np.sin(xs * .35)) * bouts
+    mat[(e <= h) & (loin <= large) & np.isin(occ, (0, 3, 7, 8, 9)) & (h <= EAU + 3)] = 5
+    for q in poses:
+        if q["nom"] == "camping_vigie":
+            m, w = (d.fenetre(q["x"] - 2, q["z"] - 2, q["x"] + q["l"] + 1, q["z"] + q["p"] + 1, k) for k in ("mat", "occupe"))
+            m[np.isin(m, (0, 11)) & ~np.isin(w, (1, 2))] = 5
     d.socles(poses, largeur=1, herbe=0, loin=3, sauf=("camping_emplacement", "camping_jeux", "camping_refuge", "camping_vigie"), nus=())
     # ponton, bateaux, pédalos
     x0, bord, fin = ponton(d)
@@ -135,7 +144,7 @@ def amenager(T, poses):
                 break
     pedalo(d, x0 + 4, bord - 5), pedalo(d, x0 - 5, bord - 6), pedalo(d, x0 + 4, fin + 16) if False else None
     for x, z, t, f in ((x0 - 10, bord + 3, "barque_retournee", "e"), (x0 + 8, bord + 4, "=d:bouee_sauvetage", "s"), (-60, 846, "transat", "s"), (-55, 846, "parasol", "s"), (-53, 846, "transat", "s"), (-49, 848, "l:t2_glaciere", "s"), (-22, 850, "transat", "s"), (-20, 851, "parasol", "s"),
-                       (-66, 846, "l:t2_sac_sport", "s"), (-30, 850, "l:t1_sac_a_main", "s"), (-12, 858, "barque_retournee", "s"), (-16, 862, "l:t3_glaciere_gibier", "s")):
+                       (-66, 846, "l:t2_sac_sport", "s"), (-30, 850, "l:t1_sac_a_main", "s"), (-12, 858, "barque_retournee", "s"), (-16, 862, "l:t2_glaciere", "s")):
         d.pres(x, z, t, f, 6, pente=1)
     pedalo(d, -52, 852), pedalo(d, -57, 853, -1) if False else None
     # entrée : barrière, panneaux, voitures arrivées chargées et jamais reparties
