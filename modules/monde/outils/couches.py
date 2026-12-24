@@ -33,6 +33,8 @@ COUCHES = {
     "gravier": (tourne([(M + "gravel", 1)]), 0, "Couche de gravier", "Gravel layer", "Слой гравия"),
     "terre": (tourne([(M + "coarse_dirt", 1)]), 0, "Couche de terre", "Dirt layer", "Слой земли"),
     "pave": ([(M + "cobblestone", 1, 0), (V + "cobblestone_2", 1, 0), (V + "cobblestone_3", 1, 0)], 0, "Couche de pavés", "Cobblestone layer", "Слой брусчатки"),
+    "paves_medina": ([("heraliz_decors:block/paves_medina", 1, 0)], 0, "Couche de pavés de la médina", "Medina paving layer", "Слой брусчатки медины"),
+    "dallage_sable": ([("heraliz_decors:block/dallage_sable", 1, 0)], 0, "Couche de dallage de sable", "Sandstone flagstone layer", "Слой песчаных плит"),
     "beton": ([("heraliz_decors:block/beton_banche", 1, 0)], 0, "Couche de béton", "Concrete layer", "Слой бетона"),
     "herbe": (tourne([(M + "grass_block_top", 1), (SOL + "herbe_2", 1)]), 1, "Couche d'herbe", "Grass layer", "Слой травы"),
     "sable": ([(SOL + "sable_1", 1, 0), (SOL + "sable_2", 1, 0), (SOL + "sable_3", 1, 0)], 0, "Couche de sable", "Sand layer", "Слой песка"),

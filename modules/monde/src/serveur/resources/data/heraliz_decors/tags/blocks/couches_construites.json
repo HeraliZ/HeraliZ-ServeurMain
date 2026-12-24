@@ -6,6 +6,8 @@
     {"id": "heraliz_decors:couche_trottoir", "required": false},
     {"id": "heraliz_decors:couche_bordure", "required": false},
     {"id": "heraliz_decors:couche_pave", "required": false},
+    {"id": "heraliz_decors:couche_paves_medina", "required": false},
+    {"id": "heraliz_decors:couche_dallage_sable", "required": false},
     {"id": "heraliz_decors:couche_beton", "required": false}
   ]
 }

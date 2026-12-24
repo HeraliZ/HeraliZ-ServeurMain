@@ -664,5 +664,7 @@
  "block.heraliz_decors.poste_timonerie": "Poste de timonerie",
  "block.heraliz_decors.couchette_marin": "Couchettes de marin",
  "block.heraliz_decors.treuil_pont": "Treuil de pont",
- "block.heraliz_decors.couche_neige": "Couche de neige"
+ "block.heraliz_decors.couche_neige": "Couche de neige",
+ "block.heraliz_decors.couche_paves_medina": "Couche de pavés de la médina",
+ "block.heraliz_decors.couche_dallage_sable": "Couche de dallage de sable"
 }

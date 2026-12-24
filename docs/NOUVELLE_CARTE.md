@@ -4,6 +4,25 @@ Ce document dit ce qui sera remplacé, ce qu'il faut garder et comment, ce qu'il
 faudra vérifier. Les chemins sont ceux du code (relus le 31/10). Le remplacement se fait par le workflow manuel
 **« Remplacer la carte de loot »** (31/10, §8) : rien n'a encore été lancé, rien n'a été changé dans le monde.
 
+## 0. La nouvelle île (24/12) : presque tout est écrit d'un coup
+
+L'île est fabriquée par `outils/ile/` (workflow « Nouvelle carte (fabrication) »), et rangée dans la Release `carte-ile`.
+`outils/ile/jeu.py` écrit en même temps tout ce que le serveur doit savoir de la carte :
+- **avec la carte** : zones de loot, zones de radiation et de froid, voie du train ;
+- **pour le dépôt** (dossier `depot/` de l'archive, mêmes chemins) : territoires, masque de construction, réglages du loot, neige
+  de la récolte, eaux du labo, zones sans téléportation, et le lot de commandes `serveur/commandes/ile_24dec.txt` (bordure, train,
+  drapeaux, lieux de la carte M, 28 extractions, 24 arrivées, salles à carte, portes des bunkers, points T7, zones de zombies) ;
+- **pour nous** : `controle.txt` (chiffres et défauts à revoir), `apercu.jpg`, `apercu_bases.jpg` (en rouge : on n'y bâtit pas).
+
+**Le jour du changement**
+1. Une fabrication réussie, `controle.txt` relu, lumière calculée (message d'envoi avec `[lumière]`) : sinon le serveur la calcule
+   pendant que les joueurs explorent, et il rame.
+2. Copier `depot/` de l'archive dans le dépôt, le tracé du train (`pour_le_mod.tar.gz`) et le fond de la carte M (§5) dans le mod,
+   envoyer sur `main`, attendre la mise en ligne (nouveau jar joueur).
+3. Aussitôt après : « Remplacer la carte de loot » (§8), source `release`, tag `carte-ile`, lot `ile_24dec`, case `/wipe tout`
+   cochée ; d'abord à blanc, puis pour de vrai. Entre les deux envois, l'ancienne carte tourne avec les réglages de la nouvelle.
+4. À la main ensuite : lieux des événements (`/event point`), et relire les régions WorldGuard, les zones VIP et les warps.
+
 ## 1. En bref
 
 - Tous nos mondes sont **dans un seul dossier**, `dayz_map/` (réglage `level-name` de `server.properties`) :
@@ -115,9 +134,13 @@ AuthMe, bans, `/spawn definir` (`crac/spawn.json`, il désigne le monde du spawn
 | Lieux des événements (largage, hélicoptère…) | `heraliz_evenements/lieux.json` (racine du serveur) | `/event point …` ; jamais écrasé par la mise en ligne |
 | Zone du largage public | `config/heraliz_evenements/largage.json` (`zone`, `marge_bordure`) | à relire selon la taille de la nouvelle carte |
 | Zones VIP | `heraliz_grades/zones_vip.json` (racine du serveur) | à relire si elles sont sur la carte |
-| Masque des zones de construction des bases | `config/crac/zones_construction.json` + `zones_construction_masque.png` | `python outils/zones_construction.py` sur la nouvelle carte (zones de loot, zones à effets, voie du train), rendu à valider |
+| Zones de zombies, contenu des recycleurs | `heraliz_zombies/zones.json`, `heraliz_quetes/recycleurs/` (racine du serveur) | mis de côté par la bascule (24/12) ; les zones de zombies sont refaites par le lot |
+| Warps du staff | `heraliz_grades/warps.json` (racine du serveur) | à relire s'ils sont sur la carte |
+| Labo sous-marin (tenue de plongée, vitres) | `config/heraliz_armory-common.toml` (`labo_zones`), `defaultconfigs/heralisz_tactical-server.toml` (`zones_protegees`) | écrits par `outils/ile/jeu.py` (24/12) |
+| Neige de la récolte | `config/heraliz_recolte/recolte.json` (`neige.contour`) | écrit par `outils/ile/jeu.py` (24/12) |
+| Masque des zones de construction des bases | `config/crac/zones_construction.json` + `zones_construction_masque.png` | nouvelle île : écrit par `outils/ile/jeu.py` ; sinon `python outils/zones_construction.py` sur la nouvelle carte (zones de loot, zones à effets, voie du train), rendu à valider |
 | Fond de la carte M | `modules/monde/src/client/resources/assets/heraliz_carte/carte/` | `python outils/carte_monde.py <copie du monde> --installer`, puis fabriquer : **nouveau jar joueur** |
-| Voie du train | `assets/heralisz_utils/train/reseau_v2.json` (dans le mod) | nouvelle voie, ou train désactivé si la carte n'en a pas |
+| Voie du train | `assets/heralisz_utils/train/reseau_v4.json` (dans le mod ; nouvelle île) | nouvelle voie, ou train désactivé si la carte n'en a pas |
 | Bordure de la carte | `level.dat` (gardé) | `/worldborder center …` et `/worldborder set …` à la taille de la nouvelle carte |
 | Zones WorldGuard de la carte | `plugins/WorldGuard/worlds/dayz_map/` | à relire |
 
@@ -176,9 +199,10 @@ ligne : jamais en même temps qu'un envoi au Ptero. Secrets : les `PTERO_*` déj
   à la racine du Ptero** (à côté de `dayz_map/`, jamais dedans : le jeu ne le lit pas), avec `region/` (obligatoire),
   et si la carte en a : `entities/`, `poi/`, `datapacks/<pack>/` (zones de loot), `data/heraliz_zones.json`. On peut y
   copier la copie de travail de la carte depuis le gestionnaire de fichiers du panel ou par SFTP.
-- **`release`** : une Release GitHub du dépôt (tag `carte-loot` par défaut) avec **une seule archive `.zip`** qui
+- **`release`** : une Release GitHub du dépôt (tag `carte-ile` par défaut, la nouvelle île) avec **une seule archive `.zip`** qui
   contient la même chose (à la racine ou dans un seul dossier ; 2 Go au plus par fichier sur GitHub). À la vraie
   exécution, elle est envoyée dans `/carte_nouvelle_release_<date>/` **pendant que le serveur tourne**, puis recomptée.
+- `data/heralisz_train.dat` (voie et trains de la nouvelle île) est repris aussi (24/12).
 - Tout le reste de la nouvelle carte (son `level.dat`, son `playerdata/`, ses `dimensions/`, ses autres fichiers de
   `data/`) est ignoré et le résumé le dit.
 
@@ -189,6 +213,10 @@ de côté (dossiers, packs remplacés, fichiers de `data/`), ce qui serait mis e
 mondes à part, fichiers de `data/`, packs) et la place libre pour une sauvegarde du Ptero. Il prévient si la nouvelle
 carte a exactement les mêmes régions que l'actuelle, si `data/heraliz_cinematique.dat` manque, ou si la nouvelle carte
 n'apporte pas de pack de données (les zones de loot de l'ancienne resteraient).
+
+Depuis le 24/12, il contrôle aussi : les régions coupées dans l'archive, le dossier `depot/` de l'archive comparé fichier par fichier
+au dépôt (**pas pareil : la vraie exécution s'arrête**), la place sur le disque du Ptero, et ce qu'il faudra relire à la main
+(régions WorldGuard, zones VIP, warps).
 
 **Vraie exécution** : case **« executer »** cochée **ET** phrase **`REMPLACER LA CARTE DE LOOT`** tapée exactement, depuis
 la branche `main` (sinon : erreur, rien n'est changé). Dans l'ordre :
@@ -201,21 +229,27 @@ la branche `main` (sinon : erreur, rien n'est changé). Dans l'ordre :
    même nom que ceux de la nouvelle carte et les fichiers de `data/` « à repartir de zéro » (§4) vont dans
    **`dayz_map/ancienne_carte_<date>/`** ; ceux de la nouvelle carte prennent leur place. Chaque renommage est
    contrôlé ; au premier échec, tout ce qui a été fait est remis à sa place ;
-5. redémarrage dans tous les cas, puis résumé : ce qui a été déplacé, où est l'ancienne carte, la liste de ce qu'il
-   faut refaire en jeu (§5 à §7).
+5. redémarrage dans tous les cas ; une fois le serveur prêt (« Done » au journal) : commandes en plus, `/wipe tout` si la case est
+   cochée, puis le **lot de commandes** de la nouvelle carte (case « lot_apres », 24/12), avec ses réponses en erreur ;
+6. résumé : ce qui a été déplacé, où est l'ancienne carte, ce qu'il reste à faire ou à relire (§5 à §7).
+
+Mis de côté aussi depuis le 24/12 : véhicules apparus tout seuls, conteneurs d'un événement en cours, corrections posées sur
+l'ancienne carte (`dayz_map/heraliz_carte/`), zones de zombies, lieux des événements et contenu des recycleurs (racine du serveur).
 
 **Jamais touchés** : `level.dat`, `uid.dat`, `dimensions/` (spawn, tutoriel, ancien monde des bases, arènes),
 `playerdata/`, `serverconfig/`, les autres fichiers de `data/` (dont le point de réveil du spawn), les fichiers hors du
-monde (clans, hérals, saison, configs). Le workflow ne fait **pas** le `/wipe tout` (à faire en jeu avant, §9) et ne
-remplace pas `config/heralisz_clans/zones.json` (à faire à la main, §5).
+monde (clans, hérals, saison, configs), sauf les trois fichiers de la racine cités plus haut. Le `/wipe tout` est une case à cocher ;
+sans lui, un joueur déconnecté sur l'ancienne carte se réveille aux mêmes coordonnées sur la nouvelle. `config/heralisz_clans/zones.json`
+est remplacé par celui du dépôt (case « villes_du_depot », cochée par défaut).
 
 **Revenir en arrière** : serveur arrêté, remettre les dossiers et fichiers de `ancienne_carte_<date>/` à leur place
 (gestionnaire de fichiers du panel), ou restaurer la sauvegarde du Ptero. Supprimer `ancienne_carte_<date>/` et
 `/carte_nouvelle/` depuis le panel seulement quand tout va bien (ils prennent de la place dans les sauvegardes).
 
 **Essayé** : sur un faux Ptero local (dossiers et faux panel) : essai à blanc sans aucun changement, refus sans la
-phrase ou hors de `main`, vraie exécution, retour en arrière sur un échec de renommage. **Jamais lancé sur le vrai
-Ptero** ; la source `release` n'a pas été essayée.
+phrase ou hors de `main`, vraie exécution, retour en arrière sur un échec de renommage. Rejoué le 24/12 avec une archive de la
+nouvelle île : lot de 180 commandes après le wipe, panne au milieu (tout revient identique), dépôt pas à jour (rien ne bouge).
+**Jamais lancé sur le vrai Ptero** ; l'envoi par SFTP et le téléchargement de la Release n'ont pas été essayés.
 
 ## 9. Questions pour le propriétaire
 

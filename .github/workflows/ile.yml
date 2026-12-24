@@ -136,6 +136,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload carte-ile carte_ile.zip --clobber
 
+      # le lot de commandes joué sur la vraie île, comme le fera la bascule ; échoue si une commande est refusée (l'archive n'est pas modifiée)
+      - name: Essai des commandes de la carte
+        timeout-minutes: 30
+        run: python outils/sans_secrets.py python outils/ile/essai_lot.py "$ESSAI" carte_ile.zip --rapport essai_lot.txt
+
+      - name: Rapport des commandes
+        if: always()
+        run: test -f essai_lot.txt && head -200 essai_lot.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
+
       - name: Journal du serveur
         if: always()
         uses: actions/upload-artifact@v4

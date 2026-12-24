@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "niveau=1": {
+   "model": "heraliz_decors:block/couche/dallage_sable_1"
+  },
+  "niveau=2": {
+   "model": "heraliz_decors:block/couche/dallage_sable_2"
+  },
+  "niveau=3": {
+   "model": "heraliz_decors:block/couche/dallage_sable_3"
+  },
+  "niveau=4": {
+   "model": "heraliz_decors:block/couche/dallage_sable_4"
+  },
+  "niveau=5": {
+   "model": "heraliz_decors:block/couche/dallage_sable_5"
+  },
+  "niveau=6": {
+   "model": "heraliz_decors:block/couche/dallage_sable_6"
+  },
+  "niveau=7": {
+   "model": "heraliz_decors:block/couche/dallage_sable_7"
+  },
+  "niveau=8": {
+   "model": "heraliz_decors:block/couche/dallage_sable_8"
+  }
+ }
+}
