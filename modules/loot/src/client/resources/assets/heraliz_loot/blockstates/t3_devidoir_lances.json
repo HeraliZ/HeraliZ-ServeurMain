@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_devidoir_lances"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_devidoir_lances"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_devidoir_lances"
+   "model": "heraliz_loot:block/conteneurs/t3_devidoir_lances"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_devidoir_lances"
+   "model": "heraliz_loot:block/conteneurs/t3_devidoir_lances",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_devidoir_lances",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_devidoir_lances",
+   "y": 270
   }
  }
 }

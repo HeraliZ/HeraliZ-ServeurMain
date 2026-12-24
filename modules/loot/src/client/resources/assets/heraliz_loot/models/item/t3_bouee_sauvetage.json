@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t3_bouee_sauvetage"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t3_bouee_sauvetage"
+}

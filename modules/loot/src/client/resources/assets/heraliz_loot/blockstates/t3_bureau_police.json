@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_bureau_police"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_bureau_police"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_bureau_police"
+   "model": "heraliz_loot:block/conteneurs/t3_bureau_police"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_bureau_police"
+   "model": "heraliz_loot:block/conteneurs/t3_bureau_police",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_bureau_police",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_bureau_police",
+   "y": 270
   }
  }
 }

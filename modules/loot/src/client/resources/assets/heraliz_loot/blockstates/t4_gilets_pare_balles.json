@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t4_gilets_pare_balles"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t4_gilets_pare_balles"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t4_gilets_pare_balles"
+   "model": "heraliz_loot:block/conteneurs/t4_gilets_pare_balles"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t4_gilets_pare_balles"
+   "model": "heraliz_loot:block/conteneurs/t4_gilets_pare_balles",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t4_gilets_pare_balles",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t4_gilets_pare_balles",
+   "y": 270
   }
  }
 }

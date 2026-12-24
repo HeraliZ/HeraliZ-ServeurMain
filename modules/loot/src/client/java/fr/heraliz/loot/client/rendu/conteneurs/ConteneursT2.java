@@ -4,7 +4,6 @@ import fr.heraliz.loot.client.rendu.mesh.MeshBuilder;
 
 import static fr.heraliz.loot.client.rendu.conteneurs.AtlasCivil.*;
 import static fr.heraliz.loot.client.rendu.conteneurs.AtlasUsure.*;
-import static fr.heraliz.loot.client.rendu.conteneurs.KitCivil.*;
 import static fr.heraliz.loot.client.rendu.conteneurs.KitUsure.*;
 
 /**

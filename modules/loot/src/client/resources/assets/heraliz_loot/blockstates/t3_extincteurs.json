@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_extincteurs"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_extincteurs"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_extincteurs"
+   "model": "heraliz_loot:block/conteneurs/t3_extincteurs"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_extincteurs"
+   "model": "heraliz_loot:block/conteneurs/t3_extincteurs",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_extincteurs",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_extincteurs",
+   "y": 270
   }
  }
 }

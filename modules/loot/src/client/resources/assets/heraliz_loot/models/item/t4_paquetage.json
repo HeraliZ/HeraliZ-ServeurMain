@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/t4_paquetage"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t4_paquetage"
+}

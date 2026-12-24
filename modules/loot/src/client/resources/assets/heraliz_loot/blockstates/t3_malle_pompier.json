@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_malle_pompier"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_malle_pompier"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_malle_pompier"
+   "model": "heraliz_loot:block/conteneurs/t3_malle_pompier"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_malle_pompier"
+   "model": "heraliz_loot:block/conteneurs/t3_malle_pompier",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_malle_pompier",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_malle_pompier",
+   "y": 270
   }
  }
 }

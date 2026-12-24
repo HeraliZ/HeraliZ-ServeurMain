@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_coffre_pickup"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_coffre_pickup"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_coffre_pickup"
+   "model": "heraliz_loot:block/conteneurs/t3_coffre_pickup"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_coffre_pickup"
+   "model": "heraliz_loot:block/conteneurs/t3_coffre_pickup",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_coffre_pickup",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_coffre_pickup",
+   "y": 270
   }
  }
 }

@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/conteneurs/t4_caisse_fusils.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/oak_planks"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -3.399,
+    1.265,
+    6.197
+   ],
+   "scale": [
+    0.682,
+    0.682,
+    0.682
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.762,
+    2.743,
+    1.289
+   ],
+   "scale": [
+    0.335,
+    0.335,
+    0.335
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    5.524,
+    3.486,
+    -2.578
+   ],
+   "scale": [
+    0.67,
+    0.67,
+    0.67
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.396,
+    3.592,
+    4.0
+   ],
+   "scale": [
+    0.429,
+    0.429,
+    0.429
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.396,
+    3.592,
+    4.0
+   ],
+   "scale": [
+    0.429,
+    0.429,
+    0.429
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.574,
+    4.516,
+    4.135
+   ],
+   "scale": [
+    0.484,
+    0.484,
+    0.484
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.574,
+    4.516,
+    4.135
+   ],
+   "scale": [
+    0.484,
+    0.484,
+    0.484
+   ]
+  }
+ }
+}

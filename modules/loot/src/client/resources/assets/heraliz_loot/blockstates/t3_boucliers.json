@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_boucliers"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_boucliers"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_boucliers"
+   "model": "heraliz_loot:block/conteneurs/t3_boucliers"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_boucliers"
+   "model": "heraliz_loot:block/conteneurs/t3_boucliers",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_boucliers",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_boucliers",
+   "y": 270
   }
  }
 }

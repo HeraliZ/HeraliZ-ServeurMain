@@ -21,21 +21,6 @@ final class KitUsure {
     static final float DECOLLE = 0.05f;
 
     /**
-     * Recale ce qui a été construit depuis {@code depuis} (b.mark()) : posé au sol (y min = 0) et appuyé au mur
-     * (z min = mur, 0,05 px conseillé). À appeler après la rotation d'un objet penché ou couché.
-     */
-    static void caler(MeshBuilder b, int depuis, float mur) {
-        float[] bo = b.bounds(depuis);
-        b.offset(depuis, 0, -bo[1], mur - bo[2]);
-    }
-
-    /** Comme caler, et ramène aussi x min à gauche (x min = gauche) : objets couchés en travers. */
-    static void caler(MeshBuilder b, int depuis, float gauche, float mur) {
-        float[] bo = b.bounds(depuis);
-        b.offset(depuis, gauche - bo[0], -bo[1], mur - bo[2]);
-    }
-
-    /**
      * Hauteur de la décalcomanie au-dessus de la face, par couches : boue et mousse au plus près, puis auréoles et
      * brûlures, puis coulures, puis le reste (étiquettes, affiches, sang, croix...) : deux décalcomanies qui se
      * chevauchent ne sont jamais dans le même plan (écart de 0,03 px).
@@ -92,24 +77,6 @@ final class KitUsure {
         b.push().translate((x0 + x1) / 2, (y0 + y1) / 2, z).rotateZ((float) Math.toDegrees(Math.atan2(dy, dx)));
         b.box(-l / 2, -largeur / 2, DECOLLE * 0.4f, l / 2, largeur / 2, DECOLLE * 0.4f + 0.06f, m);
         b.pop();
-    }
-
-    /** Bande de ruban adhésif à plat sur le dessus (y = plan du dessus), de (x0, z0) à (x1, z1). */
-    static void scotchY(MeshBuilder b, float x0, float z0, float x1, float z1, float y, float largeur, Mat m) {
-        float dx = x1 - x0, dz = z1 - z0, l = (float) Math.hypot(dx, dz);
-        b.push().translate((x0 + x1) / 2, y, (z0 + z1) / 2).rotateY((float) -Math.toDegrees(Math.atan2(dz, dx)));
-        b.box(-l / 2, DECOLLE * 0.4f, -largeur / 2, l / 2, DECOLLE * 0.4f + 0.06f, largeur / 2, m);
-        b.pop();
-    }
-
-    /**
-     * Ruban qui ferme un couvercle ou une porte : il passe sur l'arête avant du dessus (y = haut, z = avant) et
-     * descend de « bas » sur la face avant, à l'abscisse x.
-     */
-    static void scotchArete(MeshBuilder b, float x, float haut, float avant, float surDessus, float bas, float largeur, Mat m) {
-        float e = DECOLLE * 0.4f;
-        b.box(x - largeur / 2, haut + e, avant - surDessus, x + largeur / 2, haut + e + 0.06f, avant + e + 0.06f, m);
-        b.box(x - largeur / 2, haut - bas, avant + e, x + largeur / 2, haut + e, avant + e + 0.06f, m);
     }
 
     /** Tête de boulon rouillée sur une face +Z (z = plan de la face). */

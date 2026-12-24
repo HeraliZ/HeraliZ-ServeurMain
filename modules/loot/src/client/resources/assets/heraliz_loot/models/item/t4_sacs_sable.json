@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t4_sacs_sable"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t4_sacs_sable"
+}

@@ -15,23 +15,6 @@ final class LotT4bKit {
     }
 
     /**
-     * Décalcomanie enroulée sur un cylindre d'axe Y local (fût debout) : le texte fait le tour, lu de gauche à droite
-     * par quelqu'un qui regarde depuis l'angle ac (degrés, 90 = face +Z). aw : largeur angulaire, y0..y1 : hauteur.
-     */
-    static void decalTour(MeshBuilder b, Mat m, float r, float ac, float aw, float y0, float y1, int n) {
-        float a0 = ac + aw / 2, a1 = ac - aw / 2;
-        for (int i = 0; i < n; i++) {
-            float sa = (float) i / n, sb = (float) (i + 1) / n;
-            double pa = Math.toRadians(a0 + (a1 - a0) * sa), pb = Math.toRadians(a0 + (a1 - a0) * sb);
-            float ca = (float) Math.cos(pa), za = (float) Math.sin(pa), cb = (float) Math.cos(pb), zb = (float) Math.sin(pb);
-            float[][] pts = {p(r * ca, y0, r * za), p(r * cb, y0, r * zb), p(r * cb, y1, r * zb), p(r * ca, y1, r * za)};
-            float[][] uv = {{m.u(sa), m.v(1)}, {m.u(sb), m.v(1)}, {m.u(sb), m.v(0)}, {m.u(sa), m.v(0)}};
-            float[][] nr = {p(ca, 0, za), p(cb, 0, zb), p(cb, 0, zb), p(ca, 0, za)};
-            b.poly(pts, uv, nr, p((ca + cb) / 2, 0, (za + zb) / 2));
-        }
-    }
-
-    /**
      * Décalcomanie sur un tube couché d'axe X local (sac, fût couché), section elliptique (ry, rz) : le texte suit l'axe
      * (de xa à xb), entre les angles phi0 (bas du texte) et phi1 (haut), mesurés depuis l'avant (+Z) vers le haut (+Y).
      */
@@ -180,46 +163,5 @@ final class LotT4bKit {
 
     static float[] cross(float[] a, float[] b) {
         return p(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]);
-    }
-
-    /**
-     * Pochoir (ou étiquette) posé au-dessus des couches d'usure communes (boue 0,05, auréole 0,08, coulure 0,11, autres
-     * 0,14 px) : plan à 0,18 px de la face, la peinture ne scintille jamais avec la crasse qui la recouvre.
-     */
-    static void pochoir(MeshBuilder b, Mat m, char face, float cx, float cy, float cz, float w, float h) {
-        float o = 0.13f;
-        switch (face) {
-            case 'Z' -> cz -= o;
-            case 'x' -> cx -= o;
-            case 'X' -> cx += o;
-            case 'y' -> cy += o;
-            default -> cz += o;
-        }
-        Kit.pochoir(b, m, face, cx, cy, cz, w, h);
-    }
-
-    /** Fût de 22 segments : décalcomanie alignée sur ses facettes (k0 : première facette, n : nombre de facettes). */
-    static void decalFut(MeshBuilder b, Mat m, float r, int k0, int n, float y0, float y1) {
-        float pas = 360f / 22;
-        decalTour(b, m, r, (k0 + n / 2f) * pas, n * pas, y0, y1, n);
-    }
-
-    /** Clou tordu qui dépasse d'un chant (base en (x, y, z), direction d'origine +Y, tordu vers dx/dz). */
-    static void clou(MeshBuilder b, float x, float y, float z, float l, float dx, float dz) {
-        b.tube(new float[][]{p(x, y - 0.1f, z), p(x, y + l * 0.55f, z), p(x + dx, y + l * 0.85f, z + dz)}, new float[]{0.06f, 0.06f, 0.05f}, 4,
-                AtlasUsure.ROUILLE, false, true, 0, false);
-    }
-
-    /** Ruban (sangle) posé sur un chemin, largeur constante, côté donné (direction de la largeur). */
-    static void sangle(MeshBuilder b, Mat m, float[][] chemin, float largeur, float[] cote) {
-        float[] w = new float[chemin.length];
-        java.util.Arrays.fill(w, largeur);
-        b.ribbon(chemin, w, cote, m);
-    }
-
-    static float[] fill(int n, float v) {
-        float[] o = new float[n];
-        java.util.Arrays.fill(o, v);
-        return o;
     }
 }

@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_cage_scelles"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_cage_scelles"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_cage_scelles"
+   "model": "heraliz_loot:block/conteneurs/t3_cage_scelles"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_cage_scelles"
+   "model": "heraliz_loot:block/conteneurs/t3_cage_scelles",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_cage_scelles",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_cage_scelles",
+   "y": 270
   }
  }
 }

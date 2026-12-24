@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/conteneurs/t4_sac_infirmier.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/gray_wool"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.938,
+    -0.275,
+    1.188
+   ],
+   "scale": [
+    0.778,
+    0.778,
+    0.778
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.173,
+    1.342,
+    0.675
+   ],
+   "scale": [
+    0.489,
+    0.489,
+    0.489
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.346,
+    0.684,
+    -1.35
+   ],
+   "scale": [
+    0.977,
+    0.977,
+    0.977
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.811,
+    2.126,
+    0.691
+   ],
+   "scale": [
+    0.52,
+    0.52,
+    0.52
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.811,
+    2.126,
+    0.691
+   ],
+   "scale": [
+    0.52,
+    0.52,
+    0.52
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.969,
+    2.435,
+    0.763
+   ],
+   "scale": [
+    0.621,
+    0.621,
+    0.621
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.969,
+    2.435,
+    0.763
+   ],
+   "scale": [
+    0.621,
+    0.621,
+    0.621
+   ]
+  }
+ }
+}

@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_bouee_sauvetage"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_bouee_sauvetage"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_bouee_sauvetage"
+   "model": "heraliz_loot:block/conteneurs/t3_bouee_sauvetage"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_bouee_sauvetage"
+   "model": "heraliz_loot:block/conteneurs/t3_bouee_sauvetage",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_bouee_sauvetage",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_bouee_sauvetage",
+   "y": 270
   }
  }
 }

@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_valise_scientifique"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_valise_scientifique"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_valise_scientifique"
+   "model": "heraliz_loot:block/conteneurs/t3_valise_scientifique"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_valise_scientifique"
+   "model": "heraliz_loot:block/conteneurs/t3_valise_scientifique",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_valise_scientifique",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_valise_scientifique",
+   "y": 270
   }
  }
 }

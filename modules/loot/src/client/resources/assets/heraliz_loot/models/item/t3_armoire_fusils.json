@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/t3_armoire_fusils"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t3_armoire_fusils"
+}

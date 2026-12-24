@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t3_extincteur_chariot"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t3_extincteur_chariot"
+}

@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/conteneurs/t3_ratelier_chasse.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/oak_planks"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    1.858,
+    -2.507,
+    1.621
+   ],
+   "scale": [
+    0.627,
+    0.627,
+    0.627
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.136,
+    0.117,
+    1.681
+   ],
+   "scale": [
+    0.34,
+    0.34,
+    0.34
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.272,
+    -1.766,
+    -3.362
+   ],
+   "scale": [
+    0.679,
+    0.679,
+    0.679
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.441,
+    0.812,
+    1.035
+   ],
+   "scale": [
+    0.381,
+    0.381,
+    0.381
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.441,
+    0.812,
+    1.035
+   ],
+   "scale": [
+    0.381,
+    0.381,
+    0.381
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.77,
+    0.783,
+    1.505
+   ],
+   "scale": [
+    0.468,
+    0.468,
+    0.468
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.77,
+    0.783,
+    1.505
+   ],
+   "scale": [
+    0.468,
+    0.468,
+    0.468
+   ]
+  }
+ }
+}

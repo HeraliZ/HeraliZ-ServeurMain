@@ -1,18 +1,18 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/t4_caisse_fusils"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/t4_caisse_fusils",
-   "y": 90
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/t4_caisse_fusils",
-   "y": 180
+   "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/t4_caisse_fusils",
+   "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils",
    "y": 270
   }
  }

@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_mallette_radar"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_mallette_radar"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_mallette_radar"
+   "model": "heraliz_loot:block/conteneurs/t3_mallette_radar"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_mallette_radar"
+   "model": "heraliz_loot:block/conteneurs/t3_mallette_radar",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_mallette_radar",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_mallette_radar",
+   "y": 270
   }
  }
 }

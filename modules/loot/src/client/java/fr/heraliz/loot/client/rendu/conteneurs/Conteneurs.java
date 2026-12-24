@@ -32,11 +32,7 @@ public final class Conteneurs {
     private static final Map<String, float[][]> COLLISIONS = new java.util.HashMap<>();
 
     /** Lots de nouveaux modèles (classes LotXxx de ce paquet, chargées si présentes : les outils compilent un lot seul). */
-    private static final String[] LOTS = {"T3b", "T4b", "T56", "T6c", "T5c", "T4c", "T3c"};
-
-    private static void civil(String nom, Consumer<MeshBuilder> f) {
-        OPAQUES.put(nom, f);
-    }
+    private static final String[] LOTS = {"T56", "T6c", "T5c"};
 
     /**
      * Déclare un nouveau conteneur.
@@ -75,23 +71,6 @@ public final class Conteneurs {
     }
 
     static {
-        civil("t3_valise_arme", ConteneursT3::valiseArme);
-        civil("t3_housse_fusil", ConteneursT3::housseFusil);
-        civil("t3_caisse_police", ConteneursT3::caissePolice);
-        civil("t3_sac_police", ConteneursT3::sacPolice);
-        civil("t3_armoire_fusils", ConteneursT3::armoireFusils);
-        VERRES.put("t3_armoire_fusils", ConteneursT3::armoireFusilsVerre);
-        civil("t3_caisse_preuves", ConteneursT3::caissePreuves);
-        civil("t3_gilet_caisse", ConteneursT3::giletCaisse);
-        civil("t3_sac_chasse", ConteneursT3::sacChasse);
-        civil("t3_coffre_chasse", ConteneursT3::coffreChasse);
-        OPAQUES.put("t4_caisses_munitions", ConteneursT4::caissesMunitions);
-        OPAQUES.put("t4_caisse_fusils", ConteneursT4::caisseFusils);
-        OPAQUES.put("t4_cantine", ConteneursT4::cantine);
-        OPAQUES.put("t4_paquetage", ConteneursT4::paquetage);
-        OPAQUES.put("t4_caisse_grenades", ConteneursT4::caisseGrenades);
-        OPAQUES.put("t4_caisse_radio", ConteneursT4::caisseRadio);
-        OPAQUES.put("t4_caisse_filet", ConteneursT4::caisseFilet);
         OPAQUES.put("t5_caisse_armes_onu", ConteneursT5T6::caisseArmesOnu);
         OPAQUES.put("t6_coffre_code", ConteneursT5T6::coffreCode);
         OPAQUES.put("t6_mallette_ouverte", ConteneursT5T6::malletteOuverte);
@@ -158,7 +137,6 @@ public final class Conteneurs {
     }
 
     static {
-        COLLISIONS.put("t4_caisse_radio", new float[][]{{2.5f, 0, 0.5f, 13.5f, 12.8f, 7.5f}});
     }
 
     /** Boîte englobante du modèle (px, avant vers +Z) : {x0, y0, z0, x1, y1, z1}. */
