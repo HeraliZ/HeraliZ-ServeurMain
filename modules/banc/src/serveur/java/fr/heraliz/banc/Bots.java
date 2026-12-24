@@ -85,6 +85,8 @@ import java.util.UUID;
  *     {@code camp}, {@code zone <rayon> <arrivée>}, {@code pregenerer <rayon>|stop}, {@code rythmes ...|off},
  *     {@code gamerule <règle> <valeur>} (dans tous les mondes), {@code pic <cas> <nombre>}, {@code troncons},
  *     {@code jvm}.</li>
+ *     <li>(24/12) {@code foret <nombre>} et {@code bucherons attendre|couper|non} : tous coupent les arbres modelés d'une même forêt
+ *     ({@link Bucherons}).</li>
  * </ul>
  * Ils portent l'étiquette {@value #TAG} : l'anticheat les ignore, le reste du serveur les traite comme des joueurs.
  * Connexion AuthMe faite pour eux. Noms {@code HzBot001} à {@code HzBot200} ; leurs sauvegardes sont effacées à leur
@@ -300,6 +302,25 @@ public final class Bots {
                             ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "pic", cas);
                             return 1;
                         }))))
+                // bûcherons (24/12) : /bots foret <nombre> autour d'ici, puis /bots bucherons attendre|couper|non
+                .then(Commands.literal("foret").then(Commands.argument("nombre", IntegerArgumentType.integer(1, 1500)).executes(x -> {
+                    int n = Bucherons.planter(x.getSource().getLevel(), x.getSource().getPosition(), IntegerArgumentType.getInteger(x, "nombre"));
+                    HeralizBanc.LOG.info("[banc] FORET {} arbres", n);
+                    ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "foret", String.valueOf(n));
+                    return n;
+                })))
+                .then(Commands.literal("bucherons").then(Commands.argument("mode", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Bucherons.MODES, b)).executes(x -> {
+                            String mode = StringArgumentType.getString(x, "mode");
+                            if (!Bucherons.MODES.contains(mode)) {
+                                x.getSource().sendFailure(Component.translatableWithFallback("heralisz_utils.bots.action_inconnue", "Action inconnue : %s", mode));
+                                return 0;
+                            }
+                            Bucherons.regler(mode);
+                            HeralizBanc.LOG.info("[banc] BUCHERONS {}", mode);
+                            ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "bucherons", mode);
+                            return 1;
+                        })))
                 .then(Commands.literal("troncons").executes(x -> {
                     HeralizBanc.LOG.info("[banc] TRONCONS {}", Troncons.releve(x.getSource().getServer()));
                     ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "troncons", "diag");

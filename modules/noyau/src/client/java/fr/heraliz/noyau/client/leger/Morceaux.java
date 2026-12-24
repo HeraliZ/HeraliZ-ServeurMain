@@ -33,6 +33,8 @@ public final class Morceaux {
     private static final int VERS_PRES = 8, VERS_LOIN = 3;
     /** Attente entre les deux temps d'un arbre (ticks), en s'approchant et en s'éloignant (là, plusieurs changements se font d'un coup). */
     private static final int SUITE_PRES = 12, SUITE_LOIN = 40;
+    /** Sans vrai déplacement depuis ce temps (ticks), le joueur est arrêté : ce qu'il voit ne change plus. */
+    private static final int IMMOBILE = 60;
     /** Au-delà, un morceau dont la carte n'est plus chargée est oublié. */
     private static final double OUBLI = 128 * 128;
     private static final long[] AUCUN = {};
@@ -98,6 +100,9 @@ public final class Morceaux {
     private static final double[] CARRES = new double[VERS_PRES + VERS_LOIN];
     private static final double[][] SEUILS = new double[Famille.MAX][2];
     private static int ticks;
+    /** Où était l'œil à son dernier vrai déplacement (deux blocs), et quand. */
+    private static Vec3 repere = Vec3.ZERO;
+    private static int deplace;
     /** Tout en entier à toute distance ({@code /legers non}). */
     static volatile boolean entiers;
     /** Familles pas dessinées du tout (mesures automatiques seulement). */
@@ -230,6 +235,10 @@ public final class Morceaux {
         }
         boolean arrivees = Legers.toutArrive();
         Vec3 o = mc.gameRenderer.getMainCamera().getPosition(), bientot = bientot(mc, l, o);
+        if (o.distanceToSqr(repere) > 4) {
+            repere = o;
+            deplace = ticks;
+        }
         int pres = 0, loin = 0;
         for (Iterator<Morceau> it = MORCEAUX.values().iterator(); it.hasNext(); ) {
             Morceau m = it.next();
@@ -276,7 +285,7 @@ public final class Morceaux {
         Regard g = m.regard;
         double d = SEUILS[Famille.DECOR.rang][0] + 2 * MARGE;
         if (g == null || carre > d * d || m.niveaux[Famille.DECOR.rang] < 0) return;
-        int r = g.examiner(l, m.x << 4, m.y << 4, m.z << 4, o, bientot, carre < 144 ? 16 : 3, ticks);
+        int r = g.examiner(l, m.x << 4, m.y << 4, m.z << 4, o, bientot, carre < 144 ? 16 : 3, ticks, ticks - deplace < IMMOBILE);
         if (r != 0 && m.niveaux[Famille.DECOR.rang] == ENTIER) m.demander(ticks, r > 0);
     }
 

@@ -50,8 +50,18 @@ public final class ArbresServeur {
     /** Tronçons dont les souches ont déjà été reprises depuis le démarrage. */
     private static final LongOpenHashSet SCRUTES = new LongOpenHashSet();
     static int reprises;
-    /** Un vrai arbre vient d'être vu dans un tronçon : dit à {@code Apparition} au prochain tick, jamais pendant le chargement du monde (le monde principal
-     *  n'existe pas encore quand Minecraft cherche le point de départ d'une carte neuve : le serveur plantait au démarrage, banc du 24/12). */
+    /**
+     * Tronçons à vrais arbres qu'il faut avoir vus pour dire que la carte a les siens : la nouvelle île en montre des centaines autour d'un
+     * seul joueur ; quelques arbres plantés par le staff sur l'ancienne carte ne suffisent pas à lui retirer ses arbres à abattre.
+     */
+    private static final int CARTE_BOISEE = 30;
+    /** Tronçons à vrais arbres vus depuis le démarrage (compté tant que la carte n'est pas reconnue). */
+    private static int boises;
+    /**
+     * La carte vient d'être reconnue (dans un chargement de tronçon) : dit à {@code Apparition} au prochain tick, jamais pendant le
+     * chargement du monde (le monde principal n'existe pas encore quand Minecraft cherche le point de départ d'une carte neuve : le serveur
+     * plantait au démarrage, banc du 24/12).
+     */
     private static boolean decouverte;
 
     public static void brancher() {
@@ -68,8 +78,8 @@ public final class ArbresServeur {
 
     /**
      * Cette carte a ses vrais arbres : plus aucun arbre à abattre n'est posé par le serveur ({@code Apparition}). Réglage {@code mode} :
-     * « carte » toujours, « entites » jamais, « auto » (par défaut) dès qu'un vrai arbre a été vu dans un tronçon chargé (gardé
-     * ensuite avec le monde) : l'ancienne carte, qui n'en a aucun, ne change pas.
+     * « carte » toujours, « entites » jamais, « auto » (par défaut) dès que {@link #CARTE_BOISEE} tronçons à vrais arbres ont été chargés
+     * (gardé ensuite avec le monde) : l'ancienne carte, qui n'en a pas, ne change pas.
      */
     public static boolean vraisArbres(ServerLevel carte) {
         return switch (Reglages.get().arbresCarte.mode()) {
@@ -101,7 +111,7 @@ public final class ArbresServeur {
         SCRUTES.clear();
         SCRUTES.trim();
         decouverte = false;
-        Repousse.repousses = Repousse.jeunes = Repousse.rattrapes = reprises = 0;
+        Repousse.repousses = Repousse.jeunes = Repousse.rattrapes = reprises = boises = 0;
     }
 
     /** Fin de chaque tick. */
@@ -171,16 +181,20 @@ public final class ArbresServeur {
      */
     private static void scruter(ServerLevel l, Foret f, LevelChunk c) {
         LevelChunkSection[] tranches = c.getSections();
+        boolean boise = false;
         for (int i = 0; i < tranches.length; i++) {
             LevelChunkSection t = tranches[i];
             if (t.hasOnlyAir()) {
                 continue;
             }
-            if (!f.vraisArbres && t.maybeHas(s -> s.getBlock() instanceof Arbre) && contient(t)) {
-                f.vraisArbres = true;
-                f.setDirty();
-                HeralizRecolte.LOG.info("[recolte] cette carte a de vrais arbres : plus d'arbre a abattre pose par le serveur");
-                decouverte = true;
+            if (!f.vraisArbres && !boise && t.maybeHas(s -> s.getBlock() instanceof Arbre) && contient(t)) {
+                boise = true;
+                if (++boises >= CARTE_BOISEE) {
+                    f.vraisArbres = true;
+                    f.setDirty();
+                    HeralizRecolte.LOG.info("[recolte] cette carte a de vrais arbres : plus d'arbre a abattre pose par le serveur");
+                    decouverte = true;
+                }
             }
             if (!t.maybeHas(ArbresServeur::souche)) {
                 continue;

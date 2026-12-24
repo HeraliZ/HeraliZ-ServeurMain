@@ -1,0 +1,40 @@
+{
+ "_lisez_moi": [
+  "Réglage vue_joueurs = 8 de heraliz_distances-server.toml, essayé avec le vrai serveur et le vrai jeu (24/12). Dans chaque ligne « mesure », « D: » est la vue du joueur : attendu 6 au spawn, 8 sur la carte, à l'arrivée comme au retour ; et aucun trou de terrain entre 96 et 128 blocs sur les deux images."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile",
+  "reglages": {
+   "heraliz_distances-server.toml": {
+    "vue_joueurs": "8"
+   }
+  }
+ },
+ "depart": 120,
+ "etapes": [
+  {"attendre": 60},
+  {"fermer": true},
+  {"attendre": 20},
+  {"console": "gamemode spectator @j"},
+  {"cacher_hud": true},
+  {"profil": "equilibre"},
+  {"attendre": 100},
+  {"mesurer": "vue_au_spawn", "secondes": 4},
+  {"console": "execute in minecraft:overworld run tp @j 128 160 432 250 2"},
+  {"attendre": 240},
+  {"console": "execute in minecraft:overworld positioned 128 0 432 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 250 8"},
+  {"attendre": 200},
+  {"mesurer": "vue_sur_la_carte", "secondes": 4},
+  {"capture": "vue_sur_la_carte"},
+  {"console": "execute in heralisz:spawn run tp @j 0 200 0"},
+  {"attendre": 160},
+  {"mesurer": "vue_retour_au_spawn", "secondes": 4},
+  {"console": "execute in minecraft:overworld run tp @j 128 110 432 250 8"},
+  {"attendre": 300},
+  {"mesurer": "vue_retour_sur_la_carte", "secondes": 4},
+  {"capture": "vue_retour_sur_la_carte"},
+  {"fin": true}
+ ]
+}

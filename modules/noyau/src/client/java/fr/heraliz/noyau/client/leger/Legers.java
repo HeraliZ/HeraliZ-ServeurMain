@@ -114,7 +114,8 @@ public final class Legers {
         final AtomicInteger reste = new AtomicInteger();
         final long debut = System.nanoTime();
         volatile TextureAtlasSprite place;
-        int x, y, bande, mips, faits, entieres, legeres, photos;
+        Cartes.Place rangement;
+        int mips, faits, entieres, legeres, photos;
         boolean dit;
     }
 
@@ -357,6 +358,7 @@ public final class Legers {
         }
         Lot l = lot;
         l.mips = Math.min(4, GL11.glGetTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL));
+        l.rangement = new Cartes.Place(p.contents().width(), p.contents().height());
         l.place = p;
         // des fils à part, peu nombreux et peu prioritaires : ceux du jeu restent libres pour son chargement et pour la carte
         AtomicInteger numero = new AtomicInteger();
@@ -376,7 +378,9 @@ public final class Legers {
     /** Où en est-on autour du joueur, en une ligne (mesures automatiques, lu par HeraliZ Capture). */
     public static String etat() {
         int[] n = Morceaux.compte(), f = CommandeLegers.faces();
-        return String.format(java.util.Locale.ROOT, "morceaux entiers %d, legers %d, horizon %d ; %d objets, %d faces au lieu de %d", n[0], n[1], n[2], f[0], f[1], f[2]);
+        Cartes.Place r = lot.rangement;
+        return String.format(java.util.Locale.ROOT, "morceaux entiers %d, legers %d, horizon %d ; %d objets, %d faces au lieu de %d%s", n[0], n[1], n[2], f[0], f[1], f[2],
+                r == null || r.refusees == 0 ? "" : " ; " + r.refusees + " PHOTOS REFUSEES faute de place");
     }
 
     /** Morceaux de carte refaits par ce système depuis le début de la partie (mesures en mouvement, lu par HeraliZ Capture). */
@@ -406,8 +410,13 @@ public final class Legers {
         if (l.place == null || l.finies.isEmpty()) {
             if (!l.dit && l.place != null && l.reste.get() == 0 && l.faits > 0) {
                 l.dit = true;
-                HeralizNoyau.LOG.info("Versions légères prêtes : {} modèles, {} faces au lieu de {}, {} photos, {} ms après le chargement", l.faits, l.legeres,
-                        l.entieres, l.photos, (System.nanoTime() - l.debut) / 1_000_000);
+                Cartes.Place r = l.rangement;
+                long place = (long) l.place.contents().width() * l.place.contents().height();
+                HeralizNoyau.LOG.info("Versions légères prêtes : {} modèles, {} faces au lieu de {}, {} photos dans {} % de leur place, {} ms après le chargement",
+                        l.faits, l.legeres, l.entieres, l.photos, r.points * 100 / place, (System.nanoTime() - l.debut) / 1_000_000);
+                if (r.refusees > 0) {
+                    HeralizNoyau.LOG.warn("Place des photos pleine : {} refusées, leurs objets restent dessinés en entier à toute distance (moins d'images par seconde)", r.refusees);
+                }
             }
             return;
         }
@@ -419,32 +428,12 @@ public final class Legers {
             prises.add(d);
             if (d.version != null) cartes.addAll(d.version.cartes());
         }
-        ranger(l, cartes);
+        l.rangement.ranger(cartes);
         RenderSystem.bindTexture(Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getId());
         for (Cartes.Carte c : cartes) if (c.x >= 0) envoyer(l, c);
         for (Demande d : prises) {
             livrer(l, d);
             l.reste.decrementAndGet();
-        }
-    }
-
-    private static void ranger(Lot l, List<Cartes.Carte> cartes) {
-        int largeur = l.place.contents().width(), hauteur = l.place.contents().height();
-        cartes.sort((a, b) -> b.hauteur - a.hauteur);
-        for (Cartes.Carte c : cartes) {
-            if (l.x + c.largeur > largeur) {
-                l.x = 0;
-                l.y += l.bande;
-                l.bande = 0;
-            }
-            if (l.y + c.hauteur > hauteur) {
-                c.x = -1;
-                continue;
-            }
-            c.x = l.x;
-            c.y = l.y;
-            l.x += c.largeur;
-            l.bande = Math.max(l.bande, c.hauteur);
         }
     }
 

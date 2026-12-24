@@ -8,5 +8,8 @@ apply from: rootProject.file('gradle/module-coupe.gradle')
 
 dependencies {
     compileOnly project(path: ':noyau', configuration: 'devComplet')
+    // bots bûcherons (24/12) : arbres modelés et paquet d'un coup de hache
+    compileOnly project(path: ':monde', configuration: 'devComplet')
+    compileOnly project(path: ':recolte', configuration: 'devComplet')
     compileOnly fg.deobf("blank:tacz-1.20.1:1.1.8-hotfix")
 }

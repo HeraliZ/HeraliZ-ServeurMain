@@ -11,8 +11,11 @@ public final class Famille {
     static final Famille[] TOUTES = new Famille[MAX];
     private static int nombre;
 
-    /** Meubles, conteneurs de loot et objets de décor : photos ({@link Cartes}), puis les petits disparaissent. */
-    public static final Famille DECOR = new Famille(32, ReglagesLegers::decorLoin, ReglagesLegers::decorPetits);
+    /**
+     * Meubles, conteneurs de loot et objets de décor : photos ({@link Cartes}), puis les petits disparaissent. Vingt points par bloc : même écart à l'œil
+     * qu'à trente-deux, pour moins de la moitié de la place.
+     */
+    public static final Famille DECOR = new Famille(20, ReglagesLegers::decorLoin, ReglagesLegers::decorPetits);
     /** Arbres et tout modèle livré avec sa version « _loin » (et « _horizon »). */
     public static final Famille ARBRES = new Famille(32, ReglagesLegers::arbresLoin, ReglagesLegers::arbresHorizon);
     /** Herbes, fleurs et plantes d'eau : une sur deux, puis plus aucune ({@link Plantes}). */

@@ -22,6 +22,8 @@ public final class Cartes {
 
     /** Côtés des photos : multiples de 8 (les réductions d'image 1 à 3 ne mélangent pas deux photos voisines), 128 au plus. */
     static final int PAS = 8, COTE_MAX = 128;
+    /** Points de photo au plus par face que la version légère fait gagner. */
+    private static final int CHER = 350;
     /** Essais par point d'image et par axe. */
     private static final int N = 3;
     /** Écart (blocs) au-delà duquel une pièce est « loin derrière » la photo. */
@@ -103,7 +105,8 @@ public final class Cartes {
     }
 
     /**
-     * Version légère de ce modèle ; {@code finesse} : points d'image par bloc (à 24 blocs, un bloc fait 32 points à l'écran en 1080p).
+     * Version légère de ce modèle ; {@code finesse} : points d'image par bloc (à 24 blocs, un bloc fait 32 points à l'écran en 1080p). Un grand objet se
+     * regarde de plus loin : jusqu'à un tiers de points en moins. Une photo qui prendrait trop de place pour ce qu'elle fait gagner n'est pas faite.
      */
     public static Version calculer(List<Face> faces, int finesse) {
         float[] min = {9e9f, 9e9f, 9e9f}, max = {-9e9f, -9e9f, -9e9f};
@@ -120,12 +123,13 @@ public final class Cartes {
         float taille = Math.max(h, Math.max(l, p));
         Version entier = new Version(List.of(), List.of(), gabarit, taille);
         if (faces.size() <= 8) return entier;
+        int fin = Math.round(finesse * Math.max(0.667f, Math.min(1, (float) Math.sqrt(2 / taille))));
         boolean ombre = ombrees * 2 >= faces.size();
         int pieces = pieces(faces);
         Vue[] vues = new Vue[6];
         for (int cote = 0; cote < 6; cote++) {
             if (cote == 0 && bas < 0.3f) continue;            // posé par terre : personne ne voit le dessous
-            vues[cote] = Vue.prendre(faces, pieces, cote, ombre, null, finesse);
+            vues[cote] = Vue.prendre(faces, pieces, cote, ombre, null, fin);
         }
         // une pièce loin derrière la photo n'est gardée que là où elle se voit le mieux
         for (int cote = 0; cote < 6; cote++) {
@@ -140,7 +144,7 @@ public final class Cartes {
                 if (sans == null) sans = new boolean[pieces];
                 sans[q] = true;
             }
-            if (sans != null) vues[cote] = Vue.prendre(faces, pieces, cote, ombre, sans, finesse);
+            if (sans != null) vues[cote] = Vue.prendre(faces, pieces, cote, ombre, sans, fin);
         }
         List<Carte> cartes = new ArrayList<>();
         float plus = 0;
@@ -160,7 +164,9 @@ public final class Cartes {
         lumieres.sort((a, b) -> Float.compare(b.aire(), a.aire()));
         while (lumieres.size() > 2) lumieres.remove(lumieres.size() - 1);
         Version v = new Version(cartes, lumieres, gabarit, taille);
-        return v.faces() * 2 <= faces.size() ? v : entier;
+        int points = 0;
+        for (Carte c : cartes) points += c.largeur * c.hauteur;
+        return v.faces() * 2 <= faces.size() && points <= CHER * (faces.size() - v.faces()) ? v : entier;
     }
 
     /** Numérote les pièces : deux faces qui ont un coin commun vont ensemble. Rend leur nombre. */
@@ -505,29 +511,48 @@ public final class Cartes {
     }
 
     /**
-     * Range les photos dans une image de {@code largeur} points, par bandes, les plus hautes d'abord. Rend la hauteur utilisée ; une photo qui ne
-     * tient pas (x = -1) laisse son modèle entier.
+     * Place réservée aux photos : chacune se pose le plus bas possible sur ce qui est déjà rangé (ligne d'horizon, par colonnes de {@link #PAS} points).
+     * Elles arrivent au fil du calcul, par petits lots : les étagères d'avant perdaient un tiers de la place.
      */
-    public static int ranger(List<Carte> cartes, int largeur, int hauteur) {
-        List<Carte> l = new ArrayList<>(cartes);
-        l.sort((a, b) -> a.hauteur != b.hauteur ? b.hauteur - a.hauteur : b.largeur - a.largeur);
-        int x = 0, y = 0, bande = 0;
-        for (Carte c : l) {
-            if (x + c.largeur > largeur) {
-                x = 0;
-                y += bande;
-                bande = 0;
-            }
-            if (y + c.hauteur > hauteur) {
-                c.x = -1;
-                continue;
-            }
-            c.x = x;
-            c.y = y;
-            x += c.largeur;
-            bande = Math.max(bande, c.hauteur);
+    public static final class Place {
+        private final int hauteur;
+        private final int[] horizon;
+        /** Points occupés, photos rangées, photos refusées faute de place. */
+        public long points;
+        public int rangees, refusees;
+
+        public Place(int largeur, int hauteur) {
+            this.hauteur = hauteur;
+            horizon = new int[largeur / PAS];
         }
-        return y + bande;
+
+        /** Un lot de photos : les plus hautes d'abord. Une photo refusée a x = -1. */
+        public void ranger(List<Carte> cartes) {
+            List<Carte> l = new ArrayList<>(cartes);
+            l.sort((a, b) -> a.hauteur != b.hauteur ? b.hauteur - a.hauteur : b.largeur - a.largeur);
+            for (Carte c : l) poser(c);
+        }
+
+        private void poser(Carte c) {
+            int w = (c.largeur + PAS - 1) / PAS, bas = hauteur - c.hauteur + 1, ou = -1;
+            for (int x = 0; x + w <= horizon.length; x++) {
+                int h = 0;
+                for (int k = x; k < x + w && h < bas; k++) h = Math.max(h, horizon[k]);
+                if (h < bas) {
+                    bas = h;
+                    ou = x;
+                }
+            }
+            c.x = ou < 0 ? -1 : ou * PAS;
+            if (ou < 0) {
+                refusees++;
+                return;
+            }
+            c.y = bas;
+            Arrays.fill(horizon, ou, ou + w, bas + c.hauteur);
+            points += (long) c.largeur * c.hauteur;
+            rangees++;
+        }
     }
 
     /**

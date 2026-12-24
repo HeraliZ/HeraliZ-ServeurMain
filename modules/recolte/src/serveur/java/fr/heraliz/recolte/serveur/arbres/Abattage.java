@@ -1,6 +1,7 @@
 package fr.heraliz.recolte.serveur.arbres;
 
 import fr.heraliz.decors.bloc.Arbre;
+import fr.heraliz.decors.bloc.Souche;
 import fr.heraliz.noyau.api.ATerre;
 import fr.heraliz.noyau.api.Troncons;
 import fr.heraliz.recolte.arbres.Troncs;
@@ -95,7 +96,7 @@ final class Abattage {
         }
         // ailleurs que sur la carte (spawn), un morceau d'arbre géant, ou planté sur du bois (houppier d'un géant, d'un arbre tombé entre deux
         // immeubles) : il tient le décor
-        if (!ArbresServeur.monde(l) || !Troncs.abattable(a) || reglages.arbresCarte.intouchable(pied.getX(), pied.getZ()) || Troncons.etat(l, pied.below()).is(BlockTags.LOGS)) {
+        if (!ArbresServeur.monde(l) || !Troncs.abattable(a) || reglages.arbresCarte.intouchable(pied.getX(), pied.getZ()) || surDuBois(l, pied)) {
             j.displayClientMessage(Component.translatableWithFallback("heraliz_recolte.refus.arbre_decor", "Cet arbre-là ne se coupe pas."), true);
             return;
         }
@@ -117,6 +118,12 @@ final class Abattage {
             foret.planifier(f, now + reglages.arbresCarte.repousseMs());
         }
         frapper(l, foret, f, a, taille, j, outil, p, boite, now);
+    }
+
+    /** Planté sur une bûche ou une écorce de Minecraft (les géants du décor en sont faits), pas sur une souche ni sur un autre bloc modelé. */
+    private static boolean surDuBois(ServerLevel l, BlockPos pied) {
+        BlockState s = Troncons.etat(l, pied.below());
+        return s != null && s.is(BlockTags.LOGS) && !(s.getBlock() instanceof Arbre) && !(s.getBlock() instanceof Souche);
     }
 
     private static void frapper(ServerLevel l, Foret foret, Fiche f, Arbre a, int taille, ServerPlayer j, OutilRecolte outil, BlockPos p, AABB boite, long now) {

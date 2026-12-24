@@ -286,7 +286,7 @@ def preparer_serveur(d, carte, options):
         if not jars:
             raise SystemExit("[jeu] module banc pas fabriqué : python outils/construire.py banc")
         shutil.copy2(jars[-1], d / "mods" / jars[-1].name)
-        comptes += ["hzbot%03d" % i for i in range(1, 31)]
+        comptes += ["hzbot%03d" % i for i in range(1, 61)]
     if options.get("carte_locale"):      # petit monde d'essai du dépôt (monde plat autour) : outils/capture/parcelles/<nom>.zip
         carte = RACINE / options["carte_locale"]
     if carte and (not plat or options.get("carte_locale")):

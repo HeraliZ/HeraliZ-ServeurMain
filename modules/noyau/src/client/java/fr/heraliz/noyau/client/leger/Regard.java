@@ -74,8 +74,9 @@ final class Regard {
 
     /**
      * Regarde ce morceau ({@code x, y, z} : son coin, en blocs). Rend 1 s'il faut le refaire avec plus de meubles en entier, -1 avec moins, 0 sinon.
+     * {@code bouge} faux : le joueur est arrêté, ce qu'il a vu reste vu (un meuble dont un seul coin dépasse serait sinon oublié et retrouvé sans fin).
      */
-    int examiner(ClientLevel l, int x, int y, int z, Vec3 oeil, Vec3 bientot, int rayons, int tick) {
+    int examiner(ClientLevel l, int x, int y, int z, Vec3 oeil, Vec3 bientot, int rayons, int tick, boolean bouge) {
         long o = occupees;
         for (long r = o; r != 0; r &= r - 1) {
             int c = Long.numberOfTrailingZeros(r), v = places[c];
@@ -94,6 +95,7 @@ final class Regard {
             double a = x + (c & 3) * 4 + (p & 3) - 0.4 + 1.8 * HASARD.nextDouble(), b = y + (c >> 4) * 4 + (p >> 4 & 3) + 0.1 + 1.5 * HASARD.nextDouble(),
                     d = z + (c >> 2 & 3) * 4 + (p >> 2 & 3) - 0.4 + 1.8 * HASARD.nextDouble();
             if (libre(l, (i & 1) == 0 ? oeil : bientot, a, b, d)) voir(c, tick);
+            else if (!bouge) continue;
             else if (arretes[c] < ARRETES) arretes[c]++;
             else if (tick - quand[c] > MEMOIRE) vues &= ~(1L << c);
         }
@@ -102,7 +104,7 @@ final class Regard {
             entieres |= voulues;
             return 1;
         }
-        if (tick >= retour) {
+        if (bouge && tick >= retour) {
             long trop = entieres & o & ~voulues;
             for (long r = trop; r != 0; r &= r - 1) {
                 int c = Long.numberOfTrailingZeros(r);

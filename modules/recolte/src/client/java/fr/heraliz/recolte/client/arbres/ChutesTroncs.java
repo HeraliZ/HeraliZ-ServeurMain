@@ -36,8 +36,8 @@ import java.util.Map;
 /**
  * Un vrai arbre de la carte qui tombe (24/12), dessiné par le jeu du joueur : ses blocs viennent de partir du terrain, le même arbre
  * ({@link MaillageTronc}) bascule à leur place à l'opposé du bûcheron, avec la chute des arbres à abattre d'avant ({@link ChuteArbre} :
- * lente puis de plus en plus vite, rebond, puis il s'enfonce et s'efface). Il s'arrête sur le terrain qu'il trouve : en pente, il se
- * couche plus ou moins ; contre un toit, il s'y pose.
+ * lente puis de plus en plus vite, rebond). Il s'arrête sur le terrain qu'il trouve : en pente, il se couche plus ou moins ; contre un
+ * toit, il s'y pose. Puis il s'émiette : le feuillage d'abord, et le tronc raccourcit de la cime au pied, comme débité en bûches.
  * <p>Aucune entité, rien au serveur. L'arbre est envoyé une fois à la carte graphique : pendant la chute, une matrice et une commande de
  * dessin par image, avec le même rendu que le terrain (aucun saut de couleur). Sans arbre qui tombe, une comparaison par image.</p>
  */
@@ -46,6 +46,8 @@ public final class ChutesTroncs {
     private static final float SOL = (float) Math.toRadians(84.0);
     /** Angle du tronc couché, au plus et au moins (radians) ; ce que sa couronne garde au-dessus du sol. */
     private static final float ANGLE_MAX = (float) Math.toRadians(100.0), ANGLE_MIN = (float) Math.toRadians(52.0), COURONNE = (float) Math.toRadians(6.0);
+    /** Ticks où l'arbre couché reste entier, après l'impact (le temps du rebond), avant de s'émietter. */
+    private static final float ENTIER = 8.0F;
 
     private static final class Chute {
         MaillageTronc maillage;
@@ -55,9 +57,10 @@ public final class ChutesTroncs {
         int ton, impact;
         long debut;
         AABB boite;
-        /** Ses faces dans la carte graphique, envoyées à la première image. */
+        /** Ses faces dans la carte graphique, envoyées à la première image ; puis les mêmes en miettes, quand il commence à partir. */
         @Nullable
         VertexBuffer tampon;
+        boolean miettes;
 
         void fermer() {
             if (tampon != null) {
@@ -144,7 +147,7 @@ public final class ChutesTroncs {
             }
             angle = Math.min(angle, (float) Mth.atan2(d, g));
         }
-        return Mth.clamp(angle - COURONNE, ANGLE_MIN, ANGLE_MAX);
+        return Mth.clamp(angle - COURONNE - t.maillage.penche(t.dx, t.dz), ANGLE_MIN, ANGLE_MAX);
     }
 
     private static void dessiner(RenderLevelStageEvent e) {
@@ -160,7 +163,7 @@ public final class ChutesTroncs {
         long temps = l.getGameTime();
         for (int i = CHUTES.size() - 1; i >= 0; i--) {
             Chute t = CHUTES.get(i);
-            // même courbe que l'arbre à abattre, étirée à la durée de cette chute ; l'effacement garde la sienne (2 s)
+            // même courbe que l'arbre à abattre, étirée à la durée de cette chute ; le départ garde la sienne (2 s)
             float age = Math.max(0.0F, temps - t.debut + e.getPartialTick());
             float u = age < t.impact ? age * ChuteArbre.IMPACT / t.impact : ChuteArbre.IMPACT + age - t.impact;
             if (u >= ChuteArbre.FIN || temps < t.debut - 20L) {
@@ -171,41 +174,46 @@ public final class ChutesTroncs {
                 continue;
             }
             MaillageTronc m = t.maillage;
-            if (t.tampon == null && (t.tampon = m.envoyer(t.ton, LevelRenderer.getLightColor(l, t.pied.above(2)))) == null) {
-                continue;
+            float part = Mth.clamp((u - ChuteArbre.IMPACT - ENTIER) / (ChuteArbre.FIN - ChuteArbre.IMPACT - ENTIER), 0.0F, 1.0F);
+            if (t.tampon == null || !t.miettes && part > 0.0F) {
+                int lumiere = LevelRenderer.getLightColor(l, t.pied.above(2));
+                VertexBuffer neuf = part > 0.0F ? m.envoyerEnMiettes(t.ton, lumiere) : m.envoyer(t.ton, lumiere);
+                if (neuf == null) {
+                    continue;
+                }
+                t.fermer();
+                t.tampon = neuf;
+                t.miettes = part > 0.0F;
             }
-            float hx = m.cx + t.dx * m.rayon, hz = m.cz + t.dz * m.rayon;
+            float hx = m.cx + t.dx * m.rayon, hy = m.charniere(t.dx, t.dz), hz = m.cz + t.dz * m.rayon;
+            // sans son feuillage, le tronc couché achève de se poser
+            float angle = ChuteArbre.angle(u) * t.couche / SOL + (t.couche > 0.0F ? COURONNE * Math.min(1.0F, part * 1.6F) : 0.0F);
             M.set(e.getPoseStack().last().pose())
                     .translate((float) (t.pied.getX() - oeil.x), (float) (t.pied.getY() - oeil.y - ChuteArbre.enfoncement(u)), (float) (t.pied.getZ() - oeil.z))
-                    .translate(hx, MaillageTronc.COUPE, hz)
-                    .rotate(Q.rotationAxis(ChuteArbre.angle(u) * t.couche / SOL, t.dz, 0.0F, -t.dx))
-                    .translate(-hx, -MaillageTronc.COUPE, -hz);
-            dessiner(t.tampon, e.getProjectionMatrix(), ChuteArbre.opacite(u));
+                    .translate(hx, hy, hz)
+                    .rotate(Q.rotationAxis(angle, t.dz, 0.0F, -t.dx))
+                    .translate(-hx, -hy, -hz);
+            dessiner(t.tampon, e.getProjectionMatrix(), t.miettes, t.miettes ? MaillageTronc.opacite(part) : 1.0F);
         }
     }
 
-    /** Même état de rendu que les arbres du terrain ; pendant l'effacement, mélangé à ce qui est derrière. */
-    private static void dessiner(VertexBuffer tampon, Matrix4f projection, float opacite) {
-        boolean efface = opacite < 0.999F;
-        RenderType rt = efface ? RenderType.cutout() : RenderType.cutoutMipped();
+    /**
+     * Même état de rendu que les arbres du terrain. En miettes : l'opacité générale baisse, et chaque point disparaît d'un coup quand la
+     * sienne passe sous le seuil des découpes du jeu (0,1) ; rien n'est mélangé à ce qui est derrière.
+     */
+    private static void dessiner(VertexBuffer tampon, Matrix4f projection, boolean miettes, float opacite) {
+        RenderType rt = miettes ? RenderType.cutout() : RenderType.cutoutMipped();
         rt.setupRenderState();
         ShaderInstance s = RenderSystem.getShader();
         if (s != null) {
-            if (efface) {
-                RenderSystem.enableBlend();
-                RenderSystem.defaultBlendFunc();
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, opacite);
-            }
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, opacite);
             if (s.CHUNK_OFFSET != null) {
                 s.CHUNK_OFFSET.set(0.0F, 0.0F, 0.0F);
             }
             tampon.bind();
             tampon.drawWithShader(M, projection, s);
             VertexBuffer.unbind();
-            if (efface) {
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                RenderSystem.disableBlend();
-            }
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
         rt.clearRenderState();
     }

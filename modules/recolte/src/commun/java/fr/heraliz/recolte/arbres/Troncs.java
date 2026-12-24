@@ -21,15 +21,18 @@ public final class Troncs {
     private Troncs() {
     }
 
-    /** Une case de tronc que la hache frappe (un buisson n'en a pas). Le serveur a le dernier mot : {@link #abattable}, réglages. */
-    public static boolean coupable(BlockState s) {
-        return s.getBlock() instanceof Arbre a && a.forme().taille() != Arbre.Taille.BUISSON && a.numero(s) < a.forme().troncs();
-    }
+    /** Espèce des pièces du figuier géant de Vertigny, empilées : couper le pied laisserait la couronne en l'air. */
+    private static final String GEANT = "geant";
 
     /**
-     * Une forme sans souche ne s'abat jamais : c'est un morceau de décor (le figuier géant de Vertigny, plusieurs pièces empilées : couper
-     * le pied laisserait la couronne en l'air).
+     * Une case de tronc que la hache frappe : celle d'un arbre qui s'abat, ou du figuier géant (le serveur répond qu'il ne se coupe pas).
+     * Le reste de ce qui est dessiné comme un arbre (buissons, roseaux, rochers...) n'est pas du bois : la hache n'y fait rien.
      */
+    public static boolean coupable(BlockState s) {
+        return s.getBlock() instanceof Arbre a && a.numero(s) < a.forme().troncs() && (abattable(a) || GEANT.equals(a.forme().espece()));
+    }
+
+    /** Seule une forme qui laisse une souche s'abat ; tout le reste est du décor. */
     public static boolean abattable(Arbre a) {
         return a.souche() != null;
     }
