@@ -650,6 +650,7 @@ monde ; on change un programme et l'île est refabriquée par GitHub.
 - **Film de visite** : `outils/film_ile.py` (les plans, leur contrôle dans les vrais blocs, les scripts, le montage) et l'étape « travelling » de HeraliZ Capture
   (image par image : fluide même sur une machine sans carte graphique). Le refaire sur une nouvelle île : `verifier` puis `ecrire`, envoyer, lancer « Vrai jeu
   automatique » avec chaque `ci_film_<n>.json`, puis une dernière fois avec les numéros de ces parties dans « montage ».
+  Défauts d'une demi-seconde qu'une photo ne montre pas (arbre qui perd un morceau, objet qui disparaît) : `outils/capture/changements_film.py`, 0 attendu.
 - **Bascule sur le serveur** : `docs/NOUVELLE_CARTE.md` et `outils/carte_loot.py` (renommages seulement, essai à blanc par défaut, accord du propriétaire exigé).
 
 Ce que l'île a apporté aux mods :
