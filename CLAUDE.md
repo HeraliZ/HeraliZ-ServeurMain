@@ -167,8 +167,12 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   immobile : `FormesGardees` du noyau, jamais retracée à chaque image.
 - **Bloc à beaucoup d'états** (24/12) : WorldEdit garde une entrée par état ET par valeur de chaque propriété. Une seule propriété de 2 821 valeurs (`heralisz_utils:corps`)
   occupait 1,9 Go en permanence sur le serveur. Au-delà d'une cinquantaine de valeurs, couper en petites propriétés (`CorpsBlock` : 15 × 14 × 14).
+  Même chose pour les grands arbres (`Arbre.COUPURE` : `case` + `dizaine` au-delà de 50 cases) : changer cette écriture oblige à livrer le mod et l'île refabriquée ensemble.
 - **Vue des joueurs** : tout le monde voit à 6 tronçons (Mohist annonce le `view-distance` du `server.properties`, et le profil Performance demande 6), même si le serveur en prépare 8.
   Passer à 8 coûte environ 16 % par image (`ci_vue_6_8.json`) : réglage prêt, `vue_joueurs` de `heraliz_distances-server.toml`, 0 tant que le propriétaire n'a pas choisi.
+- **Jamais un calque invisible sur tout l'écran** (24/12) : la vignette de Minecraft éteinte (`VignetteUtile`), une page vide d'ApricityUI (`PageVide`, mod des véhicules) et l'image
+  des contours d'entités (`ContoursUtiles`) repeignaient quatre écrans pour rien à chaque image : un quart du temps. Pour chercher : étape « decoupe » de Capture (`ci_decoupe.json`),
+  qui compte les écrans peints par chaque élément ; pour prouver : étape « comparer » (0 point différent).
 - Le ciel est peint **après** le terrain, seulement là où il se voit (`Ciel.apresLeTerrain`), et les routes lisses avant les blocs qu'elles recouvrent : ne pas revenir en arrière.
 - **Images trouées** (feuilles, grillages, rideaux : `cutout`) : chaque point plein ou vide, jamais entre 0,1 et 0,5 d'opacité. Embeddium dessine
   un point dès 0,1 : les points à moitié vides sortent pleins et noirs en jeu alors que nos aperçus les montraient vides (24/12, forêt).
