@@ -67,7 +67,7 @@ public class SetArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
     }
 
     /** Faux : la couche vanilla passe sur nos pieces pour ne rien dessiner, comme avant le 24/12 (HeraliZ Capture mesure la difference). */
-    public static boolean seule = false;   // eteint jusqu'a la lecture de ci_foule_sol
+    public static boolean seule = true;
 
     /** Le rendu de cette entite dessine nos pieces lui-meme : la couche vanilla doit les ignorer. */
     public static boolean handles(LivingEntity entity) {

@@ -1,8 +1,11 @@
 package fr.heraliz.armory.client;
 
 import fr.heraliz.armory.HeralizArmory;
+import fr.heraliz.noyau.client.EnvoisGroupes;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -26,9 +29,46 @@ public final class Lod {
     private Lod() {
     }
 
-    /** Distance, au carre, au-dela de laquelle une tenue se dessine en version lointaine. */
-    public static double tenueSqr() {
-        return tenueSqr;
+    /** Faux : 24 blocs pour tout le monde, meme dans une foule (HeraliZ Capture mesure la difference). */
+    public static boolean selonFoule = false;   // eteint jusqu'a la lecture de ci_foule_dense
+    /** Tenues affichees a partir desquelles la version lointaine vient plus tot, sauf pour les plus proches, et jamais a moins de tant de blocs. */
+    private static final int FOULE = 20, PROCHES = 10;
+    private static final double AU_MOINS = 10.0;
+    private static int passage = -1, affichees, avant;
+    private static LivingEntity dernier;
+    private static boolean dernierLoin;
+    /** Entites vues de loin a l'image d'avant : elles n'en reviennent qu'un peu plus pres, sans aller-retour. */
+    private static IntOpenHashSet loins = new IntOpenHashSet(), neufs = new IntOpenHashSet();
+
+    /**
+     * Cette tenue se dessine-t-elle en version lointaine ? Au-dela de 24 blocs, plus loin dans une lunette. Dans une foule de plus de {@link #FOULE} tenues a
+     * l'ecran (24/12), plus tot : 16 blocs a trente, 12 a quarante, 10 a partir de quarante-huit. Les dix plus proches restent toujours entieres (les entites
+     * arrivent de la plus proche a la plus lointaine, {@code EntitesTriees}) ; un duel ou un petit groupe ne change pas. Demande pour chaque piece, calcule une
+     * fois par entite et par image.
+     */
+    static boolean loin(LivingEntity e, double distSqr) {
+        if (!EnvoisGroupes.ouvert()) return distSqr > tenueSqr;
+        if (passage != EnvoisGroupes.passage()) {
+            passage = EnvoisGroupes.passage();
+            avant = affichees;
+            affichees = 0;
+            dernier = null;
+            IntOpenHashSet s = loins;
+            loins = neufs;
+            neufs = s;
+            neufs.clear();
+        }
+        if (e == dernier) return dernierLoin;
+        dernier = e;
+        affichees++;
+        double seuil = tenueSqr;
+        if (selonFoule && avant > FOULE && affichees > PROCHES) {
+            double k = Math.max(AU_MOINS * AU_MOINS / ArmorModels.LOD_DISTANCE_SQR, (double) FOULE * FOULE / ((double) avant * avant));
+            seuil *= k;
+        }
+        dernierLoin = distSqr > (loins.contains(e.getId()) ? seuil * 0.85 : seuil);
+        if (dernierLoin) neufs.add(e.getId());
+        return dernierLoin;
     }
 
     /**

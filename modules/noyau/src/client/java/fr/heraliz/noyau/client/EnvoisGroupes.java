@@ -47,7 +47,7 @@ public final class EnvoisGroupes {
     /** Images des corps modelés (module voix), une par joueur. */
     private static final String IMAGE_CORPS = "caracrea:detail/";
     /** Faux : un envoi par changement d'image, comme Minecraft (HeraliZ Capture mesure la différence). Pour tout le monde : {@link AffichageConfig}. */
-    public static boolean actifs = false;   // éteint jusqu'à la lecture de ci_foule_sol
+    public static boolean actifs = true;
 
     /** Un rendu regroupé ; il garde son tampon tant qu'on le voit ({@link #ranger}). */
     private static final class Lot {
@@ -77,6 +77,12 @@ public final class EnvoisGroupes {
     private static int passage;
     /** Dans le dessin des entités du monde (ni inventaire, ni écran, ni main). */
     private static boolean ouvert;
+    /**
+     * Corps vus à partir desquels ce qui attendait part déjà : les joueurs les plus proches couvrent presque tout l'écran, ceux de derrière ne sont alors plus
+     * peints là où ils les cachent. Vide : un seul départ, à la fin.
+     */
+    public static int[] paliers = {};
+    private static int corpsVus;
     /** Un rendu plein, une ombre ou du verre attend peut-être : lu par le mixin à chaque demande de tampon. */
     private static boolean enAttente;
 
@@ -103,9 +109,15 @@ public final class EnvoisGroupes {
         if (ouvert) fermer();   // image précédente coupée en route
         if (!actifs || !AffichageConfig.fouleGroupee) return;
         source = Minecraft.getInstance().renderBuffers().bufferSource();
+        corpsVus = 0;
         viser();
         if (++passage % OUBLI == 0) ranger(OUBLI);
         ouvert = true;
+    }
+
+    /** Vrai pendant le dessin des entités du monde, regroupé. */
+    public static boolean ouvert() {
+        return ouvert;
     }
 
     /** Numéro de l'image en cours (dessin des entités). */
@@ -251,6 +263,12 @@ public final class EnvoisGroupes {
         Lot l = lot(type);
         if (l.passage == passage) return;
         if (l.corps) {
+            corpsVus++;
+            for (int p : paliers) {
+                if (p != corpsVus) continue;
+                envoyer(PLEIN);
+                envoyer(CORPS);
+            }
             garder(l, CORPS);
             return;
         }

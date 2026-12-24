@@ -10,7 +10,7 @@ import numpy as np
 from numba import njit
 
 from arbres_textures import BORD, CREUX
-from geo import Face, repartir
+from geo import Face, repartir, tourner
 
 AXE = np.array([8.0, 0.0, 8.0])
 PPB = 48                                                              # points d'image par bloc pour le feuillage
@@ -63,6 +63,7 @@ def _directions(n=72, sol=0.34):
 class Morceau:
     """Faces d'un arbre avec leur nature : « feuille » (lumière du volume, sans orientation) ou « bois » (rond, lissé)."""
 
+    touffes = 0                                                          # nombre de touffes posées
     cibles = None                                                        # cases où la version de près doit tenir (forme déjà livrée)
 
     def __init__(self):
@@ -182,7 +183,7 @@ def _plans(m, P, cles, c, R, r, n, teinte, aplati=0.88, opaque=0.42, decale=0.22
 PLI, VRILLE, CARTE = 0.80, 0.30, 0.86                                    # touffe : pli de sa carte à plat, torsion de ses cartes dressées, demi-grandeur de la carte à plat (parts de R)
 
 
-def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, opaque=0.42, reste=23.6, fond=0.22, haut=0.94, carte=None):
+def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, opaque=0.42, reste=23.6, fond=0.22, haut=0.94, carte=None, vers=None):
     """Une touffe posée sur le cœur de la couronne : deux demi-images de feuillage dressées et croisées (où que soit l'œil, l'une des deux fait le contour), et, si « dessus »,
     une carte à plat par-dessus, d'une seule face (le relief vu de devant). Rien ne descend dans le cœur : ce serait peint pour rien.
     c : centre de la case (px) ; fond : part de R enfoncée dans le cœur ; haut : part de R dressée au-dessus ; reste : distance (px) dont une carte peut s'écarter du centre de sa case."""
@@ -215,7 +216,11 @@ def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, op
         image = cles[int(r.integers(len(cles)))]                         # tirée même pour rien : les branches des formes déjà posées suivent ce hasard
         x, y, L, H = P.lieux[demi if deux else image]
         m1 = r.random() < 0.5
+        n = len(m.f)
         m.feuille(p, [(x + L * (1 - u if m1 else u), y + H * v) for u, v in uv], np.ones((4, 3)) * teinte * np.array([clair, bas, bas, clair])[:, None], envers=0.96, opaque=opaque, deux=deux)
+        for f in m.f[n:]:                                              # à quelle touffe elle appartient, et de quel côté est le ciel (elaguer s'en sert pour rattacher)
+            f.touffe, f.vers = m.touffes, vers
+    m.touffes += 1
 
 
 def boule(m, P, cles, c, R, r, n=3, chapeau=True, teinte=1.0, aplati=0.9, reste=17.6, bas=0.72):
@@ -265,6 +270,13 @@ class Couronne:
 
     def point(self, D, k=1.0):
         return self.c + self.a * D * (self.rayon(D)[0] * k)[..., None]
+
+    def ecart(self, p, k):
+        """Distance (px) du point p à la surface du cœur de grandeur k (négative : dedans), et la direction vers dehors."""
+        d = np.asarray(p, float) - self.c
+        D = d / self.a
+        D = D / max(np.linalg.norm(D), 1e-6)
+        return float(np.linalg.norm(d) - np.linalg.norm(self.point(D[None], k)[0] - self.c)), d / max(np.linalg.norm(d), 1e-6)
 
     def ombre(self, p, force=1.0):
         """Relief : chaque lobe est clair dessus, sombre dessous, et les creux entre lobes sont foncés (facteur de couleur des points p)."""
@@ -389,6 +401,9 @@ def frange(m, P, images, C, r, n, k=0.72, sortie=20.0, chute=9.0, y=-0.22):
         u = (x, x + L) if r.random() < 0.5 else (x + L, x)
         q = p + o * sortie * r.uniform(0.85, 1.15) - np.array([0, chute * r.uniform(0.7, 1.4), 0])
         m.feuille([p - e * l, q - e * l, q + e * l, p + e * l], [(u[0], yy + H * 0.52), (u[0], yy + H), (u[1], yy + H), (u[1], yy + H * 0.52)], 0.92, envers=0.95, opaque=0.5)
+        for f in m.f[-2:]:
+            f.touffe, f.vers = m.touffes, o
+        m.touffes += 1
     m.frange = range(getattr(m, "frange", range(debut, debut)).start, len(m.f))                                   # jamais élaguée
 
 
@@ -437,7 +452,22 @@ def cadre(p, ppb):
     return L, H, 8 - L / 2 / e, 8 + L / 2 / e, y0, y0 + H / e
 
 
-def portrait(P, m, ppb=10, fin=4):
+GAMMA = 2.2                                                              # le jeu réduit ses images en lumière vraie : nos moyennes aussi, sinon l'arbre de l'horizon est un quart trop sombre
+
+
+def clarte(P, faces, tours=6):
+    """Couleur moyenne (rouge, vert, bleu) du feuillage vu de côté, telle que le jeu la montre de loin."""
+    s, n = np.zeros(3), 0
+    q = Morceau()
+    for k in range(tours):
+        q.f = tourner([f for f in faces if f.mat != "bois"], angle=360 / tours * k + 7)
+        im = portrait(P, q, 20, 1, brut=True)
+        v = im[..., 3] >= 0.5
+        s, n = s + (im[..., :3][v] ** GAMMA).sum(0), n + v.sum()
+    return (s / max(n, 1)) ** (1 / GAMMA)
+
+
+def portrait(P, m, ppb=10, fin=4, brut=False):
     """Image de l'arbre entier vu de face, ombre comprise : (image H x L x 4, (x0, x1, y0, y1) en pixels de modèle)."""
     V, U, C = [], [], []
     for f in m.f:
@@ -450,9 +480,11 @@ def portrait(P, m, ppb=10, fin=4):
     L, H, x0, x1, y0, y1 = cadre(V.reshape(-1, 3), ppb)
     im, z = np.zeros((H * fin, L * fin, 4)), np.full((H * fin, L * fin), -1e9)
     _trace(V, U, C, np.ascontiguousarray(P.a.astype(float)), x0, y1, e * fin, im, z)
+    if brut:                                                             # les points tels quels
+        return im
     a = im[..., 3].reshape(H, fin, L, fin)
     cov = a.mean((1, 3))
-    rgb = (im[..., :3] * im[..., 3:]).reshape(H, fin, L, fin, 3).sum((1, 3)) / np.maximum(a.sum((1, 3)), 1)[..., None]
+    rgb = ((im[..., :3] ** GAMMA * im[..., 3:]).reshape(H, fin, L, fin, 3).sum((1, 3)) / np.maximum(a.sum((1, 3)), 1)[..., None]) ** (1 / GAMMA)
     plein = cov >= 0.45
     # couleur des trous : celle des feuilles voisines, plus sombre ; opacité faible dans la silhouette
     moy = rgb[plein].mean(0) if plein.any() else np.zeros(3)
@@ -496,17 +528,69 @@ def croix(m, P, cle, boite, morceaux, angles=(0.0, math.pi / 2), centre=(8.0, 8.
 
 
 # ------------------------------------------------------------------------------------------------ cases
+def _troncons(f, C, portee, assez=3):
+    """La face coupée en travers de sa longueur, en « assez » morceaux au plus, chacun à portée d'une case ; None si c'est impossible."""
+    if len(f.p) != 4:
+        return None
+    i, j = ((0, 3), (1, 2)) if np.linalg.norm(f.p[0] + f.p[3] - f.p[1] - f.p[2]) > np.linalg.norm(f.p[0] + f.p[1] - f.p[2] - f.p[3]) else ((0, 1), (3, 2))
+    plages = []                                                          # part de la longueur (de 0 à 1) que chaque case peut porter
+    for c in C:
+        u = [0.0, 1.0]
+        for s in range(2):
+            for a, d, lo, hi in zip(f.p[i[s]], f.p[j[s]] - f.p[i[s]], c - portee, c + 16 + portee):
+                if abs(d) < 1e-9:
+                    u = u if lo - 1e-6 <= a <= hi + 1e-6 else [1.0, 0.0]
+                else:
+                    x = sorted(((lo - a) / d, (hi - a) / d))
+                    u = [max(u[0], x[0]), min(u[1], x[1])]
+        if u[1] - u[0] > 1e-3:
+            plages.append(u)
+
+    def avancer(l):                                                      # la case qui mène le plus loin, puis la suivante
+        t = [0.0]
+        while t[-1] < 1 - 1e-6:
+            b = max([u[1] for u in l if u[0] <= t[-1] + 1e-6] or [0.0])
+            if b <= t[-1] + 1e-3 or len(t) > assez:
+                return None
+            t.append(b)
+        return t
+    t, r = avancer(plages), avancer([[1 - u[1], 1 - u[0]] for u in plages])
+    if t is None:
+        return None
+    if r and len(r) == len(t) == 3:                                      # deux morceaux : la coupe au milieu de ce qui est permis
+        t[1] = (t[1] + 1 - r[1]) / 2
+    o = []
+    for a, b in zip(t, t[1:]):
+        g = f.copie()
+        g.touffe, g.vers = f.touffe, f.vers
+        for x, y in ((g.p, f.p), (g.uv, f.uv), (g.vc, f.vc)):
+            for s in range(2):
+                x[i[s]], x[j[s]] = y[i[s]] + (y[j[s]] - y[i[s]]) * a, y[i[s]] + (y[j[s]] - y[i[s]]) * b
+        o.append(g)
+    return o
+
+
+LARGE = 25.6                                                             # portée des rares faces qui ne tiennent nulle part autrement : une demi-case de plus que la marge du jeu
+
+
 def tenir(faces, cases, portee):
-    """Versions de loin : réduit un peu les faces qui ne tiennent à portée d'aucune case de l'arbre."""
-    C = np.array(cases, float) * 16
+    """Chaque face à portée d'une des cases figées de l'arbre. Une face un peu trop loin reste où elle est (la déplacer sortait la tige d'un sapin de l'arbre : un bâton
+    noir à côté de la cime, 24/12), une face trop longue est coupée sur place ; à défaut seulement, elle est réduite et rapprochée."""
+    C, faces, sortie = np.array(cases, float) * 16, list(faces), []
+    e = max(portee, LARGE)
     for f in faces:
+        lo, hi = f.p.min(0), f.p.max(0)
+        l = None if ((C - e <= lo + 1e-6) & (C + 16 + e >= hi - 1e-6)).all(1).any() else _troncons(f, C, portee)
+        sortie += l or [f]
+    portee = e
+    for f in sortie:
         for _ in range(12):
             lo, hi = f.p.min(0), f.p.max(0)
             if ((C - portee <= lo + 1e-6) & (C + 16 + portee >= hi - 1e-6)).all(1).any():
                 break
             proche = C[np.argmin(((C + 8 - (lo + hi) / 2) ** 2).sum(1))] + 8
             f.p = f.p.mean(0) + (f.p - f.p.mean(0)) * 0.93 + np.clip(proche - f.p.mean(0), -2.5, 2.5)
-    return faces
+    return sortie
 
 
 def couper(m):

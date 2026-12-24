@@ -194,7 +194,7 @@ public final class ArmorModels implements ResourceManagerReloadListener {
         boolean lod = false;
         Minecraft mc = Minecraft.getInstance();
         if (mc.gameRenderer != null && mc.gameRenderer.getMainCamera().isInitialized()) {
-            lod = mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(entity.position()) > Lod.tenueSqr();
+            lod = Lod.loin(entity, mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(entity.position()));
         }
         return v.pick(slim, lod);
     }

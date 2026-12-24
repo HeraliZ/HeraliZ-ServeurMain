@@ -36,6 +36,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * par joueur à la carte graphique, comme avant le 24/12 (même image) ; « tri » : entités dessinées dans le désordre, comme avant (même image) ; « ecriture » :
  * armures placées cube par cube, comme avant (même image) ; « dos » : leurs faces cachées envoyées quand même (même image) ; « loin » : toutes les
  * tenues en version lointaine, même de près ; « tableau » : à bord d'un véhicule, l'affichage d'origine de son mod au lieu de notre tableau de bord.
+ * tenues en version lointaine, même de près ; « tous_entiers » : dans une foule, tenues entières jusqu'à 24 blocs, comme avant ; « un_palier »,
+ * « deux_paliers » : les tenues des joueurs les plus proches partent d'abord.
  */
 final class Cacher {
     private Cacher() {}
@@ -73,9 +75,20 @@ final class Cacher {
         ordre("fr.heraliz.noyau.client.EntitesTriees", "actives", !noms.contains("tri"));
         ordre("fr.heraliz.armory.client.MeshArmorModel", "directe", !noms.contains("ecriture"));
         ordre("fr.heraliz.armory.client.MeshArmorModel", "triees", !noms.contains("dos"));
+        ordre("fr.heraliz.armory.client.Lod", "selonFoule", !noms.contains("tous_entiers"));
         tenuesDeLoin(noms.contains("loin"));
         ordre("fr.heraliz.vehicules.client.TableauDeBord", "actif", !noms.contains("tableau"));
+        paliers(noms.contains("un_palier") ? new int[]{7} : noms.contains("deux_paliers") ? new int[]{6, 20} : new int[0]);
         pageVide(noms.contains("interface"));
+    }
+
+    /** Départs avant la fin des entités ({@code EnvoisGroupes.paliers}). */
+    private static void paliers(int[] p) {
+        try {
+            Class.forName("fr.heraliz.noyau.client.EnvoisGroupes").getField("paliers").set(null, p);
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            if (p.length > 0) throw new IllegalStateException("paliers", ex);
+        }
     }
 
     private static boolean deLoin;

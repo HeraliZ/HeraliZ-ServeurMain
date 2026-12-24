@@ -8,7 +8,7 @@ import numpy as np
 
 class Face:
     """pts : 3 ou 4 points (px), dans l'ordre inverse des aiguilles d'une montre vu de dehors ; uv : autant de points de la planche (points)."""
-    __slots__ = ("p", "uv", "vc", "n", "lum", "mat")
+    __slots__ = ("p", "uv", "vc", "n", "lum", "mat", "touffe", "vers")
 
     def __init__(self, p, uv, vc=None, n=None, lum=False):
         self.p = np.array(p, float)
@@ -18,6 +18,7 @@ class Face:
         self.n = None if n is None else np.array(n, float)
         self.lum = lum
         self.mat = None                                                  # « bois » : ne prend pas la teinte des feuilles
+        self.touffe = self.vers = None                                   # numéro de la touffe de feuilles, et direction du ciel vue de là (arbres.touffe)
 
     def normale(self):
         if self.n is not None:
@@ -194,19 +195,21 @@ def binaire(pieces, planches, dossier):
 
 
 # ------------------------------------------------------------------------------------------------ quelles cases portent les faces
-def repartir(faces, interdites=(), portee=16.0, coeur=(0, 0, 0), dabord=(), seulement=None, essais=60):
+def repartir(faces, interdites=(), portee=16.0, coeur=(0, 0, 0), dabord=(), seulement=None, essais=60, large=0.0):
     """{case: faces} : chaque face va à une case dont elle ne s'écarte pas de plus d'un bloc (limite du jeu : au-delà, le morceau de carte peut
     être masqué trop tôt). Le moins de cases possible, la case du cœur d'abord. Les points restent dans le repère du cœur.
     dabord : cases qui existent de toute façon (tronc), servies en premier ; seulement : ne se servir que de ces cases (versions de loin)."""
-    e = portee + 1e-6
     possibles = []
     for f in faces:
         lo, hi = f.p.min(0), f.p.max(0)
-        a = np.ceil((hi - 16 - e) / 16).astype(int)
-        b = np.floor((lo + e) / 16).astype(int)
-        s = {(i, j, k) for i in range(a[0], b[0] + 1) for j in range(a[1], b[1] + 1) for k in range(a[2], b[2] + 1)} - set(interdites)
-        if seulement is not None:
-            s &= set(seulement)
+        for e in (portee + 1e-6, large + 1e-6):                         # « large » : la portée des rares faces qui ne tiennent nulle part autrement (voir arbres.tenir)
+            a = np.ceil((hi - 16 - e) / 16).astype(int)
+            b = np.floor((lo + e) / 16).astype(int)
+            s = {(i, j, k) for i in range(a[0], b[0] + 1) for j in range(a[1], b[1] + 1) for k in range(a[2], b[2] + 1)} - set(interdites)
+            if seulement is not None:
+                s &= set(seulement)
+            if s:
+                break
         if not s:
             raise SystemExit("face trop grande ou hors de portée : %s %s" % (lo.round(1), hi.round(1)))
         possibles.append(s)

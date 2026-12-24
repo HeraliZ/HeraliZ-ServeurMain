@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class EntitesTriees {
     /** Faux : l'ordre de Minecraft (HeraliZ Capture mesure la différence). Pour tout le monde : {@link AffichageConfig}. */
-    public static boolean actives = false;   // éteint jusqu'à la lecture de ci_foule_sol
+    public static boolean actives = true;
 
     private static final List<Entity> TOUTES = new ArrayList<>(), AUTRES = new ArrayList<>();
     private static Entity[] vivants = new Entity[64];
