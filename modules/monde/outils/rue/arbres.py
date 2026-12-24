@@ -211,6 +211,33 @@ def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, op
         m.feuille(p, [(x + L * (1 - u if m1 else u), y + H * v) for u, v in uv], np.ones((4, 3)) * teinte * np.array([haut, bas, bas, haut])[:, None], envers=0.96, opaque=opaque, deux=deux)
 
 
+def boule(m, P, cles, c, R, r, n=3, chapeau=True, teinte=1.0, aplati=0.9, reste=17.6, bas=0.72):
+    """Petite boule de feuilles que l'on voit de tout près (buissons, arbustes, jeunes arbres) : n cartes dressées qui se croisent au centre, et une presque à plat par-dessus.
+    Pas de cœur opaque ici : à trois blocs, on verrait ses pans. c : centre (px) ; reste : débord permis hors d'une case."""
+    libre = reste + 7.9 - np.abs(np.mod(c, 16.0) - 8.0)                    # demi-grandeur permise sur chaque axe, d'après la place du centre dans sa case
+    dep = r.uniform(0, math.pi)
+    for i in range(n + (1 if chapeau else 0)):
+        if i < n:
+            a, t = dep + math.pi * i / n + r.uniform(-0.10, 0.10), r.uniform(-0.20, 0.20)
+            N, o, k = np.array([math.cos(a) * math.cos(t), math.sin(t), math.sin(a) * math.cos(t)]), np.zeros(3), 1.0
+            U = np.array([-math.sin(a), 0, math.cos(a)])
+        else:
+            a, t = r.uniform(0, 6), r.uniform(0.10, 0.30)
+            N, o, k = np.array([math.cos(a) * math.sin(t), math.cos(t), math.sin(a) * math.sin(t)]), np.array([0, R * 0.30 * aplati, 0]), 0.94
+            U = np.cross((math.cos(a + 1), 0, math.sin(a + 1)), N)
+            U /= np.linalg.norm(U)
+        V, w = np.cross(N, U), r.uniform(-0.25, 0.25)
+        V = V if V[1] >= 0 or i >= n else -V
+        U, V = U * math.cos(w) + V * math.sin(w), -U * math.sin(w) + V * math.cos(w)
+        U, V = U * (1, aplati, 1), V * (1, aplati, 1)
+        s = min(R * k, float(((libre - np.abs(o)) / np.maximum(np.abs(U) + np.abs(V), 1e-3)).min()))
+        q = [c + o + (-U + V) * s, c + o + (-U - V) * s, c + o + (U - V) * s, c + o + (U + V) * s]
+        x, y, L, H = P.lieux[cles[int(r.integers(len(cles)))]]
+        uv = [(x, y), (x, y + H), (x + L, y + H), (x + L, y)] if r.random() < 0.5 else [(x + L, y), (x + L, y + H), (x, y + H), (x, y)]
+        l = np.array([1.05, bas, bas, 1.05]) if i < n else np.full(4, 1.0)
+        m.feuille(q, uv, np.ones((4, 3)) * teinte * l[:, None], envers=0.95, opaque=0.42)
+
+
 class Couronne:
     """Forme d'une couronne : un ellipsoïde (centre et demi-axes en blocs depuis le pied) couvert de gros lobes ronds, avec des creux entre eux (creux : leur profondeur)."""
 

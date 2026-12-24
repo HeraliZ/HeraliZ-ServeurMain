@@ -51,13 +51,16 @@ def _racine(m, P, eco, r, a, y0, loin, r0, niveau):
     tube(m, P, eco, *decouper(pts, [r0, r0 * 0.95, r0 * 0.62, r0 * 0.25]), 6 if niveau == 0 else 4, tour=1.0, v0=r.uniform(0, 60), bosses=0.05 if niveau == 0 else 0, alea=r)
 
 
-def _lianes(m, P, eco, r, n, h, niveau):
-    """Racines qui descendent le long du tronc et se soudent à lui (figuier étrangleur) ; mêmes places en bas et en haut."""
-    q = np.random.default_rng(78)
-    for i in range(n):
-        a0 = 2 * math.pi * i / n + q.uniform(-0.25, 0.25)
-        pts = [np.array([8 + math.sin(a) * (R0 + 1.0), y, 8 + math.cos(a) * (R0 + 1.0)]) for a, y in ((a0, 0), (a0 + r.uniform(-0.3, 0.3), h * 0.33), (a0 + r.uniform(-0.3, 0.3), h * 0.67), (a0, h))]
-        tube(m, P, eco, *decouper(pts, [4.6, r.uniform(3.6, 5.4), r.uniform(3.6, 5.4), 4.6]), 4 if niveau == 0 else 3, tour=1.0, clair=1.05)
+def _lianes(m, P, eco, r, plus, h):
+    """Racines qui descendent le long du tronc et se soudent à lui (figuier étrangleur) : sept qui passent d'une pièce à l'autre, aux mêmes places en bas et en haut,
+    et « plus » autres qui naissent et finissent dans l'écorce de cette pièce."""
+    q, p = np.random.default_rng(78), lambda a, y, d=1.0: np.array([8 + math.sin(a) * (R0 + d), y, 8 + math.cos(a) * (R0 + d)])  # noqa: E731
+    for i in range(7):
+        a0 = 2 * math.pi * i / 7 + q.uniform(-0.25, 0.25)
+        tube(m, P, eco, *decouper([p(a0, 0), p(a0 + r.uniform(-0.3, 0.3), h * 0.33), p(a0 + r.uniform(-0.3, 0.3), h * 0.67), p(a0, h)], [4.6, r.uniform(3.6, 5.4), r.uniform(3.6, 5.4), 4.6]), 4, tour=1.0, clair=1.02)
+    for i in range(plus):
+        a0, s = r.uniform(0, 6.28), r.choice([-1, 1])
+        tube(m, P, eco, *decouper([p(a0, h * 0.10, -4), p(a0 + 0.35 * s, h * 0.40), p(a0 + 0.75 * s, h * 0.68), p(a0 + 1.0 * s, h * 0.92, -4)], [2.0, 4.0, 3.6, 1.8]), 4, tour=1.0, clair=1.02)
 
 
 def geant(P, forme, g, niveau=0):
@@ -75,7 +78,12 @@ def _tronc(P, forme, g, niveau, r, m):
             _racine(m, P, eco, r, 2 * math.pi * (i + r.uniform(-0.2, 0.2)) / 9, r.uniform(26, 66), r.uniform(70, 92), r.uniform(10, 15), niveau)
     else:
         _fut(m, P, eco, ys, k, ra)
-    _lianes(m, P, eco, r, forme.get("lianes", 7), HAUT, niveau)
+    if niveau == 0:
+        _lianes(m, P, eco, r, forme.get("lianes", 1), HAUT)
+    m.genre = [2.0] * len(m.f)                                          # même clarté d'un bout à l'autre : les pièces s'empilent sans bande claire ni sombre
+    if forme["piece"] == "pied":                                        # plus sombre au ras du sol, entre les contreforts
+        for f in m.f:
+            f.vc = f.vc * (0.70 + 0.30 * np.clip(f.p[:, 1] / 40, 0, 1))[:, None]
     _noyau(m, 8)
     return m
 
@@ -87,12 +95,15 @@ def _branches(P, forme, g, niveau, r, m):
     for i in range(7):
         a, bord = 2 * math.pi * (i + r.uniform(-0.2, 0.2)) / 6, i < 6
         d, c, r0 = np.array([math.sin(a), 0, math.cos(a)]) * bord, np.array([8.0, 0, 8.0]), r.uniform(15, 20) if bord else 22
-        L = r.uniform(92, 128)
-        pts = courbe(c + d * R0 * 0.45 + (0, 70, 0), c + d * L + (0, 160 + r.uniform(-22, 14), 0), d * L * 0.30 + (0, 46, 0), 5 if niveau == 0 else 3)
+        L = r.uniform(96, 124)
+        pts = courbe(c + d * R0 * 0.45 + (0, 70, 0), c + d * L + (0, 190 + r.uniform(-14, 16), 0), d * L * 0.30 + (0, 52, 0), 5 if niveau == 0 else 3)
         ra = np.linspace(r0, r0 * 0.52, len(pts))
         tube(m, P, eco, *(decouper(pts, ra) if niveau == 0 else (pts, ra)), 7 if niveau == 0 else 4, tour=1.0, v0=r.uniform(0, 60), bosses=0.05 if niveau == 0 else 0, alea=r)
         if niveau == 0 and bord:
             branche_libre(m, P, eco, pts[3], d * 0.6 + (r.uniform(-0.7, 0.7), 0.7, r.uniform(-0.7, 0.7)), r.uniform(46, 70), r0 * 0.40, r, n=3, cotes=5, tordu=0.30)
+    m.genre = [2.0] * len(m.f)
+    for f in m.f:                                                       # dans l'ombre de la couronne
+        f.vc = f.vc * (1.0 - 0.36 * np.clip((f.p[:, 1] - 90) / 90, 0, 1))[:, None]
     _noyau(m, 7)
     return m
 
@@ -174,6 +185,6 @@ def _motte(P, forme, g, niveau, r, m):
 
 
 FORMES = [
-    dict(piece="pied"), dict(piece="troncon"), dict(piece="troncon", lianes=9), dict(piece="branches"),
-    dict(piece="couronne", centre=(0, 8.0, 0), axes=(15.5, 9.5, 14.5)), dict(piece="cime"), dict(piece="motte"),
+    dict(piece="pied"), dict(piece="troncon"), dict(piece="troncon", lianes=4), dict(piece="branches"),
+    dict(piece="couronne", centre=(0, 7.5, 0), axes=(15.5, 9.5, 14.5)), dict(piece="cime"), dict(piece="motte"),
 ]
