@@ -32,5 +32,8 @@ Modifications (ArkaniaZ puis HeralisZ) :
 - 2026-12-24 : retirées les apparences qu'aucun sac du serveur ne porte (modèles d'origine de Backpacked et d'ArkaniaZ : panier en
   bambou, boîte en carton, fusée, sacs de montagne, « talon »…), avec leurs modèles, images, réglages et textes : la
   personnalisation est coupée, elles étaient seulement chargées. Restent « standard » (secours) et l'apparence de chaque sac.
+- 2026-12-24 : six familles de sacs refaites entièrement (randonnée, tactique, sport en bandoulière, sport militaire, étui de tireur, grand
+  sac camouflé) : maillages, images, icônes et masques des skins neufs, écrits par `outils/sacs_poser.py`. Les modèles et images repris de
+  Fuse / Tactical Gear Rework (2026-10-04) ne sont plus dans le mod.
 
 Sources obtenues en décompilant le jar du serveur (Vineflower 1.12), voir `tools/fork_backpacked.py`.

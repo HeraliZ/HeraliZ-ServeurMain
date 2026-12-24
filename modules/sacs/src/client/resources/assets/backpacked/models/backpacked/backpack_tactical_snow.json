@@ -1,5 +1,5 @@
 {
- "credit": "HeralisZ : sac de Fuse / Tactical Gear Rework (tools/fuse_backpacks.py)",
+ "credit": "Sac refait le 24/12 (modules/sacs/outils/sacs_modeles.py)",
  "loader": "forge:obj",
  "model": "backpacked:models/obj/tgr_tactical.obj",
  "flip_v": false,

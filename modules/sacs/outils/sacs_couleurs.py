@@ -11,6 +11,8 @@ Pour chaque couleur manquante, le script écrit à partir d'un sac existant du m
     du serveur, le modèle d'objet ;
   - le bloc « variantes de couleur » de ArkaniaZModItems.java, le tag Curios back.json et les noms en français,
     anglais et russe.
+24/12 : les images (sac porté, icône, masque des skins) et les maillages viennent maintenant de modules/sacs/outils/sacs_poser.py ;
+ce script ne garde que les objets, les noms et les fichiers de réglage.
 Jamais à la main : on modifie ce script et on le relance. --apercu DOSSIER : planche des icônes et des textures.
 """
 import argparse
@@ -145,10 +147,8 @@ def fichiers_variante(m, c, ident):
     src = d["source"]
     tex_src = d["texture"] + ("" if m == "sports_bag" else "_green")
     tex = f"{d['texture']}_{c}"
-    recolorer(os.path.join(A, "textures", "backpack", tex_src + ".png"), c, d["neutre"],
-              os.path.join(A, "textures", "backpack", tex + ".png"))
-    recolorer(os.path.join(A, "textures", "item", src + ".png"), c, d["neutre"],
-              os.path.join(A, "textures", "item", ident + ".png"))
+    # 24/12 : l'image portée, l'icône et le masque des skins ne sont plus recolorés ici, ils sont peints pour chaque couleur par
+    # modules/sacs/outils/sacs_poser.py (lancer ce programme-là ensuite)
     for suffixe in ("", "_straps"):
         copier_remplacer(os.path.join(A, "models", "backpacked", src + suffixe + ".json"),
                          os.path.join(A, "models", "backpacked", ident + suffixe + ".json"),
