@@ -299,3 +299,52 @@ def sans_rouge(v):
                 n += 1
                 break
     return n
+
+
+TAILLES = {"heraliz_decors:couche_trottoir": "stone_brick_stairs", "heraliz_decors:couche_beton": "stone_brick_stairs", "minecraft:stone_bricks": "stone_brick_stairs", "heraliz_decors:couche_pave": "cobblestone_stairs",
+           "minecraft:cobblestone": "cobblestone_stairs", "minecraft:spruce_planks": "spruce_stairs"}
+
+
+def marches(T, pts):
+    """De vraies marches : là où un sol dur posé par la ville (dalles, pavés, béton, planches) saute d'environ un bloc d'une case à l'autre, le bord du haut est taillé en escalier, avec ses angles,
+    au lieu d'un cube à enjamber. À appeler sur ce que rend U.amenager. Rend (points, nombre de marches)."""
+    import blocs as B
+    p = np.asarray(pts, np.int64).reshape(-1, 4)
+    if not len(p):
+        return p, 0
+    base = np.array([B.NOMS[i].split("[")[0] if B.NOMS[i] else "" for i in range(len(B.NOMS))])
+    nom = base[p[:, 3]]
+    x0, z0, x1, z1 = int(p[:, 0].min()) - 2, int(p[:, 2].min()) - 2, int(p[:, 0].max()) + 3, int(p[:, 2].max()) + 3
+    c = (slice(z0 + U.O, z1 + U.O), slice(x0 + U.O, x1 + U.O))
+    h, n, occ = T["h"][c], T["n"][c], T["occupe"][c]
+    jj, ii = p[:, 2] - z0, p[:, 0] - x0
+    haut = p[:, 1] - h[jj, ii]                                           # 0 : le bloc du sol ; 1 et plus : au-dessus
+    dur, pris = np.full(h.shape, "", "U40"), np.zeros(h.shape, bool)
+    couche = np.char.startswith(nom.astype(str), "heraliz_decors:couche_")
+    k = (haut == 0) & np.isin(nom, list(TAILLES))
+    dur[jj[k], ii[k]] = nom[k]
+    k = (haut >= 1) & (haut <= 2) & ~couche & (nom != "minecraft:air")
+    pris[jj[k], ii[k]] = True
+    s = h + 1 + n / 8.0
+    marche = (dur != "") | np.isin(occ, (1, 2))
+    V = {"south": (1, 0), "north": (-1, 0), "east": (0, 1), "west": (0, -1)}
+    OPP, DR = {"south": "north", "north": "south", "east": "west", "west": "east"}, {"north": "east", "east": "south", "south": "west", "west": "north"}
+    neuf, vus = [], set()
+    for j, i in np.argwhere((dur != "") & ~pris & (n <= 4)):
+        if not (0 < j < h.shape[0] - 1 and 0 < i < h.shape[1] - 1):
+            continue
+        bas = [f for f, (a, b) in V.items() if marche[j + a, i + b] and .7 <= s[j, i] - s[j + a, i + b] <= 1.3]
+        if len(bas) == 1 or len(bas) == 2 and OPP[bas[0]] != bas[1]:
+            f, forme = OPP[bas[0]], "straight"
+            if len(bas) == 2:                                            # angle sortant
+                forme = "outer_left" if DR[f] == bas[1] else "outer_right"
+            neuf.append((int(i) + x0, int(h[j, i]), int(j) + z0, B.ID("%s[facing=%s,half=bottom,shape=%s]" % (TAILLES[dur[j, i]], f, forme))))
+            vus.add((int(j), int(i)))
+    if not neuf:
+        return p, 0
+    m = np.zeros(h.shape, bool)
+    for j, i in vus:
+        m[j, i] = True
+    n[m] = 0
+    garde = ~(m[jj, ii] & ((haut == 0) | (haut == 1) & couche))
+    return np.concatenate([p[garde], np.array(neuf, np.int64)]), len(neuf)

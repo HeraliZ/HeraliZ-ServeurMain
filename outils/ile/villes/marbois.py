@@ -20,6 +20,8 @@ def amenager(T, poses):
     from PIL import Image, ImageDraw
     from scipy import ndimage as nd
     pts, loot = U.amenager(ID, T, poses)
+    import _ouest as W
+    pts, _ = W.marches(T, pts)
     x0, z0, L, H = -1490, -110, 100, 110
     im = Image.new("L", (L, H))
     d = ImageDraw.Draw(im)

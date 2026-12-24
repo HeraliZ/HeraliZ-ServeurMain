@@ -39,6 +39,7 @@ def mine_combe(v, al, o):
         for m in FOND:
             m(v, al, fond)
     if not o.get("fond"):
+        v.entree(56, 98, "south")                                                # le portail d'abord : c'est l'entrée principale, la route arrive là
         for m in SURFACE:
             m(v, al, o)
     if not o.get("vide"):
@@ -660,7 +661,6 @@ def c_sol(v, al, o):
     route = (np.abs(x - 56 - 1.2 * np.sin(z / 9)) <= 3.2 + 0.4 * m) & (z >= 44)
     s[route & libre] = np.where(m > 0.9, B.ID("gravel"), B.ID(SOL))[route & libre]
     v._cour = cour | route
-    v.entree(56, 99 - 1, "south")
 
 
 def c_terril(v, al, o):

@@ -314,10 +314,13 @@ def petit_bivouac(v, alea, o):
 @batiment("petit_tente_velo", "petit", (10, 7, 9), niveau=1, zones=F + ("pre", "route"), note="campement d'un voyageur à vélo sous un arbre couché, journal et réchaud")
 def petit_tente_velo(v, alea, o):
     tache(v, 5, 5, 3.6, 2.8, [("dirt", .55), ("d:litiere", 1)])
-    tronc_couche(v, 0, 2, "x", 9, "oak_log"); v.pose(0, 1, 1, "oak_log"); v.pose(0, 2, 2, "oak_log[axis=y]"); v.pose(0, 1, 3, "oak_log[axis=z]")
-    for x, y, z in ((8, 2, 2), (9, 1, 2), (9, 2, 2), (9, 2, 1), (9, 1, 1), (8, 2, 1), (9, 1, 3), (9, 3, 2), (8, 1, 1), (9, 2, 3)):
-        v.pose(x, y, z, ECORCE["oak"]) if y > 1 and (x + z) % 2 else plante(v, x, z, "fern")
-    v.pose(3, 2, 2, "moss_carpet"); v.pose(4, 2, 2, "moss_carpet"); v.pose(6, 2, 2, "moss_carpet")
+    if dessine("tronc_couche"):
+        v.meuble(1, 1, 2, "tronc_couche", "south"); plante(v, 8, 1, "fern"); plante(v, 0, 1, "fern")
+    else:
+        tronc_couche(v, 0, 2, "x", 9, "oak_log"); v.pose(0, 1, 1, "oak_log"); v.pose(0, 2, 2, "oak_log[axis=y]"); v.pose(0, 1, 3, "oak_log[axis=z]")
+        for x, y, z in ((8, 2, 2), (9, 1, 2), (9, 2, 2), (9, 2, 1), (9, 1, 1), (8, 2, 1), (9, 1, 3), (9, 3, 2), (8, 1, 1), (9, 2, 3)):
+            v.pose(x, y, z, ECORCE["oak"]) if y > 1 and (x + z) % 2 else plante(v, x, z, "fern")
+        v.pose(3, 2, 2, "moss_carpet"); v.pose(4, 2, 2, "moss_carpet"); v.pose(6, 2, 2, "moss_carpet")
     v.conteneur(2, 1, 4, "t2_tente_igloo", "south"); v.meuble(6, 1, 3, "velo_abandonne", "south")
     feu(v, 5, 6, pierres=True)
     v.conteneur(7, 1, 5, "t2_sac_randonnee", "west"); v.conteneur(3, 1, 7, "t2_sacoche", "north")
@@ -700,7 +703,11 @@ def petit_rucher(v, alea, o):
 @batiment("petit_parachute", "petit", (17, 18, 15), niveau=4, zones=F + ("pre", "montagne"), note="largage raté : la voile est restée dans les branches, la caisse au pied")
 def petit_parachute(v, alea, o):
     v.notes["sol"] = "pilotis"
-    sapin(v, 6, 6, 16, 1, .85); sapin(v, 11, 4, 12, 1, .85)
+    vraie = dessine("voile_parachute_ag")
+    if vraie:                                                              # la voile modelée, prise dans les branches du sud
+        from _grands import poser_grand
+        poser_grand(v, 4, 8, 7, "voile_parachute", "south")
+    sapin(v, 6, 6, 16, 1, .6 if vraie else .85); sapin(v, 11, 4, 12, 1, .6 if vraie else .85)
     a, b = choix(v, o, "voile", [("d:toile_safran", "yellow_wool"), ("yellow_wool", "d:bache_kaki")])
     # voile à demi affaissée : une coupole penchée, à côtes de deux couleurs
     cx, cz, y0 = 8, 7, 8
@@ -708,7 +715,7 @@ def petit_parachute(v, alea, o):
         for z in range(v.p):
             dx, dz = x - cx, z - cz
             r = math.hypot(dx, dz * 1.12)
-            if r > 5.2:
+            if r > 5.2 or vraie:
                 continue
             y = y0 + 4.4 * math.sqrt(max(0, 1 - (r / 5.4) ** 2)) - dx * .34 - dz * .22
             e = a if int((math.degrees(math.atan2(dz, dx)) + 360) // 45) % 2 else b

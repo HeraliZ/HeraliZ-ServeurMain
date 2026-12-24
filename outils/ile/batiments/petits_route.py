@@ -62,29 +62,30 @@ def petit_accident(v, alea, o):
 
 @batiment("petit_barrage", "petit", (21, 8, 17), niveau=3, zones=R_, note="barrage de police abandonné : chicane de béton, herse, voiture de patrouille, guérite")
 def petit_barrage(v, alea, o):
+    """La chicane se passe en voiture : trois blocs libres au sud du premier mur (z 9 à 11), trois au nord du second (z 5 à 7), neuf blocs entre les deux pour tourner."""
     v.notes["sol"], v.notes["axe_route"] = "pilotis", 8
     beton = "d:beton_banche_mur"
-    for x, z0, z1 in ((6, 3, 8), (13, 8, 13)):                              # chicane : deux demi-barrages décalés
+    for x, z0, z1 in ((4, 3, 8), (14, 8, 13)):                              # deux demi-barrages décalés
         v.boite(x, 1, z0, x, 1, z1, beton)
-    for x, z in ((6, 3), (6, 8), (13, 8), (13, 13)):
-        v.pose(x, 2, z, sl("d:beton_banche_dalle"))
-    for x, z, f in ((4, 10, "west"), (4, 12, "west"), (16, 4, "east"), (16, 6, "east")):
+        for z in (z0, z1):
+            v.pose(x, 2, z, sl("d:beton_banche_dalle"))
+    for x, z, f in ((2, 3, "west"), (2, 7, "west"), (17, 9, "east"), (17, 13, "east")):
         v.pose(x, 1, z, "d:barrage_routier[facing=%s]" % f)
-    v.conteneur(9, 1, 11, "vehicules_voiture_de_police", "west")
+    v.conteneur(9, 1, 13, "vehicules_voiture_de_police", "west")
     # poste de garde contre l'accotement nord : sacs de sable, guérite de planches
     v.boite(8, 1, 1, 11, 1, 1, "c:sacs_sable"); v.pose(8, 1, 2, "c:sacs_sable"); v.pose(8, 1, 3, "c:sacs_sable"); v.pose(11, 1, 3, "c:sacs_sable"); v.boite(8, 2, 1, 11, 2, 1, "c:sacs_sable")
     for x, z in ((8, 1), (11, 1), (8, 4), (11, 4)):
         v.boite(x, 1 if v.lire(x, 1, z) == 0 else 2, z, x, 3, z, "spruce_fence") if v.lire(x, 2, z) == 0 else v.pose(x, 3, z, "spruce_fence")
     v.boite(7, 4, 0, 12, 4, 5, sl("d:bache_kaki_dalle"))
     v.conteneur(9, 1, 2, "t3_bureau_renverse", "south"); v.conteneur(9, 1, 3, "t3_caisse_police", "east")
-    v.pose(17, 1, 9, "u:herisson[facing=north]") if "heralisz_utils:herisson" in B.DEFS else None
-    for x, z in ((18, 10), (18, 12), (2, 4), (2, 6)):
+    v.pose(16, 1, 11, "u:herisson[facing=north]") if "heralisz_utils:herisson" in B.DEFS else None
+    for x, z in ((18, 11), (18, 14), (1, 5), (2, 5)):
         v.pose(x, 1, z, "u:herisson[facing=%s]" % ("east" if z % 4 else "north"))
     for z in (1, 2, 14, 15):
-        v.pose(6, 1, z, "u:barbeles[facing=west]"); v.pose(13, 1, z, "u:barbeles[facing=west]") if z > 13 else None
-    v.conteneur(3, 1, 8, "t3_herse_cloutee", "west"); v.conteneur(14, 1, 10, "t3_boucliers", "east"); v.conteneur(15, 1, 13, "t1_poubelle_metal", "north")
+        v.pose(4 if z < 9 else 14, 1, z, "u:barbeles[facing=west]")
+    v.conteneur(5, 1, 3, "t3_herse_cloutee", "east"); v.conteneur(15, 1, 10, "t3_boucliers", "east"); v.conteneur(15, 1, 13, "t1_poubelle_metal", "north")
     v.meuble(1, 1, 13, "panneau_stop", "west")
-    _tache_sang(v, 10, 7); _tache_sang(v, 11, 7, "eclaboussures"); v.pose(8, 1, 7, "d:sac_mortuaire[facing=east]") if chance(v, None, "", .5) else None
+    _tache_sang(v, 10, 7); _tache_sang(v, 11, 7, "eclaboussures"); v.pose(6, 1, 4, "d:sac_mortuaire[facing=south]") if chance(v, None, "", .5) else None
     surprise(v, o, [(10, 1, 3, "t4_casier_militaire_ouvert", "south"), (10, 1, 3, "t4_caisses_munitions", "south"), (10, 1, 3, "t4_caisse_radio", "south")], 1)
     v.entree(0, 9, "west"); v.entree(20, 7, "east", principale=False)
 
@@ -324,6 +325,9 @@ def petit_aire_repos(v, alea, o):
     v.boite(4, 0, 8, 10, 0, 9, "stone_bricks")
     # tables de pique-nique
     for x, z in ((15, 5), (20, 9), (15, 12)):
+        if dessine("table_pique_nique"):
+            v.meuble(x - 1, 1, z + 1, "table_pique_nique", "south")
+            continue
         v.boite(x, 1, z, x + 1, 1, z, "d:table_rustique")
         for i in (0, 1):
             v.pose(x + i, 1, z - 1, st("spruce_stairs", "north")) ; v.pose(x + i, 1, z + 1, st("spruce_stairs", "south"))

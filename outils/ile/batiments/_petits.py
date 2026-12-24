@@ -1,5 +1,7 @@
 """Aides des petits lieux : sols naturels, rochers, arbres, rondins, clôtures, feux de camp, tas de bois, tôles froissées, surprises."""
 import math
+import os
+from pathlib import Path
 
 import numpy as np
 
@@ -9,6 +11,18 @@ from volume import VEC, OPP, DROITE, GAUCHE
 
 SOLS = {"minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:gravel", "minecraft:sand", "minecraft:dirt_path", "minecraft:mud",
         "minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:snow_block", "heraliz_decors:litiere", "heraliz_decors:mousse_sol", "heraliz_decors:sable_tasse"}
+_DESSINS = {}
+
+
+def dessine(nom):
+    """Vrai quand l'objet heraliz_decors:<nom> a déjà son dessin ; sinon le lieu garde sa version en blocs (l'objet serait invisible en jeu). DESSINE=1 : comme si tout l'était."""
+    if nom not in _DESSINS:
+        ile = Path(__file__).resolve().parents[1]
+        r = [ile / "props/assets"] + [p for d in (ile / "modules", Path("modules")) if d.is_dir() for p in d.glob("*/src/client/resources/assets")]
+        _DESSINS[nom] = bool(os.environ.get("DESSINE")) or any((p / "heraliz_decors/blockstates" / (nom + ".json")).exists() for p in r)
+    return _DESSINS[nom]
+
+
 FEUILLE = "[persistent=true]"
 ECORCE = {"oak": "mud_brick_wall", "spruce": "andesite_wall", "birch": "diorite_wall", "dark_oak": "andesite_wall", "moussu": "mossy_cobblestone_wall"}
 

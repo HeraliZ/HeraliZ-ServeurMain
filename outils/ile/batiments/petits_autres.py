@@ -112,8 +112,29 @@ def petit_campement_nomade(v, alea, o):
     v.entree(11, 17); v.pose(21, 1, 13, "dead_bush"); v.pose(1, 1, 16, "dead_bush")
 
 
+def _caravane_modelee(v, alea, o):
+    """La vraie caravane (on y entre), auvent en loques au sud, dune contre son flanc nord, la voiture devant le timon."""
+    v.conteneur(7, 1, 5, "t2_caravane_abandonnee", "east")
+    v.conteneur(16, 1, 5, choix(v, o, "auto", ["vehicules_voiture_civile_5_jaune", "vehicules_pick_up", "vehicules_voiture_civile_1_orange"]), "west")
+    for x in (4, 9):
+        v.boite(x, 1, 10, x, 2, 10, "spruce_fence")
+    for x in range(4, 10):
+        for z, h in ((7, "top"), (8, "top"), (9, "bottom"), (10, "bottom")):
+            if not (x in (6, 7) and z == 10) and not (x == 6 and z == 9):
+                v.pose(x, 3, z, sl("d:bache_kaki_dalle", h))
+    v.meuble(8, 1, 9, "transat", "south"); v.conteneur(11, 1, 9, "t1_jerricans", "south"); v.conteneur(2, 1, 10, "t2_glaciere", "south"); v.conteneur(5, 1, 9, "t1_sacs_courses", "south"); v.entree(6, 12)
+    n = champ(v, ech=4); h = np.zeros((v.p, v.l))
+    for z in range(v.p):
+        for x in range(v.l):
+            h[z, x] = max(0, 3.0 - abs(z - 2.0) * (.95 if z < 2 else 1.15) - max(0, x - 11) * .24 + n[z, x] * .5) if z < 7 else 0
+    dune(v, h, garde=lambda x, z: v.lire(x, 1, z) != 0)
+    surprise(v, o, [(12, 1, 11, "t3_coffre_pickup", "south"), (3, 1, 8, "t4_sac_marin", "east"), (3, 1, 8, "t3_valise_arme", "east")], 1, .65)
+
+
 @batiment("petit_caravane_sable", "desert", (21, 7, 15), niveau=2, zones=D_, cave=2, note="voiture et caravane avalées par une dune, auvent en loques, jerricans vides")
 def petit_caravane_sable(v, alea, o):
+    if dessine("caravane_abandonnee"):
+        return _caravane_modelee(v, alea, o)
     c = choix(v, o, "caisse", ["d:bardage_blanc", "d:tole_blanche", "d:enduit_blanc"])
     # caravane : basse, bande de couleur, roues, bouts arrondis
     bande = choix(v, o, "bande", ["red_concrete", "d:beton_peint_bleu", "d:bardage_rouge"])

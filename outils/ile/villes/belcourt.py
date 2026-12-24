@@ -46,6 +46,8 @@ def amenager(T, poses):
     from scipy import ndimage as nd
     parvis(T)
     pts, loot = U.amenager(ID, T, poses)
+    import _ouest as W
+    pts, _ = W.marches(T, pts)
     pts = np.concatenate([np.asarray(pts, np.int64).reshape(-1, 4), murs_parvis(T, B)])
     m, c, b = masque_neige(T)
     mat, bio, n, h, occ, eau = (T[k][c] for k in ("mat", "bio", "n", "h", "occupe", "eau"))
@@ -109,24 +111,23 @@ def murs_parvis(T, B):
 
 
 def ligne(n, ya, yb, fleche):
-    """Câble tendu sur n cases de ya à yb (il monte) : la suite de pentes plate, 1 pour 4 et 1 pour 2 la plus proche d'une courbe qui pend de « fleche » blocs. [(case, y, pente)]."""
-    c = [ya + (yb - ya) * i / n - 4 * fleche * i / n * (1 - i / n) for i in range(n + 1)]
-    vu = {(0, ya): (0.0, None, None)}
-    for i in range(n):
-        for y in range(ya, yb + 1):
-            if (i, y) in vu:
-                for p, l, d in (("plate", 1, 0), ("1x4", 4, 1), ("1x2", 2, 1)):
-                    k = (i + l, y + d)
-                    if k[0] <= n and k[1] <= yb:
-                        e = vu[i, y][0] + sum((y + d * (q + 1) / l - c[i + q + 1]) ** 2 for q in range(l))
-                        if k not in vu or e < vu[k][0]:
-                            vu[k] = (e, (i, y), p)
-    out, k = [], (n, yb)
-    while vu[k][1] is not None:
-        (i, y), p = vu[k][1:]
-        out += [(i + q, y, "plate" if p == "plate" else "1x4_%d" % (q + 1) if p == "1x4" else ("1x2_bas", "1x2_haut")[q]) for q in range(k[0] - i)]
-        k = (i, y)
-    return out
+    """Câble tendu sur n cases de ya à yb (il monte) : plat, puis 1 pour 4, puis 1 pour 2, au plus près d'une courbe qui pend de « fleche » blocs ; la pente ne fait que croître : aucune ondulation. [(case, y, pente)]."""
+    d = yb - ya
+    c = [ya + d * i / n - 4 * fleche * i / n * (1 - i / n) for i in range(n + 1)]
+    mieux = None
+    for k in range(d + 1):                                               # k tronçons de 1 pour 2, les autres de 1 pour 4
+        plat = n - 4 * (d - k) - 2 * k
+        if plat < 0:
+            continue
+        l, y = [(i, ya, "plate") for i in range(plat)], ya
+        for m, q in [(4, "1x4_%d")] * (d - k) + [(2, None)] * k:
+            i0 = len(l)
+            l += [(i0 + u, y, q % (u + 1) if q else ("1x2_bas", "1x2_haut")[u]) for u in range(m)]
+            y += 1
+        e = sum((yy + {"plate": 0, "1x4_1": .12, "1x4_2": .37, "1x4_3": .62, "1x4_4": .87, "1x2_bas": .25, "1x2_haut": .75}[q] - c[i]) ** 2 for i, yy, q in l)
+        if mieux is None or e < mieux[0]:
+            mieux = (e, l)
+    return mieux[1]
 
 
 def cables(B):

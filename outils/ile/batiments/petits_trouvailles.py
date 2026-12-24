@@ -100,7 +100,11 @@ def trouvaille_sentier(v, alea, o):
         souche(v, 4, 4, e); _c(v, 5, 4, "t2_sac_randonnee"); _c(v, 3, 5, "t1_sacs_courses"); buches(v, 6, 1, 2, 2, 1, "south", e); plante(v, 2, 3, "fern"); plante(v, 7, 6, "fern")
 
     def tronc():
-        tronc_couche(v, 1, 4, "x", 7, e); _c(v, 4, 3, "t3_housse_fusil", "north"); v.pose(6, 2, 4, "moss_carpet"); v.pose(3, 2, 4, "moss_carpet"); plante(v, 7, 3, "fern"); plante(v, 2, 5, "fern"); plante(v, 6, 5, "fern")
+        if dessine("tronc_couche"):
+            v.meuble(1, 1, 4, "tronc_couche", "south"); _c(v, 4, 2, "t3_housse_fusil", "north")
+        else:
+            tronc_couche(v, 1, 4, "x", 7, e); _c(v, 4, 3, "t3_housse_fusil", "north"); v.pose(6, 2, 4, "moss_carpet"); v.pose(3, 2, 4, "moss_carpet")
+        plante(v, 7, 3, "fern"); plante(v, 2, 5, "fern"); plante(v, 6, 5, "fern")
 
     def sang_rocher():
         v.pose(5, 1, 2, "d:rocher[taille=grand]"); v.pose(6, 1, 3, "d:rocher[taille=moyen]"); _c(v, 4, 2, "t4_sac_a_dos"); _sang(v, 4, 4, "trainee", "north"); _sang(v, 4, 5, "trainee", "north"); _sang(v, 4, 6, "gouttes"); _sang(v, 4, 3, "grande_flaque"); plante(v, 2, 2, "fern")
@@ -119,7 +123,11 @@ def trouvaille_sentier(v, alea, o):
         _c(v, 4, 5, "t1_cartable"); tache(v, 4, 4, 2.6, 1.8, "gravel", flou=.4)
 
     def table():
-        v.boite(3, 1, 4, 5, 1, 4, sl("spruce_slab", "top")); v.boite(3, 1, 2, 5, 1, 2, sl("spruce_slab")); v.boite(3, 1, 6, 5, 1, 6, sl("spruce_slab")); _c(v, 7, 4, "t2_glaciere", "west"); _c(v, 1, 5, "t1_grand_cabas", "east")
+        if dessine("table_pique_nique"):
+            v.meuble(3, 1, 5, "table_pique_nique", "south")
+        else:
+            v.boite(3, 1, 4, 5, 1, 4, sl("spruce_slab", "top")); v.boite(3, 1, 2, 5, 1, 2, sl("spruce_slab")); v.boite(3, 1, 6, 5, 1, 6, sl("spruce_slab"))
+        _c(v, 7, 4, "t2_glaciere", "west"); _c(v, 1, 5, "t1_grand_cabas", "east")
 
     def pieges():
         _c(v, 3, 3, "t3_caisse_pieges"); v.boite(5, 1, 3, 5, 2, 3, ECORCE["spruce"]); v.boite(7, 1, 4, 7, 2, 4, ECORCE["spruce"]); v.pose(6, 1, 5, "u:barbeles") if "heralisz_utils:barbeles" in B.DEFS else v.pose(6, 1, 5, "cobweb"); _sang(v, 5, 5, "petite_flaque"); _sang(v, 4, 6, "gouttes"); tronc_couche(v, 1, 6, "x", 2, e)

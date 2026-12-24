@@ -38,13 +38,20 @@ def galets(v, n, boite=None, e=("d:sable_tasse",)):
 @batiment("petit_barque_echouee", "petit", (15, 6, 11), niveau=1, zones=P_, cave=1, note="barque de pêcheur tirée au sec, filets, casiers, bouée")
 def petit_barque_echouee(v, alea, o):
     v.notes["rivage"] = 2
-    e = choix(v, o, "bois", ["spruce", "dark_oak", "mangrove"])
-    v.coller(barque(e, 8), 3, 1, 4, 0 if alea.random() < .5 else 2)
-    v.pose(6, 2, 5, sl("birch_slab")); v.pose(8, 2, 5, sl("birch_slab")) if alea.random() < .6 else None
+    e, riche = choix(v, o, "bois", ["spruce", "dark_oak", "mangrove"]), False
+    if dessine("barque_peche"):                                            # la vraie barque se fouille ; une fois sur trois, elle cache un t3
+        riche = chance(v, o, "riche", .34)
+        v.conteneur(6, 1, 5, "t3_barque_peche" if riche else "t2_barque_peche", "east" if alea.random() < .5 else "west")
+    else:
+        v.coller(barque(e, 8), 3, 1, 4, 0 if alea.random() < .5 else 2)
+        v.pose(6, 2, 5, sl("birch_slab")); v.pose(8, 2, 5, sl("birch_slab")) if alea.random() < .6 else None
     v.meuble(11, 1, 2, "filet_peche", "south"); v.conteneur(2, 1, 2, "t1_casier_peche", "south"); v.meuble(3, 1, 2, "casier_peche", "south"); v.meuble(2, 1, 3, "casier_peche", "east")
     v.boite(1, 1, 7, 1, 2, 7, ECORCE["oak"]); v.pose(12, 1, 6, ECORCE["oak"]); v.pose(13, 1, 7, "d:rocher[taille=grand]")
     v.conteneur(5, 1, 8, "t2_caisse_peche", "south"); v.conteneur(12, 1, 8, "t2_seau", "south") if chance(v, None, "", .6) else v.conteneur(12, 1, 8, "t1_jerricans", "south")
-    surprise(v, o, [(7, 1, 3, "t4_sac_marin", "north"), (10, 1, 3, "t3_bouee_sauvetage", "south"), (6, 1, 3, "t3_caisse_douane", "north")], 1, .6)
+    if riche:
+        v.notes["surprise"] = [{"p": [6, 1, 5], "nom": "t3_barque_peche"}]
+    else:
+        surprise(v, o, [(7, 1, 3, "t4_sac_marin", "north"), (10, 1, 3, "t3_bouee_sauvetage", "south"), (6, 1, 3, "t3_caisse_douane", "north")], 1, .6)
     galets(v, 3); v.entree(7, 10)
 
 
@@ -111,7 +118,8 @@ def petit_poste_secours(v, alea, o):
     v.pose(8, H + 3, 6, "lantern[hanging=true]")
     for x in (6, 10):
         v.pose(x, H + 2, 9, "d:bouee_sauvetage[facing=south]")
-    v.coller(barque("mangrove", 7), 5, 1, 4, 0); v.conteneur(5, 1, 8, "t1_jerricans", "south")
+    v.meuble(11, 1, 6, "barque_retournee", "east") if dessine("barque_retournee") else v.coller(barque("mangrove", 7), 5, 1, 4, 0)
+    v.conteneur(5, 1, 8, "t1_jerricans", "south")
     surprise(v, o, [(11, H + 1, 5, "t3_sac_secours", "west"), (6, H + 1, 7, "t4_caisse_medicale", "north"), (11, H + 1, 5, "t5_caisse_medicale_onu", "west")], 1, .7)
     galets(v, 3)
 
@@ -277,7 +285,8 @@ def petit_ponton_peche(v, alea, o):
     v.porte(8, 1, 17, "dark_oak_door", "west", ouverte=True); fenetre(v, 12, 2, 18, "east", 1, 1); v.pose(10, 2, 15, "glass_pane"); v.pose(10, 2, 20, "glass_pane")
     v.conteneur(11, 1, 16, "t2_casier_peche", "west"); v.conteneur(9, 1, 19, "t2_caisse_peche", "north"); v.conteneur(11, 1, 19, "nourriture2_casier_peche", "west"); v.pose(10, 3, 17, "lantern[hanging=true]")
     v.meuble(10, 1, 21, "filet_peche", "south"); v.meuble(12, 1, 21, "casier_peche", "south"); v.meuble(5, 1, 22, "bitte_amarrage", "south"); v.pose(4, 2, 13, "d:lanterne_fer[pose=sol,facing=west]"); v.conteneur(7, 1, 22, "t1_casier_peche", "north")
-    v.coller(barque(choix(v, o, "barque", ["spruce", "mangrove"]), 7), 0, -2, 9, 1); v.pose(4, 0, 13, ECORCE["oak"])
+    v.meuble(2, -1, 9, "barque_peche", "north") if dessine("barque_peche") else v.coller(barque(choix(v, o, "barque", ["spruce", "mangrove"]), 7), 0, -2, 9, 1)
+    v.pose(4, 0, 13, ECORCE["oak"])
     surprise(v, o, [(9, 1, 16, "t4_sac_marin", "south"), (9, 1, 16, "t3_glaciere_gibier", "south"), (9, 1, 16, "t3_caisse_douane", "south")], 1, .6)
     v.entree(6, 0, "north")
 
@@ -493,7 +502,7 @@ def petit_grotte_marine(v, alea, o):
                 v.pose(x, 0, z, "spruce_planks"); v.boite(x, -4, z, x, -1, z, ECORCE["oak"]) if z % 2 else None
     b = barque("spruce", 7)
     if all(v.lire(10 + i % 3, 0, 11 + i // 3) in (0, 1) for i in range(21)):
-        v.coller(b, 10, -1, 11, 1)
+        v.meuble(10, 0, 17, "barque_peche", "south") if dessine("barque_peche") else v.coller(b, 10, -1, 11, 1)
     # cheminée : échelle jusqu'au plateau
     for y in range(1, 15):
         if y <= top[5, 9] + 0 and v.dedans(9, y, 5):

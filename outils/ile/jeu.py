@@ -1136,6 +1136,102 @@ def salles_fermees(cm, monde, poses):
     return ["", "Salles à carte fermées dans les vrais blocs : %d sur %d" % (bien, bien + len(out))] + out if bien or out else []
 
 
+ROUTE = re.compile(r":couche_(?:asphalte|asphalte_use|gravier|sable_tasse|terre|pave|paves_medina|dallage_sable|beton|neige)$")
+SOL_AUTO = re.compile(r":(?:couche_.*|gravel|sand|sandstone|sable_tasse|stone|dirt|coarse_dirt|grass_block|snow_block|smooth_stone|stone_bricks|cracked_stone_bricks|beton_banche|tole_larmee|planches?.*|.*_planks|andesite|cobblestone|"
+                      r"litiere|mousse_sol|moss_block|podzol|packed_mud)$")
+
+
+def routes_ouvertes(cm, monde, poses):
+    """Une voiture (3 blocs de large) passe-t-elle partout sur les routes entre les villes, en débordant sur le bas-côté s'il le faut ? Vrais blocs."""
+    f = ICI / "routes/reseau.json"
+    if not f.exists():
+        return []
+    from voirie import GENRES
+    vu = {}
+
+    def passe(n):
+        if n not in vu:
+            vu[n] = bool(PASSE.search(n))
+        return vu[n]
+    metres, fermees = 0, []
+    for r in json.loads(f.read_text(encoding="utf-8"))["routes"]:
+        P = np.array([q[:2] for q in r["points"]], float)
+        d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+        s = np.arange(0, d[-1], 1.0)
+        if len(s) < 3:
+            continue
+        Q = np.stack([np.interp(s, d, P[:, 0]), np.interp(s, d, P[:, 1])], 1)
+        t = np.gradient(Q, axis=0)
+        t /= np.maximum(1e-6, np.hypot(*t.T))[:, None]
+        travers = np.stack([-t[:, 1], t[:, 0]], 1)
+        W = GENRES[r["classe"]]["ch"] + GENRES[r["classe"]]["acc"]
+        bloc = VraisBlocs(cm, monde).charger({(int(a) + i, int(b) + j) for a, b in np.floor(Q) // 16 for i in (-1, 0, 1) for j in (-1, 0, 1)}, 40, 210)
+        if not bloc.c:
+            continue
+        y, serres, hauteur = None, [], []
+        for i, (x, z) in enumerate(Q.tolist()):
+            bx, bz = math.floor(x), math.floor(z)
+            if y is None:
+                y = next((k for k in range(209, 45, -1) if ROUTE.search(bloc(bx, k, bz))), None)
+            else:
+                l = [k for k in range(y + 5, y - 6, -1) if SOL_AUTO.search(bloc(bx, k, bz)) and not SOL_AUTO.search(bloc(bx, k + 1, bz))]
+                y = min(l, key=lambda k: abs(k - y)) if l else y
+            hauteur.append(y)
+            if y is None:
+                continue
+            metres += 1
+            m = k = 0
+            for q in np.arange(-W, W + 0.01, 0.5):
+                c = (math.floor(x + travers[i, 0] * q), math.floor(z + travers[i, 1] * q))
+                k = k + 1 if all(passe(bloc(c[0], y + h, c[1])) or h == 1 and ":couche_" in bloc(c[0], y + h, c[1]) for h in (1, 2)) else 0
+                m = max(m, k)
+            if m < 5 and m < 4 * W:
+                serres.append(i)
+        lieux = []
+        for i in serres:
+            if lieux and i - lieux[-1][-1] <= 8:
+                lieux[-1].append(i)
+            else:
+                lieux.append([i])
+        for l in lieux:                                              # la chaussée est barrée : fait-on le tour ? (carré de 3 blocs, une marche au plus, 24 blocs avant et après)
+            i0, i1 = max(0, l[0] - 24), min(len(Q) - 1, l[-1] + 24)
+            x0, z0 = [int(v) - 14 for v in np.floor(Q[i0:i1 + 1].min(0))]
+            n, m = [int(v) for v in np.ceil(Q[i0:i1 + 1].max(0)) - (x0, z0) + 15]
+            base = [h for h in hauteur[i0:i1 + 1] if h is not None]
+            H = np.full((n, m), -99)
+            for u in range(n):
+                for w in range(m):
+                    j = i0 + int(np.argmin(np.abs(Q[i0:i1 + 1] - (x0 + u, z0 + w)).sum(1)))
+                    ref = hauteur[j] if hauteur[j] is not None else base[0]
+                    for k in sorted(range(ref - 6, ref + 7), key=lambda k: abs(k - ref)):
+                        if not passe(bloc(x0 + u, k, z0 + w)) and passe(bloc(x0 + u, k + 1, z0 + w)) and passe(bloc(x0 + u, k + 2, z0 + w)):
+                            H[u, w] = k if SOL_AUTO.search(bloc(x0 + u, k, z0 + w)) else -99
+                            break
+            haut, bas = nd.maximum_filter(H, 3), nd.minimum_filter(H, 3)
+            tient = (bas > -99) & (haut - bas <= 1)
+            tient[[0, -1]] = tient[:, [0, -1]] = False
+
+            def pres(c):
+                g = np.argwhere(tient[max(0, c[0] - 5):c[0] + 6, max(0, c[1] - 5):c[1] + 6])
+                return tuple((g[np.argmin(np.abs(g - (min(5, c[0]), min(5, c[1]))).sum(1))] + (max(0, c[0] - 5), max(0, c[1] - 5))).tolist()) if len(g) else None
+            a, b = [pres(tuple(int(v) for v in np.floor(Q[i]) - (x0, z0))) for i in (i0, i1)]
+            vus, file = {a}, [a] if a and b else []
+            while file and b not in vus:
+                u, w = file.pop()
+                for c in ((u + 1, w), (u - 1, w), (u, w + 1), (u, w - 1)):
+                    if c not in vus and 0 < c[0] < n and 0 < c[1] < m and tient[c] and abs(int(H[c]) - int(H[u, w])) <= 1:
+                        vus.add(c)
+                        file.append(c)
+            if b in vus and b:
+                continue
+            i = l[len(l) // 2]
+            k = Counter(bloc(math.floor(Q[j, 0] + travers[j, 0] * q), hauteur[j] + 1, math.floor(Q[j, 1] + travers[j, 1] * q)) for j in l for q in np.arange(-W, W + 0.01, 1.0))
+            quoi = [c.split(":")[1] for c, _ in k.most_common() if not passe(c) and ":couche_" not in c][:4]
+            chez = sorted({p["nom"] for p in poses if p["taille"][0] and p["x"] - 2 <= Q[i, 0] <= p["x"] + p["taille"][0] + 2 and p["z"] - 2 <= Q[i, 1] <= p["z"] + p["taille"][2] + 2})
+            fermees.append("- %s fermée aux voitures vers %d %d %d, sur %d blocs : %s%s" % (r["nom"], Q[i, 0], hauteur[i], Q[i, 1], l[-1] - l[0] + 1, ", ".join(quoi) or "pente trop raide", " ; bâtiment " + ", ".join(chez) if chez else ""))
+    return ["", "Routes relues dans les régions : %.1f km, %d endroit(s) où une voiture ne passe pas" % (metres / 1000, len(fermees))] + fermees if metres else []
+
+
 def apres_regions(S, monde, poses):
     """Compare chaque conteneur des zones de loot aux blocs vraiment écrits dans les régions ; retire les absents (lierre, feuillage ou autre bâtiment posé dessus) et les dit."""
     sys.path.insert(0, str(DEPOT / "outils"))
@@ -1184,7 +1280,7 @@ def apres_regions(S, monde, poses):
     t += ["- " + " ".join(map(str, p)) + " : %s, recouvert (il y a %s)" % (attendus[p], vrais.get(p, "autre chose")) for p in sorted(absents)[:60]]
     t += ["- %d %d %d : %s, pas déclaré par son programme" % (*p, vrais[p]) for p in dehors[:20]]
     l = json.loads(poses.read_text(encoding="utf-8"))
-    train = voie_libre(cm, monde, l) + salles_fermees(cm, monde, l)
+    train = voie_libre(cm, monde, l) + salles_fermees(cm, monde, l) + routes_ouvertes(cm, monde, l)
     f = S / "controle.txt"
     ecrire(f, (f.read_text(encoding="utf-8") if f.exists() else "").rstrip("\n") + "\n" + "\n".join(t + train) + "\n")
     print("\n".join(t[1:3] + train))

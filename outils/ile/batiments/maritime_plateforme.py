@@ -777,8 +777,8 @@ def plateforme(v, alea, o):
         v.pose(54, -3, z, "d:projecteur[facing=west,pose=mur]")
     v.pose(53, -1, 47, "d:lampe_urgence"); v.pose(50, -1, 44, "d:lampe_urgence"); v.pose(50, B + 1, 49, "d:projecteur[facing=east,pose=sol]") if v.libre(50, B + 1, 49) else None
     eclairer(v, [((18, 1, 19, 33, 3, 54), "d:neon_plafonnier", 9), ((18, 6, 19, 33, 8, 54), "d:neon_plafonnier", 16), ((18, 11, 19, 33, 13, 54), "d:neon_plafonnier", 9), ((18, 16, 19, 33, 18, 54), "d:neon_plafonnier", 9), ((28, 21, 32, 33, 23, 41), "d:lampe_urgence", 1),
-                 ((22, B + 1, 19, 39, -3, 54), "d:neon_plafonnier", 8), ((56, B + 1, 41, 67, -4, 53), "d:neon_plafonnier", 4), ((41, 16, 28, 42, 18, 34), "d:lampe_urgence", 1)], seuil=7)
-    eclairer(v, [((20, B + 1, 18, 69, -1, 55), "d:projecteur[facing=south,pose=plafond]", 9), ((38, 1, 15, 60, 13, 58), "d:projecteur[facing=south,pose=plafond]", 5)], seuil=5)
+                 ((20, B + 1, 19, 39, -3, 54), "d:neon_plafonnier", 16, 3), ((56, B + 1, 41, 67, -4, 53), "d:neon_plafonnier", 4), ((41, 16, 28, 42, 18, 34), "d:lampe_urgence", 1)], seuil=7)
+    eclairer(v, [((20, B + 1, 18, 69, -1, 55), "d:projecteur[facing=south,pose=plafond]", 12), ((38, 1, 15, 60, 13, 58), "d:projecteur[facing=south,pose=plafond]", 5)], seuil=5)
     completer(v, mini=6)
     v.entree(40, 61, "south", y=-16)
     v.notes["sol"] = "eau"

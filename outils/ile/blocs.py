@@ -43,11 +43,16 @@ class BlocInconnu(ValueError):
     pass
 
 
+# blocs refusés par le propriétaire (damiers), remplacés partout sans toucher aux programmes des bâtiments
+REMPLACES = {"heralizcasino:damier_marbre": "heraliz_decors:carrelage_damier"}
+
+
 def decouper(s):
     """(nom complet, {prop: val}) d'un état écrit court ou long."""
     n, _, p = s.partition("[")
     a, _, c = n.partition(":")
     n = "minecraft:" + a if not c else COURTS.get(a, a) + ":" + c
+    n = REMPLACES.get(n, n)
     pr = dict(kv.split("=") for kv in p.rstrip("]").split(",")) if p else {}
     return n, pr
 

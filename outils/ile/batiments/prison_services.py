@@ -196,9 +196,11 @@ def prison_ateliers(v, alea, o):
     # menuiserie (ouest) : établis, piles de planches ; métallerie (est) : tours, établis ; couture au centre nord
     for x, z in ((4, 13), (4, 16), (8, 13), (8, 16)):
         v.conteneur(x, 1, z, "t2_etabli", "south") if (x + z) % 2 else v.conteneur(x, 1, z, "t2_etabli", "north")
-    for x, z, l in ((3, 20, 5), (3, 22, 6), (10, 21, 4)):
+    for x, z, l in ((3, 20, 5), (3, 22, 6), (10, 21, 4)):                # piles de planches sur cales, une plus haute au milieu
         for i in range(l):
-            v.boite(x + i, 1, z, x + i, 1 + (i % 3 > 0), z, "stripped_oak_log[axis=x]" if z != 22 else "spruce_planks")
+            v.pose(x + i, 1, z, "spruce_slab[type=%s]" % ("double" if 0 < i < l - 1 and z != 21 else "bottom"))
+            if 0 < i < l - 1 and z == 22:
+                v.pose(x + i, 2, z, "birch_slab[type=bottom]" if i % 2 else "spruce_slab[type=bottom]")
     meubler(v, 0, 1, 0, """
         14 22 n t2_outils_jardin ; 13 13 s t3_etabli_outils ; 13 17 s =stonecutter ; 11 15 s =grindstone[face=floor] ; 16 24 n t1_pots_peinture
         13 5 s t2_machine_coudre ; 15 5 s t2_machine_coudre ; 17 5 s t2_machine_coudre ; 21 5 s t2_machine_coudre ; 24 4 s t2_etagere_vetements ; 27 4 s t3_etagere_vetements_penchee ; 13 8 n t1_panier_linge ; 20 8 s table_cuisine ; 23 8 s cartons_eventres ; 13 6 n tabouret_bar ; 15 6 n tabouret_bar ; 17 6 n tabouret_bar

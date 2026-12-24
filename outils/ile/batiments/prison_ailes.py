@@ -102,6 +102,11 @@ def prison_aile_a(v, alea, o):
             for zz in (0, 18):
                 x = 9 + 4 * k
                 v.pose(x + 1, y + 3, z(zz), "iron_bars"); v.pose(x + 1, y + 2, z(zz), PIERRE)
+    for y in Y:                                                          # fenêtres hautes et étroites des paliers, aux deux bouts
+        for x in (3, 5, L - 6, L - 4):
+            for zz in (0, 18):
+                if plein(v.lire(x, y + 1, z(zz))) and plein(v.lire(x, y + 2, z(zz))):
+                    v.boite(x, y + 1, z(zz), x, y + 2, z(zz), "iron_bars"); v.pose(x, y + 3, z(zz), PIERRE)
     # peinture intérieure des paliers et des cellules : le doublage est la brique elle-même, blanchie
     # ------------------------------------------------------------------ toit d'ardoise à demi-pente, verrière sur le vide, combles fermés
     v.boite(1, 12, z(1), L - 2, 12, z(6), LISSE); v.boite(1, 12, z(12), L - 2, 12, z(17), LISSE)
