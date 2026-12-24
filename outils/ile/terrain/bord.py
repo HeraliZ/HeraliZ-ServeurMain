@@ -1,9 +1,9 @@
-"""Finitions du terrain fini (python bord.py : retouche terrain.npz sur place, sans effet la deuxième fois ; python bord.py nappes : la dernière aussi, une seule fois) :
+"""Finitions du terrain fini (python bord.py : retouche terrain.npz sur place, sans effet la deuxième fois ; python bord.py onduler nappes : les deux dernières aussi, une seule fois ; sortie=cache/essai.npz : sans toucher à terrain.npz) :
 - bord_de_carte : au bord de la carte calculée (x ou z = ±2048), le fond de la mer rejoint y 26, le fond posé partout au-delà, en pente douce (sinon : un mur sous-marin tout droit) ;
 - parois : la roche nue seulement sur de vraies parois, hautes de 4 blocs et d'un seul tenant ; un bout de marche isolé redevient de l'herbe, du sable ou de la neige ;
 - combler : les trous à murs droits que le calcul avait laissés sur les plateaux sont rebouchés, au niveau de leurs bords ;
 - pointes : la falaise avance de quelques blocs sous un bâtiment posé au bord (sinon l'aplanissement laisse un coin de terre carré dans l'eau) ;
-- onduler : une côte ou un ruisseau tout droit sur 26 blocs et plus (la source d'un ruisseau sur du plat ressemblait à un canal) prend des courbes, loin de ce qui est posé ;
+- onduler : une côte ou un ruisseau tout droit sur 26 blocs et plus (la source d'un ruisseau sur du plat ressemblait à un canal) prend des courbes, loin de ce qui est posé (après un plan : python voies.py plan, puis python bord.py onduler) ;
 - nappes : les taches du sol (sable tassé des dunes, terre et cendre de la zone morte, herbe sèche, mousse) ont des bords en courbe douce ; plus de petite plaque isolée, plus de case seule de sa matière."""
 import heapq
 import sys

@@ -7,7 +7,7 @@ for _p in (str(Path(__file__).resolve().parent), str(Path(__file__).resolve().pa
     if _p not in sys.path:
         sys.path.insert(0, _p)
 from _chateau import BOIS, CB, CM, DAL, DALC, PB, PC, Ruine, esc, lisser  # noqa: E402,F401
-from diagonales import cable, poutre  # noqa: E402
+from diagonales import poutre  # noqa: E402
 from registre import batiment  # noqa: E402
 
 LOG = "stripped_spruce_log[axis=%s]"
@@ -32,7 +32,7 @@ def fosse(s):
             p = int(round(min(5 + .3 * n1, loin, pres, bout)))
             if p < 1:
                 continue
-            v.vide(x, -p + 1, z, x, 0, z)
+            v.vide(x, -p + 1, z, x, 2, z)
             m = "grass_block" if n1 < .5 and p < 4 or n3 < -.3 else "moss_block" if n1 > 1.3 else "coarse_dirt" if p < 5 else "mud" if n3 > .9 else "coarse_dirt"
             v.pose(x, -p, z, m)
             v.pose(x, -p - 1, z, "dirt")
@@ -41,8 +41,8 @@ def fosse(s):
 def enceinte(s):
     v = s.v
     s.courtine("z", 4, 59, 4, 3, -1, 7, [(46, 5.2, 1.15)], -3)
-    s.courtine("z", 4, 59, 59, 3, 1, 7, [(14, 7, .95)], -3)
-    s.courtine("x", 4, 61, 4, 3, -1, 7, [(54, 6, .85), (19, 2.3, .9)], -3)
+    s.courtine("z", 4, 59, 59, 3, 1, 7, [(14, 7, .95)], -9)
+    s.courtine("x", 4, 61, 4, 3, -1, 7, [(54, 6, .85), (19, 2.3, .9)], -9)
     s.courtine("x", 4, 61, 57, 3, 1, 7, [(48, 2.6, .9)], -6)
     v.volee(20, 1, 55, "west", 7, "stone_brick_stairs", 2, sous=PB)     # escalier de pierre vers le chemin de ronde (z 55 et 54)
     for x in (12, 17, 44, 53):                                           # contreforts du front d'entrée
@@ -74,7 +74,7 @@ def tours(s):
     for x, z in ((54, 53), (55, 52), (55, 53), (56, 53), (56, 52), (54, 54)):   # plancher crevé
         v.pose(x, 7, z, "air")
     # au nord-est : effondrée, il ne reste que la coque du dehors
-    s.tour(57, 8, 5.35, 1.7, 12, (0,), -4, manque=lambda x, z: 3 + 5 * max(0, ((57 - x) + (z - 8)) / 5 + .5), creneaux=False)
+    s.tour(57, 8, 5.35, 1.7, 12, (0,), -10, manque=lambda x, z: 3 + 5 * max(0, ((57 - x) + (z - 8)) / 5 + .5), creneaux=False)
     for x, y, z, f in ((8, 9, 60, "south"), (3, 9, 55, "west"), (8, 3, 60, "south"), (3, 3, 55, "west"), (3, 9, 8, "west"), (8, 9, 3, "north"), (3, 3, 8, "west"),
                        (57, 9, 60, "south"), (62, 9, 55, "east"), (57, 3, 60, "south"), (62, 3, 55, "east")):
         s.meurtriere(x, y, z, f)
@@ -110,7 +110,7 @@ def poivriere(s, cx, cz, y0):
                     v.pose(x, y0 + k, z, "%s[facing=%s,half=bottom]" % (ARDE, f))
                 else:
                     v.pose(x, y0 + k, z, ARD)
-    v.pose(cx, y0 + 8, cz, "cobblestone_wall"); v.pose(cx, y0 + 9, cz, "lightning_rod")
+    v.pose(cx, y0 + 8, cz, "cobblestone_wall"); v.pose(cx, y0 + 9, cz, "iron_bars")
 
 
 def chatelet(s):
@@ -160,11 +160,8 @@ def pont(s):
         v.boite(x, -1, 62, x, -1, 69, "stripped_spruce_log[axis=z]")
     v.vide(30, -1, 64, 30, -1, 66)
     v.pose(30, -2, 64, "stripped_spruce_log[axis=z]"); v.pose(30, -3, 65, "stripped_spruce_log[axis=z]"); v.pose(30, -4, 66, "stripped_spruce_log[axis=z]")
-    for z in range(62, 70):
-        v.pose(32, 1 if not 64 <= z <= 67 else 0, z, "spruce_trapdoor[half=bottom,facing=%s]" % ("north" if z % 2 else "south")) if False else None
     v.boite(30, -4, 68, 34, -1, 69, PB); v.boite(29, -4, 69, 35, 0, 69, PB); v.boite(30, 0, 69, 34, 0, 69, BOIS)   # culée
-    cable(v, 35, 1, 68, "north", "1x1", 6)
-    v.boite(29, 4, 62, 29, 7, 62, "chain"); v.pose(29, 1, 68, "chain[axis=z]"); v.pose(29, 1, 67, "chain[axis=z]")
+    v.boite(29, 4, 62, 29, 7, 62, "chain"); v.pose(29, 1, 69, "chain[axis=z]"); v.boite(35, 6, 62, 35, 7, 62, "chain"); v.pose(35, 1, 69, "chain[axis=x]")
 
 
 # ---------------------------------------------------------------------- donjon
@@ -391,7 +388,7 @@ def forge(s):
     percer(v, 47, 50, 48, 50, 1, 4)
     v.boite(49, 1, 55, 50, 1, 56, PB); v.pose(49, 2, 55, DAL); v.pose(50, 2, 55, DAL); v.pose(50, 2, 56, "d:couche_litiere[niveau=2]")
     v.boite(49, 4, 55, 50, 4, 56, PB); v.boite(49, 5, 55, 50, 6, 56, PB); v.boite(49, 2, 56, 49, 3, 56, PB)
-    v.boite(49, 7, 56, 50, 10, 56, "bricks" if False else PB)
+    v.boite(49, 7, 56, 50, 10, 56, PB)
     v.pose(47, 1, 54, "stripped_oak_log"); v.pose(47, 2, 54, "anvil[facing=north]")
     for x in (45, 48):
         poutre(v, x, 4, 51, "south", "plate", 4, "bois")
@@ -425,7 +422,6 @@ def cave(s):
         v.pose(53, -2, z, PB); v.pose(53, -3, z, PB if z % 4 == 3 else esc("north" if z % 4 == 0 else "south", True) if z % 4 in (0, 2) else "air")
         if z % 4 == 3:
             v.boite(53, -6, z, 53, -3, z, PB)
-    v.boite(49, 0, 43, 51, 0, 44, "air") if False else None
     # galerie vers les cachots
     v.boite(43, -8, 12, 47, -3, 26, PB); v.vide(45, -6, 21, 47, -4, 25); v.vide(44, -6, 21, 44, -4, 25)
     v.vide(44, -10, 12, 45, -4, 20); v.boite(43, -12, 12, 46, -11, 20, PB); v.boite(43, -11, 12, 43, -3, 20, PB); v.boite(46, -11, 12, 46, -3, 20, PB)
@@ -474,9 +470,40 @@ def eboulis(s):
                 if d < r and h > .3 and v.lire(x, 0, z) != 1 and (v.libre(x, 1, z) or "cobblestone_stairs" in v.nom_de(x, 1, z)):
                     H[(x, z)] = max(.5, h)
         return s.eboulis(lisser(H))
-    cone(55, 10, 7.7, .62, 14, 41, 0, 65, 22)
+    cone(55, 10, 7.7, .62, 14, 41, 4, 61, 22)
     cone(41, 19, 4.6, .6, 9, 33, 12, 51, 28)
     cone(5, 46, 2.9, .5, 6, 0, 43, 11, 49)
+    # dehors, la tour a coulé dans la pente : la suite (hors du volume) est posée par villes/chateau.py, même formule
+    for x in range(44, v.l):
+        for z in range(0, 24):
+            if (x > 61 or z < 4) and (v.libre(x, 1, z) or "_stairs" in v.nom_de(x, 1, z)):
+                h = coulee(x, z)
+                e = int(math.floor(h * 2))
+                if h < -9 or v.lire(x, 7, z) > 1 and h < 1:
+                    continue
+                m = CM if s.e(x, z)[0] > .3 else CB
+                v.boite(x, -10, z, x, e // 2, z, m) if e // 2 >= -10 else None
+                if e % 2 and v.dedans(x, e // 2 + 1, z):
+                    v.pose(x, e // 2 + 1, z, ("mossy_" if m == CM else "") + "cobblestone_slab[type=bottom]")
+
+
+def coulee(x, z):
+    """Dessus de l'éboulis de la tour hors les murs, en hauteur au-dessus du plancher (y = 0)."""
+    return 7.0 - .74 * math.hypot(x - 55, z - 10) + .35 * math.sin(x * .9 + z * .5) + .3 * math.sin(z * 1.3 - x * .4)
+
+
+def asseoir(s):
+    """Le terrain reste naturel : on dégage la cour au-dessus du sol et on comble dessous, là où il est plus bas que le plancher."""
+    v = s.v
+    for x in range(4, 62):
+        for z in range(4, 60):
+            for y in (1, 2, 3):
+                if v.lire(x, y, z) == 0:
+                    v.pose(x, y, z, "air")
+            bas = 6 if x >= 48 and z <= 32 else 2
+            for y in range(-bas, 0):
+                if v.lire(x, y, z) == 0:
+                    v.pose(x, y, z, "dirt")
 
 
 # ---------------------------------------------------------------------- sol de la cour
@@ -574,7 +601,7 @@ def nature(s):
 def chateau_ruines(v, alea, o):
     s = Ruine(v, 11)
     fosse(s); enceinte(s); tours(s); chatelet(s); donjon(s); logis(s); chapelle(s); ecuries(s); forge(s); cave(s); cachots(s); puits(s)
-    cour(s); eboulis(s)
+    cour(s); eboulis(s); asseoir(s)
     s.patiner()
     pont(s)
     if not o.get("nu"):
@@ -582,11 +609,11 @@ def chateau_ruines(v, alea, o):
         M.meubler(s)
     nature(s)
     v.entree(32, 70, "south", 1)
-    v.notes["sol"] = ""
+    v.notes["sol"] = "pilotis"
 
 
 # ---------------------------------------------------------------------- le passage secret, de l'escalier des cachots au pied de la falaise
-@batiment("chateau_passage", "souterrain", (15, 31, 36), niveau=5, zones=("chateau",), cave=3, variantes=1, unique=True, garnir=False,
+@batiment("chateau_passage", "ruine", (15, 31, 36), niveau=5, zones=("chateau",), cave=3, variantes=1, unique=True, garnir=False,
           note="passage secret du château : 25 marches taillées dans la falaise, une cache à mi-pente (le seul T5), sortie derrière la mousse au pied de l'à-pic")
 def chateau_passage(v, alea, o):
     s = Ruine(v, 5)

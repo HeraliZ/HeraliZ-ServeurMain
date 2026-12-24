@@ -937,7 +937,7 @@ def recycleurs_poses(I):
 
 def zones_de_zombies(I):
     """Zones de peuplement hors des villes à drapeau : villages (3 zombies par carré de 64), police autour des commissariats, danger autour des bunkers et du labo."""
-    out = [(q["id"], "village", q["x"], q["z"], int(q["r"] + 14)) for q in I.lieux if q["sorte"] == "hameau" or q["id"] == "camping"]
+    out = [(q["id"], "village", q["x"], q["z"], int(q["r"] + 14)) for q in I.lieux if q["sorte"] == "hameau" or q["id"] in ("camping", "epave_avion")]
     n = 0
     for p in I.poses:
         if "commissariat" in p["nom"] or "gendarmerie" in p["nom"]:

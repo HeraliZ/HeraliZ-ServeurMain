@@ -1,4 +1,9 @@
 """Ruines du château (-1130, 1230) : le château face à l'arrivée du chemin C12 (ouest), le passage secret qui ressort au pied de l'à-pic (est)."""
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "batiments"))
 ID = "chateau"
 NOM = "Ruines du château"
 VOIES = [{"classe": "chemin", "points": [[-1141.3, 1200.1], [-1141.0, 1206.0], [-1137.5, 1212.0], [-1132.0, 1215.2], [-1127.5, 1216.0]]}]
@@ -38,7 +43,7 @@ def amenager(T, poses):
     """Esplanade mise à plat à y 131 (dessus du sol), raccordée en pente douce : voitures, tables et panneau posent vraiment par terre. Le chemin descend avec elle."""
     import numpy as np
     D = 2048
-    x0, x1, z0, z1, r = -1143, -1125, 1197, 1231, 9
+    x0, x1, z0, z1, r = -1143, -1124, 1197, 1231, 9
     a, b, c, e = z0 - r + D, z1 + r + 1 + D, x0 - r + D, x1 + 1 + D
     zz, xx = np.mgrid[a:b, c:e]
     d = np.hypot(np.maximum(0, x0 + D - xx), np.maximum(0, np.maximum(z0 + D - zz, zz - z1 - D)))
@@ -51,4 +56,24 @@ def amenager(T, poses):
     libre = (T["eau"][a:b, c:e] < 0) & (w > 0)
     T["h"][a:b, c:e] = np.where(libre, q // 8, T["h"][a:b, c:e])
     T["n"][a:b, c:e] = np.where(libre, q % 8, T["n"][a:b, c:e])
-    return np.zeros((0, 4), np.int64), []
+    # la tour effondrée a coulé hors des murs, dans la pente du sud-est : suite de l'éboulis du bâtiment, posée sur le vrai terrain
+    import blocs as B
+    from chateau_ruines import coulee
+    CB, CM, DB, DM = (B.ID(k) for k in ("cobblestone", "mossy_cobblestone", "cobblestone_slab[type=bottom]", "mossy_cobblestone_slab[type=bottom]"))
+    pts = []
+    for x in range(40, 86):
+        for z in range(-7, 30):
+            if 0 <= x < 66 and 0 <= z < 71:
+                continue
+            X, Z = -1054 - z, 1184 + x
+            sol, d = int(T["h"][Z + D, X + D]) - 130, math.hypot(x - 55, z - 10)
+            u = sol + min(4.5, coulee(x, z) - sol) * max(0.0, min(1.0, (19 - d) / 6))      # de plus en plus mince, elle suit la pente
+            v = int(math.floor(u * 2))
+            if v // 2 + .5 * (v % 2) <= sol + .4 or T["eau"][Z + D, X + D] >= 0:
+                continue
+            m = math.sin(x * .45) + math.cos(z * .5 + x * .2) > .5
+            pts += [[X, 130 + y, Z, CM if m else CB] for y in range(sol + 1, v // 2 + 1)]
+            if v % 2:
+                pts.append([X, 130 + v // 2 + 1, Z, DM if m else DB])
+            T["occupe"][Z + D, X + D] = 7
+    return np.array(pts, np.int64).reshape(-1, 4), []

@@ -67,6 +67,8 @@ def porte_a_carte(v, x, y, z, porte, face, couleur=None, lecteur=None):
         if d == (0, 0, 0):
             v.pose(*p, "b:%s[facing=%s]" % (nom, face))
             v.donnees[p] = {"id": "heralisz_bunker:door", "state": 0, "doorDeclId": nom, "locked": 0}
+            if nom != "vault_door":                         # sans ces deux données, le jeu prend l'ancien modèle : porte dessinée de travers (24/12)
+                v.donnees[p].update(modelType="modern", skin="default")
         else:
             v.pose(*p, "b:universal_machine_part")
             v.donnees[p] = {"id": "heralisz_bunker:universal_machine_part_be", "ControllerRel": [-d[0], -d[1], -d[2]], "PartRole": "DEFAULT"}

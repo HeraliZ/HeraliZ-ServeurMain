@@ -10,6 +10,15 @@ def dessus(v, x, z, y=20):
     return y
 
 
+def paille(v, y, *cases):
+    """Litière d'un seul tenant : épaisse au milieu, mince au bord. cases : (x0, z0, x1, z1), bornes comprises."""
+    C = {(x, z) for x0, z0, x1, z1 in cases for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
+    for x, z in C:
+        if v.libre(x, y, z) and v.lire(x, y - 1, z) > 1:
+            n = sum(q in C for q in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)))
+            v.pose(x, y, z, "d:couche_litiere[niveau=%d]" % (1 if n < 3 else 2))
+
+
 def meubler(s):
     v = s.v
     c, m, p = v.conteneur, v.meuble, v.pose
@@ -32,9 +41,7 @@ def meubler(s):
         p(x, 1, 7, "spruce_fence")
     c(36, 1, 7, "t4_caisse_bois_longue", "south"); c(38, 1, 9, "t3_etagere_poteries", "west"); c(29, 1, 16, "t4_caisse_munitions_bois", "north")
     m(37, 1, 11, "table_renversee", "west"); p(38, 1, 8, "d:jarre[taille=grand]"); p(37, 1, 8, "d:jarre[taille=moyen]"); m(34, 1, 7, "sacs_epices", "south"); m(33, 1, 7, "etagere_poteries", "south")
-    for x, z in ((29, 14), (30, 13), (31, 14), (30, 15), (35, 9), (36, 10)):
-        p(x, 1, z, "d:couche_litiere[niveau=1]")
-    p(30, 1, 14, "hay_block[axis=x]"); p(29, 1, 13, "hay_block[axis=z]"); p(32, 1, 15, "d:jonchee[taille=petit]"); p(35, 1, 8, "d:gravats[taille=petit]")
+    p(30, 1, 14, "hay_block[axis=x]"); p(29, 1, 13, "hay_block[axis=z]"); p(32, 1, 15, "d:jonchee[taille=petit]"); p(35, 1, 8, "d:gravats[taille=petit]"); paille(v, 1, (29, 12, 31, 15), (30, 11, 31, 11))
     m(38, 8, 8, "ratelier_vide", "west"); m(38, 8, 14, "ratelier_vide", "west"); m(33, 8, 16, "ratelier_vide", "north"); m(34, 8, 14, "tapis_salon", "south") if v.libre(34, 8, 14) else None
     c(29, 8, 16, "t4_armoire_fusils_ouverte", "north"); c(38, 8, 9, "t4_cantine_officier", "west"); m(38, 8, 11, "mannequin", "west"); m(35, 8, 16, "cible_tir", "north")
     for x in (32, 33, 34):
@@ -66,8 +73,6 @@ def meubler(s):
     p(57, 1, 45, "d:jarre[taille=moyen]"); p(58, 1, 45, "d:jarre[taille=grand]"); m(48, 1, 35, "ratelier_vide", "east"); m(52, 1, 35, "tapis_salon", "south")
     m(57, 1, 35, "sacs_epices", "west"); m(48, 1, 39, "sacs_sable", "west"); m(48, 1, 36, "sacs_sable", "west"); p(58, 1, 31, "d:gravats[taille=moyen]"); p(57, 1, 31, "d:gravats[taille=petit]")
     poutre(v, 54, 1, 44, "east", "1x1", 4, "bois"); p(56, 1, 44, "d:gravats[taille=moyen]"); p(55, 1, 43, "d:gravats[taille=petit]")      # ferme tombée au pied du pignon
-    for x, z in ((49, 43), (50, 42), (58, 41), (52, 44)):
-        p(x, 1, z, "d:couche_litiere[niveau=1]") if v.libre(x, 1, z) else None
     # cuisine et chambre
     for x in range(50, 54):
         p(x, 1, 24, "spruce_fence")
@@ -84,8 +89,7 @@ def meubler(s):
     c(15, 1, 7, "t2_sacs_grain", "south"); c(18, 1, 7, "t2_brouette", "south"); m(37, 1, 51, "charrette_foin", "south")
     for x, y, z in ((16, 1, 8), (16, 1, 7), (19, 1, 8), (22, 1, 8), (22, 1, 7), (23, 1, 7), (22, 2, 7)):
         p(x, y, z, "hay_block[axis=x]") if v.libre(x, y, z) else None
-    for x, z in ((15, 9), (16, 10), (18, 10), (19, 11), (18, 12), (15, 11)):
-        p(x, 1, z, "d:couche_litiere[niveau=1]")
+    paille(v, 1, (15, 8, 16, 12), (18, 8, 19, 12), (21, 8, 23, 9))
     c(47, 1, 56, "t2_etabli_outils", "north"); c(46, 1, 52, "t3_etagere_atelier_tombee", "south")
     # ------------------------------------------------ cave voûtée
     Y = -6
@@ -108,8 +112,7 @@ def meubler(s):
     c(35, Y, 15, "t4_paquetage", "west"); c(22, Y, 7, "t4_caisse_explosifs", "east"); c(27, Y, 15, "t3_sac_carabine", "east")
     m(47, Y, 11, "ratelier_vide", "west"); m(40, Y, 5, "ratelier_vide", "south"); m(41, Y, 5, "ratelier_vide", "south"); p(47, Y, 12, "d:jarre[taille=grand]"); p(42, Y, 6, "d:jonchee[taille=petit]")
     m(46, Y, 12, "sacs_epices", "north"); p(22, Y, 11, "d:jarre[taille=moyen]"); p(21, Y, 10, "d:jarre[taille=grand]")
-    for x, z in ((23, 15), (24, 14), (28, 14), (33, 14), (34, 16), (24, 7), (25, 6), (29, 7), (30, 6), (29, 15)):
-        p(x, Y, z, "d:couche_litiere[niveau=1]") if v.libre(x, Y, z) else None
+    paille(v, Y, (22, 15, 23, 16), (24, 16, 24, 16)); paille(v, Y, (29, 13, 30, 14), (30, 15, 30, 15)); paille(v, Y, (32, 15, 33, 16), (34, 16, 34, 16)); paille(v, Y, (25, 6, 26, 7)); paille(v, Y, (28, 6, 28, 8), (29, 6, 29, 7))
     for x, z in ((23, 16), (28, 16), (33, 16), (23, 6), (29, 6)):        # fers scellés au mur
         p(x, -8, z, "chain"); p(x, -9, z, "chain") if x in (28, 23) else None
     p(32, -9, 7, "d:mousse_pendante"); p(31, -8, 7, "d:mousse_pendante"); p(31, -8, 6, "d:mousse_pendante")

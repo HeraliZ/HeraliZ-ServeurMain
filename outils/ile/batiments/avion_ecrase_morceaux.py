@@ -93,7 +93,7 @@ def _user(v, cx, y0, z0, z1, part=0.16):
     import scipy.ndimage as nd
     dos = [(-3, 6), (-2, 7), (-1, 8), (0, 8), (1, 8), (2, 7), (3, 6)]
     m = nd.gaussian_filter(v.alea.normal(size=(abs(z1 - z0) + 1, 7)), (1.7, 1.1))
-    seuil = np.quantile(m, 0.87)
+    seuil = np.quantile(m, 0.93)
     for z in range(z0, z1 + 1):
         for i, (d, y) in enumerate(dos):
             e = v.nom_de(cx + d, y0 + y, z) or ""

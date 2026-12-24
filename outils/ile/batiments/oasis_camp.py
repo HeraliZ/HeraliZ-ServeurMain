@@ -82,70 +82,71 @@ def _mettre(v, l):
 
 def _tente_noire(v):
     """Grande tente en poil de chèvre : quinze blocs de long, devant ouvert sous un bandeau rayé."""
-    h = _hauteurs(15, 8, 1.6, 4.2, 3, (4, 10), 1.0, .9, False)
-    _voile(v, 3, 2, h, NOIR)
-    for x in (4, 8, 12, 16):
-        v.boite(x, 1, 9, x, 2, 9, MAT_)
-    for x in (7, 13):
-        v.boite(x, 1, 6, x, 3, 6, MAT_)
-    _dessous(v, 4, 3, 16, 8, ["d:tapis_berbere", "d:tapis_kilim"])
-    for x in range(4, 17):
-        v.pose(x, 3, 10, "d:auvent_toile_rouge[facing=south]")
-    _mettre(v, [(5, 4, "banquette_orientale", "south"), (6, 4, "banquette_orientale", "south"), (9, 6, "table_plateau", "south"), (8, 7, "d:coussin_rouge", ""), (10, 6, "d:coussin_bleu", ""),
-                (9, 5, "d:coussin", ""), (12, 4, "rouleaux_tapis", "south"), (15, 4, "c:t2_malle", "south"), (16, 6, "c:t1_etagere_poteries", "west"), (4, 7, "d:jarre[taille=grand]", ""),
-                (4, 6, "d:jarre[taille=moyen]", ""), (10, 4, "d:lampe_orientale_sol", ""), (14, 8, "c:nourriture1_sacs_epices", "west")])
-    v.pose(18, 1, 10, "d:petite_jarre"); v.pose(2, 1, 9, "d:rocher[taille=petit]")
+    _voile(v, 1, 1, _hauteurs(15, 8, 1.6, 4.2, 3, (4, 10), 1.0, .9, False), NOIR)
+    for x in (2, 6, 10, 14):
+        v.boite(x, 1, 8, x, 2, 8, MAT_)
+    for x in (5, 11):
+        v.boite(x, 1, 5, x, 3, 5, MAT_)
+    _dessous(v, 2, 2, 14, 7, ["d:tapis_berbere", "d:tapis_kilim"])
+    for x in range(2, 15):
+        v.pose(x, 3, 9, "d:auvent_toile_rouge[facing=south]")
+    _mettre(v, [(3, 3, "banquette_orientale", "south"), (4, 3, "banquette_orientale", "south"), (7, 5, "table_plateau", "south"), (6, 6, "d:coussin_rouge", ""), (8, 5, "d:coussin_bleu", ""),
+                (7, 4, "d:coussin", ""), (10, 3, "rouleaux_tapis", "south"), (13, 3, "c:t2_malle", "south"), (14, 5, "c:t1_etagere_poteries", "west"), (2, 6, "d:jarre[taille=grand]", ""),
+                (2, 5, "d:jarre[taille=moyen]", ""), (8, 3, "d:lampe_orientale_sol", ""), (12, 7, "c:nourriture1_sacs_epices", "west")])
+    v.pose(16, 1, 9, "d:petite_jarre"); v.pose(4, 1, 10, "d:tapis_kilim"); v.pose(5, 1, 10, "d:tapis_kilim"); v.pose(4, 1, 9, "d:tapis_kilim"); v.pose(5, 1, 9, "d:tapis_kilim")
+    v.entree(8, 11)
 
 
 def _tente_bache(v):
-    """Tente de toile kaki, plus petite, un pan relevé ; on y a dormi récemment."""
-    h = _hauteurs(12, 8, 1.5, 4.0, 3.0, (3, 8), .8, .8)
-    _voile(v, 4, 2, h, KAKI, KAKI + "_dalle")
-    for x in (5, 8, 11, 14):
-        v.boite(x, 1, 9, x, 2, 9, MAT_)
-    for x in (7, 12):
-        v.boite(x, 1, 6, x, 3, 6, MAT_)
-    _dessous(v, 5, 3, 14, 8, ["d:tapis_kilim", None, "d:tapis_berbere"])
-    for x in range(5, 12):
-        v.pose(x, 3, 10, "d:auvent_toile_bleue[facing=south]")
-    _mettre(v, [(6, 4, "banquette_orientale", "south"), (8, 5, "d:coussin", ""), (9, 7, "d:jarre[taille=petit]", ""), (11, 4, "c:t2_coffre_bois", "south"), (13, 5, "c:t1_tas_vetements", "west"),
-                (5, 7, "c:t2_sac_randonnee", "east"), (10, 5, "d:lampe_orientale_sol", "")])
+    """Tente de toile kaki, plus petite, ouverte sous un auvent bleu ; on y a dormi récemment."""
+    _voile(v, 2, 1, _hauteurs(12, 8, 1.5, 4.0, 3.0, (3, 8), .8, .8), KAKI, KAKI + "_dalle")
+    for x in (3, 6, 9, 12):
+        v.boite(x, 1, 8, x, 2, 8, MAT_)
+    for x in (5, 10):
+        v.boite(x, 1, 5, x, 3, 5, MAT_)
+    _dessous(v, 3, 2, 12, 7, ["d:tapis_kilim", None, "d:tapis_berbere"])
+    for x in range(3, 13):
+        v.pose(x, 3, 9, "d:auvent_toile_bleue[facing=south]")
+    _mettre(v, [(4, 3, "banquette_orientale", "south"), (6, 4, "d:coussin", ""), (7, 6, "d:jarre[taille=petit]", ""), (9, 3, "c:t2_coffre_bois", "south"), (11, 4, "c:t1_tas_vetements", "west"),
+                (3, 6, "c:t2_sac_randonnee", "east"), (8, 4, "d:lampe_orientale_sol", "")])
+    v.entree(8, 11)
 
 
-def _tente_abattue(v):
-    """Tente tombée : la toile a pris la forme de ce qu'elle recouvre, un seul mât tient encore."""
+@batiment("oasis_tente", "petit", (17, 7, 12), niveau=1, zones=(), variantes=2, note="tente nomade basse et longue ; option genre : noire (poil de chèvre) ou bache (toile)")
+def oasis_tente(v, alea, o):
+    v.boite(0, 0, 0, 16, 0, 11, "")
+    v.notes["garnir"] = False
+    (_tente_noire if (o.get("genre") or ["noire", "bache"][int(alea.integers(2))]) == "noire" else _tente_bache)(v)
+
+
+@batiment("oasis_tente_abattue", "petit", (16, 7, 13), niveau=1, zones=(), unique=True, note="tente tombée : la toile a pris la forme de ce qu'elle recouvre, un seul mât tient encore")
+def oasis_tente_abattue(v, alea, o):
+    v.boite(0, 0, 0, 15, 0, 12, "")
+    v.notes["garnir"] = False
     n = champ(v, ech=3.2)
     h = []
     for j in range(9):
         l = []
         for i in range(12):
             d = math.hypot((i - 5.5) / 6.4, (j - 4.2) / 4.6)
-            t = 1.25 * (1 - d) + .55 * n[j + 2, i + 4] + 1.7 * max(0, 1 - math.hypot(i - 3, j - 4) / 2.6)
-            l.append(0 if d > 1.02 - .16 * n[j + 2, i + 4] else max(.5, round(min(t, 2.5) * 2) / 2))
+            t = 1.25 * (1 - d) + .55 * n[j + 1, i + 2] + 1.7 * max(0, 1 - math.hypot(i - 3, j - 4) / 2.6)
+            l.append(0 if d > 1.02 - .16 * n[j + 1, i + 2] else max(.5, round(min(t, 2.5) * 2) / 2))
         h.append(l)
     for j in range(9):
         for i in range(12):
             t = h[j][i]
             for y in range(1, int(t) + 1):
-                v.pose(4 + i, y, 2 + j, KAKI)
+                v.pose(2 + i, y, 1 + j, KAKI)
             if t % 1:
-                v.pose(4 + i, int(t) + 1, 2 + j, KAKI + "_dalle[type=bottom]")
-    v.boite(7, int(h[4][3]) + 1, 6, 7, 4, 6, MAT_)
-    for x, z, k in ((3, 7, "d:tapis_berbere"), (3, 8, "d:tapis_berbere"), (4, 11, "d:tapis_kilim"), (5, 11, "d:tapis_kilim"), (16, 5, "d:tapis_kilim"), (16, 4, "d:tapis_kilim"),
-                    (2, 5, "d:jarre[taille=moyen]"), (15, 11, "d:petite_jarre"), (17, 8, "d:coussin_rouge")):
+                v.pose(2 + i, int(t) + 1, 1 + j, KAKI + "_dalle[type=bottom]")
+    v.boite(5, int(h[4][3]) + 1, 5, 5, 4, 5, MAT_)
+    for x, z, k in ((1, 6, "d:tapis_berbere"), (1, 7, "d:tapis_berbere"), (2, 10, "d:tapis_kilim"), (3, 10, "d:tapis_kilim"), (14, 4, "d:tapis_kilim"), (14, 3, "d:tapis_kilim"),
+                    (0, 4, "d:jarre[taille=moyen]"), (13, 10, "d:petite_jarre"), (15, 7, "d:coussin_rouge")):
         if v.libre(x, 1, z):
             v.pose(x, 1, z, k)
-    v.conteneur(16, 1, 7, "t1_valise_ouverte", "west") if v.libre(16, 1, 7) else None
-    v.conteneur(8, 1, 12, "t2_valises_anciennes", "south")
-
-
-@batiment("oasis_tente", "petit", (21, 7, 15), niveau=1, zones=(), variantes=3, note="tente nomade basse et longue ; option genre : noire (poil de chèvre), bache (toile), abattue")
-def oasis_tente(v, alea, o):
-    genre = o.get("genre") or ["noire", "bache", "abattue"][int(alea.integers(3))]
-    v.boite(0, 0, 0, 20, 0, 14, "")
-    v.notes["garnir"] = False
-    {"noire": _tente_noire, "bache": _tente_bache, "abattue": _tente_abattue}[genre](v)
-    v.entree(10, 13)
+    v.conteneur(14, 1, 6, "t1_valise_ouverte", "west") if v.libre(14, 1, 6) else None
+    v.conteneur(6, 1, 11, "t2_valises_anciennes", "south")
+    v.entree(9, 12)
 
 
 @batiment("oasis_camion", "petit", (26, 8, 20), niveau=2, zones=(), cave=1, unique=True, note="camion militaire avalé par une dune, le nez dans le sable ; derrière, un creux à l'abri des regards")

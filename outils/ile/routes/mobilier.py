@@ -107,6 +107,16 @@ def libre(V,S,x,z,occ=(0,3),r=0):
             y=S.y(x+a,z+c)
             if any(V.b.get((x+a,y+q,z+c),0) not in(0,1) for q in(0,1)): return False
     return True
+def jalons(V,S,b):
+    """Piste de neige : des jalons des deux côtés, tous les seize blocs, pour suivre la route quand tout est blanc. Quelques-uns ont disparu."""
+    k=12
+    while k<b.n-12:
+        if b.dans[k] and b.lib[k] and not b.pont[max(0,k-8):k+9].any():
+            for c in(1,-1):
+                if haz(b.j,k,c+5)<.12: continue
+                x,z=b.pt(k,c*(float(b.larg[k])+.8))
+                if libre(V,S,x,z,(0,2,3)): meuble(V,S,x,z,'balise_polaire',face_de(b.T[k]))
+        k+=32
 def poteaux(V,S,b):
     """Ligne électrique d'un seul côté : poteau tous les 26 blocs, transformateur de temps en temps, quelques-uns couchés."""
     v,r=b.v,b.r; cote=1 if haz(b.j,3)<.5 else -1; k=int(20+40*haz(b.j,4)); num=0
@@ -235,9 +245,10 @@ def poser(V,v,T,general=None):
     if general and general.get('gares'): gares(V,v,S,general['gares'])
     n=len((general or {}).get('routes',()))
     for j,r in enumerate(v.routes[:n]):
-        if r.genre not in('nationale','departementale','piste'): continue
+        if r.genre not in('nationale','departementale','piste','neige'): continue
         b=Bord(v,j,r,None)
         if not b.dans.any(): continue
+        if r.genre=='neige': jalons(V,S,b); continue
         if r.genre!='piste': glissieres(V,S,b); panneaux(V,S,b)
         if r.genre=='nationale': poteaux(V,S,b)
         abandonnees(V,S,b)

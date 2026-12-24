@@ -439,12 +439,43 @@ def petit_passage_niveau(v, alea, o):
     fondations(v, "stone_bricks"); herbes(v, 18, ("grass", "grass", "fern"), (0, 0, 13, 24))
 
 
+def _maison_garde_desert(v, alea, o):
+    """La même maison au désert : murs d'enduit sable sur un pied de pisé, toit-terrasse à acrotère, auvent de palmes, jarres. Mêmes portes, mêmes pièces."""
+    mur = choix(v, o, "mur", ["d:enduit_sable", "d:enduit_ocre", "d:enduit_sable"])
+    x0, x1, z0, z1 = 2, 10, 2, 9
+    v.piece(x0, 0, z0, x1, 4, z1, mur=mur, sol="d:carreaux_terre_cuite", plafond="d:bois_palmier"); v.murs(x0, 1, z0, x1, 1, z1, "d:pise"); v.murs(x0, 4, z0, x1, 4, z1, mur)
+    v.murs(x0, 5, z0, x1, 5, z1, mur)                                      # acrotère, coins relevés
+    for x in (x0, x1):
+        for z in (z0, z1):
+            v.pose(x, 6, z, "d:enduit_sable_dalle[type=bottom]")
+    v.porte(5, 1, z1, "dark_oak_door", "south", ouverte=True); v.entree(5, z1 + 1); v.porte(x1, 1, 5, "dark_oak_door", "east"); v.entree(x1 + 1, 5, "east", principale=False)
+    for x, z, f in ((3, z1, "south"), (8, z1, "south"), (5, z0, "north"), (8, z0, "north"), (x0, 6, "west"), (x1, 8, "east")):
+        fenetre(v, x, 2, z, f, 1, 2, volet="dark_oak_trapdoor" if x == 8 else None, appui=None)
+    v.volee(4, 1, 3, "east", 4, "d:pierre_sable_escalier")
+    for x in range(4, 8):
+        v.pose(x, 5, 4, "d:enduit_sable_mur")
+    for x in (x0, 6, x1):                                                  # auvent de palmes devant la porte
+        v.boite(x, 1, 12, x, 3, 12, "oak_fence")
+    v.boite(x0, 4, 12, x1, 4, 12, "stripped_oak_log[axis=x]"); v.boite(x0, 4, 10, x1, 4, 11, "d:palmes_sechees"); v.boite(x0, 0, 10, x1, 0, 12, "d:dallage_sable")
+    for x, z in ((6, 5), (9, 5), (6, 8), (9, 8)):                          # sur le toit : un coin d'ombre où le garde dormait
+        v.boite(x, 5, z, x, 6, z, "oak_fence")
+    v.boite(6, 7, 5, 9, 7, 8, "d:palmes_sechees"); v.meuble(7, 5, 7, "lit_simple", "south"); v.conteneur(9, 5, 7, "t2_malle", "west") or v.conteneur(8, 5, 6, "t2_malle", "west")
+    v.pose(3, 5, 8, "d:jarre[taille=grand]"); v.pose(4, 5, 8, "d:jarre[taille=petit]"); v.pose(8, 5, 5, "d:coussin_rouge")
+    v.conteneur(3, 1, 5, "t2_cuisiniere_bois", "east"); v.meuble(3, 1, 6, "cuisine_evier", "east"); v.conteneur(3, 1, 7, "nourriture1_refrigerateur_ouvert", "east"); v.meuble(8, 1, 6, "table_cuisine", "south"); v.meuble(8, 1, 7, "chaise_bois", "north")
+    v.conteneur(8, 1, 3, "t2_etagere_archives_penchee", "south"); v.meuble(7, 1, 5, "papiers_au_sol", "south"); v.conteneur(6, 1, 8, "t2_classeur_ouvert", "north"); v.pose(7, 3, 6, "lantern[hanging=true]")
+    v.pose(3, 1, 10, "d:jarre[taille=grand]"); v.pose(4, 1, 11, "d:jarre[taille=moyen]"); v.pose(9, 1, 10, "d:jarre[taille=petit]"); v.pose(12, 1, 6, "d:jarre[taille=moyen]")
+    muret(v, [(1, 13), (3, 13)], "d:pise", "d:pise_dalle", 1, 0); muret(v, [(7, 13), (12, 13)], "d:pise", "d:pise_dalle", 1, .2)
+
+
 @batiment("petit_garde_barriere", "petit", (14, 13, 14), niveau=1, zones=R_, cave=3, note="maison de garde-barrière en service : registre des trains, potager, brouette ; à côté d'un vrai passage à niveau")
 def petit_garde_barriere(v, alea, o):
-    _maison_garde(v, alea, o)
-    v.conteneur(12, 1, 11, "t1_bac_roulant", "west"); v.conteneur(9, 1, 12, "t2_outils_jardin", "north")
+    sec = o.get("climat") == "desert"
+    (_maison_garde_desert if sec else _maison_garde)(v, alea, o)
+    v.conteneur(12, 1, 11, "t1_jerricans" if sec else "t1_bac_roulant", "west"); v.conteneur(8, 1, 11 if sec else 12, "t2_outils_jardin", "north")
     v.pose(12, 1, 9, "d:signal_ferroviaire[facing=south]") if "heraliz_decors:signal_ferroviaire" in B.DEFS else None
     surprise(v, o, [(3, 1, 8, "t3_caisse_cartouches", "north"), (8, 5, 3, "t3_sac_carabine", "south"), (9, 5, 3, "t3_sac_chasse", "south")], 1)
+    if sec:
+        return fondations(v, "d:pierre_sable")
     chemin(v, [(5, 10), (6, 13)], "gravel", 1.5)
     fondations(v, "stone_bricks"); herbes(v, 10, ("grass", "grass", "fern"))
 

@@ -1,6 +1,8 @@
 """Aides des petits lieux : sols naturels, rochers, arbres, rondins, clôtures, feux de camp, tas de bois, tôles froissées, surprises."""
+import functools
 import math
 import os
+import re
 from pathlib import Path
 
 import numpy as np
@@ -31,6 +33,42 @@ def dessine_grand(nom):
     """Le grand objet (plusieurs morceaux, _grands.py) est-il entièrement dessiné ?"""
     from _grands import GRANDS
     return nom in GRANDS and all(dessine(o[0].split(":")[-1]) for o in GRANDS[nom]["objets"])
+
+
+VERDURE = re.compile(r":(grass|fern|tall_grass|large_fern|dandelion|poppy|azure_bluet|oxeye_daisy|cornflower|allium|\w*tulip|lily_of_the_valley|rose_bush|peony|lilac|sunflower|azalea|moss_carpet|sweet_berry_bush|vine)(\[|$)")
+TERREAU = re.compile(r":(grass_block|dirt|coarse_dirt|rooted_dirt|podzol|gravel|moss_block|couche_herbe|couche_terre|couche_mousse)(\[|$)")
+
+
+def acclimater(v, climat):
+    """Un lieu de campagne posé dans le désert ou dans la neige : plus d'herbe verte ni de terre brune, mais du sable tassé et des broussailles sèches, ou de la neige."""
+    if climat not in ("desert", "neige"):
+        return
+    sol = B.ID("d:sable_tasse" if climat == "desert" else "snow_block")
+    for i in np.unique(v.a):
+        n = str(B.NOMS[int(i)]) if i > 1 else ""
+        if VERDURE.search(n):
+            m = v.a == i
+            v.a[m] = 0
+            if climat == "desert" and ":vine" not in n and "moss" not in n:
+                for y, z, x in np.argwhere(m)[::4]:
+                    v.a[y, z, x] = B.ID("dead_bush")
+        elif TERREAU.search(n):
+            v.a[v.a == i] = B.ID(re.sub(r"couche_\w+", "couche_sable" if climat == "desert" else "couche_neige", n)) if "couche_" in n else sol
+
+
+def batiment(nom, *a, **k):
+    """Le registre commun, plus une option pour tous les petits lieux : climat="desert" ou "neige" (posée toute seule par le placeur quand le sol le demande)."""
+    from registre import batiment as inscrire
+    poser = inscrire(nom, *a, **k)
+
+    def decor(f):
+        @functools.wraps(f)
+        def lieu(v, alea, o):
+            r = f(v, alea, o)
+            acclimater(v, o.get("climat"))
+            return r
+        return poser(lieu)
+    return decor
 
 
 def st(m, f, h="bottom"):

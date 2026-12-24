@@ -110,7 +110,12 @@ def sol():
     t.peindre(t.rect(18, -874, 58, -869), "smooth_stone")
     # l'herbe reprend les bords du revêtement, par touffes, jamais au milieu
     rive = tout & nd.binary_dilation(~(tout | bord), iterations=5)
+    dessous = t.m.copy()
     t.peindre(rive & ~nd.binary_dilation(park | acc, iterations=3), "grass_block", 0.16, al, 1.7)
+    t.touffes = t.m == P.B.ID("grass_block")
+    n, _ = nd.label(t.touffes)
+    seule = t.touffes & (np.bincount(n.ravel())[n] < 7)              # une case d'herbe isolée dans une ligne peinte a l'air d'un trou (vu en jeu, 24/12)
+    t.m[seule] = dessous[seule]
     return t, tout | bord | park | acc
 
 
@@ -155,10 +160,11 @@ def amenager(T, poses):
     P.cloture(v, [(q[0] + X, q[1] + Z) for q in ((112, -857), (114, -849), (150, -846), (206, -844), (262, -848), (300, -858), (338, -878), (368, -908), (388, -950), (396, -1000))], trous=((62, 66), (190, 197)))
     P.manche_a_air(v, -150 + X, 0, -985 + Z, "east")
     P.manche_a_air(v, 268 + X, 0, -986 + Z, "east")
-    herbe = np.argwhere(pk & (t.m == B.ID("grass_block")))
+    herbe = np.argwhere(pk & t.touffes)
     for k in al.permutation(len(herbe))[:len(herbe) * 2 // 5]:       # quelques brins dans l'herbe revenue
         b, a = herbe[k]
-        v.pose(int(a), 1, int(b), "grass")
+        if t.m[b, a] == B.ID("grass_block"):
+            v.pose(int(a), 1, int(b), "grass")
     _vie(v, X, Z)
     # cratères de mortier sur la piste
     for cx, cz, ry in ((196, -1014, 4), (-24, -1004, 3), (270, -1006, 3), (-134, -1018, 3), (232, -936, 3), (84, -944, 2), (-52, -910, 2)):

@@ -1920,6 +1920,9 @@ def affiches(v, lieux):
     return n
 
 
+BORDURES = (("rose_bush", "oxeye_daisy", "azure_bluet"), ("lilac", "white_tulip", "azure_bluet"), ("peony", "pink_tulip", "oxeye_daisy"), ("rose_bush", "cornflower", "allium"), ("lilac", "allium", "cornflower"))
+
+
 def fleurir_facades(v, part=.55, styles=("mitoyen", "centre")):
     """Plates-bandes d'une case au pied des façades en rangée, jamais devant une porte. Après J.tout_amenager."""
     n = 0

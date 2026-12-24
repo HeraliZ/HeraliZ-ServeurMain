@@ -30,7 +30,7 @@ class Toile:
 class Pont:
     def __init__(s,V,v,T,r,u):
         s.V,s.v,s.T,s.r,s.u=V,v,T,r,u; s.t=Toile(V); s.axe=u['axe']; s.H=int(u['h']); s.a,s.b=int(u['a']),int(u['b']); s.L=s.b-s.a; m=u['m']; s.ch=float(r.CH[m]); tr=float(r.TR[m]); grand=r.genre in('nationale','departementale','avenue','rue')
-        s.kerb=int(tr) if tr>.4 else 1 if grand else 0; s.W=s.ch+s.kerb; s.imp=int(round(2*s.ch))%2==1; s.k=int(math.floor(u['c'])); s.mat=MATIERES_ROUTE[int(r.MA[m])]; s.eau=None if u['surf'] is None else int(math.floor(u['surf'])); s.g=int(abs(s.a*7+s.k*13))
+        s.kerb=int(tr) if tr>.4 else 1 if grand else 0; s.W=s.ch+s.kerb; s.imp=int(round(2*s.ch))%2==1; s.k=int(math.floor(u['c'])); s.mat=MATIERES_ROUTE[int(r.MA[m])]; c_=r.axe.P[m]; s.mat='sable' if s.mat in('terre','sentier') and int(T['bio'][int(c_[1])+2048,int(c_[0])+2048])==8 else s.mat; s.eau=None if u['surf'] is None else int(math.floor(u['surf'])); s.g=int(abs(s.a*7+s.k*13))
         s.up,s.um,s.wp,s.wm=('east','west','south','north') if s.axe=='x' else ('south','north','east','west'); s.long='x' if s.axe=='x' else 'z'; s.trav='z' if s.axe=='x' else 'x'
         s.lat=[(w,abs(w+(0 if s.imp else .5))) for w in range(-40,41)]
     # ---------------------------------------------------------------- repère
@@ -52,7 +52,8 @@ class Pont:
     def plein(s,u,w,y1,e,sous=2): s.col(u,w,min(s.sol(u,w),y1)-sous,y1,e)
     def vers(s,c): return s.wp if c>0 else s.wm                           # façade tournée vers l'extérieur, côté c
     def garde(s,u,y,w,bouts=(False,False)):
-        a,b=('west','east') if s.axe=='x' else ('north','south'); s.pose(u,y,w,D_+'garde_corps[%s]'%','.join('%s=%s'%(k,'true' if (k==a and not bouts[0] or k==b and not bouts[1]) else 'false') for k in('east','north','south','west')))
+        """Garde-corps : un panneau plein bord, du côté du vide, dans le sens du pont (l'état east, north... dit de quel côté de la case il est, pas vers où il continue)."""
+        c=s.wp if w>=0 else s.wm; s.pose(u,y,w,D_+'garde_corps[%s]'%','.join('%s=%s'%(k,'true' if k==c else 'false') for k in('east','north','south','west')))
     def prop(s,u,y,w,nom,face,dans=None): x,z=s.P(u,w); s.V.objets.append((x,int(y),z,nom,face))
     # ---------------------------------------------------------------- parties communes
     def degager(s,haut=8,marge=1):
@@ -291,6 +292,7 @@ class Pont:
                     if r<3.4+1.5*math.sin(w*.9+i*.6+s.g) and s.sol(u0+i,w)<=x and s.V.lire(*(lambda X,Z:(X,x,Z))(*s.P(u0+i,w))) in(None,0,1): s.pose(u0+i,x,w,P_+'packed_ice')
     def glace(s):
         """Pont métallique battu par la glace : travées basses aux deux bouts, grand arc en treillis au milieu, suspentes fines, une travée tordue, congères contre les bords, barge prise dans la banquise."""
+        s.mat='use'                                                        # le vent balaie le tablier : du goudron usé entre les congères
         H=s.H; C=D_+'beton_banche'; ext=s.W+.5; s.degager(14,2); s.chaussee(s.a-3,s.b+3,C,FER); L=s.L; e=3; q1=s.a+(L-36-e*0)//2-1; q2=q1+36; q1,q2=q1-1,q2-1            # piles centrées sur les naissances de l'arc
         for u in range(s.a,s.b):
             for w,d in s.larg(ext+.6):

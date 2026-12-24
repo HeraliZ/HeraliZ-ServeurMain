@@ -136,8 +136,8 @@ def petit_conteneur_mer(v, alea, o):
     for z in range(v.p):
         for x in range(v.l):
             e = math.hypot(max(4 - x, 0), max(4 - z, 0, (z - 7) * 1.5))
-            h[z, x] = max(0, min(4.4, 4.9 - max(0, x - 5) * (.36 if z < 6 else .5)) - e * 1.12 + n[z, x] * .4)
-    h[:, 17:] = np.minimum(h[:, 17:], .6); h[0], h[-1], h[:, 0] = np.minimum(h[0], .9), 0, np.minimum(h[:, 0], .7)
+            h[z, x] = max(0, min(2.8, 3.3 - max(0, x - 6) * (.24 if z < 6 else .34)) - e * .68 + n[z, x] * .35)
+    h[:, 17:] = np.minimum(h[:, 17:], .5); h[-1] = 0
     dune(v, h, garde=lambda x, z: 4 <= z <= 7 and 4 <= x <= 18 or z == 8 and x > 13)
     for x in range(4, 9):                                                  # un peu de sable sur le toit, soufflé par le vent
         for z in range(4, 8):

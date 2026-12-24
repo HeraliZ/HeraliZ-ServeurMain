@@ -67,7 +67,7 @@ def peindre(v,bio):
     def doux(m,sig):
         """Contour d'une matière sans crans d'une case : le masque est lissé puis coupé à la moitié."""
         M=np.zeros(v.zone.shape,np.float32); M[k[m],i[m]]=1; return nd.gaussian_filter(M,sig,mode='constant')[k,i]>.5
-    st=(ma==TE)|(ma==MATIERES_ROUTE.index('sentier')); t=st&(c&(o!=MR.ASPHALTE_USE)|a&(n2<.55)); d_=doux(t|st&c,1.0); q=st&(c|a)&(o!=MR.ASPHALTE_USE); o[q]=np.where(d_[q],MR.TERRE_R,0)      # chemins et sentiers : de la terre, rien d'autre, au bord irrégulier mais sans dents
+    st=(ma==TE)|(ma==MATIERES_ROUTE.index('sentier')); t=st&(c&(o!=MR.ASPHALTE_USE)|a&(n2<.55)); d_=doux(t|st&c,1.0); q=st&(c|a)&(o!=MR.ASPHALTE_USE); o[q]=np.where(d_[q],np.where(sec[q],MR.PISTE,np.where(froid[q],MR.NEIGE_R,MR.TERRE_R)),0)      # chemins et sentiers : une seule matière (terre ; sable tassé dans le désert ; neige tassée au froid), au bord irrégulier mais sans dents
     g=a&~st; m=doux((c|(z==BORDURE)|(z==TROTTOIR))|g&((D<1.25)|(n2>.45)),1.1)&g; o[m]=MR.GRAVIER_R; o[m&sec]=MR.PISTE; o[a&froid]=MR.NEIGE_R; w=g&(ma==MATIERES_ROUTE.index('sable')); o[w]=np.where(m[w],MR.PISTE,0)
     for m,mat in v.mat_place.values():
         t=np.zeros(v.zone.shape,bool); t[m]=True; o[t[k,i]&(z==PLACE)]=NOMS_MAT.get(mat,MR.PAVE)

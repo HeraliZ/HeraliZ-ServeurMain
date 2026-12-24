@@ -32,4 +32,8 @@ for m,g in (('port','Port-Margot'),('marbois','Marbois'),('valmont','Valmont'),(
 x=[j for j in range(n) if G[j]=='x' and G[j-1]!='x']
 for c,j in enumerate(x[:2]): voie('passage_niveau_%d'%(c+1),j,16,3.2,10)
 ajouter('piste_neige',-1003,'+1.7',-1340,8,6)
+def route(nom,j,p,recul,ta=4):
+    """Vue de conducteur sur la route j, « recul » mètres avant le point p."""
+    A=min((q for q in v.routes if q.nom==j),key=lambda q:np.hypot(*(q.axe.P-p).T).min()).axe; i=int(A.arbre.query(p)[1]); k=max(0,i-int(recul/A.pas)); d=A.P[i]-A.P[k]; ajouter(nom,A.P[k][0],A.h[k]+1.72,A.P[k][1],lac(*d),ta)
+P=pont('pierre','D4',1); cote('pont_ravin_bois_noir',P,24,.3,1,4); route('mur_train_n5','N5',(600,-745),26); route('lacet_mur','D4',(-1035,-365),30,8); route('barrage_n1','N1',(-239,836),34); route('barrage_n5','N5',(656,-586),34); route('ruelle_port','montee_chats',(-1424,625),14)
 f=ILE/'villes/routes_vues.py'; f.write_text('"""Points de vue des routes, ponts, tunnels, voie ferrée et gares pour les photos du vrai jeu (écrit par routes/faire_vues.py)."""\nVUES = [\n'+''.join('    %s,\n'%json.dumps(q,ensure_ascii=False) for q in V)+']\nVOIES = []\nPOSES = []\n'); print(len(V),'vues'); [print(q) for q in V]

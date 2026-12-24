@@ -551,6 +551,11 @@ def _ogives(v):
     porte_salle(v, 22, SEC, 84, "vault_door", "east", "Chambre des ogives", (9, SEC + 1, 79, 21, SEC + 5, 89))
     v.pose(27, SEC + 4, 84, "d:lampe_rouge_fixe[facing=down]")       # lampe d'alarme (rougit la lumière à 20 blocs) : devant la porte rouge seulement
     sacs(v, [(29, 81), (29, 82), (30, 82), (29, 87), (29, 86), (30, 86)], SEC + 1, 1)
+    for x, z, n, f in ((25, 79, "etagere_militaire", "south"), (24, 89, "casier_militaire", "north"), (26, 89, "cartons_archives", "north"), (33, 89, "casier_militaire_ouvert", "north"), (33, 81, "cartons_archives", "west"),
+                       (33, 88, "table_metal", "west"), (31, 88, "papiers_au_sol", "south"), (31, 80, "jonchee", "west")):
+        if v.libre(x, SEC + 1, z):
+            coin(v, x, SEC + 1, z, n, f)
+    v.notes["pas_garnir"] = v.notes.get("pas_garnir", []) + [[23, SEC + 1, 79, 33, SEC + 4, 89]]      # le poste de garde reste dégagé devant la porte rouge
     for x in range(34, 38):                                          # passage du puits
         for z in range(82, 87):
             if _r(x, z) > RI:

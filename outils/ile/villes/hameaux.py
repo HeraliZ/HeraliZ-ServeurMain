@@ -3,6 +3,7 @@ Fontclaire (la fontaine), Montoire (potiers), La Combe (mineurs), Pont-Rouge (é
 La grande route traverse chaque hameau (équipe des routes) ; ici : ruelles, place, puits, maisons, jardins.
     python villes/hameaux.py [nom …]      recalcule (villes/_<hameau>.json et .npz) et dessine planches/petits/hameaux/<nom>.jpg"""
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -14,25 +15,25 @@ MARGE = 34
 VOIES, POSES = [], []
 for _q in IDS:
     _a, _b = U.lire(_q)
-    VOIES += _a
+    VOIES += [{**_r, "ch": 2.7, "tr": 0.0} if _r.get("classe") == "ruelle" else _r for _r in _a]      # ruelle pavée sans trottoir : ses dalles sortaient une à une au bord des pavés
     POSES += _b
 VUES = [
     ["valdoree", -155.2, "+1.7", 521.2, 80, 0],
-    ["saint_aubert", 195.5, "+1.7", 78.5, 90, 0],
-    ["saint_aubert_haut", 145, "+20", 30, 270, 26],
-    ["les_etangs", -77.5, "+1.7", 256.2, 320, 0],
-    ["les_etangs_haut", -77, "+20", 226, 0, 26],
-    ["rochebrune", -629.5, "+1.7", 183.5, 100, 0],
-    ["rochebrune_haut", -587, "+20", 237, 90, 26],
-    ["fontclaire", 217.5, "+1.7", 733.5, 50, 0],
-    ["montoire", 618.5, "+1.7", 745.5, 340, 0],
+    ["saint_aubert", 174.2, "+1.7", 93.2, 190, 0],
+    ["saint_aubert_haut", 127, "+34", 30, 270, 26],
+    ["les_etangs", -47.9, "+1.7", 254.5, 20, 0],
+    ["les_etangs_haut", -77, "+34", 208, 0, 26],
+    ["rochebrune", -627.5, "+1.7", 178.5, 300, 0],
+    ["rochebrune_haut", -569, "+34", 237, 90, 26],
+    ["fontclaire", 212.5, "+1.7", 698.5, 260, 0],
+    ["montoire", 629.5, "+1.7", 720.5, 270, 0],
     ["la_combe", -969.5, "+1.7", 303.5, 230, 0],
-    ["pont_rouge", -212.5, "+1.7", 917.5, 20, 0],
-    ["bois_noir", -976.5, "+1.7", -189.5, 290, 0],
-    ["bois_noir_haut", -855, "+20", -192, 90, 26],
-    ["lavandou", -1079.6, "+1.7", 1480.3, 0, 0],
-    ["lavandou_haut", -1030, "+20", 1474, 45, 26],
-    ["hautecol", 641.5, "+1.7", -459.5, 240, 0],
+    ["pont_rouge", -194.5, "+1.7", 1008.5, 50, 0],
+    ["bois_noir", -880.8, "+1.7", -203.6, 10, 0],
+    ["bois_noir_haut", -837, "+34", -192, 90, 26],
+    ["lavandou", -1081.5, "+1.7", 1521.5, 210, 0],
+    ["lavandou_haut", -1024, "+34", 1457, 45, 26],
+    ["hautecol", 646.5, "+1.7", -344.5, 250, 0],
     ["rive_est", 980.5, "+1.7", 936.5, 180, -5],
 ]
 ETANGS = [(-22, 178, 9, 7), (-62, 176, 8, 6), (-52, 284, 10, 7), (-14, 236, 7, 8)]                     # les_etangs : x, z, demi-axes
@@ -66,9 +67,167 @@ MURS = ("mur_haut", "mur_grille", "mur_brique", "mur_enduit", "pilier_haut", "pi
 VERS4 = (("south", 0, 1), ("north", 0, -1), ("east", 1, 0), ("west", -1, 0))
 
 
+PIERRES = MURS + ("muret", "muret_mousse", "muret_beton", "pilier", "parapet")
+SOL_DOUX = ("rien", "pelouse", "herbe_haute", "terre", "litiere", "labour")
+PLANTES = re.compile(r":(grass|fern|tall_grass|large_fern|dandelion|poppy|azure_bluet|oxeye_daisy|cornflower|allium|.*tulip|lily_of_the_valley|dead_bush|rose_bush|peony|lilac|sunflower|azalea|herbe\w*|moss_carpet)(\[|$)")
+
+
+def onde(x, z, ech, g):
+    """Bruit doux 0..1, le même à chaque fabrication."""
+    a, b = x / ech, z / ech
+    i, j = math.floor(a), math.floor(b)
+    u, w = a - i, b - j
+    u, w = u * u * (3 - 2 * u), w * w * (3 - 2 * w)
+    k = lambda p, r: U.hachage(i + p, j + r, g)  # noqa: E731
+    return (k(0, 0) * (1 - u) + k(1, 0) * u) * (1 - w) + (k(0, 1) * (1 - u) + k(1, 1) * u) * w
+
+
+def terrasses(pts, nom, lot, sol, h, n, occ, libre, x0, z0):
+    """Un jardin qui domine son voisin de trois blocs ou plus descend par paliers plantés de deux blocs de large, pierre par endroits, terre ailleurs, un peu de lierre :
+    jamais une grande paroi grise et droite."""
+    import numpy as np
+    import blocs as B
+    from scipy import ndimage as nd
+    H, W = nom.shape
+    jj, ii = pts[:, 2] - z0, pts[:, 0] - x0
+    k = np.flatnonzero((jj >= 0) & (jj < H) & (ii >= 0) & (ii < W))
+    jj, ii, y = jj[k], ii[k], pts[k, 1]
+    plante = np.array([bool(PLANTES.search(str(e))) for e in B.NOMS])[pts[k, 3]]
+    avant = h.astype(np.int32).copy()
+    tenu, cour = np.zeros((H, W), bool), np.zeros((H, W), bool)
+    q = ~plante & (y > avant[jj, ii]) & (y <= avant[jj, ii] + 2) & (pts[k, 3] > 1)
+    tenu[jj[q], ii[q]] = True
+    q = pts[k, 3] == 1
+    cour[jj[q], ii[q]] = True
+    bati = occ == 9
+    jardin = libre & ~cour & (nom == "") & ((lot > 0) | (sol > 0)) & np.isin(sol, [U.SOL[s] for s in SOL_DOUX])
+    bon = jardin & ~tenu & ~nd.binary_dilation(bati, np.ones((3, 3)))
+    for _ in range(4):
+        g = np.where(bati, 9999, h).astype(np.int32)
+        b3, b5 = nd.minimum_filter(g, 3), nd.minimum_filter(g, 5)
+        un = bon & (g - b3 >= 3)
+        if not un.any():
+            break
+        deux = bon & ~un & nd.binary_dilation(un, np.ones((3, 3))) & (g - b5 >= 3)
+        h[un] = (b3 + (g - b3 + 1) // 2)[un]
+        h[deux] = (b5 + (g - b5 + 1) // 2)[deux]
+        n[un | deux] = 0
+    chute = avant - h
+    c = chute[jj, ii] > 0
+    if c.any():                                                              # les plantes suivent le sol ; l'ancien sol et l'ancien mur s'en vont
+        pts = pts.copy()
+        q = c & plante
+        pts[k[q], 1] -= chute[jj[q], ii[q]]
+        g = np.ones(len(pts), bool)
+        g[k[c & ~plante & (y > h[jj, ii]) & (y <= avant[jj, ii])]] = False
+        pts = pts[g]
+    bord = np.pad(np.where(bati, 9999, h).astype(np.int32), 1, mode="edge")
+    bas = np.minimum(np.minimum(bord[:-2, 1:-1], bord[2:, 1:-1]), np.minimum(bord[1:-1, :-2], bord[1:-1, 2:]))
+    neuf = []
+    for j, i in np.argwhere(jardin & (h - bas >= 2)):
+        j, i = int(j), int(i)
+        X, Z, haut, pied = i + x0, j + z0, int(h[j, i]), int(bas[j, i])
+        u, v = onde(X, Z, 8, 82), U.hachage(X, Z, 84)
+        if u > .44:
+            e = "mossy_stone_bricks" if onde(X, Z, 6, 72) > .60 else "stone_bricks"
+            neuf += [(X, w, Z, B.ID(e)) for w in range(pied + 1, haut + 1)]
+        else:
+            neuf += [(X, w, Z, B.ID("mossy_cobblestone" if U.hachage(X + w, Z, 85) < .16 else "coarse_dirt" if v < .6 else "dirt")) for w in range(pied + 1, haut)]
+        if onde(X, Z, 5, 83) > .54:
+            for f, dx, dz in VERS4:
+                a, b = j + dz, i + dx
+                if 0 <= a < H and 0 <= b < W and h[a, b] == pied and occ[a, b] not in (4, 5, 9) and not tenu[a, b] and not cour[a, b] and nom[a, b] == "":
+                    f_ = next(g for g, p, r_ in VERS4 if (p, r_) == (-dx, -dz))
+                    neuf += [(X + dx, w, Z + dz, B.ID("vine[%s=true]" % f_)) for w in range(haut, max(pied + 1, haut - 1 - int(v * 3)) - 1, -1)]
+    for j, i in np.argwhere(chute > 0):                                      # les paliers, plantés
+        X, Z, v = int(i) + x0, int(j) + z0, U.hachage(int(i) + x0, int(j) + z0, 86)
+        if v < .34:
+            neuf.append((X, int(h[j, i]) + 1, Z, B.ID("d:rocher[taille=petit]" if v < .05 else "fern" if v < .18 else ("azure_bluet", "oxeye_daisy", "poppy", "allium")[int(v * 100) % 4] if v < .27 else "grass")))
+    return pts, neuf
+
+
+def asseoir_murs(pts, plus, nom, lot, sol, clo, h, n, occ, libre, x0, z0):
+    """La pierre descend jusqu'au chemin : plus jamais une bande d'herbe sous un muret. Un long mur de soutènement est cassé par tronçons : le mur recule d'un bloc sur un second palier,
+    le premier reste bas, moussu, avec des poches de terre fleuries ; un peu de lierre."""
+    import numpy as np
+    import blocs as B
+    from scipy import ndimage as nd
+    H, W = nom.shape
+    jj, ii = pts[:, 2] - z0, pts[:, 0] - x0
+    ici_ = (jj >= 0) & (jj < H) & (ii >= 0) & (ii < W)
+    cour = np.zeros((H, W), bool)                                            # escaliers de cour (U.desservir) : on n'y touche pas
+    q = ici_ & (pts[:, 3] == 1)
+    cour[jj[q], ii[q]] = True
+    m = np.isin(nom, PIERRES) & libre & ~cour
+    if not m.any():
+        return pts, plus
+    croix, carre = nd.generate_binary_structure(2, 1), np.ones((3, 3), bool)
+    lab, _ = nd.label(m, carre)
+    grand = np.bincount(lab.ravel())[lab] >= 10
+    bord = np.pad(h.astype(np.int32), 1, mode="edge")
+    bas = np.minimum(np.minimum(bord[:-2, 1:-1], bord[2:, 1:-1]), np.minimum(bord[1:-1, :-2], bord[1:-1, 2:]))
+    plante = np.array([bool(PLANTES.search(str(e))) for e in B.NOMS])[pts[:, 3]]
+    haut_ = np.zeros(len(pts), bool)
+    haut_[ici_] = pts[ici_, 1] > h[jj[ici_], ii[ici_]]
+    tenu = np.zeros((H, W), bool)
+    q = haut_ & ~plante & (pts[:, 3] > 1)
+    q[q] = pts[q, 1] <= h[jj[q], ii[q]] + 3
+    tenu[jj[q], ii[q]] = True
+    # ---- les tronçons cassés : quatre blocs de mur d'affilée au moins, avec du jardin libre tout du long derrière
+    jardin = libre & ~m & (clo == 0) & ~cour & ~tenu & np.isin(sol, [U.SOL[s] for s in SOL_DOUX]) & (lot > 0)
+    casse = m & grand & (h - bas >= 1) & (h - bas <= 4)
+    casse &= np.array([[False if casse[j, i] else False for i in range(W)] for j in range(H)])
+    interdit = libre & (lot > 0) & ~m & ~jardin                              # derrière le mur : un meuble, une allée, un arbre
+    casse &= ~nd.binary_dilation(interdit, croix)
+    recul = jardin & nd.binary_dilation(casse, croix) & (h >= nd.minimum_filter(np.where(casse, h, 9999), 3))
+    casse &= nd.binary_dilation(recul, croix) | nd.binary_dilation(casse & nd.binary_dilation(recul, croix), carre)
+    l2, k2 = nd.label(casse, carre)
+    t2 = np.bincount(l2.ravel())
+    casse &= t2[l2] >= 4
+    recul &= nd.binary_dilation(casse, croix)
+    murs = np.where(m, h, -99).astype(np.int32)
+    q = np.zeros(len(pts), bool)
+    q[ici_] = haut_[ici_] & (casse | recul)[jj[ici_], ii[ici_]]
+    pts = pts[~q]
+    retire = {(int(i) + x0, int(j) + z0) for j, i in np.argwhere(casse)}
+    plus = [p for p in plus if (p[0], p[2]) not in retire]
+    neuf = []
+    n[casse | recul] = 0
+    for j, i in np.argwhere(casse):
+        X, Z, y, v = int(i) + x0, int(j) + z0, int(h[j, i]), U.hachage(int(i) + x0, int(j) + z0, 77)
+        if v < .30:                                                          # une poche de terre fleurie entre les pierres
+            neuf += [(X, y, Z, B.ID("dirt")), (X, y + 1, Z, B.ID(("fern", "azure_bluet", "oxeye_daisy", "poppy", "allium")[int(v * 100) % 5]))]
+            murs[j, i] = y - 1
+        elif v < .62:
+            neuf.append((X, y + 1, Z, B.ID("moss_carpet")))
+        elif v < .70:
+            neuf.append((X, y + 1, Z, B.ID("d:rocher[taille=petit]")))
+    for j, i in np.argwhere(recul):                                          # le second mur : un bloc au-dessus du palier, au ras du jardin s'il est déjà plus haut
+        palier = max(int(h[a, b]) for a, b in ((j - 1, i), (j + 1, i), (j, i - 1), (j, i + 1)) if casse[a, b])
+        murs[j, i] = int(h[j, i])
+        neuf.append((int(i) + x0, int(h[j, i]) + 1, int(j) + z0, B.ID("stone_bricks" if h[j, i] <= palier else "stone_brick_slab")))
+    pris = {(int(p[0]), int(p[1]), int(p[2])) for p in pts[ici_[~q] & haut_[~q]]}
+    for j, i in np.argwhere(murs > -99):                                     # la pierre, du dessus du sol jusqu'au voisin le plus bas
+        j, i = int(j), int(i)
+        X, Z, haut = i + x0, j + z0, int(murs[j, i])
+        vo = min((int(h[j + dz, i + dx]), int(lot[j + dz, i + dx] == lot[j, i]), dx, dz) for _, dx, dz in VERS4 if 0 <= j + dz < H and 0 <= i + dx < W)
+        u = onde(X, Z, 6, 72)
+        e = "d:beton_banche" if nom[j, i] == "muret_beton" else "mossy_stone_bricks" if u > .60 or casse[j, i] and u > .45 else "cracked_stone_bricks" if u < .27 else "stone_bricks"
+        neuf += [(X, y, Z, B.ID(e)) for y in range(vo[0] + 1, haut + 1)]
+        if vo[0] < haut and onde(X, Z, 5, 73) > .55:                         # lierre qui retombe du haut du mur
+            dx, dz = vo[2], vo[3]
+            a, b = j + dz, i + dx
+            if occ[a, b] not in (4, 5, 9) and not cour[a, b] and not casse[a, b]:
+                pied = int(h[a, b]) + 1 + (1 if n[a, b] else 0)
+                for y in range(haut, max(pied, haut - 1 - int(U.hachage(X, Z, 78) * 3)) - 1, -1):
+                    if (X + dx, y, Z + dz) not in pris:
+                        neuf.append((X + dx, y, Z + dz, B.ID("vine[%s=true]" % next(f for f, p, r_ in VERS4 if (p, r_) == (-dx, -dz)))))
+    return pts, plus + neuf
+
+
 def soigner(T, q, ici):
     """U.amenager, puis les retouches propres aux hameaux : haies en buissons modelés (plus de cubes de feuilles), murs jamais plus hauts qu'un bloc et demi vus de la rue,
-    marches de pierre dans les allées raides, herbe d'une seule couleur au bord de l'eau dans la zone jaunie."""
+    pierre jusqu'au chemin et soutènements cassés, marches de pierre dans les allées raides, herbe d'une seule couleur au bord de l'eau dans la zone jaunie."""
     import json
     import numpy as np
     if str(U.ILE / "batiments") not in sys.path:
@@ -83,6 +242,11 @@ def soigner(T, q, ici):
     bio = T["bio"][c]
     if (bio == 14).mean() > .5:                                              # le biome de la rivière dessinait des carrés d'herbe verte
         bio[bio == 3] = 14
+    mat = T["mat"][c]                                                        # le bord d'une ruelle pavée est pavé, pas semé de gravier
+    if (T["occupe"][c] == 1).any():
+        from scipy import ndimage as nd
+        _, (jj, ii) = nd.distance_transform_edt(T["occupe"][c] != 1, return_indices=True)
+        mat[(T["occupe"][c] == 2) & (mat == 46) & (mat[jj, ii] == 42)] = 42
     vrai = U.pile_cloture
     U.pile_cloture = lambda nom, h: [] if nom.startswith("haie") else ["stone_bricks", "stone_brick_slab"] if nom == "mur_haut" else vrai(nom, h)
     try:
@@ -128,6 +292,8 @@ def soigner(T, q, ici):
             else:
                 e = "spruce_trapdoor[facing=%s,half=bottom,open=true]" % ("west" if i + 1 < W and lot[j, i + 1] != lot[j, i] else "east")
             pts[m, 3] = B.ID(e)
+    pts, neuf = terrasses(pts, nom, lot, sol, h, n, occ, libre, x0, z0)
+    pts, plus = asseoir_murs(pts, neuf + plus, nom, lot, sol, clo, h, n, occ, libre, x0, z0)
     # ---- allées raides : une marche de pierre partout où le sol monte d'un bloc (jamais sous un conteneur ou une voiture)
     al = np.isin(sol, [U.SOL[k] for k in CHEMINS]) & (lot > 0) & libre
     fouille = np.array([str(k).startswith("heraliz_loot:") for k in B.NOMS])
@@ -455,9 +621,9 @@ def pont_rouge(v):
 def bois_noir(v):
     """Hameau brûlé : cinq maisons calcinées, deux encore debout, le puits au milieu."""
     v.rue("rue_cendres", "ruelle", [grande(v, -864, -256), (-858, -232), (-868, -210), (-892, -199), (-916, -205), grande(v, -934, -222)], onde=(.8, 50))
-    v.place("place_cendres", [(-898, -226), (-878, -228), (-876, -212), (-894, -208)], "pave_rond")
+    v.place("place_cendres", [(-890, -227), (-872, -228), (-870, -212), (-886, -209)], "pave_rond")      # sur le replat : la pente reste en herbe
     v.tracer()
-    v.poser("hameau_puits", -890, -222, 0, style="rien", verifier=False)
+    v.poser("hameau_puits", -883, -222, 0, style="rien", verifier=False)
     B_ = ["hameau_maison_brulee", "hameau_brulee_charpente", "hameau_brulee_cheminee", "hameau_brulee_grange"]
     for m in B_:                                                             # quatre ruines, toutes différentes
         v.remplir("rue_cendres", "g", 4, -4, [m], "village", ecart=(5, 9), limite=1, loin=1, dmax=7.5)

@@ -62,10 +62,10 @@ MODELES = {"chene": ("chene",), "hetre": ("hetre",), "bouleau": ("bouleau",), "p
            "tordu": ("jeune_tordu",), "buisson_vert": ("buisson", "arbuste"), "buisson_clair": ("buisson", "arbuste"), "buisson_fleuri": ("buisson", "arbuste"), "buisson_sombre": ("buisson",), "buisson_bouleau": ("buisson", "arbuste")}
 
 
-def _livre(nom):
+def _livre(nom, bloc=None):
     """Ce modèle est-il déjà dans les ressources du mod ? Une espèce annoncée mais pas encore dans le dépôt n'est pas posée : le jeu ne la connaîtrait pas."""
     for r in (ICI.parents[2] / "modules/monde/src/client/resources/assets/heraliz_decors/blockstates", Path("modules/monde/src/client/resources/assets/heraliz_decors/blockstates")):
-        if r.is_dir(): return (r / ("arbre_%s.json" % nom)).exists()
+        if r.is_dir(): return (r / ((bloc or "arbre_%s" % nom) + ".json")).exists()
     return True
 
 
@@ -111,6 +111,13 @@ def modeles():
     return o
 
 
+def tronc_couche():
+    """Le tronc couché modelé (d:tronc_couche, 6 x 2 x 2 cases) dans ses quatre directions : [tableau]. Rien s'il n'est pas dans les ressources du mod."""
+    if not _livre("", "tronc_couche"): return []
+    from volume import cellule
+    return [_tableau([(*cellule((i, j, -k), f), "d:tronc_couche[facing=%s,case=%d]" % (f, i + 6 * (k + 2 * j))) for j in range(2) for k in range(2) for i in range(6)], ()) for f in ("south", "west", "north", "east")]
+
+
 def _quart(x, y, z, r):
     for _ in range(r % 4): x, z = -z, x
     return x, y, z
@@ -132,6 +139,8 @@ def formes():
                     for a in v: ajouter(a, r, len(v), 0, fa)
             else:
                 for a in f[k]: idx[k].append(len(ray)); ajouter(a, None, 1, 1, 0)
+        idx["tronc"] = []
+        for a in tronc_couche(): idx["tronc"].append(len(ray)); ajouter(a, None, 1, 0, 170)
         _F = dict(b=np.concatenate(L).astype(np.int32), deb=np.array(deb, np.int64), ray=np.array(ray, f32), bas=np.array(bas, f32), haut=np.array(haut, f32), idx=idx, quarts=np.array(quarts, np.int32), tour=np.array(tour, np.int32),
                   faces=np.array(face, np.int32), modeles=sorted(d3))
     return _F
@@ -262,8 +271,36 @@ def disposer(T):
     poser(c & sab, "rocher_sable", t, 2); poser(c & nei, "rocher_neige", t, 2); poser(c & ((d > 0.25) | (m == MA.MOUSSE)), "rocher_moussu", t, 2); poser(c & (m != MA.SABLE), "rocher_gris", t, 2)
     k = fm >= 0; P.append(_tourner(np.stack([x[k], z[k], fm[k], so[k] * 0, so[k]], 1).astype(np.int32), tirages(5, 16, M2)[k], F))
     q = np.zeros((N, N), np.uint8); q[P[1][:, 1], P[1][:, 0]] = 1; pris |= nd.maximum_filter(q, 3)
+    P.append(_troncs(T, F, pris))
     T["_plantes"], T["_pris"] = np.concatenate(P), pris
     return T["_plantes"]
+
+
+TRONCS = 0.60                                                         # part des places plates du cœur des bois qui portent un tronc couché (0 : aucun)
+
+
+def _troncs(T, F, pris):
+    """Quelques gros troncs couchés dans les bois : entiers, sur un sol plat à deux huitièmes près, jamais contre un arbre, une voie ou un bâtiment. Marque leur place dans pris."""
+    vide = np.zeros((0, 5), np.int32); K = F["idx"].get("tronc", [])
+    if not K or TRONCS <= 0: return vide
+    M = 372; h, n8, eau, oc, mat, fo = (T[k] for k in ("h", "n", "eau", "occupe", "mat", "foret")); z, x = np.mgrid[0:M, 0:M].astype(np.int32) * 11
+    x, z = x + (tirages(11, 21, M) * 11).astype(np.int32), z + (tirages(11, 22, M) * 11).astype(np.int32); u, v = tirages(11, 23, M), tirages(11, 24, M)
+    ok = (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24); x, z, u, v = x[ok], z[ok], u[ok], v[ok]
+    ok = (u < TRONCS * lisse(0.30, 0.70, fo[z, x] / f32(255))) & np.isin(mat[z, x], VERT); x, z, u, v = x[ok], z[ok], u[ok], v[ok]; forme, sorte = np.full(len(x), -1, np.int32), np.full(len(x), 4, np.int32)
+    for q in range(4):                                                # la première direction qui tient, en partant d'une direction au hasard
+        for i, f in enumerate(K):
+            m = (forme < 0) & (((v * 4).astype(int) + q) % 4 == i)
+            if not m.any(): continue
+            a, b = x[m], z[m]; bon = np.ones(len(a), bool); bas, haut, plein = np.full(len(a), 9e9), np.full(len(a), -9e9), np.full(len(a), -99)
+            for dx, dy, dz, *_ in F["b"][F["deb"][f]:F["deb"][f + 1]]:
+                if dy: continue
+                X, Z = a + dx, b + dz; s = h[Z, X] + n8[Z, X] / 8.0; bas, haut, plein = np.minimum(bas, s), np.maximum(haut, s), np.maximum(plein, h[Z, X]); bon &= (eau[Z, X] < -90) & (oc[Z, X] == 0) & (pris[Z, X] == 0) & np.isin(mat[Z, X], VERT)
+            y = np.rint((bas + haut) / 2); bon &= (haut - y <= 0.26) & (y - bas <= 0.26) & (y >= plein) & (y <= plein + 1); i = np.flatnonzero(m)[bon]; forme[i] = f; sorte[i] = 4 + (y - plein)[bon]
+    k = forme >= 0; x, z, u, forme, sorte = x[k], z[k], u[k], forme[k], sorte[k]
+    g = _glouton(np.argsort(u, kind="stable"), x, z, np.full(len(x), 15.0), np.full((256, 256), -1, np.int64), np.full(len(x), -1, np.int64), 256).astype(bool); x, z, forme, sorte = x[g], z[g], forme[g], sorte[g]
+    for f in K:
+        for dx, dy, dz, *_ in F["b"][F["deb"][f]:F["deb"][f + 1]]: pris[z[forme == f] + dz, x[forme == f] + dx] = 1
+    return np.stack([x, z, forme, x * 0, sorte], 1).astype(np.int32)
 
 
 # ------------------------------------------------------------------------------------------------ blocs
@@ -275,7 +312,7 @@ def _blocs(P, fb, deb, h, n8, eau, oc, x0, z0, L, D, out, sable, ecrire):
         px, pz, f, rot, sorte = P[p, 0], P[p, 1], P[p, 2], P[p, 3], P[p, 4]
         h0 = h[pz, px]
         if sorte == 1 and n8[pz, px] >= 5: h0 += 1                         # buisson : posé sur la couche si elle est haute, à sa place sinon
-        if sorte == 4 or sorte == 2:                                       # tronc couché : à plat seulement ; rocher : posé au plus bas de son pied
+        if sorte >= 4 or sorte == 2:                                       # tronc couché (4 ; 5 : posé un bloc plus haut, sur des couches presque pleines) ; rocher : posé au plus bas de son pied
             hb, hh = 999, -999
             for q in range(deb[f], deb[f + 1]):
                 if fb[q, 1] > 0: continue
@@ -284,9 +321,9 @@ def _blocs(P, fb, deb, h, n8, eau, oc, x0, z0, L, D, out, sable, ecrire):
                 for _ in range(rot & 3): a, b = -b, a
                 y = h[pz + b, px + a]
                 hb, hh = min(hb, y), max(hh, y)
-            if sorte == 4:
+            if sorte >= 4:
                 if hh - hb > 1: continue
-                h0 = hh
+                h0 = hh + sorte - 4
             else: h0 = max(hb, h0 - 2)
         for q in range(deb[f], deb[f + 1]):
             a, dy, b, i, rg = fb[q, 0], fb[q, 1], fb[q, 2], fb[q, 3], fb[q, 4]
@@ -357,7 +394,7 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
                 if w == 62 and pr >= 2 and pr < 15 and foret[Z, X] == 0:
                     t = touffe[Z // 4, X // 4]
                     if t > 0.10 and u < 0.22 * min(1.0, (t - 0.10) * 6):
-                        if pr >= 4 and hasard(X, Z, 22) < 0.3:
+                        if pr >= 4 and oc[Z, X] == 0 and hasard(X, Z, 22) < 0.3:
                             if ecrire: met(out, c, X, y + 1, Z, ZH0); met(out, c + 1, X, y + 2, Z, ZH1)
                             c += 2
                         else:

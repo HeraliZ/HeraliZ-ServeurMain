@@ -32,7 +32,7 @@ POSES = [
     # plateau panoramique
     ["camping_emplacement", 9, -70, 903, 3, {"genre": 1}], ["camping_emplacement", 10, -59, 888, 0, {"genre": 5}], ["camping_emplacement", 11, -45, 889, 0, {"genre": 4}], ["camping_emplacement", 12, -32, 890, 0, {"genre": 3}],
     ["camping_emplacement", 13, -52, 907, 2, {"genre": 7}],
-    ["camping_emplacement", 14, -38, 908, 2, {"genre": 0}], ["camping_emplacement", 15, -9, 876, 2, {"genre": 2}], ["camping_emplacement", 16, -107, 848, 0, {"genre": 1}],
+    ["camping_emplacement", 14, -40, 902, 2, {"genre": 0}], ["camping_emplacement", 15, -9, 876, 2, {"genre": 2}], ["camping_emplacement", 16, -107, 848, 0, {"genre": 1}],
 ]
 VUES = [["arrivee", -102, "+1.7", 946, 128, -4], ["allee", -109, "+1.7", 905, 160, -2], ["plage", -58, "+1.7", 862, 215, -2], ["ponton", -33.5, 73.2, 836, 0, 4], ["lac", -30, "+16", 838, 45, 16],
         ["plateau", -47, "+1.7", 905, 60, -2], ["refuge", 1, "+1.7", 954, 180, -4], ["vue_haute", -50, "+36", 960, 170, 24]]
@@ -153,11 +153,11 @@ def amenager(T, poses):
                        (-112, 948, "l:t1_valise_ouverte", "s"), (-118, 948, "l:t1_cartons_ecrases", "s"), (-116, 914, "l:t1_boite_lettres_pied", "e"), (-106, 909, "poubelle_ville", "o"), (-99, 878, "l:t1_poubelle_ville", "s"), (-114, 889, "panneau_direction", "e"),
                        (-100, 861, "velo_abandonne", "s"), (-102, 866, "velo_abandonne", "e"), (-96, 866, "table_pique_nique", "s"), (-69, 859, "table_pique_nique", "s"), (-40, 860, "table_pique_nique", "s"), (-16, 873, "table_pique_nique", "s"), (-43, 858, "barbecue", "s"), (-13, 875, "barbecue", "s"),
                        (-76, 862, "banc_parc", "n"), (-34, 859, "banc_parc", "n"), (-20, 869, "banc_parc_casse", "n"), (-83, 870, "corde_linge", "s"), (-115, 905, "corde_linge", "e"), (-90, 901, "corde_linge", "s"), (-86, 905, "l:t2_outils_jardin", "s"), (-60, 902, "table_pique_nique", "s"),
-                       (-40, 907, "=campfire[lit=false,facing=south]", "s"), (-38, 908, "chaise_bois", "o"), (-42, 906, "chaise_bois_renversee", "e"), (-28, 906, "banc_parc", "n"), (-22, 902, "l:t2_sac_randonnee", "s"), (-9, 953, "l:t1_vehicule_civil_6", "e"), (-22, 949, "panneau_affichage", "s"),
+                       (-58, 906, "=campfire[lit=false,facing=south]", "s"), (-56, 907, "chaise_bois", "o"), (-60, 906, "chaise_bois_renversee", "e"), (-28, 906, "banc_parc", "n"), (-22, 902, "l:t2_sac_randonnee", "s"), (-9, 953, "l:t1_vehicule_civil_6", "e"), (-22, 949, "panneau_affichage", "s"),
                        (-3, 951, "=d:barricade[facing=south]", "s"), (4, 951, "=d:barricade[facing=south]", "s"), (12, 953, "l:t1_vehicule_civil_9", "e")):
         d.pres(x, z, t, f, 5, pente=1)
     # trois tombes au bord du plateau, face au lac
-    for k, (x, z) in enumerate(((-73, 894), (-70, 892), (-67, 890))):
+    for k, (x, z) in enumerate(((-75, 899), (-75, 904), (-76, 909))):
         if all(d.libre(x + a, z + b) for a in (-1, 0, 1) for b in (0, 1, 2)):
             y = d.haut(x, z)
             for a, q in ((0, 0), (0, 1), (0, 2), (-1, 1), (1, 1)):
@@ -167,13 +167,13 @@ def amenager(T, poses):
                 d.T["mat"][z + b + 2048, x + 2048] = 2
                 d.T["occupe"][z + b + 2048, x + 2048] = 7
             d.pris |= {(x + a, z + b) for a in (-1, 0, 1) for b in (0, 1, 2)}
-    d.pres(-70, 897, "l:t2_panier", "s", 3, pente=1)
+    d.pres(-73, 902, "l:t2_panier", "s", 3, pente=1)
     # lampadaires de l'allée, peu hauts
     d.lampadaires(d.courbe(ALLEE), 27, 4.6, 4, .4)
     # arbres : saules au bord de l'eau, tilleuls et platanes le long de l'allée, pins sur le plateau
     for l, esp in (([(-78, 850), (-86, 842), (-12, 862), (-3, 868), (-61, 861), (-31, 860)], ("saule", "bouleau")),
                    ([(-117, 940), (-104, 924), (-117, 914), (-104, 909), (-117, 884), (-104, 895), (-101, 886), (-90, 877), (-76, 872), (-56, 867), (-40, 867), (-26, 870), (-10, 876), (-96, 858), (-104, 868), (-88, 862)], ("tilleul", "platane", "chene", "hetre")),
-                   ([(-74, 904), (-62, 886), (-47, 886), (-34, 887), (-20, 898), (-22, 890), (-56, 912), (-40, 912), (-30, 910), (-66, 915), (-60, 920), (-78, 915), (-82, 905), (-88, 912), (-84, 924), (-90, 932), (-76, 934), (-64, 936), (-58, 944)], ("pin", "pin", "chene", "bouleau"))):
+                   ([(-80, 902), (-62, 886), (-47, 886), (-34, 887), (-20, 898), (-22, 890), (-56, 912), (-40, 912), (-30, 910), (-66, 915), (-60, 920), (-78, 915), (-82, 905), (-88, 912), (-84, 924), (-90, 932), (-76, 934), (-64, 936), (-58, 944)], ("pin", "pin", "chene", "bouleau"))):
         for x, z in l:
             for r in ((0, 0), (2, 1), (-2, 1), (1, -2), (-1, 3), (3, -2), (-3, -3)):
                 if planter(d, x + r[0], z + r[1], esp[int(d.r.integers(len(esp)))]):
