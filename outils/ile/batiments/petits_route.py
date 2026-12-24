@@ -44,7 +44,7 @@ def _tache_sang(v, x, z, forme="grande_flaque", f="south"):
 def petit_accident(v, alea, o):
     v.notes["sol"], v.notes["axe_route"] = "pilotis", 7
     a, b, c = (VOITURES[int(i)] for i in alea.permutation(len(VOITURES))[:3])
-    v.conteneur(6, 1, 5, a, "west")                                        # la voie du sud (z 8 à 10) reste libre d'un bout à l'autre : une voiture passe
+    v.conteneur(6, 1, 4, a, "west")                                        # la voie du sud (z 7 à 10) reste libre d'un bout à l'autre : une voiture passe
     n_ = choix(v, o, "autre", ["vehicules_camionnette_rouge", "vehicules_camionnette_verte", b])
     for x, z in ((11, 3), (12, 3), (13, 3), (14, 3)):                      # venue du bas-côté nord, contre l'aile de la première (les grandes berlines font une case de plus)
         if v.conteneur(x, 1, z, n_, "north"):
@@ -423,7 +423,8 @@ def petit_passage_niveau(v, alea, o):
         for z in (18, 20):
             None
     for x in range(1, 25):
-        v.pose(x, 1, 19, "d:rail_mine[facing=east]") if not (x in (3, 4) and alea.random() < .7) else None
+        r = x in (3, 4) and alea.random() < .7
+        v.pose(x, 1, 19, "d:rail_mine[facing=east]") if not r and not 15 <= x <= 21 else None          # sous la route, les rails sont recouverts de goudron
     # barrières : lisses rayées sur potences, feux
     for x, z in ((14, 16), (22, 22)):
         v.pose(x, 1, z, "polished_deepslate"); v.boite(x, 2, z, x, 3, z, "polished_deepslate_wall"); v.pose(x, 4, z, "polished_deepslate_slab[type=bottom]")

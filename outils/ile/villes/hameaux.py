@@ -176,7 +176,7 @@ def asseoir_murs(pts, plus, nom, lot, sol, clo, h, n, occ, libre, x0, z0):
     # ---- les tronçons cassés : quatre blocs de mur d'affilée au moins, avec du jardin libre tout du long derrière
     jardin = libre & ~m & (clo == 0) & ~cour & ~tenu & np.isin(sol, [U.SOL[s] for s in SOL_DOUX]) & (lot > 0)
     casse = m & grand & (h - bas >= 1) & (h - bas <= 4)
-    casse &= np.array([[False if casse[j, i] else False for i in range(W)] for j in range(H)])
+    casse &= np.array([[onde(i + x0, j + z0, 5.5, 75) > .42 if casse[j, i] else False for i in range(W)] for j in range(H)])
     interdit = libre & (lot > 0) & ~m & ~jardin                              # derrière le mur : un meuble, une allée, un arbre
     casse &= ~nd.binary_dilation(interdit, croix)
     recul = jardin & nd.binary_dilation(casse, croix) & (h >= nd.minimum_filter(np.where(casse, h, 9999), 3))

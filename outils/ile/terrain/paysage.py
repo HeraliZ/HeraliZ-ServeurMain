@@ -113,7 +113,7 @@ def places(T):
     pente = nd.maximum_filter(H, 9) - nd.minimum_filter(H, 9)
     def voute(x, z, R, Ht, w):
         s = (slice(w[0].start - 2, w[0].stop + 2), slice(w[1].start - 2, w[1].stop + 2))
-        if not terre[s].all() or OC[s].any() or dl[s].min() < 30: return None
+        if not terre[s].all() or OC[s].any() or dl[s].min() < 10: return None            # une cabane à dix blocs ne la chasse pas
         g = x * 7919 + z * 104729 & 0x7FFFFFF; sab = BI[w[0].start, w[1].start] == 8; a = _tourner(arche(g, R * 2 - 8, Ht, 4 + g % 2, bool(sab)), g % 4)
         return (x, z, int(np.median(H[w])), a)
     essayer(terre & (BI == 8) & libre & (pente < 5) & (dc < 1) & (H > 68), 4, 260, [(11, 11), (13, 14), (15, 13)], voute)
