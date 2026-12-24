@@ -194,6 +194,54 @@ final class Vie {
         journal.accept("entites " + o.get("entites").getAsString() + " : " + n);
     }
 
+    private static final Map<String, double[]> MARQUES = new HashMap<>();
+
+    /**
+     * {@code {"marquer": "f1", "bloc": "^crac:structure", "rayon": 6}} : retient le milieu du dessus des blocs de cette sorte autour du joueur (une
+     * fondation qu'il vient de poser, où qu'elle soit tombée) ; {@code {"aller_marque": "f1", "regard": [90, 52]}} : le serveur l'y pose (étape
+     * « console »), {@code "ecart": [0, 0, -3]} à côté.
+     */
+    static void marquer(Minecraft mc, JsonObject o, Consumer<String> journal) {
+        Pattern p = Pattern.compile(o.get("bloc").getAsString());
+        int r = o.has("rayon") ? o.get("rayon").getAsInt() : 6, haut = Integer.MIN_VALUE;
+        BlockPos ici = mc.player.blockPosition();
+        List<BlockPos> l = new ArrayList<>();
+        for (BlockPos b : BlockPos.betweenClosed(ici.offset(-r, -r, -r), ici.offset(r, r, r))) {
+            if (!p.matcher(nom(mc.level.getBlockState(b))).find()) continue;
+            if (b.getY() > haut) {
+                haut = b.getY();
+                l.clear();
+            }
+            if (b.getY() == haut) l.add(b.immutable());
+        }
+        String nom = o.get("marquer").getAsString();
+        if (l.isEmpty()) {
+            MARQUES.remove(nom);
+            journal.accept("marquer " + nom + " : rien");
+            return;
+        }
+        double x = 0, z = 0;
+        for (BlockPos b : l) {
+            x += b.getX() + 0.5;
+            z += b.getZ() + 0.5;
+        }
+        MARQUES.put(nom, new double[]{x / l.size(), haut + 1, z / l.size()});
+        journal.accept(String.format(Locale.ROOT, "marquer %s : %d blocs, milieu %.2f %d %.2f", nom, l.size(), x / l.size(), haut + 1, z / l.size()));
+    }
+
+    static void allerMarque(Minecraft mc, JsonObject o, Consumer<String> journal) {
+        double[] m = MARQUES.get(o.get("aller_marque").getAsString());
+        if (m == null) {
+            journal.accept("aller_marque " + o.get("aller_marque").getAsString() + " : pas de marque");
+            return;
+        }
+        double[] e = {0, 0, 0};
+        if (o.has("ecart")) for (int i = 0; i < 3; i++) e[i] = o.getAsJsonArray("ecart").get(i).getAsDouble();
+        JsonArray g = o.getAsJsonArray("regard");
+        journal.accept(String.format(Locale.ROOT, "console> execute in %s run tp @j %.2f %.2f %.2f %.1f %.1f", mc.level.dimension().location(), m[0] + e[0], m[1] + e[1] + 0.05,
+            m[2] + e[2], g.get(0).getAsDouble(), g.get(1).getAsDouble()));
+    }
+
     private static void regarder(Minecraft mc, Vec3 cible) {
         Vec3 v = cible.subtract(mc.player.getEyePosition());
         mc.player.setYRot((float) Math.toDegrees(Math.atan2(-v.x, v.z)));

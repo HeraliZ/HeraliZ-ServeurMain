@@ -269,12 +269,12 @@ public final class Script {
             mc.setScreen(ecran(mc, o.get("ecran").getAsString()));
         } else if (o.has("entite")) {
             entite(mc, o.get("entite").getAsString(), o.has("nom") ? o.get("nom").getAsString() : "");
-        } else if (o.has("bloc")) {
+        } else if (o.has("bloc") && !o.has("marquer")) {
             JsonArray a = o.getAsJsonArray("bloc");
             BlockPos ici = mc.player.blockPosition();
             BlockPos p = new BlockPos(coord(a.get(0), ici.getX()), coord(a.get(1), ici.getY()), coord(a.get(2), ici.getZ()));
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
-        } else if (o.has("regard")) {
+        } else if (o.has("regard") && !o.has("aller_marque")) {
             JsonArray a = o.getAsJsonArray("regard");
             mc.player.setYRot(a.get(0).getAsFloat());
             mc.player.setXRot(a.get(1).getAsFloat());
@@ -417,6 +417,10 @@ public final class Script {
             Vie.entites(mc, o, l -> journal(mc, l));
         } else if (o.has("releve")) {
             Vie.releve(mc, o, l -> journal(mc, l));
+        } else if (o.has("marquer")) {
+            Vie.marquer(mc, o, l -> journal(mc, l));
+        } else if (o.has("aller_marque")) {
+            Vie.allerMarque(mc, o, l -> journal(mc, l));
         } else if (o.has("repondre")) {
             Vie.repondre(mc, o.get("repondre").getAsString(), l -> journal(mc, l));
         } else if (o.has("reconnecter")) {
