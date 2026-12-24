@@ -3,7 +3,7 @@
 
 Chaque outil est décrit une fois (trois_outils.py : cotes et facettes du jeu ; cuisson.py : pièces détaillées et matières). On modifie ces
 fichiers, puis on relance ; rien n'est dessiné ni retouché à la main. Depuis le 24/12, ces trois modèles ne sont plus écrits par
-recolte_blockbench.py (qui garde les gisements, les arbres et les icônes des matières).
+recolte_blockbench.py (qui garde les arbres et les icônes des matières). Les gisements : gisements.py.
 
 Une fois : un Python 3.13 à part avec Blender en module (les autres outils du dépôt n'en ont pas besoin) :
     python3.13 -m venv work/outils_recolte/env

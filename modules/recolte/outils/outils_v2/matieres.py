@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Matières des outils : photos CC0 (domaine public) d'ambientCG, 1024 points, dans <dossier de travail>/matieres/ (hors de Git).
+"""Matières des outils et des gisements : photos CC0 (domaine public) d'ambientCG, 1024 points, dans <dossier de travail>/matieres/ (hors de Git).
 Seules les images des archives sont gardées. Déjà là : rien à faire.
 
     python matieres.py"""
@@ -12,7 +12,7 @@ from pathlib import Path
 DEPOT = Path(__file__).resolve().parents[4]
 # matières téléchargées, photos : hors de Git (work/ est ignoré)
 TRAVAIL = Path(os.environ.get("OUTILS_RECOLTE_TRAVAIL") or DEPOT / "work" / "outils_recolte").resolve()
-MATIERES = ("Wood049", "Metal021", "Rust009", "Fabric030")
+MATIERES = ("Wood049", "Metal021", "Rust009", "Fabric030", "Rock022", "Rock050")
 
 
 def telecharger(nom):

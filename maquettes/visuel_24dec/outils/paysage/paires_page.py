@@ -31,6 +31,10 @@ PAIRES = {
     # vraies feuilles : le même décor, seules les feuilles changent
     "feuilles_dans_la_foret": ("rameaux2", {"tick": 6000}, BRANCHES, FEUILLES), "feuilles_sous_les_arbres": ("houppier", {"tick": 6000}, BRANCHES, FEUILLES),
     "feuilles_lisiere": ("lisiere2", {"tick": 6000}, BRANCHES, FEUILLES), "feuilles_buissons": ("buisson", {"tick": 6000}, BRANCHES, FEUILLES),
+    # tout à la fois : le jeu d'avant le 24/12, puis ciel, lumière, herbe, troncs, branches et feuilles ensemble
+    "tout_foret_midi": ("foret", {"tick": 6000}, (), FEUILLES), "tout_foret_matin": ("foret_est", {"tick": 1000, "brume": 0.8}, (), FEUILLES),
+    "tout_sous_les_arbres": ("houppier", {"tick": 6000}, (), FEUILLES), "tout_pente": ("pente", {"tick": 6000}, (), FEUILLES),
+    "tout_riviere_couchant": ("riviere_ouest", {"tick": 12600}, (), FEUILLES), "tout_neige_soir": ("neige_ouest", {"tick": 12000, "froid": 1.0}, (), FEUILLES),
 }
 
 

@@ -2,8 +2,8 @@
 """HeraliZ Récolte : la source des modèles du mod, en cubes façon Blockbench (choix du propriétaire du 15/11 : le moins
 de lag possible). Gisements (pierre, métal, métal rare, 4 étapes chacun), arbres à abattre (bouleau, épicéa : souche,
 tronc qui tombe, entaille en 4 états, feuillage), icônes des matières brutes.
-Les trois outils (hache, pioche, hache-pioche) ne sont plus écrits ici depuis le 24/12 : facettes et textures photographiées,
-plus légers que les cubes, par outils_v2/refaire.py.
+Ne sont plus écrits ici depuis le 24/12, refaits en facettes plus légères que les cubes : les trois outils (outils_v2/refaire.py) et les
+gisements (outils_v2/gisements.py ; ceux d'ici ne servent plus qu'aux aperçus de --rendus).
 
     python modules/recolte/outils/recolte_blockbench.py --installer [--pack COPIE_DU_DEPOT] [--rendus DOSSIER]
 
@@ -676,18 +676,14 @@ def main():
     import time
     t0 = time.time()
     # gisements
-    for nom in (("pierre", "metal", "rare") if a.seulement in ("gisements", "tout") else ()):
+    for nom in (("pierre", "metal", "rare") if a.rendus and a.seulement in ("gisements", "tout") else ()):
         for e in range(4):
             mid = "gisement_%s_%d" % (nom, e + 1)
             cubes = gisement_cubes(nom, e)
             ms, tex = construire(cubes, largeur=512)
             modeles[mid] = (ms, tex)
-            if a.installer:
-                mo.enregistre_png(tex, ASSETS / "textures" / "entity" / (mid + ".png"))
-                nq = exporter_quads(mid, ms, tex, ASSETS / "modeles" / (mid + ".json"))
-                exporter_bbmodel(mid, cubes, ms, tex, BLOCKBENCH / (mid + ".bbmodel"))
-                bilan.append((mid, len(cubes), nq, tex.shape[1], tex.shape[0]))
-    print("gisements :", round(time.time() - t0), "s")
+    if a.seulement in ("gisements", "tout"):
+        print("gisements : outils_v2/gisements.py (plus écrits ici)")
     # arbres
     for espece in (("bouleau", "epicea") if a.seulement in ("arbres", "tout") else ()):
         mid = "arbre_" + espece

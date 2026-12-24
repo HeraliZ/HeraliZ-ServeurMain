@@ -14,8 +14,11 @@ Barème et décisions détaillées : `maquettes/recolte/PROPOSITION.md`. Rien n'
 - On récolte des **matières brutes** (bûche, pierre brute, minerai de fer, minerai rare) échangées au spawn par le PNJ
   **« Le Contremaître »** contre les matériaux des bases de CRac. Cher, plafonné, pour ne pas avoir des bases tout en
   métal en une semaine.
-- Les modèles de la carte (arbres, gisements) doivent rester **en cubes** (choix du propriétaire, pour le moins de lag
-  possible) et être **dessinés en un seul envoi** (modèle cuit), jamais un maillage lisse.
+- Les modèles de la carte sont **dessinés en un seul envoi** (modèle cuit), jamais un maillage lisse ; les arbres restent **en
+  cubes** (choix du propriétaire, pour le moins de lag possible).
+- **Gisements (24/12)** : de vrais rochers à facettes, **21 à 45 % de faces en moins que les cubes** (81, 59, 45, 31 pour la
+  pierre au lieu de 102, 90, 72, 54), une seule texture pour les quatre étapes d'une sorte. Chaque étape est le même rocher,
+  cassé un peu plus. Mêmes boîtes (`Gisement.LARGEUR`, `HAUTEUR`).
 - **Outils (24/12, demande du propriétaire : « la même en mieux »)** : hache, pioche et hache-pioche en facettes, avec une
   texture photographiée sur un modèle détaillé, **moins de faces que les cubes** (163, 204 et 243 au lieu de 210, 282 et
   312), un seul envoi. Mêmes longueurs, mêmes points qui frappent ; manches 17 % plus épais (« plus gros »).
@@ -24,15 +27,16 @@ Barème et décisions détaillées : `maquettes/recolte/PROPOSITION.md`. Rien n'
 
 | Chemin (dans `modules/recolte/`) | Contenu |
 |---|---|
-| `outils/recolte_blockbench.py` | **écrit** les gisements, les arbres et les icônes des matières (`--installer`, `--rendus DOSSIER`, `--seulement gisements\|arbres\|outils`) ; jamais rien à la main |
+| `outils/recolte_blockbench.py` | **écrit** les arbres et les icônes des matières (`--installer`, `--rendus DOSSIER`, `--seulement gisements\|arbres\|outils`) ; jamais rien à la main |
 | `outils/outils_v2/refaire.py` | **écrit** la hache, la pioche et la hache-pioche (modèles, textures, icônes, projets Blockbench) : formes, modèle détaillé dans Blender, lumière ; mode d'emploi dans le fichier |
+| `outils/outils_v2/gisements.py` | **écrit** les gisements (12 modèles, 3 textures) : roche taillée par des plans, photos de roche CC0 |
 | `outils/outils_v2/gestes.py` | **écrit** les gestes à la première personne (`GestesOutils.java`) : c'est là qu'on règle une animation, avec des places à l'écran |
 | `outils/outils_v2/gestes_corps.py` | **écrit** les gestes vus des autres (`PoseCorps.java`), la main gauche posée exactement sur le manche |
 | `outils/recolte_cubes.py` | les 3 outils en cubes d'avant le 24/12 (aperçus seulement), matières, `POINTES` (bout qui frappe) |
 | `outils/recolte_modeles.py`, `outils/recolte_moteur.py` | matières (pierre, minerais, écorces, bois de bout, feuillage peint), cuisson des textures, moteur des aperçus (éclairage des entités de Minecraft 1.20.1) |
 | `blockbench/*.bbmodel` | les 17 modèles à ouvrir dans Blockbench (format « Generic Model », texture intégrée, groupes nommés) |
 | `src/client/resources/assets/heraliz_recolte/modeles/*.json` | les mêmes modèles **cuits** pour le jeu (format en §4) |
-| `src/client/resources/assets/heraliz_recolte/textures/entity/*.png` | texture de chaque modèle de la carte (gisements, arbres) |
+| `src/client/resources/assets/heraliz_recolte/textures/entity/*.png` | texture de chaque arbre, et une par sorte de gisement (`gisement_pierre`, `gisement_metal`, `gisement_rare`) pour ses quatre étapes |
 | `src/client/resources/assets/heraliz_recolte/textures/item/*.png` | icônes 64 px : `hache`, `pioche`, `hache_pioche`, `buche`, `pierre_brute`, `minerai_fer`, `minerai_rare` ; `item/modele/*.png` : texture des modèles d'outils |
 | `src/client/resources/assets/heraliz_recolte/lang/{fr_fr,en_us,ru_ru}.json` | noms des objets et entités, infobulles, messages de refus (à compléter) |
 | `../../maquettes/recolte/` | proposition, barème, rendus validés par le propriétaire |
