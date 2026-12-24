@@ -20,7 +20,7 @@ S._teinte = _teinte
 def feuille_voisine(b, essence, y, z, x):
     """0 aucune, 1 épicéa, 2 bouleau, 3 autre : d'abord les six voisins, puis à deux blocs (ordre de Branches.feuille)."""
     H, N, X = b.shape
-    for dy, dz, dx in ((1, 0, 0), (0, 0, -1), (0, 0, 1), (0, -1, 0), (0, 1, 0), (-1, 0, 0)):
+    for dy, dz, dx in ((1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1), (-1, 0, 0)):
         yy, zz, xx = y + dy, z + dz, x + dx
         if 0 <= yy < H and 0 <= zz < N and 0 <= xx < X and essence[b[yy, zz, xx]]:
             return int(essence[b[yy, zz, xx]])

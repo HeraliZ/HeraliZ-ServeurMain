@@ -350,7 +350,6 @@ industrie   heraliz_decors/textures/block/tole_larmee.png                       
 toits       heraliz_decors/textures/block/tole_toit_bleue.png                              passe devant : module monde
 toits       heraliz_decors/textures/block/tole_toit_rouille.png                            passe devant : module monde
 toits       heraliz_decors/textures/block/tole_toit_verte.png                              passe devant : module monde
-place       minecraft/atlases/blocks.json                                                  passe devant : pack textures
 facades     minecraft/blockstates/black_concrete.json                                      passe devant : Minecraft
 rues        minecraft/blockstates/black_wool.json                                          passe devant : Minecraft
 facades     minecraft/blockstates/brown_concrete.json                                      passe devant : Minecraft
@@ -417,6 +416,8 @@ interieurs  minecraft/models/block/spruce_stairs.json                           
 interieurs  minecraft/models/block/spruce_stairs_inner.json                                passe devant : Minecraft
 interieurs  minecraft/models/block/spruce_stairs_outer.json                                passe devant : Minecraft
 facades     minecraft/textures/block/acacia_planks.png                                     passe devant : pack textures
+interieurs  minecraft/textures/block/birch_door_bottom.png                                 passe devant : pack textures
+interieurs  minecraft/textures/block/birch_door_top.png                                    passe devant : pack textures
 facades     minecraft/textures/block/black_concrete.png                                    passe devant : pack textures
 rues        minecraft/textures/block/black_wool.png                                        passe devant : pack textures
 facades     minecraft/textures/block/brown_concrete.png                                    passe devant : pack textures
