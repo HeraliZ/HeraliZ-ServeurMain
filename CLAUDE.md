@@ -157,7 +157,8 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
 - **Zéro lag** (condition du propriétaire, 24/12) : une nouveauté visuelle ne va en ligne que si elle ne fait perdre aucune image par
   seconde. Le prouver dans le vrai jeu, sur la même machine : option `avant_apres` de `outils/jeu_essai.py` (`ci_fluidite.json`, étapes
   `mesurer`), avec son témoin (`ci_fluidite_temoin.json` : les machines de GitHub varient de 25 %, et le ciel ou la météo changent d'un
-  passage à l'autre) ; pour un interrupteur, alterner dans la même partie (`ci_arbres.json`).
+  passage à l'autre) ; pour un interrupteur, alterner dans la même partie (`ci_arbres.json`). La brume est tirée au sort par le serveur : `jeu_essai.py` la fixe
+  (`brume leger 0`), sinon deux parties ne se comparent pas.
 - Rien ne tourne pour rien : un système sans travail sort tout de suite de son tick (exemple : ClashWar hors tournoi).
 - Pas d'allocation par tick dans les boucles chaudes ; pas de parcours de tous les joueurs ou entités à chaque tick.
 - Ce qui peut être une donnée (loot, prix, zones, réglages) va dans un fichier rechargeable plutôt que dans le code.
