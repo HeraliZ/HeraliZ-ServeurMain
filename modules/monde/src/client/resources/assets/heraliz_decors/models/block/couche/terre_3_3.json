@@ -1,0 +1,6 @@
+{
+ "parent": "heraliz_decors:block/couche/gabarit_3",
+ "textures": {
+  "t": "heralisz_utils:block/ville/coarse_dirt_3"
+ }
+}

@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Film de la nouvelle île (3 sur 4) : phare, marbois, vertigny_figuier, aerodrome, mirage_porte, radio_roue.",
+  "Film de la nouvelle île (3 sur 4) : plateforme, foret, marbois, aerodrome, archives, couchant.",
   "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
  ],
  "options": {
@@ -42,69 +42,74 @@
    "attendre": 40
   },
   {
-   "console": "cycle heure 05:45"
+   "console": "cycle heure 08:30"
   },
   {
-   "travelling": "phare",
-   "secondes": 9,
-   "heure": "05:45",
-   "points": [ [ -1524, 67.5, 1562 ], [ -1497, 72, 1551 ], [ -1474, 84, 1540 ] ],
-   "vers": [ [ -1440, 88, 1520 ], [ -1438, 97, 1516 ], [ -1437, 106, 1515 ] ],
-   "taille": [ 1600, 900 ]
+   "travelling": "plateforme",
+   "secondes": 6,
+   "heure": "08:30",
+   "points": [ [ -1834, 79, 401 ], [ -1850, 85, 411 ], [ -1869, 91, 415 ] ],
+   "vers": [ [ -1886, 92, 336 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8
+  },
+  {
+   "console": "cycle heure 06:50"
+  },
+  {
+   "travelling": "foret",
+   "secondes": 6,
+   "heure": "06:50",
+   "jour": 4,
+   "points": [ [ -2, 92.8, -404, 34, 6 ], [ -8, 91.4, -391, 30, 5 ], [ -13, 90.3, -379, 20, 4 ], [ -16.4, 89.2, -367, 10, 3 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8
   },
   {
    "console": "cycle heure 17:00"
   },
   {
    "travelling": "marbois",
-   "secondes": 7,
+   "secondes": 5.5,
    "heure": "17:00",
-   "points": [ [ -1376, 99, -118 ], [ -1364, 94, -136 ], [ -1351, 88.5, -152 ] ],
+   "points": [ [ -1373, 97.5, -123 ], [ -1363, 93.6, -138 ], [ -1351.5, 88.8, -151 ] ],
    "vers": [ [ -1337, 91, -186 ] ],
-   "taille": [ 1600, 900 ]
-  },
-  {
-   "console": "cycle heure 11:00"
-  },
-  {
-   "travelling": "vertigny_figuier",
-   "secondes": 6,
-   "heure": "11:00",
-   "points": [ [ 366, 77, 283.5 ], [ 379, 77.6, 284.5 ], [ 392, 79, 286 ] ],
-   "vers": [ [ 425, 90, 290 ], [ 425, 93, 290 ], [ 425, 97, 290 ] ],
-   "taille": [ 1600, 900 ]
+   "taille": [ 1600, 900 ],
+   "vue": 8
   },
   {
    "console": "cycle heure 09:30"
   },
   {
    "travelling": "aerodrome",
-   "secondes": 7,
+   "secondes": 5.5,
    "heure": "09:30",
-   "points": [ [ 156, 80, -940 ], [ 166, 83, -955 ], [ 183, 86, -962 ] ],
+   "points": [ [ 157.5, 80.6, -943 ], [ 167, 83, -955.5 ], [ 181, 85.6, -961.5 ] ],
    "vers": [ [ 188, 79, -926 ] ],
-   "taille": [ 1600, 900 ]
+   "taille": [ 1600, 900 ],
+   "vue": 8
   },
   {
-   "console": "cycle heure 17:20"
+   "console": "cycle heure 12:00"
   },
   {
-   "travelling": "mirage_porte",
-   "secondes": 9,
-   "heure": "17:20",
-   "points": [ [ 1146, 75, 291 ], [ 1166, 76, 282.5 ], [ 1182, 76, 279 ], [ 1194, 76, 278.5 ] ],
-   "vers": [ [ 1195, 77, 279 ], [ 1203, 77, 279 ], [ 1215, 77, 279 ], [ 1230, 77, 279 ] ],
-   "taille": [ 1600, 900 ]
+   "travelling": "archives",
+   "secondes": 6,
+   "heure": "12:00",
+   "points": [ [ -343, 92.5, 205.5, 90, 7 ], [ -348.5, 92.4, 205.5, 82, 9 ], [ -354.2, 92.2, 205.5, 91, 9 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8
   },
   {
-   "console": "cycle heure 17:30"
+   "console": "cycle heure 18:08"
   },
   {
-   "travelling": "radio_roue",
-   "secondes": 7,
-   "heure": "17:30",
-   "points": [ [ 1284, 78.5, 1356.5, 270, -8 ], [ 1297, 79.8, 1356.5, 270, -10 ], [ 1311, 82, 1356.5, 270, -12 ] ],
-   "taille": [ 1600, 900 ]
+   "travelling": "couchant",
+   "secondes": 8,
+   "heure": [ "18:08", "18:45" ],
+   "points": [ [ 1444, 83.7, -949, 90, -1.7 ], [ 1420, 88.5, -949, 90, 0 ], [ 1395, 97, -949, 90, 3.7 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8
   },
   {
    "fin": true

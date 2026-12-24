@@ -17,6 +17,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -66,6 +67,8 @@ import java.util.concurrent.CompletableFuture;
  *     [x, y, z]}} : bloc vu par le joueur à cet endroit ; {@code {"ips": "nom"}} : images par seconde ;
  *     {@code {"mesurer": "nom", "secondes": 10}} : durée de chaque image pendant ce temps, faces et pixels calculés ({@link Mesure}) ;
  *     {@code {"cacher": ["feuilles"]}} : choses à ne plus dessiner, pour savoir ce que chacune coûte ({@link Cacher}) ;
+ *     {@code {"vue": 8}} : distance de vue, y compris celle qu'annonce le serveur ; à jouer loin de l'endroit filmé, avant d'y aller : les morceaux de
+ *     carte trop lointains, jetés à leur arrivée, ne sont renvoyés qu'à un joueur qui revient ;
  *     {@code {"widgets": true}} : boutons et champs de l'écran ouvert dans le journal ; {@code {"bouton": "Créer"}} : clic sur
  *     le bouton qui porte ce texte ; {@code {"champ": 0, "valeur": "TST"}} : texte tapé dans le n-ième champ de saisie ;
  *     {@code {"profil_cpu": "nom", "secondes": 30}} : où passe le temps du fil de rendu ({@link Profileur}) ;
@@ -280,6 +283,10 @@ final class Script {
             journal(mc, "bloc " + p.toShortString() + " : " + mc.level.getBlockState(p));
         } else if (o.has("mesurer")) {
             Mesure.lancer(o.get("mesurer").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 10, s -> journal(mc, s));
+        } else if (o.has("vue") && !o.has("travelling")) {
+            // réglage du joueur, et vue annoncée par le serveur : Mohist annonce celle de server.properties, plus courte que ce qu'il envoie
+            mc.options.renderDistance().set(o.get("vue").getAsInt());
+            mc.getConnection().handleSetChunkCacheRadius(new ClientboundSetChunkCacheRadiusPacket(o.get("vue").getAsInt()));
         } else if (o.has("travelling")) {
             Travelling.lancer(mc, o, l -> journal(mc, l));
         } else if (o.has("cacher")) {

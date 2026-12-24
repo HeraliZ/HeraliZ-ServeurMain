@@ -468,7 +468,7 @@ def alterner(lignes):
         return
     milieu = lambda v: sorted(v)[len(v) // 2] if len(v) % 2 else sum(sorted(v)[len(v) // 2 - 1:len(v) // 2 + 1]) / 2  # noqa: E731
     tous = {m for e in t.values() for m in e}
-    ref = next((m for m in ("sans", "tout") if m in tous), None) or sorted(tous)[-1]
+    ref = next((m for m in ("sans", "tout", "vue6") if m in tous), None) or sorted(tous)[-1]
     modes = [m for m in ("tout", "legers", "entiers", "blocs") if m in tous and m != ref]
     modes += sorted(tous - set(modes) - {ref}) + [ref]
     sortie = ["| endroit (ms par image, médiane des passages) | " + " | ".join(modes) + " | images lentes : " + " / ".join(modes) + " |", "|---" * (len(modes) + 2) + "|"]

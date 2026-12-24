@@ -258,9 +258,9 @@ def briques(lot):
     lot.bloc("white_terracotta", [(5, maconnerie(211, palette=BLANC, **bl)), (4, maconnerie(212, palette=m, poids=[5, 5, 4, 3, 1, 1], **bl)), (2, maconnerie(213, palette=m, poids=[5, 5, 4, 3, 2, 2], **bl))])
     ab = dict(palette=[(224, 216, 197), (219, 210, 190), (212, 194, 172), (204, 183, 160)], poids=[6, 6, 2, 1], sobres=2, mortier=(192, 181, 158), ecart=0.012, **RANGS)
     lot.bloc("lime_concrete", [(1, maconnerie(216, usure=0.06, **ab)), (1, maconnerie(217, usure=0.06, **ab)), (1, maconnerie(218, **ab))])
-    pa, m = dict(sobres=3, mortier=(174, 160, 136), ecart=0.013, **RANGS), PAILLE + BLANC[:2]
+    pa, m = dict(sobres=3, mortier=(174, 160, 136), ecart=0.013, **RANGS), PAILLE + [(211, 196, 167), (206, 190, 160)]
     lot.bloc("red_terracotta", [(6, maconnerie(221, palette=PAILLE, **pa)), (5, maconnerie(222, palette=m, poids=[6, 6, 5, 4, 1, 1], **pa)), (1, maconnerie(223, palette=m, poids=[3, 3, 2, 2, 2, 2], **pa))])
-    oc, m = dict(sobres=3, mortier=(160, 146, 120), ecart=0.014, **RANGS), OCRE + PAILLE[:2]
+    oc, m = dict(sobres=3, mortier=(160, 146, 120), ecart=0.014, **RANGS), OCRE + [(187, 163, 124), (184, 158, 117)]
     lot.bloc("green_terracotta", [(6, maconnerie(231, palette=OCRE, **oc)), (5, maconnerie(232, palette=m, poids=[6, 6, 5, 4, 1, 1], **oc)), (1, maconnerie(233, palette=m, poids=[3, 3, 2, 2, 2, 2], **oc))])
     b2 = dict(palette=[(120, 96, 83), (112, 88, 78), (130, 105, 90), (104, 85, 78)], sobres=3, mortier=(127, 116, 101), ecart=0.016, **RANGS)
     lot.bloc("nether_wart_block", [(1, maconnerie(241, **b2)), (1, maconnerie(242, mousse=0.35, **b2))])
@@ -298,9 +298,9 @@ def nus(lot):
 
 def enduits(lot):
     ro = (163, 86, 74)                                                   # rouge passé
-    lot.bloc("purple_concrete", [(7, enduit(401, ro, delave=0.8)), (7, enduit(402, ro, delave=0.8)), (2, enduit(403, ro, delave=1.0, traits=1)), (1, enduit(404, ro, delave=0.8, eclats=0.05, couche=(190, 150, 128)))])
+    lot.bloc("purple_concrete", [(7, enduit(401, ro, delave=0.8)), (7, enduit(402, ro, delave=0.8)), (2, enduit(403, ro, delave=1.0, traits=1)), (1, enduit(404, ro, delave=0.8, eclats=0.045, couche=(178, 122, 105)))])
     cr = (229, 216, 200)                                                 # crème à peine rosé
-    lot.bloc("white_concrete", [(7, enduit(411, cr, 0.030)), (7, enduit(412, cr, 0.030)), (2, enduit(413, cr, 0.030, traits=1)), (1, enduit(414, cr, 0.030, eclats=0.05, couche=(206, 192, 170)))])
+    lot.bloc("white_concrete", [(7, enduit(411, cr, 0.030)), (7, enduit(412, cr, 0.030)), (2, enduit(413, cr, 0.030, traits=1)), (1, enduit(414, cr, 0.030, eclats=0.045, couche=(216, 202, 183)))])
     sa = (196, 180, 149)                                                 # sable
     lot.bloc("orange_concrete", [(5, enduit(421, sa, 0.032)), (5, enduit(422, sa, 0.032)), (1, enduit(423, sa, 0.032, traits=1))])
     H = "heraliz_decors"

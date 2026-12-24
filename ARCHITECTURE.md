@@ -645,6 +645,9 @@ monde ; on change un programme et l'île est refabriquée par GitHub.
 - **Photos et mesures dans le vrai jeu** : option `"carte": "carte-ile"` des scripts de `outils/capture/scripts/` ; `"carte_avant"` compare deux cartes sur la même
   machine (`ci_deux_cartes.json`). Banc de 150 joueurs simulés sur l'île : champ « carte » de « Banc de charge ». Mesuré le 24/12 : 20 TPS, 26,2 ms par tick en moyenne (médiane 25,3 ; 99 % sous 48) avec la
   carte éclairée d'avance, contre 34,4 sans (limite d'un tick : 50).
+- **Film de visite** : `outils/film_ile.py` (les plans, leur contrôle dans les vrais blocs, les scripts, le montage) et l'étape « travelling » de HeraliZ Capture
+  (image par image : fluide même sur une machine sans carte graphique). Le refaire sur une nouvelle île : `verifier` puis `ecrire`, envoyer, lancer « Vrai jeu
+  automatique » avec chaque `ci_film_<n>.json`, puis une dernière fois avec les numéros de ces parties dans « montage ».
 - **Bascule sur le serveur** : `docs/NOUVELLE_CARTE.md` et `outils/carte_loot.py` (renommages seulement, essai à blanc par défaut, accord du propriétaire exigé).
 
 Ce que l'île a apporté aux mods :

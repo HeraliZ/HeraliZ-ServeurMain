@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/gravel"
+   },
+   {
+    "model": "heralisz_utils:block/ville/gravel_2"
+   },
+   {
+    "model": "heralisz_utils:block/ville/gravel_3"
+   },
+   {
+    "model": "heralisz_utils:block/ville/gravel_4"
+   }
+  ]
+ }
+}

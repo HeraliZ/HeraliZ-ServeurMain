@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
@@ -25,7 +26,11 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Timer;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -53,7 +58,9 @@ import org.lwjgl.system.MemoryUtil;
  *     ralentis), « bout » (0,25 : vitesse aux deux bouts, part de la vitesse normale) ; « taille » ({@code [1600, 900]} : la fenêtre, réduite) ;</li>
  *     <li>« heure » ("12:00", ou {@code ["18:20", "18:50"]} : elle passe pendant le plan), « jour » (8 : pas de brume le matin, pleine lune le soir),
  *     « nuages » (0 : ciel dégagé, à 1) ; « train » ({@code [x, z, 0.5]} : le milieu du train passe à cet endroit à cette part du plan) ;</li>
- *     <li>« pose » (120 : ticks au premier point avant de filmer), « attente » (20 : secondes au plus pour compléter une image).</li>
+ *     <li>« vue » (celle annoncée par le serveur : distance de vue en morceaux de carte, à condition qu'il les envoie), « luminosite » (celle du jeu : réglage
+ *     « Luminosité » de Minecraft, 0 à 1) ; « pose » (120 : ticks au premier point avant de filmer), « attente » (20 : secondes au plus pour compléter une
+ *     image), « commandes » (tapées dans la console du serveur d'essai une fois sur place : ouvrir une porte de bunker...).</li>
  * </ul>
  * Le joueur (spectateur) est envoyé au premier point par la console du serveur d'essai, puis il suit la caméra : la carte se charge autour de lui. L'heure et
  * les nuages ne changent que chez lui. Le script continue quand la dernière image est écrite.
@@ -78,6 +85,9 @@ final class Travelling {
     /** Ticks du jeu par image ; temps du monde et heure à la première image ; durée de l'heure qui passe. */
     private static double pas;
     private static long temps, heure, heures;
+    private static JsonArray commandes;
+    private static int vue;
+    private static double luminosite, luminositeAvant;
     private static int ticks, poseTicks, essais, calme, refaits;
     private static long debut, debutImage, attente;
     private static int redessinees, incompletes, reculs;
@@ -119,6 +129,10 @@ final class Travelling {
         heures = h != null && h.isJsonArray() ? Math.floorMod(heureMc(h.getAsJsonArray().get(1).getAsString()) - heureMc(h.getAsJsonArray().get(0).getAsString()), 24000L) : 0;
         temps = choisirTemps(o, 20 * duree);
         poseTicks = (int) nombre(o, "pose", 120);
+        commandes = o.has("commandes") ? o.getAsJsonArray("commandes") : new JsonArray();
+        vue = (int) nombre(o, "vue", 0);
+        luminositeAvant = mc.options.gamma().get();
+        luminosite = nombre(o, "luminosite", luminositeAvant);
         attente = (long) (nombre(o, "attente", 20) * 1e9);
         if (!branche) {
             branche = true;
@@ -216,6 +230,7 @@ final class Travelling {
             mc.options.hideGui = true;
             regler(mc.level, 0);
             suivre(mc.player);
+            degager(mc);
             return;
         }
         int manque = absents(mc) + enAttente(mc);
@@ -261,8 +276,12 @@ final class Travelling {
             phase = POSE;
             horloge(mc, true);
             sansManque(true);
+            // à chaque changement de monde, le serveur annonce la vue de server.properties, pas celle qu'il envoie vraiment : la brume se fermerait trop près
+            if (vue > 0) mc.getConnection().handleSetChunkCacheRadius(new ClientboundSetChunkCacheRadiusPacket(vue));
+            mc.options.gamma().set(luminosite);
             HORLOGE.reste = VITE;
             suivre(mc.player);
+            for (JsonElement c : commandes) journal.accept("console> " + c.getAsString());
         } else if (System.nanoTime() - debutImage > 15_000_000_000L) {
             if (mc.screen != null) mc.setScreen(null);
             if (essais < 3) {
@@ -282,6 +301,15 @@ final class Travelling {
         place = j.position();
     }
 
+    private static final double DEGAGE = 3.5;
+
+    /** Poussières, cendres et bulles tout près de l'œil : elles passeraient devant l'objectif, énormes. */
+    private static void degager(Minecraft mc) {
+        // ParticleEngine.particles
+        Map<ParticleRenderType, Queue<Particle>> m = ObfuscationReflectionHelper.getPrivateValue(ParticleEngine.class, mc.particleEngine, "f_107289_");
+        for (Queue<Particle> q : m.values()) q.removeIf(p -> p.getBoundingBox().getCenter().distanceToSqr(pose[Trajet.X], pose[Trajet.Y], pose[Trajet.Z]) < DEGAGE * DEGAGE);
+    }
+
     private static void angles(ViewportEvent.ComputeCameraAngles e) {
         if (phase != POSE && phase != FILME) return;
         e.setYaw((float) Mth.wrapDegrees(pose[Trajet.LACET]));
@@ -297,6 +325,7 @@ final class Travelling {
         horloge(mc, false);
         sansManque(false);
         mc.options.hideGui = hudCache;
+        mc.options.gamma().set(luminositeAvant);
         phase = ECRITURE;
     }
 

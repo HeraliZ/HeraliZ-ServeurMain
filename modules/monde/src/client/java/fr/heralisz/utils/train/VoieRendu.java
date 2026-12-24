@@ -535,7 +535,8 @@ public final class VoieRendu {
     }
 
     /** Boîte orientée sur le repère : centre latéral lat, demi-longueur (en travers) dl, demi-largeur (le long) dw,
-     *  de h0 à h1 au-dessus du ballast. Dessus + 4 côtés. */
+     *  de h0 à h1 au-dessus du ballast. Dessus + 4 côtés, tous tournés vers l'extérieur (les faces vues de dos ne sont pas
+     *  dessinées : à l'envers, on voyait des traverses creuses, noires dedans). */
     private static void boite(BufferBuilder bb, Repere r, double lat, float dl, float dw, float h0, float h1, double ox, double oy, double oz,
                               TextureAtlasSprite sp, int argb) {
         double[][] c = new double[8][];
@@ -548,10 +549,10 @@ public final class VoieRendu {
         }
         int lu = r.lumiere;
         // dessus (4,5,6,7) vu d'en haut, côtés
-        quad(bb, q4(c[7], c[6], c[5], c[4]), ox, oy, oz, sp, new float[]{0, 0, 16, 0, 16, 16, 0, 16}, lu, lu, lu, lu, argb);
-        quad(bb, q4(c[4], c[5], c[1], c[0]), ox, oy, oz, sp, new float[]{0, 0, 16, 0, 16, 3, 0, 3}, lu, lu, lu, lu, argb);
-        quad(bb, q4(c[6], c[7], c[3], c[2]), ox, oy, oz, sp, new float[]{0, 0, 16, 0, 16, 3, 0, 3}, lu, lu, lu, lu, argb);
-        quad(bb, q4(c[5], c[6], c[2], c[1]), ox, oy, oz, sp, new float[]{0, 0, 3, 0, 3, 3, 0, 3}, lu, lu, lu, lu, argb);
-        quad(bb, q4(c[7], c[4], c[0], c[3]), ox, oy, oz, sp, new float[]{0, 0, 3, 0, 3, 3, 0, 3}, lu, lu, lu, lu, argb);
+        quad(bb, q4(c[4], c[5], c[6], c[7]), ox, oy, oz, sp, new float[]{0, 0, 16, 0, 16, 16, 0, 16}, lu, lu, lu, lu, argb);
+        quad(bb, q4(c[5], c[4], c[0], c[1]), ox, oy, oz, sp, new float[]{0, 0, 16, 0, 16, 3, 0, 3}, lu, lu, lu, lu, argb);
+        quad(bb, q4(c[7], c[6], c[2], c[3]), ox, oy, oz, sp, new float[]{0, 0, 16, 0, 16, 3, 0, 3}, lu, lu, lu, lu, argb);
+        quad(bb, q4(c[6], c[5], c[1], c[2]), ox, oy, oz, sp, new float[]{0, 0, 3, 0, 3, 3, 0, 3}, lu, lu, lu, lu, argb);
+        quad(bb, q4(c[4], c[7], c[3], c[0]), ox, oy, oz, sp, new float[]{0, 0, 3, 0, 3, 3, 0, 3}, lu, lu, lu, lu, argb);
     }
 }

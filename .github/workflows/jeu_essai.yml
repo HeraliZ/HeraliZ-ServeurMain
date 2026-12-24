@@ -21,6 +21,10 @@ on:
         description: "Taille de la fenêtre du jeu (un script peut donner la sienne)"
         type: string
         default: "1920x1080"
+      montage:
+        description: "Film de l'île (outils/film_ile.py) : numéros des parties qui l'ont tourné, à monter au lieu de jouer un script"
+        type: string
+        default: ""
   push:
     branches-ignore: [main]
     paths:
@@ -32,14 +36,54 @@ on:
 
 permissions:
   contents: read
+  actions: read     # montage du film : reprendre les plans rendus par les autres parties
 
 concurrency:
   # un lancement à la main a son propre groupe : il n'arrête pas les essais d'un envoi (ni l'inverse)
-  group: jeu-${{ github.ref }}-${{ inputs.script || 'envoi' }}
+  group: jeu-${{ github.ref }}-${{ inputs.montage && 'montage' || inputs.script || 'envoi' }}
   cancel-in-progress: true
 
 jobs:
+  # film de l'île (24/12) : les plans tournés par d'autres parties, montés sur une machine qui n'a que ça à faire ; rien n'est publié
+  montage:
+    if: inputs.montage != ''
+    name: montage du film
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Plans tournés et île vue du ciel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARTIES: ${{ inputs.montage }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q numpy pillow
+          for p in $PARTIES; do gh run download "$p" --dir "_film/plans/$p"; done
+          gh release download carte-ile --pattern "*.zip" --output _film/ile.zip
+          unzip -q _film/ile.zip 'carte_nouvelle/region/*' -d _film
+          python outils/carte_monde.py _film/carte_nouvelle --echelle 1 --sortie _film/ciel --bordure aucune | tail -2
+
+      - name: Montage
+        run: |
+          mkdir -p "$RUNNER_TEMP/film"
+          python outils/film_ile.py monter _film/plans "$RUNNER_TEMP/film/film_ile.mp4" --carte _film/ciel --son
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film
+          path: ${{ runner.temp }}/film
+          retention-days: 7
+
   choix:
+    if: inputs.montage == ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:

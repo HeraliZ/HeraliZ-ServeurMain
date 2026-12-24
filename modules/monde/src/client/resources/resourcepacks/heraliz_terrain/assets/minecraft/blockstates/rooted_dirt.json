@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/rooted_dirt"
+   },
+   {
+    "model": "heralisz_utils:block/ville/rooted_dirt_2"
+   },
+   {
+    "model": "heralisz_utils:block/ville/rooted_dirt_3"
+   }
+  ]
+ }
+}

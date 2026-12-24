@@ -5,7 +5,7 @@ est le trottoir, mais aussi les linteaux et les corniches. Le dessus et les côt
 import numpy as np
 import scipy.ndimage as nd
 
-from atelier import (K, appareil, champ, creux, degrade, eclat, fenetre, grain, lisse, melange, net, oklab, ombre, rampe, reduire, regler, rvb, tons)
+from atelier import (K, appareil, cellules, champ, creux, degrade, eclat, fenetre, grain, lisse, melange, net, oklab, ombre, rampe, reduire, regler, rvb, tons)
 from facades import MOUSSE, PIERRE, fissure, graver, maconnerie, trous
 
 N = 32
@@ -194,7 +194,7 @@ def sable(g):
     """Sable tassé (cours, pistes et ruelles du désert) : grain fin, quelques petits cailloux semés, jamais au même endroit d'un dessin à l'autre."""
     r = np.random.default_rng(g)
     v = 0.55 * grain("Ground037", G, 0.45, (r.random(), r.random()), rayon=12) + 0.45 * champ(r, G, 3) + (0.45 * champ(r, G, 24) + 0.30 * champ(r, G, 11)) * fenetre(G, 60)
-    img = rampe(v, degrade((201, 171, 125), 0.034, 0.007))
+    img = rampe(v, degrade((206, 180, 131), 0.034, 0.007))
     y, x = np.mgrid[0:G, 0:G] + 0.5
     for _ in range(9):
         cy, cx, a, b = r.uniform(24, G - 24), r.uniform(24, G - 24), r.uniform(5, 9), r.uniform(0.6, 1.0)
@@ -202,7 +202,51 @@ def sable(g):
         o = np.hypot((x - cx - 3) / a, (y - cy - 4) / (a * b))
         img = eclat(img, 1 - 0.16 * lisse(1.25, 0.7, o))
         img = melange(img, np.zeros((G, G, 3)) + np.array(((214, 190, 150), (178, 150, 112), (190, 164, 124))[r.integers(3)], float), lisse(1.05, 0.8, e) * 0.8)
-    return tons(net(regler(reduire(img, N), (201, 171, 125)), 0.25), 24)
+    return tons(net(regler(reduire(img, N), (206, 180, 131)), 0.25), 24)
+
+
+def cailloux(g, plan, nb, palette, fond, part=1.0, taille=(0.0, 8.0), joint=3.0, ecart=0.022, gr=0.010, lumiere=0.040):
+    """Sol de petits cailloux : pierres arrondies de tailles inégales, éclairées en haut, ombre douce en bas, sur une terre de ton voisin (jamais de noir ni de
+    blanc : de loin, ça grésillait). part : part des pierres présentes, le reste est de la terre. Les pierres du bord sont les mêmes dans toutes les variantes :
+    de ton moyen et moins nombreuses, sinon elles dessinaient une grille."""
+    r, c = np.random.default_rng(g), np.random.default_rng(4200 + plan)
+    num, d, u, v, bord = cellules(G, nb, g, 40 + plan, 1.1, ondule=2.4, marge=0.13)
+    k = int(num.max()) + 1
+    choix = lambda a, b: np.where(bord, a[num], b[num])  # noqa: E731
+    P = np.array([oklab(np.array(q, float)) for q in palette])
+    q = P[choix(c.choice(2, k), r.choice(len(P), k))] + 0
+    q[..., 0] += ecart * choix(0.35 * np.clip(c.normal(0, 1, k), -1.2, 1.2), np.clip(r.normal(0, 1, k), -1.6, 1.6))
+    q[..., 0] += lumiere * np.clip(-v, -1, 1) + gr * champ(r, G, 3)
+    e = d - joint / 2 - choix(c.uniform(*taille, k), r.uniform(*taille, k)) - 1.1 * champ(r, G, 6)
+    e = np.where(choix(c.random(k), r.random(k)) < np.where(bord, part * 0.85 if part < 1 else 1.0, part), e, -9.0)
+    pierre = eclat(rvb(q), ombre(7.0 * lisse(0, 12, e), 0.55, 1.2))
+    m = lisse(-1.3, 1.3, e)
+    terre = rampe(0.9 * champ(r, G, 2.6) + 0.7 * champ(r, G, 7) + 0.5 * champ(r, G, 22) * fenetre(G, 60), degrade(fond, 0.038, 0.006))
+    bas = nd.gaussian_filter(np.roll(m, (6, 2), (0, 1)), 2.5, mode="wrap") * (1 - m)
+    return tons(net(reduire(melange(eclat(terre, 1 - 0.34 * bas), pierre, m), N), 0.35), 30)
+
+
+def racines(g):
+    """Terre caillouteuse traversée de quelques radicelles pâles (sous les arbres, bords de fossé)."""
+    a = np.array(cailloux(g, 3, 88, [(158, 134, 104), (153, 129, 99), (165, 142, 113)], (138, 112, 83), part=0.45, taille=(1.0, 8.0))).astype(float)
+    r = np.random.default_rng(g + 9)
+    for _ in range(4):
+        x, y, s = r.uniform(0, N), r.uniform(4, N - 4), r.choice([-0.5, 0.0, 0.5])
+        for _ in range(int(r.integers(9, 17))):
+            i, j = int(y) % N, int(x) % N
+            a[i, j] += (np.array((190, 164, 126.0)) - a[i, j]) * 0.62
+            a[(i + 1) % N, j] *= 0.93
+            s = float(np.clip(s + r.normal(0, 0.25), -0.8, 0.8))
+            x, y = x + 1, float(np.clip(y + s, 3, N - 4))
+    return a
+
+
+def graviers(lot):
+    """Gravier (bords de route, ballast, allées) gris-beige chaud, et terre caillouteuse (chemins, champs) brun clair : quatre dessins chacun, sans rotation."""
+    lot.bloc("rooted_dirt", [(1, racines(621 + i)) for i in range(3)])
+    lot.bloc("gravel", [(1, cailloux(601 + i, 1, 74, [(168, 159, 142), (161, 152, 136), (180, 171, 154), (152, 143, 127), (173, 163, 146)], (130, 119, 102))) for i in range(4)])
+    lot.bloc("coarse_dirt", [(1, cailloux(611 + i, 2, 88, [(160, 136, 106), (155, 131, 101), (171, 148, 119), (163, 143, 117), (150, 126, 97)], (142, 116, 87), part=0.70, taille=(1.0, 9.0)))
+                             for i in range(4)])
 
 
 def piste(g):
@@ -233,6 +277,7 @@ def rustines(lot):
 def dessiner(lot):
     rustines(lot)
     sables(lot)
+    graviers(lot)
     marquages(lot)
     bitumes(lot)
     chapes(lot)

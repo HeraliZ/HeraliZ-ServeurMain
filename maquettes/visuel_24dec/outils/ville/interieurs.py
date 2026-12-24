@@ -140,6 +140,14 @@ def bois(lot):
     lot.image("minecraft/textures/block/mangrove_planks", lames(616, [(124, 88, 62), (115, 81, 58), (133, 97, 69)], nb=4, sens="v", bouts=0, plan=6))
 
 
+def velours(g, couleur):
+    """Velours uni (rideaux de théâtre, tapis d'hôtel) : trame fine et reflets doux, sans bande sombre en haut et en bas du bloc."""
+    r = np.random.default_rng(g)
+    y, x = np.mgrid[0:G, 0:G] + 0.5
+    v = 0.55 * np.sin(2 * np.pi * x / (G / 16)) * np.sin(2 * np.pi * y / (G / 16)) + 0.55 * champ(r, G, 5, 2.5) + 0.45 * champ(r, G, 16)
+    return tons(net(regler(reduire(rampe(v, degrade(couleur, 0.030, 0.004)), N), couleur), 0.2), 20)
+
+
 def marbre(g):
     """Dallage de marbre clair d'un mètre (halls d'hôtel, de banque, sanitaires) : deux ou trois veines douces, joint fin."""
     num, d, u, v, bord = (np.roll(q, (K // 2, K // 2), (0, 1)) for q in appareil(G, 1, 1, 0.0, 3, 4, 0.0, 1))
@@ -152,6 +160,7 @@ def marbre(g):
 
 
 def sols(lot):
+    lot.image("minecraft/textures/block/red_wool", velours(671, (138, 36, 38)))
     lot.bloc("polished_diorite", [(1, marbre(661)), (1, marbre(662)), (1, marbre(663))])
     lot.bloc("white_wool", [(1, carreaux(621, 2, [(196, 184, 160), (189, 177, 153), (203, 191, 168)], (150, 138, 116), sale=0.5)), (1, carreaux(622, 2, [(196, 184, 160), (189, 177, 153), (203, 191, 168)], (150, 138, 116), sale=0.6))])
     lot.bloc("gold_ore", [(2, carreaux(631, 4, [(196, 172, 142), (188, 163, 132), (204, 181, 152), (180, 156, 128)], (150, 132, 110), sale=0.5)),

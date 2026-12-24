@@ -6,11 +6,12 @@
     python outils/film_ile.py verifier <carte_ile.zip> [plans...]                la caméra passe-t-elle dans un bloc, ou trop près ? Chaque image de chaque plan,
         dans les vrais blocs de l'île (Release « carte-ile ») ; à refaire à chaque nouvelle île, avant de tourner
     python outils/film_ile.py trajet                                            le chemin calculé ici est-il celui du jeu (Trajet.java) ?
-    python outils/film_ile.py monter <dossier des plans .mp4> <film.mp4> [--mo 29] [--carte <dossier>]      fondus, nom des lieux, titre et fin ; --carte :
-        l'île vue du ciel au début (python outils/carte_monde.py <monde> --echelle 1 --sortie <dossier>) ; écrit aussi <film>_haute_qualite.mp4
-    python outils/film_ile.py monter <dossier des plans .mp4> <film.mp4> [--mo 29]      fondus, nom de chaque lieu, titre et fin ; --mo : poids voulu
+    python outils/film_ile.py monter <dossier des plans .mp4> <film.mp4> [--mo 29] [--carte <dossier>] [--son]      fondus, nom des lieux, titre et fin ; --mo : poids
+        voulu ; --carte : l'île vue du ciel au début (python outils/carte_monde.py <monde> --echelle 1 --sortie <dossier>). Écrit aussi <film>_haute_qualite.mp4,
+        <film>_planche.jpg (douze images) et, avec --son, <film>_son.mp4 (ambiances fabriquées par outils/film_son.py)
 
-Tournage : envoyer les scripts sur la branche, puis lancer « Vrai jeu automatique » avec chacun ; les plans reviennent dans l'artefact (film/<plan>.mp4).
+Tournage : envoyer les scripts sur la branche, lancer « Vrai jeu automatique » avec chacun (les plans reviennent dans l'artefact, film/<plan>.mp4), puis une
+dernière fois avec les numéros de ces parties dans « montage » : le film monté est dans l'artefact « film ».
 Un plan : {nom, titre écrit à l'écran, points clés [x, y, z de l'œil, lacet, tangage, champ], secondes} et ce que l'étape « travelling » accepte en plus (vers,
 heure, nuages, train... : en tête de Travelling.java). Lacet comme F3 : 0 sud (+z), 90 ouest, 180 nord, 270 est ; tangage positif : vers le bas."""
 import argparse
@@ -29,61 +30,61 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 SCRIPTS = RACINE / "outils/capture/scripts"
 IPS, TAILLE = 25, (1600, 900)
+VUE = 8                                  # morceaux de carte vus autour de la caméra, comme les joueurs
 FENETRE = "3200x1800"                    # le jeu dessine deux fois plus grand, chaque image est réduite : bords lisses, feuillages qui ne scintillent pas
 
 PLANS = [
-    {"nom": "phare", "titre": "Pointe du phare", "secondes": 9, "heure": "05:45",
-     "points": [[-1524, 67.5, 1562], [-1497, 72, 1551], [-1474, 84, 1540]], "vers": [[-1440, 88, 1520], [-1438, 97, 1516], [-1437, 106, 1515]]},
-    {"nom": "plateforme", "titre": "Plateforme pétrolière", "secondes": 7, "heure": "08:30",
-     "points": [[-1830, 77, 398], [-1848, 84, 410], [-1870, 91, 415]], "vers": [[-1886, 92, 336]]},
-    {"nom": "viaduc", "titre": "Viaduc", "secondes": 9, "heure": "06:20", "train": [-1161, 114, 0.35],
-     "points": [[-1249, 66.4, 27], [-1230, 67, 31], [-1214, 68, 43], [-1204, 69, 46]], "vers": [[-1183, 74, 28]]},
-    {"nom": "foret", "titre": "Forêt", "secondes": 7, "heure": "06:50", "jour": 4,
+    {"nom": "phare", "titre": "Pointe du phare", "son": ["mer", "vent"], "secondes": 7.5, "heure": "05:45",
+     "points": [[-1520, 67.8, 1560.5], [-1496, 72.3, 1550.5], [-1475, 83.5, 1540.5]], "vers": [[-1440, 88, 1520], [-1438, 97, 1516], [-1437, 106, 1515]]},
+    {"nom": "plateforme", "titre": "Plateforme pétrolière", "son": ["mer", "vent"], "secondes": 6, "heure": "08:30",
+     "points": [[-1834, 79, 401], [-1850, 85, 411], [-1869, 91, 415]], "vers": [[-1886, 92, 336]]},
+    {"nom": "viaduc", "titre": "Viaduc", "son": ["ruisseau", "train"], "secondes": 7.5, "heure": "06:20", "train": [-1161, 114, 0.32],
+     "points": [[-1245, 66.5, 28], [-1229, 67, 31.5], [-1215, 68, 42.5], [-1206, 69, 45.5]], "vers": [[-1183, 74, 28]]},
+    {"nom": "foret", "titre": "Forêt", "son": ["ruisseau", "feuilles", "oiseaux"], "secondes": 6, "heure": "06:50", "jour": 4,
      "points": [[-2, 92.8, -404, 34, 6], [-8, 91.4, -391, 30, 5], [-13, 90.3, -379, 20, 4], [-16.4, 89.2, -367, 10, 3]]},
-    {"nom": "clairval", "titre": "Clairval", "secondes": 7, "heure": "10:30",
-     "points": [[235, 78, 478, 180, -3], [235.5, 78.6, 459, 180, -6], [234, 80, 438, 180, -10]]},
-    {"nom": "marbois", "titre": "Marbois", "secondes": 7, "heure": "17:00",
-     "points": [[-1376, 99, -118], [-1364, 94, -136], [-1351, 88.5, -152]], "vers": [[-1337, 91, -186]]},
-    {"nom": "barrage", "titre": "Barrage", "secondes": 7, "heure": "14:00",
-     "points": [[432, 69, 2], [431, 72, -14], [424, 80, -30]], "vers": [[436, 82, -88], [432, 86, -92], [428, 90, -94]]},
-    {"nom": "bellerive_arbre", "titre": "Bellerive", "secondes": 7, "heure": "15:30",
-     "points": [[-373, 74.2, 1546, 270, -4], [-358, 73.8, 1546, 270, -9], [-344, 74.6, 1546, 270, -13]]},
-    {"nom": "bellerive_tours", "titre": "", "secondes": 7, "heure": "15:30",
-     "points": [[-149.5, 69.5, 1452], [-149.5, 82, 1448], [-149.5, 99, 1443]], "vers": [[-149, 88, 1424], [-149, 96, 1424], [-149, 99, 1420]]},
-    {"nom": "vertigny_riviere", "titre": "Vertigny", "secondes": 10, "heure": "11:00",
-     "points": [[456, 68.4, 372], [459, 68.6, 361], [466, 68.8, 346], [472.5, 69, 331], [470.5, 69.2, 317], [466, 70, 307]],
-     "vers": [[472, 76, 316], [472, 76, 316], [472, 77, 308], [470, 80, 285], [467, 84, 260], [466, 88, 240]]},
-    {"nom": "vertigny_figuier", "titre": "", "secondes": 6, "heure": "11:00",
-     "points": [[366, 77, 283.5], [379, 77.6, 284.5], [392, 79, 286]], "vers": [[425, 90, 290], [425, 93, 290], [425, 97, 290]]},
-    {"nom": "aerodrome", "titre": "Aérodrome", "secondes": 7, "heure": "09:30",
-     "points": [[156, 80, -940], [166, 83, -955], [183, 86, -962]], "vers": [[188, 79, -926]]},
-    {"nom": "prison", "titre": "Prison", "secondes": 7, "heure": "12:00",
-     "points": [[1569, 82.5, -1111.5, 90, 7], [1550, 82.5, -1111.5, 90, 4], [1534, 82.5, -1111.5, 90, 2]]},
-    {"nom": "pic", "titre": "Bunker du Pic", "secondes": 10, "heure": "13:00",
-     "points": [[350, 140, -583.5, 90, 8], [333, 135.4, -584.5, 90, 2], [314, 133.8, -584.5, 90, 0], [300, 133.8, -584.5, 90, -3], [290.5, 134.4, -584.5, 90, -6]]},
-    {"nom": "archives", "titre": "Bunker des Bois", "secondes": 7, "heure": "12:00",
-     "points": [[-342.5, 92.5, 205.5, 90, 7], [-348.5, 92.4, 205.5, 82, 9], [-355, 92.2, 205.5, 92, 9]]},
-    {"nom": "labo", "titre": "Labo sous-marin", "secondes": 8, "heure": "12:00",
-     "points": [[1890, 47, 1776], [1870, 43, 1762], [1855, 40, 1744]], "vers": [[1838, 33, 1724]]},
-    {"nom": "mirage_porte", "titre": "Mirage", "secondes": 9, "heure": "17:20",
-     "points": [[1146, 75, 291], [1166, 76, 282.5], [1182, 76, 279], [1194, 76, 278.5]], "vers": [[1195, 77, 279], [1203, 77, 279], [1215, 77, 279], [1230, 77, 279]]},
-    {"nom": "mirage_caravanserail", "titre": "", "secondes": 7, "heure": "17:20",
-     "points": [[1211.5, 77.4, 140, 180, -6], [1211.5, 83, 141, 180, 8], [1211.5, 92, 141.5, 180, 26]]},
-    {"nom": "radio_roue", "titre": "Radio", "secondes": 7, "heure": "17:30",
-     "points": [[1284, 78.5, 1356.5, 270, -8], [1297, 79.8, 1356.5, 270, -10], [1311, 82, 1356.5, 270, -12]]},
-    {"nom": "radio_centrale", "titre": "", "secondes": 6, "heure": "17:30",
-     "points": [[1462, 92, 1290], [1450, 90, 1280], [1438, 90, 1273]], "vers": [[1420, 92, 1232]]},
-    {"nom": "belcourt_ligne", "titre": "Belcourt", "secondes": 7, "heure": "09:00",
-     "points": [[-931, 101, -806], [-938, 105, -791], [-947, 111, -774]], "vers": [[-964, 113, -752]]},
-    {"nom": "belcourt_nuit", "titre": "", "secondes": 7, "heure": "20:30",
-     "points": [[-754, 87, -950], [-775, 83, -946.5], [-796, 80.5, -940]], "vers": [[-850, 80, -950]]},
-    {"nom": "arctique", "titre": "Arctique", "secondes": 7, "heure": "10:00",
-     "points": [[-240, 67.6, -1236], [-259, 69.5, -1239], [-282, 75, -1237]], "vers": [[-292, 72, -1262], [-295, 75, -1266], [-300, 78, -1272]]},
-    {"nom": "couchant", "titre": "", "secondes": 9, "heure": ["18:05", "18:45"],
-     "points": [[1448, 83, -949, 90, -2], [1420, 88.5, -949, 90, 0], [1392, 98, -949, 90, 4]]},
+    {"nom": "clairval", "titre": "Clairval", "son": ["vent", "oiseaux"], "secondes": 6, "heure": "10:30",
+     "points": [[235, 78, 474, 180, -3], [235.5, 78.6, 457, 180, -6], [234.3, 79.8, 440, 180, -9.7]]},
+    {"nom": "marbois", "titre": "Marbois", "son": ["feuilles", "oiseaux"], "secondes": 5.5, "heure": "17:00",
+     "points": [[-1373, 97.5, -123], [-1363, 93.6, -138], [-1351.5, 88.8, -151]], "vers": [[-1337, 91, -186]]},
+    {"nom": "barrage", "titre": "Barrage", "son": ["chute"], "secondes": 5.5, "heure": "14:00",
+     "points": [[431.5, 70, -4], [430, 73.5, -18], [424, 80, -30]], "vers": [[435, 83, -89], [432, 86, -92], [428, 90, -94]]},
+    {"nom": "bellerive_arbre", "titre": "Bellerive", "son": ["vent"], "secondes": 6, "heure": "15:30",
+     "points": [[-371, 74.2, 1546, 270, -4.5], [-358, 73.8, 1546, 270, -9], [-345, 74.5, 1546, 270, -12.7]]},
+    {"nom": "bellerive_tours", "titre": "", "son": ["vent"], "secondes": 5.5, "heure": "15:30",
+     "points": [[-149.5, 74, 1451], [-149.5, 85, 1447.3], [-149.5, 98.5, 1443.2]], "vers": [[-149, 91, 1424], [-149, 97, 1424], [-149, 99, 1420]]},
+    {"nom": "vertigny_riviere", "titre": "Vertigny", "son": ["ruisseau", "oiseaux"], "secondes": 8, "heure": "11:00",
+     "points": [[457, 68.6, 367], [460.5, 68.6, 357], [467, 68.8, 344], [472, 69, 331], [470.8, 69.6, 317]],
+     "vers": [[472, 76, 316], [472, 76.5, 314], [471, 78, 305], [470, 81, 280], [467, 86, 255]]},
+    {"nom": "vertigny_figuier", "titre": "", "son": ["feuilles", "oiseaux"], "secondes": 5.5, "heure": "11:00",
+     "points": [[368, 77, 283.6], [379, 77.6, 284.5], [390, 78.8, 285.8]], "vers": [[425, 90, 290], [425, 93, 290], [425, 97, 290]]},
+    {"nom": "aerodrome", "titre": "Aérodrome", "son": ["vent"], "secondes": 5.5, "heure": "09:30",
+     "points": [[157.5, 80.6, -943], [167, 83, -955.5], [181, 85.6, -961.5]], "vers": [[188, 79, -926]]},
+    {"nom": "prison", "titre": "Prison", "son": ["interieur"], "secondes": 6, "heure": "12:00",
+     "points": [[1566, 81.8, -1111.5, 90, 5.5], [1550, 81.8, -1111.5, 90, 3], [1536, 81.8, -1111.5, 90, 1]]},
+    {"nom": "pic", "titre": "Bunker du Pic", "son": ["vent", "interieur"], "secondes": 8, "heure": "13:00", "pose": 200,
+     "commandes": ["data merge block 309 132 -586 {state:3b,bunkerJusqua:9999999999999L}"],
+     "points": [[345, 138.6, -584.2, 90, 7], [331, 135.4, -585, 90, 2], [316, 134.1, -585, 90, 0], [302, 133.9, -585, 90, -2], [292, 134.4, -585, 90, -5]]},
+    {"nom": "archives", "titre": "Bunker des Bois", "son": ["interieur"], "secondes": 6, "heure": "12:00",
+     "points": [[-343, 92.5, 205.5, 90, 7], [-348.5, 92.4, 205.5, 82, 9], [-354.2, 92.2, 205.5, 91, 9]]},
+    {"nom": "labo", "titre": "Labo sous-marin", "son": ["sous_eau"], "secondes": 6.5, "heure": "12:00", "luminosite": 1,
+     "points": [[1886, 46, 1773], [1870, 43, 1762], [1857, 40.4, 1747]], "vers": [[1838, 33, 1724]]},
+    {"nom": "mirage_porte", "titre": "Mirage", "son": ["sable"], "secondes": 7.5, "heure": "17:20",
+     "points": [[1151, 75.2, 289], [1168, 76, 281.9], [1182, 76, 279], [1192.5, 76, 278.6]], "vers": [[1196, 77, 279], [1203, 77, 279], [1215, 77, 279], [1229, 77, 279]]},
+    {"nom": "mirage_caravanserail", "titre": "", "son": ["sable"], "secondes": 5.5, "heure": "17:20",
+     "points": [[1211.5, 78, 140, 180, -4], [1211.5, 82.5, 141, 180, 7], [1211.5, 89, 141.4, 180, 20]]},
+    {"nom": "radio_roue", "titre": "Radio", "son": ["radiation"], "secondes": 6, "heure": "17:30",
+     "points": [[1286, 78.7, 1356.5, 270, -8.4], [1298, 80, 1356.5, 270, -10], [1310, 81.8, 1356.5, 270, -11.8]]},
+    {"nom": "belcourt_ligne", "titre": "Belcourt", "son": ["neige"], "secondes": 5.5, "heure": "09:00",
+     "points": [[-932.5, 101.8, -802.5], [-938.5, 105.3, -790], [-945.5, 110, -776.5]], "vers": [[-964, 113, -752]]},
+    {"nom": "belcourt_nuit", "titre": "", "son": ["neige"], "secondes": 6, "heure": ["19:05", "19:15"],
+     "points": [[-757, 86.4, -949.5], [-775, 83, -946.5], [-793, 80.8, -941]], "vers": [[-850, 80, -950]]},
+    {"nom": "arctique", "titre": "Arctique", "son": ["neige", "mer"], "secondes": 6, "heure": "10:00",
+     "points": [[-243, 67.9, -1236.5], [-260, 69.7, -1239], [-279.5, 74.4, -1237.3]], "vers": [[-292.5, 72.3, -1262.5], [-295, 75, -1266], [-299.5, 77.7, -1271]]},
+    {"nom": "couchant", "titre": "", "son": ["mer", "vent"], "secondes": 8, "heure": ["18:08", "18:45"],
+     "points": [[1444, 83.7, -949, 90, -1.7], [1420, 88.5, -949, 90, 0], [1395, 97, -949, 90, 3.7]]},
 ]
 # ce que le montage lit seulement (le reste part dans le script)
-MONTAGE = ("titre", "nom")
+MONTAGE = ("titre", "nom", "son")
 
 
 # ------------------------------------------------------------------------------------------------ le chemin de la caméra (jumeau de Trajet.java : mêmes noms)
@@ -212,11 +213,11 @@ def ecrire(parties, reperage, voulus):
         for p in sorted(lot, key=plans.index):
             h = p.get("heure", "12:00")
             etapes.append({"console": "cycle heure " + (h if isinstance(h, str) else h[0])})
-            e = {"travelling": p["nom"], **{k: v for k, v in p.items() if k not in MONTAGE}, "taille": list(TAILLE)}
-            etapes.append({**e, "images": 6, "pose": 60} if reperage else e)
+            e = {"travelling": p["nom"], **{k: v for k, v in p.items() if k not in MONTAGE}, "taille": list(TAILLE), "vue": VUE}
+            etapes.append({**e, "images": 6, "pose": p.get("pose", 60)} if reperage else e)
         s = {"_lisez_moi": ["Film de la nouvelle île (%d sur %d) : %s." % (n, len(lots), ", ".join(p["nom"] for p in sorted(lot, key=plans.index))),
                             "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."],
-             "options": {"vue": 8, "largeur": 960, "carte": "carte-ile", "taille": "1600x900" if reperage else FENETRE}, "depart": 120, "etapes": etapes + [{"fin": True}]}
+             "options": {"vue": VUE, "largeur": 960, "carte": "carte-ile", "taille": "1600x900" if reperage else FENETRE}, "depart": 120, "etapes": etapes + [{"fin": True}]}
         (SCRIPTS / (base % n)).write_text(re.sub(r"\n {4,}|\n {3}(?=[\]}])", " ", json.dumps(s, ensure_ascii=False, indent=1)) + "\n", encoding="utf-8")
         print("%s : %s (%d s de film)" % (base % n, ", ".join(p["nom"] for p in lot), sum(p.get("secondes", 8) for p in lot)))
     return 0
@@ -293,7 +294,7 @@ def verifier(archive, voulus, marge=0.45):
 
 # ------------------------------------------------------------------------------------------------ montage
 POLICES = RACINE / "modules/noyau/src/client/resources/assets/heraliz_noyau/font"
-FONDU, OUVERTURE = 0.6, 6.0              # secondes : fondu entre deux plans, carte vue du ciel au début
+FONDU, OUVERTURE = 0.6, 7.0              # secondes : fondu entre deux plans, carte vue du ciel au début
 DROITS = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 
 
@@ -301,16 +302,16 @@ def ffmpeg(*a, entree=None):
     return subprocess.run(["ffmpeg", "-v", "error", "-y"] + [str(x) for x in a], input=entree, check=True)
 
 
-def texte(fichier, lignes, coin):
-    """Image transparente avec ce texte (police du serveur), ombre douce ; lignes : [(texte, taille, gras)] ; coin : en bas à gauche, sinon au milieu."""
+def texte(fichier, lignes, ou):
+    """Image transparente avec ce texte (police du serveur), ombre douce ; lignes : [(texte, taille, gras)] ; ou : « coin » (en bas à gauche), « gauche », « milieu »."""
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
     polices = [ImageFont.truetype(str(POLICES / ("dmsans_bold.ttf" if gras else "dmsans_medium.ttf")), taille) for _, taille, gras in lignes]
     hauts = [round(taille * 1.22) for _, taille, _ in lignes]
-    y = TAILLE[1] - 64 - sum(hauts) if coin else (TAILLE[1] - sum(hauts)) // 2
+    y = TAILLE[1] - 64 - sum(hauts) if ou == "coin" else (TAILLE[1] - sum(hauts)) // 2
     masque = Image.new("L", TAILLE, 0)
     d = ImageDraw.Draw(masque)
     for (mots, taille, _), police, haut in zip(lignes, polices, hauts):
-        d.text((72 if coin else (TAILLE[0] - d.textlength(mots, font=police)) / 2, y), mots, font=police, fill=255)
+        d.text((72 if ou == "coin" else 118 if ou == "gauche" else (TAILLE[0] - d.textlength(mots, font=police)) / 2, y), mots, font=police, fill=255)
         y += haut
     ombre = Image.new("L", TAILLE, 0)
     ombre.paste(masque, (0, 2))
@@ -335,13 +336,14 @@ def ouverture(dossier, sortie, vers, secondes=OUVERTURE):
         niveaux.append(niveaux[-1].resize([v // 2 for v in niveaux[-1].size], Image.BOX))
     k, n = c["blocsParPixel"], round(secondes * IPS)
     but = [(v - o) / k for v, o in zip(vers, (c["x0"], c["z0"]))]
-    centre, large, fin = [(v - o) / k for v, o in zip((0, -60), (c["x0"], c["z0"]))], 8200 / k, 620 / k      # largeur de l'image, en points de la carte
+    # l'île entière à droite (le titre est sur la mer, à gauche) ; largeur de l'image au début et à la fin, en points de la carte
+    centre, large, fin = [(v - o) / k for v, o in zip((-1150, -100), (c["x0"], c["z0"]))], 8200 / k, 560 / k
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % TAILLE, "-r", str(IPS), "-i", "-", "-vf",
                           "scale=out_color_matrix=bt709:out_range=tv,format=yuv444p"] + DROITS + ["-c:v", "libx264", "-preset", "fast", "-crf", "12", str(sortie)], stdin=subprocess.PIPE)
     for i in range(n):
         u = i / (n - 1)
-        a = max(0, (u - 0.42) / 0.58)                               # d'abord presque immobile (le titre), puis la plongée
-        e = 0.045 * u + 0.955 * a ** 3 * (4 - 3 * a) / 1
+        a = max(0, (u - 0.36) / 0.64)                               # d'abord presque immobile (le titre), puis la plongée
+        e = 0.04 * u + 0.96 * a ** 3 * (10 - 15 * a + 6 * a * a)
         l = large * (fin / large) ** e
         g = (1 - l / large) / (1 - fin / large)                     # le but reste au même endroit de l'image pendant la plongée
         x, z = (centre[q] + (but[q] - centre[q]) * g for q in (0, 1))
@@ -362,29 +364,57 @@ def duree(video):
                                 stdout=subprocess.PIPE).stdout.decode().strip().strip(",")) / IPS
 
 
-def monter(dossier, sortie, mo, carte, voulus):
+def fluidite(video):
+    """Plus gros à-coup d'un plan : écart d'une image à la suivante, comparé à la moyenne des douze autour (une caméra régulière reste sous 15 %)."""
+    import numpy as np
+    b = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", "scale=320:180,format=gray", "-f", "rawvideo", "-"], check=True, stdout=subprocess.PIPE).stdout
+    v = np.frombuffer(b, np.uint8).reshape(-1, 180, 320).astype(np.float32)
+    e = np.abs(np.diff(v, axis=0)).mean((1, 2))
+    autour = np.convolve(np.pad(e, 6, mode="edge"), np.ones(13) / 13, "valid")
+    saut = np.abs(e - autour) / np.maximum(autour, 0.5)
+    k = int(saut.argmax())
+    print("%-22s %3d images, luminosité %3.0f, %4.1f d'écart entre deux images ; plus gros à-coup : %.0f %% (image %d)" % (Path(video).stem, len(v), v.mean(), e.mean(), 100 * saut[k], k + 2),
+          flush=True)
+
+
+def planche(film, instants, sortie):
+    """Douze images du film, trois par ligne."""
+    from PIL import Image
+    choix = [instants[round(i * (len(instants) - 1) / 11)] for i in range(12)]
+    l, h = 800, 450
+    o = Image.new("RGB", (3 * l, 4 * h))
+    for i, s in enumerate(choix):
+        b = subprocess.run(["ffmpeg", "-v", "error", "-ss", "%.2f" % s, "-i", str(film), "-frames:v", "1", "-vf", "scale=%d:%d" % (l, h), "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
+                           check=True, stdout=subprocess.PIPE).stdout
+        o.paste(Image.frombytes("RGB", (l, h), b), (i % 3 * l, i // 3 * h))
+    o.save(sortie, quality=88)
+
+
+def monter(dossier, sortie, mo, carte, son, brouillon, voulus):
     sortie = Path(sortie)
     trouves = {f.stem: f for f in sorted(Path(dossier).rglob("*.mp4"))}
     plans = [p for p in PLANS if p["nom"] in trouves and (not voulus or p["nom"] in voulus)]
     absents = [p["nom"] for p in PLANS if p["nom"] not in trouves]
-    print("%d plans%s" % (len(plans), " ; ABSENTS : " + ", ".join(absents) if absents else ""))
+    print("%d plans%s" % (len(plans), " ; ABSENTS : " + ", ".join(absents) if absents else ""), flush=True)
+    if not brouillon:
+        for p in plans:
+            fluidite(trouves[p["nom"]])
     with tempfile.TemporaryDirectory(dir=sortie.parent) as d:
         d = Path(d)
-        suite = [(trouves[p["nom"]], [(p["titre"], 40, False)] if p.get("titre") else None, True) for p in plans]
+        suite = [(trouves[p["nom"]], [(p["titre"], 40, False)] if p.get("titre") else None, "coin") for p in plans]
         if carte:
             fin = plans[0]["points"][-1]
-            suite.insert(0, (ouverture(carte, d / "ouverture.mp4", (fin[0], fin[2])), [("HeraliZ", 118, True), ("La nouvelle île", 46, False)], False))
-        suite[-1] = (suite[-1][0], [("play.heraliz.fr", 76, True)], False)
+            suite.insert(0, (ouverture(carte, d / "ouverture.mp4", (fin[0], fin[2])), [("HeraliZ", 118, True), ("La nouvelle île", 46, False)], "gauche"))
+        suite[-1] = (suite[-1][0], [("play.heraliz.fr", 76, True)], "milieu")
         durees, entrees, g = [duree(f) for f, _, _ in suite], [], []
-        for i, (f, mots, coin) in enumerate(suite):
+        for i, (f, _, _) in enumerate(suite):
             entrees += ["-i", f]
             g.append("[%d:v]fps=%d,settb=AVTB,setpts=PTS-STARTPTS,format=yuv444p[v%d]" % (i, IPS, i))
-        for i, (f, mots, coin) in enumerate(suite):
+        for i, (_, mots, ou) in enumerate(suite):
             if not mots:
                 continue
-            entrees += ["-loop", "1", "-framerate", IPS, "-t", durees[i], "-i", texte(d / ("titre_%d.png" % i), mots, coin)]
-            premier, dernier = i == 0 and not coin, i == len(suite) - 1
-            entre, sort = (0.5, durees[i] - 2.9) if premier else (durees[i] - 5.0, None) if dernier else (0.9, durees[i] - 1.5)
+            entrees += ["-loop", "1", "-framerate", IPS, "-t", durees[i], "-i", texte(d / ("titre_%d.png" % i), mots, ou)]
+            entre, sort = {"gauche": (0.6, 3.4), "milieu": (durees[i] - 5.2, None), "coin": (0.9, durees[i] - 1.5)}[ou]
             g.append("[%d:v]format=rgba,fade=t=in:st=%.2f:d=0.8:alpha=1%s[t%d]" % (sum(1 for x in entrees if x == "-i") - 1, entre, "" if sort is None else ",fade=t=out:st=%.2f:d=0.6:alpha=1" % sort, i))
             g.append("[v%d][t%d]overlay=format=yuv444:shortest=1,format=yuv444p[w%d]" % (i, i, i))
         nom, passe = lambda i: "[w%d]" % i if suite[i][1] else "[v%d]" % i, durees[0]  # noqa: E731
@@ -392,13 +422,32 @@ def monter(dossier, sortie, mo, carte, voulus):
         for i in range(1, len(suite)):
             g.append("%s%sxfade=transition=fade:duration=%.2f:offset=%.2f[x%d]" % (avant, nom(i), FONDU, passe - FONDU, i))
             avant, passe = "[x%d]" % i, passe + durees[i] - FONDU
-        g.append("%sfade=t=in:st=0:d=0.8,fade=t=out:st=%.2f:d=1.2,format=yuv420p[film]" % (avant, passe - 1.2))
-        belle = sortie.with_name(sortie.stem + "_haute_qualite.mp4")
-        ffmpeg(*entrees, "-filter_complex", ";".join(g), "-map", "[film]", *DROITS, "-c:v", "libx264", "-preset", "medium", "-crf", 16, "-movflags", "+faststart", belle)
-        debit = int(mo * 8e6 / passe * 0.985)
+        g.append("%sfade=t=in:st=0:d=0.8,fade=t=out:st=%.2f:d=1.2,%sformat=yuv420p[film]" % (avant, passe - 1.2, "scale=800:-2," if brouillon else ""))
+        if brouillon:
+            ffmpeg(*entrees, "-filter_complex", ";".join(g), "-map", "[film]", *DROITS, "-c:v", "libx264", "-preset", "veryfast", "-crf", 27, sortie)
+            print("%s : brouillon de %.0f s" % (sortie.name, passe))
+            return 0
+        maitre, belle = d / "maitre.mp4", sortie.with_name(sortie.stem + "_haute_qualite.mp4")
+        ffmpeg(*entrees, "-filter_complex", ";".join(g), "-map", "[film]", *DROITS, "-c:v", "libx264", "-preset", "veryfast", "-crf", 12, maitre)
+        print("monté : %.0f s" % passe, flush=True)
+        bande, t, instants = None, 0, []
+        for (f, _, _), s in zip(suite, durees):
+            instants.append((t, t + s, next((p.get("son", []) for p in plans if trouves[p["nom"]] == f), ["mer", "vent"]), f.stem))
+            t += s - FONDU
+        if son:                                                      # ambiances fabriquées par le calcul (film_son.py) : <film>_son.mp4
+            sys.path.insert(0, str(RACINE / "outils"))
+            import film_son
+            bande = film_son.bande(instants, d / "son.wav")
+        ffmpeg("-i", maitre, *DROITS, "-c:v", "libx264", "-preset", "medium", "-crf", 20, "-movflags", "+faststart", belle)
+        debit = int((mo * 8e6 - (128e3 * passe if son else 0)) / passe * 0.985)
         for n in (1, 2):                                             # deux passages : la meilleure image possible pour ce poids
-            ffmpeg("-i", belle, *DROITS, "-c:v", "libx264", "-preset", "slow", "-b:v", debit, "-pass", n, "-passlogfile", d / "passe", "-an",
+            ffmpeg("-i", maitre, *DROITS, "-c:v", "libx264", "-preset", "slower", "-b:v", debit, "-pass", n, "-passlogfile", d / "passe", "-an",
                    *(["-f", "null", "/dev/null"] if n == 1 else ["-movflags", "+faststart", sortie]))
+        planche(sortie, [min(passe - 1.6, (a + b) / 2) if i < len(instants) - 1 else passe - 2 for i, (a, b, _, _) in enumerate(instants)],
+                sortie.with_name(sortie.stem + "_planche.jpg"))
+        if bande:
+            ffmpeg("-i", sortie, "-i", bande, "-c:v", "copy", "-af", "loudnorm=I=-19:TP=-2:LRA=9", "-ar", 48000, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
+                   sortie.with_name(sortie.stem + "_son.mp4"))
     print("%s : %.0f s, %.1f Mo ; %s : %.0f Mo" % (sortie.name, passe, sortie.stat().st_size / 1e6, belle.name, belle.stat().st_size / 1e6))
     return 0
 
@@ -420,13 +469,15 @@ def main():
     m.add_argument("plans", nargs="*")
     m.add_argument("--mo", type=float, default=29, help="poids voulu")
     m.add_argument("--carte", help="dossier de carte_monde.py --echelle 1 : ouverture sur l'île vue du ciel")
+    m.add_argument("--son", action="store_true", help="en plus, <film>_son.mp4 avec les ambiances de film_son.py")
+    m.add_argument("--brouillon", action="store_true", help="petite vidéo vite faite, pour juger l'ordre et les titres")
     a = ap.parse_args()
     if a.quoi == "ecrire":
         return ecrire(a.parties, a.reperage, a.plans)
     if a.quoi == "verifier":
         return verifier(a.archive, a.plans)
     if a.quoi == "monter":
-        return monter(a.dossier, a.sortie, a.mo, a.carte, a.plans)
+        return monter(a.dossier, a.sortie, a.mo, a.carte, a.son, a.brouillon, a.plans)
     return comparer_trajet()
 
 
