@@ -514,7 +514,7 @@ public final class EcranCarte extends Screen {
             }
         }
         if (montre(Calque.TERRITOIRES) && !loin) {
-            for (Sources.Zone z : zones) if (z.drapeau()) signe(Pixels.DRAPEAU, z.drapeauX() + 0.5, z.drapeauZ() + 0.5, 0xFF000000 | couleurZone(z), 4);
+            for (Sources.Zone z : zones) if (z.drapeau()) signe(Pixels.DRAPEAU, z.drapeauX() + 0.5, z.drapeauZ() + 0.5, clair(couleurZone(z)), 4);
         }
         for (CarteNet.Point q : bunkers) signe(Pixels.MILITAIRE, q.x() + 0.5, q.z() + 0.5, BLANC, 4);
         for (HelicoCarte.Marque h : helicos) {
@@ -531,7 +531,7 @@ public final class EcranCarte extends Screen {
         if (baseIci != null) signe(Pixels.MAISON, baseIci.x() + 0.5, baseIci.z() + 0.5, BLANC, 4);
         if (montre(Calque.CLAN)) {
             for (int i = 0; i < PingsClient.n; i++) signe(Pixels.PING, PingsClient.PINGS[i].x, PingsClient.PINGS[i].z, 0xFF000000 | PingsClient.PINGS[i].type.couleur, 4);
-            for (Sources.Allie a : allies) signe(Pixels.ALLIE, a.x(), a.z(), 0xFF000000 | couleurClan(), 3);
+            for (Sources.Allie a : allies) signe(Pixels.ALLIE, a.x(), a.z(), clair(couleurClan()), 3);
         }
         int X = Math.round(sx(px)), Y = Math.round(sy(pz));
         places.add(new int[]{X - 6, Y - 6, X + 7, Y + 7});
@@ -676,7 +676,7 @@ public final class EcranCarte extends Screen {
                 PingsClient.Visuel v = PingsClient.PINGS[i];
                 etiquette(I18n.get(v.type.cle()), Math.round(sx(v.x)), Math.round(sy(v.z)) - 15, clair(v.type.couleur));
             }
-            for (Sources.Allie a : allies) etiquette(a.nom(), Math.round(sx(a.x())), Math.round(sy(a.z())) + 7, clair(couleurClan()));
+            for (Sources.Allie a : allies) etiquette(a.nom(), Math.round(sx(a.x())), Math.round(sy(a.z())) + 7, BLANC);
         }
         if (montre(Calque.EXTRACTIONS) && tous) {
             for (Sources.Extraction x : ouvertes) {
@@ -743,8 +743,12 @@ public final class EcranCarte extends Screen {
     /** Couleur d'un clan, éclaircie si elle est trop sombre pour un texte. */
     private static int clair(int rgb) {
         int clarte = ((rgb >> 16 & 0xFF) * 30 + (rgb >> 8 & 0xFF) * 59 + (rgb & 0xFF) * 11) / 100;
-        return 0xFF000000 | (clarte < 120 ? Ui.mix(rgb & 0xFFFFFF, 0xFFFFFF, 0.45f) : rgb) & 0xFFFFFF;
+        // juste assez de blanc pour atteindre CLARTE : un clan noir ou bleu nuit reste lisible sur la forêt, un clan vif garde sa couleur
+        return 0xFF000000 | (clarte < CLARTE ? Ui.mix(rgb & 0xFFFFFF, 0xFFFFFF, (CLARTE - clarte) / (float) (255 - clarte)) : rgb) & 0xFFFFFF;
     }
+
+    /** Clarté la plus basse d'une couleur de clan sur la carte (0 à 255). */
+    private static final int CLARTE = 165;
 
     private String ligneEtat(Sources.Zone z) {
         return switch (z.etat()) {
@@ -910,7 +914,7 @@ public final class EcranCarte extends Screen {
         Pixels.rect(xi - 1, yc + 1, xd + 1, yc + 2, FILET);
         int xt = monClan.banniere() == null ? xi : xi + 18;
         mot(Mots.couper(font, monClan.nom(), xd - xt), xt, yc + 6, clair(couleurClan()), -1, 0);
-        Pixels.signe(Pixels.DRAPEAU, xt + 4, yc + 21, 0xFF000000 | couleurClan());
+        Pixels.signe(Pixels.DRAPEAU, xt + 4, yc + 21, clair(couleurClan()));
         mot(String.valueOf(monClan.territoires()), xt + 12, yc + 18, GRIS, -1, 0);
         Pixels.signe(Pixels.MEMBRE, xt + 34, yc + 21, BLANC);
         mot(String.valueOf(monClan.enLigne()), xt + 42, yc + 18, GRIS, -1, 0);
