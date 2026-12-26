@@ -42,12 +42,50 @@ out vec2 v_Matiere;    // finesse de l'image (0 ou -4), opacité sous laquelle u
 const float COUPURE[4] = float[4](0.0, 0.1, 0.5, 1.0);
 #endif
 #ifdef PASSE_TRANSPARENTE
-uniform float u_Eau;   // 0 : eau d'avant ; 1 : eau vivante
-out float v_Opacite;
-out vec3 v_Vue;        // du regard vers ce point
-out vec4 v_Eau;        // dessus de l'eau : place (est-ouest, nord-sud), profondeur 0 à 1, bord 1 à 0 ; profondeur -1 : autre chose (vitre, côté)
-// profondeur écrite par EauTerrain dans les trois derniers bits de la hauteur (moins de 4 mm) : 0 au bord, puis 1, 2, 3, 5, 8, 13, 14 blocs et plus
-const float PROFONDEUR[8] = float[8](0.0, 0.10, 0.20, 0.32, 0.48, 0.66, 0.85, 1.0);
+out vec2 v_Opacite;    // opacité, clarté de l'écume
+out vec4 v_Ajout;      // couleur ajoutée à l'image (ciel et soleil reflétés par l'eau), écume (négatif : aucune)
+
+// dessus de l'eau (EauTerrain) : tout est calculé ici, un sommet par bloc ; par point de l'écran, il ne reste que l'image de l'eau, une addition et l'écume
+uniform float u_Eau;             // 0 : eau d'avant (interrupteur, nuit) ; 1 : eau vivante
+uniform vec3 u_CielMilieu;       // ciel à refléter : au-dessus de l'horizon, à l'horizon dos au soleil, à l'horizon côté soleil
+uniform vec3 u_CielBas;
+uniform vec3 u_CielBasSoleil;
+uniform vec4 u_Soleil;           // direction, éclat
+uniform vec3 u_SoleilCouleur;
+uniform vec3 u_Vagues;           // où en sont les trois trains de vagues
+// profondeur écrite dans les trois derniers bits de la hauteur (moins de 4 mm) : 0 au bord, puis 1, 2, 3, 5, 8, 13, 14 blocs et plus ; part du bleu du large
+const float LARGE[8] = float[8](0.0, 0.32, 0.45, 0.57, 0.69, 0.81, 0.92, 1.0);
+const vec3 IMAGE = vec3(0.800, 0.893, 0.714);         // couleur moyenne de l'image de l'eau
+const float OPACITE = 0.706;                          // et son opacité
+
+/** p : du regard vers ce point ; n : cran de profondeur ; lumiere : carte de lumière ; c : couleur d'avant, remplacée. */
+void eau(vec3 p, uint n, vec3 lumiere, inout vec3 c) {
+    float loin = length(p), large = LARGE[n], jour = dot(lumiere, vec3(0.2126, 0.7152, 0.0722));
+    vec3 v = p / loin;
+    // vagues : nombres entiers de tours en 256 blocs ; la première tord les deux autres, sinon leurs crêtes seraient des lignes droites
+    vec2 q = (p.xz + u_Camera.xz) * (6.2831853 / 256.0);
+    float houle = sin(dot(q, vec2(23.0, 16.0)) + u_Vagues.x);
+    vec2 onde = sin(vec2(dot(q, vec2(-41.0, 52.0)), dot(q, vec2(74.0, 37.0))) + u_Vagues.yz + houle * vec2(0.9, -0.7));
+    vec2 pente = (houle * vec2(0.022, 0.016) + onde.x * vec2(-0.026, 0.032) + onde.y * vec2(0.034, 0.018)) * min(48.0 / loin, 1.0);
+    float face = max(-v.y - dot(v.xz, pente), 0.02), rase = 1.0 - face;
+    float reflet = 0.04 + 0.30 * rase * rase * rase;                                 // 0,30 et pas plus : au ras de l'eau, un joueur ressortirait sur le reflet
+
+    vec3 r = vec3(v.x + 2.0 * face * pente.x, abs(v.y + 2.0 * face), v.z + 2.0 * face * pente.y);
+    float cote = max(v.x * sign(u_Soleil.x) + 0.26, 0.0) * 0.794;
+    vec3 ciel = mix(mix(u_CielBas, u_CielBasSoleil, cote * cote), u_CielMilieu, clamp(r.y * 3.2, 0.0, 1.0)) * min(jour * 1.15, 1.0);
+    // fond : vert clair au bord, bleu profond au large ; l'or du soir ne le verdit qu'à moitié
+    vec3 fond = mix(vec3(0.20, 0.53, 0.59), vec3(0.03, 0.185, 0.385), large) * mix(lumiere, vec3(jour), 0.6);
+    float s = max(dot(r, u_Soleil.xyz), 0.0);
+    s *= s; s *= s; s *= s; s *= s;
+    vec3 eclat = u_SoleilCouleur * (u_Soleil.w * jour * s * (0.10 + 0.55 * s * s * s));
+
+    vec3 grain = fond * 0.62 + (ciel * reflet + eclat * 2.0) * (2.2 * min(24.0 / loin, 1.0));      // ce que le frémissement de l'image fait varier
+    c = mix(c, grain, u_Eau);
+    v_Ajout.rgb = (mix(fond, ciel, reflet) + eclat - grain * IMAGE) * u_Eau;
+    v_Ajout.a = n == 0u ? 5.0 + 0.7 * onde.x + 0.6 * houle : 0.7 * onde.x + 0.6 * houle;           // le bord vaut 5 : seuil et finesse dans terrain.fsh
+    v_Ajout.a = mix(-9.0, v_Ajout.a, u_Eau);
+    v_Opacite = vec2(mix(v_Opacite.x, mix(mix(0.68, 0.90, large * large), 1.0, reflet) / OPACITE, u_Eau), jour);
+}
 #endif
 
 void main() {
@@ -75,15 +113,13 @@ void main() {
 
     // lumière d'avant (carte de lumière x couleur du sommet), puis le côté face au soleil : seulement là où le ciel arrive (tout à partir du niveau 14, rien à 12).
     // Pareil à 14 et à 15 : sinon une bande restée à 15 le long d'un mur sous corniche ressortirait plus qu'avant
-    vec3 c = a_Color.rgb * texture(u_LightTex, clamp(vec2(clair) / 256.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0))).rgb;
+    vec3 lumiere = texture(u_LightTex, clamp(vec2(clair) / 256.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0))).rgb, c = a_Color.rgb * lumiere;
 #ifdef PASSE_TRANSPARENTE
-    v_Vue = p;
-    v_Eau = vec4(0.0, 0.0, -1.0, 0.0);
+    v_Opacite = vec2(a_Color.a, 0.0);
+    v_Ajout = vec4(0.0, 0.0, 0.0, -9.0);
 #ifdef USE_VERTEX_COMPRESSION
     if (matiere >= 128u && u_Eau > 0.0) {
-        uint n = a_PosId.y & 7u;
-        v_Eau = vec4(p.xz + u_Camera.xz, PROFONDEUR[n], n == 0u ? 1.0 : 0.0);
-        c = texture(u_LightTex, clamp(vec2(clair) / 256.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0))).rgb;      // sans la teinte bleue du biome
+        eau(p, a_PosId.y & 7u, lumiere, c);
     }
 #endif
 #else
@@ -100,8 +136,5 @@ void main() {
 
 #ifdef USE_FRAGMENT_DISCARD
     v_Matiere = vec2((matiere & 1u) != 0u ? 0.0 : -4.0, COUPURE[(matiere >> 1u) & 3u]);
-#endif
-#ifdef PASSE_TRANSPARENTE
-    v_Opacite = a_Color.a;
 #endif
 }

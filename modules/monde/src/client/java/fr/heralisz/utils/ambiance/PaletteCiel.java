@@ -137,6 +137,14 @@ final class PaletteCiel {
         }
     }
 
+    /** Ce que l'eau reflète du ciel au-dessus de l'horizon quand on regarde dans une direction : rosi au lever et au coucher. */
+    static void refletVers(float x, float z, float[] sortie) {
+        float k = coteSoleil(x, z);
+        for (int i = 0; i < 3; i++) {
+            sortie[i] = mix(milieu[i], mix(anneau[i], rose[i], k), soir * (0.30f + 0.45f * k));
+        }
+    }
+
     /** 0 : dos au soleil .. 1 : face au soleil, dans une direction horizontale (x, z). */
     private static float coteSoleil(float x, float z) {
         float n = (float) Math.sqrt(x * x + z * z);

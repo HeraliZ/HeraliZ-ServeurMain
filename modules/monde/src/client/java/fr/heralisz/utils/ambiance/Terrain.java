@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
 
@@ -118,7 +119,8 @@ public final class Terrain {
 
     /** Réglages d'un de nos programmes : places de ses variables, et ce qu'il a déjà reçu. */
     public static final class Reglages {
-        private final int faces, couleur, camera, vent, eau, vagues, haut, milieu, bas, basSoleil, soleil, disque;
+        private final int faces, couleur, camera, vent, eau, vagues, milieu, bas, basSoleil, soleil, disque;
+        private static final float[] REFLET = new float[3];
         private int version;
 
         /** p : numéro du programme, en service. */
@@ -129,7 +131,6 @@ public final class Terrain {
             vent = GL20.glGetUniformLocation(p, "u_Vent");
             eau = GL20.glGetUniformLocation(p, "u_Eau");
             vagues = GL20.glGetUniformLocation(p, "u_Vagues");
-            haut = GL20.glGetUniformLocation(p, "u_CielHaut");
             milieu = GL20.glGetUniformLocation(p, "u_CielMilieu");
             bas = GL20.glGetUniformLocation(p, "u_CielBas");
             basSoleil = GL20.glGetUniformLocation(p, "u_CielBasSoleil");
@@ -150,12 +151,13 @@ public final class Terrain {
             }
             if (vent >= 0) GL20.glUniform4f(vent, Rendu.VENT[0], Rendu.VENT[1], Rendu.VENT[2], Rendu.VENT[3]);
             if (eau >= 0) {                                              // passe transparente seulement ; le ciel de cette image est déjà dessiné, ses couleurs sont prêtes
-                boolean vive = Rendu.eauVivante();
-                GL20.glUniform1f(eau, vive ? 1f : 0f);
-                if (!vive) return;
-                GL20.glUniform4fv(vagues, Rendu.VAGUES);
-                GL20.glUniform3fv(haut, PaletteCiel.haut);
-                GL20.glUniform3fv(milieu, PaletteCiel.milieu);
+                float vive = Rendu.eauVivante();
+                GL20.glUniform1f(eau, vive);
+                if (vive <= 0f) return;
+                GL20.glUniform3fv(vagues, Rendu.VAGUES);
+                Vector3f regard = Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector();
+                PaletteCiel.refletVers(regard.x(), regard.z(), REFLET);
+                GL20.glUniform3fv(milieu, REFLET);
                 GL20.glUniform3fv(bas, PaletteCiel.bas);
                 GL20.glUniform3fv(basSoleil, PaletteCiel.basSoleil);
                 GL20.glUniform4f(soleil, PaletteCiel.soleilX, PaletteCiel.soleilY, 0f, PaletteCiel.haloForce);

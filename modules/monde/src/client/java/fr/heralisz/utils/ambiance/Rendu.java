@@ -38,9 +38,9 @@ public final class Rendu {
     static final TableFaces FACES = new TableFaces();
     /** Saturation du moment. */
     static float couleur;
-    /** Où en sont les quatre trains de vagues de l'eau (radians). */
-    static final float[] VAGUES = new float[4];
-    private static final double[] VITESSES = {1.1, 1.7, 2.6, 3.1};
+    /** Où en sont les trois trains de vagues de l'eau (radians). */
+    static final float[] VAGUES = new float[3];
+    private static final double[] VITESSES = {1.1, 1.9, 2.5};
     /** Poussée du vent (est-ouest, nord-sud, en blocs) et temps des deux vagues, pour l'image en cours. */
     static final float[] VENT = new float[4];
     /** Change à chaque nouvelle valeur de FACES ou de couleur : les programmes savent s'ils sont à jour. */
@@ -58,9 +58,9 @@ public final class Rendu {
         return faces || couleurs || vent || eau;
     }
 
-    /** Eau vivante à cette image : elle reflète notre ciel en dégradé, donc jamais sans lui. */
-    static boolean eauVivante() {
-        return eau && Ambiance.actif && Ciel.degradeActif();
+    /** Part de l'eau vivante à cette image, 0 à 1 : elle reflète notre ciel en dégradé, donc jamais sans lui ; la nuit, l'eau d'avant, à la même clarté. */
+    static float eauVivante() {
+        return eau && Ambiance.actif && Ciel.degradeActif() ? 1f - Ambiance.nuit : 0f;
     }
 
     private static void appliquer() {
@@ -105,7 +105,7 @@ public final class Rendu {
         ClientLevel l = Minecraft.getInstance().level;
         if (e.phase != TickEvent.Phase.START || l == null) return;
         double t = (l.getGameTime() + (double) (Minecraft.getInstance().isPaused() ? 0f : e.renderTickTime)) / 20.0;
-        for (int i = 0; i < 4; i++) VAGUES[i] = (float) (t * VITESSES[i] % (2 * Math.PI));
+        for (int i = 0; i < 3; i++) VAGUES[i] = (float) (t * VITESSES[i] % (2 * Math.PI));
         if (!vent || !Ambiance.actif) {
             VENT[0] = VENT[1] = 0f;
             return;

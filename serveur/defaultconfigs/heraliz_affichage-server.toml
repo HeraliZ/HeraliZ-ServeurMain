@@ -21,7 +21,7 @@
 	vent_feuillages = true
 	#Eau vivante (26/12) : elle reflète le ciel, s'assombrit avec la profondeur, scintille au soleil et écume au bord ; false = l'eau bleue unie
 	#d'avant. Le dessin seulement : on y nage et on y coule pareil. Chez un seul joueur : /lumiere eau non.
-	eau_vivante = false
+	eau_vivante = true
 	#Lever et coucher du soleil (26/12) : or, rose et violet, nuages éclairés par le soleil ; false = le ciel d'avant à ces heures. Le bas du
 	#ciel et la brume ne changent pas. Chez un seul joueur : /lumiere ciel non.
 	ciel_du_soir = true

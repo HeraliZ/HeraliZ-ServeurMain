@@ -47,7 +47,7 @@ public final class AffichageConfig {
             .define("vent_feuillages", true);
       EAU_VIVANTE = b.comment("Eau vivante (26/12) : elle reflète le ciel, s'assombrit avec la profondeur, scintille au soleil et écume au bord ; false = l'eau bleue unie",
             "d'avant. Le dessin seulement : on y nage et on y coule pareil. Chez un seul joueur : /lumiere eau non.")
-            .define("eau_vivante", false);
+            .define("eau_vivante", true);
       CIEL_DU_SOIR = b.comment("Lever et coucher du soleil (26/12) : or, rose et violet, nuages éclairés par le soleil ; false = le ciel d'avant à ces heures. Le bas du",
             "ciel et la brume ne changent pas. Chez un seul joueur : /lumiere ciel non.")
             .define("ciel_du_soir", true);
@@ -132,9 +132,9 @@ public final class AffichageConfig {
       return !SPEC.isLoaded() || VENT_FEUILLAGES.get();
    }
 
-   /** Eau vivante permise par le serveur (false tant que rien n'est reçu, et par défaut : trop chère, version plus légère en cours). */
+   /** Eau vivante permise par le serveur (true tant que rien n'est reçu). */
    public static boolean eauVivante() {
-      return SPEC.isLoaded() && EAU_VIVANTE.get();
+      return !SPEC.isLoaded() || EAU_VIVANTE.get();
    }
 
    /** Lever et coucher aux couleurs franches permis par le serveur (true tant que rien n'est reçu). */

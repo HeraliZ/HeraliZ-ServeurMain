@@ -85,7 +85,7 @@ public final class EauTerrain {
         return DESSUS;
     }
 
-    /** Cran de profondeur, 0 (bord) à 7 : PROFONDEUR de terrain.vsh. total : somme de quatre colonnes. */
+    /** Cran de profondeur, 0 (bord) à 7 : LARGE de terrain.vsh. total : somme de quatre colonnes. */
     private static int cran(int total) {
         return total == 0 ? 0 : total < 6 ? 1 : total < 10 ? 2 : total < 16 ? 3 : total < 26 ? 4 : total < 42 ? 5 : total < 54 ? 6 : 7;
     }
