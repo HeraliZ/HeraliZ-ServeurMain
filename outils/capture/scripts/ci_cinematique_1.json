@@ -1,0 +1,476 @@
+{
+ "_aide": "Cinématique d'arrivée filmée du début à la fin, passage 1 (train neuf, arme cachée, voile gris ôté).",
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "vue": 6,
+  "largeur": 1280,
+  "connexion": false
+ },
+ "depart": 1,
+ "etapes": [
+  {
+   "attendre": 40
+  },
+  {
+   "commande": "register @mdp @mdp"
+  },
+  {
+   "attendre_ecran": "CharacterCreatorScreen",
+   "max": 600
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "widgets": true
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 285 2.5 0 90"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -90 264 -16 -32 264 28 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -90 264 -17 -32 268 -17 minecraft:stone_bricks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -90 264 29 -32 268 29 minecraft:stone_bricks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -91 264 -17 -91 268 29 minecraft:stone_bricks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -31 264 -17 -31 268 29 minecraft:stone_bricks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -90 270 -16 -32 270 28 minecraft:light[level=15]"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 -8 heralisz_utils:borne_depart[facing=south]"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -55 265 -8 heraliz_quetes:recycleur[facing=south]"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -49 265 -8 tacz:gun_smith_table[facing=south]"
+  },
+  {
+   "console": "save-all flush"
+  },
+  {
+   "console": "cinematique info"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 2.5 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "touche_ecran": 257
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "cinematique"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "c00"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c01"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c02"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c03"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c04"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c05"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c06"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c07"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c08"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c09"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c10"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c11"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c12"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c13"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c14"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c15"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c16"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c17"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c18"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c19"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c20"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c21"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c22"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c23"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c24"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c25"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c26"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c27"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c28"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c29"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c30"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c31"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c32"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c33"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c34"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c35"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c36"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c37"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c38"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c39"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c40"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c41"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c42"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c43"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c44"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c45"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c46"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c47"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c48"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c49"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c50"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c51"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c52"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c53"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c54"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c55"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c56"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c57"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c58"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c59"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c60"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "capture": "c61"
+  },
+  {
+   "attendre": 38
+  },
+  {
+   "etat": "fin"
+  }
+ ]
+}

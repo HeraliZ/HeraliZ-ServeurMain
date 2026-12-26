@@ -67,7 +67,7 @@ public final class RameRendu {
     private static final Horaire.Placement PA = new Horaire.Placement(), PB = new Horaire.Placement();
     private static com.mojang.blaze3d.vertex.BufferBuilder bbSoufflet;
     private static VertexBuffer vboSoufflet;
-    /** Gabarit du soufflet (tools/gen_train.py : SOUF_W, SOUF_Y0, SOUF_Y1) et bout du cadre fixé à chaque caisse. */
+    /** Gabarit du soufflet (outils/train : SOUF_W, SOUF_Y0, SOUF_Y1) et bout du cadre fixé à chaque caisse. */
     private static final float SW = 1.12f, SY0 = Reseau.PLANCHER - 0.16f, SY1 = Reseau.PLANCHER + 2.6f + 0.34f, SX = Voyageurs.VL + 0.14f;
 
     private static void sommet(com.mojang.blaze3d.vertex.BufferBuilder bb, Vec3 p, Vec3 cam, float u, float v, float nx, float ny, float nz) {

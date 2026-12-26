@@ -31,7 +31,7 @@ public final class Horaire {
 
     public static final Vehicule[] RAME = {Vehicule.LOCO, Vehicule.VOITURE, Vehicule.VOITURE, Vehicule.VOITURE,
             Vehicule.VOITURE, Vehicule.VOITURE, Vehicule.VOITURE};
-    /** Modèle de chaque véhicule (tools/gen_train.py, VARIANTES) : la loco puis des voitures toutes différentes. */
+    /** Modèle de chaque véhicule (outils/train, VARIANTES) : la loco puis des voitures toutes différentes. */
     public static final String[] MODELES = {"loco", "voiture_a", "voiture_c", "fourgon", "voiture_b", "voiture_a", "voiture_c"};
     /** Rames sur la boucle (v2, 09/10) : la seconde suit exactement le même horaire avec un demi-tour d'avance (elles
      *  sont toujours à l'opposé l'une de l'autre et ne se croisent jamais sur la voie unique). Une voiture est désignée

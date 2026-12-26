@@ -9,7 +9,7 @@ import java.util.function.IntPredicate;
  * caisse de chaque véhicule (plancher, toit, flancs, bouts), les cloisons des vestibules, les banquettes et les
  * tablettes, les objets des vestibules, les caisses du fourgon et le soufflet entre deux voitures, en boîtes dans le
  * repère du véhicule (lx le long, ly au-dessus du rail, lz en travers : celui de Voyageurs.versLocal). Cotes relevées sur
- * les modèles (assets/heralisz_utils/train/*.bin, tools/gen_train.py) et sur Voyageurs.
+ * les modèles (assets/heralisz_utils/train/*.bin, outils/train) et sur Voyageurs.
  * <p>
  * Ouvertures : une balle passe par une vitre cassée (sinon elle la casse et s'arrête), par les portes latérales ouvertes
  * côté quai, par les portes d'intercirculation et de cloison ouvertes. La locomotive est pleine.

@@ -1,0 +1,297 @@
+{
+ "_aide": "Le train neuf sur l'île : à quai (gare 9), porte, intérieur de jour et de nuit, en route, puis le viaduc filmé (26/12).",
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "vue": 6,
+  "largeur": 1280
+ },
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "console": "cycle heure 15:00"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 94.5 78 906.5 0 5"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "train gare 9 4"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 94.5 78.6 906.5 0 5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a1_quai"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 84.5 79.5 903.5 -35 8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    -35,
+    8
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a2_quai_loin"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 101.5 78.6 907.0 -20 8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    -20,
+    8
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a3_quai_pres"
+  },
+  {
+   "console": "train gare 9 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 103.4 77 907.5 0 5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b1_porte"
+  },
+  {
+   "maintenir": "key.forward",
+   "ticks": 22
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "position": "monté dans le train ?"
+  },
+  {
+   "capture": "b2_dedans"
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "b3_dedans_0"
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "b3_dedans_90"
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "b3_dedans_180"
+  },
+  {
+   "regard": [
+    270,
+    8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "b3_dedans_270"
+  },
+  {
+   "attendre": 500
+  },
+  {
+   "regard": [
+    90,
+    6
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "c1_en_route_90"
+  },
+  {
+   "regard": [
+    270,
+    6
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "c2_en_route_270"
+  },
+  {
+   "console": "cycle heure 22:30"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "c3_nuit_270"
+  },
+  {
+   "regard": [
+    90,
+    6
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "c4_nuit_90"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "cycle heure 06:20"
+  },
+  {
+   "travelling": "viaduc",
+   "secondes": 7.5,
+   "heure": "06:20",
+   "train": [
+    -1161,
+    114,
+    0.32
+   ],
+   "points": [
+    [
+     -1245,
+     66.5,
+     28
+    ],
+    [
+     -1229,
+     67,
+     31.5
+    ],
+    [
+     -1215,
+     68,
+     42.5
+    ],
+    [
+     -1206,
+     69,
+     45.5
+    ]
+   ],
+   "vers": [
+    [
+     -1183,
+     74,
+     28
+    ]
+   ],
+   "taille": [
+    1600,
+    900
+   ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "etat": "fin"
+  }
+ ]
+}

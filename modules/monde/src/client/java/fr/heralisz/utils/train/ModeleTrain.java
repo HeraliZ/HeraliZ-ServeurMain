@@ -29,7 +29,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 
 /**
- * Maillage d'un véhicule du train (assets/heralisz_utils/train/<nom>.bin, écrit par tools/gen_train.py) chargé une
+ * Maillage d'un véhicule du train (assets/heralisz_utils/train/<nom>.bin, écrit par outils/train) chargé une
  * fois dans des tampons de sommets du GPU : chaque groupe a sa texture, sa nature (caisse opaque, vitres, intérieur
  * éclairé par les plafonniers, lumières qui brillent seules) et, pour une porte, son vecteur de glissement. Format :
  * « HZT1 », nombre de groupes, puis par groupe : nom, texture, nature, glissement (3 flottants), numéro de porte

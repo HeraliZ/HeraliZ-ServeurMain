@@ -47,7 +47,7 @@ public final class TrainSonsClient {
     static final double KLAXON_DEPART = 2.0, KLAXON_APPROCHE = 25.0;
     /** Joints de rail : un tous les JOINT blocs le long de la voie (rails de 25 m). */
     static final double JOINT = 25.0;
-    /** Essieux de chaque bogie, de part et d'autre de son pivot (tools/gen_train.py, comme RameRendu). */
+    /** Essieux de chaque bogie, de part et d'autre de son pivot (outils/train, comme RameRendu). */
     private static final double[] ESSIEUX_LOCO = {-1.9, 0, 1.9}, ESSIEUX_VOITURE = {-1.25, 1.25};
     /** Au-delà, on ne lance pas le son (la portée elle-même est dans sounds.json). */
     private static final double PORTEE_JOINT = 42, PORTEE_PORTES = 30, PORTEE_PORTE_INT = 14, PORTEE_ATTELAGE = 42;

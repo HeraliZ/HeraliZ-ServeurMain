@@ -77,7 +77,7 @@ public final class Cinematique {
     // la vitre de la goule (voiture du joueur, côté droit) : baie de x 1,3 à 2,7, de y 2,07 à 3,37, verre en z = 2,12
     private static final double VX = 2.0, VY = PL + 1.6, VZ = 2.12;
     // la motrice (repère du plateau) : porte arrière, cloison du vestibule, porte de la cabine, siège du conducteur
-    // (modèle « automotrice », tools/gen_train.py : porte 101 en x -11,07, cloison 105 en -7,3, porte de cabine 104 en
+    // (modèle « automotrice », outils/train : porte 101 en x -11,07, cloison 105 en -7,3, porte de cabine 104 en
     // 8,2, fauteuil centré en 9,6 / z -0,8, assise à PL + 0,5, nez en 11,66)
     private static final double T = PlateauRendu.TETE, T_ARR = T - 11.07, T_VEST = T - 7.3, T_CAB = T + 8.2, NEZ = 11.66;
     private static final double SIEGE_X = T + 9.58, SIEGE_Z = -0.8, SIEGE_Y = PL + 0.5;
@@ -677,6 +677,7 @@ public final class Cinematique {
             net.minecraft.client.Screenshot.grab(mc.gameDirectory, "cine_" + t + ".png", mc.getMainRenderTarget(), m -> {});
         }
         secousse = Math.max(0f, secousse * 0.85f - 0.05f);
+        flash = Math.max(0f, flash - 0.06f);                       // dans toutes les scènes : l'éclair du choc à la vitre restait en voile gris
         bandes = t < 20 ? t / 20f : t > FIN - 20 ? (FIN - t) / 20f : 1f;
         if (t <= 30) {
             noir = 1f - k(0, 30);
@@ -1844,7 +1845,6 @@ public final class Cinematique {
                 explosion(P + H - 8 + R.nextFloat() * 10, 1.0, R.nextFloat() * 3 - 1.5);
             }
         }
-        flash = Math.max(0f, flash - 0.06f);
         double xt = PlateauRendu.train;
         // le conducteur, toujours tourné vers lui, gronde (placé APRÈS l'avance du train : sinon il a un tick de retard)
         if (t < T_DEBUT + POV) {
@@ -1995,7 +1995,8 @@ public final class Cinematique {
         }
     }
 
-    @SubscribeEvent
+    /** Avant tous les autres : TaCZ dessine son arme dans ce même événement ; annulé d'abord, il ne la dessine plus. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
     public static void mains(RenderHandEvent e) {
         if (actif) {
             e.setCanceled(true);
@@ -2045,15 +2046,16 @@ public final class Cinematique {
                     1.5f * (int) (w / 3f), 1.5f * ((int) (h / 3f) - 2) + 1.5f * 3.5f, (a << 24) | 0xB8B0A0);
         }
         if (attente == -1) {
-            g.drawString(mc.font, Component.translatable("heralisz_utils.cine.passer",
-                    mc.options.keyJump.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT)), 6, h - 11, 0x70FFFFFF);
+            Component c = Component.translatable("heralisz_utils.cine.passer",
+                    mc.options.keyJump.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT)).withStyle(st -> st.withFont(PASSER));
+            titreNet(g, mc, c, 9, 8 + mc.font.getSplitter().stringWidth(c) / 2f, h - Math.max(9f, h * 0.055f), 0xB0FFFFFF);
         }
     }
 
     /** Polices des titres (DM Sans gras 22 et 44, normale 16), tracées à leur vraie taille. */
     private static final ResourceLocation TITRE_22 = new ResourceLocation(HeraliszUtils.MODID, "ui_bold_22"),
             TITRE_44 = new ResourceLocation(HeraliszUtils.MODID, "ui_bold_44"),
-            TITRE_16 = new ResourceLocation(HeraliszUtils.MODID, "ui_16");
+            TITRE_16 = new ResourceLocation(HeraliszUtils.MODID, "ui_16"), PASSER = new ResourceLocation(HeraliszUtils.MODID, "ui_small");
 
     /**
      * Titre centré sur cx, milieu des capitales sur cy (DM Sans, décalage 1 : taille x 0,49309 - 1 sous le point de
