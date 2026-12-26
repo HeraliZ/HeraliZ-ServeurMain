@@ -23,6 +23,28 @@ def _plein(im, dedans, fond, r):
     return im
 
 
+def ourler(im, g, part=0.15, bois=None):
+    """Bas d'un mur de feuillage : au lieu d'un bord droit posé sur l'herbe, des feuilles qui pendent, inégales, du jour dessous, et quelques tiges qui vont jusqu'au sol."""
+    H, L = im.shape[:2]
+    r = np.random.default_rng(g + 300)
+    n = bruit(r, (4, L), (1.0, 7.0))[0] * 0.65 + bruit(r, (4, L), (1.0, 2.2))[0] * 0.35
+    n = (n - n.min()) / max(float(np.ptp(n)), 1e-6)
+    coupe = H - np.round(H * part * (0.12 + 1.05 * n)).astype(int)
+    im = im.copy()
+    vide = np.arange(H)[:, None] >= coupe[None]
+    tige = np.zeros(L, bool)
+    x = r.uniform(3, 8)
+    while x < L - 3:
+        tige[int(x):int(x) + (2 if r.random() < 0.6 else 1)] = True
+        x += r.uniform(7, 14)
+    b = np.array(bois or (0.24, 0.18, 0.12))
+    m = vide & tige[None]
+    im[m, :3] = (b * r.uniform(0.75, 1.15, L)[None, :, None] * np.ones((H, 1, 1)))[m]
+    im[m, 3] = 1.0
+    im[vide & ~tige[None], 3] = 0.0
+    return im
+
+
 def masse(L, H, g, C, profil, feuille=(4.0, 5.4), large=0.80, grappe=9.0, feuilles=20, neige=0.0, bois=None, tiges=0, baies=None, fond=0.62, dehors=1.0):
     """Mur de feuillage : profil(t) = hauteur (0 à 1) selon la largeur (0 à 1). Des grappes de feuilles, claires dessus et sombres dessous, chacune devant celle du dessus."""
     r = np.random.default_rng(g)
@@ -239,19 +261,19 @@ COULEURS = {
 def poser(P):
     from style_sapins import paquet
     K = COULEURS
-    P.poser("noisetier", masse(104, 86, 201, K["noisetier"], DOME(3.0), feuille=(5.0, 6.8), large=0.92, grappe=11.0, feuilles=17, bois=(0.38, 0.29, 0.20), tiges=6))
-    P.poser("ronce", ronces(116, 58, 202, K["ronce"]))
-    P.poser("houx", masse(68, 86, 203, K["houx"], lambda t: max(0.02, 1 - abs(2 * t - 1) ** 1.9) ** 0.72, feuille=(3.8, 5.0), large=0.56, grappe=8.5, feuilles=20, baies=((0.78, 0.10, 0.07), 0.24, 1.35)))
-    P.poser("haie", masse(116, 66, 204, K["haie"], lambda t: 0.93 * min(1.0, 9 * min(t, 1 - t) + 0.45), feuille=(2.9, 4.0), large=0.74, grappe=8.5, feuilles=26, baies=((0.70, 0.16, 0.10), 0.07, 1.1), bois=(0.33, 0.27, 0.21), tiges=5))
-    P.poser("haie_bout", masse(56, 66, 212, K["haie"], lambda t: 0.93 * min(1.0, 5 * min(t, 1 - t) + 0.40), feuille=(2.9, 4.0), large=0.74, grappe=8.5, feuilles=26))
+    P.poser("noisetier", ourler(masse(104, 86, 201, K["noisetier"], DOME(3.0), feuille=(5.0, 6.8), large=0.92, grappe=11.0, feuilles=17, bois=(0.38, 0.29, 0.20), tiges=6), 978, bois=(0.33, 0.25, 0.17)))
+    P.poser("ronce", ourler(ronces(116, 58, 202, K["ronce"]), 535, bois=(0.30, 0.17, 0.14)))
+    P.poser("houx", ourler(masse(68, 86, 203, K["houx"], lambda t: max(0.02, 1 - abs(2 * t - 1) ** 1.9) ** 0.72, feuille=(3.8, 5.0), large=0.56, grappe=8.5, feuilles=20, baies=((0.78, 0.10, 0.07), 0.24, 1.35)), 452))
+    P.poser("haie", ourler(masse(116, 66, 204, K["haie"], lambda t: (0.84 + 0.10 * math.sin(t * 17.0 + 0.6) + 0.06 * math.sin(t * 41.0)) * min(1.0, 9 * min(t, 1 - t) + 0.45), feuille=(2.9, 4.0), large=0.74, grappe=8.5, feuilles=26, baies=((0.70, 0.16, 0.10), 0.07, 1.1), bois=(0.33, 0.27, 0.21), tiges=5), 407, bois=(0.29, 0.23, 0.17)))
+    P.poser("haie_bout", ourler(masse(56, 66, 212, K["haie"], lambda t: (0.85 + 0.10 * math.sin(t * 9.0 + 2.0)) * min(1.0, 5 * min(t, 1 - t) + 0.40), feuille=(2.9, 4.0), large=0.74, grappe=8.5, feuilles=26), 944, bois=(0.29, 0.23, 0.17)))
     P.poser("sapinet", sapinet(54, 86, 205, K["sapinet"]))
     P.poser("sapinet_neige", sapinet(54, 86, 206, K["sapinet"], True))
-    P.poser("fougeraie", fougeraie(98, 54, 207, K["fougere"]))
+    P.poser("fougeraie", ourler(fougeraie(98, 54, 207, K["fougere"]), 951, bois=(0.20, 0.24, 0.09)))
     P.poser("eventail", eventail(66, 48, 208, K["fougere"]))
-    P.poser("genevrier", masse(98, 70, 209, K["genevrier"], DOME(2.6), feuille=(3.0, 4.4), large=0.30, grappe=9.0, feuilles=30, neige=0.42))
-    P.poser("tamaris", masse(94, 76, 210, K["tamaris"], DOME(2.8), feuille=(3.2, 5.0), large=0.26, grappe=9.0, feuilles=26, bois=(0.40, 0.29, 0.22), tiges=7))
+    P.poser("genevrier", ourler(masse(98, 70, 209, K["genevrier"], DOME(2.6), feuille=(3.0, 4.4), large=0.30, grappe=9.0, feuilles=30, neige=0.42), 967))
+    P.poser("tamaris", ourler(masse(94, 76, 210, K["tamaris"], DOME(2.8), feuille=(3.2, 5.0), large=0.26, grappe=9.0, feuilles=26, bois=(0.40, 0.29, 0.22), tiges=7), 753, bois=(0.34, 0.25, 0.18)))
     P.poser("cypres_b", plumet(44, 60, 213, ((0.105, 0.20, 0.12), (0.25, 0.385, 0.21), (0.44, 0.57, 0.31))))
-    P.poser("epines", epines(84, 56, 211, K["epines"], DOME(2.4), (0.62, 0.52, 0.38)))
+    P.poser("epines", ourler(epines(84, 56, 211, K["epines"], DOME(2.4), (0.62, 0.52, 0.38)), 644, bois=(0.46, 0.37, 0.26)))
     for k, n, f in (("noisetier", 221, dict(feuille=(5.0, 6.6), large=0.92, nb=30)), ("ronce", 222, dict(feuille=(3.8, 5.0), large=0.70)), ("houx", 223, dict(feuille=(3.8, 4.8), large=0.56, nb=54)),
                     ("haie", 224, dict(feuille=(2.9, 3.9), large=0.74, nb=60)), ("genevrier", 225, dict(feuille=(3.0, 4.2), large=0.30, nb=84)), ("tamaris", 226, dict(feuille=(3.2, 4.8), large=0.26, nb=84)),
                     ("epines", 227, dict(feuille=(2.4, 3.6), large=0.42, nb=62))):
@@ -291,15 +313,15 @@ def _anneau(m, P, r, forme, niveau):
         n, R = 4, q["R"] * (1.0 if niveau == 0 else 1.22)
         s = [(math.sin(a) * R * k, math.cos(a) * R * k) for a, k in ((math.radians(q.get("dep", 0)) + 2 * math.pi * i / n, r.uniform(0.92, 1.08)) for i in range(n))]
         im = [(q["image"], i % 2) for i in range(n)]
-    ha = [q["haut"] * r.uniform(0.94, 1.03) for _ in s]
-    sr = q.get("serre", 0.92)
+    ha = [q["haut"] * r.uniform(0.90, 1.03) for _ in s]
+    sr, bas = (0.80, -2.0) if niveau == 0 else (0.92, -5.0)                 # de loin, le bas découpé s'enfonce un peu : il doit cacher autant que de près
     for i in range(len(s)):
         a, b, (cle, h) = s[i], s[(i + 1) % len(s)], im[i]
         X, Y, L, H = P.lieux[cle]
         u0, u1 = (X + L * 0.12, X + L / 2) if h == 0 else (X + L / 2, X + L * 0.88)      # sans le bord déchiqueté : les pans se touchent
         if h == 2:
             u0, u1 = X, X + L
-        p = [np.array([8 + 16 * c[0] * k, y, 8 + 16 * c[1] * k]) for c, k, y in ((a, sr, ha[i] * 16), (a, 0.72, -1.0), (b, 0.72, -1.0), (b, sr, ha[(i + 1) % len(s)] * 16))]
+        p = [np.array([8 + 16 * c[0] * k, y, 8 + 16 * c[1] * k]) for c, k, y in ((a, sr, ha[i] * 16), (a, 0.74, bas), (b, 0.74, bas), (b, sr, ha[(i + 1) % len(s)] * 16))]
         m.feuille(p, [(u0, Y), (u0, Y + H), (u1, Y + H), (u1, Y)], np.array([[0.98], [0.60], [0.60], [0.98]]) * q.get("clair", 0.90 if niveau == 0 else 1.0) * np.ones((4, 3)), envers=0.90, opaque=0.85)
 
 
@@ -308,11 +330,29 @@ def bouquets(images):
     return tuple(k.rstrip("0") + "_p%d" % i for k in images for i in range(2))
 
 
-def ecailles(m, P, r, n, image, R, centre, axes, etendue=1.48, teinte=1.0, sol=True):
+def ecailles(m, P, r, n, image, R, centre, axes, etendue=1.48, teinte=1.0, sol=True, jupe=0):
     """n bouquets penchés sur un ellipsoïde (en blocs), du sommet vers le bas : la forme se casse, on voit des paquets de feuilles et du jour entre eux."""
     x, y, z = centre
     ax, ay, az = axes
     dep = r.uniform(0, 6.28)
+    for i in range(jupe):                                                # en bas, une couronne régulière de rameaux qui retombent jusqu'au sol : on ne voit plus le pied du cœur
+        X, Y, L, H = P.lieux[image if isinstance(image, str) else image[int(r.integers(len(image)))]]
+        w = dep + 2 * math.pi * (i + r.uniform(-0.16, 0.16)) / jupe
+        d = np.array([math.cos(w), 0, math.sin(w)])
+        N = d / np.array([ax, 1.0, az])
+        N = N / np.linalg.norm(N)
+        q, pen, lac, rou = R * 16 * r.uniform(0.86, 1.06), math.radians(r.uniform(16, 38)), r.uniform(-0.30, 0.30), r.uniform(-0.22, 0.22)
+        c = np.array([-N[2], 0, N[0]]) * math.cos(lac) + N * math.sin(lac)
+        up = -N * math.sin(pen) + np.array([0, math.cos(pen), 0])
+        c, up = c * math.cos(rou) + up * math.sin(rou), -c * math.sin(rou) + up * math.cos(rou)
+        Tx, Vy = c * q * L / max(L, H), up * q * H / max(L, H)
+        o = np.array([8 + 16 * x, 0, 8 + 16 * z]) + d * np.array([ax, 0, az]) * 16 * r.uniform(0.92, 1.04) + Vy
+        co = [o - Tx + Vy, o - Tx - Vy - N * q * 0.18, o + Tx - Vy, o + Tx + Vy - N * q * 0.18]
+        e = min(p[1] for p in co) + 0.5
+        co = [p - np.array([0, e, 0]) for p in co]
+        uv = [(X, Y), (X, Y + H), (X + L, Y + H), (X + L, Y)]
+        uv = uv if r.random() < 0.5 else [(2 * X + L - a, b) for a, b in uv]
+        m.feuille(co, uv, np.array([[1.02], [0.80], [0.80], [1.02]]) * teinte * r.uniform(0.92, 1.06) * np.ones((4, 3)), envers=0.92, opaque=0.4)
     for i in range(n):
         X, Y, L, H = P.lieux[image if isinstance(image, str) else image[int(r.integers(len(image)))]]
         v = 1 - etendue * (i + 0.5) / n                                 # du sommet au ras du sol
@@ -355,7 +395,8 @@ def fourre(P, forme, g, niveau=0):
         _mur(m, P, r, x, z, a, l, h, pli, image, niveau)
     for (n, image, R), (x, y, z, ax, ay, az) in zip(forme.get("bouquets", ()), forme.get("volumes", ())):
         n, R = (n, R) if niveau == 0 else (max(3, int(round(n * 0.36))), R * 1.50)
-        ecailles(m, P, r, n, image, R, (x, y, z), (ax, ay, az))
+        j = min(n - 3, 6) if niveau == 0 else 3
+        ecailles(m, P, r, n - j if niveau == 0 else max(2, n - j), image, R, (x, y, z), (ax * 1.05, ay * 1.12, az * 1.05), 1.12, jupe=j)
     for n, R, penche, demi, haut, clair in forme.get("eventails", ()):         # pieds de fougère en couronne, penchés vers dehors
         k = 1.0 if niveau == 0 else 1.45
         n = n if niveau == 0 else max(3, int(round(n * 0.55)))
@@ -400,8 +441,8 @@ FOURRES = {
         dict(anneau=dict(image="fougeraie", clair=0.72, R=0.78, haut=2.05, dep=45), eventails=[(7, 0.50, 44, 0.90, 1.50, 1.0), (5, 0.34, 14, 0.98, 2.05, 1.03)]),
     ],
     "haie": [
-        dict(anneau=dict(haut=2.35, serre=0.92, sommets=[(-1.95, 0, "haie_bout", 0), (-1.40, 0.62, "haie", 0), (0, 0.68, "haie", 1), (1.40, 0.62, "haie_bout", 1), (1.95, 0, "haie_bout", 0), (1.40, -0.62, "haie", 0), (0, -0.68, "haie", 1), (-1.40, -0.62, "haie_bout", 1)]), bouquets=[(13, "haie_b", 0.86), (13, "haie_b", 0.86)], volumes=[(-0.98, 1.0, 0, 1.05, 1.25, 0.86), (0.98, 1.0, 0, 1.05, 1.25, 0.86)]),
-        dict(anneau=dict(haut=2.15, serre=0.92, sommets=[(-1.40, 0, "haie_bout", 0), (-1.01, 0.58, "haie", 0), (0, 0.64, "haie", 1), (1.01, 0.58, "haie_bout", 1), (1.40, 0, "haie_bout", 0), (1.01, -0.58, "haie", 0), (0, -0.64, "haie", 1), (-1.01, -0.58, "haie_bout", 1)]), bouquets=[(16, "haie_b", 0.82)], volumes=[(0, 0.90, 0, 1.45, 1.20, 0.84)]),
+        dict(anneau=dict(haut=2.35, sommets=[(-1.95, 0, "haie_bout", 0), (-1.40, 0.62, "haie", 0), (0, 0.68, "haie", 1), (1.40, 0.62, "haie_bout", 1), (1.95, 0, "haie_bout", 0), (1.40, -0.62, "haie", 0), (0, -0.68, "haie", 1), (-1.40, -0.62, "haie_bout", 1)]), bouquets=[(13, "haie_b", 0.86), (13, "haie_b", 0.86)], volumes=[(-0.98, 1.0, 0, 1.05, 1.25, 0.86), (0.98, 1.0, 0, 1.05, 1.25, 0.86)]),
+        dict(anneau=dict(haut=2.15, sommets=[(-1.40, 0, "haie_bout", 0), (-1.01, 0.58, "haie", 0), (0, 0.64, "haie", 1), (1.01, 0.58, "haie_bout", 1), (1.40, 0, "haie_bout", 0), (1.01, -0.58, "haie", 0), (0, -0.64, "haie", 1), (-1.01, -0.58, "haie_bout", 1)]), bouquets=[(16, "haie_b", 0.82)], volumes=[(0, 0.90, 0, 1.45, 1.20, 0.84)]),
     ],
     "jeune_sapin_neige": [
         dict(murs=_bosquet("sapinet_neige", [(0.0, 0.0, 1.18, 3.0), (-0.10, -0.92, 1.00, 2.55), (0.88, 0.42, 1.02, 2.35), (-0.82, 0.52, 1.05, 2.70)])),
@@ -411,8 +452,8 @@ FOURRES = {
         dict(anneau=dict(image="genevrier", R=1.08, haut=2.35, dep=30), bouquets=[(16, "genevrier_b", 0.92)], volumes=[(0, 0.90, 0, 1.30, 1.36, 1.30)]),
     ],
     "fourre_sec": [
-        dict(anneau=dict(image="tamaris", R=1.02, haut=2.55, dep=10), bouquets=[(16, "tamaris_b", 0.94)], volumes=[(0, 1.05, 0, 1.24, 1.48, 1.24)]),
-        dict(anneau=dict(image="epines", R=0.98, haut=2.00, dep=45), bouquets=[(13, "epines_b", 0.82)], volumes=[(0, 0.66, 0, 1.15, 1.12, 1.15)]),
+        dict(anneau=dict(image="tamaris", R=1.02, haut=2.55, dep=10), bouquets=[(16, "tamaris_b", 0.94)], volumes=[(0, 1.10, 0, 1.38, 1.52, 1.38)]),
+        dict(anneau=dict(image="epines", R=0.98, haut=2.30, dep=45), bouquets=[(13, "epines_b", 0.82)], volumes=[(0, 0.80, 0, 1.18, 1.18, 1.18)]),
     ],
 }
 TONS = {"noisetier": [(0.97, 0.98, 0.95), (0.87, 0.93, 0.86), (1.0, 0.94, 0.78)], "ronce": [(0.97, 0.98, 0.96), (0.88, 0.93, 0.88), (1.0, 0.92, 0.80)], "houx": [(1.0, 1.0, 1.0), (0.90, 0.95, 0.94)],
