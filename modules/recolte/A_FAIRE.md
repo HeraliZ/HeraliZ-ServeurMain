@@ -217,7 +217,8 @@ entités, et l'ancienne carte ne change pas, même si le staff y plante quelques
   d'extraction, un point d'arrivée. Rien de libre : plus loin (`rayon_max`), sa propre place, puis plus tard. Jamais à moins de 32 blocs d'un joueur, ni
   devant ses yeux. La vieille souche s'en va et le sol se referme. Un arbre de rue, entre deux murs, revient à sa place : lui seul y tient. Rien n'est
   jamais chargé exprès : un coin de carte déchargé rattrape son retard quand un joueur y revient. `/wipe tout` et `/recolte arbres retablir` remettent
-  la forêt d'origine, arbre par arbre.
+  la forêt d'origine, arbre par arbre (prouvé en jeu ; le sol d'une dizaine de places visitées garde un huitième de bloc d'écart). Mesuré le 24/12 :
+  590 arbres rasés dont l'heure vient au même instant, 0,9 ms par tick en moyenne, 8 ms au plus, 20 TPS (`ci_simple_500.json`).
 - **Bases** : une pièce ne traverse pas un tronc ; le feuillage s'écarte à deux blocs d'une pièce, et revient quand elle part.
 - **Arrêt brutal** : la fiche et la souche se rattrapent l'une l'autre (`Repousse.verifier`, `ArbresServeur.scruter`) : jamais un
   arbre perdu, en double, ni du bois en double. La nouvelle place est écrite dans le fichier AVANT que l'arbre n'y pousse (`Fiche.prevue`,

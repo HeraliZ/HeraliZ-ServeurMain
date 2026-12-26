@@ -153,7 +153,7 @@ final class Ailleurs {
         BlockPos p = o.pied();
         int large = largeur(o.arbre()), cote = large + r.margeBase() + 1, manque = 0;
         if (!Troncons.zone(l, p.getX() - cote, p.getZ() - cote, p.getX() + cote, p.getZ() + cote) || promis(foret, f, p.getX(), p.getZ(), r.ecart())
-                || base(l, p.getX(), p.getZ(), large + r.margeBase())) {
+                || base(l, p.getX(), p.getZ(), large + r.margeBase()) || venuDepuis(l, foret, p, r.ecart())) {
             return false;
         }
         for (int k = 0; k < o.arbre().nombre(); k++) {
@@ -167,6 +167,20 @@ final class Ailleurs {
             }
         }
         return true;
+    }
+
+    /** Un arbre venu d'ailleurs a poussé contre cette place ; ceux qui y étaient déjà sur la carte, si serrés soient-ils, ne comptent pas. */
+    private static boolean venuDepuis(ServerLevel l, Foret foret, BlockPos p, int ecart) {
+        for (BlockPos q : BlockPos.betweenClosed(p.offset(-ecart, -DENIVELE / 2, -ecart), p.offset(ecart, DENIVELE / 2, ecart))) {
+            BlockState s = l.getBlockState(q);
+            if (Mth.square(q.getX() - p.getX()) + Mth.square(q.getZ() - p.getZ()) < ecart * ecart && s.getBlock() instanceof Arbre && Arbre.pied(s, q).equals(q)) {
+                Fiche v = foret.parPied(q);
+                if (v != null && v.ancre != null) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static boolean tient(ServerLevel l, Foret foret, Fiche f, int x, int z, Arbre a, Direction sens, Reglages.ArbresCarte r) {

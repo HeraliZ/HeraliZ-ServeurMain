@@ -53,7 +53,7 @@ Les modules (dossier → mods qu'il contient) :
 | `loot` | heraliz_loot : conteneurs, rotation, raretés |
 | `bunker` | heralisz_bunker (+ HBM Modernized, GPL) : portes, cartes d'accès, salles à carte |
 | `monde` | heralisz_utils (+ carte, corps, ping, usure, véhicules), heraliz_decors, heraliz_extraction, airstrike |
-| `recolte` | heraliz_recolte : tous les arbres modelés de l'île se coupent et repoussent à l'identique (`serveur/arbres`, données `heraliz_arbres.dat`, aucun parcours de tous les arbres), gisements de pierre et de métal, hache-pioche de survie (barème : `serveur/config/heraliz_recolte/recolte.json`) |
+| `recolte` | heraliz_recolte : tous les arbres modelés de l'île se coupent et repoussent à une autre place, à moins de 10 blocs de la leur (`serveur/arbres/Ailleurs` ; `rayon`, `rayon_max`, `ecart_troncs`, `marge_base` de `recolte.json`), jamais contre une base ni devant un joueur ; `/recolte arbres retablir` et `/wipe tout` remettent la forêt d'origine (données `heraliz_arbres.dat`, aucun parcours de tous les arbres), gisements de pierre et de métal, hache-pioche de survie (barème : `serveur/config/heraliz_recolte/recolte.json`) |
 | `survie` | reanimation : joueurs à terre, réanimation, exécutions |
 | `clans` | heraliz_clansetbases (clans, hérals, saison, territoires) |
 | `bases` | crac : bases des clans façon Rust |
