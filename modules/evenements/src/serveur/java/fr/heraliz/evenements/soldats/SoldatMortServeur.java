@@ -41,6 +41,9 @@ public class SoldatMortServeur extends SoldatMort {
     private boolean rempli, paye;
     private int herals;
     long expire;
+    /** Son escouade : tant qu'un des siens est debout tout près, le fouiller sans s'être battu est une attaque. */
+    @Nullable
+    EscouadeServeur gardiens;
 
     public SoldatMortServeur(EntityType<? extends SoldatMort> t, Level level) {
         super(t, level);
@@ -84,6 +87,7 @@ public class SoldatMortServeur extends SoldatMort {
     @Override
     void fouiller(ServerPlayer p) {
         if (p.isSpectator() || !p.isAlive() || fr.heraliz.noyau.api.ATerre.aTerre(p) || p.distanceToSqr(this) > 30) return;
+        if (gardiens != null && !gardiens.toucher(p)) return;
         if (!paye && herals > 0) {
             paye = true;
             verser(p, herals);

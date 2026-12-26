@@ -91,5 +91,6 @@
   "heraliz_evenements.cargo.lieu.pont": "Caisse du pont",
   "heraliz_evenements.cargo.lieu.gaillard": "Caisse du gaillard",
   "heraliz_evenements.carte.navire": "Cargo en mer",
-  "heraliz_evenements.carte.navire.aide": "Il passe, jette l'ancre près de la côte, puis repart"
+  "heraliz_evenements.carte.navire.aide": "Il passe, jette l'ancre près de la côte, puis repart",
+  "heraliz_evenements.soldat.averti": "Les soldats te surveillent · insiste et ils tirent"
 }

@@ -491,6 +491,8 @@ y a de butin ; on fouille les corps, jamais les armes.
   seulement à l'arrêt ; détruit, son tireur se tait et le convoi ne repart plus.
 - **Difficulté visée** (calcul hors jeu avec les vrais réglages, tenue Rare, fusil d'assaut Rare, à 40 blocs derrière un muret) : la patrouille se fait seul en une à deux
   minutes ; le convoi à deux ; le blindé à trois ou quatre, un joueur seul y tient environ 75 s ; avec le minigun, à quatre.
+- **Vol** : la cargaison reste fermée tant qu'un soldat est debout. Qui touche à une caisse ou fouille un corps sans s'être battu, avec un soldat debout à moins de 32 blocs, est
+  averti une fois ; s'il recommence dans les 30 s, c'est une attaque comme un tir.
 - **Cargaison** : posée derrière le camion à chaque arrêt, fermée tant qu'un soldat est debout (« Caisse verrouillée · 5 soldats encore debout »), reprise s'il
   repart. Vaincu : elle s'ouvre pour tous, 12 min au moins. Valeur moyenne à la revente (tables du 26/12) : patrouille 510 hérals, convoi 720, blindé 1 130, contre 665 pour un
   largage et 1 120 pour un hélicoptère. L'objet d'événement est dans le coffre T7 ; sans coffre T7, sur le corps du chef.

@@ -256,6 +256,7 @@ final class Convoi implements Evenement {
         if (Etat.recompense(base)) return null;
         if (c != null && base.equals(id)) {
             int n = c.escouade().vivants();
+            if (n > 0 && !c.escouade().toucher(p)) return Outils.t("heraliz_evenements.soldat.averti", "Les soldats te surveillent · insiste et ils tirent").withStyle(ChatFormatting.RED);
             return (n > 1 ? Outils.t("heraliz_evenements.convoi.caisse_soldats", "Caisse verrouillée · %s soldats encore debout", String.valueOf(n))
                     : Outils.t("heraliz_evenements.convoi.caisse_soldat", "Caisse verrouillée · 1 soldat encore debout")).withStyle(ChatFormatting.GOLD);
         }

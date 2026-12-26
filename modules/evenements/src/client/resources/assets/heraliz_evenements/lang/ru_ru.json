@@ -91,5 +91,6 @@
   "heraliz_evenements.cargo.lieu.pont": "Ящик на палубе",
   "heraliz_evenements.cargo.lieu.gaillard": "Ящик на баке",
   "heraliz_evenements.carte.navire": "Грузовое судно",
-  "heraliz_evenements.carte.navire.aide": "Проходит мимо, встаёт на якорь у берега и уходит"
+  "heraliz_evenements.carte.navire.aide": "Проходит мимо, встаёт на якорь у берега и уходит",
+  "heraliz_evenements.soldat.averti": "Солдаты следят за тобой · продолжишь, и они откроют огонь"
 }

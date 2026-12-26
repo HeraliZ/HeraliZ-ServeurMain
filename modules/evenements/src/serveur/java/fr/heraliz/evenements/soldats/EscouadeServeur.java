@@ -245,6 +245,7 @@ public final class EscouadeServeur implements Escouade {
                 }
                 c.preparer(f.tenue, porte, local, ReglagesSoldats.butin(ordres.butin.isEmpty() ? f.r.butin() : ordres.butin), alea);
                 c.moveTo(pose.x, pose.y, pose.z, s.yBodyRot, 0);
+                c.gardiens = this;
                 niveau.addFreshEntity(c);
                 corps.add(c);
             }
@@ -323,6 +324,38 @@ public final class EscouadeServeur implements Escouade {
 
     double portee() {
         return ordres.portee > 0 ? ordres.portee : difficulte.portee();
+    }
+
+    // ------------------------------------------------------------------ vol sous leur nez
+    /** Blocs : un soldat debout plus près que ça voit qu'on touche à la cargaison ou à un mort. */
+    private static final double SURVEILLE = 32;
+    /** Joueurs avertis : heure de leur dernier essai. */
+    private final Map<UUID, Long> avertis = new HashMap<>();
+
+    /**
+     * Ce joueur touche à une caisse ou au corps d'un des leurs. Vrai : il peut (personne debout près de lui, ou déjà en combat avec eux). Sinon il est
+     * averti la première fois ; s'il recommence dans les 30 s (un clic resté appuyé ne compte pas), c'est une attaque comme un tir, et il est visé.
+     */
+    public boolean toucher(ServerPlayer p) {
+        if (retiree || fini || p.isCreative() || estCible(p) || ordres.engagement == Engagement.A_VUE || !surveille(p)) return true;
+        long t = niveau.getGameTime(), avant = avertis.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2);
+        avertis.put(p.getUUID(), t);
+        if (t - avant < 10) return false;                 // le même clic, resté appuyé : chaque répétition repousse l'attente
+        if (t - avant > 600) {
+            p.displayClientMessage(Outils.t("heraliz_evenements.soldat.averti", "Les soldats te surveillent · insiste et ils tirent").withStyle(net.minecraft.ChatFormatting.RED), true);
+            return false;
+        }
+        avertis.remove(p.getUUID());
+        HeralizEvenements.LOG.info("[evenements] {} : {} touche a la cargaison ou a un corps malgre l'avertissement, il devient une cible", evenement, p.getGameProfile().getName());
+        alerter(p);
+        return true;
+    }
+
+    private boolean surveille(ServerPlayer p) {
+        for (Fiche f : hommes) {
+            if (!f.mort && !f.aBord && f.entite != null && !f.entite.isRemoved() && f.entite.distanceToSqr(p) < SURVEILLE * SURVEILLE) return true;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ cibles

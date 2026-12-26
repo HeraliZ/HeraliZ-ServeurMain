@@ -9,6 +9,8 @@ uniform float FogStart;
 uniform float FogEnd;
 uniform vec4 FogColor;
 uniform vec3 Matiere;
+// couleurs franches du terrain, posées par le module monde (ProgrammesEntites) ; 0 : rien ne change
+uniform float HzCouleur;
 
 in float vertexDistance;
 in vec4 vertexColor;
@@ -46,5 +48,6 @@ void main() {
     }
     c *= vertexColor * ColorModulator;
     c.rgb = mix(c.rgb, vec3(0.75, 0.05, 0.03) * vertexColor.rgb, Matiere.z * 0.45);
+    c.rgb += (c.rgb - dot(c.rgb, vec3(0.2126, 0.7152, 0.0722))) * HzCouleur;
     fragColor = linear_fog(c, vertexDistance, FogStart, FogEnd, FogColor);
 }
