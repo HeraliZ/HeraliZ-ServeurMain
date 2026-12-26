@@ -74,8 +74,10 @@ SECRETS = {"bunker_bois": "Bunker des Bois", "bunker_pic": "Bunker du Pic"}
 # image de la carte M (zones_construction_carte.png) : libre, trait fin (maisons isolées, routes, rails, extractions : de près seulement), grand lieu,
 # case interdite à cause d'un lieu secret seulement
 LIBRE, FIN, GRAND, SECRET = 0, 85, 170, 255
-# un conteneur ou un mur à moins de tant de blocs d'un lieu secret est à lui, même rangé dans un autre lieu (loot de l'aérodrome, « campagne »)
+# un conteneur ou un mur à moins de tant de blocs d'un lieu secret est à lui, même rangé dans un autre lieu (loot de l'aérodrome, « campagne »). Pour un grand
+# lieu, plus loin encore : sa large marge dessinerait un gros rond collé au bunker, et le cercle de l'aérodrome va jusqu'au Pic
 CHEZ_SECRET = 6
+VOISIN_MINI = 40
 
 COULEUR = {"grande": (230, 60, 60), "petit": (240, 140, 40), "village": (240, 200, 60), "maison": (200, 120, 230),
            "effet": (90, 200, 230), "neige": (210, 230, 255), "rail": (235, 235, 235)}
@@ -246,10 +248,39 @@ def sans_secrets(cercles):
         if c["nom"] in SECRETS:
             continue
         p = np.array(c["points"])
-        loin = np.abs(p[:, None] - chez[None]).max(2).min(1) > CHEZ_SECRET
+        loin = np.abs(p[:, None] - chez[None]).max(2).min(1) > (CHEZ_SECRET if c["genre"] == "maison" else VOISIN_MINI)
         if loin.any():
             out.append(dict(c, points=p[loin].tolist()))
     return out
+
+
+def voisins(secret, ouverts):
+    """Grands lieux dont la marge touche ce lieu secret ou ses abords (le rond que regarde outils/bunkers_caches.py dépasse du bâti) : [{nom, marge, distance, points}],
+    les points d'où part leur contour, le plus proche d'abord."""
+    chez, out = np.array(secret["points"]), []
+    for c in ouverts:
+        if c["genre"] == "maison":
+            continue
+        p = np.array(c["points"])
+        d = np.hypot(p[:, None, 0] - chez[None, :, 0], p[:, None, 1] - chez[None, :, 1]).min(1)
+        ordre = [i for i in np.argsort(d) if d[i] <= c["marge"] + 60]
+        if ordre:
+            out.append({"nom": c["nom"], "marge": c["marge"], "distance": int(d[ordre[0]]), "points": p[ordre].tolist()})
+    return out
+
+
+def enclave(n, cases):
+    """Taille du trou qu'un lieu secret laisse dans le voile rouge des grands lieux, s'il y est enfermé (moins de huit fois ce que le lieu occupe) ; sinon 0."""
+    im = Image.fromarray(np.where(n == GRAND, 255, 0).astype(np.uint8)).copy()        # copie : sinon en lecture seule, le remplissage se perd sans erreur
+    dedans = len({(int(i), int(j)) for i, j in cases})
+    for i, j in cases:
+        if im.getpixel((int(i), int(j))) == 0:
+            ImageDraw.floodfill(im, (int(i), int(j)), 128)
+            t = int((np.array(im) == 128).sum())
+            if t < 8 * dedans:
+                return t
+            im = im.point(lambda v: 64 if v == 128 else v)
+    return 0
 
 
 def niveaux(x0, z0, pas, m, cercles, polys, nord, rails=(), extractions=(), routes=None):
@@ -266,8 +297,13 @@ def niveaux(x0, z0, pas, m, cercles, polys, nord, rails=(), extractions=(), rout
     if (sans & ~m).any():
         raise SystemExit("[zones_construction] la carte M interdirait plus que le serveur")
     for c in cercles:
-        if c["nom"] in SECRETS and any(n[(z - z0) // pas, (x - x0) // pas] == GRAND for x, z in c["points"]):
-            raise SystemExit("[zones_construction] %s : un contour de grand lieu tombe chez lui, la carte M le trahirait" % SECRETS[c["nom"]])
+        if c["nom"] in SECRETS:
+            for v in voisins(c, ouverts):
+                if v["distance"] <= v["marge"]:
+                    print("[zones_construction] %s : le contour de « %s » passe sur lui, depuis un vrai voisin à %d blocs (%s) : rien ne le trahit" % (SECRETS[c["nom"]], v["nom"], v["distance"], v["points"][0]))
+            trou = enclave(n, [((x - x0) // pas, (z - z0) // pas) for x, z in c["points"]])
+            if trou:
+                raise SystemExit("[zones_construction] %s : trou de %d cases dans le voile rouge des grands lieux, il le trahirait sur la carte M" % (SECRETS[c["nom"]], trou))
     return n
 
 
@@ -277,7 +313,7 @@ def ecrire(sortie, x0, z0, pas, m, cercles, polys, nord, rails, extractions=(), 
     Image.fromarray((m * 255).astype(np.uint8)).save(sortie / "zones_construction_masque.png", optimize=True)
     cercles_json = [{k: c[k] for k in ("nom", "genre", "x", "z", "rayon", "marge")} for c in cercles]
     donnees = {"version": 2, "masque": "zones_construction_masque.png", "carte": "zones_construction_carte.png",
-               "secrets": [{"nom": SECRETS[c["nom"]], "x": c["x"], "z": c["z"]} for c in cercles if c["nom"] in SECRETS], "x0": x0, "z0": z0, "pas": pas, "nord_z": nord, "rail": RAIL, "rails": [[round(x), round(z)] for x, z in rails], "lieux": cercles_json,
+               "secrets": [{"nom": SECRETS[c["nom"]], "x": c["x"], "z": c["z"], "voisins": voisins(c, sans_secrets(cercles))} for c in cercles if c["nom"] in SECRETS], "x0": x0, "z0": z0, "pas": pas, "nord_z": nord, "rail": RAIL, "rails": [[round(x), round(z)] for x, z in rails], "lieux": cercles_json,
                "polygones": [{"nom": p["nom"], "genre": p["genre"], "points": p["points"], "marge": p["marge"]} for p in polys]}
     if route:
         donnees["route"] = route

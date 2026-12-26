@@ -4,7 +4,8 @@
     python outils/bunkers_caches.py --verifier --crac <dossier> --fond <dossier>    ceux d'une île qu'on vient de fabriquer (ile.yml)
 
 Deux contrôles, dans le rond qui contient tout le bâti de chaque lieu secret (« secrets » de zones_construction.json) :
-  - zones_construction_carte.png : aucun contour de grand lieu (les vraies maisons voisines, en trait fin, sont permises) ;
+  - zones_construction_carte.png : aucun contour de grand lieu, sauf celui d'un vrai voisin, écrit avec le masque (« voisins » : son nom, ses points, leur
+    distance) ; les maisons voisines, en trait fin, sont permises. Un contour d'aérodrome qui passe là se verrait pareil sans le bunker ;
   - vue du ciel : ses couleurs se retrouvent juste autour, et aucune dalle grise d'un seul tenant (béton, toit) ; les rochers sont beiges et mêlés.
 Le 24/12, le butin d'un bunker rangé dans l'aérodrome redessinait son contour, et l'héliport se voyait du ciel. Besoin : numpy et Pillow.
 """
@@ -20,6 +21,7 @@ DEPOT = Path(__file__).resolve().parent.parent
 CRAC = DEPOT / "serveur/config/crac"
 FOND = DEPOT / "modules/monde/src/client/resources/assets/heraliz_carte/carte"
 GRAND = 170           # contour de grand lieu dans l'image de la carte (outils/zones_construction.py)
+VOISIN_MINI = 40      # blocs : comme dans outils/zones_construction.py
 AUTOUR = 60           # blocs de nature comparés autour du rond
 PAS = 12              # deux couleurs à moins d'un pas sont la même
 ETRANGERES = 0.6      # % de points sans pareil autour : au-delà, quelque chose de construit se voit
@@ -43,10 +45,22 @@ def contours(crac, j):
     masque = np.array(Image.open(crac / j["masque"]).convert("L")) > 127
     if carte.shape != masque.shape or not ((carte > 0) == masque).all():
         fautes.append("l'image de la carte et le masque du serveur ne sont pas du même calcul : relancer outils/zones_construction.py")
+    voisins = {(s["x"], s["z"]): s.get("voisins", []) for s in j.get("secrets", [])}
     for nom, x, z, r in secrets(j):
-        n = int((rond(j["x0"], j["z0"], carte.shape[1], carte.shape[0], j["pas"], x, z, r) & (carte == GRAND)).sum())
+        reste = rond(j["x0"], j["z0"], carte.shape[1], carte.shape[0], j["pas"], x, z, r) & (carte == GRAND)
+        for v in voisins[x, z]:
+            if v["distance"] < VOISIN_MINI:
+                fautes.append("%s : « %s » a un point à %d blocs de lui (%d au moins), sans doute au bunker" % (nom, v["nom"], v["distance"], VOISIN_MINI))
+                continue
+            for a, b in v["points"]:
+                reste &= ~rond(j["x0"], j["z0"], carte.shape[1], carte.shape[0], j["pas"], a, b, v["marge"] + 2 * j["pas"])
+        n = int(reste.sum())
         if n:
-            fautes.append("%s : %d case(s) de contour de grand lieu chez lui, envoyées aux joueurs" % (nom, n))
+            c, l = np.nonzero(reste)[1].mean(), np.nonzero(reste)[0].mean()
+            px, pz = j["x0"] + j["pas"] * c, j["z0"] + j["pas"] * l
+            pres = min((((q["x"] - px) ** 2 + (q["z"] - pz) ** 2) ** 0.5 - q["rayon"], q["nom"]) for q in j["lieux"] if q["genre"] != "maison" and (q["x"], q["z"]) != (x, z))
+            fautes.append("%s : %d case(s) de contour de grand lieu chez lui sans voisin qui les explique, vers (%d, %d), à %d blocs de son milieu ; grand lieu le plus proche : %s"
+                          % (nom, n, px, pz, ((px - x) ** 2 + (pz - z) ** 2) ** 0.5, pres[1]))
     return fautes
 
 
