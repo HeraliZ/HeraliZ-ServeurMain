@@ -6,11 +6,13 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -72,10 +74,30 @@ final class NavigationZombie extends GroundPathNavigation {
     @Nullable
     public Path createPath(Entity e, int precision) {
         Path p = super.createPath(e, precision);
+        if (p == null || p.canReach()) return p;
         // arrivé assez près pour frapper (joueur collé à un meuble) : rien à chercher de plus
-        if (p == null || p.canReach() || p.getDistToTarget() <= 2.0F || ZombiesConfig.RECHERCHE_LARGE.get() <= 0) return p;
-        Path q = CheminsZombies.large(mob, e, () -> chercherLoin(p.getTarget(), precision));
-        return q != null ? q : p;
+        if (p.getDistToTarget() > 2.0F && ZombiesConfig.RECHERCHE_LARGE.get() > 0) {
+            Path q = CheminsZombies.large(mob, e, () -> chercherLoin(p.getTarget(), precision));
+            if (q != null) return q;
+        }
+        return ZombiesConfig.ATTENDRE.get() && auPlusPres(p) ? surPlace(p) : p;
+    }
+
+    /**
+     * Cible hors d'atteinte (base fermée, toit) et zombie déjà rendu à peu près là où son chemin s'arrête : il n'a plus rien à gagner à
+     * marcher. Avant, il repartait chaque seconde vers le même point, bousculé par les autres : une horde qui piétine en rond devant un
+     * mur (essai du 26/12 : 1,2 bloc par seconde devant une base).
+     */
+    private boolean auPlusPres(Path p) {
+        if (!mob.onGround() || p.getNodeCount() > 6 || p.getEndNode() == null) return false;
+        double dx = p.getEndNode().x + 0.5 - mob.getX(), dz = p.getEndNode().z + 0.5 - mob.getZ();
+        return dx * dx + dz * dz <= 9.0 && Math.abs(p.getEndNode().y - mob.getY()) <= 1.5;
+    }
+
+    /** Un chemin d'un seul point, sous ses pieds : l'attaque continue (il regarde sa cible et frappe si elle passe à portée), lui reste là. */
+    private Path surPlace(Path p) {
+        BlockPos ici = mob.blockPosition();
+        return new Path(List.of(new Node(ici.getX(), ici.getY(), ici.getZ())), p.getTarget(), false);
     }
 
     /** La même recherche avec plus de cases et une marche plus longue (Minecraft : jamais plus loin que la portée de suivi, 35 pas). */

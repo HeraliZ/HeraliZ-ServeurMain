@@ -123,12 +123,23 @@ final class EssaiZombies {
         ZombiesConfig.TERRAIN_PRECIS.set(oui);
         ZombiesConfig.CHEMINS_LEGERS.set(oui);
         ZombiesConfig.CEDER.set(oui);
+        ZombiesConfig.ATTENDRE.set(oui);
         ZombiesConfig.RECHERCHE_LARGE.set(oui ? 3.0 : 0.0);
         note("corrections " + (oui ? "allumées" : "éteintes"));
     }
 
+    /** Suite du nom des résultats quand un réglage de plus est essayé ({@code /bots zombies nage}). */
+    private static String suffixe = "";
+
+    /** Vitesse dans l'eau des prochains zombies posés (réglage {@code nage}). */
+    static void nage(double v) {
+        ZombiesConfig.NAGE.set(v);
+        suffixe = v == 1 ? "" : "_nage" + Math.round(v * 10);
+        note("nage " + v);
+    }
+
     private static String nom() {
-        return lieu.nom + (corrections == null ? "" : corrections ? "_apres" : "_avant");
+        return lieu.nom + suffixe + (corrections == null ? "" : corrections ? "_apres" : "_avant");
     }
 
     /** Un chemin calculé commence sous les pieds du zombie, un chemin copié sur un voisin commence ailleurs, une ligne droite n'a qu'un point. */

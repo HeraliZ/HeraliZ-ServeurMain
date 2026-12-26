@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.heralisz.utils.zombies.CheminsZombies;
 import fr.heralisz.utils.zombies.ZombieSurvie;
+import fr.heralisz.utils.zombies.ZombiesConfig;
 import fr.heralisz.utils.zombies.ZombiesSurvie;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,6 +41,9 @@ import java.util.Map;
  * joueur les montre, 38 blocs avec nos réglages, sans rien devant), rencontrés (24 blocs), qui l'ont pris pour cible, arrivés au
  * contact ; plus long moment sans en voir un. Un zombie resté deux secondes à moins de dix blocs, en vue, est abattu, comme le
  * ferait un joueur. Trajets : {@code config/heraliz_banc/marche_zombies.json}. Jamais sur le vrai serveur.
+ * <p>Chaque apparition est aussi relevée (un zombie né depuis moins d'une demi-seconde) : à quelle distance du joueur le plus proche, et
+ * si ce joueur pouvait la voir, c'est-à-dire à portée d'affichage, sans rien devant, dans son champ de vue. Un groupe peut rester sur
+ * place ({@code vitesse} 0) : il tourne la tête d'un quart de tour toutes les cinq secondes.
  * <p>
  * Ce qu'ils coûtent : {@code /bots zombies cout [observateur]}, {@code config/heraliz_banc/cout_zombies.json} : les mêmes bots
  * avancent lentement, et à chaque palier le nombre voulu de zombies, tous éveillés et une cible en vue, est posé autour d'eux ; durée
@@ -63,6 +67,8 @@ final class MarcheZombies {
         boolean pauses;
         /** Hauteur de départ (étage, pont) ; sinon le dessus de la carte. */
         Double y;
+        /** Blocs par tick ; sinon l'allure du fichier. */
+        Double vitesse;
     }
 
     private static final class Palier {
@@ -97,6 +103,10 @@ final class MarcheZombies {
         final Map<Integer, Integer> marques = new HashMap<>();
         final Map<Integer, Integer> pres = new HashMap<>();
         int vus, rencontres, cibles, contacts, tues, sansRien, pireSansRien, releves, autour;
+        /** Apparitions autour du groupe, celles qui se sont faites sous ses yeux, et la plus proche de lui. */
+        int nes, nesVus;
+        double nesPres = 999;
+        final java.util.Set<Integer> connus = new java.util.HashSet<>();
         final List<Integer> parMinute = new ArrayList<>();
     }
 
@@ -178,6 +188,8 @@ final class MarcheZombies {
         comptes = null;
         POSES.clear();
         fin = f.minutes * 1200;
+        // le peuplement ignore d'habitude les bots de charge : pas pour cet essai
+        if (paliers.isEmpty()) ZombiesConfig.PEUPLEMENT_BOTS.set(true);
         t = attente = 0;
         parti = false;
         actif = true;
@@ -200,7 +212,7 @@ final class MarcheZombies {
             }
             for (Suivi s : SUIVIS) {
                 boolean arret = s.g.pauses && t / 400 % 2 == 1;
-                if (!arret) s.avance += vitesse;
+                if (!arret) s.avance += s.g.vitesse != null ? s.g.vitesse : vitesse;
                 for (int i = 0; i < s.bots.size(); i++) placer(lv, s, i, false);
                 if (paliers.isEmpty() && t % RELEVE == 0) relever(lv, s);
             }
@@ -264,6 +276,12 @@ final class MarcheZombies {
         double[] h = s.hauteurs.get(i);
         if (Double.isNaN(h[0])) h[0] = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
         h[0] = sol(lv, Mth.floor(x), Mth.floor(z), h[0]);
+        if (s.g.vitesse != null && s.g.vitesse == 0) {
+            j.absMoveTo(x, h[0], z, t / 100 % 4 * 90 + i * 72, 0);
+            j.setOnGround(true);
+            j.fallDistance = 0;
+            return;
+        }
         float lacet = debut || k >= p.length - 1 ? 0 : (float) Math.toDegrees(Math.atan2(-(p[k + 1][0] - p[k][0]), p[k + 1][1] - p[k][1]));
         j.absMoveTo(x, h[0], z, lacet, 0);
         j.setOnGround(true);
@@ -320,12 +338,34 @@ final class MarcheZombies {
                 }
             }
         }
+        naissances(lv, s, affiche);
         s.releves++;
         s.autour += comptes.size();
         if (vu) s.sansRien = 0;
         else {
             s.sansRien += RELEVE;
             s.pireSansRien = Math.max(s.pireSansRien, s.sansRien);
+        }
+    }
+
+    private static void naissances(ServerLevel lv, Suivi s, double affiche) {
+        ServerPlayer un = s.bots.get(0).joueur;
+        if (un == null) return;
+        for (ZombieSurvie z : lv.getEntitiesOfClass(ZombieSurvie.class, un.getBoundingBox().inflate(100))) {
+            if (!s.connus.add(z.getId()) || z.tickCount > RELEVE) continue;
+            double d = 999;
+            boolean vu = false;
+            for (Pilote p : s.bots) {
+                ServerPlayer j = p.joueur;
+                if (j == null) continue;
+                double e = Math.hypot(z.getX() - j.getX(), z.getZ() - j.getZ());
+                d = Math.min(d, e);
+                Vec3 vers = z.getEyePosition().subtract(j.getEyePosition()).normalize();
+                vu |= e <= affiche && j.getLookAngle().dot(vers) > 0.3 && j.hasLineOfSight(z);
+            }
+            s.nes++;
+            if (vu) s.nesVus++;
+            s.nesPres = Math.min(s.nesPres, d);
         }
     }
 
@@ -442,15 +482,19 @@ final class MarcheZombies {
             o.addProperty("tues", s.tues);
             o.addProperty("autour_moyenne", Math.round(10.0 * s.autour / Math.max(1, s.releves)) / 10.0);
             o.addProperty("pire_moment_sans_voir_s", s.pireSansRien / 20);
+            o.addProperty("apparitions", s.nes);
+            o.addProperty("apparitions_vues", s.nesVus);
+            o.addProperty("apparition_la_plus_proche", Math.round(s.nesPres * 10) / 10.0);
             JsonArray a = new JsonArray();
             s.parMinute.forEach(a::add);
             o.add("rencontres_minute_par_minute", a);
             note("MARCHE " + GSON.toJson(o));
             note(String.format(Locale.ROOT, "RÉUSSI : marche %s (%d joueur%s, %d blocs en %d min) : %d zombies vus, %d rencontrés à 24 blocs, %d qui l'ont visé, %d au contact, %d abattus ; %.1f autour en moyenne ; "
-                            + "plus long moment sans en voir : %d s", s.g.nom, s.g.joueurs, s.g.joueurs > 1 ? "s" : "", Math.round(s.avance), fin / 1200, s.vus, s.rencontres, s.cibles, s.contacts, s.tues,
-                    (double) s.autour / Math.max(1, s.releves), s.pireSansRien / 20));
+                            + "plus long moment sans en voir : %d s ; %d apparitions, %d sous ses yeux, la plus proche à %.1f blocs", s.g.nom, s.g.joueurs, s.g.joueurs > 1 ? "s" : "", Math.round(s.avance), fin / 1200, s.vus, s.rencontres, s.cibles, s.contacts, s.tues,
+                    (double) s.autour / Math.max(1, s.releves), s.pireSansRien / 20, s.nes, s.nesVus, s.nesPres));
         }
         note("BILAN : marche finie, " + SUIVIS.size() + " groupes");
+        ZombiesConfig.PEUPLEMENT_BOTS.set(false);
         actif = false;
         SUIVIS.clear();
         niveau(5);

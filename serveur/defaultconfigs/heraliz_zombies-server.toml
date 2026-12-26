@@ -54,6 +54,9 @@
 	chemins_legers = false
 	#26/12 : deux zombies coinces de front dans une porte se cedent le passage. false : comme avant.
 	ceder_passage = false
+	#26/12 : devant une cible hors d'atteinte (base fermee, toit), un zombie rendu au plus pres attend sur place, tourne vers elle,
+	#au lieu de pietiner. false : comme avant.
+	attendre_au_plus_pres = false
 	#26/12 : quand un chemin n'atteint pas sa cible, une recherche tant de fois plus large (Minecraft : 1.0), au plus une tous
 	#les 5 ticks sur tout le serveur, dans le meme budget de temps ; son chemin sert a toute la horde. 0 : jamais (comme avant).
 	#Range: 0.0 ~ 8.0

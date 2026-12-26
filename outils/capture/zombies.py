@@ -24,7 +24,7 @@ LIEUX = [
     {"nom": "pont", "ici": [-1165, 68, 545]},                                                                          # pont de la nationale, garde-corps
     {"nom": "toit", "ici": [172, 80, 632], "sol": [196, 75, 640]},                                                     # toit de la station-service : hors d'atteinte
     {"nom": "trou", "ici": [213, 76, -787], "trou": 3},                                                                # au fond d'un trou de trois blocs
-    {"nom": "base", "ici": [-323, 68, 1108], "base": True},                                                            # petite base de clan, entrée sans porte
+    {"nom": "base", "ici": [-323, 68, 1108], "base": True, "sol": [-312, 68, 1108]},                                   # petite base de clan : ouverte, mais les zombies n'y entrent pas (choix du 26/12)
 ]
 
 DEBUT = [{"console": c} for c in ("gamerule doMobSpawning false", "gamerule doDaylightCycle false", "time set 5000", "weather clear", "gamemode spectator @j")] + [{"cacher_hud": True}, {"attendre": 40}]
@@ -43,9 +43,9 @@ def jouer(q, suffixe="", tout=True):
     return e + [{"attendre_niveau": 5, "max": 900}, {"attendre": 10}]
 
 
-def ecrire(nom, lisez, etapes, course):
+def ecrire(nom, lisez, etapes, course, fichiers=None):
     script = {"_lisez_moi": lisez, "options": {"carte": "carte-ile", "lot": "ile_24dec", "banc": True, "difficulte": "easy", "vue": 6, "taille": "1280x720", "largeur": 1280, "bilan": "zombies",
-              "fichiers": {"config/heraliz_banc/essai_zombies.json": {"zombies": 30, "immobile": 600, "course": course, "lieux": LIEUX}}}, "depart": 200, "etapes": DEBUT + etapes + FIN}
+              "fichiers": dict({"config/heraliz_banc/essai_zombies.json": {"zombies": 30, "immobile": 600, "course": course, "lieux": LIEUX}}, **(fichiers or {}))}, "depart": 200, "etapes": DEBUT + etapes + FIN}
     (Path(__file__).resolve().parent / "scripts" / nom).write_text(json.dumps(script, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(nom, len(etapes), "étapes")
 
@@ -56,3 +56,22 @@ ecrire("ci_zombies_1.json", ["Déplacements des zombies sur la vraie île (26/12
 ecrire("ci_zombies_2.json", ["Le même essai deux fois dans la même partie : à chaque lieu, corrections de déplacement éteintes puis allumées (environ 23 minutes). Fichiers <lieu>_avant.json et <lieu>_apres.json."],
        [e for q in LIEUX if q["nom"] not in ("maison_fermee", "base") for oui in (False, True)
         for e in [{"console": "bots zombies corrections " + str(oui).lower()}, {"attendre": 10}] + jouer(q, "_apres" if oui else "_avant", False)], 300)
+
+# ---- attente devant une cible hors d'atteinte, eau, joueur immobile, distance d'affichage dans une lunette
+PISTE = (213.5, 76.3, -786.5)                      # aérodrome, 75 blocs plats et dégagés vers l'est
+FUSIL = ('item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\\"tacz:aiawp\\",GunCurrentAmmoCount:5,GunFireMode:\\"SEMI\\",HasBulletInBarrel:1b,'
+         'AttachmentSCOPE:{id:\\"tacz:attachment\\",Count:1b,tag:{AttachmentId:\\"tacz:scope_lpvo_1_6\\"}}}').replace('\\\\"', '"').replace('\\"', '"')
+rang = [(d, (k % 5 - 2) * 1.6) for k, d in enumerate(range(28, 73, 2))]
+vue = [{"console": "gamemode creative @j"}, {"console": "execute in minecraft:overworld run tp @j %.1f %.1f %.1f -90 0" % PISTE}, {"attendre": 200}]
+vue += [{"console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie %.1f 76.3 %.1f {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}" % (PISTE[0] + d, PISTE[2] + z)} for d, z in rang]
+vue += [{"attendre": 60}] + [{"entites": "affiches_a_moins_de_%d" % r, "rayon": r} for r in (30, 34, 36, 38, 39, 40, 42, 44, 48, 60, 80)] + [{"regard": [-90, 1]}, {"attendre": 10}, {"capture": "affichage_oeil_nu"}]
+vue += [{"console": FUSIL}, {"attendre": 60}, {"appui": "key.tacz.aim.desc", "ticks": 80}, {"attendre": 50}, {"entites": "affiches_dans_la_lunette", "rayon": 90}, {"capture": "affichage_lunette"}, {"attendre": 50}]
+vue += [{"console": "kill @e[type=heralisz_utils:zombie_survie]"}, {"console": "item replace entity @j weapon.mainhand with air"}, {"console": "gamemode spectator @j"}, {"attendre": 20}]
+eau = [{"console": "bots zombies corrections true"}, {"console": "bots zombies nage 2.6"}, {"attendre": 10}] + jouer(next(q for q in LIEUX if q["nom"] == "plage"), "_nage", False) + [{"console": "bots zombies nage 1"}]
+fixes = [{"nom": n, "joueurs": k, "vitesse": 0, "points": [[x, z], [x + 4, z]]} for n, k, x, z in (("piste_seul", 1, 213.5, -786.5), ("foret_seul", 1, 520.0, 900.0), ("nationale_seul", 1, 726.7, -307.5), ("champ_a_cinq", 5, 1165.0, 1407.0),
+                                                                                              ("rue_a_cinq", 5, -330.0, 1480.0))]
+immobiles = [{"console": "bots zombies marcher @j"}, {"attendre_niveau": 0, "max": 200}, {"attendre_niveau": 5, "max": 13000}, {"attendre": 20}]
+ecrire("ci_zombies_3.json", ["Distance d'affichage des zombies à l'œil nu et dans une lunette ; attente devant une base, un toit, une maison fermée, corrections éteintes puis allumées ; plage avec nage 2,6 ; huit minutes de joueurs immobiles à découvert "
+                             "(où apparaissent les zombies, et sous leurs yeux ou non). Environ 20 minutes."],
+       vue + [e for n in ("base", "toit", "maison_fermee") for oui in (False, True) for e in [{"console": "bots zombies corrections " + str(oui).lower()}, {"attendre": 10}]
+              + jouer(next(q for q in LIEUX if q["nom"] == n), "_apres" if oui else "_avant", False)] + eau + immobiles, 0, {"config/heraliz_banc/marche_zombies.json": {"minutes": 8, "groupes": fixes}})

@@ -20,7 +20,7 @@ public final class ZombiesConfig {
     public static final ForgeConfigSpec.DoubleValue IA_CHEMINS;
     // budget et partage des chemins (voir CheminsZombies), niveaux d'IA selon la distance (IaZombies)
     public static final ForgeConfigSpec.IntValue CHEMINS_BUDGET, LOD_PROCHE, LOD_MOYEN, LOD_SOMMEIL;
-    public static final ForgeConfigSpec.BooleanValue CHEMINS_PARTAGE, CHEMINS_PRECIS, TERRAIN_PRECIS, CHEMINS_LEGERS, CEDER;
+    public static final ForgeConfigSpec.BooleanValue CHEMINS_PARTAGE, CHEMINS_PRECIS, TERRAIN_PRECIS, CHEMINS_LEGERS, CEDER, ATTENDRE;
     public static final ForgeConfigSpec.DoubleValue RECHERCHE_LARGE, NAGE;
     public static final ForgeConfigSpec.DoubleValue CHEMINS_BUDGET_MS;
     // chemin gardé vers une cible loin ou hors d'atteinte (voir NavigationZombie), Zombie Awareness (SensAwareness)
@@ -107,6 +107,8 @@ public final class ZombiesConfig {
                         "de son temps. Un zombie n'entre toujours ni dans le feu ni dans un cactus, mais peut passer a cote. false : comme avant.")
                 .define("chemins_legers", false);
         CEDER = b.comment("26/12 : deux zombies coinces de front dans une porte se cedent le passage. false : comme avant.").define("ceder_passage", false);
+        ATTENDRE = b.comment("26/12 : devant une cible hors d'atteinte (base fermee, toit), un zombie rendu au plus pres attend sur place, tourne vers elle, au lieu",
+                        "de pietiner. false : comme avant.").define("attendre_au_plus_pres", false);
         RECHERCHE_LARGE = b.comment("26/12 : quand un chemin n'atteint pas sa cible, une recherche tant de fois plus large (Minecraft : 1.0), au plus une tous",
                         "les 5 ticks sur tout le serveur, dans le meme budget de temps ; son chemin sert a toute la horde. 0 : jamais (comme avant).")
                 .defineInRange("recherche_large", 0.0, 0.0, 8.0);
