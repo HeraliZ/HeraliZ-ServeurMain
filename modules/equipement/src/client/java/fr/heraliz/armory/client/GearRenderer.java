@@ -169,6 +169,9 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
             return;
         }
         lodFrac = 1.0F;
+        if ("mask".equals(piece.slot())) {
+            sousCasque(layers.head() && !baseModel.hat.visible);
+        }
         if (layers.ghillie() == null) {
             overClothes(layers.chestOv());
             return;
@@ -208,6 +211,13 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
         hide(model, "armorBody_back", layers.vest() || layers.back());
         hide(model, "armorRightArm_band", layers.armband());
         hide(model, "armorRightArm_bandshort", !layers.armband());
+    }
+
+    /** Masque à gaz : sous un casque (cheveux cachés), la cagoule et le harnais collent à la tête au lieu de traverser le casque. */
+    private void sousCasque(boolean casque) {
+        BakedGeoModel model = getGeoModel().getBakedModel(getGeoModel().getModelResource(animatable));
+        hide(model, "armorHead_libre", casque);
+        hide(model, "armorHead_casque", !casque);
     }
 
     private static void hide(BakedGeoModel model, String bone, boolean hidden) {
