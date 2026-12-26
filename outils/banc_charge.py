@@ -636,6 +636,8 @@ def banc(a):
         opts = ["-Xms%dM" % tas, "-Xmx%dM" % tas] + AIKAR + [
             "-Xlog:gc:file=%s:timemillis,uptime:filecount=0" % gc_log.relative_to(d).as_posix(),
             "-Xlog:safepoint:file=%s:timemillis,uptime:filecount=0" % arrets_log(gc_log).relative_to(d).as_posix(),
+            # nomme, dans console.log, le fil qui fait attendre un arrêt de Java plus de 40 ms (26/12 : une quarantaine en 12 min)
+            "-XX:+SafepointTimeout", "-XX:SafepointTimeoutDelay=40",
             "-Dheraliz.essai.sansAuthme=true", "-Dfile.encoding=UTF-8"]
         env = environnement(a.java)
         env["JDK_JAVA_OPTIONS"] = " ".join(opts)
@@ -866,6 +868,10 @@ def table_arrets(o, longs, nombre):
         for t, cause, attente, total in sorted(longs, key=lambda x: -x[3])[:15]:
             o.append("| %s | %s | %.1f | %.1f |" % (time.strftime("%H:%M:%S", time.gmtime(t / 1000)), cause, attente, total))
         o.append("")
+        mesure = sum(1 for x in longs if x[1] == "ThreadDump")
+        if mesure:
+            o += ["« ThreadDump » (%d fois) : arrêts demandés par le relevé du banc lui-même (`/diag profil`), pas par le jeu ; sans mesure, le serveur ne les a pas."
+                  % mesure, ""]
 
 
 def ok(b):
