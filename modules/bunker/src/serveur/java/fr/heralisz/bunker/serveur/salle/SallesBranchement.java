@@ -13,6 +13,11 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 public final class SallesBranchement {
    private SallesBranchement() {}
 
+   /** La porte d'un bunker vient de s'ouvrir avec une carte : son butin est rempli une fois ({@link LootSalles#remplirBunker}). */
+   public static int bunkerOuvert(ServerLevel l, net.minecraft.core.BlockPos porte, int delaiMinutes, int ouverteMinutes) {
+      return LootSalles.remplirBunker(l, porte, delaiMinutes, ouverteMinutes);
+   }
+
    public static void brancher() {
       SallesPont.REGLES = new SallesServeur();
       MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> CommandesSalle.enregistrer(e.getDispatcher()));

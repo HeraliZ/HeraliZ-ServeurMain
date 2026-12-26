@@ -48,6 +48,31 @@ final class SallesServeur implements SallesPont.Regles {
       }
    }
 
+   /**
+    * Salle déjà fouillée et pas encore rechargée : minutes restantes. La carte passe quand même si quelqu'un est dedans, si la
+    * porte est encore tenue ouverte, ou s'il reste au moins la moitié des conteneurs pleins (visite courte).
+    */
+   @Override
+   public Component refus(Level level, BlockPos lecteur, AccessLevel niveau) {
+      if (!(level instanceof ServerLevel sl)) return null;
+      SallesMonde m = SallesMonde.get(sl);
+      if (m.salles.isEmpty()) return null;
+      long now = sl.getGameTime(), reste = 0L;
+      List<DoorBlockEntity> portes = KeycardDoors.doorsNear(sl, lecteur, niveau);
+      for (SallesMonde.Salle s : m.salles.values()) {
+         boolean sienne = false;
+         for (DoorBlockEntity d : portes) sienne |= s.portes.contains(d.getBlockPos());
+         if (!sienne) continue;
+         if (s.occupee || s.tenue || s.rechargeA < 0 || now >= s.rechargeA) return null;
+         int[] e = LootSalles.etat(sl, s.nom);                       // {conteneurs, remplis, déjà ouverts}
+         if (e == null || e[1] * 2 >= e[0]) return null;
+         reste = Math.max(reste, s.rechargeA - now);
+      }
+      if (reste <= 0L) return null;
+      return Component.translatableWithFallback("heralisz_bunker.salle.fouillee", "Salle déjà fouillée, retour dans %s min. Tu gardes ta carte.",
+         String.valueOf((reste + 1199L) / 1200L)).withStyle(ChatFormatting.YELLOW);
+   }
+
    @Override
    public void coin(ServerPlayer joueur, BlockPos pos, int coin) {
       if (Selections.staff(joueur)) Selections.coin(joueur, pos, coin);

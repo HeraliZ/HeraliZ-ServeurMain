@@ -11,7 +11,7 @@ public final class KeycardConfig {
    public static final ForgeConfigSpec SPEC;
    public static final ForgeConfigSpec.IntValue USES_GREEN, USES_BLUE, USES_RED, USES_BUNKER, PULSE_TICKS;
    public static final ForgeConfigSpec.IntValue ENTREE, FERMETURE, RECHARGE_GREEN, RECHARGE_BLUE, RECHARGE_RED;
-   public static final ForgeConfigSpec.IntValue BUNKER_MINUTES, BUNKER_AVERTIR;
+   public static final ForgeConfigSpec.IntValue BUNKER_MINUTES, BUNKER_AVERTIR, BUNKER_REMPLIR;
 
    static {
       ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -45,6 +45,10 @@ public final class KeycardConfig {
          .defineInRange("ouvertureMinutes", 20, 1, 1440);
       BUNKER_AVERTIR = b.comment("Secondes avant la fermeture où tout le serveur est prévenu dans le tchat (0 = jamais)")
          .defineInRange("avertirSecondes", 300, 0, 3600);
+      // 26/12 (choix du propriétaire : un bunker payé d'une carte n'est jamais vide) ; même délai que les salles rouges
+      BUNKER_REMPLIR = b.comment("Quand la porte s'ouvre avec une carte, tous les conteneurs du bunker se remplissent une fois, au plus toutes les X",
+         "minutes (temps réel, gardé après un redémarrage) ; rien n'y réapparaît tant que la porte est ouverte. 0 : jamais (butin ordinaire)")
+         .defineInRange("remplirMinutes", 240, 0, 10080);
       b.pop();
       SPEC = b.build();
    }

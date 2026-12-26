@@ -42,6 +42,16 @@ public final class SallesLoot {
         return RotationLoot.get(l).rechargerSalle(l, id);
     }
 
+    /**
+     * Remplit une fois, en entier, le lieu dont les zones commencent par {@code prefixe} (« bunker_ ») le plus près de
+     * {@code pres} : appelé par Bunker quand la porte d'un bunker s'ouvre avec une carte (26/12). {@code delaiMinutes} :
+     * temps minimal entre deux remplissages ; {@code gelMinutes} : rien n'y réapparaît pendant ce temps (porte ouverte).
+     * -> conteneurs remplis en plus, 0 : déjà rempli il y a peu, -1 : aucun lieu à moins de {@code rayon} blocs.
+     */
+    public static int remplirLieu(ServerLevel l, String prefixe, BlockPos pres, int rayon, int delaiMinutes, int gelMinutes) {
+        return RotationLoot.get(l).remplirLieu(l, prefixe, pres, rayon, 60_000L * delaiMinutes, 60_000L * gelMinutes);
+    }
+
     /** {conteneurs, conteneurs remplis, remplis déjà ouverts} de la salle id ; null si Loot ne la connaît pas. */
     @Nullable
     public static int[] etat(ServerLevel l, String id) {

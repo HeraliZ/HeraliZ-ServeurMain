@@ -32,6 +32,11 @@ public final class BunkerServeur implements BunkerPont.Regles {
    public void ouverte(ServerLevel level, BlockPos porte, String nom) {
       level.getServer().getPlayerList().broadcastSystemMessage(annonce(nom, this.ouvertureMs()), false);
       LOG.info("Porte de bunker ouverte en {} {} {} ({} min)", porte.getX(), porte.getY(), porte.getZ(), this.ouvertureMs() / 60_000L);
+      int delai = KeycardConfig.SPEC.isLoaded() ? KeycardConfig.BUNKER_REMPLIR.get() : 240;
+      if (delai > 0) {
+         int n = fr.heralisz.bunker.serveur.salle.SallesBranchement.bunkerOuvert(level, porte, delai, (int) (this.ouvertureMs() / 60_000L));
+         LOG.info("Bunker « {} » : {}", nom, n > 0 ? n + " conteneurs remplis" : n == 0 ? "déjà rempli il y a moins de " + delai + " min" : "aucune zone de loot de bunker près de la porte");
+      }
    }
 
    /** Annonce faite à tout le serveur quand la porte s'ouvre (montrée aussi au staff par /salle bunker). */

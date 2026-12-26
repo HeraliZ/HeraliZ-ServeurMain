@@ -155,6 +155,13 @@ public final class RotationLoot extends SavedData {
      * conteneur vidé quitte les actifs, et chaque conteneur ouvert après lui redonnait les points de la salle.
      */
     final Set<String> sallesOuvertes = new java.util.TreeSet<>();
+    /**
+     * Lieux remplis en entier d'un coup (26/12, bunkers : {@link #remplirLieu}) : dossier de leurs zones (« bunker_bois ») ->
+     * heures (temps réel, ms) du remplissage et jusqu'à laquelle rien n'y réapparaît (porte ouverte). Gardés avec le monde.
+     */
+    record Lieu(long rempli, long gel) {}
+
+    final Map<String, Lieu> lieux = new java.util.TreeMap<>();
     /** Actifs dont le contenu est tiré. */
     private final LongOpenHashSet tires = new LongOpenHashSet();
     /**
@@ -253,6 +260,10 @@ public final class RotationLoot extends SavedData {
             r.salles.put(c.getString("Id"), new Salle(nom, c.getLong("Min"), c.getLong("Max"), couleur));
         }
         for (Tag x : t.getList("SallesOuvertes", Tag.TAG_STRING)) r.sallesOuvertes.add(x.getAsString());
+        for (Tag x : t.getList("Lieux", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) x;
+            r.lieux.put(c.getString("Id"), new Lieu(c.getLong("Rempli"), c.getLong("Gel")));
+        }
         r.recompterActifs();
         return r;
     }
@@ -369,6 +380,15 @@ public final class RotationLoot extends SavedData {
         ListTag lo = new ListTag();
         for (String z : sallesOuvertes) lo.add(net.minecraft.nbt.StringTag.valueOf(z));
         t.put("SallesOuvertes", lo);
+        ListTag lx = new ListTag();
+        lieux.forEach((id, i) -> {
+            CompoundTag c = new CompoundTag();
+            c.putString("Id", id);
+            c.putLong("Rempli", i.rempli());
+            c.putLong("Gel", i.gel());
+            lx.add(c);
+        });
+        t.put("Lieux", lx);
         return t;
     }
 
@@ -501,8 +521,72 @@ public final class RotationLoot extends SavedData {
         Actif a = retirerActif(k);
         if (a == null || niveau == null) return;
         if (estSalle(a.zone)) return;                                   // salle à carte : rechargée par Bunker seulement
-        attentes.add(new Attente(a.zone, niveau.getGameTime() + ConfigLoot.delaiTicks(niveau.random), k));
+        long delai = ConfigLoot.delaiTicks(niveau.random);
+        Lieu lieu = lieuDe(a.zone);
+        if (lieu != null) {
+            // lieu rempli en entier (bunker) : rien ne réapparaît tant que sa porte est ouverte, ni tant qu'il lui reste
+            // au moins la part habituelle de conteneurs pleins
+            ZonesLoot.Zone z = ZonesLoot.zone(niveau.dimension(), a.zone);
+            if (z != null && actifsParZone.getInt(z.id) + attentesParZone().getInt(z.id) >= z.cible(z.taille())) {
+                setDirty();
+                return;
+            }
+            delai += Math.max(0L, (lieu.gel() - System.currentTimeMillis()) / 50L);
+        }
+        attentes.add(new Attente(a.zone, niveau.getGameTime() + delai, k));
         setDirty();
+    }
+
+    /** Lieu rempli en entier dont c'est une zone (null : zone ordinaire, cas de presque toutes). */
+    @Nullable
+    private Lieu lieuDe(String zone) {
+        if (lieux.isEmpty()) return null;
+        int i = zone.indexOf('/');
+        return i <= 0 ? null : lieux.get(zone.substring(0, i));
+    }
+
+    /**
+     * Remplit une fois tous les conteneurs du lieu dont une zone commence par {@code prefixe} et passe le plus près de
+     * {@code pres} (à {@code rayon} blocs au plus, à plat) : un bunker, quand sa grande porte s'ouvre avec une carte.
+     * Les conteneurs déjà pleins gardent leur contenu. Rien si le lieu a déjà été rempli ainsi il y a moins de
+     * {@code delaiMs} : deux cartes passées ensemble, une porte rouverte ou un redémarrage ne remplissent pas deux fois.
+     * Jusqu'à {@code gelMs} d'ici, rien n'y réapparaît. -> conteneurs remplis, 0 : trop tôt, -1 : aucun lieu ici.
+     */
+    int remplirLieu(ServerLevel l, String prefixe, BlockPos pres, int rayon, long delaiMs, long gelMs) {
+        aJour(l);
+        String lieu = null;
+        double mieux = (double) rayon * rayon;
+        Map<String, ZonesLoot.Zone> zones = ZonesLoot.zones(l.dimension());
+        for (ZonesLoot.Zone z : zones.values()) {
+            int i = z.id.indexOf('/');
+            if (i <= 0 || estSalle(z.id) || !z.id.startsWith(prefixe)) continue;
+            for (int k = 0; k < z.taille(); k++) {
+                double dx = BlockPos.getX(z.position(k)) - pres.getX(), dz = BlockPos.getZ(z.position(k)) - pres.getZ();
+                double d = dx * dx + dz * dz;
+                if (d <= mieux) {
+                    mieux = d;
+                    lieu = z.id.substring(0, i);
+                }
+            }
+        }
+        if (lieu == null) return -1;
+        long now = System.currentTimeMillis();
+        Lieu avant = lieux.get(lieu);
+        if (avant != null && now >= avant.rempli() && now - avant.rempli() < delaiMs) return 0;
+        lieux.put(lieu, new Lieu(now, now + Math.max(0L, gelMs)));
+        int n = 0;
+        for (ZonesLoot.Zone z : zones.values()) {
+            if (estSalle(z.id) || !z.id.startsWith(lieu + "/")) continue;
+            attentes.removeIf(a -> a.zone().equals(z.id));
+            for (int k = 0; k < z.taille(); k++) {
+                if (!libre(z.position(k), AUCUNE)) continue;
+                ajouterActif(z.position(k), new Actif(z.id, z.conteneur(k)));
+                n++;
+            }
+        }
+        setDirty();
+        HeralizLoot.LOG.info("Rotation : {} rempli en entier ({} conteneurs de plus)", lieu, n);
+        return n;
     }
 
     /**
@@ -895,6 +979,8 @@ public final class RotationLoot extends SavedData {
         int ajoutes = 0, retires = perimes.size();
         for (ZonesLoot.Zone z : zones.values()) {
             if (estSalle(z.id)) continue;                               // salle à carte : rien sans recharge de Bunker
+            Lieu lieu = lieuDe(z.id);                                   // bunker ouvert : garde son plein après un redémarrage
+            if (lieu != null && System.currentTimeMillis() < lieu.gel()) continue;
             int cible = z.cible(z.taille() - nbInvalides.getInt(z.id));
             LongArrayList act = parZone.getOrDefault(z.id, new LongArrayList());
             int a = act.size(), p = nbAttentes.getInt(z.id);

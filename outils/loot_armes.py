@@ -304,7 +304,8 @@ RARETE_FRAGMENTS = {"green": "epique", "blue": "legendaire", "red": "unique"}
 # la 1re carte verte ne soit pas au bout de 3 jours ») : toutes les chances x 1 000 / 850 (850, 1 700 et 3 825 conteneurs).
 HAUSSE_FRAGMENTS = 1000 / 850
 FRAGMENTS_POUR_100 = {c: {t: round(v * HAUSSE_FRAGMENTS, 4) for t, v in p.items()} for c, p in {
-    "green": {2: 0.7, 3: 0.85, 4: 0.9, 5: 0.8},
+    # 26/12 (choix du propriétaire) : morceaux de carte verte deux fois plus fréquents, partout (0,7 0,85 0,9 0,8 avant)
+    "green": {2: 1.4, 3: 1.7, 4: 1.8, 5: 1.6},
     "blue": {4: 0.35, 5: 0.42, 6: 0.5},
     "red": {5: 0.15, 6: 0.2, 7: 1.2},
 }.items()}

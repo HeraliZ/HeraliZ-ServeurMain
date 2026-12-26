@@ -1,5 +1,7 @@
 package fr.heralisz.bunker.salle;
 
+import javax.annotation.Nullable;
+import net.minecraft.network.chat.Component;
 import fr.heralisz.bunker.keycard.AccessLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +21,12 @@ public final class SallesPont {
       /** Un lecteur de cette couleur vient d'accorder l'accès : la fenêtre d'entrée de ses salles commence. */
       void accesAccorde(Level level, BlockPos lecteur, AccessLevel niveau);
 
+      /** Pourquoi ce lecteur refuserait une carte de sa couleur sans l'user (salle déjà fouillée) ; null : la carte passe. */
+      @Nullable
+      default Component refus(Level level, BlockPos lecteur, AccessLevel niveau) {
+         return null;
+      }
+
       /** Baguette du staff : coin (1 ou 2) de la sélection posé sur ce bloc. */
       void coin(ServerPlayer joueur, BlockPos pos, int coin);
    }
@@ -28,6 +36,13 @@ public final class SallesPont {
    public static boolean tenueOuverte(Level level, BlockPos porte) {
       Regles r = REGLES;
       return r != null && level != null && !level.isClientSide && r.tenueOuverte(level, porte);
+   }
+
+   /** Message à montrer si la carte ne doit pas passer (et rester intacte) ; null : elle passe. */
+   @Nullable
+   public static Component refus(Level level, BlockPos lecteur, AccessLevel niveau) {
+      Regles r = REGLES;
+      return r == null || level.isClientSide ? null : r.refus(level, lecteur, niveau);
    }
 
    public static void accesAccorde(Level level, BlockPos lecteur, AccessLevel niveau) {

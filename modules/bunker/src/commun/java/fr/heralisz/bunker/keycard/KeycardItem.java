@@ -1,5 +1,8 @@
 package fr.heralisz.bunker.keycard;
 
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
+import fr.heralisz.bunker.salle.SallesPont;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -56,6 +59,14 @@ public class KeycardItem extends Item {
          if (world.isClientSide) {
             player.displayClientMessage(Component.translatable("msg.heralisz_bunker.keycard.closer").withStyle(ChatFormatting.YELLOW), true);
          }
+         return InteractionResult.FAIL;
+      }
+      // 26/12 (choix du propriétaire) : salle déjà fouillée, pas encore rechargée -> la carte n'est ni lue ni usée
+      Component refus = world.isClientSide || reader.level != this.level || player.getAbilities().instabuild ? null : SallesPont.refus(world, ctx.getClickedPos(), this.level);
+      if (refus != null) {
+         player.getCooldowns().addCooldown(this, 20);
+         world.playSound(null, ctx.getClickedPos(), SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 0.8F, 0.8F);
+         player.displayClientMessage(refus, true);
          return InteractionResult.FAIL;
       }
       player.getCooldowns().addCooldown(this, CardReaderBlock.READ_TICKS + 20);

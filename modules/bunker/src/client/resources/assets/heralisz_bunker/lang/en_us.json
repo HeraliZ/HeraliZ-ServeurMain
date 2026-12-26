@@ -151,5 +151,6 @@
   "heralisz_bunker.salle.rechargee": "Room %1$s: %2$s container(s) refilled",
   "heralisz_bunker.salle.retiree": "Room %s removed: its containers go back to the usual loot rotation",
   "heralisz_bunker.bunker.porte.absente": "No door at %s",
-  "message.heralisz_bunker.barricade_trou": "The ground is too uneven here: there is a hole or a step under the barricade"
+  "message.heralisz_bunker.barricade_trou": "The ground is too uneven here: there is a hole or a step under the barricade",
+  "heralisz_bunker.salle.fouillee": "Room already looted, back in %s min. You keep your card."
 }

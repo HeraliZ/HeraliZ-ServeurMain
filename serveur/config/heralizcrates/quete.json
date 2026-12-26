@@ -4,7 +4,7 @@
     {
       "item": "heraliz_grades:bon",
       "count": 1,
-      "weight": 23000,
+      "weight": 19000,
       "rarity": "common",
       "name": "&7+150 hérals",
       "give_item": false,
@@ -406,25 +406,25 @@
     {
       "item": "heralisz_bunker:keycard_fragment_green_1",
       "count": 1,
-      "weight": 1000,
+      "weight": 2000,
       "rarity": "epic"
     },
     {
       "item": "heralisz_bunker:keycard_fragment_green_2",
       "count": 1,
-      "weight": 1000,
+      "weight": 2000,
       "rarity": "epic"
     },
     {
       "item": "heralisz_bunker:keycard_fragment_green_3",
       "count": 1,
-      "weight": 1000,
+      "weight": 2000,
       "rarity": "epic"
     },
     {
       "item": "heralisz_bunker:keycard_fragment_green_4",
       "count": 1,
-      "weight": 1000,
+      "weight": 2000,
       "rarity": "epic"
     },
     {

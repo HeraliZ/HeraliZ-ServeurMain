@@ -186,13 +186,13 @@ CAISSES_BETA = {
         ("soins", "commun", 2, 8, "common"), ("capsules", "jeton_1", 3, 8, "common"), ("composants", "peu_commun", 2, 8, "uncommon"),
     ],
     "quete": [
-        ("herals", 150, 23, "common"), ("herals", 300, 10, "uncommon"), ("herals", 600, 4, "rare"),
+        ("herals", 150, 19, "common"), ("herals", 300, 10, "uncommon"), ("herals", 600, 4, "rare"),
         ("grade", "rescape", 7, 0.5, "legendary"), ("grade", "traqueur", 7, 0.3, "mythic"), ("grade", "roi_de_la_zone", 7, 0.2, "mythic"),
         ("grade", "rescape", 1, 2, "rare"), ("grade", "traqueur", 1, 1, "epic"),
         ("finishers", "quete", "commun", 14, "rare"), ("finishers", "quete", "rare", 4, "legendary"),
         ("soins", "peu_commun", 1, 7, "uncommon"), ("soins", "rare", 1, 4, "rare"),
         ("composants", "peu_commun", 3, 8, "uncommon"), ("composants", "rare", 2, 5, "rare"),
-        ("fragments", "green", 4, "epic"), ("fragments", "blue", 1.5, "legendary"),
+        ("fragments", "green", 8, "epic"), ("fragments", "blue", 1.5, "legendary"),  # 26/12 : vert x 2 (4 avant), pris sur 150 hérals
         ("kit", "kit_fortune", 1, 3, "rare"), ("kit", "kit_standard", 1, 1.5, "epic"),
         ("capsules", "jeton_5", 2, 5, "uncommon"), ("cle", "quete", 1, 2, "rare"),
     ],

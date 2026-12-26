@@ -1,0 +1,803 @@
+{
+ "_aide": "Cartes (26/12) : B, salle verte vidée puis carte refusée sans être usée, et acceptée après la recharge ; A, un bunker se remplit une fois quand sa porte s'ouvre (zones T4 à T6 lues avant et après), et pas une seconde fois avec une deuxième carte. Le journal du serveur dit « rempli en entier ».",
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "vue": 6,
+  "largeur": 1280
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "effect give @j minecraft:resistance 3600 4 true"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "salle liste"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -287.5 66 1345.5 -90 7"
+  },
+  {
+   "attendre": 280
+  },
+  {
+   "regard": [
+    -90,
+    7
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "salle recharger bellerive"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "heralizloot zone \"salles_carte/bellerive\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_bunker:keycard_green"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heralisz_bunker:card_reader",
+   "rayon": 5
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "capture": "b1_carte_passe"
+  },
+  {
+   "console": "data get entity @j Inventory[{Slot:0b}]"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -282.5 66 1348.5 -90 35"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    -90,
+    35
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with minecraft:air"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heraliz_loot:",
+   "rayon": 3
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "prendre": 27
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -282.5 66 1350.5 -90 35"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    -90,
+    35
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with minecraft:air"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heraliz_loot:",
+   "rayon": 3
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "prendre": 27
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -282.5 66 1352.5 -90 35"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    -90,
+    35
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with minecraft:air"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heraliz_loot:",
+   "rayon": 3
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "prendre": 27
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -281.5 66 1348.5 90 35"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    90,
+    35
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with minecraft:air"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heraliz_loot:",
+   "rayon": 3
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "prendre": 27
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -281.5 66 1350.5 90 35"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    90,
+    35
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with minecraft:air"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heraliz_loot:",
+   "rayon": 3
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "prendre": 27
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -281.5 66 1351.5 90 35"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    90,
+    35
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with minecraft:air"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heraliz_loot:",
+   "rayon": 3
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "prendre": 27
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "heralizloot zone \"salles_carte/bellerive\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -287.5 66 1345.5 -90 7"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    -90,
+    7
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_bunker:keycard_green"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heralisz_bunker:card_reader",
+   "rayon": 5
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "b2_salle_deja_fouillee"
+  },
+  {
+   "console": "data get entity @j Inventory[{Slot:0b}]"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "b2b_porte_fermee"
+  },
+  {
+   "console": "salle recharger bellerive"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "heralizloot zone \"salles_carte/bellerive\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "viser_bloc": "heralisz_bunker:card_reader",
+   "rayon": 5
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "capture": "b3_rechargee_la_carte_passe"
+  },
+  {
+   "console": "data get entity @j Inventory[{Slot:0b}]"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -317.5 97 182.5 -90 3"
+  },
+  {
+   "attendre": 280
+  },
+  {
+   "regard": [
+    -90,
+    3
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t4\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t5\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t6\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_bunker:keycard_bunker_bois"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heralisz_bunker:card_reader",
+   "rayon": 5
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "a1_bois_ouvert"
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t4\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t5\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t6\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "data get entity @j Inventory[{Slot:0b}]"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_bunker:keycard_bunker_bois"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heralisz_bunker:card_reader",
+   "rayon": 5
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "a2_bois_deuxieme_carte"
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t4\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t5\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t6\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 307.5 132 -582.5 -90 3"
+  },
+  {
+   "attendre": 280
+  },
+  {
+   "regard": [
+    -90,
+    3
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t4\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t5\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t6\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_bunker:keycard_bunker_pic"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heralisz_bunker:card_reader",
+   "rayon": 5
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "a1_pic_ouvert"
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t4\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t5\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t6\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "data get entity @j Inventory[{Slot:0b}]"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_bunker:keycard_bunker_pic"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heralisz_bunker:card_reader",
+   "rayon": 5
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "a2_pic_deuxieme_carte"
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t4\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t5\" info"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t6\" info"
+  },
+  {
+   "attendre": 6
+  }
+ ]
+}
