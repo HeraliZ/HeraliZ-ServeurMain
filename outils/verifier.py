@@ -54,6 +54,8 @@ Contrôles :
   - trouees          : images trouées des blocs (feuillages, grillages, lettres) sans point « à moitié vide » : le jeu des joueurs
                        (Embeddium) dessine dès 0,1 d'opacité, ces points y font des taches et des liserés sombres
                        (outils/images_trouees.py --verifier) ;
+  - bunkers_caches   : les bunkers ne se repèrent ni dans le masque de construction envoyé aux joueurs, ni sur la vue du ciel de
+                       la carte M (outils/bunkers_caches.py --verifier) ;
   - polices          : une seule copie des polices DM Sans, Onest et Oswald, dans le noyau ; les polices des modules la
                        citent (outils/polices_partagees.py --verifier) ;
   - synchro          : listes envoyées par différences (liste Tab, tags de clan, liste vocale, 21/11) : les trois copies
@@ -283,6 +285,14 @@ def controles_images(choisis):
         print("[trouees] numpy ou Pillow absent : images trouées non contrôlées (à faire sur un PC)")
     else:
         code, out = lancer([str(O / "images_trouees.py"), "--verifier"])
+        if code != 0:
+            print("\n".join(l for l in out.splitlines() if l.strip()))
+            erreurs += 1
+    # bunkers cachés (24/12, décision du propriétaire) : ni leur contour dans le masque envoyé aux joueurs, ni leurs toits sur la vue du ciel
+    if not (importlib.util.find_spec("numpy") and importlib.util.find_spec("PIL")):
+        print("[bunkers_caches] numpy ou Pillow absent : bunkers cachés de la carte M non contrôlés (à faire sur un PC)")
+    else:
+        code, out = lancer([str(O / "bunkers_caches.py"), "--verifier"])
         if code != 0:
             print("\n".join(l for l in out.splitlines() if l.strip()))
             erreurs += 1

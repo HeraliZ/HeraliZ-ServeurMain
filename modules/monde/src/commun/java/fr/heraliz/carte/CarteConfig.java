@@ -10,17 +10,22 @@ public final class CarteConfig {
     }
 
     public static final ForgeConfigSpec CLIENT_SPEC;
-    public static final ForgeConfigSpec.BooleanValue TERRITOIRES, EXTRACTIONS, LIEUX, CLAN, PINGS, GRILLE;
+    public static final ForgeConfigSpec.BooleanValue CONSTRUCTION, TERRITOIRES, EXTRACTIONS, RECYCLEURS, GARES, LIEUX, CLAN, GRILLE;
+    /** Panneau de gauche ouvert (false : replié en une rangée de cases). */
+    public static final ForgeConfigSpec.BooleanValue PANNEAU;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         b.comment("HeraliZ Carte : calques (changés depuis l'écran de la carte)").push("carte");
+        CONSTRUCTION = b.comment("Où l'on ne construit pas").define("construction", true);
         TERRITOIRES = b.comment("Territoires des clans").define("territoires", true);
-        EXTRACTIONS = b.comment("Zones d'extraction ouvertes").define("extractions", true);
+        EXTRACTIONS = b.comment("Zones d'extraction, ouvertes et fermées").define("extractions", true);
+        RECYCLEURS = b.comment("Recycleurs").define("recycleurs", true);
+        GARES = b.comment("Gares du train").define("gares", true);
         LIEUX = b.comment("Villes, villages et points d'intérêt").define("lieux", true);
-        CLAN = b.comment("Membres de son clan").define("clan", true);
-        PINGS = b.comment("Pings du clan").define("pings", true);
-        GRILLE = b.comment("Grille de 500 m").define("grille", true);
+        CLAN = b.comment("Membres et pings de son clan").define("clan", true);
+        GRILLE = b.comment("Grille de 500 m").define("grille", false);
+        PANNEAU = b.comment("Panneau de gauche ouvert (false : replié)").define("panneau_ouvert", true);
         b.pop();
         CLIENT_SPEC = b.build();
     }

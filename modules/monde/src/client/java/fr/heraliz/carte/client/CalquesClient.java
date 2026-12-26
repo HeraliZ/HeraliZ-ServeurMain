@@ -15,8 +15,13 @@ import java.util.concurrent.CompletableFuture;
  * est déplié à l'ouverture, sur un fil à part, et jeté à la fermeture.
  */
 final class CalquesClient {
-    /** Cases du masque (0 libre, 1 trait fin, 2 grand lieu), rangées par lignes depuis le coin nord-ouest. */
-    record Construction(int x0, int z0, int pas, int largeur, int hauteur, byte[] cases) {
+    /** Cases du masque (0 libre, 1 trait fin, 2 grand lieu), rangées par lignes depuis le coin nord-ouest, et leur tracé. */
+    record Construction(int x0, int z0, int pas, int largeur, int hauteur, byte[] cases, Interdits.Trace trace) {
+        /** Le bloc (x, z) est dans une ville ou un grand lieu interdit. */
+        boolean grandLieu(int x, int z) {
+            int i = Math.floorDiv(x - x0, pas), j = Math.floorDiv(z - z0, pas);
+            return i >= 0 && j >= 0 && i < largeur && j < hauteur && cases[j * largeur + i] == 2;
+        }
     }
 
     @Nullable
@@ -39,6 +44,7 @@ final class CalquesClient {
     static void fermer() {
         ouverte = false;
         construction = null;
+        Interdits.fermer();
     }
 
     static void recevoir(CarteNet.CalquesS2C m) {
@@ -50,8 +56,11 @@ final class CalquesClient {
     private static void deplier() {
         CarteNet.CalquesS2C m = recu;
         if (m == null || m.donnees().length == 0 || construction != null) return;
-        CompletableFuture.supplyAsync(m::cases, Util.backgroundExecutor()).thenAcceptAsync(c -> {
-            if (ouverte && recu == m && c.length > 0) construction = new Construction(m.x0(), m.z0(), m.pas(), m.largeur(), m.hauteur(), c);
+        CompletableFuture.supplyAsync(() -> {
+            byte[] c = m.cases();
+            return c.length == 0 ? null : new Construction(m.x0(), m.z0(), m.pas(), m.largeur(), m.hauteur(), c, Interdits.tracer(c, m.largeur(), m.hauteur()));
+        }, Util.backgroundExecutor()).thenAcceptAsync(c -> {
+            if (ouverte && recu == m) construction = c;
         }, Minecraft.getInstance());
     }
 

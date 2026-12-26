@@ -37,8 +37,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * armures placées cube par cube, comme avant (même image) ; « dos » : leurs faces cachées envoyées quand même (même image) ; « loin » : toutes les
  * « tous_entiers » : dans une foule, tenues entières jusqu'à 24 blocs, comme avant ; « un_palier »,
  * « deux_paliers » : les tenues des joueurs les plus proches partent d'abord ; « tableau » : à bord d'un véhicule, l'affichage d'origine de son mod
- * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant ; « craie » : barre d'objets et jauges à
- * la craie, comme avant le 24/12 au soir ({@code craie.Craie}).
+ * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant.
  */
 final class Cacher {
     private Cacher() {}
@@ -80,7 +79,6 @@ final class Cacher {
         tenuesDeLoin(noms.contains("loin"));
         ordre("fr.heraliz.vehicules.client.TableauDeBord", "actif", !noms.contains("tableau"));
         ordre("fr.heraliz.vehicules.client.JaugesABord", "actives", !noms.contains("jauges"));
-        fr.heraliz.capture.client.craie.Craie.activer(noms.contains("craie"));
         paliers(noms.contains("un_palier") ? new int[]{7} : noms.contains("deux_paliers") ? new int[]{6, 20} : new int[0]);
         pageVide(noms.contains("interface"));
     }

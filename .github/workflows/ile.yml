@@ -62,6 +62,8 @@ jobs:
         timeout-minutes: 15
         run: |
           python outils/carte_monde.py outils/ile/sorties/monde --sortie outils/ile/sorties/fond_carte --bordure -2250 -2250 2250 2250 --niveau-mer 63 --cacher outils/ile/sorties/poses.json --reseau outils/ile/routes/reseau.json
+          # pas de fond si un bunker s'y repère (l'ancien reste)
+          python outils/bunkers_caches.py --verifier --crac outils/ile/sorties/jeu/depot/serveur/config/crac --fond outils/ile/sorties/fond_carte
           tar -czf outils/ile/sorties/fond_carte.tar.gz -C outils/ile/sorties/fond_carte . && ls -la outils/ile/sorties/fond_carte.tar.gz
 
       - name: Archive et Release « carte-ile »

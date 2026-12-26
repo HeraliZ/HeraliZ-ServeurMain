@@ -38,6 +38,16 @@ public final class Echelle {
     }
 
     /**
+     * Pour un ecran dessine en pixels de Minecraft (carte du monde, 24/12) : echelle entiere, sinon les pixels n'ont pas tous la
+     * meme taille. La plus proche du canevas, un peu vers le haut : 3 en 1080p, 2 en 720p et en 854 x 480, 4 en 1440p.
+     */
+    public static void forcerEntiere(Screen ecran) {
+        Window w = Minecraft.getInstance().getWindow();
+        double s = Math.min(w.getWidth() / (double) (CANEVAS_L - 40), w.getHeight() / (double) (CANEVAS_H - 20));
+        appliquer(ecran, Math.max(1.0, Math.min(8.0, Math.floor(s + 0.6))));
+    }
+
+    /**
      * Ecran « panneau » (quetes, hotel des ventes, kits... : un panneau au milieu, pas tout le canevas), 03/11, retour du
      * proprietaire (« on doit plisser les yeux ») : meme regle que {@link #forcer(Screen)}, puis jusqu'a deux demi-crans de
      * plus (+0,5 ou +1) tant que le panneau de {@code largeur} x {@code hauteur} unites tient dans 90 % de la fenetre.

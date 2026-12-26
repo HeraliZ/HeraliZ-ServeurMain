@@ -265,6 +265,9 @@ def niveaux(x0, z0, pas, m, cercles, polys, nord, rails=(), extractions=(), rout
     n[m & ~sans] = SECRET
     if (sans & ~m).any():
         raise SystemExit("[zones_construction] la carte M interdirait plus que le serveur")
+    for c in cercles:
+        if c["nom"] in SECRETS and any(n[(z - z0) // pas, (x - x0) // pas] == GRAND for x, z in c["points"]):
+            raise SystemExit("[zones_construction] %s : un contour de grand lieu tombe chez lui, la carte M le trahirait" % SECRETS[c["nom"]])
     return n
 
 

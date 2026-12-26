@@ -2,12 +2,11 @@ package fr.heraliz.carte.client;
 
 import fr.heraliz.airstrike.client.HelicoCarte;
 import fr.heraliz.carte.CarteConfig;
+import fr.heraliz.carte.CarteNet;
 import fr.heraliz.carte.Lieu;
-import fr.heraliz.noyau.client.kit.Jauge;
-import fr.heraliz.noyau.client.kit.Pictogrammes;
+import fr.heraliz.noyau.client.kit.Echelle;
 import fr.heraliz.ping.PingType;
 import fr.heraliz.ping.client.PingsClient;
-import fr.heraliz.ping.client.gui.kit.Echelle;
 import fr.heraliz.ping.net.Paquets;
 import fr.heraliz.ping.net.PingNet;
 import fr.heralisz.utils.client.kit.SonsUi;
@@ -22,60 +21,75 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraftforge.common.ForgeConfigSpec;
 import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
- * La carte du monde, au style des écrans de clan (panneaux de verre, DM Sans, canevas 640 x 360). Version « AAA »
- * (proposition 1 « Verre » des maquettes du 16/10, validée ; icônes au trait fin sur petite pastille ronde en 2.14.1) :
- * textes lisibles (jamais moins de 7,5 unités d'interface), étiquettes avec halo qui ne se chevauchent pas, carte coupée à la bordure du monde.
+ * La carte du monde (touche M), dans le style de Minecraft (24/12, choix du propriétaire : « rester dans un truc MC ») : l'île vue du ciel, signes en pixels
+ * ({@link Pixels}), police de Minecraft ({@link Mots}), panneau de pierre qui se replie en une rangée de cases. Échelle entière : tous les pixels ont la même
+ * taille.
  * <ul>
- *     <li>Fond : vue de dessus du monde ({@link Fond}), coupée à la <b>bordure</b> : bordure du monde envoyée par le
- *     serveur, bordure écrite dans carte.json et emprise des images (la plus petite des trois). Dehors : fond sombre
- *     uni, rien d'autre ; le déplacement et le zoom ne sortent pas de la bordure. Sans image : fond neutre et message.</li>
- *     <li>Calques (panneau de gauche, chacun se coupe d'un clic) : territoires des clans (nom, état dessous, bannière ;
- *     plus aucun cercle depuis le 17/11, demande du propriétaire), extractions ouvertes, lieux nommés (villes, villages, points d'intérêt), membres de son clan, pings du
- *     clan, grille de 500 m (colonnes A, B... et lignes 1, 2... depuis le coin nord-ouest de la bordure).</li>
- *     <li>Territoires et lieux dont le centre est hors de la bordure ne sont pas montrés (zones de l'ancienne carte) :
- *     la liste dit combien, à reposer en jeu ({@code /territoire drapeau} ou {@code /territoire deplacer}).</li>
- *     <li>Le joueur : flèche dans sa direction et cône de vue. Jamais d'autres joueurs que ceux de son clan (envoyés par
- *     le serveur).</li>
- *     <li>Souris : glisser = déplacer, molette ou boutons + / − = zoom, clic = choisir une zone (fiche à droite), clic
- *     droit = marquer un point pour son clan (ping) ou retirer son propre ping. Espace = revenir sur soi ; la touche de
- *     la carte, Échap ou la croix = fermer.</li>
+ *     <li>Fond : vue du ciel ({@link Fond}), coupée à la <b>bordure</b> : bordure du monde envoyée par le serveur, bordure écrite dans carte.json et emprise des
+ *     images (la plus petite des trois). Dehors : la mer, rien d'autre ; le déplacement et le zoom ne sortent pas de la bordure.</li>
+ *     <li>Calques (panneau de gauche, chacun se coupe d'un clic, retenus d'une partie à l'autre) : où l'on ne construit pas ({@link Interdits} : villes et grands
+ *     lieux de loin, maisons isolées et routes de près), territoires des clans, extractions (vert vif : ouvertes ; éteint : fermées), recycleurs, gares, lieux,
+ *     mon clan (membres et pings), grille de 500 m.</li>
+ *     <li>Un nom ne passe jamais sous un signe ni sur un autre nom ; les villes sont toujours nommées, les autres noms viennent en s'approchant.</li>
+ *     <li>Le joueur : flèche dans sa direction. Jamais d'autres joueurs que ceux de son clan, jamais la base d'un autre clan, jamais les bunkers (ni nommés ni
+ *     entourés, sauf si le serveur les montre : {@link CalquesClient#bunkers}).</li>
+ *     <li>Souris : glisser = déplacer, molette ou boutons + / − = zoom, clic = choisir un territoire (fiche à droite), clic droit = marquer un point pour son
+ *     clan (ping) ou retirer son propre ping. Espace = revenir sur soi ; la touche de la carte ou Échap = fermer.</li>
  * </ul>
- * <p>23/12 (charte des interfaces) : titre, croix et textes des panneaux comme dans nos autres écrans ({@link Texte#net}) ; plus de
- * « Monde · … » ni de « Sans clan » (la liste des territoires prend la place) ; les noms posés sur le terrain ne changent pas.
  */
 public final class EcranCarte extends Screen {
-    private static final int TEXTE = 0xECEEF2, GRIS = 0xA3A9B5, NEUTRE = 0x6FA8FF, EXTRACTION = 0x50E6A0,
-            EXTRACTION_TEXTE = 0x7DF0B8, HELICO = 0xFF5A36, ROUGE = 0xFF6B6B, VERT = 0x5FD08A, AMBRE = 0xE8B34A, PROTEGEE = 0x7FD3FF, TENUE = 0x9AA3B2,
-            FOND = 0x07090C, VERRE = 0x0D0F14;
-    /** Géométrie (unités d'interface du canevas 640 x 360). */
-    private static final float MARGE = 8, PANNEAU_L = 176, FICHE_L = 176, LIGNE_CALQUE = 15, LIGNE_ZONE = 18, BAS_H = 22, VUE_H = 20,
-            BOUTON = 20;
-    /** Opacité des panneaux : la carte ne doit pas gêner leurs textes. */
-    private static final int VERRE_ALPHA = 224;
-    /** Marge intérieure des panneaux, espace entre les capitales (étiquettes, boutons). */
-    private static final float M = 12, ESPACE = 0.7f;
-    /**
-     * Petites étiquettes posées sur le terrain (lieux, extractions, pings, grille), en échelle des polices de 11 du kit : 7,5
-     * unités, le plancher. Les panneaux ont leurs polices à leur vraie taille ({@link Texte}).
-     */
-    private static final float S_ETIQUETTE = 0.68f;
+    private static final int BLANC = 0xFFFFFFFF, GRIS = 0xFFA8A6A0, ETEINT = 0xFF807E7A, BORD = 0xFF0E0C0C, FILET = 0xFF545250, MER = 0xFF122C52, VERT = 0xFF7FE58E, VERT_ETEINT = 0xFFB8C4BA,
+            ROUGE = 0xFFFF6B5E, AMBRE = 0xFFF2BE4E, BLEU = 0xFF8FC2FF, HELICO = 0xFFFF6A46, NEUTRE = 0x6FA8FF;
+    /** Géométrie, en pixels d'interface. */
+    private static final int MARGE = 6, PANNEAU_L = 122, CASES_L = 26, FICHE_L = 190, LIGNE = 13, CASE = 21, ENTETE = 20, CLAN_H = 32, BAS_H = 18;
     private static final int GRILLE = 500;
     private static final float K_MAX = 3f;
+    /** Pixels d'interface par bloc : en dessous, petits signes et villes seulement ; au-dessus de NOMS, tous les noms ; maisons isolées entre les deux dernières. */
+    private static final float LOIN = 0.18f, NOMS = 0.35f, FINS_0 = 0.22f, FINS_1 = 0.45f;
+    /** Un lieu à plus de tant de blocs de tout le reste, dans une zone interdite (plateforme, labo) : nommé même de loin, son contour se voit. */
+    private static final double ISOLE = 345;
     private static final float[] ECHELLES = {5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000};
     /** Bordure « par défaut » de Minecraft (immense) : au-delà, on l'ignore. */
     private static final double BORDURE_MAX = 1.0E6;
 
+    /** Calques, dans l'ordre du panneau : clé de langue, signe, réglage retenu. */
+    private enum Calque {
+        CONSTRUCTION(Pixels.MUR, CarteConfig.CONSTRUCTION), TERRITOIRES(Pixels.DRAPEAU, CarteConfig.TERRITOIRES), EXTRACTIONS(Pixels.SORTIE, CarteConfig.EXTRACTIONS),
+        RECYCLEURS(Pixels.RECYCLEUR, CarteConfig.RECYCLEURS), GARES(Pixels.GARE, CarteConfig.GARES), LIEUX(Pixels.POINT, CarteConfig.LIEUX), CLAN(Pixels.MEMBRE, CarteConfig.CLAN),
+        GRILLE(Pixels.GRILLE, CarteConfig.GRILLE);
+
+        final int signe;
+        final ForgeConfigSpec.BooleanValue reglage;
+        final String cle = "heraliz_carte.calque." + name().toLowerCase(Locale.ROOT);
+
+        Calque(int signe, ForgeConfigSpec.BooleanValue reglage) {
+            this.signe = signe;
+            this.reglage = reglage;
+        }
+    }
+
+    private static final Calque[] CALQUES = Calque.values();
+
+    /** Panneau de gauche : rangée de cases (replié), calques, ou liste des territoires. */
+    private enum Volet { CASES, CALQUES, TERRITOIRES }
+
     /** Zoom retenu d'une ouverture à l'autre pendant la partie (-1 : première ouverture). */
     private static float zoomMemo = -1f;
 
+    private final boolean[] actifs = new boolean[CALQUES.length];
+    private Volet volet = Volet.CALQUES;
     private double cx, cz, cxCible, czCible;
     private float k, kCible;
     private long derniereImage, derniereDemande;
@@ -84,26 +98,29 @@ public final class EcranCarte extends Screen {
     @Nullable
     private String selection;
     private boolean menu;
-    private float menuX, menuY;
-    private int menuMondeX, menuMondeZ;
-    private float defilement;
+    private int menuX, menuY, menuMondeX, menuMondeZ;
+    private int defilement, listeY0, listeY1, panneauY1, ficheY1;
     /** Première cible du menu « marquer ici » dans la liste de l'image. */
     private int menuDebut;
     private float ox, oy, unPixel = 1f / 3f;
-    private float listeY0, listeY1, ficheY1, basX0, basX1, basY0, vueX0;
-    private boolean territoires, extractions, lieux, clan, pings, grille;
 
+    // ---- ce que montre la carte cette image
     private List<Sources.Zone> zones = List.of();
     private int zonesHors;
     private List<Sources.Allie> allies = List.of();
     private List<Sources.Extraction> ouvertes = List.of();
+    private List<CarteNet.Point> fermees = List.of(), bunkers = List.of();
     /** Base du clan dans le monde affiché (04/11), ou null. */
-    private fr.heraliz.carte.CarteNet.BaseS2C baseIci;
+    @Nullable
+    private CarteNet.BaseS2C baseIci;
     /** Hélicoptère en vol et épaves (événement de la carte, sur la carte seulement), toujours montrés. */
     private List<HelicoCarte.Marque> helicos = List.of();
     private List<Lieu> lieuxIci = List.of();
+    private int recycleurs, gares;
     @Nullable
     private Sources.MonClan monClan;
+    @Nullable
+    private CalquesClient.Construction construction;
     @Nullable
     private Fond.Info fond;
     private boolean fondIci;
@@ -115,43 +132,38 @@ public final class EcranCarte extends Screen {
     private long heureDeJeu;
 
     /** Zone cliquable de l'image (reconstruite à chaque image ; la dernière ajoutée est au-dessus). */
-    private record Cible(float x0, float y0, float x1, float y1, Runnable action) {
+    private record Cible(int x0, int y0, int x1, int y1, Runnable action) {
         boolean dans(double x, double y) {
             return x >= x0 && x < x1 && y >= y0 && y < y1;
         }
     }
 
+    /** Texte à écrire après les formes : bord 0 = ombre d'un pixel, sinon contour de cette couleur. */
+    private record Ecrit(String texte, int x, int y, int couleur, int bord) {
+    }
+
     private final List<Cible> cibles = new ArrayList<>();
-    /** Rectangles déjà pris par une étiquette de la carte cette image (les suivantes qui les chevauchent sont omises). */
-    private final List<float[]> places = new ArrayList<>();
-    /**
-     * Étiquettes de l'image, mises en page d'abord puis dessinées en deux temps : les fonds (pastilles) puis tous les
-     * textes d'un seul envoi. Dans un envoi groupé, Minecraft ne garantit pas l'ordre entre aplats et textes : une
-     * pastille pourrait recouvrir son texte.
-     */
-    private final List<Runnable> fonds = new ArrayList<>(), textes = new ArrayList<>();
+    /** Rectangles déjà pris par un signe ou un nom (x0, y0, x1, y1). */
+    private final List<int[]> places = new ArrayList<>();
+    private final List<Ecrit> ecrits = new ArrayList<>();
+    private final Set<String> nommes = new HashSet<>();
 
     public EcranCarte() {
         super(Component.translatable("heraliz_carte.titre"));
     }
 
-    /** Avancée d'une capture dans la fiche d'une zone (jauge du noyau : elle glisse d'une valeur à l'autre). */
-    private final Jauge jaugeCapture = new Jauge();
-
     // =================================================================== ouverture, fermeture
     @Override
     protected void init() {
-        Echelle.forcer(this);
+        Echelle.forcerEntiere(this);
         unPixel = 1f / (float) minecraft.getWindow().getGuiScale();
-        ox = (PANNEAU_L + width - BOUTON) / 2f;
-        oy = (height - BAS_H - MARGE) / 2f;
         if (derniereImage == 0) {
-            territoires = CarteConfig.TERRITOIRES.get();
-            extractions = CarteConfig.EXTRACTIONS.get();
-            lieux = CarteConfig.LIEUX.get();
-            clan = CarteConfig.CLAN.get();
-            pings = CarteConfig.PINGS.get();
-            grille = CarteConfig.GRILLE.get();
+            for (Calque c : CALQUES) actifs[c.ordinal()] = c.reglage.get();
+            volet = CarteConfig.PANNEAU.get() ? Volet.CALQUES : Volet.CASES;
+        }
+        ox = milieu();
+        oy = (height - BAS_H) / 2f;
+        if (derniereImage == 0) {
             fond = Fond.info();
             fondIci = fond != null && minecraft.level != null && fond.dimension().equals(minecraft.level.dimension().location());
             limites();
@@ -174,21 +186,13 @@ public final class EcranCarte extends Screen {
     }
 
     @Override
-    public void onClose() {
-        super.onClose();
-    }
-
-    @Override
     public void removed() {
         zoomMemo = kCible;
         CalquesClient.fermer();
         Fond.fermer();
-        CarteConfig.TERRITOIRES.set(territoires);
-        CarteConfig.EXTRACTIONS.set(extractions);
-        CarteConfig.LIEUX.set(lieux);
-        CarteConfig.CLAN.set(clan);
-        CarteConfig.PINGS.set(pings);
-        CarteConfig.GRILLE.set(grille);
+        Mots.vider();
+        for (Calque c : CALQUES) c.reglage.set(actifs[c.ordinal()]);
+        CarteConfig.PANNEAU.set(volet != Volet.CASES);
         CarteConfig.CLIENT_SPEC.save();
         Echelle.restaurer();
         super.removed();
@@ -202,6 +206,10 @@ public final class EcranCarte extends Screen {
     @Override
     public void renderBackground(GuiGraphics g) {
         // le fond est dessiné par render (la carte couvre tout l'écran)
+    }
+
+    private boolean montre(Calque c) {
+        return actifs[c.ordinal()];
     }
 
     // =================================================================== projection, bordure
@@ -262,60 +270,44 @@ public final class EcranCarte extends Screen {
         return l == null || (x >= l[0] && x <= l[2] && z >= l[1] && z <= l[3]);
     }
 
-    /** Largeur et hauteur utiles pour la carte (entre le panneau de gauche, la barre du bas et les bords). */
+    /** Bord droit du panneau de gauche. */
+    private int gauche() {
+        return MARGE + (volet == Volet.CASES ? CASES_L : PANNEAU_L);
+    }
+
+    private float milieu() {
+        return Math.round((gauche() + width) / 2f);
+    }
+
     private float aireL() {
-        return width - MARGE * 3 - PANNEAU_L - BOUTON;
+        return width - gauche() - 2 * MARGE;
     }
 
     private float aireH() {
-        return height - MARGE * 3 - BAS_H;
+        return height - BAS_H - MARGE;
+    }
+
+    /** Le panneau s'ouvre ou se replie : le milieu de la carte change, le terrain ne bouge pas. */
+    private void changerVolet(Volet v) {
+        float avant = ox;
+        volet = v;
+        ox = milieu();
+        cx += (ox - avant) / k;
+        cxCible += (ox - avant) / kCible;
+        borner();
     }
 
     /** Zoom minimal : toute la carte tient à l'écran (sans limite : environ 8 km de large). */
     private float kMin() {
         double[] l = lim;
         if (l == null) return 0.05f;
-        float ajuste = (float) Math.min(aireL() / (l[2] - l[0]), aireH() / (l[3] - l[1]));
-        return Math.max(0.005f, Math.min(K_MAX, ajuste * 0.96f));
+        return Math.max(0.005f, Math.min(K_MAX, (float) Math.min(aireL() / (l[2] - l[0]), aireH() / (l[3] - l[1]))));
     }
 
-    /**
-     * Facteur d'agrandissement des marqueurs : à peine plus grands quand on zoome (0,92 en vue d'ensemble, 1,1 de près),
-     * pour garder des icônes fines et une carte peu chargée.
-     */
-    private float e() {
-        return 0.92f + zoom01() * 0.18f;
-    }
-
-    /** Fondu de 0 (z ≤ a) à 1 (z ≥ b), adouci : les marqueurs apparaissent avec le zoom au lieu de surgir. */
-    static float fondu(float z, float a, float b) {
+    /** Fondu de 0 (z ≤ a) à 1 (z ≥ b), adouci. */
+    private static float fondu(float z, float a, float b) {
         float t = Mth.clamp((z - a) / (b - a), 0f, 1f);
         return t * t * (3 - 2 * t);
-    }
-
-    /**
-     * Visibilité d'un lieu selon le zoom : les grands lieux (villes, aérodromes, bases militaires, ports, centrales) et les
-     * recycleurs de la carte (19/11 : « que les joueurs voient où ils sont ») toujours ; villages et petits points
-     * d'intérêt (usine, hôpital, gare, point) seulement quand on s'approche.
-     */
-    private float visibilite(Lieu l) {
-        return switch (l.type()) {
-            case VILLE, AERODROME, MILITAIRE, PORT, CENTRALE, RECYCLEUR -> 1f;
-            default -> fondu(zoom01(), 0.08f, 0.28f);
-        };
-    }
-
-    /** Opacité des drapeaux des territoires (seulement de près). */
-    private float visibiliteDrapeaux() {
-        return fondu(k, 0.28f, 0.40f);
-    }
-
-    /** Demi-côté des pastilles des lieux, des extractions et des drapeaux. */
-    private static final float R_LIEU = 5.2f, R_EXTRACTION = 5.8f, R_DRAPEAU = 4.4f, R_HELICO = 6.4f, R_BASE = 5.8f;
-
-    /** 0 en vue d'ensemble, 1 de près (sert à la taille des noms de villes). */
-    private float zoom01() {
-        return Mth.clamp((k - 0.1f) / 0.5f, 0f, 1f);
     }
 
     private void animer(long maintenant) {
@@ -351,12 +343,6 @@ public final class EcranCarte extends Screen {
         borner();
     }
 
-    /** Zoom autour du centre de la carte (boutons + et −). */
-    private void zoomer(float facteur) {
-        kCible = Mth.clamp(kCible * facteur, kMin(), K_MAX);
-        borner();
-    }
-
     // =================================================================== image
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
@@ -371,7 +357,6 @@ public final class EcranCarte extends Screen {
             derniereDemande = maintenant;
             Sources.demanderClans();
         }
-        // ce que montre la carte cette image
         ResourceLocation dim = minecraft.level.dimension().location();
         fond = Fond.info();
         fondIci = fond != null && fond.dimension().equals(dim);
@@ -387,118 +372,180 @@ public final class EcranCarte extends Screen {
         ouvertes = new ArrayList<>();
         for (Sources.Extraction x : Sources.extractions()) if (x.dimension().equals(dim) && dansCarte(x.x(), x.z())) ouvertes.add(x);
         helicos = List.of();
-        if (dim.equals(Level.OVERWORLD.location())) {
+        boolean ile = dim.equals(Level.OVERWORLD.location());
+        if (ile) {
             for (HelicoCarte.Marque h : HelicoCarte.marques()) {
                 if (!dansCarte(h.x(maintenant), h.z(maintenant))) continue;
                 if (helicos.isEmpty()) helicos = new ArrayList<>(2);
                 helicos.add(h);
             }
         }
+        construction = ile ? CalquesClient.construction() : null;
+        bunkers = ile ? CalquesClient.bunkers() : List.of();
+        fermees = new ArrayList<>();
+        if (ile) {
+            for (CarteNet.Point q : CalquesClient.extractions()) {
+                boolean ouverte = !dansCarte(q.x(), q.z());
+                for (Sources.Extraction x : ouvertes) ouverte |= Math.abs(x.x() - q.x()) < 4 && Math.abs(x.z() - q.z()) < 4;
+                if (!ouverte) fermees.add(q);
+            }
+        }
         lieuxIci = new ArrayList<>();
-        for (Lieu l : LieuxClient.lieux()) if (l.dimension().equals(dim) && dansCarte(l.x() + 0.5, l.z() + 0.5)) lieuxIci.add(l);
-        fr.heraliz.carte.CarteNet.BaseS2C b = BaseClient.base();
+        recycleurs = gares = 0;
+        for (Lieu l : LieuxClient.lieux()) {
+            if (!l.dimension().equals(dim) || !dansCarte(l.x() + 0.5, l.z() + 0.5)) continue;
+            lieuxIci.add(l);
+            if (l.type() == Lieu.Type.RECYCLEUR) recycleurs++;
+            else if (l.type() == Lieu.Type.GARE) gares++;
+        }
+        CarteNet.BaseS2C b = BaseClient.base();
         baseIci = b.a() && b.monde().equals(dim.toString()) && dansCarte(b.x() + 0.5, b.z() + 0.5) ? b : null;
         px = Mth.lerp(pt, p.xo, p.getX());
         pz = Mth.lerp(pt, p.zo, p.getZ());
         cap = (float) Math.toRadians(p.getViewYRot(pt) + 180f);
         heureDeJeu = minecraft.level.getGameTime();
+        dessiner(g, mx, my, maintenant);
+    }
+
+    /** Le dessin seul : tout ce qu'il montre est déjà dans les champs. */
+    private void dessiner(GuiGraphics g, int mx, int my, long maintenant) {
         if (selection != null && zone(selection) == null) selection = null;
         cibles.clear();
         places.clear();
-        fonds.clear();
-        textes.clear();
-        gr = g;
-
-        g.fill(0, 0, width, height, 0xFF000000 | FOND);
+        ecrits.clear();
+        nommes.clear();
+        g.fill(0, 0, width, height, MER);
         if (fondIci) Fond.dessiner(g, fond, ox, oy, cx, cz, k, width, height);
-
-        float e = e();
-        Icones.echelle(1f / unPixel);
-        // ---- formes
-        Formes.debut(g);
-        if (grille) grilleTraits();
-        if (extractions) extractionsFormes(e);
-        if (pings) pingsFormes(e);
-        joueurFormes(e);
-        horsCarte();
-        vignette();
-        Formes.fin();
-        // ---- icônes
-        Icones.debut(g);
-        if (territoires) drapeauxIcones(e);
-        if (lieux) lieuxIcones(e);
-        if (extractions) extractionsIcones(e);
-        helicosIcones(e, maintenant);
-        if (pings) pingsIcones(e);
-        if (clan) alliesIcones(e);
-        baseIcone(e);
-        joueurIcones(e);
-        Icones.fin();
-        // ---- bannières des clans au centre des zones
-        if (territoires) zonesBannieres(e);
-        // ---- étiquettes : mise en page (les plus importantes d'abord, les suivantes ne les recouvrent pas), puis les
-        // fonds des pastilles, puis tous les textes en un seul envoi
-        if (grille) grilleEtiquettes();
-        baseEtiquette(e);   // la première : jamais cachée par un autre nom
-        if (lieux) lieuxEtiquettes(e, true);
-        if (territoires) zonesEtiquettes(e);
-        if (lieux) lieuxEtiquettes(e, false);
-        if (extractions) extractionsEtiquettes(e);
-        if (pings) pingsEtiquettes(e);
-        if (clan) alliesEtiquettes(e);
-        for (Runnable r : fonds) r.run();
-        g.drawManaged(() -> {
-            for (Runnable r : textes) r.run();
-        });
-        // ---- panneaux
-        if (!fondIci) messageFond(g);
-        panneauGauche(g, mx, my);
-        basculeVue(g, mx, my);
-        ficheZone(g, mx, my);
-        barreBas(g, mx, my);
-        boutonsZoom(g, mx, my);
-        boussole(g);
+        CalquesClient.Construction c = montre(Calque.CONSTRUCTION) ? construction : null;
+        if (c != null) Interdits.dessiner(g, c.trace(), sx(c.x0()), sy(c.z0()), c.pas() * k, unPixel, fondu(k, FINS_0, FINS_1));
+        // ---- le terrain : signes, puis noms
+        Pixels.debut(g);
+        if (montre(Calque.GRILLE)) grille();
+        signes(maintenant);
+        Pixels.fin();
+        noms();
+        ecrire(g);
+        if (montre(Calque.TERRITOIRES)) bannieres(g);
+        // ---- panneaux, devant les noms du terrain : formes, puis textes
+        g.pose().pushPose();
+        g.pose().translate(0f, 0f, 100f);
+        Pixels.debut(g);
+        panneau(mx, my);
+        legende();
+        fiche(mx, my);
+        zoomEtEchelle(mx, my);
+        Pixels.fin();
+        coordonnees(mx, my);
+        if (!fondIci) {
+            String t = I18n.get(fond == null ? "heraliz_carte.fond.absent.titre" : "heraliz_carte.fond.autre_monde.titre");
+            mot(t, (int) ox, 30, BLANC, 0, BORD);
+        }
+        ecrire(g);
+        Sources.Zone z = selection == null ? null : zone(selection);
+        if (z != null) Sources.banniere(g, banniereDe(z), width - MARGE - FICHE_L + 8, ficheY() + 8, 12, 19);
+        if (volet == Volet.TERRITOIRES && monClan != null) Sources.banniere(g, monClan.banniere(), MARGE + 8, panneauY1 - CLAN_H + 5, 12, 19);
+        // ---- par-dessus tout
+        g.pose().translate(0f, 0f, 200f);
         if (menu) menuMarquer(g, mx, my);
-        else infobulle(g, mx, my);
+        else infobulle(g, mx, my, maintenant);
+        g.pose().popPose();
     }
 
-    // =================================================================== calques : formes
-    /**
-     * Dehors de la carte : fond sombre uni (rien au-delà de la bordure), ombre intérieure et filet clair le long du bord.
-     * Dessiné APRÈS les calques : rien ne dépasse de la bordure.
-     */
-    private void horsCarte() {
-        double[] l = lim;
-        if (l == null) return;
-        float x0 = sx(l[0]), y0 = sy(l[1]), x1 = sx(l[2]), y1 = sy(l[3]);
-        int v = 0xFF000000 | FOND;
-        Formes.rect(0, 0, width, Math.max(0, y0), v);
-        Formes.rect(0, Math.min(height, y1), width, height, v);
-        Formes.rect(0, Math.max(0, y0), Math.max(0, x0), Math.min(height, y1), v);
-        Formes.rect(Math.min(width, x1), Math.max(0, y0), width, Math.min(height, y1), v);
-        // trame discrète de points dehors (on voit que c'est « hors carte », pas un trou)
-        float pas = 12;
-        int point = 0x16FFFFFF;
-        float t = unPixel * 1.5f;
-        for (float gx = pas / 2; gx < width; gx += pas) {
-            for (float gy = pas / 2; gy < height; gy += pas) {
-                if (gx >= x0 && gx <= x1 && gy >= y0 && gy <= y1) continue;
-                Formes.rect(gx, gy, gx + t, gy + t, point);
+    /** al : -1 à gauche, 0 au milieu, 1 à droite de x ; bord 0 : ombre. */
+    private void mot(String s, int x, int y, int couleur, int al, int bord) {
+        int l = al < 0 ? 0 : Mots.largeur(font, s);
+        ecrits.add(new Ecrit(s, al < 0 ? x : al == 0 ? x - l / 2 : x - l, y, couleur, bord));
+    }
+
+    private void ecrire(GuiGraphics g) {
+        if (ecrits.isEmpty()) return;
+        g.drawManaged(() -> {
+            for (Ecrit e : ecrits) {
+                if (e.bord() == 0) Mots.ombre(g, font, e.texte(), e.x(), e.y(), e.couleur());
+                else Mots.contour(g, font, e.texte(), e.x(), e.y(), e.couleur(), e.bord());
+            }
+        });
+        ecrits.clear();
+    }
+
+    // =================================================================== le terrain : signes
+    private boolean ecran(int x, int y, int r) {
+        return x + r >= 0 && y + r >= 0 && x - r <= width && y - r <= height;
+    }
+
+    /** Pose un signe et réserve sa place (aucun nom ne passera dessous). */
+    private void signe(int n, double x, double z, int argb, int r) {
+        int X = Math.round(sx(x)), Y = Math.round(sy(z));
+        if (!ecran(X, Y, 120)) return;
+        places.add(new int[]{X - r - 1, Y - r - 1, X + r + 2, Y + r + 2});
+        if (ecran(X, Y, 8)) Pixels.signe(n, X, Y, argb);
+    }
+
+    private void signes(long maintenant) {
+        boolean loin = k < LOIN;
+        int r = loin ? 3 : 4;
+        if (montre(Calque.LIEUX) && !loin) {
+            for (Lieu l : lieuxIci) if (signeDe(l.type()) >= 0) signe(signeDe(l.type()), l.x() + 0.5, l.z() + 0.5, BLANC, l.type() == Lieu.Type.POINT ? 3 : 4);
+        }
+        if (montre(Calque.GARES)) for (Lieu l : lieuxIci) if (l.type() == Lieu.Type.GARE) signe(loin ? Pixels.GARE_P : Pixels.GARE, l.x() + 0.5, l.z() + 0.5, BLANC, r);
+        if (montre(Calque.EXTRACTIONS)) for (CarteNet.Point q : fermees) signe(loin ? Pixels.SORTIE_FERMEE_P : Pixels.SORTIE_FERMEE, q.x() + 0.5, q.z() + 0.5, BLANC, r);
+        if (montre(Calque.RECYCLEURS)) for (Lieu l : lieuxIci) if (l.type() == Lieu.Type.RECYCLEUR) signe(loin ? Pixels.RECYCLEUR_P : Pixels.RECYCLEUR, l.x() + 0.5, l.z() + 0.5, BLANC, r);
+        if (montre(Calque.EXTRACTIONS)) {
+            for (Sources.Extraction x : ouvertes) {
+                if (!loin) rond(x);
+                signe(loin ? Pixels.SORTIE_P : Pixels.SORTIE, x.x(), x.z(), BLANC, r);
             }
         }
-        // ombre intérieure et filet
-        float o = 6;
-        int a = 0x59000000, z = 0;
-        Formes.degrade(x0, y0, x1, y0 + o, a, a, z, z);
-        Formes.degrade(x0, y1 - o, x1, y1, z, z, a, a);
-        Formes.degrade(x0, y0, x0 + o, y1, a, z, z, a);
-        Formes.degrade(x1 - o, y0, x1, y1, z, a, a, z);
-        float ep = unPixel * 1.5f;
-        int c = 0x5CFFFFFF;
-        Formes.rect(x0 - ep, y0 - ep, x1 + ep, y0, c);
-        Formes.rect(x0 - ep, y1, x1 + ep, y1 + ep, c);
-        Formes.rect(x0 - ep, y0, x0, y1, c);
-        Formes.rect(x1, y0, x1 + ep, y1, c);
+        if (montre(Calque.TERRITOIRES) && !loin) {
+            for (Sources.Zone z : zones) if (z.drapeau()) signe(Pixels.DRAPEAU, z.drapeauX() + 0.5, z.drapeauZ() + 0.5, 0xFF000000 | couleurZone(z), 4);
+        }
+        for (CarteNet.Point q : bunkers) signe(Pixels.MILITAIRE, q.x() + 0.5, q.z() + 0.5, BLANC, 4);
+        for (HelicoCarte.Marque h : helicos) {
+            double hx = h.x(maintenant), hz = h.z(maintenant);
+            if (h.epave) {
+                signe(Pixels.EPAVE, hx, hz, BLANC, 4);
+                continue;
+            }
+            int X = Math.round(sx(hx)), Y = Math.round(sy(hz));
+            places.add(new int[]{X - 6, Y - 6, X + 7, Y + 7});
+            // rouge et blanc à tour de rôle : il se voit sans grossir
+            if (ecran(X, Y, 8)) Pixels.tourne(Pixels.HELICO, X + 0.5f, Y + 0.5f, (float) Math.toRadians(h.lacet() + 180f), maintenant % 900 < 450 ? HELICO : BLANC);
+        }
+        if (baseIci != null) signe(Pixels.MAISON, baseIci.x() + 0.5, baseIci.z() + 0.5, BLANC, 4);
+        if (montre(Calque.CLAN)) {
+            for (int i = 0; i < PingsClient.n; i++) signe(Pixels.PING, PingsClient.PINGS[i].x, PingsClient.PINGS[i].z, 0xFF000000 | PingsClient.PINGS[i].type.couleur, 4);
+            for (Sources.Allie a : allies) signe(Pixels.ALLIE, a.x(), a.z(), 0xFF000000 | couleurClan(), 3);
+        }
+        int X = Math.round(sx(px)), Y = Math.round(sy(pz));
+        places.add(new int[]{X - 6, Y - 6, X + 7, Y + 7});
+        if (ecran(X, Y, 8)) Pixels.tourne(Pixels.FLECHE, X + 0.5f, Y + 0.5f, cap, BLANC);
+    }
+
+    /** Signe d'un lieu du calque « Lieux » ; -1 : son nom seul, ou un autre calque. */
+    private static int signeDe(Lieu.Type t) {
+        return switch (t) {
+            case AERODROME -> Pixels.AVION;
+            case MILITAIRE -> Pixels.MILITAIRE;
+            case CENTRALE -> Pixels.ECLAIR;
+            case USINE -> Pixels.USINE;
+            case PORT -> Pixels.ANCRE;
+            case HOPITAL -> Pixels.CROIX;
+            case POINT -> Pixels.POINT;
+            default -> -1;
+        };
+    }
+
+    /** Étendue d'une extraction ouverte, en pointillés d'un pixel. */
+    private void rond(Sources.Extraction x) {
+        float r = x.rayon() * k, X = sx(x.x()), Y = sy(x.z());
+        if (r < 9 || X + r < 0 || Y + r < 0 || X - r > width || Y - r > height) return;
+        int n = Math.min(160, Math.max(12, Math.round(r * Mth.TWO_PI / 4)));
+        for (int i = 0; i < n; i++) {
+            float a = i * Mth.TWO_PI / n;
+            int u = Math.round(X + r * Mth.cos(a)), v = Math.round(Y + r * Mth.sin(a));
+            Pixels.rect(u, v, u + 2, v + 2, 0xFF0E2A18);
+            Pixels.rect(u, v, u + 1, v + 1, VERT);
+        }
     }
 
     /** Origine de la grille (colonne A, ligne 1) : coin nord-ouest de la carte, arrondi à 500 m. */
@@ -510,7 +557,7 @@ public final class EcranCarte extends Screen {
         return lim != null ? (int) Math.floor(lim[1] / GRILLE) * GRILLE : 0;
     }
 
-    private void grilleTraits() {
+    private void grille() {
         double xa = mondeX(0), xb = mondeX(width), za = mondeZ(0), zb = mondeZ(height);
         float haut = 0, bas = height, gauche = 0, droite = width;
         if (lim != null) {
@@ -519,17 +566,24 @@ public final class EcranCarte extends Screen {
             gauche = Math.max(0, sx(lim[0]));
             droite = Math.min(width, sx(lim[2]));
         }
-        int c = 0x2EFFFFFF;
-        float ep = unPixel * 1.5f;
         for (long x = (long) Math.floor(xa / GRILLE) * GRILLE; x <= xb; x += GRILLE) {
-            float X = sx(x);
-            if (X < gauche - 1 || X > droite + 1) continue;
-            Formes.rect(X - ep / 2, haut, X + ep / 2, bas, c);
+            int X = Math.round(sx(x));
+            if (X >= gauche - 1 && X <= droite + 1) Pixels.rect(X, haut, X + 1, bas, 0x40FFFFFF);
         }
         for (long z = (long) Math.floor(za / GRILLE) * GRILLE; z <= zb; z += GRILLE) {
-            float Y = sy(z);
-            if (Y < haut - 1 || Y > bas + 1) continue;
-            Formes.rect(gauche, Y - ep / 2, droite, Y + ep / 2, c);
+            int Y = Math.round(sy(z));
+            if (Y >= haut - 1 && Y <= bas + 1) Pixels.rect(gauche, Y, droite, Y + 1, 0x40FFFFFF);
+        }
+        if (lim == null) return;
+        // lettres en haut, chiffres à gauche de la carte visible
+        int gx0 = grilleX0(), gz0 = grilleZ0(), xl = (int) Math.max(gauche() + 6, gauche + 4), yl = (int) Math.max(5, haut + 4);
+        for (long x = (long) Math.floor(xa / GRILLE) * GRILLE; x <= xb; x += GRILLE) {
+            int X = Math.round(sx(x + GRILLE / 2.0));
+            if (x >= gx0 && x < lim[2] && X > xl + 8 && X < width - 6) etiquette(colonne((int) ((x - gx0) / GRILLE)), X, yl, 0xFFE4E0D6);
+        }
+        for (long z = (long) Math.floor(za / GRILLE) * GRILLE; z <= zb; z += GRILLE) {
+            int Y = Math.round(sy(z + GRILLE / 2.0));
+            if (z >= gz0 && z < lim[3] && Y > yl + 12 && Y < height - BAS_H - 8) etiquette(String.valueOf((z - gz0) / GRILLE + 1), xl + 3, Y - 4, 0xFFE4E0D6);
         }
     }
 
@@ -544,229 +598,105 @@ public final class EcranCarte extends Screen {
         return sb.toString();
     }
 
-    /** Lettres et chiffres de la grille, collés au bord haut et au bord gauche de la carte visible. */
-    private void grilleEtiquettes() {
-        if (lim == null) return;
-        int gx0 = grilleX0(), gz0 = grilleZ0();
-        double xa = mondeX(0), xb = mondeX(width), za = mondeZ(0), zb = mondeZ(height);
-        float gauche = Math.max(MARGE + PANNEAU_L + 8, sx(lim[0]) + 7), haut = Math.max(MARGE + 4, sy(lim[1]) + 8);
-        int c = Formes.argb(TEXTE, 0.85f);
-        for (long x = (long) Math.floor(xa / GRILLE) * GRILLE; x <= xb; x += GRILLE) {
-            if (x < gx0 || x >= lim[2]) continue;
-            float X = sx(x + GRILLE / 2.0);
-            if (X < gauche + 6 || X > vueX0 - 6 && haut < MARGE + VUE_H + 6 || X > width - 6) continue;
-            String lettre = colonne((int) ((x - gx0) / GRILLE));
-            textes.add(() -> Texte.etiquette(gr, font, lettre, Ui.BOLD, X, haut, c, S_ETIQUETTE, 0, false, 0.6f));
-        }
-        for (long z = (long) Math.floor(za / GRILLE) * GRILLE; z <= zb; z += GRILLE) {
-            if (z < gz0 || z >= lim[3]) continue;
-            float Y = sy(z + GRILLE / 2.0);
-            if (Y < haut + 8 || Y > height - BAS_H - MARGE - 8) continue;
-            String chiffre = String.valueOf((z - gz0) / GRILLE + 1);
-            textes.add(() -> Texte.etiquette(gr, font, chiffre, Ui.BOLD, gauche, Y, c, S_ETIQUETTE, 0, false, 0.6f));
-        }
-    }
-
-    private boolean horsEcran(float x, float y, float r) {
-        return x + r < 0 || y + r < 0 || x - r > width || y - r > height;
-    }
-
-    private int couleurZone(Sources.Zone z) {
-        return z.libre() ? NEUTRE : z.proprioCouleur();
-    }
-
-    private void extractionsFormes(float e) {
-        for (Sources.Extraction x : ouvertes) {
-            float X = sx(x.x()), Y = sy(x.z()), R = Math.max(x.rayon() * k, 7.5f * e);
-            if (horsEcran(X, Y, R + 8)) continue;
-            Formes.disque(X, Y, R, Formes.argb(EXTRACTION, 0.12f));
-            Formes.anneauPointille(X, Y, R, 0.7f, 2.2f, 1.8f, Formes.argb(EXTRACTION, 0.85f));
-        }
-    }
-
-    private void pingsFormes(float e) {
-        for (int i = 0; i < PingsClient.n; i++) {
-            PingsClient.Visuel v = PingsClient.PINGS[i];
-            float X = sx(v.x), Y = sy(v.z);
-            if (horsEcran(X, Y, 10 * e)) continue;
-            Formes.anneau(X, Y, 7f * e, 0.7f, Formes.argb(v.type.couleur, 0.5f));
-        }
-    }
-
-    private void joueurFormes(float e) {
-        float X = sx(px), Y = sy(pz);
-        Formes.cone(X, Y, 50f * e, cap, 0.9f, Formes.argb(0xFFFFFF, 0.22f));
-    }
-
-    private int couleurClan() {
-        return monClan != null ? monClan.couleur() : Ui.accent();
-    }
-
-    /** Membres du clan : petit point de la couleur du clan, liseré blanc et ombre douce (icônes lissées). */
-    private void alliesIcones(float e) {
-        int c = couleurClan();
-        for (Sources.Allie a : allies) {
-            float X = sx(a.x()), Y = sy(a.z());
-            if (horsEcran(X, Y, 6)) continue;
-            Icones.icone(Icones.OMBRE, X, Y, 4.6f * e, Formes.argb(0x000000, 0.5f));
-            Icones.icone(Icones.DISQUE, X, Y, 3.7f * e, 0xFFFFFFFF);
-            Icones.icone(Icones.DISQUE, X, Y, 2.9f * e, 0xFF000000 | c);
-        }
-    }
-
-    /** Coins de l'écran un peu assombris. */
-    private void vignette() {
-        float l = Math.min(width, height) * 0.22f;
-        int a = 0x5A000000, z = 0;
-        Formes.degrade(0, 0, width, l, a, a, z, z);
-        Formes.degrade(0, height - l, width, height, z, z, a, a);
-        Formes.degrade(0, 0, l, height, a, z, z, a);
-        Formes.degrade(width - l, 0, width, height, z, a, a, z);
-    }
-
-    // =================================================================== calques : icônes
-    private void drapeauxIcones(float e) {
-        float a = visibiliteDrapeaux();
-        if (a <= 0.01f) return;
-        for (Sources.Zone z : zones) {
-            if (!z.drapeau()) continue;
-            float X = sx(z.drapeauX() + 0.5), Y = sy(z.drapeauZ() + 0.5);
-            if (horsEcran(X, Y, 10)) continue;
-            Icones.pastille(Icones.DRAPEAU, X, Y, R_DRAPEAU * e, couleurZone(z), a);
-        }
-    }
-
-    private void lieuxIcones(float e) {
-        for (Lieu l : lieuxIci) {
-            if (l.type().texteSeul()) continue;
-            float X = sx(l.x() + 0.5), Y = sy(l.z() + 0.5);
-            if (horsEcran(X, Y, 10)) continue;
-            Icones.pastille(Icones.index(l.type().icone), X, Y, R_LIEU * e, l.type().couleur, visibilite(l));
-        }
-    }
-
-    private void extractionsIcones(float e) {
-        for (Sources.Extraction x : ouvertes) {
-            float X = sx(x.x()), Y = sy(x.z());
-            if (horsEcran(X, Y, 10)) continue;
-            Icones.pastille(Icones.SORTIE, X, Y, R_EXTRACTION * e, EXTRACTION, 1f);
-        }
-    }
-
-    /**
-     * Hélicoptère de l'événement, en direct (pictogramme vu de dessus tourné selon son cap, rouge orangé, halo qui bat) et
-     * épaves (ambre), toujours montrés, au-dessus des extractions.
-     */
-    private void helicosIcones(float e, long maintenant) {
-        for (HelicoCarte.Marque h : helicos) {
-            float X = sx(h.x(maintenant)), Y = sy(h.z(maintenant));
-            if (horsEcran(X, Y, 14)) continue;
-            if (h.epave) {
-                Icones.pastille(Icones.EPAVE, X, Y, R_HELICO * e, AMBRE, 1f);
-                continue;
-            }
-            float bat = 0.5f + 0.5f * Mth.sin((maintenant % 1600L) / 1600f * Mth.TWO_PI);
-            Icones.icone(Icones.HALO, X, Y, R_HELICO * e * (1.7f + 0.3f * bat), Formes.argb(HELICO, 0.18f + 0.14f * bat));
-            Icones.pastilleTournee(Icones.HELICO, X, Y, R_HELICO * e, (float) Math.toRadians(h.lacet() + 180f), HELICO, 1f);
-        }
-    }
-
-    /** Pings : losange de la couleur du type, fin liseré blanc et ombre douce (plus de gros contour noir). */
-    private void pingsIcones(float e) {
-        for (int i = 0; i < PingsClient.n; i++) {
-            PingsClient.Visuel v = PingsClient.PINGS[i];
-            float X = sx(v.x), Y = sy(v.z);
-            if (horsEcran(X, Y, 10)) continue;
-            Icones.icone(Icones.OMBRE, X, Y, 6f * e, Formes.argb(0x000000, 0.5f));
-            Icones.icone(Icones.LOSANGE, X, Y, 4.9f * e, Formes.argb(0xFFFFFF, 0.9f));
-            Icones.icone(Icones.LOSANGE, X, Y, 4.2f * e, 0xFF000000 | v.type.couleur);
-        }
-    }
-
-    /**
-     * Base du clan (04/11, demande du propriétaire : pour y retourner à pied sans home) : maison sur une pastille, de la
-     * couleur du clan, à la place de l'armoire. Toujours montrée (aucun calque ne la cache).
-     */
-    private void baseIcone(float e) {
-        if (baseIci == null) return;
-        float X = sx(baseIci.x() + 0.5), Y = sy(baseIci.z() + 0.5);
-        if (horsEcran(X, Y, 12)) return;
-        Icones.icone(Icones.HALO, X, Y, R_BASE * e * 1.8f, Formes.argb(couleurClan(), 0.22f));
-        Icones.pastille(Icones.MAISON, X, Y, R_BASE * e, couleurClan(), 1f);
-    }
-
-    private void baseEtiquette(float e) {
-        if (baseIci == null) return;
-        float X = sx(baseIci.x() + 0.5), Y = sy(baseIci.z() + 0.5);
-        if (horsEcran(X, Y, 60)) return;
-        etiquette(I18n.get("heraliz_carte.base"), Ui.BOLD, X, Y + R_BASE * e + 5f, Formes.argb(couleurClan(), 1f), S_ETIQUETTE, 0, false, 0.7f);
-    }
-
-    /** Le joueur : halo léger, pastille sombre au bord blanc fin et flèche dans sa direction. */
-    private void joueurIcones(float e) {
-        float X = sx(px), Y = sy(pz);
-        Icones.icone(Icones.HALO, X, Y, 9f * e, Formes.argb(0xFFFFFF, 0.22f));
-        Icones.icone(Icones.OMBRE, X, Y, 7f * e, Formes.argb(0x000000, 0.55f));
-        Icones.icone(Icones.PASTILLE, X, Y, 6.2f * e, Formes.argb(0x101319, 0.94f));
-        Icones.icone(Icones.PASTILLE_BORD, X, Y, 6.2f * e, 0xFFFFFFFF);
-        Icones.tournee(Icones.FLECHE, X, Y, 3.6f * e, cap, 0xFFFFFFFF);
-    }
-
-    private void zonesBannieres(float e) {
-        for (Sources.Zone z : zones) {
-            if (z.libre() || z.proprioBanniere() == null || k < 0.12f) continue;
-            float X = sx(z.x() + 0.5), Y = sy(z.z() + 0.5);
-            if (horsEcran(X, Y, 12) || sousPanneau(X, Y)) continue;
-            int w = Math.round(8 * e), h = Math.round(12 * e);
-            Sources.banniere(gr, z.proprioBanniere(), Math.round(X - w / 2f), Math.round(Y - 26 * e), w, h);
-        }
-    }
-
-    // =================================================================== calques : étiquettes
-    /** GuiGraphics de l'image en cours (les étiquettes sont dessinées dans un seul envoi). */
-    private GuiGraphics gr;
-
-    /** Réserve la place d'une étiquette (centre, largeur, hauteur) ; faux si elle en chevaucherait une autre. */
-    private boolean placer(float cx, float cy, float w, float h) {
-        float x0 = cx - w / 2 - 1.5f, y0 = cy - h / 2 - 0.5f, x1 = cx + w / 2 + 1.5f, y1 = cy + h / 2 + 0.5f;
-        for (float[] p : places) if (x0 < p[2] && x1 > p[0] && y0 < p[3] && y1 > p[1]) return false;
-        places.add(new float[]{x0, y0, x1, y1});
+    // =================================================================== le terrain : noms
+    private boolean libre(int x0, int y0, int x1, int y1) {
+        for (int[] p : places) if (x0 < p[2] && x1 > p[0] && y0 < p[3] && y1 > p[1]) return false;
         return true;
     }
 
-    /** Étiquette posée si la place est libre (halo sombre, centrée en (X, Y)). */
-    private boolean etiquette(String s, ResourceLocation police, float X, float Y, int argb, float echelle, float espacement,
-                              boolean capitales, float halo) {
-        // presque transparente : rien (Minecraft dessine opaque un texte d'alpha < 4)
-        if ((argb >>> 24) < 10) return false;
-        float w = Texte.largeurEtiquette(font, s, police, echelle, espacement, capitales), h = Texte.em(police) * echelle;
-        if (sousPanneau(X - w / 2, Y) || sousPanneau(X + w / 2, Y) || !placer(X, Y, w, h)) return false;
-        textes.add(() -> Texte.etiquette(gr, font, s, police, X, Y, argb, echelle, espacement, capitales, halo));
+    /** Écrit le nom, centré en x, haut des lettres en y, si la place est libre. */
+    private boolean etiquette(String s, int x, int y, int couleur) {
+        int l = Mots.largeur(font, s), x0 = x - l / 2;
+        if (!libre(x0 - 2, y - 2, x0 + l + 2, y + 9)) return false;
+        places.add(new int[]{x0 - 2, y - 2, x0 + l + 2, y + 9});
+        if (x0 + l >= 0 && x0 <= width && y + 9 >= 0 && y <= height) ecrits.add(new Ecrit(s, x0, y, couleur, BORD));
         return true;
     }
 
-    /**
-     * Noms des lieux. villes = vrai : villes seulement (posées les premières, en grandes capitales qui grossissent avec le
-     * zoom) ; faux : villages et points d'intérêt (après les territoires).
-     */
-    private void lieuxEtiquettes(float e, boolean villes) {
-        float z = zoom01();
-        for (Lieu l : lieuxIci) {
-            if ((l.type() == Lieu.Type.VILLE) != villes) continue;
-            float X = sx(l.x() + 0.5), Y = sy(l.z() + 0.5);
-            if (horsEcran(X, Y, 60)) continue;
-            switch (l.type()) {
-                case VILLE -> etiquette(l.nom(), Ui.BOLD, X, Y, 0xFFFFFFFF, (8f + 2.5f * z) / 11f, 0.8f + 0.3f * z, true, 0.9f);
-                // villages : seulement quand on s'approche, en fondu
-                case VILLAGE -> etiquette(l.nom(), Ui.BOLD, X, Y, Formes.argb(0xE1E5EC, visibilite(l)), (7.5f + 1.3f * z) / 11f, 0, false, 0.8f);
-                default -> {
-                    // nom sous l'icône : grands lieux dès la vue d'ensemble, les autres de près, toujours en fondu
-                    boolean grand = l.type() == Lieu.Type.AERODROME || l.type() == Lieu.Type.MILITAIRE || l.type() == Lieu.Type.PORT;
-                    float a = (grand ? 1f : fondu(z, 0.32f, 0.5f)) * visibilite(l);
-                    etiquette(nom(l), Ui.BOLD, X, Y + R_LIEU * e + 5f, Formes.argb(l.type().couleur, a), S_ETIQUETTE, 0, false, 0.7f);
+    /** Décalages essayés pour un nom à montrer absolument, du plus proche au plus lointain. */
+    private static final int[][] ECARTS = ecarts();
+
+    private static int[][] ecarts() {
+        List<int[]> l = new ArrayList<>();
+        for (int dy = -36; dy <= 36; dy += 6) for (int dx = -48; dx <= 48; dx += 8) l.add(new int[]{dx, dy});
+        l.sort(Comparator.comparingInt(e -> e[0] * e[0] + e[1] * e[1] * 2));
+        return l.toArray(new int[0][]);
+    }
+
+    /** Une ville est toujours nommée, au plus près de sa place ; rend la place de son nom (milieu, haut). */
+    private int[] ville(String s, int x, int y) {
+        nommes.add(s.toLowerCase(Locale.ROOT));
+        for (int[] e : ECARTS) if (etiquette(s, x + e[0], y + e[1] - 4, BLANC)) return new int[]{x + e[0], y + e[1] - 4};
+        mot(s, x, y - 4, BLANC, 0, BORD);
+        return new int[]{x, y - 4};
+    }
+
+    private void noms() {
+        boolean loin = k < LOIN, tous = k >= NOMS;
+        if (montre(Calque.LIEUX) || montre(Calque.TERRITOIRES)) {
+            for (Sources.Zone z : zones) {
+                int X = Math.round(sx(z.x() + 0.5)), Y = Math.round(sy(z.z() + 0.5));
+                if (!ecran(X, Y, 120)) continue;
+                int[] v = ville(z.nom(), X, Y);
+                boolean urgent = "CAPTURE".equals(z.etat()) || "CONTESTE".equals(z.etat());
+                // sous le nom, sinon au-dessus : une capture se voit de partout, le reste en s'approchant
+                if (montre(Calque.TERRITOIRES) && (urgent || !loin && !z.libre())) {
+                    String e = ligneEtat(z);
+                    int c = clair(couleurLigne(z));
+                    if (!etiquette(e, v[0], v[1] + 11, c) && !etiquette(e, v[0], v[1] - 11, c) && urgent) mot(e, v[0], v[1] + 11, c, 0, BORD);
                 }
             }
         }
+        if (baseIci != null) etiquette(I18n.get("heraliz_carte.base"), Math.round(sx(baseIci.x() + 0.5)), Math.round(sy(baseIci.z() + 0.5)) + 8, BLANC);
+        if (montre(Calque.LIEUX)) {
+            for (Lieu l : lieuxIci) {
+                if (l.type() == Lieu.Type.VILLE && !nommes.contains(l.nom().toLowerCase(Locale.ROOT))) ville(l.nom(), Math.round(sx(l.x() + 0.5)), Math.round(sy(l.z() + 0.5)));
+            }
+        }
+        for (CarteNet.Point q : bunkers) etiquette(q.nom(), Math.round(sx(q.x() + 0.5)), Math.round(sy(q.z() + 0.5)) + 8, BLANC);
+        if (montre(Calque.CLAN)) {
+            for (int i = 0; i < PingsClient.n; i++) {
+                PingsClient.Visuel v = PingsClient.PINGS[i];
+                etiquette(I18n.get(v.type.cle()), Math.round(sx(v.x)), Math.round(sy(v.z)) - 15, clair(v.type.couleur));
+            }
+            for (Sources.Allie a : allies) etiquette(a.nom(), Math.round(sx(a.x())), Math.round(sy(a.z())) + 7, clair(couleurClan()));
+        }
+        if (montre(Calque.EXTRACTIONS) && tous) {
+            for (Sources.Extraction x : ouvertes) {
+                int s = x.secondesRestantes(heureDeJeu);
+                etiquette(s < 0 ? x.nom() : x.nom() + " " + duree(s * 1000L), Math.round(sx(x.x())), Math.round(sy(x.z())) + 8, VERT);
+            }
+        }
+        if (montre(Calque.LIEUX)) {
+            for (Lieu l : lieuxIci) {
+                if (l.type() == Lieu.Type.VILLE || l.type() == Lieu.Type.RECYCLEUR || l.type() == Lieu.Type.GARE) continue;
+                int X = Math.round(sx(l.x() + 0.5)), Y = Math.round(sy(l.z() + 0.5));
+                boolean grand = l.type() == Lieu.Type.AERODROME || l.type() == Lieu.Type.MILITAIRE || l.type() == Lieu.Type.PORT || l.type() == Lieu.Type.CENTRALE;
+                if (nommes.contains(l.nom().toLowerCase(Locale.ROOT))) continue;
+                if (loin) {
+                    if (grand) etiquette(l.nom(), X, Y - 4, BLANC);
+                    else if (isole(l)) ville(l.nom(), X, Y + 11);
+                } else if (l.type() == Lieu.Type.VILLAGE) etiquette(l.nom(), X, Y - 4, BLANC);
+                else if (tous || grand) etiquette(l.nom(), X, Y + 8, BLANC);
+            }
+        }
+        if (!tous) return;
+        if (montre(Calque.GARES)) for (Lieu l : lieuxIci) if (l.type() == Lieu.Type.GARE) etiquette(nom(l), Math.round(sx(l.x() + 0.5)), Math.round(sy(l.z() + 0.5)) + 8, BLANC);
+        if (montre(Calque.EXTRACTIONS)) for (CarteNet.Point q : fermees) etiquette(q.nom(), Math.round(sx(q.x() + 0.5)), Math.round(sy(q.z() + 0.5)) + 8, VERT_ETEINT);
+    }
+
+    /** Lieu loin de tout et entouré d'un contour (plateforme, labo) : son nom dit pourquoi, même de loin. */
+    private boolean isole(Lieu l) {
+        if (construction == null || !construction.grandLieu(l.x(), l.z())) return false;
+        for (Sources.Zone z : zones) if (pres(l, z.x(), z.z())) return false;
+        for (Lieu q : lieuxIci) if (q != l && pres(l, q.x(), q.z())) return false;
+        for (Sources.Extraction x : ouvertes) if (pres(l, x.x(), x.z())) return false;
+        for (CarteNet.Point q : fermees) if (pres(l, q.x(), q.z())) return false;
+        return true;
+    }
+
+    private static boolean pres(Lieu l, double x, double z) {
+        return Math.hypot(x - l.x(), z - l.z()) < ISOLE;
     }
 
     /** Nom écrit d'un lieu : le sien, ou celui de son type pour un repère sans nom (19/11 : « Recycleur »). */
@@ -774,247 +704,48 @@ public final class EcranCarte extends Screen {
         return l.nom().isEmpty() ? I18n.get(l.type().cle()) : l.nom();
     }
 
-    /** Texte de la pastille d'une zone (sous son nom) et sa couleur. */
-    private String pastilleZone(Sources.Zone z) {
+    private void bannieres(GuiGraphics g) {
+        if (k < LOIN) return;
+        for (Sources.Zone z : zones) {
+            if (z.libre() || z.proprioBanniere() == null) continue;
+            int X = Math.round(sx(z.x() + 0.5)), Y = Math.round(sy(z.z() + 0.5));
+            if (ecran(X, Y, 30) && X > gauche() + 6) Sources.banniere(g, z.proprioBanniere(), X - 5, Y - 24, 10, 16);
+        }
+    }
+
+    // =================================================================== territoires : couleurs et états
+    private int couleurZone(Sources.Zone z) {
+        return z.libre() ? NEUTRE : z.proprioCouleur();
+    }
+
+    private int couleurClan() {
+        return monClan != null ? monClan.couleur() : 0x5686CE;
+    }
+
+    /** Couleur d'un clan, éclaircie si elle est trop sombre pour un texte. */
+    private static int clair(int rgb) {
+        int clarte = ((rgb >> 16 & 0xFF) * 30 + (rgb >> 8 & 0xFF) * 59 + (rgb & 0xFF) * 11) / 100;
+        return 0xFF000000 | (clarte < 120 ? Ui.mix(rgb & 0xFFFFFF, 0xFFFFFF, 0.45f) : rgb) & 0xFFFFFF;
+    }
+
+    private String ligneEtat(Sources.Zone z) {
         return switch (z.etat()) {
             case "CAPTURE" -> "[" + z.capteurTag() + "] " + Math.round(z.progression() * 100) + " %";
             case "CONTESTE" -> I18n.get("heraliz_carte.etat.contestee");
-            case "PROTEGEE" -> I18n.get("heraliz_carte.sous.protegee", z.proprioTag(), duree(z.protegeeMs()));
-            default -> z.libre() ? I18n.get("heraliz_carte.etat.libre") : "[" + z.proprioTag() + "] " + libelleEtat(z);
+            default -> "[" + z.proprioTag() + "]";
         };
     }
 
-    private int couleurPastille(Sources.Zone z) {
-        return switch (z.etat()) {
-            case "CAPTURE" -> z.capteurCouleur();
-            case "CONTESTE" -> 0xFF8080;
-            case "PROTEGEE" -> PROTEGEE;
-            default -> z.libre() ? 0xB9C8E6 : couleurZone(z);
-        };
-    }
-
-    /**
-     * Territoires : nom au centre (omis si une ville du même endroit l'a déjà écrit) et pastille d'état dessous, sur fond
-     * sombre ; « Drapeau » sous le drapeau quand on zoome.
-     */
-    private void zonesEtiquettes(float e) {
-        float z01 = zoom01();
-        for (Sources.Zone z : zones) {
-            float X = sx(z.x() + 0.5), Y = sy(z.z() + 0.5);
-            if (horsEcran(X, Y, 60)) continue;
-            int c = couleurZone(z);
-            float ad = visibiliteDrapeaux();
-            if (ad > 0.04f && z.drapeau()) {
-                etiquette(I18n.get("heraliz_carte.panneau.drapeau"), Ui.BOLD, sx(z.drapeauX() + 0.5), sy(z.drapeauZ() + 0.5) + R_DRAPEAU * e + 4.5f,
-                        Formes.argb(c, ad), S_ETIQUETTE, 0.5f, true, 0.6f);
-            }
-            etiquette(z.nom(), Ui.BOLD, X, Y, 0xFFFFFFFF, (8f + 2.5f * z01) / 11f, 0.8f + 0.3f * z01, true, 0.9f);
-            // pastille d'état : fond sombre, contour de la couleur, capitales. En vue d'ensemble, seulement les états qui
-            // demandent l'attention (capture, contestée) ; les autres apparaissent en fondu quand on s'approche
-            String s = pastilleZone(z);
-            int cs = couleurPastille(z);
-            boolean urgent = "CAPTURE".equals(z.etat()) || "CONTESTE".equals(z.etat());
-            float ap = urgent ? 1f : fondu(z01, 0.15f, 0.35f);
-            if (ap < 0.05f) continue;
-            // sous le nom (demi-hauteur du nom + 2) : avant, la pastille touchait le nom d'une ville du même endroit et
-            // n'était jamais posée
-            float w = Texte.largeurCaps(font, s, 0.5f) + 8, h = 11, py = Y + (8f + 2.5f * z01) / 2 + 2 + h / 2;
-            if (sousPanneau(X - w / 2, py) || sousPanneau(X + w / 2, py) || !placer(X, py, w, h)) continue;
-            fonds.add(() -> {
-                Ui.soft(gr, Math.round(X - w / 2), Math.round(py - h / 2), Math.round(w), Math.round(h), Formes.argb(0x0A0C10, 0.85f * ap));
-                Ui.softOutline(gr, Math.round(X - w / 2) + 1, Math.round(py - h / 2) + 1, Math.round(w) - 2, Math.round(h) - 2,
-                        Formes.argb(cs, 0.5f * ap));
-            });
-            textes.add(() -> Texte.caps(gr, font, s, X, Math.round(py - h / 2) + h / 2, Formes.argb(cs, ap), 0.5f, Texte.CENTRE));
-        }
-    }
-
-    private void extractionsEtiquettes(float e) {
-        for (Sources.Extraction x : ouvertes) {
-            float X = sx(x.x()), Y = sy(x.z());
-            if (horsEcran(X, Y, 60)) continue;
-            String t = I18n.get("heraliz_carte.extraction", x.nom());
-            int s = x.secondesRestantes(heureDeJeu);
-            if (s >= 0) t += " · " + duree(s * 1000L);
-            etiquette(t, Ui.BOLD, X, Y + Math.max(x.rayon() * k, 7.5f * e) + 5.5f, Formes.argb(EXTRACTION_TEXTE, 1f), S_ETIQUETTE, 0, false, 0.7f);
-        }
-    }
-
-    private void pingsEtiquettes(float e) {
-        for (int i = 0; i < PingsClient.n; i++) {
-            PingsClient.Visuel v = PingsClient.PINGS[i];
-            float X = sx(v.x), Y = sy(v.z);
-            if (horsEcran(X, Y, 60)) continue;
-            String t = I18n.get(v.type.cle()) + " · " + metres(Math.hypot(v.x - px, v.z - pz));
-            etiquette(t, Ui.BOLD, X, Y - 7.5f * e - 5, Formes.argb(v.type.couleur, 1f), S_ETIQUETTE, 0, false, 0.7f);
-        }
-    }
-
-    private void alliesEtiquettes(float e) {
-        for (Sources.Allie a : allies) {
-            float X = sx(a.x()), Y = sy(a.z());
-            if (horsEcran(X, Y, 60)) continue;
-            float w = Texte.largeur(font, a.nom(), Ui.BOLD, S_ETIQUETTE);
-            etiquette(a.nom(), Ui.BOLD, X + 4.8f * e + w / 2, Y, 0xFFFFFFFF, S_ETIQUETTE, 0, false, 0.7f);
-        }
-    }
-
-    // =================================================================== panneaux
-    /** Vrai si le point de l'écran tombe sous un panneau (les étiquettes de la carte n'y sont pas dessinées). */
-    private boolean sousPanneau(float x, float y) {
-        if (x < MARGE + PANNEAU_L + 4) return true;
-        if (y > basY0 - 2 && x > basX0 - 2 && x < basX1 + 2) return true;
-        if (x > vueX0 - 2 && y < MARGE + VUE_H + 2) return true;
-        if (x > width - MARGE - BOUTON - 3 && y > height - MARGE - BAS_H - 6 - 2 * BOUTON - 3) return true;
-        return selection != null && x > width - MARGE - FICHE_L - 2 && y > MARGE + VUE_H + 4 && y < ficheY1 + 2;
-    }
-
-    /** Pas d'image de la carte : son titre seul (18/11 : plus de phrase dessous, elle redisait le titre). */
-    private void messageFond(GuiGraphics g) {
-        String titre = I18n.get(fond == null ? "heraliz_carte.fond.absent.titre" : "heraliz_carte.fond.autre_monde.titre");
-        float w = Texte.largeur(font, titre, Texte.TITRE) + 32, x = ox - w / 2, y = MARGE + 34;
-        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), 28);
-        Texte.net(g, font, titre, Texte.TITRE, ox, y + 14, Formes.argb(TEXTE, 1f), Texte.CENTRE);
-    }
-
-    private static final float INTER_L = 16, INTER_H = 9;
-
-    /** Petit interrupteur Activé / Désactivé (pastille arrondie et bouton rond). */
-    private static void interrupteur(float x, float y, boolean actif, int couleur, boolean survol) {
-        float w = INTER_L, h = INTER_H, r = h / 2;
-        int fond = actif ? Formes.argb(couleur, survol ? 1f : 0.88f) : Formes.argb(0xFFFFFF, survol ? 0.16f : 0.10f);
-        Formes.rect(x + r, y, x + w - r, y + h, fond);
-        Formes.disque(x + r, y + r, r, fond);
-        Formes.disque(x + w - r, y + r, r, fond);
-        Formes.disque(actif ? x + w - r : x + r, y + r, r - 1.2f, actif ? 0xFFFFFFFF : 0xFFB4B9C3);
-    }
-
-    /** Milieu du titre d'un panneau sous son bord haut ; nom d'une carte que le staff n'a pas nommée (LieuxData). */
-    private static final float TITRE_CY = 14.9f;
-    private static final String NOM_PAR_DEFAUT = "HeraliZ";
-
-    private void panneauGauche(GuiGraphics g, int mx, int my) {
-        float x = MARGE, y = MARGE, w = PANNEAU_L, h = height - 2 * MARGE;
-        Ui.glass(g, (int) x, (int) y, (int) w, (int) h, VERRE_ALPHA);
-        float xi = x + M, xd = x + w - M;
-        // ---- en-tête : titre, nom donné à la carte par le staff (/carte nom), filet
-        Ui.titre(g, font, I18n.get("heraliz_carte.titre"), Math.round(xi), Math.round(y + 9));
-        String nom = LieuxClient.nomCarte();
-        if (!nom.isEmpty() && !nom.equals(NOM_PAR_DEFAUT)) {
-            float xn = xi + Texte.largeur(font, I18n.get("heraliz_carte.titre"), Texte.TITRE) + 8;
-            Texte.net(g, font, Texte.couper(font, nom, Texte.PETIT, xd - xn), Texte.PETIT, xn, y + TITRE_CY, Formes.argb(GRIS, 1f), Texte.GAUCHE);
-        }
-        g.fill(Math.round(xi), Math.round(y + 28), Math.round(xd), Math.round(y + 28) + 1, 0x1AFFFFFF);
-        // ---- calques : survol, interrupteurs et icônes, puis textes
-        String[] cles = {"heraliz_carte.calque.territoires", "heraliz_carte.calque.extractions", "heraliz_carte.calque.lieux",
-                "heraliz_carte.calque.clan", "heraliz_carte.calque.pings", "heraliz_carte.calque.grille"};
-        int nClan = monClan == null ? 0 : allies.size() + 1;
-        String[] comptes = {Sources.clansPresents() ? String.valueOf(zones.size()) : "—", String.valueOf(ouvertes.size()),
-                String.valueOf(lieuxIci.size()), nClan == 0 ? "—" : String.valueOf(nClan), String.valueOf(PingsClient.n), metres(GRILLE)};
-        int[] couleurs = {couleurClan(), EXTRACTION, 0xF5D76E, couleurClan(), ROUGE, NEUTRE};
-        int[] icones = {Icones.DRAPEAU, Icones.SORTIE, Icones.index("etoile"), Icones.DISQUE, Icones.LOSANGE, Icones.CIBLE};
-        boolean[] actifs = {territoires, extractions, lieux, clan, pings, grille};
-        Runnable[] bascules = {() -> territoires = !territoires, () -> extractions = !extractions, () -> lieux = !lieux, () -> clan = !clan,
-                () -> pings = !pings, () -> grille = !grille};
-        section(g, I18n.get("heraliz_carte.calques"), xi, y + 39, xd);
-        float yl = y + 47;
-        float x0 = x + 5, x1 = x + w - 5;
-        boolean[] survols = new boolean[cles.length];
-        for (int i = 0; i < cles.length; i++) {
-            float ly = yl + i * LIGNE_CALQUE;
-            survols[i] = mx >= x0 && mx < x1 && my >= ly && my < ly + LIGNE_CALQUE - 1;
-            if (survols[i]) Ui.soft(g, Math.round(x0), Math.round(ly), Math.round(x1 - x0), Math.round(LIGNE_CALQUE - 1), 0x12FFFFFF);
-            Runnable b = bascules[i];
-            cibles.add(new Cible(x0, ly, x1, ly + LIGNE_CALQUE - 1, () -> {
-                b.run();
-                SonsUi.clic(0.4f);
-            }));
-        }
-        Formes.debut(g);
-        for (int i = 0; i < cles.length; i++) {
-            float ly = yl + i * LIGNE_CALQUE;
-            interrupteur(xd - INTER_L, ly + (LIGNE_CALQUE - 1 - INTER_H) / 2, actifs[i], couleurs[i], survols[i]);
-        }
-        Formes.fin();
-        Icones.debut(g);
-        for (int i = 0; i < cles.length; i++) {
-            float ly = yl + i * LIGNE_CALQUE;
-            Icones.icone(icones[i], xi + 3.5f, ly + (LIGNE_CALQUE - 1) / 2f, 3.6f, Formes.argb(couleurs[i], actifs[i] ? 1f : 0.45f));
-        }
-        Icones.fin();
-        for (int i = 0; i < cles.length; i++) {
-            float cy = yl + i * LIGNE_CALQUE + (LIGNE_CALQUE - 1) / 2f;
-            float lc = Texte.net(g, font, comptes[i], Texte.PETIT, xd - INTER_L - 6, cy, Formes.argb(GRIS, 1f), Texte.DROITE);
-            Texte.net(g, font, Texte.couper(font, I18n.get(cles[i]), Texte.PETIT, xd - INTER_L - 12 - lc - (xi + 12)), Texte.PETIT, xi + 12, cy,
-                    Formes.argb(actifs[i] ? TEXTE : GRIS, 1f), Texte.GAUCHE);
-        }
-        // ---- territoires
-        float yt = yl + LIGNE_CALQUE * cles.length + 9;
-        section(g, I18n.get("heraliz_carte.territoires"), xi, yt, xd);
-        listeY0 = yt + 8;
-        float bas = y + h - (monClan != null ? CLAN_H : 6) - (zonesHors > 0 ? 12 : 0);
-        listeY1 = listeY0 + Math.max(1, (int) ((bas - listeY0) / LIGNE_ZONE)) * LIGNE_ZONE;   // jamais une ligne coupée
-        if (zones.isEmpty()) {
-            Texte.net(g, font, Texte.couper(font, I18n.get("heraliz_carte.aucun_territoire"), Texte.PETIT, xd - xi), Texte.PETIT, xi, listeY0 + 8,
-                    Formes.argb(GRIS, 1f), Texte.GAUCHE);
-        } else {
-            int visibles = Math.max(1, (int) ((listeY1 - listeY0) / LIGNE_ZONE));
-            defilement = Mth.clamp(defilement, 0, Math.max(0, zones.size() - visibles));
-            int debut = (int) defilement;
-            g.enableScissor((int) x, (int) listeY0, (int) (x + w), (int) listeY1);
-            for (int i = debut; i < zones.size() && i < debut + visibles + 1; i++) {
-                Sources.Zone z = zones.get(i);
-                float ly = listeY0 + (i - debut) * LIGNE_ZONE;
-                ligneZone(g, mx, my, z, x0, ly, x1);
-            }
-            g.disableScissor();
-            if (zones.size() > visibles) {
-                // ascenseur discret
-                float hb = listeY1 - listeY0, part = visibles / (float) zones.size();
-                float yb = listeY0 + hb * (defilement / zones.size());
-                g.fill((int) (x + w - 5), (int) listeY0, (int) (x + w - 3), (int) listeY1, 0x14FFFFFF);
-                g.fill((int) (x + w - 5), (int) yb, (int) (x + w - 3), (int) (yb + hb * part), 0x6EFFFFFF);
-            }
-        }
-        if (zonesHors > 0) {
-            // territoires de l'ancienne carte (centre hors de la bordure) : cachés, à reposer en jeu
-            Texte.net(g, font, Texte.couper(font, I18n.get("heraliz_carte.territoires_hors", String.valueOf(zonesHors)), Texte.PETIT, xd - xi),
-                    Texte.PETIT, xi, listeY1 + 7, Formes.argb(AMBRE, 1f), Texte.GAUCHE);
-        }
-        // ---- mon clan : bannière, nom, étiquette, territoires tenus et membres en ligne
-        if (monClan == null) return;
-        float yc = y + h - CLAN_H + 4;
-        g.fill(Math.round(xi), Math.round(yc), Math.round(xd), Math.round(yc) + 1, 0x1AFFFFFF);
-        Sources.banniere(g, monClan.banniere(), (int) xi, (int) yc + 7, 13, 20);
-        float xt = xi + 20;
-        String tag = "[" + monClan.tag() + "]";
-        float lt = Texte.largeur(font, tag, Texte.PETIT) + 4;
-        float ln = Texte.net(g, font, Texte.couper(font, monClan.nom(), Texte.GRAS, xd - xt - lt), Texte.GRAS, xt, yc + 12, Formes.argb(TEXTE, 1f), Texte.GAUCHE);
-        Texte.net(g, font, tag, Texte.PETIT, xt + ln + 4, yc + 12, Formes.argb(GRIS, 1f), Texte.GAUCHE);
-        float xp = xt;
-        int[][] resume = {{Pictogrammes.DRAPEAU, monClan.territoires()}, {Pictogrammes.MEMBRES, monClan.enLigne()}};
-        for (int[] v : resume) {
-            Pictogrammes.dessiner(g, v[0], xp, yc + 19, 9, Formes.argb(GRIS, 1f));
-            xp += 12 + Texte.net(g, font, String.valueOf(v[1]), Texte.PETIT, xp + 12, yc + 23.5f, Formes.argb(TEXTE, 1f), Texte.GAUCHE) + 12;
-        }
-    }
-
-    /** Bas du panneau de gauche : le clan du joueur. */
-    private static final float CLAN_H = 38;
-
-    /** Titre de section : petites capitales et filet qui s'efface à droite ; y = milieu des lettres. */
-    private void section(GuiGraphics g, String titre, float x, float y, float xd) {
-        float tw = Texte.caps(g, font, titre, x, y, Formes.argb(GRIS, 1f), 0.9f, Texte.GAUCHE);
-        Ui.hairline(g, (int) (x + tw + 6), (int) xd, (int) y, 0xFFFFFF, 46, false, true);
+    private int couleurLigne(Sources.Zone z) {
+        return "CAPTURE".equals(z.etat()) ? z.capteurCouleur() : "CONTESTE".equals(z.etat()) ? ROUGE : couleurZone(z);
     }
 
     private int couleurEtat(Sources.Zone z) {
         return switch (z.etat()) {
             case "CAPTURE" -> AMBRE;
             case "CONTESTE" -> ROUGE;
-            case "PROTEGEE" -> PROTEGEE;
-            case "TENUE" -> TENUE;
-            default -> NEUTRE;
+            case "PROTEGEE" -> BLEU;
+            default -> GRIS;
         };
     }
 
@@ -1028,87 +759,9 @@ public final class EcranCarte extends Screen {
         });
     }
 
-    private void ligneZone(GuiGraphics g, int mx, int my, Sources.Zone z, float x0, float y, float x1) {
-        boolean sel = z.id().equals(selection);
-        boolean survol = my >= listeY0 && my < listeY1 && mx >= x0 && mx < x1 && my >= y && my < y + LIGNE_ZONE - 1;
-        if (sel) {
-            Ui.soft(g, (int) x0, (int) y, (int) (x1 - x0), (int) LIGNE_ZONE - 1, 0x14FFFFFF);
-            Ui.softOutline(g, (int) x0 + 1, (int) y + 1, (int) (x1 - x0) - 2, (int) LIGNE_ZONE - 3, 0x28FFFFFF);
-        } else if (survol) {
-            Ui.soft(g, (int) x0, (int) y, (int) (x1 - x0), (int) LIGNE_ZONE - 1, 0x0CFFFFFF);
-        }
-        int c = couleurZone(z);
-        float milieu = y + (LIGNE_ZONE - 1) / 2f;
-        g.fill((int) x0 + 4, Math.round(milieu - 4.5f), (int) x0 + 6, Math.round(milieu + 4.5f), 0xFF000000 | c);
-        // état à droite : « 62 % » pendant une capture (court), sinon le libellé
-        boolean capture = "CAPTURE".equals(z.etat());
-        String etat = capture ? Math.round(z.progression() * 100) + " %" : libelleEtat(z);
-        float le = Texte.caps(g, font, etat, x1 - 7, milieu, Formes.argb(couleurEtat(z), 1f), ESPACE, Texte.DROITE);
-        float lc = z.libre() ? 0 : Texte.largeurCaps(font, z.proprioTag(), 0.5f) + 7;
-        float maxNom = x1 - x0 - 18 - le - (lc > 0 ? lc + 5 : 0);
-        float ln = Texte.net(g, font, Texte.couper(font, z.nom(), Texte.GRAS, maxNom), Texte.GRAS, x0 + 11, milieu, Formes.argb(TEXTE, 1f), Texte.GAUCHE);
-        if (lc > 0) {
-            float xc = Math.round(x0 + 11 + ln + 5);
-            Ui.soft(g, (int) xc, Math.round(milieu - 5), Math.round(lc), 10, Formes.argb(c, 0.16f));
-            Ui.softOutline(g, (int) xc + 1, Math.round(milieu - 4), Math.round(lc) - 2, 8, Formes.argb(c, 0.55f));
-            Texte.caps(g, font, z.proprioTag(), xc + Math.round(lc) / 2f, Math.round(milieu - 5) + 5, Formes.argb(Ui.mix(c, 0xFFFFFF, 0.2f), 1f), 0.5f, Texte.CENTRE);
-        }
-        if (y >= listeY0 && y + LIGNE_ZONE <= listeY1 + 1) {
-            cibles.add(new Cible(x0, y, x1, y + LIGNE_ZONE - 1, () -> {
-                selection = z.id();
-                centrer(z.x() + 0.5, z.z() + 0.5);
-                SonsUi.clic(0.4f);
-            }));
-        }
-    }
-
-    private void basculeVue(GuiGraphics g, int mx, int my) {
-        float w = 6 + Ui.CROIX, x = width - MARGE - w, y = MARGE;
-        vueX0 = x;
-        Ui.glass(g, Math.round(x), (int) y, Math.round(w), (int) VUE_H, VERRE_ALPHA);
-        // la croix de nos autres écrans
-        int cx = Math.round(width - MARGE - 3 - Ui.CROIX), cy = (int) y + 3;
-        Ui.croix(g, font, cx, cy, Ui.surCroix(mx, my, cx, cy));
-        cibles.add(new Cible(cx - 1, cy - 1, cx + Ui.CROIX + 1, cy + Ui.CROIX + 1, () -> {
-            SonsUi.clic(0.6f);
-            onClose();
-        }));
-    }
-
-    private void bouton(GuiGraphics g, int mx, int my, String texte, float x, float y, float w, float h, boolean actif, Runnable action) {
-        boolean survol = mx >= x && mx < x + w && my >= y && my < y + h;
-        if (actif) Ui.soft(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), 0x2EFFFFFF);
-        else if (survol) Ui.soft(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), 0x14FFFFFF);
-        Texte.caps(g, font, texte, x + w / 2, y + h / 2, Formes.argb(actif || survol ? 0xFFFFFF : GRIS, 1f), 1f, Texte.CENTRE);
-        cibles.add(new Cible(x, y, x + w, y + h, () -> {
-            action.run();
-            SonsUi.clic(0.4f);
-        }));
-    }
-
-    /** Boutons + et − (au-dessus de la boussole). */
-    private void boutonsZoom(GuiGraphics g, int mx, int my) {
-        float x = width - MARGE - BOUTON, y = height - MARGE - BAS_H - 6 - 2 * BOUTON;
-        Ui.glass(g, Math.round(x), Math.round(y), Math.round(BOUTON), Math.round(2 * BOUTON), VERRE_ALPHA);
-        float[] facteurs = {1.5f, 1f / 1.5f};
-        for (int i = 0; i < 2; i++) {
-            float by = y + i * BOUTON;
-            boolean survol = mx >= x && mx < x + BOUTON && my >= by && my < by + BOUTON;
-            if (survol) Ui.soft(g, Math.round(x + 2), Math.round(by + 2), Math.round(BOUTON - 4), Math.round(BOUTON - 4), 0x14FFFFFF);
-            // signes dessinés : exactement au milieu de leur bouton
-            float X = x + BOUTON / 2, Y = by + BOUTON / 2, t = 0.65f;
-            int c = Formes.argb(survol ? 0xFFFFFF : TEXTE, 1f);
-            Formes.debut(g);
-            Formes.rect(X - 3.5f, Y - t, X + 3.5f, Y + t, c);
-            if (i == 0) Formes.rect(X - t, Y - 3.5f, X + t, Y + 3.5f, c);
-            Formes.fin();
-            float f = facteurs[i];
-            cibles.add(new Cible(x, by, x + BOUTON, by + BOUTON, () -> {
-                zoomer(f);
-                SonsUi.clic(0.35f);
-            }));
-        }
-        Ui.hairline(g, Math.round(x + 5), Math.round(x + BOUTON - 5), Math.round(y + BOUTON), 0xFFFFFF, 40, false, false);
+    @Nullable
+    private static Object banniereDe(Sources.Zone z) {
+        return !z.libre() ? z.proprioBanniere() : "CAPTURE".equals(z.etat()) ? z.capteurBanniere() : null;
     }
 
     @Nullable
@@ -1117,221 +770,277 @@ public final class EcranCarte extends Screen {
         return null;
     }
 
-    private static final float LIGNE_FICHE = 15;
+    // =================================================================== panneau de gauche
+    private void cible(int x0, int y0, int x1, int y1, Runnable action) {
+        cibles.add(new Cible(x0, y0, x1, y1, () -> {
+            action.run();
+            SonsUi.clic(0.4f);
+        }));
+    }
 
-    private void ficheZone(GuiGraphics g, int mx, int my) {
+    private void basculer(Calque c) {
+        actifs[c.ordinal()] = !actifs[c.ordinal()];
+    }
+
+    private String compte(Calque c) {
+        return switch (c) {
+            case TERRITOIRES -> Sources.clansPresents() ? String.valueOf(zones.size()) : "-";
+            case EXTRACTIONS -> fermees.isEmpty() ? String.valueOf(ouvertes.size()) : ouvertes.size() + "/" + (ouvertes.size() + fermees.size());
+            case RECYCLEURS -> String.valueOf(recycleurs);
+            case GARES -> String.valueOf(gares);
+            case LIEUX -> String.valueOf(lieuxIci.size() - recycleurs - gares);
+            case CLAN -> monClan == null ? "-" : String.valueOf(allies.size() + 1);
+            default -> "";
+        };
+    }
+
+    private int teinte(Calque c) {
+        int t = c == Calque.TERRITOIRES ? 0xFF6F96DC : BLANC;
+        return montre(c) ? t : 0xFF000000 | Ui.mix(t & 0xFFFFFF, 0x262423, 0.62f);
+    }
+
+    private void panneau(int mx, int my) {
+        int x = MARGE, y = MARGE;
+        if (volet == Volet.CASES) {
+            panneauY1 = y + 14 + CALQUES.length * CASE + 4;
+            Pixels.cadre(x, y, x + CASES_L, panneauY1);
+            boolean surTitre = mx >= x && mx < x + CASES_L && my >= y && my < y + 14;
+            mot(">", x + CASES_L / 2 + 1, y + 4, surTitre ? BLANC : GRIS, 0, 0);
+            cible(x, y, x + CASES_L, y + 14, () -> changerVolet(Volet.CALQUES));
+            for (Calque c : CALQUES) {
+                int cy = y + 14 + c.ordinal() * CASE;
+                boolean survol = mx >= x + 3 && mx < x + 23 && my >= cy && my < cy + 20;
+                Pixels.caseObjet(x + 3, cy, montre(c), survol);
+                Pixels.signe(c.signe, x + 12, cy + 9, teinte(c));
+                cible(x + 3, cy, x + 23, cy + 20, () -> basculer(c));
+            }
+            return;
+        }
+        int xi = x + 7, xd = x + PANNEAU_L - 8;
+        if (volet == Volet.TERRITOIRES) {
+            listeTerritoires(mx, my, x, y, xi, xd);
+            return;
+        }
+        panneauY1 = y + ENTETE + 2 + CALQUES.length * LIGNE + 20;
+        Pixels.cadre(x, y, x + PANNEAU_L, panneauY1);
+        boolean surTitre = mx >= x && mx < x + PANNEAU_L && my >= y && my < y + ENTETE - 3;
+        String nom = LieuxClient.nomCarte();
+        mot(Mots.couper(font, nom.isEmpty() || nom.equals(NOM_PAR_DEFAUT) ? I18n.get("heraliz_carte.titre") : nom, xd - xi - 12), xi, y + 6, BLANC, -1, 0);
+        mot("<", xd, y + 6, surTitre ? BLANC : GRIS, 1, 0);
+        cible(x, y, x + PANNEAU_L, y + ENTETE - 3, () -> changerVolet(Volet.CASES));
+        Pixels.rect(xi - 1, y + 17, xd + 1, y + 18, FILET);
+        for (Calque c : CALQUES) {
+            int ly = y + ENTETE + 1 + c.ordinal() * LIGNE;
+            boolean survol = mx >= x + 3 && mx < x + PANNEAU_L - 3 && my >= ly && my < ly + LIGNE;
+            if (survol) Pixels.rect(x + 3, ly, x + PANNEAU_L - 3, ly + LIGNE, 0x1EFFFFFF);
+            Pixels.signe(c.signe, xi + 4, ly + 6, teinte(c));
+            String n = compte(c);
+            mot(n, xd, ly + 3, montre(c) ? GRIS : ETEINT, 1, 0);
+            mot(Mots.couper(font, I18n.get(c.cle), xd - xi - 16 - Mots.largeur(font, n)), xi + 14, ly + 3, montre(c) ? BLANC : ETEINT, -1, 0);
+            cible(x + 3, ly, x + PANNEAU_L - 3, ly + LIGNE, () -> basculer(c));
+        }
+        int yb = y + ENTETE + 3 + CALQUES.length * LIGNE;
+        Pixels.rect(xi - 1, yb, xd + 1, yb + 1, FILET);
+        boolean surListe = mx >= x && mx < x + PANNEAU_L && my >= yb + 1 && my < panneauY1;
+        mot(I18n.get("heraliz_carte.territoires"), xi, yb + 6, BLANC, -1, 0);
+        mot(">", xd, yb + 6, surListe ? BLANC : GRIS, 1, 0);
+        cible(x, yb + 1, x + PANNEAU_L, panneauY1, () -> volet = Volet.TERRITOIRES);
+    }
+
+    /** Nom d'une carte que le staff n'a pas nommée (LieuxData). */
+    private static final String NOM_PAR_DEFAUT = "HeraliZ";
+
+    private void listeTerritoires(int mx, int my, int x, int y, int xi, int xd) {
+        int pied = (monClan != null ? CLAN_H : 4) + (zonesHors > 0 ? 12 : 0), place = Math.max(1, (height - BAS_H - 2 * MARGE - ENTETE - pied) / LIGNE);
+        int visibles = Math.min(place, Math.max(1, zones.size()));
+        listeY0 = y + ENTETE + 1;
+        listeY1 = listeY0 + visibles * LIGNE;
+        panneauY1 = listeY1 + pied;
+        Pixels.cadre(x, y, x + PANNEAU_L, panneauY1);
+        boolean surTitre = mx >= x && mx < x + PANNEAU_L && my >= y && my < y + ENTETE - 3;
+        mot("<", xi, y + 6, surTitre ? BLANC : GRIS, -1, 0);
+        mot(I18n.get("heraliz_carte.territoires"), xi + 11, y + 6, BLANC, -1, 0);
+        cible(x, y, x + PANNEAU_L, y + ENTETE - 3, () -> volet = Volet.CALQUES);
+        Pixels.rect(xi - 1, y + 17, xd + 1, y + 18, FILET);
+        if (zones.isEmpty()) mot(Mots.couper(font, I18n.get("heraliz_carte.aucun_territoire"), xd - xi), xi, listeY0 + 3, GRIS, -1, 0);
+        defilement = Mth.clamp(defilement, 0, Math.max(0, zones.size() - visibles));
+        for (int i = 0; i < visibles && defilement + i < zones.size(); i++) {
+            Sources.Zone z = zones.get(defilement + i);
+            int ly = listeY0 + i * LIGNE;
+            boolean survol = mx >= x + 3 && mx < x + PANNEAU_L - 3 && my >= ly && my < ly + LIGNE;
+            if (survol || z.id().equals(selection)) Pixels.rect(x + 3, ly, x + PANNEAU_L - 3, ly + LIGNE, z.id().equals(selection) ? 0x34FFFFFF : 0x1EFFFFFF);
+            Pixels.rect(xi, ly + 3, xi + 5, ly + 10, 0xFF120F0F);
+            Pixels.rect(xi + 1, ly + 4, xi + 4, ly + 9, 0xFF000000 | couleurZone(z));
+            // à droite, le plus court : l'avancée d'une capture, une alerte, ou le clan qui tient
+            String d = "CAPTURE".equals(z.etat()) ? Math.round(z.progression() * 100) + " %" : "CONTESTE".equals(z.etat()) ? "!" : z.proprioTag();
+            mot(d, xd, ly + 3, "CAPTURE".equals(z.etat()) || "CONTESTE".equals(z.etat()) ? couleurEtat(z) : clair(couleurZone(z)), 1, 0);
+            mot(Mots.couper(font, z.nom(), xd - xi - 14 - Mots.largeur(font, d)), xi + 10, ly + 3, BLANC, -1, 0);
+            cible(x + 3, ly, x + PANNEAU_L - 3, ly + LIGNE, () -> {
+                selection = z.id();
+                centrer(z.x() + 0.5, z.z() + 0.5);
+            });
+        }
+        if (zones.size() > visibles) {
+            int h = listeY1 - listeY0, t = Math.max(8, h * visibles / zones.size()), yb = listeY0 + (h - t) * defilement / Math.max(1, zones.size() - visibles);
+            Pixels.rect(x + PANNEAU_L - 5, listeY0, x + PANNEAU_L - 3, listeY1, 0xFF120F0F);
+            Pixels.rect(x + PANNEAU_L - 5, yb, x + PANNEAU_L - 3, yb + t, 0xFF8B8985);
+        }
+        // territoires de l'ancienne carte (centre hors de la bordure) : cachés, à reposer en jeu
+        if (zonesHors > 0) mot(Mots.couper(font, I18n.get("heraliz_carte.territoires_hors", String.valueOf(zonesHors)), xd - xi), xi, listeY1 + 3, AMBRE, -1, 0);
+        if (monClan == null) return;
+        int yc = panneauY1 - CLAN_H;
+        Pixels.rect(xi - 1, yc + 1, xd + 1, yc + 2, FILET);
+        int xt = monClan.banniere() == null ? xi : xi + 18;
+        mot(Mots.couper(font, monClan.nom(), xd - xt), xt, yc + 6, clair(couleurClan()), -1, 0);
+        Pixels.signe(Pixels.DRAPEAU, xt + 4, yc + 21, 0xFF000000 | couleurClan());
+        mot(String.valueOf(monClan.territoires()), xt + 12, yc + 18, GRIS, -1, 0);
+        Pixels.signe(Pixels.MEMBRE, xt + 34, yc + 21, BLANC);
+        mot(String.valueOf(monClan.enLigne()), xt + 42, yc + 18, GRIS, -1, 0);
+    }
+
+    // =================================================================== bas de l'écran, coordonnées, zoom
+    private void legende() {
+        if (construction == null || !montre(Calque.CONSTRUCTION)) return;
+        String non = I18n.get("heraliz_carte.legende.interdite"), oui = I18n.get("heraliz_carte.legende.libre");
+        int ln = Mots.largeur(font, non), lo = Mots.largeur(font, oui), l = 7 + 12 + ln + 12 + 12 + lo + 7;
+        int x = Math.max(gauche() + 4, Math.min(width - 90 - l, Math.round(ox) - l / 2)), y = height - 22;
+        Pixels.cadre(x, y, x + l, y + 17);
+        Pixels.rect(x + 7, y + 5, x + 15, y + 12, 0xFFE84A34);
+        Pixels.rect(x + 8, y + 6, x + 14, y + 11, 0xFF4A2C26);
+        mot(non, x + 19, y + 5, BLANC, -1, 0);
+        int xo = x + 19 + ln + 12;
+        Pixels.rect(xo, y + 5, xo + 8, y + 12, 0xFF120F0F);
+        Pixels.rect(xo + 1, y + 6, xo + 7, y + 11, 0xFF7A9E42);
+        mot(oui, xo + 12, y + 5, BLANC, -1, 0);
+    }
+
+    /** Position sous la souris, et son carré de la grille quand elle est montrée. */
+    private void coordonnees(int mx, int my) {
+        double wx = mondeX(mx), wz = mondeZ(my);
+        String t = "X " + (long) Math.floor(wx) + "  Z " + (long) Math.floor(wz);
+        if (montre(Calque.GRILLE) && lim != null && dansCarte(wx, wz)) {
+            t = colonne((int) Math.floor((wx - grilleX0()) / GRILLE)) + (int) (Math.floor((wz - grilleZ0()) / GRILLE) + 1) + "   " + t;
+        }
+        mot(t, width - 8, 7, BLANC, 1, BORD);
+    }
+
+    /** Boutons + et −, puis l'échelle : la plus grande longueur ronde qui tient dans 48 pixels. */
+    private void zoomEtEchelle(int mx, int my) {
+        int x = width - 26, y = height - BAS_H - 6 - 2 * CASE;
+        float[] facteurs = {1.5f, 1f / 1.5f};
+        for (int i = 0; i < 2; i++) {
+            int cy = y + i * CASE;
+            Pixels.caseObjet(x, cy, true, mx >= x && mx < x + 20 && my >= cy && my < cy + 20);
+            Pixels.signe(i == 0 ? Pixels.PLUS : Pixels.MOINS, x + 9, cy + 9, BLANC);
+            float f = facteurs[i];
+            cible(x, cy, x + 20, cy + 20, () -> {
+                kCible = Mth.clamp(kCible * f, kMin(), K_MAX);
+                borner();
+            });
+        }
+        float m = ECHELLES[0];
+        for (float q : ECHELLES) if (q * k <= 48) m = q;
+        String t = m >= 1000 ? I18n.get("heraliz_carte.kilometres", Ui.nombre((long) (m / 1000))) : metres(m);
+        int xt = width - 8 - Mots.largeur(font, t), x1 = xt - 5, x0 = x1 - Math.round(m * k), yb = height - 10;
+        Pixels.rect(x0 - 1, yb - 4, x1 + 1, yb + 2, 0x90000000);
+        Pixels.rect(x0, yb, x1, yb + 1, BLANC);
+        Pixels.rect(x0, yb - 3, x0 + 1, yb, BLANC);
+        Pixels.rect(x1 - 1, yb - 3, x1, yb, BLANC);
+        ecrits.add(new Ecrit(t, xt, height - 14, BLANC, BORD));
+    }
+
+    // =================================================================== fiche d'un territoire
+    private int ficheY() {
+        return 20;
+    }
+
+    private void fiche(int mx, int my) {
         Sources.Zone z = selection == null ? null : zone(selection);
         if (z == null) {
             ficheY1 = 0;
             return;
         }
-        float w = FICHE_L, x = width - MARGE - w, y = MARGE + VUE_H + 6;
-        int c = couleurZone(z), ce = couleurEtat(z);
-        // contenu, pour connaître la hauteur
-        List<String[]> lignes = new ArrayList<>();
-        List<Integer> couleurs = new ArrayList<>();
-        lignes.add(new String[]{I18n.get("heraliz_carte.panneau.proprietaire"),
-                z.libre() ? I18n.get("heraliz_carte.panneau.aucun") : z.proprioNom()});
-        couleurs.add(z.libre() ? TEXTE : c);
-        if (!z.libre()) {
-            lignes.add(new String[]{I18n.get("heraliz_carte.panneau.tenue_depuis"), duree(z.tenueDepuisMs())});
-            couleurs.add(TEXTE);
-        }
-        if (z.protegeeMs() > 0) {
-            lignes.add(new String[]{I18n.get("heraliz_carte.panneau.protection"), duree(z.protegeeMs())});
-            couleurs.add(PROTEGEE);
-        }
-        lignes.add(new String[]{I18n.get("heraliz_carte.panneau.bonus"), I18n.get(z.libre() ? "heraliz_carte.panneau.bonus_capture"
-                : "heraliz_carte.panneau.bonus_valeur", String.valueOf(z.bonusLoot()))});
-        couleurs.add(z.libre() ? TEXTE : VERT);
-        lignes.add(new String[]{I18n.get("heraliz_carte.panneau.niveau"), "T" + Math.max(1, z.valeur())});
-        couleurs.add(TEXTE);
+        List<Object[]> l = new ArrayList<>();
+        l.add(new Object[]{"heraliz_carte.panneau.proprietaire", z.libre() ? I18n.get("heraliz_carte.panneau.aucun") : z.proprioNom(), z.libre() ? BLANC : clair(z.proprioCouleur())});
+        if (!z.libre()) l.add(new Object[]{"heraliz_carte.panneau.tenue_depuis", duree(z.tenueDepuisMs()), BLANC});
+        if (z.protegeeMs() > 0) l.add(new Object[]{"heraliz_carte.panneau.protection", duree(z.protegeeMs()), BLEU});
+        l.add(new Object[]{"heraliz_carte.panneau.bonus", I18n.get(z.libre() ? "heraliz_carte.panneau.bonus_capture" : "heraliz_carte.panneau.bonus_valeur", String.valueOf(z.bonusLoot())),
+                z.libre() ? BLANC : VERT});
+        l.add(new Object[]{"heraliz_carte.panneau.niveau", "T" + Math.max(1, z.valeur()), BLANC});
         if (z.monClan()) {
             boolean pret = z.ravitaillementMs() == 0;
-            lignes.add(new String[]{I18n.get("heraliz_carte.panneau.ravitaillement"), pret ? I18n.get("heraliz_carte.panneau.pret")
-                    : I18n.get("heraliz_carte.panneau.dans", duree(z.ravitaillementMs()))});
-            couleurs.add(pret ? VERT : TEXTE);
+            l.add(new Object[]{"heraliz_carte.panneau.ravitaillement", pret ? I18n.get("heraliz_carte.panneau.pret") : I18n.get("heraliz_carte.panneau.dans", duree(z.ravitaillementMs())),
+                    pret ? VERT : BLANC});
         }
-        lignes.add(new String[]{I18n.get("heraliz_carte.panneau.rayon"), metres(z.rayon())});
-        couleurs.add(TEXTE);
-        lignes.add(new String[]{I18n.get("heraliz_carte.panneau.distance"), metres(Math.hypot(z.x() + 0.5 - px, z.z() + 0.5 - pz))});
-        couleurs.add(TEXTE);
+        l.add(new Object[]{"heraliz_carte.panneau.distance", metres(Math.hypot(z.x() + 0.5 - px, z.z() + 0.5 - pz)), BLANC});
         boolean capture = "CAPTURE".equals(z.etat()) && !z.capteurTag().isEmpty();
-        float h = 46 + (capture ? 34 : 0) + lignes.size() * LIGNE_FICHE + 33;
+        int x = width - MARGE - FICHE_L, y = ficheY(), x1 = x + FICHE_L, xi = x + 8, xd = x1 - 9, h = 34 + (capture ? 24 : 0) + l.size() * 12 + 27;
         ficheY1 = y + h;
-        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), VERRE_ALPHA);
-        float xi = x + M, xd = x + w - M;
-        // en-tête : bannière (propriétaire, sinon clan qui capture), nom, état, niveau
-        Object ban = !z.libre() ? z.proprioBanniere() : capture ? z.capteurBanniere() : null;
-        if (ban != null) {
-            Sources.banniere(g, ban, Math.round(xi), Math.round(y + 9), 15, 24);
-        } else {
-            Icones.debut(g);
-            Icones.icone(Icones.ANNEAU, xi + 7.5f, y + 20, 7f, Formes.argb(NEUTRE, 0.9f));
-            Icones.fin();
-        }
-        Texte.net(g, font, Texte.couper(font, z.nom(), Texte.TITRE, xd - xi - 22), Texte.TITRE, xi + 22, y + TITRE_CY, Formes.argb(TEXTE, 1f), Texte.GAUCHE);
-        float pw = pastille(g, libelleEtat(z), xi + 22, y + 25, ce);
-        pastille(g, "T" + Math.max(1, z.valeur()), xi + 26 + pw, y + 25, 0xB478FF);
-        float yy = y + 44;
+        Pixels.cadre(x, y, x1, ficheY1);
+        // un clic dans la fiche ne traverse pas vers la carte
+        cibles.add(new Cible(x, y, x1, ficheY1, () -> {
+        }));
+        int xt = banniereDe(z) != null ? xi + 18 : xi;
+        mot(Mots.couper(font, z.nom(), xd - xt), xt, y + 8, BLANC, -1, 0);
+        mot(libelleEtat(z), xt, y + 19, couleurEtat(z), -1, 0);
+        int yy = y + 34;
         if (capture) {
-            String t = I18n.get("heraliz_carte.panneau.prennent", z.capteurNom()), pct = Math.round(z.progression() * 100) + " %";
-            float lp = Texte.net(g, font, pct, Texte.GRAS, xd, yy + 7, Formes.argb(TEXTE, 1f), Texte.DROITE);
-            Texte.net(g, font, Texte.couper(font, t, Texte.PETIT, xd - xi - lp - 6), Texte.PETIT, xi, yy + 7, Formes.argb(z.capteurCouleur(), 1f), Texte.GAUCHE);
-            jaugeCapture.dessiner(g, xi, yy + 17, xd - xi, 5, z.progression(), z.capteurCouleur());
-            yy += 34;
+            String pct = Math.round(z.progression() * 100) + " %";
+            mot(pct, xd, yy, BLANC, 1, 0);
+            mot(Mots.couper(font, I18n.get("heraliz_carte.panneau.prennent", z.capteurNom()), xd - xi - Mots.largeur(font, pct) - 6), xi, yy, clair(z.capteurCouleur()), -1, 0);
+            // avancée : barre d'expérience de Minecraft, à la couleur du clan
+            Pixels.rect(xi, yy + 11, xd, yy + 17, 0xFF120F0F);
+            Pixels.rect(xi + 1, yy + 12, xi + 1 + Math.round((xd - xi - 2) * Mth.clamp(z.progression(), 0f, 1f)), yy + 16, 0xFF000000 | z.capteurCouleur());
+            for (int q = xi + 8; q < xd - 2; q += 8) Pixels.rect(q, yy + 12, q + 1, yy + 16, 0x70000000);
+            yy += 24;
         }
-        for (int i = 0; i < lignes.size(); i++) {
-            String[] l = lignes.get(i);
-            float cy = yy + LIGNE_FICHE / 2;
-            float lv = Texte.net(g, font, Texte.couper(font, l[1], Texte.GRAS, (xd - xi) * 0.6f), Texte.GRAS, xd, cy, Formes.argb(couleurs.get(i), 1f), Texte.DROITE);
-            Texte.net(g, font, Texte.couper(font, l[0], Texte.PETIT, xd - xi - lv - 6), Texte.PETIT, xi, cy, Formes.argb(GRIS, 1f), Texte.GAUCHE);
-            yy += LIGNE_FICHE;
-            if (i < lignes.size() - 1) g.fill(Math.round(xi), Math.round(yy), Math.round(xd), Math.round(yy) + 1, 0x10FFFFFF);
+        for (Object[] o : l) {
+            String v = (String) o[1];
+            int lv = Math.min(Mots.largeur(font, v), (xd - xi) * 3 / 5);
+            mot(Mots.couper(font, v, lv), xd, yy, (Integer) o[2], 1, 0);
+            mot(Mots.couper(font, I18n.get((String) o[0]), xd - xi - lv - 6), xi, yy, GRIS, -1, 0);
+            yy += 12;
         }
-        // bouton : lancer le ravitaillement (zone de son clan, prêt, permission) ou marquer la zone pour son clan
-        float by = yy + 8, bh = 18;
+        // lancer le ravitaillement (territoire de son clan, prêt, permission) ou marquer pour son clan
         boolean ravitailler = z.monClan() && z.ravitaillementMs() == 0 && z.peutRavitailler();
-        String libelle = I18n.get(ravitailler ? "heraliz_carte.panneau.lancer" : "heraliz_carte.panneau.marquer");
-        boolean survol = mx >= xi && mx < xd && my >= by && my < by + bh;
-        if (ravitailler) {
-            // bouton principal : verre doré, comme dans tous nos écrans
-            int bx = Math.round(xi), bly = Math.round(by), bl = Math.round(xd - xi), bhh = Math.round(bh);
-            Ui.soft(g, bx, bly, bl, bhh, Formes.argb(Ui.OR, survol ? 0.38f : 0.2f));
-            Ui.softOutline(g, bx + 1, bly + 1, bl - 2, bhh - 2, Formes.argb(survol ? Ui.mix(Ui.OR, 0xFFFFFF, 0.3f) : Ui.OR, survol ? 1f : 0.75f));
-        } else {
-            Ui.soft(g, Math.round(xi), Math.round(by), Math.round(xd - xi), Math.round(bh), survol ? 0x1FFFFFFF : 0x10FFFFFF);
-            Ui.softOutline(g, Math.round(xi) + 1, Math.round(by) + 1, Math.round(xd - xi) - 2, Math.round(bh) - 2, 0x48FFFFFF);
-        }
-        Texte.caps(g, font, Texte.couperCaps(font, libelle, 0.9f, xd - xi - 10), (xi + xd) / 2, Math.round(by) + bh / 2, 0xFFFFFFFF, 0.9f,
-                Texte.CENTRE);
-        cibles.add(new Cible(xi, by, xd, by + bh, () -> {
+        int by = yy + 2;
+        boolean survol = mx >= xi - 1 && mx < xd + 1 && my >= by && my < by + 17;
+        Pixels.bouton(xi - 1, by, xd + 1, by + 17, survol, ravitailler ? 0xFF9A7420 : 0xFF5C5957);
+        mot(Mots.couper(font, I18n.get(ravitailler ? "heraliz_carte.panneau.lancer" : "heraliz_carte.panneau.marquer"), xd - xi - 6), (xi + xd) / 2, by + 5, BLANC, 0, 0);
+        cible(xi - 1, by, xd + 1, by + 17, () -> {
             if (ravitailler) Sources.ravitailler(z.id());
             else marquer(PingType.ALLER, z.drapeau() ? z.drapeauX() : z.x(), z.drapeau() ? z.drapeauZ() : z.z());
-            SonsUi.clic(0.5f);
-        }));
-        // un clic ailleurs dans la fiche ne traverse pas vers la carte
-        cibles.add(0, new Cible(x, y, x + w, y + h, () -> {
-        }));
-    }
-
-    /** Pastille d'état (capitales sur fond teinté) ; rend sa largeur. */
-    private float pastille(GuiGraphics g, String texte, float x, float y, int rgb) {
-        float w = Math.round(Texte.largeurCaps(font, texte, 0.6f) + 10), h = 11;
-        x = Math.round(x);
-        y = Math.round(y);
-        Ui.soft(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), Formes.argb(rgb, 0.16f));
-        Ui.softOutline(g, Math.round(x) + 1, Math.round(y) + 1, Math.round(w) - 2, Math.round(h) - 2, Formes.argb(rgb, 0.5f));
-        Texte.caps(g, font, texte, x + w / 2, y + h / 2, Formes.argb(Ui.mix(rgb, 0xFFFFFF, 0.3f), 1f), 0.6f, Texte.CENTRE);
-        return w;
-    }
-
-    private void barreBas(GuiGraphics g, int mx, int my) {
-        double wx = mondeX(mx), wz = mondeZ(my);
-        String xs = Ui.nombre((long) Math.floor(wx)), zs = Ui.nombre((long) Math.floor(wz));
-        // largeurs réservées : la barre ne bouge pas quand les nombres changent sous la souris
-        float lnum = Math.max(Texte.largeur(font, "-00 000", Texte.PETIT), Math.max(Texte.largeur(font, xs, Texte.PETIT), Texte.largeur(font, zs, Texte.PETIT)));
-        // échelle : la plus grande longueur ronde qui tient dans ~44 unités
-        float metres = ECHELLES[0];
-        for (float m : ECHELLES) if (m * k <= 44) metres = m;
-        float barre = metres * k;
-        String echelle = metres >= 1000 ? I18n.get("heraliz_carte.kilometres", Ui.nombre((long) (metres / 1000))) : metres(metres);
-        String carre = null;
-        if (lim != null) {
-            carre = dansCarte(wx, wz) ? colonne((int) Math.floor((wx - grilleX0()) / GRILLE)) + (int) (Math.floor((wz - grilleZ0()) / GRILLE) + 1) : "—";
-        }
-        // 18/11 (demande du propriétaire : moins de texte) : plus d'aide des touches (clic, clic droit, Espace, fermer)
-        String lcarreTitre = I18n.get("heraliz_carte.bas.carre");
-        // largeurs
-        float lx = Texte.largeurCaps(font, "X", 0) + 5 + lnum + 8 + Texte.largeurCaps(font, "Z", 0) + 5 + lnum;
-        float lcarre = Math.max(Texte.largeur(font, "AA00", Texte.GRAS), carre == null ? 0 : Texte.largeur(font, carre, Texte.GRAS));
-        float lc = carre == null ? 0 : Texte.largeurCaps(font, lcarreTitre, 0.8f) + 6 + lcarre;
-        float le = 44 + 5 + Texte.largeur(font, metres(2000), Texte.PETIT);
-        float sep = 16;
-        float w = 20 + lx + sep + (carre == null ? 0 : lc + sep) + le;
-        float centre = (MARGE + PANNEAU_L + width - BOUTON - MARGE) / 2f;
-        float x = Math.max(MARGE * 2 + PANNEAU_L, centre - w / 2), y = height - MARGE - BAS_H;
-        basX0 = x;
-        basX1 = x + w;
-        basY0 = y;
-        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), Math.round(BAS_H), VERRE_ALPHA);
-        float cxb = x + 10, ym = y + BAS_H / 2f;
-        int gris = Formes.argb(GRIS, 1f), clair = Formes.argb(TEXTE, 1f);
-        for (int i = 0; i < 2; i++) {
-            cxb += Texte.caps(g, font, i == 0 ? "X" : "Z", cxb, ym, gris, 0, Texte.GAUCHE) + 5;
-            Texte.net(g, font, i == 0 ? xs : zs, Texte.PETIT, cxb, ym, clair, Texte.GAUCHE);
-            cxb += lnum + (i == 0 ? 8 : 0);
-        }
-        cxb = separateur(g, cxb, y, sep);
-        if (carre != null) {
-            cxb += Texte.caps(g, font, lcarreTitre, cxb, ym, gris, 0.8f, Texte.GAUCHE) + 6;
-            Texte.net(g, font, carre, Texte.GRAS, cxb, ym, clair, Texte.GAUCHE);
-            cxb += lcarre;
-            cxb = separateur(g, cxb, y, sep);
-        }
-        // barre d'échelle : trait blanc avec deux petites pattes
-        int bx0 = Math.round(cxb), bx1 = Math.round(cxb + barre), byb = Math.round(ym + 2);
-        g.fill(bx0, byb, bx1, byb + 1, 0xFFFFFFFF);
-        g.fill(bx0, byb - 4, bx0 + 1, byb + 1, 0xFFFFFFFF);
-        g.fill(bx1 - 1, byb - 4, bx1, byb + 1, 0xFFFFFFFF);
-        Texte.net(g, font, echelle, Texte.PETIT, cxb + barre + 5, ym, clair, Texte.GAUCHE);
-    }
-
-    private float separateur(GuiGraphics g, float x, float y, float sep) {
-        float m = x + sep / 2;
-        g.fill(Math.round(m), Math.round(y + 6), Math.round(m) + 1, Math.round(y + BAS_H - 6), 0x2AFFFFFF);
-        return x + sep;
-    }
-
-    private void boussole(GuiGraphics g) {
-        float r = BOUTON / 2f, X = width - MARGE - r, Y = height - MARGE - BAS_H / 2f;
-        Formes.debut(g);
-        Formes.disque(X, Y, r, Formes.argb(VERRE, 0.82f));
-        Formes.anneau(X, Y, r - unPixel / 2, unPixel, 0x30FFFFFF);
-        Formes.fin();
-        Icones.debut(g);
-        Icones.icone(Icones.NORD, X, Y - 3f, 5.5f, 0xFFFF6B6B);
-        Icones.fin();
-        Texte.caps(g, font, "N", X, Y + 4.8f, 0xFFFFFFFF, 0, Texte.CENTRE);
+        });
     }
 
     // =================================================================== menu « marquer ici »
     private void menuMarquer(GuiGraphics g, int mx, int my) {
         PingType[] types = PingType.values();
         String titre = I18n.get("heraliz_carte.menu.titre");
-        float lh = 15;
-        float lmax = 0;
-        for (PingType t : types) lmax = Math.max(lmax, Texte.largeur(font, I18n.get(t.cle()), Texte.PETIT));
-        float w = Math.max(Math.max(110, lmax + 34), Texte.largeurCaps(font, titre, 0.9f) + 20), h = 22 + types.length * lh + 4;
-        float x = Mth.clamp(menuX, 4, width - w - 4), y = Mth.clamp(menuY, 4, height - h - 4);
-        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), 242);
-        Texte.caps(g, font, titre, x + 10, y + 11, Formes.argb(GRIS, 1f), 0.9f, Texte.GAUCHE);
+        int l = Mots.largeur(font, titre);
+        for (PingType t : types) l = Math.max(l, Mots.largeur(font, I18n.get(t.cle())) + 14);
+        int w = l + 15, h = 20 + types.length * LIGNE + 4, x = Mth.clamp(menuX, 4, Math.max(4, width - w - 4)), y = Mth.clamp(menuY, 4, Math.max(4, height - h - 4));
+        Pixels.debut(g);
+        Pixels.cadre(x, y, x + w, y + h);
+        mot(titre, x + 7, y + 6, GRIS, -1, 0);
         // un clic dans le menu ne traverse pas ; seules ses cibles comptent tant qu'il est ouvert
         menuDebut = cibles.size();
         cibles.add(new Cible(x, y, x + w, y + h, () -> {
         }));
         for (int i = 0; i < types.length; i++) {
-            float ly = y + 20 + i * lh;
-            boolean survol = mx >= x + 3 && mx < x + w - 3 && my >= ly && my < ly + lh;
-            if (survol) Ui.soft(g, Math.round(x + 3), Math.round(ly), Math.round(w - 6), Math.round(lh), 0x16FFFFFF);
-        }
-        Icones.debut(g);
-        for (int i = 0; i < types.length; i++) {
-            float ly = y + 20 + i * lh;
-            Icones.icone(Icones.LOSANGE, x + 13, ly + lh / 2, 4f, 0xFF000000 | types[i].couleur);
-        }
-        Icones.fin();
-        for (int i = 0; i < types.length; i++) {
             PingType t = types[i];
-            float ly = y + 20 + i * lh;
-            boolean survol = mx >= x + 3 && mx < x + w - 3 && my >= ly && my < ly + lh;
-            Texte.net(g, font, I18n.get(t.cle()), Texte.PETIT, x + 23, ly + lh / 2, Formes.argb(survol ? 0xFFFFFF : TEXTE, 1f), Texte.GAUCHE);
-            cibles.add(new Cible(x + 3, ly, x + w - 3, ly + lh, () -> {
+            int ly = y + 18 + i * LIGNE;
+            boolean survol = mx >= x + 3 && mx < x + w - 3 && my >= ly && my < ly + LIGNE;
+            if (survol) Pixels.rect(x + 3, ly, x + w - 3, ly + LIGNE, 0x2AFFFFFF);
+            Pixels.signe(Pixels.PING, x + 11, ly + 6, 0xFF000000 | t.couleur);
+            mot(I18n.get(t.cle()), x + 21, ly + 3, BLANC, -1, 0);
+            cible(x + 3, ly, x + w - 3, ly + LIGNE, () -> {
                 marquer(t, menuMondeX, menuMondeZ);
                 menu = false;
-                SonsUi.clic(0.5f);
-            }));
+            });
         }
+        Pixels.fin();
+        ecrire(g);
     }
 
     /** Ping du clan sur un point de la carte (le serveur vérifie tout et choisit la hauteur). */
@@ -1340,83 +1049,104 @@ public final class EcranCarte extends Screen {
     }
 
     // =================================================================== infobulle
-    private void infobulle(GuiGraphics g, int mx, int my) {
-        if (surPanneau(mx, my)) return;
-        float e = e();
-        List<Component> lignes = new ArrayList<>();
-        int accent = Ui.accent();
-        if (pings) {
-            for (int i = 0; i < PingsClient.n && lignes.isEmpty(); i++) {
+    private final List<String> bulle = new ArrayList<>();
+    private int bulleCouleur;
+
+    private boolean vise(double x, double z, int mx, int my) {
+        return Math.abs(sx(x) - mx) <= 6 && Math.abs(sy(z) - my) <= 6;
+    }
+
+    /** Première ligne (le nom, dans sa couleur), les autres en gris, puis la distance. */
+    private void bulle(int couleur, double x, double z, String... lignes) {
+        bulleCouleur = couleur;
+        bulle.addAll(List.of(lignes));
+        bulle.add(metres(Math.hypot(x - px, z - pz)));
+    }
+
+    private void infobulle(GuiGraphics g, int mx, int my, long maintenant) {
+        bulle.clear();
+        if (surPanneau(mx, my)) {
+            // rangée de cases : le nom du calque sous la souris
+            if (volet != Volet.CASES || mx < MARGE + 3 || mx >= MARGE + 23) return;
+            int i = Math.floorDiv(my - MARGE - 14, CASE);
+            if (i < 0 || i >= CALQUES.length) return;
+            String n = compte(CALQUES[i]);
+            bulleCouleur = montre(CALQUES[i]) ? BLANC : ETEINT;
+            bulle.add(n.isEmpty() ? I18n.get(CALQUES[i].cle) : I18n.get(CALQUES[i].cle) + "  " + n);
+        } else chercher(mx, my, maintenant);
+        if (bulle.isEmpty()) return;
+        int l = 0;
+        for (String s : bulle) l = Math.max(l, Mots.largeur(font, s));
+        int w = l + 14, h = bulle.size() * 11 + 9, x = mx + 10 + w > width - 2 ? mx - 8 - w : mx + 10, y = Mth.clamp(my - 6, 2, Math.max(2, height - h - 2));
+        Pixels.debut(g);
+        Pixels.cadre(x, y, x + w, y + h);
+        Pixels.fin();
+        for (int i = 0; i < bulle.size(); i++) mot(bulle.get(i), x + 7, y + 6 + i * 11, i == 0 ? bulleCouleur : GRIS, -1, 0);
+        ecrire(g);
+    }
+
+    /** Ce que la souris désigne, du plus important au moins important. */
+    private void chercher(int mx, int my, long maintenant) {
+        if (montre(Calque.CLAN)) {
+            for (int i = 0; i < PingsClient.n; i++) {
                 PingsClient.Visuel v = PingsClient.PINGS[i];
-                if (Math.hypot(sx(v.x) - mx, sy(v.z) - my) > 7 * e) continue;
-                lignes.add(Ui.lit(I18n.get(v.type.cle()), Ui.BOLD));
-                lignes.add(Ui.lit(I18n.get("heraliz_carte.ping.de", v.nom), Ui.FONT));
-                lignes.add(Ui.lit(metres(Math.hypot(v.x - px, v.z - pz)), Ui.FONT));
-                if (v.moi) lignes.add(Ui.lit(I18n.get("heraliz_carte.ping.retirer"), Ui.FONT));
-                accent = v.type.couleur;
+                if (!vise(v.x, v.z, mx, my)) continue;
+                bulle(clair(v.type.couleur), v.x, v.z, I18n.get(v.type.cle()), I18n.get("heraliz_carte.ping.de", v.nom));
+                if (v.moi) bulle.add(I18n.get("heraliz_carte.ping.retirer"));
+                return;
             }
         }
-        if (lignes.isEmpty() && baseIci != null
-                && Math.hypot(sx(baseIci.x() + 0.5) - mx, sy(baseIci.z() + 0.5) - my) <= 7 * e) {
-            lignes.add(Ui.lit(I18n.get("heraliz_carte.base"), Ui.BOLD));
-            lignes.add(Ui.lit(I18n.get("heraliz_carte.base.aide"), Ui.FONT));
-            lignes.add(Ui.lit(metres(Math.hypot(baseIci.x() + 0.5 - px, baseIci.z() + 0.5 - pz)), Ui.FONT));
-            accent = couleurClan();
+        if (baseIci != null && vise(baseIci.x() + 0.5, baseIci.z() + 0.5, mx, my)) {
+            bulle(clair(couleurClan()), baseIci.x() + 0.5, baseIci.z() + 0.5, I18n.get("heraliz_carte.base"));
+            return;
         }
-        if (lignes.isEmpty()) {
-            long maintenant = Util.getMillis();
-            for (HelicoCarte.Marque h : helicos) {
-                double hx = h.x(maintenant), hz = h.z(maintenant);
-                if (Math.hypot(sx(hx) - mx, sy(hz) - my) > 7 * e) continue;
-                lignes.add(Ui.lit(I18n.get(h.epave ? "heraliz_carte.epave" : "heraliz_carte.helico"), Ui.BOLD));
-                lignes.add(Ui.lit(I18n.get(h.epave ? "heraliz_carte.epave.aide" : "heraliz_carte.helico.aide"), Ui.FONT));
-                lignes.add(Ui.lit(metres(Math.hypot(hx - px, hz - pz)), Ui.FONT));
-                accent = h.epave ? AMBRE : HELICO;
-                break;
-            }
+        for (HelicoCarte.Marque h : helicos) {
+            double hx = h.x(maintenant), hz = h.z(maintenant);
+            if (!vise(hx, hz, mx, my)) continue;
+            bulle(h.epave ? AMBRE : HELICO, hx, hz, I18n.get(h.epave ? "heraliz_carte.epave" : "heraliz_carte.helico"), I18n.get(h.epave ? "heraliz_carte.epave.aide" : "heraliz_carte.helico.aide"));
+            return;
         }
-        if (lignes.isEmpty() && extractions) {
-            for (Sources.Extraction x : ouvertes) {
-                if (Math.hypot(sx(x.x()) - mx, sy(x.z()) - my) > 7 * e) continue;
-                lignes.add(Ui.lit(I18n.get("heraliz_carte.extraction", x.nom()), Ui.BOLD));
-                int s = x.secondesRestantes(heureDeJeu);
-                lignes.add(Ui.lit(s < 0 ? I18n.get("heraliz_carte.extraction.permanente") : I18n.get("heraliz_carte.extraction.ferme", duree(s * 1000L)), Ui.FONT));
-                lignes.add(Ui.lit(I18n.get("heraliz_carte.extraction.tenir", String.valueOf(x.secondesATenir())), Ui.FONT));
-                lignes.add(Ui.lit(metres(Math.hypot(x.x() - px, x.z() - pz)), Ui.FONT));
-                accent = EXTRACTION;
-                break;
-            }
-        }
-        if (lignes.isEmpty() && lieux) {
-            for (Lieu l : lieuxIci) {
-                if (l.type().texteSeul() || visibilite(l) < 0.5f || Math.hypot(sx(l.x() + 0.5) - mx, sy(l.z() + 0.5) - my) > 7 * e) continue;
-                lignes.add(Ui.lit(nom(l), Ui.BOLD));
-                // repère posé tout seul (recycleur de la carte, 19/11) : ce qu'on y fait, sous son nom
-                lignes.add(Ui.lit(I18n.get(l.type().automatique() ? l.type().cle() + ".aide" : l.type().cle()), Ui.FONT));
-                lignes.add(Ui.lit(metres(Math.hypot(l.x() + 0.5 - px, l.z() + 0.5 - pz)), Ui.FONT));
-                accent = l.type().couleur;
-                break;
-            }
-        }
-        if (lignes.isEmpty() && clan) {
+        if (montre(Calque.CLAN)) {
             for (Sources.Allie a : allies) {
-                if (Math.hypot(sx(a.x()) - mx, sy(a.z()) - my) > 6 * e) continue;
-                lignes.add(Ui.lit(a.nom(), Ui.BOLD));
-                lignes.add(Ui.lit(metres(Math.hypot(a.x() - px, a.z() - pz)), Ui.FONT));
-                accent = couleurClan();
-                break;
+                if (!vise(a.x(), a.z(), mx, my)) continue;
+                bulle(clair(couleurClan()), a.x(), a.z(), a.nom());
+                return;
             }
         }
-        if (!lignes.isEmpty()) Ui.tooltip(g, font, lignes, mx, my, accent);
+        if (montre(Calque.EXTRACTIONS)) {
+            for (Sources.Extraction x : ouvertes) {
+                if (!vise(x.x(), x.z(), mx, my)) continue;
+                int s = x.secondesRestantes(heureDeJeu);
+                bulle(VERT, x.x(), x.z(), I18n.get("heraliz_carte.extraction", x.nom()), s < 0 ? I18n.get("heraliz_carte.extraction.permanente") : I18n.get("heraliz_carte.extraction.ferme", duree(s * 1000L)),
+                        I18n.get("heraliz_carte.extraction.tenir", String.valueOf(x.secondesATenir())));
+                return;
+            }
+            for (CarteNet.Point q : fermees) {
+                if (!vise(q.x() + 0.5, q.z() + 0.5, mx, my)) continue;
+                bulle(VERT_ETEINT, q.x() + 0.5, q.z() + 0.5, I18n.get("heraliz_carte.extraction", q.nom()), I18n.get("heraliz_carte.extraction.fermee"));
+                return;
+            }
+        }
+        for (Lieu l : lieuxIci) {
+            boolean vu = l.type() == Lieu.Type.RECYCLEUR ? montre(Calque.RECYCLEURS) : l.type() == Lieu.Type.GARE ? montre(Calque.GARES) : montre(Calque.LIEUX) && k >= LOIN && signeDe(l.type()) >= 0;
+            if (!vu || !vise(l.x() + 0.5, l.z() + 0.5, mx, my)) continue;
+            // repère posé tout seul (recycleur de la carte, 19/11) : ce qu'on y fait, sous son nom
+            bulle(BLANC, l.x() + 0.5, l.z() + 0.5, nom(l), I18n.get(l.type().automatique() ? l.type().cle() + ".aide" : l.type().cle()));
+            return;
+        }
+        if (montre(Calque.TERRITOIRES) && k >= LOIN) {
+            for (Sources.Zone z : zones) {
+                if (!z.drapeau() || !vise(z.drapeauX() + 0.5, z.drapeauZ() + 0.5, mx, my)) continue;
+                bulle(clair(couleurZone(z)), z.drapeauX() + 0.5, z.drapeauZ() + 0.5, I18n.get("heraliz_carte.drapeau", z.nom()), z.libre() ? libelleEtat(z) : z.proprioNom());
+                return;
+            }
+        }
     }
 
     // =================================================================== souris, clavier
     private boolean surPanneau(double x, double y) {
         for (Cible c : cibles) if (c.dans(x, y)) return true;
-        if (x < MARGE + PANNEAU_L) return true;
-        if (y >= basY0 && x >= basX0 && x < basX1) return true;
-        if (x >= width - MARGE - BOUTON && y >= height - MARGE - BAS_H - 6 - 2 * BOUTON) return true;
-        return selection != null && x > width - MARGE - FICHE_L && y > MARGE + VUE_H + 6 && y < ficheY1;
+        return x < gauche() && y >= MARGE && y < panneauY1;
     }
 
     @Override
@@ -1447,10 +1177,9 @@ public final class EcranCarte extends Screen {
         }
         if (bouton == 1 && !surPanneau(x, y)) {
             // clic droit sur son propre ping : le retirer ; ailleurs (dans la carte) : menu « marquer ici »
-            float e = e();
-            for (int i = 0; i < PingsClient.n; i++) {
+            for (int i = 0; i < PingsClient.n && montre(Calque.CLAN); i++) {
                 PingsClient.Visuel v = PingsClient.PINGS[i];
-                if (v.moi && Math.hypot(sx(v.x) - x, sy(v.z) - y) <= 7 * e) {
+                if (v.moi && vise(v.x, v.z, (int) x, (int) y)) {
                     if (minecraft.getConnection() != null) PingNet.versServeur(new Paquets.AnnulerC2S(v.id));
                     SonsUi.clic(0.4f);
                     return true;
@@ -1459,8 +1188,8 @@ public final class EcranCarte extends Screen {
             if (!dansCarte(mondeX(x), mondeZ(y))) return true;
             menu = true;
             menuDebut = Integer.MAX_VALUE; // ses cibles arrivent à la prochaine image
-            menuX = (float) x;
-            menuY = (float) y;
+            menuX = (int) x;
+            menuY = (int) y;
             menuMondeX = (int) Math.floor(mondeX(x));
             menuMondeZ = (int) Math.floor(mondeZ(y));
             SonsUi.clic(0.35f);
@@ -1497,7 +1226,7 @@ public final class EcranCarte extends Screen {
 
     /** Clic sur la carte : la plus petite zone sous le curseur devient la sélection (rien dessous : plus de sélection). */
     private void choisirZone(double x, double y) {
-        if (!territoires) {
+        if (!montre(Calque.TERRITOIRES)) {
             selection = null;
             return;
         }
@@ -1513,8 +1242,8 @@ public final class EcranCarte extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double delta) {
-        if (x >= MARGE && x < MARGE + PANNEAU_L && y >= listeY0 && y < listeY1) {
-            defilement -= (float) delta;
+        if (volet == Volet.TERRITOIRES && x >= MARGE && x < gauche() && y >= listeY0 && y < listeY1) {
+            defilement -= (int) Math.signum(delta);
             return true;
         }
         if (surPanneau(x, y)) return true;

@@ -10,7 +10,7 @@ secours : dans l'interface, chaque lettre est retracée à la finesse exacte de 
 planche x8 réduite par la carte graphique rendait les petits textes pixelisés) ; la planche x8 lissée sert encore au texte
 tourné, animé ou dessiné dans le monde.
 
-Contrôle aussi que chaque espace de noms qui a des polices est dans `NOS_ESPACES` de
+Contrôle aussi que chaque espace de noms qui a des polices TTF (jamais les polices en pixels de Minecraft) est dans `NOS_ESPACES` de
 `modules/interface/.../client/PolicesNettes.java` (sinon ses lettres ne seraient pas lissées).
 """
 import json
@@ -43,12 +43,12 @@ def main():
     espaces = set()
     for p in polices():
         espace = p.parent.parent.name
-        espaces.add(espace)
         donnees = json.loads(p.read_text(encoding="utf-8"))
         modifs = []
         for f in donnees.get("providers", []):
             if f.get("type") != "ttf":
                 continue
+            espaces.add(espace)
             avant = float(f.get("oversample", 1.0))
             voulu = cible(float(f.get("size", 11.0)))
             if avant != voulu:
