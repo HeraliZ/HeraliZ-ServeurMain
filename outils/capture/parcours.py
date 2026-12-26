@@ -88,7 +88,7 @@ def pnj(nom, x, z, reponses, photo_nom):
 def spawn_1():
     l = [a(40), {"commande": "register @mdp @mdp"}, {"attendre_ecran": "CharacterCreatorScreen", "max": 600}, a(40), photo("v00_personnage"), {"widgets": True}] + batir_spawn() + [photo("v00b_personnage"),
          {"touche_ecran": 257}, a(260), {"commande": "cinematique"}, a(100), photo("v01_cinematique_a"), a(200), photo("v02_cinematique_b"), a(300), photo("v03_cinematique_c"), a(300),
-         photo("v04_cinematique_d"), a(420), photo("v05_reveil"), {"etat": "au réveil"}, {"entites": "au réveil", "rayon": 40}, a(60), photo("v06_suivi_guide")]
+         photo("v04_cinematique_d"), {"maintenir": "key.jump", "ticks": 80}, a(220), photo("v05_reveil"), {"etat": "au réveil"}, {"entites": "au réveil", "rayon": 40}, a(60), photo("v06_suivi_guide")]
     # le joueur tape ce qui lui passe par la tête : aucune de ces commandes ne doit marcher, et chacune doit répondre
     for t in ("gamemode creative", "give @s minecraft:diamond", "op HzCapture", "tp 0 100 0", "eco donner HzCapture 1000", "heraliz givekey HzCapture vote 5", "plugins", "help", "rg list"):
         l += [{"commande": t}, a(12)]
@@ -121,7 +121,7 @@ def spawn_1():
     # casino, table d'armurier
     l += [c("give @j heralizcasino:jeton_10 20"), a(10)]
     l += aller(-42.5, 265, -5.4, 180, 12, 30, SPAWN) + [{"viser_bloc": "heralizcasino:", "rayon": 5}, a(4), CLIC, a(50), photo("v54_distributeur"), {"widgets": True}] + FERMER
-    l += aller(-36.5, 265, -5.0, 180, 8, 30, SPAWN) + [{"viser_bloc": "heralizcasino:", "rayon": 6}, a(4), CLIC, a(60), photo("v55_machine"), {"bouton": "lancer"}, a(160), photo("v55b_apres_un_tour"), {"etat": "après un tour de machine"}] + FERMER
+    l += aller(-36.5, 265, -5.0, 180, 8, 30, SPAWN) + [{"viser_bloc": "heralizcasino:", "rayon": 6}, a(4), CLIC, a(60), photo("v55_machine"), {"clic": [1337, 1001]}, a(200), photo("v55b_apres_un_tour"), {"etat": "après un tour de machine"}] + FERMER
     l += aller(-48.5, 265, -5.4, 180, 20, 30, SPAWN) + [{"viser_bloc": "tacz:gun_smith_table", "rayon": 5}, a(4), CLIC, a(70), photo("v56_table_armurier")] + FERMER
     # les écrans d'un joueur neuf
     for t in ("kit", "boutique", "journalieres", "warp", "event", "saison", "extractions", "profil", "clan", "hdv", "discord", "emote", "home", "rtp"):

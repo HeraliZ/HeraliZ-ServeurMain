@@ -48,5 +48,6 @@
   "economie.msg.admin.login": "Connecte-toi d'abord avec /login.",
   "economie.msg.admin.plafond": "Refusé : le solde de %s dépasserait le plafond (%s).",
   "economie.msg.admin.recu": "Le staff t'a crédité de %s (solde : %s).",
-  "economie.msg.admin.perdu": "Le staff t'a retiré %s (solde : %s)."
+  "economie.msg.admin.perdu": "Le staff t'a retiré %s (solde : %s).",
+  "economie.motif.caisse": "Caisse"
 }

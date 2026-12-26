@@ -48,5 +48,6 @@
   "economie.msg.admin.login": "Log in first with /login.",
   "economie.msg.admin.plafond": "Refused: %s's balance would exceed the cap (%s).",
   "economie.msg.admin.recu": "The staff credited you %s (balance: %s).",
-  "economie.msg.admin.perdu": "The staff took %s from you (balance: %s)."
+  "economie.msg.admin.perdu": "The staff took %s from you (balance: %s).",
+  "economie.motif.caisse": "Crate"
 }
