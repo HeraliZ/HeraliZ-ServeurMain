@@ -23,6 +23,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * The 3D body: the six vanilla bones (same pivots, so it follows every
@@ -39,6 +40,9 @@ public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
     private static final int COQUE = BONES * GROUPS;
     /** Les boîtes déjà construites : elles ne changent jamais et servent à toutes les apparences. */
     private static final Map<BoxSpec, ModelPart.Cube> CUBES = new IdentityHashMap<>();
+
+    /** Vrai pour un joueur dont une capuche cache les cheveux sans rien porter dans la case du casque (ghillies de l'Armurerie, qui le branche au démarrage). */
+    public static Predicate<AbstractClientPlayer> capuche = joueur -> false;
 
     /** Le corps de chaque apparence : ses pièces, par os puis par famille (null : rien). */
     private final Map<Appearance, ModelPart[]> bodies = new HashMap<>();
@@ -143,6 +147,8 @@ public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
     public void showFor(Appearance appearance, AbstractClientPlayer player) {
         hidden = 0;
         if (!player.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && CaraCreaConfig.CLIENT.hideHairUnderHelmet.get()) {
+            hidden |= 1 << BoxSpec.Group.HAIR_HEAD.ordinal();
+        } else if (capuche.test(player)) {
             hidden |= 1 << BoxSpec.Group.HAIR_HEAD.ordinal();
         }
         if (!player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {

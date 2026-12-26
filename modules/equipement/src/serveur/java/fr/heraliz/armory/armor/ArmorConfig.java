@@ -35,6 +35,8 @@ public final class ArmorConfig {
     public static final ForgeConfigSpec.BooleanValue CHIFFRES_JOUEURS;
     /** 20/11 (audit réseau) : contenu des sacs et équipements Curios envoyé seulement au porteur (curios.ContenuReserve). */
     public static final ForgeConfigSpec.BooleanValue CONTENU_PORTEUR_SEUL;
+    /** 26/12 : affichage des ghillies, envoyé aux joueurs (retour en arrière sans nouvelle version). */
+    public static final ForgeConfigSpec.BooleanValue GHILLIE_DESSUS, GHILLIE_BALANCE;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -90,6 +92,14 @@ public final class ArmorConfig {
                         "Les autres joueurs ne recoivent que l'apparence du sac (son contenu leur etait envoye a chaque changement",
                         "et a chaque fois qu'ils voyaient le porteur arriver). false = comme avant.")
                 .define("contenu_porteur_seul", true);
+        b.pop();
+        b.push("ghillies");
+        GHILLIE_DESSUS = b.comment("Ghillie integrale portee par-dessus tout : le haut, le gilet, le casque, le masque et les genouilleres ne se",
+                        "voient plus (ils protegent toujours, et les lunettes de nuit et le masque a gaz marchent toujours).",
+                        "false : le casque, le masque et le gilet repassent par-dessus, comme avant le 26/12. Pris en compte tout de suite.")
+                .define("integrale_par_dessus", true);
+        GHILLIE_BALANCE = b.comment("Les meches des ghillies balancent quand on marche (a moins de 20 blocs). false : immobiles. Pris en compte tout de suite.")
+                .define("meches_qui_balancent", true);
         b.pop();
         SPEC = b.build();
     }

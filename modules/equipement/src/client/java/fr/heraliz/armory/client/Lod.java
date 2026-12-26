@@ -18,8 +18,8 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = HeralizArmory.MOD_ID, value = Dist.CLIENT)
 public final class Lod {
-    /** Au-dela de 20 blocs, les meches ne s'animent plus : on ne le verrait pas. */
-    public static final double ANIM_RANGE_SQR = 20 * 20;
+    /** Au-dela de 20 blocs, les meches des ghillies ne balancent plus : on ne le verrait pas. */
+    static final double ANIM_RANGE_SQR = 20 * 20;
 
     /** Champ de vision (degres) pour lequel la distance de {@link ArmorModels#LOD_DISTANCE_SQR} est reglee. */
     private static final double CHAMP_REGLE = 70.0;
@@ -82,6 +82,11 @@ public final class Lod {
         champ = f;
         double k = Math.max(1.0, Math.tan(Math.toRadians(CHAMP_REGLE / 2)) / Math.tan(Math.toRadians(Math.max(1.0, f) / 2)));
         tenueSqr = ArmorModels.LOD_DISTANCE_SQR * k * k;
+    }
+
+    /** Distance ressentie (au carre) : dans une lunette, une ghillie lointaine garde ses meches comme si elle etait pres. */
+    static double distVue(Entity entity) {
+        return distSqr(entity) * (ArmorModels.LOD_DISTANCE_SQR / tenueSqr);
     }
 
     public static double distSqr(Entity entity) {

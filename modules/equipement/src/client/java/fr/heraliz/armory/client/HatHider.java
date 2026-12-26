@@ -20,7 +20,8 @@ import java.util.Map;
 /**
  * Casques et cagoules ajustes : le calque « chapeau » de la peau (cheveux, accessoires dessines sur le calque
  * exterieur de la tete) est masque pendant le rendu de l'entite qui porte une piece marquee hide_hat. Sans cela, ce
- * calque (gonfle d'un demi-pixel) traverserait les coques qui epousent la tete. Restaure apres le rendu.
+ * calque (gonfle d'un demi-pixel) traverserait les coques qui epousent la tete. Restaure apres le rendu. La capuche d'une ghillie le cache aussi (26/12) ;
+ * les cheveux en relief de CaraCrea sont caches par CaraCrea lui-meme (ClientSetup).
  */
 @Mod.EventBusSubscriber(modid = HeralizArmory.MOD_ID, value = Dist.CLIENT)
 public final class HatHider {
@@ -51,6 +52,7 @@ public final class HatHider {
         if (entity.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof PieceItem p && p.def().isSuit() && hides(p.def())) return true;
         // nos slots Curios n'existent que sur les joueurs et le mannequin : pas de recherche pour les zombies et autres mobs
         if (!(entity instanceof net.minecraft.world.entity.player.Player) && !(entity instanceof fr.heraliz.armory.entity.Mannequin)) return false;
+        if (GearLayering.of(entity).ghillie() != null) return true;
         // meme test que findCurios(...).anyMatch(visible), sans la liste de resultats creee a chaque image par joueur
         var inv = CuriosApi.getCuriosInventory(entity).resolve();
         if (inv.isEmpty()) return false;

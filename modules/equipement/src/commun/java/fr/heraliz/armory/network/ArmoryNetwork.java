@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 public final class ArmoryNetwork {
     private ArmoryNetwork() {}
 
-    private static final String VERSION = "6"; // 6 (08/11) : chiffres des dégâts sur les joueurs (PaquetsCible.Degats)
+    private static final String VERSION = "7"; // 7 (26/12) : affichage des ghillies (ReglagesJoueur)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(HeralizArmory.id("main"), () -> VERSION, VERSION::equals,
             VERSION::equals);
 
@@ -30,12 +30,12 @@ public final class ArmoryNetwork {
 
     /**
      * Reglages du serveur dont le jeu du joueur a besoin (audit du 02/11, point 11) : bonus de nage des palmes, bouteille
-     * d'air et sa recharge (secondes), slots Curios bloques par une combinaison. Recopies dans ReglagesArmurerie.
+     * d'air et sa recharge (secondes), slots Curios bloques par une combinaison, affichage des ghillies (26/12). Recopies dans ReglagesArmurerie.
      */
-    public record ReglagesJoueur(double nage, int bouteille, int recharge, List<String> slots) {
+    public record ReglagesJoueur(double nage, int bouteille, int recharge, List<String> slots, boolean ghillieDessus, boolean ghillieBalance) {
         public static ReglagesJoueur actuels() {
             return new ReglagesJoueur(ReglagesArmurerie.nage(), ReglagesArmurerie.bouteilleSecondes(), ReglagesArmurerie.rechargeSecondes(),
-                    List.copyOf(ReglagesArmurerie.slotsBloques()));
+                    List.copyOf(ReglagesArmurerie.slotsBloques()), ReglagesArmurerie.ghillieDessus(), ReglagesArmurerie.ghillieBalance());
         }
     }
 
@@ -76,6 +76,8 @@ public final class ArmoryNetwork {
                         buf.writeUtf(s.length() > ReglagesArmurerie.MAX_LETTRES ? s.substring(0, ReglagesArmurerie.MAX_LETTRES) : s,
                                 ReglagesArmurerie.MAX_LETTRES);
                     }
+                    buf.writeBoolean(m.ghillieDessus());
+                    buf.writeBoolean(m.ghillieBalance());
                 })
                 .decoder(buf -> {
                     double nage = buf.readDouble();
@@ -83,10 +85,11 @@ public final class ArmoryNetwork {
                     int n = Math.min(ReglagesArmurerie.MAX_SLOTS, buf.readVarInt());
                     List<String> slots = new ArrayList<>(n);
                     for (int i = 0; i < n; i++) slots.add(buf.readUtf(ReglagesArmurerie.MAX_LETTRES));
-                    return new ReglagesJoueur(nage, bouteille, recharge, slots);
+                    return new ReglagesJoueur(nage, bouteille, recharge, slots, buf.readBoolean(), buf.readBoolean());
                 })
                 .consumerMainThread((m, ctx) -> {
                     ReglagesArmurerie.definirJoueur(m.nage(), m.bouteille(), m.recharge(), m.slots());
+                    ReglagesArmurerie.definirGhillies(m.ghillieDessus(), m.ghillieBalance());
                     ctx.get().setPacketHandled(true);
                 })
                 .add();

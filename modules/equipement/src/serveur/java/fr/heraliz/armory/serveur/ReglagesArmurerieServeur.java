@@ -43,6 +43,7 @@ public final class ReglagesArmurerieServeur {
         ReglagesArmurerie.definirJoueur(ArmorConfig.SWIM_BOOST.get(), ArmorConfig.TANK_SECONDS.get(), ArmorConfig.REFILL_SECONDS.get(),
                 ArmorConfig.SUIT_BLOCKED_SLOTS.get());
         ReglagesArmurerie.definirPlafond(ArmorConfig.PLAFOND.get());
+        ReglagesArmurerie.definirGhillies(ArmorConfig.GHILLIE_DESSUS.get(), ArmorConfig.GHILLIE_BALANCE.get());
         MinecraftServer serveur = ServerLifecycleHooks.getCurrentServer();
         // fichier relu par Forge sur son propre fil : l'envoi se fait sur le fil du serveur
         if (envoyer && serveur != null) {

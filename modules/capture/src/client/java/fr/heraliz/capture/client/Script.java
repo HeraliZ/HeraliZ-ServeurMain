@@ -463,6 +463,15 @@ public final class Script {
             } catch (ReflectiveOperationException ex) {
                 journal(mc, "réglage impossible : " + ex);
             }
+        } else if (o.has("ghillies")) {
+            // {"ghillies": [false, false]} : intégrale par-dessus le casque et le gilet, mèches qui balancent (heraliz_armory-common.toml), comme si le serveur l'avait envoyé
+            JsonArray a = o.getAsJsonArray("ghillies");
+            try {
+                Class.forName("fr.heraliz.armory.armor.ReglagesArmurerie").getMethod("definirGhillies", boolean.class, boolean.class).invoke(null, a.get(0).getAsBoolean(), a.get(1).getAsBoolean());
+                journal(mc, "ghillies : " + a);
+            } catch (ReflectiveOperationException ex) {
+                journal(mc, "réglage impossible : " + ex);
+            }
         } else if (o.has("monter") || o.has("plein") || o.has("descendre")) {
             gestes = true;
             ABord.lancer(o, s -> journal(mc, s), (k, action) -> entree(mc, k.getKey(), action));

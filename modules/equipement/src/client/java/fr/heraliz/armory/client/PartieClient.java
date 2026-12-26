@@ -3,7 +3,6 @@ package fr.heraliz.armory.client;
 import fr.heraliz.armory.HeralizArmory;
 import fr.heraliz.armory.client.cible.CibleClient;
 import fr.heraliz.armory.item.GearArmorItem;
-import fr.heraliz.armory.item.GearCurioItem;
 import fr.heraliz.armory.item.SetArmorItem;
 import fr.heraliz.armory.network.ArmoryNetwork;
 import fr.heraliz.armory.network.PaquetsCible;
@@ -48,8 +47,6 @@ public final class PartieClient implements Partie {
                 return renderer;
             }
         });
-        // niveau de detail des ghillies (animations coupees de loin)
-        GearCurioItem.DISTANCE_CAMERA = Lod::distSqr;
         // vision nocturne : les tirs eblouissent un peu les lunettes
         if (net.minecraftforge.fml.ModList.get().isLoaded("tacz")) TirsNocturnes.brancher();
     }
