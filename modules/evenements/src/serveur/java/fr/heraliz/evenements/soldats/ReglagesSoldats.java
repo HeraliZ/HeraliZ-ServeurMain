@@ -29,8 +29,8 @@ public final class ReglagesSoldats {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
-    /** Adresse et réflexes ; {@code imprecision} : écart type des tirs en degrés, avant le rôle. Durées en ticks. {@code reglage} (blocs, 0 : non) : sur qui reste
-     * au même endroit, ils finissent par tirer aussi juste qu'à cette distance ; {@code couvert} : ils courent d'abord à l'abri. */
+    /** Adresse et réflexes ; {@code imprecision} : écart type des tirs en degrés, avant le rôle. Durées en ticks. {@code reglage} (0,1 à 1 ; 1 : non) : contre qui reste
+     * au même endroit, l'écart des tirs descend peu à peu jusqu'à cette part ; {@code couvert} : ils courent d'abord à l'abri. */
     record Difficulte(String nom, double vie, double degats, double imprecision, int reactionMin, int reactionMax, int pauseMin, int pauseMax,
                       double portee, double grenades, double reglage, boolean couvert) {
     }
@@ -58,7 +58,7 @@ public final class ReglagesSoldats {
 
     static Difficulte difficulte(String nom) {
         Difficulte d = DIFFICULTES.get(nom);
-        return d != null ? d : DIFFICULTES.getOrDefault("normal", new Difficulte("normal", 1, 1, 1.7, 12, 22, 24, 48, 46, 0.05, 0, false));
+        return d != null ? d : DIFFICULTES.getOrDefault("normal", new Difficulte("normal", 1, 1, 1.7, 12, 22, 24, 48, 46, 0.05, 1, false));
     }
 
     static Homme homme(Role r) {
@@ -92,7 +92,7 @@ public final class ReglagesSoldats {
             JsonObject x = e.getValue().getAsJsonObject();
             int[] r = paire(x, "reaction_s", 0.6, 1.1), p = paire(x, "pause_s", 1.2, 2.4);
             d.put(e.getKey(), new Difficulte(e.getKey(), reel(x, "vie", 1, 0.1, 20), reel(x, "degats", 1, 0, 20), reel(x, "imprecision", 1.7, 0, 20), r[0], r[1],
-                    p[0], p[1], reel(x, "portee", 46, 8, 96), reel(x, "grenades", 0.05, 0, 1), reel(x, "reglage", 0, 0, 200), x.has("couvert") && x.get("couvert").getAsBoolean()));
+                    p[0], p[1], reel(x, "portee", 46, 8, 96), reel(x, "grenades", 0.05, 0, 1), reel(x, "reglage", 1, 0.1, 1), x.has("couvert") && x.get("couvert").getAsBoolean()));
         }
         Map<Role, Homme> h = new LinkedHashMap<>();
         JsonObject roles = o.has("roles") ? o.getAsJsonObject("roles") : base.getAsJsonObject("roles"), rd = base.getAsJsonObject("roles");
@@ -228,7 +228,7 @@ public final class ReglagesSoldats {
         JsonObject o = new JsonObject();
         o.addProperty("_aide", "Soldats des evenements (convoi, plateforme, cargo). difficultes : vie et degats multiplient ceux du role ; imprecision :"
                 + " ecart des tirs en degres (plus petit = plus adroit) ; reaction_s : temps avant le premier tir ; pause_s : entre deux rafales ; portee :"
-                + " jusqu'ou ils voient et tirent ; grenades : chance par seconde contre un joueur cache ; reglage (0 : non) : contre qui reste au meme endroit, ils finissent par tirer aussi juste qu'a cette distance ; couvert : ils courent d'abord a l'abri. roles : armes TaCZ (au hasard dans la liste, elles ne"
+                + " jusqu'ou ils voient et tirent ; grenades : chance par seconde contre un joueur cache ; reglage (1 : non) : contre qui reste au meme endroit, l'ecart des tirs descend peu a peu jusqu'a cette part ; couvert : ils courent d'abord a l'abri. roles : armes TaCZ (au hasard dans la liste, elles ne"
                 + " tombent jamais et ne sont pas sur le corps), pv, degats d'une balle avant l'armure du joueur, cadence en coups par minute (1200 au plus),"
                 + " rafale, chargeur, imprecision (x celle de la difficulte), vitesse, chauffe_s (minigun : montee en regime avant de tirer), butin. butins :"
                 + " tirages dans les tables de HeraliZ Loot (sortes = _cat de ces tables ; armes, accessoires et explosifs toujours refuses), usure des armures"
@@ -240,8 +240,8 @@ public final class ReglagesSoldats {
         JsonObject d = new JsonObject();
         d.add("facile", difficulte(0.85, 0.8, 2.3, 0.9, 1.6, 1.6, 3.0, 40, 0));
         d.add("normal", difficulte(1.0, 1.0, 1.8, 0.65, 1.2, 1.3, 2.5, 46, 0.04));
-        JsonObject aguerri = difficulte(1.0, 1.0, 1.8, 0.4, 0.8, 1.3, 2.5, 46, 0.04);      // convoi moyen
-        aguerri.addProperty("reglage", 20);
+        JsonObject aguerri = difficulte(1.0, 1.0, 1.8, 0.4, 0.8, 2.4, 4.0, 46, 0.04);      // convoi moyen
+        aguerri.addProperty("reglage", 0.78);
         aguerri.addProperty("couvert", true);
         d.add("aguerri", aguerri);
         d.add("dur", difficulte(1.2, 1.1, 1.4, 0.45, 0.9, 1.0, 2.0, 52, 0.07));

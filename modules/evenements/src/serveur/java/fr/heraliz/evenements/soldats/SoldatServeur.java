@@ -411,7 +411,7 @@ public class SoldatServeur extends Soldat {
             dy += TirsSoldats.chute(balistique, plat);                                  // visé un peu haut : la balle tombe en route
             tangage = (float) -(Mth.atan2(dy, plat) * Mth.RAD_TO_DEG);
             if (c.isSprinting()) ecart *= 1.45;
-            else if (c instanceof ServerPlayer p) ecart *= e.reglage(p, plat);
+            else if (c instanceof ServerPlayer p) ecart *= e.reglage(p);
         } else {
             ecart *= 1.8;                                                            // tir de couverture vers l'endroit où il était
         }

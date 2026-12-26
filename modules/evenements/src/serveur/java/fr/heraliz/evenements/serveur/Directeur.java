@@ -130,6 +130,7 @@ public final class Directeur {
                 annulerApresErreur(server, ev, ex, maintenant);
             }
         }
+        Caisses.seconde(server);                 // une plante à remettre sous une caisse partie, événement fini ou non
         long minute = System.currentTimeMillis() / 60_000L;
         if (minute != derniereMinute) {
             derniereMinute = minute;

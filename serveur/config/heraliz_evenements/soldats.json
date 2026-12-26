@@ -1,5 +1,5 @@
 {
-  "_aide": "Soldats des evenements (convoi, plateforme, cargo). difficultes : vie et degats multiplient ceux du role ; imprecision : ecart des tirs en degres (plus petit = plus adroit) ; reaction_s : temps avant le premier tir ; pause_s : entre deux rafales ; portee : jusqu'ou ils voient et tirent ; grenades : chance par seconde contre un joueur cache ; reglage (0 : non) : contre qui reste au meme endroit, ils finissent par tirer aussi juste qu'a cette distance ; couvert : ils courent d'abord a l'abri. roles : armes TaCZ (au hasard dans la liste, elles ne tombent jamais et ne sont pas sur le corps), pv, degats d'une balle avant l'armure du joueur, cadence en coups par minute (1200 au plus), rafale, chargeur, imprecision (x celle de la difficulte), vitesse, chauffe_s (minigun : montee en regime avant de tirer), butin. butins : tirages dans les tables de HeraliZ Loot (sortes = _cat de ces tables ; armes, accessoires et explosifs toujours refuses), usure des armures (0.65 = usee a 65 %), herals verses au premier qui fouille. garde_fous : coince_s (ramene a son poste s'il est coince, a l'eau ou hors de sa zone), perdu_s (compte mort au-dela), portee_riposte (qui les touche se fait tirer dessus jusque-la, meme hors de leur portee), portee_max et part_loin (au-dela, les balles ne font que cette part des degats), harcele_s (attaques de loin sans toucher personne en retour : le convoi repart), perte_s (un des leurs abattu de loin : il repart au bout de ce temps), oubli_s (une cible oubliee sans nouveau coup ni regard), groupe (allies du meme clan a moins de tant de blocs du tireur : cibles aussi ; 0 : seulement ceux qui tirent), laisse (distance a leur poste), bond (la meme pour ceux qui avancent vers un tireur lointain), loin_des (au-dela, ils se mettent a couvert et finissent par decrocher), degats_de_loin (part des degats a la portee maximale), tete_compte (tir a la tete compte plus : non par defaut), corps_minutes. Relu par /recharger evenements.",
+  "_aide": "Soldats des evenements (convoi, plateforme, cargo). difficultes : vie et degats multiplient ceux du role ; imprecision : ecart des tirs en degres (plus petit = plus adroit) ; reaction_s : temps avant le premier tir ; pause_s : entre deux rafales ; portee : jusqu'ou ils voient et tirent ; grenades : chance par seconde contre un joueur cache ; reglage (1 : non) : contre qui reste au meme endroit, l'ecart des tirs descend peu a peu jusqu'a cette part ; couvert : ils courent d'abord a l'abri. roles : armes TaCZ (au hasard dans la liste, elles ne tombent jamais et ne sont pas sur le corps), pv, degats d'une balle avant l'armure du joueur, cadence en coups par minute (1200 au plus), rafale, chargeur, imprecision (x celle de la difficulte), vitesse, chauffe_s (minigun : montee en regime avant de tirer), butin. butins : tirages dans les tables de HeraliZ Loot (sortes = _cat de ces tables ; armes, accessoires et explosifs toujours refuses), usure des armures (0.65 = usee a 65 %), herals verses au premier qui fouille. garde_fous : coince_s (ramene a son poste s'il est coince, a l'eau ou hors de sa zone), perdu_s (compte mort au-dela), portee_riposte (qui les touche se fait tirer dessus jusque-la, meme hors de leur portee), portee_max et part_loin (au-dela, les balles ne font que cette part des degats), harcele_s (attaques de loin sans toucher personne en retour : le convoi repart), perte_s (un des leurs abattu de loin : il repart au bout de ce temps), oubli_s (une cible oubliee sans nouveau coup ni regard), groupe (allies du meme clan a moins de tant de blocs du tireur : cibles aussi ; 0 : seulement ceux qui tirent), laisse (distance a leur poste), bond (la meme pour ceux qui avancent vers un tireur lointain), loin_des (au-dela, ils se mettent a couvert et finissent par decrocher), degats_de_loin (part des degats a la portee maximale), tete_compte (tir a la tete compte plus : non par defaut), corps_minutes. Relu par /recharger evenements.",
   "difficultes": {
     "facile": {
       "vie": 0.85,
@@ -40,12 +40,12 @@
         0.8
       ],
       "pause_s": [
-        1.3,
-        2.5
+        2.4,
+        4
       ],
       "portee": 46.0,
       "grenades": 0.04,
-      "reglage": 20,
+      "reglage": 0.78,
       "couvert": true
     },
     "dur": {

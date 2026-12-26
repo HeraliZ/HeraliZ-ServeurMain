@@ -503,12 +503,15 @@ y a de butin ; on fouille les corps, jamais les armes.
   seulement à l'arrêt ; détruit, son tireur se tait et le convoi ne repart plus.
 - **Difficulté visée** (calcul hors jeu avec les vrais réglages, tenue Rare, fusil d'assaut Rare, à 40 blocs derrière un muret) : la patrouille se fait seul en une à deux
   minutes ; le convoi à deux ; le blindé à trois ou quatre, un joueur seul y tient environ 75 s ; avec le minigun, à quatre.
-- **Convoi moyen** (difficulté `aguerri`) : chaque soldat choisit un abri et, à un pas ou deux, une place d'où il voit la cible ; il sort, tire sa rafale, rentre. Il règle son tir sur qui reste
-  au même endroit (`reglage`) ; quatre blocs de côté le remettent à zéro. Difficulté à mesurer en jeu (`ci_convoi_4.json`), pas par un calcul : `/event convoi info` et la fin de chaque
-  combat donnent balles tirées, balles au but, distance moyenne et part du temps à l'abri sans voir la cible.
+- **Convoi moyen** (difficulté `aguerri`) : chaque soldat choisit un abri et, à un pas ou deux, une place d'où il voit la cible ; il sort, tire sa rafale, rentre. Contre qui reste au même
+  endroit, l'écart de ses tirs descend peu à peu jusqu'à une part fixe (`reglage`), la même à toute distance : plus loin reste plus facile ; quatre blocs de côté le remettent à zéro. But :
+  joueur immobile, à découvert, en tenue Rare, à terre en 25 à 30 s (blindé : 16 s ; patrouille : 20 → 8 en 50 s) ; se règle par `pause_s` et `reglage`, jamais par la vie ni les dégâts. Se
+  mesure en jeu (`ci_convoi_4.json`) : `/event convoi info` et la fin de chaque combat donnent balles tirées, balles au but, distance moyenne, part du temps à l'abri et au bout de combien
+  de secondes un joueur est tombé.
+- **Sous les caisses** : une fougère ou une herbe remplacée par une caisse (convoi, plateforme) est gardée dans `caisses.json` et remise quelques secondes après son départ, coupure comprise.
 - **Caisses** : posées là où la route est le plus au niveau d'un bloc entier, jusqu'à 12 blocs derrière le camion (HeraliZ Loot remplit la couche de route sous elles).
 - **Attaqués de loin** (plus de 45 blocs, `loin_des`) : les soldats se mettent à couvert derrière les véhicules et ripostent peu, un ou deux avancent d'abri en abri. Le convoi repart après
-  20 s sans avoir touché personne (`harcele_s`), ou 8 s après un mort (`perte_s`), et ne redescend plus pour des tirs lointains pendant 90 s : un tireur d'élite en abat un ou deux, jamais
+  20 s après leur dernière balle au but (`harcele_s`), ou 8 s après un mort (`perte_s`), et ne redescend plus pour des tirs lointains pendant 90 s : un tireur d'élite en abat un ou deux, jamais
   tous. Au-delà de 75 blocs, ses balles comptent au quart (`portee_max`, `part_loin`).
 - **Coupure du serveur** : soldats et véhicules ne sont jamais enregistrés avec la carte ; les caisses pas encore gagnées (convoi et plateforme) sont notées dans
   `heraliz_evenements/caisses.json` et enlevées au redémarrage. Essais du staff : `/event convoi essai <taille> <trajet> <mètres> [avec_points]`, et `… <trajet> train` pour arriver au passage à

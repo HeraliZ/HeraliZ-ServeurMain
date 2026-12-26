@@ -347,7 +347,7 @@ public final class EscouadeServeur implements Escouade {
     /** Une rafale vient de partir vers ce joueur : s'il n'a pas bougé, la suivante sera plus juste. Quatre blocs de côté, ou dix secondes de calme : tout est à refaire. */
     void rafale(ServerPlayer p) {
         Cible c = cibles.get(p.getUUID());
-        if (c == null || difficulte.reglage() <= 0) return;
+        if (c == null || difficulte.reglage() >= 1) return;
         long t = niveau.getGameTime();
         if (c.camp == null || t - c.derniere > 200 || p.position().distanceToSqr(c.camp) > 16) {
             c.camp = p.position();
@@ -358,11 +358,11 @@ public final class EscouadeServeur implements Escouade {
     }
 
     /** Part de l'écart des tirs qui reste contre ce joueur (1 : tout). */
-    double reglage(ServerPlayer p, double distance) {
+    double reglage(ServerPlayer p) {
         double r = difficulte.reglage();
-        Cible c = r <= 0 || distance <= r || tireurLoin != null ? null : cibles.get(p.getUUID());      // jamais de loin : ils n'y sont pas des tireurs d'élite
+        Cible c = r >= 1 || tireurLoin != null ? null : cibles.get(p.getUUID());      // jamais de loin : ils n'y sont pas des tireurs d'élite
         if (c == null || c.camp == null || niveau.getGameTime() - c.derniere > 200 || p.position().distanceToSqr(c.camp) > 16) return 1;
-        return Math.max(r / distance, Math.pow(0.93, c.rafales));
+        return Math.max(r, Math.pow(0.95, c.rafales));       // une part de l'écart, la même à toute distance : plus loin reste plus facile
     }
 
     // ------------------------------------------------------------------ attaqués de loin
@@ -403,9 +403,9 @@ public final class EscouadeServeur implements Escouade {
         }
     }
 
-    /** Une de leurs balles a touché un joueur : ils ne sont pas harcelés sans rien pouvoir faire. */
+    /** Une de leurs balles a touché un joueur : attaqués de loin, le temps avant de décrocher repart de là (remis à zéro, il ne repartait qu'au tir suivant du joueur). */
     void blesse() {
-        harceleDepuis = 0;
+        if (harceleDepuis > 0) harceleDepuis = niveau.getGameTime();
     }
 
     private void aDistance(long t) {
@@ -555,6 +555,8 @@ public final class EscouadeServeur implements Escouade {
 
     // ------------------------------------------------------------------ mesures d'un combat (journal)
     private int tirs, touches, regards, caches;
+    /** Au bout de combien de secondes un joueur est tombé à terre pour la première fois ; -1 : jamais. */
+    private int tombe = -1;
     private double distances, pris;
     private long debutCombat;
 
@@ -581,7 +583,7 @@ public final class EscouadeServeur implements Escouade {
         if (debutCombat == 0) return "";
         return "combat de " + (niveau.getGameTime() - debutCombat) / 20 + " s, " + tirs + " balles tirees, " + touches + " au but (" + Math.round(pris) + " degats avant armure), "
                 + (regards == 0 ? "aucun homme a pied en combat" : "cible a " + Math.round(distances / regards) + " blocs en moyenne, " + 100 * caches / regards + " % du temps a l'abri sans la voir")
-                + (tireurLoin != null ? ", ATTAQUES DE LOIN" : "");
+                + (tombe >= 0 ? ", premier joueur a terre au bout de " + tombe + " s" : "") + (tireurLoin != null ? ", ATTAQUES DE LOIN" : "");
     }
 
     private void direBilan() {
@@ -590,6 +592,7 @@ public final class EscouadeServeur implements Escouade {
         debutCombat = 0;
         tirs = touches = regards = caches = 0;
         distances = pris = 0;
+        tombe = -1;
     }
 
     /** Un fumigène devant celui qui est touché sans voir d'où ça vient, au plus toutes les 25 s. */
@@ -724,6 +727,7 @@ public final class EscouadeServeur implements Escouade {
         for (Iterator<Cible> it = cibles.values().iterator(); it.hasNext(); ) {
             Cible c = it.next();
             ServerPlayer p = niveau.getServer().getPlayerList().getPlayer(c.id);
+            if (tombe < 0 && debutCombat > 0 && p != null && (ATerre.aTerre(p) || !p.isAlive())) tombe = (int) (t - debutCombat) / 20;
             if (t - Math.max(c.contact, c.vu) > oubli || p != null && (!p.isAlive() || p.level() != niveau || p.isCreative() || p.isSpectator())) {
                 it.remove();
                 continue;
