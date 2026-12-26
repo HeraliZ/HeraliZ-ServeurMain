@@ -299,12 +299,11 @@ public final class EssaiClashWar {
             attendre(10);
             puis("à terre (3)", 5, () -> true, () -> {
                 ServerPlayer p = j(aTerre);
-                // à terre, il est aussi en combat (premier refus) ; le combat fini, il reste refusé
-                CombatTag.effacer(p.getUUID());
                 verif("refus : un joueur à terre ne peut pas entrer", ATerre.aTerre(p) && Coffre.refus(p) == Coffre.Refus.A_TERRE,
                         "à terre " + ATerre.aTerre(p) + ", refus " + Coffre.refus(p) + ", vie " + p.getHealth());
                 verif("refus : un joueur en combat ne peut pas entrer", Coffre.refus(j(combat)) == Coffre.Refus.COMBAT, String.valueOf(Coffre.refus(j(combat))));
                 ATerre.relever(p);
+                CombatTag.effacer(p.getUUID());
                 CombatTag.effacer(combat);
             });
             attendre(20);
@@ -344,6 +343,10 @@ public final class EssaiClashWar {
                 verif("deux équipes de plus inscrites", (int) appeler(Tournois.courant(), "equipesInscrites") == nbClans + 2, "");
             });
             attendre(20);
+        }
+        if (vraiJoueur != null) {
+            puis("écran d'inscription du vrai joueur", 5, () -> true, () -> commande(j(vraiJoueur), "clashwar"));
+            attendre(130);
         }
         puis("départ", 5, () -> true, () -> {
             if (combat != null) {
@@ -706,13 +709,38 @@ public final class EssaiClashWar {
                 RETOURS.put(u, srv.getTickCount() + 60);
                 return;
             }
-            if (ticks >= 60 && ticks % 15 == 0 && !p.vivants().isEmpty()) {
+            boolean photo = vraiJoueur != null && partie.contient(vraiJoueur);
+            if (photo && ticks == 20) faceAFace(j(premier(g)), j(premier(p)));
+            if (ticks >= (photo ? 150 : 60) && ticks % 15 == 0 && !p.vivants().isEmpty()) {
                 UUID u = premier(p);
                 ServerPlayer v = j(u), t = j(premier(g));
                 int avant = p.nbVivants();
                 frapper(t, v, 1000);
                 if (manche == 1) verif(partie.id() + " : élimination sans vraie mort", v.isAlive() && !p.estVivant(u) && p.nbVivants() == avant - 1 && v.deathTime == 0,
                         "vie " + v.getHealth() + ", " + v.gameMode.getGameModeForPlayer());
+            }
+        }
+
+        /** Le vrai joueur et son adversaire l'un devant l'autre, à dix blocs, dans la cour : la photo de l'essai montre un combat. */
+        private void faceAFace(ServerPlayer a, ServerPlayer b) {
+            Instance i = partie.instance();
+            ServerLevel l = i.niveau();
+            int sx = i.carte().taille().getX();
+            for (int z = 10; z < 34; z++) {
+                for (int x = sx * 3 / 5; x < sx - 6; x++) {
+                    boolean libre = true;
+                    for (int k = 0; k <= 10 && libre; k++) {
+                        for (int dx = -1; dx <= 1; dx++) {
+                            BlockPos q = i.origine().offset(x + dx, 5, z + k);
+                            libre &= l.getBlockState(q).isAir() && l.getBlockState(q.above()).isAir() && l.getBlockState(q.below()).isCollisionShapeFullBlock(l, q.below());
+                        }
+                    }
+                    if (!libre) continue;
+                    Vec3 u = Vec3.atBottomCenterOf(i.origine().offset(x, 5, z)), v = Vec3.atBottomCenterOf(i.origine().offset(x, 5, z + 10));
+                    a.teleportTo(l, u.x, u.y, u.z, 0, 0);
+                    b.teleportTo(l, v.x, v.y, v.z, 180, 0);
+                    return;
+                }
             }
         }
 
@@ -841,8 +869,10 @@ public final class EssaiClashWar {
             Equipe g = gagnants(), p = perdants();
             if (manche == 1) verif(partie.id() + " : la zone tue ceux qui restent dehors, l'autre équipe marque", p.nbVivants() == 0 && g.score() == 1,
                     p.nbVivants() + " survivant(s), score " + g.score() + " à " + p.score());
-            else if (manche == 2) verif(partie.id() + " : égalité parfaite, la manche est tranchée", g.nbVivants() == p.nbVivants() && g.score() + p.score() == 2,
+            else if (manche == 2 && g.nbVivants() == p.nbVivants()) verif(partie.id() + " : égalité parfaite, la manche est tranchée", g.score() + p.score() == 2,
                     g.nbVivants() + " contre " + p.nbVivants() + " en vie, score " + g.score() + " à " + p.score());
+            else if (manche == 2) verif(partie.id() + " : temps écoulé, la manche va à l'équipe qui a le plus de joueurs en vie", g.score() + p.score() == 2
+                    && (g.nbVivants() > p.nbVivants()) == (g.score() == 2), g.nbVivants() + " contre " + p.nbVivants() + " en vie, score " + g.score() + " à " + p.score());
         }
 
         /** Une case libre au sol, près du centre de la zone. */

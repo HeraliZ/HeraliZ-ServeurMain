@@ -69,10 +69,19 @@ public final class Distribution {
             caseLibre = poserApres(inv, caseLibre, Equipement.marquer(st, matchId));
             donnes++;
         }
-        inv.selected = 0;
+        tenir(p, 0);
         p.inventoryMenu.broadcastChanges();
         if (donnes == 0) HeralizClashWar.LOG.warn("[matchs] kit {} : rien donne a {}", kit.id(), p.getGameProfile().getName());
         return principale || donnes > 0;
+    }
+
+    /**
+     * Met cette case de la barre en main, chez le joueur aussi. 26/12 : seul le serveur le savait ; le joueur voyait encore sa case d'avant (le couteau,
+     * un soin) alors que le serveur lui croyait l'arme en main, jusqu'à ce qu'il change de case.
+     */
+    public static void tenir(ServerPlayer p, int caseBarre) {
+        p.getInventory().selected = caseBarre;
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(caseBarre));
     }
 
     /** Voir {@link Equipement#piles}. */

@@ -43,6 +43,15 @@
    "attendre": 100
   },
   {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
    "console": "bots tournoi jouer 3v3 3"
   },
   {
