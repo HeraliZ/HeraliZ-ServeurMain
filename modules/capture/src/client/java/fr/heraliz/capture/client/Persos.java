@@ -47,7 +47,7 @@ import java.util.UUID;
  *     {@code "chacun": [{"tenue": "ours", "objets": {...}, "curios": {...}}]} : ce que chacun porte en plus, à tour de rôle ;
  *     {@code "au_sol": true} : chacun posé sur le sol qu'il a sous les pieds, et non à la hauteur du joueur ;
  *     {@code "pose": "crouching"} accroupis, {@code "swimming"} couchés (laisser une seconde avant la photo) ; {@code "allure": 1} : jambes et bras en
- *     mouvement comme un joueur qui court ({@code 0.5} : qui marche), sur place ; {@code "viser": true} : l'arme en main est épaulée ;
+ *     mouvement comme un joueur qui court ({@code 0.5} : qui marche), sur place ; {@code "epauler": true} : l'arme en main est épaulée ;
  *     {@code "tete": [40, -20]} : tête tournée (droite) et levée (moins).</li>
  * </ul>
  * Traits et valeurs : ceux de {@code Trait} et {@code Catalog} (noms en anglais, ou numéro). Cases d'objets : {@code mainhand},
@@ -121,7 +121,7 @@ final class Persos {
             p.setId(-7000 - i++);
             mc.level.addPlayer(p.getId(), p);
             RANGEE.add(p);
-            if (o.has("viser") && o.get("viser").getAsBoolean()) viser(p);
+            if (o.has("epauler") && o.get("epauler").getAsBoolean()) epauler(p);
         }
         allure = o.has("allure") ? o.get("allure").getAsFloat() : 0;
         if (allure > 0 && !ecoute) {
@@ -139,7 +139,7 @@ final class Persos {
     }
 
     /** Arme de TaCZ épaulée, comme si le serveur disait que ce joueur vise. */
-    private static void viser(LivingEntity p) {
+    private static void epauler(LivingEntity p) {
         ModSyncedEntityData.IS_AIMING_KEY.setValue(p, true);
         ModSyncedEntityData.AIMING_PROGRESS_KEY.setValue(p, 1.0F);
     }

@@ -1,5 +1,6 @@
 package fr.heraliz.armory.client;
 
+import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.armory.HeralizArmory;
@@ -10,7 +11,6 @@ import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -62,8 +62,10 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
      * rotations + allocations par cube), alors qu'ils sont fixes dans l'os. Ici c'est fait une fois : par face,
      * {nx, ny, nz, drapeaux} puis 4 × {x, y, z, u, v} ; drapeaux : cube plat (3 bits), groupe de balancement (2), points libres d'une carte (4). Les ghillies (2 000 cartes) passent de ~2 ms à une
      * fraction ; toutes les tenues en profitent. Clés faibles : un rechargement des ressources libère les anciens os.
+     * Clés comparées par identité, jamais par égalité (26/12) : pour GeckoLib, deux os de même nom qui ont autant de cubes sont égaux, et la capuche de
+     * l'incomplète prenait les faces de l'intégrale, avec des morceaux d'image pris à côté.
      */
-    private static final Map<GeoBone, float[]> BAKED = new WeakHashMap<>();
+    private static final Map<GeoBone, float[]> BAKED = new MapMaker().weakKeys().makeMap();
     private static final int STRIDE = 24, HEAD = 2;
     /** Niveau de détail des ghillies : part des cartes dessinées selon la distance à la caméra (la base reste pleine). */
     private static final double LOD1 = 10 * 10, LOD2 = 22 * 22, LOD3 = 45 * 45;

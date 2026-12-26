@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Ghillies, suite du 26/12 : manches de l'incomplète et noire la nuit dans le vrai décor, puis accroupi, couché, en course et l'arme épaulée, intégrale et incomplète, de face, de dos et de côté ; joues de l'intégrale tête tournée, levée et baissée ; inventaire en survie. Écrit par un programme de l'atelier."
+  "Ghillies, suite du 26/12 : manches de l'incomplète et noire la nuit dans le vrai décor, puis accroupi, couché, en course et l'arme épaulée, intégrale et incomplète, de face, de dos et de côté ; joues de l'intégrale tête tournée, levée et baissée ; inventaire en survie, puis le joueur vu de face (en créatif : la touche F5 est réservée au staff, règle du serveur). Écrit par un programme de l'atelier."
  ],
  "options": {
   "carte": "carte-ile",
@@ -1172,7 +1172,7 @@
    "ecart": 1.6,
    "lacet": 20,
    "au_sol": true,
-   "viser": true
+   "epauler": true
   },
   {
    "attendre": 20
@@ -1239,7 +1239,7 @@
    "ecart": 1.6,
    "lacet": 20,
    "au_sol": true,
-   "viser": true,
+   "epauler": true,
    "pose": "crouching"
   },
   {
@@ -1307,7 +1307,7 @@
    "ecart": 1.6,
    "lacet": 80,
    "au_sol": true,
-   "viser": true
+   "epauler": true
   },
   {
    "attendre": 20
@@ -1374,7 +1374,7 @@
    "ecart": 1.6,
    "lacet": 80,
    "au_sol": true,
-   "viser": true,
+   "epauler": true,
    "pose": "crouching"
   },
   {
@@ -1620,7 +1620,10 @@
    "fermer": true
   },
   {
-   "attendre": 10
+   "console": "gamemode creative @j"
+  },
+  {
+   "attendre": 20
   },
   {
    "cacher_hud": true
