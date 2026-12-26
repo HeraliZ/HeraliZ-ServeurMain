@@ -123,6 +123,11 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onCommandes(net.minecraftforge.client.event.RegisterClientCommandsEvent event) {
+        fr.heraliz.airstrike.client.fx.Reglage.commandes(event);
+    }
+
+    @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientStrikes.clear();
         HorlogeFrappes.vider();

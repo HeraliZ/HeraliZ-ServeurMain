@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.airstrike.client.HelicoClient;
 import fr.heraliz.airstrike.client.fx.Flares;
+import fr.heraliz.airstrike.client.fx.Reglage;
 import fr.heraliz.airstrike.client.gpu.Aeronef;
 import fr.heraliz.airstrike.client.gpu.Maille;
 import fr.heraliz.airstrike.client.model.GeoModel;
@@ -99,6 +100,7 @@ public class HelicopterRenderer extends EntityRenderer<Helicopter> {
 
     /** Le modèle à la place et dans l'attitude de {@code p} ; {@code vue} : repère où cette place est donnée. */
     public static void dessiner(Pose p, Matrix4f vue, boolean loin, PoseStack ps, MultiBufferSource buffers) {
+        if (!Reglage.modeles) return;
         float flou = lisse(FLOU_DEBUT, FLOU_PLEIN, p.regime);
         if (Aeronef.pret()) parLaCarte(p, vue, loin, flou);
         else parLeProcesseur(p, ps, buffers, flou);

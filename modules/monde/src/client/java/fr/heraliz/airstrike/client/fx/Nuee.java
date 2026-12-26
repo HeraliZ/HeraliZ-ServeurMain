@@ -42,6 +42,34 @@ public final class Nuee {
         CASES[I_POUSSIERE] = new int[]{768, 960, 64, 64};
     }
 
+    /**
+     * Contour de chaque image de bouffée : jusqu'où elle va dans huit directions (droite, haut à droite, haut…), 1 = le bord du carré. Écrit d'après
+     * nuee.png par effets.py (« contours »). Le carré est à moitié vide : le dessiner en octogone, c'est deux fois moins de points à calculer.
+     */
+    private static final float[][] CONTOURS = {
+            {0.860f, 0.675f, 0.766f, 0.836f, 0.759f, 0.714f, 0.868f, 0.913f},
+            {0.813f, 0.769f, 0.751f, 0.720f, 0.712f, 0.819f, 0.696f, 0.604f},
+            {0.751f, 0.802f, 0.798f, 0.791f, 0.813f, 0.847f, 0.751f, 0.836f},
+            {0.946f, 0.758f, 0.665f, 0.482f, 0.704f, 0.825f, 0.798f, 0.869f},
+            {0.837f, 0.869f, 0.798f, 0.863f, 0.618f, 0.642f, 0.845f, 0.874f},
+            {0.712f, 0.808f, 0.735f, 0.869f, 0.860f, 0.825f, 0.860f, 0.747f},
+            {0.852f, 0.802f, 0.665f, 0.808f, 0.852f, 0.825f, 0.712f, 0.802f},
+            {0.626f, 0.703f, 0.696f, 0.659f, 0.704f, 0.869f, 0.891f, 0.753f},
+            {0.767f, 0.765f, 0.767f, 0.765f, 0.767f, 0.765f, 0.767f, 0.765f},
+            {0.877f, 0.888f, 0.731f, 0.844f, 0.877f, 0.888f, 0.731f, 0.844f}};
+    /** Coins de l'octogone de chaque contour : x, y (−1 à 1) des huit sommets, dans l'ordre. */
+    private static final float[][] COINS = new float[CONTOURS.length][16];
+
+    static {
+        for (int i = 0; i < CONTOURS.length; i++) {
+            for (int k = 0; k < 8; k++) {
+                double a = k * Math.PI / 4, b = a + Math.PI / 4, p = CONTOURS[i][k], q = CONTOURS[i][(k + 1) & 7], det = Math.sin(b - a);
+                COINS[i][k * 2] = (float) Math.max(-1, Math.min(1, (p * Math.sin(b) - q * Math.sin(a)) / det));
+                COINS[i][k * 2 + 1] = (float) Math.max(-1, Math.min(1, (q * Math.cos(a) - p * Math.cos(b)) / det));
+            }
+        }
+    }
+
     /** Ce que les particules demandent au monde. */
     public interface Decor {
         /** Hauteur du sol sous ce point. */
@@ -53,7 +81,7 @@ public final class Nuee {
 
     /** Reçoit les sommets (quatre par particule), par rapport à la caméra. */
     public interface Sortie {
-        void sommet(float x, float y, float z, float r, float g, float b, float a, float u, float v, int bloc, int ciel, float chaleur, float usure, float peinture);
+        void sommet(float x, float y, float z, float r, float g, float b, float a, float u, float v, int bloc, int ciel, float chaleur, float usure, float peinture, float co, float si);
     }
 
     private int n;
@@ -202,6 +230,15 @@ public final class Nuee {
         return this;
     }
 
+    /** Grande bouffée ou lueur qui traverse le sol : elle y fond doucement au lieu d'être coupée net. */
+    public Nuee fondAuSol(int i, double hauteur) {
+        if (i >= 0) {
+            sol[i] = (float) hauteur;
+            traine[i] = 1;
+        }
+        return this;
+    }
+
     /** Sol sur lequel un éclat rebondit ; {@code traine} : fumée laissée derrière lui (0 : aucune, 1 : fumée, 2 : feu et fumée). */
     public Nuee pose(int i, float hauteur, int traine) {
         if (i >= 0) {
@@ -329,9 +366,83 @@ public final class Nuee {
         }
         if (m == 0) return 0;
         Arrays.sort(ordre, 0, m);
+        int de = trier(m, cx, cy, cz, ax, ay, az, lx, ly, lz, hx, hy, hz, pt);
         int faites = 0;
-        for (int k = 0; k < m; k++) if (une((int) ordre[k], cx, cy, cz, lx, ly, lz, hx, hy, hz, pt, s)) faites++;
+        for (int k = de; k < m; k++) {
+            int i = (int) ordre[k];
+            if (i >= 0 && une(i, cx, cy, cz, lx, ly, lz, hx, hy, hz, pt, s)) faites++;
+        }
         return faites;
+    }
+
+    /** Ouverture de la caméra (cases 0,0 et 1,1 de la matrice de projection) : ce que chaque bouffée couvre à l'écran. */
+    public float ouvertureX = 0.80f, ouvertureY = 1.43f;
+    private static final int GX = 32, GY = 18;
+    /** Ce qui passe encore à travers la fumée déjà posée devant, par carreau de l'écran. */
+    private final float[] clair = new float[GX * GY];
+    /** Surface de fumée au plus, en écrans : au-delà, les plus lointaines s'effacent (elles sont presque cachées). */
+    private static final float SURFACE = 3.0f;
+    private final float[] fondue = new float[MAX];
+    private static final float LOIN = 55f;
+
+    /**
+     * De la plus proche à la plus lointaine : une bouffée hors de l'écran, ou entièrement derrière une fumée déjà opaque, n'est pas dessinée (rang mis à
+     * −1). C'est là que part le temps d'une fumée épaisse : des dizaines de couches que personne ne voit. Rend le premier rang utile.
+     */
+    private int trier(int m, double cx, double cy, double cz, float ax, float ay, float az, float lx, float ly, float lz, float hx, float hy, float hz, float pt) {
+        Arrays.fill(clair, 1f);
+        float surface = 0f;
+        for (int k = m - 1; k >= 0; k--) {
+            int i = (int) ordre[k];
+            fondue[i] = 1f;
+            if (genre[i] != BOUFFEE) continue;
+            float px = (float) (xo[i] + (x[i] - xo[i]) * pt - cx), py = (float) (yo[i] + (y[i] - yo[i]) * pt - cy), pz = (float) (zo[i] + (z[i] - zo[i]) * pt - cz);
+            float d = px * ax + py * ay + pz * az, t = grandeur(i, pt), r = t * 0.46f;
+            if (d < r + 0.05f) continue;                    // autour de l'œil : toujours dessinée
+            float sx = -(px * lx + py * ly + pz * lz) / d * ouvertureX, sy = (px * hx + py * hy + pz * hz) / d * ouvertureY, rx = r / d * ouvertureX, ry = r / d * ouvertureY;
+            if (sx - rx > 1f || sx + rx < -1f || sy - ry > 1f || sy + ry < -1f) {
+                ordre[k] = -1L;
+                continue;
+            }
+            int x0 = Math.max(0, (int) ((sx - rx + 1f) * 0.5f * GX)), x1 = Math.min(GX - 1, (int) ((sx + rx + 1f) * 0.5f * GX));
+            int y0 = Math.max(0, (int) ((sy - ry + 1f) * 0.5f * GY)), y1 = Math.min(GY - 1, (int) ((sy + ry + 1f) * 0.5f * GY));
+            float passe = 0f;
+            for (int b = y0; b <= y1 && passe < 0.05f; b++) for (int a = x0; a <= x1; a++) passe = Math.max(passe, clair[b * GX + a]);
+            if (passe < 0.05f) {
+                ordre[k] = -1L;
+                continue;
+            }
+            if (peinture[i] != FUMEE) continue;
+            // au-delà de 60 blocs, une fumée noire sur deux s'efface et les autres grossissent un peu : même colonne, moitié moins de couches
+            if (d > LOIN && (vie[i] & 1) == 1 && (teinte[i] >> 8 & 255) < 0x50) {
+                fondue[i] = Math.max(0f, 1f - (d - LOIN) / 20f);
+                if (fondue[i] <= 0f) {
+                    ordre[k] = -1L;
+                    continue;
+                }
+            }
+            // surface vraiment à l'écran, d'après son contour (un peu moins de la moitié du carré)
+            float w = Math.min(1f, sx + rx) - Math.max(-1f, sx - rx), h = Math.min(1f, sy + ry) - Math.max(-1f, sy - ry);
+            surface += w * h * 0.25f * 0.62f;
+            if (surface > SURFACE) {
+                // celles qu'on voit encore nettement restent, les autres s'effacent
+                fondue[i] *= Math.max(Math.min(1f, Math.max(0f, (passe - 0.12f) / 0.35f)), 1f - (surface - SURFACE) / (SURFACE * 0.4f));
+                if (fondue[i] <= 0f) {
+                    ordre[k] = -1L;
+                    continue;
+                }
+            }
+            // son coeur, vraiment opaque, cache ce qui est derrière
+            float age_ = age[i] + pt, u = age_ / vie[i], o = opaque[i] * Math.min(1f, age_ / entree[i]) * fondue[i] * visible, prof = d - t * 0.5f;
+            if (u > sortie[i] || o < 0.5f || prof < t * 0.7f) continue;
+            float qx = t * 0.24f / d * ouvertureX, qy = t * 0.24f / d * ouvertureY;
+            int u0 = Math.max(0, (int) Math.ceil((sx - qx + 1f) * 0.5f * GX)), u1 = Math.min(GX, (int) ((sx + qx + 1f) * 0.5f * GX));
+            int v0 = Math.max(0, (int) Math.ceil((sy - qy + 1f) * 0.5f * GY)), v1 = Math.min(GY, (int) ((sy + qy + 1f) * 0.5f * GY));
+            for (int b = v0; b < v1; b++) for (int a = u0; a < u1; a++) clair[b * GX + a] *= 1f - o * 0.94f;
+        }
+        int de = 0;
+        while (de < m && (int) ordre[de] < 0) de++;
+        return de;
     }
 
     private float grandeur(int i, float pt) {
@@ -339,12 +450,15 @@ public final class Nuee {
         return t0[i] + (t1[i] - t0[i]) * (1f - (float) Math.exp(-a * hate[i]));
     }
 
+    /** Les huit coins d'un octogone en trois quadrilatères. */
+    private static final int[] ORDRE8 = {0, 1, 2, 3, 0, 3, 4, 7, 4, 5, 6, 7};
+
     private boolean une(int i, double cx, double cy, double cz, float lx, float ly, float lz, float hx, float hy, float hz, float pt, Sortie s) {
         float a = age[i] + pt, u = a / vie[i];
         float px = (float) (xo[i] + (x[i] - xo[i]) * pt - cx), py = (float) (yo[i] + (y[i] - yo[i]) * pt - cy), pz = (float) (zo[i] + (z[i] - zo[i]) * pt - cz);
-        float t = grandeur(i, pt), o = opaque[i] * Math.min(1f, a / entree[i]);
+        float t = grandeur(i, pt), o = opaque[i] * Math.min(1f, a / entree[i]) * fondue[i];
         // poussière et feu au ras du sol : l'image reste posée dessus, sans bord coupé net par le terrain
-        if (genre[i] == BOUFFEE && sol[i] > -1e8f) py = Math.max(py, (float) (sol[i] - cy) + t * 0.33f);
+        if (genre[i] == BOUFFEE && sol[i] > -1e8f && traine[i] == 0) py = Math.max(py, (float) (sol[i] - cy) + t * 0.33f);
         float fin = u <= sortie[i] ? 0f : (u - sortie[i]) / (1f - sortie[i]);
         byte p = peinture[i], g = genre[i];
         float usure = 0f, ch = chaud[i] > 0f ? chaud[i] * (float) Math.exp(-a / froid[i]) : 0f;
@@ -354,6 +468,7 @@ public final class Nuee {
             o *= 1f - fin * fin * fin;
             float d = (float) Math.sqrt(px * px + py * py + pz * pz);
             if (d - t * 0.5f > loinCache) return false;
+            if (d > LOIN && (teinte[i] >> 8 & 255) < 0x50) t *= 1f + 0.22f * Math.min(1f, (d - LOIN) / 20f);
             float pres = (d - t * (0.30f + presDeLoeil)) / (t * 0.75f);
             pres = pres < 0f ? 0f : Math.min(1f, pres);
             o *= pres * pres * (3f - 2f * pres) * visible;
@@ -366,6 +481,7 @@ public final class Nuee {
         int[] c = CASES[im];
         float e = 0.5f / COTE, u0 = c[0] / (float) COTE + e, v0 = c[1] / (float) COTE + e, u1 = (c[0] + c[2]) / (float) COTE - e, v1 = (c[1] + c[3]) / (float) COTE - e;
         float dx, dy, dz, ex, ey, ez;   // demi-côtés de l'image : vers la droite, vers le haut
+        float rc = 1f, rs = 0f;         // rotation de l'image à l'écran
         float h = t * 0.5f;
         switch (g) {
             case DEBOUT -> {
@@ -409,7 +525,10 @@ public final class Nuee {
                 ez = -co;
             }
             default -> {
-                float an = tour[i] + vtour[i] * (pt - 1f), co = (float) Math.cos(an) * h, si = (float) Math.sin(an) * h;
+                float an = tour[i] + vtour[i] * (pt - 1f);
+                rc = (float) Math.cos(an);
+                rs = (float) Math.sin(an);
+                float co = rc * h, si = rs * h;
                 dx = -lx * co + hx * si;
                 dy = -ly * co + hy * si;
                 dz = -lz * co + hz * si;
@@ -420,10 +539,25 @@ public final class Nuee {
         }
         int rvb = teinte[i], bloc = jour[i] >> 4, ciel = jour[i] & 15;
         float r = (rvb >> 16 & 255) / 255f, v = (rvb >> 8 & 255) / 255f, b = (rvb & 255) / 255f, pe = p == FUMEE ? 0f : p == LUEUR ? 1f : -1f;
-        s.sommet(px - dx + ex, py - dy + ey, pz - dz + ez, r, v, b, o, u0, v0, bloc, ciel, ch, usure, pe);
-        s.sommet(px - dx - ex, py - dy - ey, pz - dz - ez, r, v, b, o, u0, v1, bloc, ciel, ch, usure, pe);
-        s.sommet(px + dx - ex, py + dy - ey, pz + dz - ez, r, v, b, o, u1, v1, bloc, ciel, ch, usure, pe);
-        s.sommet(px + dx + ex, py + dy + ey, pz + dz + ez, r, v, b, o, u1, v0, bloc, ciel, ch, usure, pe);
+        int k = g != BOUFFEE ? -1 : im < 8 ? im : im == I_HALO ? 8 : im == I_ETOILE ? 9 : -1;
+        if (k >= 0) {
+            // octogone au plus près de l'image : trois quadrilatères
+            float[] q = COINS[k];
+            float mu = (u0 + u1) * 0.5f, mv = (v0 + v1) * 0.5f, du = (u1 - u0) * 0.5f, dv = (v0 - v1) * 0.5f;
+            boolean fond = sol[i] > -1e8f;
+            float bas = (float) (sol[i] - cy), haut = 1f / Math.min(t * 0.24f, traine[i] == 1 ? 0.6f : 9f);   // écran de fumée : 60 cm au plus, il doit cacher jusqu'aux pieds
+            for (int e8 = 0; e8 < 12; e8++) {
+                int j = ORDRE8[e8] * 2;
+                float a0 = q[j], b0 = q[j + 1];
+                float yy = py + dy * a0 + ey * b0, oo = fond ? o * Math.max(0f, Math.min(1f, (yy - bas) * haut)) : o;
+                s.sommet(px + dx * a0 + ex * b0, yy, pz + dz * a0 + ez * b0, r, v, b, oo, mu + du * a0, mv + dv * b0, bloc, ciel, ch, usure, pe, rc, rs);
+            }
+            return true;
+        }
+        s.sommet(px - dx + ex, py - dy + ey, pz - dz + ez, r, v, b, o, u0, v0, bloc, ciel, ch, usure, pe, rc, rs);
+        s.sommet(px - dx - ex, py - dy - ey, pz - dz - ez, r, v, b, o, u0, v1, bloc, ciel, ch, usure, pe, rc, rs);
+        s.sommet(px + dx - ex, py + dy - ey, pz + dz - ez, r, v, b, o, u1, v1, bloc, ciel, ch, usure, pe, rc, rs);
+        s.sommet(px + dx + ex, py + dy + ey, pz + dz + ez, r, v, b, o, u1, v0, bloc, ciel, ch, usure, pe, rc, rs);
         return true;
     }
 }

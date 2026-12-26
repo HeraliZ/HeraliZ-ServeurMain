@@ -30,15 +30,9 @@ public final class Recettes {
     /** Éclair : une étoile vive un instant, un halo qui retombe. */
     public static void eclair(Nuee n, double x, double y, double z, float s, int attente) {
         int i = n.naitre(BOUFFEE, I_ETOILE, LUEUR, x, y, z, 0, 0, 0, 4, false);
-        n.taille(i, 9f * s, 13f * s, 0.8f).couleur(i, 0xFFF1D2, 1f).fondu(i, 0.01f, 0.2f).tourne(i, n.r() * 6.28f, 0f).plusTard(i, attente);
+        n.taille(i, 9f * s, 13f * s, 0.8f).couleur(i, 0xFFF1D2, 1f).fondu(i, 0.01f, 0.2f).tourne(i, n.r() * 6.28f, 0f).plusTard(i, attente).fondAuSol(i, y - 1.0 * s);
         i = n.naitre(BOUFFEE, I_HALO, LUEUR, x, y, z, 0, 0, 0, 9, false);
-        n.taille(i, 9f * s, 14f * s, 0.5f).couleur(i, 0xFF9A45, 0.95f).fondu(i, 0.01f, 0.1f).plusTard(i, attente);
-    }
-
-    /** Lueur d'une explosion sur le sol autour d'elle. */
-    private static void auSol(Nuee n, double x, double y, double z, float s, int duree, int attente) {
-        int i = n.naitre(PLAT, I_HALO, LUEUR, x, y + 0.12, z, 0, 0, 0, duree, false);
-        n.taille(i, 26f * s, 34f * s, 0.3f).couleur(i, 0xFF7A2A, 0.50f).fondu(i, 0.01f, 0.15f).plusTard(i, attente);
+        n.taille(i, 9f * s, 14f * s, 0.5f).couleur(i, 0xFF9A45, 0.95f).fondu(i, 0.01f, 0.1f).plusTard(i, attente).fondAuSol(i, y - 1.0 * s);
     }
 
     /** Boule de feu : bouffées très chaudes chassées du centre, qui montent, noircissent et s'effilochent. */
@@ -57,28 +51,29 @@ public final class Recettes {
 
     /** Colonne : la chaleur emporte la fumée vers le haut, en champignon. */
     private static void colonne(Nuee n, double x, double y, double z, float s, float q, int combien, int attente) {
-        float gr = gros(q);
+        // jamais deux colonnes pareilles : hauteur, penchant, départ
+        float gr = gros(q), monte = 0.62f + 0.62f * n.r();
+        double px = n.g() * 0.035 * s, pz = n.g() * 0.035 * s;
         for (int k = 0, m = nb(combien, q, 3); k < m; k++) {
             float h = k / (float) Math.max(1, m - 1);
             int i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x + n.g() * 0.45 * s, y + 0.8 * s + h * 1.6 * s, z + n.g() * 0.45 * s,
-                    n.g() * 0.02 * s, (0.16 + 0.42 * h) * s, n.g() * 0.02 * s, 120 + (int) (n.r() * 70), false);
+                    px * (0.3 + h) + n.g() * 0.03 * s, (0.14 + 0.44 * h) * s * monte, pz * (0.3 + h) + n.g() * 0.03 * s, 120 + (int) (n.r() * 70), false);
             n.taille(i, 2.0f * s * gr, (4.4f + 2.6f * h + n.r()) * s * gr, 0.055f).vol(i, 0.945f, -0.0030f, 1f).couleur(i, melange(SUIE, 0x3A342F, n.r()), 0.94f)
                     .chaleur(i, 1.10f, 11f + 6f * h + 2f * s).fondu(i, 1f, 0.30f).tourne(i, n.r() * 6.28f, n.g() * 0.007f).plusTard(i, attente + (int) (n.r() * 5));
         }
     }
 
-    /** Onde de choc : anneau clair au ras du sol, puis la poussière qu'elle soulève. */
+    /** Onde de choc : la poussière qu'elle chasse au ras du sol, en couronne. */
     private static void onde(Nuee n, double x, double y, double z, float s, float q, int sol, int attente) {
-        int i = n.naitre(PLAT, I_ANNEAU, LUEUR, x, y + 0.25, z, 0, 0, 0, 10, false);
-        n.taille(i, 2f * s, 30f * s, 0.24f).couleur(i, 0xFFE3BE, 0.55f).fondu(i, 0.01f, 0.05f).plusTard(i, attente);
-        int claire = melange(sol, 0xC4B69C, 0.45f);
+        int claire = melange(sol, 0xA08C6C, 0.22f);       // la couleur du sol touché, à peine éclaircie
         float gr = gros(q);
-        for (int k = 0, m = nb(20 + 8 * s, q, 8); k < m; k++) {
+        boolean petit = s < 0.7f;          // petite charge : une couronne basse et légère, pas un chapelet de boules
+        for (int k = 0, m = nb(petit ? 11 : 20 + 8 * s, q, 6); k < m; k++) {
             double a = (k + n.r() * 0.8) / m * Math.PI * 2;
-            float v = (0.55f + 0.30f * n.r()) * (0.55f + 0.5f * s);
-            i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x + Math.cos(a) * 0.8 * s, y + 0.35, z + Math.sin(a) * 0.8 * s, Math.cos(a) * v, 0.012, Math.sin(a) * v,
+            float v = (0.55f + 0.30f * n.r()) * (petit ? 0.42f : 0.55f + 0.5f * s);
+            int i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x + Math.cos(a) * 0.8 * s, y + 0.35, z + Math.sin(a) * 0.8 * s, Math.cos(a) * v, 0.012, Math.sin(a) * v,
                     40 + (int) (n.r() * 34), false);
-            n.taille(i, 0.9f * s * gr, (2.6f + 1.5f * n.r()) * s * gr, 0.11f).vol(i, 0.87f, -0.0008f, 1f).couleur(i, claire, 0.52f).fondu(i, 1f, 0.15f).auSol(i, y)
+            n.taille(i, (petit ? 1.7f : 0.9f) * s * gr, (petit ? 4.2f + 2f * n.r() : 2.6f + 1.5f * n.r()) * s * gr, 0.11f).vol(i, 0.87f, -0.0008f, 1f).couleur(i, claire, petit ? 0.34f : 0.52f).fondu(i, 1f, 0.15f).auSol(i, y)
                     .tourne(i, n.r() * 6.28f, n.g() * 0.01f).plusTard(i, attente);
         }
     }
@@ -127,7 +122,6 @@ public final class Recettes {
     /** Bombe, sous-munition, bombe guidée : {@code s} = 1 pour une bombe. {@code sol} : couleur du terrain touché. */
     public static void explosion(Nuee n, double x, double y, double z, float s, float q, int sol, boolean pres) {
         eclair(n, x, y + 1.0 * s, z, s, 0);
-        if (s > 0.4f) auSol(n, x, y, z, 0.7f * s, 14, 0);
         boule(n, x, y, z, s, q, 11 + 5 * s, 1f, 0);
         if (s > 0.7f) colonne(n, x, y, z, s, q, 5 + 3 * s, 1);
         onde(n, x, y, z, s, q, sol, 0);
@@ -158,7 +152,6 @@ public final class Recettes {
         onde(n, x, y, z, 1.75f, q, sol, 1);
         // 2. le réservoir : la grande boule de feu monte en champignon
         eclair(n, x, y + 3.0, z, 2.6f, 4);
-        auSol(n, x, y, z, 1.9f, 34, 4);
         boule(n, x, y + 1.4, z, 2.6f, q, 30, 1.35f, 4);
         colonne(n, x, y + 1.0, z, 2.3f, q, 13, 6);
         if (pres) {
@@ -184,7 +177,6 @@ public final class Recettes {
         }
         // 5. second réservoir, plus gras : beaucoup de fumée
         eclair(n, x + fz, y + 1.8, z - fx, 1.5f, 38);
-        auSol(n, x + fz, y, z - fx, 1.2f, 22, 38);
         boule(n, x + fz, y + 0.8, z - fx, 1.9f, q, 16, 1.0f, 38);
         // cendres rouges qui montent en tournant
         for (int k = 0, m = pres ? nb(34, q, 6) : 0; k < m; k++) {
@@ -206,7 +198,7 @@ public final class Recettes {
             double c = n.r() < 0.5f ? -1 : 1, w = 0.10 + 0.16 * n.r();
             int i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x + fz * c * 0.8, y + 0.4, z - fx * c * 0.8, fx * 0.16 + fz * c * w, 0.10 + 0.12 * n.r(), fz * 0.16 - fx * c * w,
                     36 + (int) (n.r() * 22), false);
-            n.taille(i, 0.9f, 3.0f + n.r(), 0.10f).vol(i, 0.90f, 0.002f, 1f).couleur(i, melange(sol, 0x8C7C64, 0.35f), 0.72f).auSol(i, y).fondu(i, 1f, 0.15f).tourne(i, n.r() * 6.28f, n.g() * 0.02f);
+            n.taille(i, 0.9f, 3.0f + n.r(), 0.10f).vol(i, 0.90f, 0.002f, 1f).couleur(i, melange(sol, 0x8C7C64, 0.15f), 0.72f).auSol(i, y).fondu(i, 1f, 0.15f).tourne(i, n.r() * 6.28f, n.g() * 0.02f);
         }
         terre(n, x + fx * 0.6, y, z + fz * 0.6, 0.55f, q, sol, nb(5, q, 1), 0.2f, 0);
         etincelles(n, x, y + 0.3, z, 0.6f, nb(4, q, 1), 0.7f, 0);
@@ -243,7 +235,7 @@ public final class Recettes {
         terre(n, x, y, z, 0.45f, q, sol, nb(7, q, 2), 0f, 0);
         for (int k = 0, m = nb(6, q, 2); k < m; k++) {
             int i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x, y + 0.3, z, n.g() * 0.09, 0.05, n.g() * 0.09, 36, false);
-            n.taille(i, 0.6f, 2.0f, 0.10f).vol(i, 0.88f, 0f, 1f).couleur(i, melange(sol, 0xB0A48C, 0.5f), 0.65f).auSol(i, y).fondu(i, 1f, 0.2f).tourne(i, n.r() * 6.28f, n.g() * 0.02f);
+            n.taille(i, 0.6f, 2.0f, 0.10f).vol(i, 0.88f, 0f, 1f).couleur(i, melange(sol, 0xA08C6C, 0.25f), 0.65f).auSol(i, y).fondu(i, 1f, 0.2f).tourne(i, n.r() * 6.28f, n.g() * 0.02f);
         }
     }
 
@@ -252,7 +244,7 @@ public final class Recettes {
         int i = n.naitre(DEBOUT, I_GERBE, MATIERE, x, y - 0.05, z, 0, 0, 0, 13 + (int) (n.r() * 6), false);
         n.taille(i, 0.5f, 2.3f + 1.1f * n.r(), 0.32f).longueur(i, 0.55f).vol(i, 0.98f, 0.002f, 0f).couleur(i, sol, 0.95f).fondu(i, 0.3f, 0.25f).tourne(i, n.g() * 0.25f, 0f);
         i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x, y + 0.35, z, n.g() * 0.03, 0.055, n.g() * 0.03, 26 + (int) (n.r() * 16), true);
-        n.taille(i, 0.5f, 1.7f + 0.8f * n.r(), 0.13f).vol(i, 0.92f, 0f, 1f).couleur(i, melange(sol, 0xA99B82, 0.5f), 0.6f).auSol(i, y).fondu(i, 1f, 0.15f).tourne(i, n.r() * 6.28f, n.g() * 0.02f);
+        n.taille(i, 0.5f, 1.7f + 0.8f * n.r(), 0.13f).vol(i, 0.92f, 0f, 1f).couleur(i, melange(sol, 0xA08C6C, 0.25f), 0.6f).auSol(i, y).fondu(i, 1f, 0.15f).tourne(i, n.r() * 6.28f, n.g() * 0.02f);
         if (!pres) return;
         i = n.naitre(BOUFFEE, I_ETOILE, LUEUR, x, y + 0.2, z, 0, 0, 0, 3, true);
         n.taille(i, 1.1f, 1.5f, 0.5f).couleur(i, 0xFFC27A, 0.9f).fondu(i, 0.01f, 0.2f).tourne(i, n.r() * 6.28f, 0f);
@@ -265,7 +257,7 @@ public final class Recettes {
         for (int k = 0, m = nb(18, q, 8); k < m; k++) {
             double a = (k + n.r() * 0.6) / m * Math.PI * 2;
             int i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x + Math.cos(a) * 1.5, y + 0.25, z + Math.sin(a) * 1.5, Math.cos(a) * 0.26, 0.012, Math.sin(a) * 0.26, 34 + (int) (n.r() * 14), false);
-            n.taille(i, 0.8f, 2.3f + 0.7f * n.r(), 0.10f).vol(i, 0.87f, 0f, 1f).couleur(i, melange(sol, 0xBDB196, 0.55f), 0.55f).auSol(i, y).fondu(i, 1f, 0.15f).tourne(i, n.r() * 6.28f, n.g() * 0.012f);
+            n.taille(i, 0.8f, 2.3f + 0.7f * n.r(), 0.10f).vol(i, 0.87f, 0f, 1f).couleur(i, melange(sol, 0xA08C6C, 0.25f), 0.55f).auSol(i, y).fondu(i, 1f, 0.15f).tourne(i, n.r() * 6.28f, n.g() * 0.012f);
         }
     }
 
@@ -289,21 +281,23 @@ public final class Recettes {
     // ------------------------------------------------------------------ feux qui durent
     /** Un feu posé au sol ou sur l'épave, haut de {@code h} : des volutes brûlantes qui roulent, et de temps en temps une langue qui se dresse. */
     public static void flamme(Nuee n, double x, double y, double z, float h, boolean ambiance) {
-        if (n.r() < 0.30f) {
+        if (n.r() < 0.62f) {
             int i = n.naitre(DEBOUT, I_FLAMME + (int) (n.r() * 8), FUMEE, x, y, z, 0, 0.006, 0, 12 + (int) (n.r() * 10), ambiance);
-            n.taille(i, h * 0.8f, h * 1.35f, 0.18f).longueur(i, 0.80f + 0.30f * n.r()).vol(i, 0.98f, 0f, 0f).couleur(i, 0x1A0E06, 0.9f).chaleur(i, 1.18f, 20f).fondu(i, 3f, 0.40f)
+            n.taille(i, h * 0.7f, h * (1.0f + 0.6f * n.r()), 0.18f).longueur(i, 0.62f + 0.38f * n.r()).vol(i, 0.98f, 0f, 0f).couleur(i, 0x1A0E06, 0.9f).chaleur(i, 0.96f + 0.20f * n.r(), 22f).fondu(i, 3f, 0.40f)
                     .tourne(i, 0.10f + n.g() * 0.10f, 0f);
             return;
         }
         int i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x + n.g() * 0.12, y + 0.15 * h, z + n.g() * 0.12, n.g() * 0.008, 0.045 + 0.030 * h * n.r(), n.g() * 0.008, 13 + (int) (n.r() * 11), ambiance);
-        n.taille(i, h * 0.42f, h * (0.75f + 0.35f * n.r()), 0.13f).vol(i, 0.98f, -0.0022f, 0.6f).couleur(i, 0x2A1A10, 0.92f).auSol(i, y).chaleur(i, 1.30f, 9f + 3f * n.r()).fondu(i, 2f, 0.30f)
+        n.taille(i, h * 0.34f, h * (0.62f + 0.30f * n.r()), 0.13f).vol(i, 0.98f, -0.0022f, 0.6f).couleur(i, 0x2A1A10, 0.92f).auSol(i, y).chaleur(i, 1.30f, 9f + 3f * n.r()).fondu(i, 2f, 0.30f)
                 .tourne(i, n.r() * 6.28f, n.g() * 0.05f);
     }
 
     /** Une bouffée noire au-dessus d'un feu, encore rouge à sa naissance. */
     public static void fumeeDeFeu(Nuee n, double x, double y, double z, float s, float chaud, int vie) {
         int i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x, y, z, n.g() * 0.012, 0.10 + 0.05 * n.r(), n.g() * 0.012, vie, true);
-        n.taille(i, 0.55f * s, (2.1f + 0.9f * n.r()) * s, 0.022f).vol(i, 0.985f, -0.0011f, 1.8f).couleur(i, melange(0x1A1715, 0x332D28, n.r()), 0.88f).chaleur(i, chaud, 7f).fondu(i, 3f, 0.30f)
-                .tourne(i, n.r() * 6.28f, n.g() * 0.008f);
+        // un petit foyer fume léger et effiloché ; une grande colonne, épaisse
+        boolean petit = s < 1.3f;
+        n.taille(i, (petit ? 0.9f : 0.55f) * s, (petit ? 2.6f + 1.2f * n.r() : 2.1f + 0.9f * n.r()) * s, petit ? 0.045f : 0.022f).vol(i, 0.985f, -0.0011f, petit ? 2.4f : 1.8f)
+                .couleur(i, melange(0x1A1715, 0x332D28, n.r()), petit ? 0.42f : 0.95f).chaleur(i, chaud, petit ? 5f : 7f).fondu(i, petit ? 5f : 3f, petit ? 0.05f : 0.30f).tourne(i, n.r() * 6.28f, n.g() * 0.008f);
     }
 }

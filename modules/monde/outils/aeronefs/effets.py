@@ -220,8 +220,20 @@ def main():
         poser(f"flamme_{i}", f)
     for f in (gerbe, brulure, sillon, anneau, halo, trait, etoile, poussiere):
         poser(f.__name__, f())
-    Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(sortie / "nuee.png", optimize=True)
+    im = (np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)
+    Image.fromarray(im, "RGBA").save(sortie / "nuee.png", optimize=True)
+    contours(im[..., 3])
     print("nuee.png", (sortie / "nuee.png").stat().st_size, "octets")
+
+
+def contours(a):
+    """Jusqu'où va chaque bouffée (et le halo, et l'étoile) dans huit directions, 1 = le bord du carré : à recopier dans Nuee.CONTOURS si l'image change."""
+    for nom, x, y, w, h in [(f"bouffée {i}", 256 * (i % 4), 256 * (i // 4), 256, 256) for i in range(8)] + [("halo", 896, 768, 128, 128), ("étoile", 896, 928, 96, 96)]:
+        b = a[y:y + h, x:x + w] / 255.0
+        yy, xx = np.nonzero(b > (0.016 if w == 256 else 0.012))
+        u, v = (xx + 0.5) / w * 2 - 1, 1 - (yy + 0.5) / h * 2
+        t = [min(1.0 if k % 2 == 0 else 1.4143, float((u * np.cos(k * np.pi / 4) + v * np.sin(k * np.pi / 4)).max()) + 3.2 / w) for k in range(8)]
+        print("            {" + ", ".join(f"{q:.3f}f" for q in t) + "},", " //", nom)
 
 
 if __name__ == "__main__":

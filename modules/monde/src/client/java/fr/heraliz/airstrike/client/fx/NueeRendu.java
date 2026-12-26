@@ -17,7 +17,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -59,7 +58,7 @@ public final class NueeRendu {
 
     /** Programme illisible, ou pack de shaders en service : les anciennes particules reprennent. */
     public static boolean pret() {
-        return programme != null && Aeronef.pret();
+        return programme != null && Aeronef.sansPack();
     }
 
     private static final Nuee.Decor DECOR = new Nuee.Decor() {
@@ -89,7 +88,7 @@ public final class NueeRendu {
         MapColor c = l.getBlockState(P).getMapColor(l, P);
         if (c == MapColor.NONE) c = l.getBlockState(P.move(0, -1, 0)).getMapColor(l, P);
         int brun = 0x6E5A42, v = c == MapColor.NONE ? brun : c.col;
-        float k = c == MapColor.GRASS || c == MapColor.PLANT || c == MapColor.NONE ? 0.9f : c == MapColor.SNOW ? 0.35f : 0.45f;
+        float k = c == MapColor.GRASS || c == MapColor.PLANT || c == MapColor.NONE ? 0.9f : c == MapColor.SNOW ? 0.10f : c == MapColor.SAND ? 0.22f : 0.35f;
         int r = Math.round(Mth.lerp(k, v >> 16 & 255, brun >> 16 & 255)), g = Math.round(Mth.lerp(k, v >> 8 & 255, brun >> 8 & 255)), b = Math.round(Mth.lerp(k, v & 255, brun & 255));
         return r << 16 | g << 8 | b;
     }
@@ -101,6 +100,12 @@ public final class NueeRendu {
         NUEE.taille(i, o.size() * 1.0f, o.size() * 2.6f, 2.6f / vie).vol(i, 0.96f, -o.rise() * 0.05f, 0.3f)
                 .couleur(i, Math.round(o.r() * 255) << 16 | Math.round(o.g() * 255) << 8 | Math.round(o.b() * 255), o.alpha()).fondu(i, Math.max(1f, vie * 0.08f), 0.5f)
                 .tourne(i, NUEE.r() * 6.28f, NUEE.g() * 0.006f);
+        // les grandes bouffées (écran de fumée, gaz) fondent dans le sol au lieu d'y être coupées net
+        ClientLevel l = Minecraft.getInstance().level;
+        if (l != null && o.size() > 2.5f) {
+            float s = sol(l, x, z);
+            if (s < y + 1.5 && s > y - 12) NUEE.fondAuSol(i, s);
+        }
     }
 
     /** Étincelle demandée par l'ancien nom ({@code airstrike:spark} : balles sur la carlingue, sur l'épave). */
@@ -146,12 +151,12 @@ public final class NueeRendu {
         fDistance = 1e9f;
     }
 
-    /** Écrit un sommet : la « normale » porte la chaleur, l'usure et la façon de peindre. */
-    private static final Nuee.Sortie SORTIE = (x, y, z, r, g, b, a, u, v, bloc, ciel, chaleur, usure, peinture) ->
-            tampon.vertex(x, y, z, r, g, b, a, u, v, OverlayTexture.NO_OVERLAY, bloc << 4 | ciel << 20, chaleur / 1.27f, usure, peinture);
+    /** Écrit un sommet : la « normale » porte la chaleur, l'usure et la façon de peindre ; la case du voile de couleur, la rotation de l'image. */
+    private static final Nuee.Sortie SORTIE = (x, y, z, r, g, b, a, u, v, bloc, ciel, chaleur, usure, peinture, co, si) ->
+            tampon.vertex(x, y, z, r, g, b, a, u, v, (int) (co * 32767f) & 0xFFFF | (int) (si * 32767f) << 16, bloc << 4 | ciel << 20, chaleur / 1.27f, usure, peinture);
 
     public static void dessiner(RenderLevelStageEvent e) {
-        if (NUEE.vide() || !pret()) return;
+        if (NUEE.vide() || !pret() || !Reglage.fumee) return;
         Camera c = e.getCamera();
         Vec3 o = c.getPosition();
         Vector3f av = c.getLookVector(), ga = c.getLeftVector(), ha = c.getUpVector();
@@ -159,7 +164,9 @@ public final class NueeRendu {
         NUEE.presDeLoeil = CloudFog.nearFade;
         NUEE.loinCache = CloudFog.cullDistance;
         if (tampon == null) tampon = new BufferBuilder(1 << 17);
-        tampon.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+        tampon.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
+        NUEE.ouvertureX = e.getProjectionMatrix().m00();
+        NUEE.ouvertureY = e.getProjectionMatrix().m11();
         int n = NUEE.dessiner(o.x, o.y, o.z, av.x(), av.y(), av.z(), ga.x(), ga.y(), ga.z(), ha.x(), ha.y(), ha.z(), e.getPartialTick(), SORTIE);
         BufferBuilder.RenderedBuffer rendu = tampon.end();
         if (n == 0) {

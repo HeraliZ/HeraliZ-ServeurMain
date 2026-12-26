@@ -3,10 +3,15 @@ package fr.heraliz.airstrike.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.mojang.blaze3d.systems.RenderSystem;
 import fr.heraliz.airstrike.client.ClientStrikes;
 import fr.heraliz.airstrike.client.fx.Flares;
+import fr.heraliz.airstrike.client.fx.Reglage;
+import fr.heraliz.airstrike.client.gpu.Aeronef;
+import fr.heraliz.airstrike.client.gpu.Maille;
 import fr.heraliz.airstrike.client.model.GeoModel;
 import fr.heraliz.airstrike.client.model.ModModels;
+import fr.heraliz.airstrike.strike.AircraftData;
 import fr.heraliz.airstrike.strike.Drop;
 import fr.heraliz.airstrike.strike.FlightPath;
 import fr.heraliz.airstrike.strike.OrdnanceKind;
@@ -21,29 +26,29 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 
-/** Renders aircraft, falling ordnance, tracers and the target marker (RenderLevelStageEvent.AFTER_ENTITIES). */
+/**
+ * Avions des frappes, bombes qui tombent, traçantes et repère de la cible (RenderLevelStageEvent.AFTER_ENTITIES).
+ * <p>26/12 : avions et bombes sont dans la carte graphique ({@link Aeronef}) : une matrice et une commande par pièce, au lieu de 13 000 sommets
+ * recalculés à chaque image. Au-delà de {@link #LOIN_JET} et {@link #LOIN_CARGO} blocs, leur version légère. On les voit arriver de loin : pendant
+ * leur dessin, le brouillard de la distance de vue commence au-delà de {@link #VUE} (plus près par mauvais temps), puis il est remis.</p>
+ */
 public final class StrikeRenderer {
     private static final int SKY_LIGHT = LightTexture.pack(0, 15);
     private static final double[] ORI = new double[3];
     private static final double[] PREV = new double[3];
-    private static final String[] AILERONS_R = {"body/wing_r/outer_r/aileron_r0", "body/wing_r/outer_r/aileron_r1"};
-    private static final String[] AILERONS_L = {"body/wing_l/outer_l/aileron_l0", "body/wing_l/outer_l/aileron_l1"};
-    private static final String[] HARDPOINTS = {"hp_r0", "hp_r1", "hp_r2", "hp_r3", "hp_l0", "hp_l1", "hp_l2", "hp_l3"};
-    /** Ground shadows: top view silhouettes (tools/modelgen/shadows.py), half size of the square in blocks. */
-    private static final net.minecraft.resources.ResourceLocation JET_SHADOW = ModModels.texture("shadow_attack_jet");
-    private static final net.minecraft.resources.ResourceLocation CARGO_SHADOW = ModModels.texture("shadow_cargo_plane");
-    private static final float JET_SHADOW_HALF = 162.54f / 16f;
-    private static final float CARGO_SHADOW_HALF = 178.20f / 16f * 2f;
-    private static final int SHADOW_GRID = 6;
-    private static final float[] SHADOW_X = new float[(SHADOW_GRID + 1) * (SHADOW_GRID + 1)],
-            SHADOW_Y = new float[SHADOW_X.length], SHADOW_Z = new float[SHADOW_X.length];
-    private static final net.minecraft.resources.ResourceLocation FLASH = ModModels.texture("designator_display");
+    private static final ResourceLocation TEX_JET = ModModels.texture("attack_jet"), TEX_CARGO = ModModels.texture("cargo_plane"), TEX_MUNITIONS = ModModels.texture("ordnance");
+    private static final String[] HELICES = {"prop_0", "prop_1", "prop_2", "prop_3"}, FLOUS = {"blur_0", "blur_1", "blur_2", "blur_3"};
+    private static final ResourceLocation FLASH = ModModels.texture("designator_display");
+    /** Version légère au-delà de ces distances ; distance où l'on voit encore l'avion. */
+    private static final double LOIN_JET = 95, LOIN_CARGO = 150, VUE = 420;
+    // réutilisées (fil d'affichage seulement) : rien d'alloué à l'image
+    private static final Matrix4f BASE = new Matrix4f(), PIECE = new Matrix4f();
 
     private StrikeRenderer() {
     }
@@ -59,29 +64,203 @@ public final class StrikeRenderer {
         Frustum frustum = event.getFrustum();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         float sky = Mth.clamp((mc.level.getSkyDarken(pt) - 0.2f) / 0.8f, 0f, 1f) * 0.85f + 0.15f;
+        buffers.endLastBatch();            // ce qui attend encore garde le brouillard normal
+        float debut = RenderSystem.getShaderFogStart(), fin = RenderSystem.getShaderFogEnd();
+        float vue = mc.options.getEffectiveRenderDistance() * 16f, k = vue > 1f ? Mth.clamp(fin / vue, 0.15f, 1f) : 1f;
         try {
+            RenderSystem.setShaderFogStart((float) VUE * 0.55f * k);
+            RenderSystem.setShaderFogEnd((float) VUE * 1.25f * k);
             for (ClientStrikes.ClientStrike cs : ClientStrikes.all()) {
                 double t = cs.time(pt);
                 Strike s = cs.strike;
-                if (t >= 0 && t <= s.path.duration) {
+                if (Reglage.modeles && t >= 0 && t <= s.path.duration) {
                     Vec3 pos = s.path.position(t);
                     boolean cargo = s.type.plane == PlaneType.CARGO;
-                    if (frustum.isVisible(new AABB(pos, pos).inflate(cargo ? 40 : 22))) {
-                        if (cargo) renderCargo(cs, t, pos, ps, buffers, cam);
-                        else renderJet(cs, t, pos, ps, buffers, cam);
+                    if (frustum.isVisible(new AABB(pos, pos).inflate(cargo ? 24 : 12))) {
+                        s.path.orientation(t, ORI);
+                        double d = Math.sqrt(pos.distanceToSqr(cam));
+                        if (cargo) cargo(cs, t, pos, d, ps, buffers, cam, pt);
+                        else jet(cs, t, pos, d, ps, buffers, cam, pt);
                     }
-                    renderShadow(cs, t, pos, cargo, ps, buffers, cam, frustum, sky);
+                    s.path.orientation(t, ORI);
+                    OmbreAuSol.dessiner(cargo ? OmbreAuSol.CARGO : OmbreAuSol.JET, pos.x, pos.y, pos.z, ORI[0], ORI[2], 75, 0.55f, sky, ps, buffers, cam, frustum);
                 }
+                if (Reglage.fumee) cs.sillage.dessiner(cs, t, ps, buffers, cam, frustum, sky);
                 Flares.render(cs, t, ps, buffers, cam, frustum, sky);
-                renderDrops(cs, t, ps, buffers, cam, frustum);
+                if (Reglage.modeles) renderDrops(cs, t, ps, buffers, cam, frustum, pt);
                 if (cs.isMine() && t < s.firstImpactTime() + 10) renderMarker(cs, t, ps, buffers, cam);
             }
         } finally {
             buffers.endBatch();
+            RenderSystem.setShaderFogStart(debut);
+            RenderSystem.setShaderFogEnd(fin);
         }
     }
 
-    // ------------------------------------------------------------------------------------------------------------
+    // ------------------------------------------------------------------------------------------------------------ avion d'attaque
+
+    private static void jet(ClientStrikes.ClientStrike cs, double t, Vec3 pos, double d, PoseStack ps, MultiBufferSource buffers, Vec3 cam, float pt) {
+        FlightPath path = cs.strike.path;
+        double[] prev = PREV;
+        path.orientation(t - 1, prev);
+        // gouvernes : elles suivent ce que fait l'avion ; soufflantes et canon tournent
+        float ail = (float) Math.toRadians(Mth.clamp((ORI[2] - prev[2]) * 6.0, -18, 18));
+        float prof = (float) Math.toRadians(Mth.clamp((ORI[1] - prev[1]) * 8.0, -15, 15));
+        float dir = (float) Math.toRadians(Mth.clamp(Mth.wrapDegrees(ORI[0] - prev[0]) * 4.0, -12, 12));
+        float tour = (float) (t * 1.7);
+        boolean tire = cs.isFiring(t);
+        long gt = (long) Math.floor(t);
+        float gyro = (float) Math.max(0, Math.sin(t * 0.45));
+        boolean eclat = gt % 24 < 2 || (gt + 5) % 24 < 1;
+        if (!Aeronef.pret()) {
+            GeoModel m = ModModels.jet();
+            setRot(m.part("body/aileron_r"), ail, 0, 0);
+            setRot(m.part("body/aileron_l"), -ail, 0, 0);
+            setRot(m.part("body/elevator"), prof, 0, 0);
+            setRot(m.part("body/rudder_r"), 0, dir, 0);
+            setRot(m.part("body/rudder_l"), 0, dir, 0);
+            pushAircraft(ps, pos, cam, ORI[0], ORI[1], ORI[2], 1f);
+            secours(m, TEX_JET, ps, buffers, eclat, gyro, false);
+            VertexConsumer vc = buffers.getBuffer(RenderType.entityCutout(TEX_MUNITIONS));
+            for (int i = 0; i < 8; i++) {
+                OrdnanceKind o = cs.emport[i];
+                if (o == null || t >= cs.releaseAt[i]) continue;
+                double[] h = AircraftData.JET_HARDPOINTS[i];
+                ps.pushPose();
+                ps.translate(-h[0], -h[1], h[2]);
+                ModModels.ordnance().renderPart(o.part, ps, vc, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+                ps.popPose();
+            }
+            ps.popPose();
+        } else {
+            Maille m = ModModels.maille(d > LOIN_JET ? ModModels.JET_LOIN : ModModels.JET);
+            tourner(m, "body/aileron_r", ail, 0, 0);
+            tourner(m, "body/aileron_l", -ail, 0, 0);
+            tourner(m, "body/elevator", prof, 0, 0);
+            tourner(m, "body/rudder_r", 0, dir, 0);
+            tourner(m, "body/rudder_l", 0, dir, 0);
+            tourner(m, "body/fan_r", 0, 0, tour);
+            tourner(m, "body/fan_l", 0, 0, -tour);
+            tourner(m, "gun", 0, 0, tire ? (float) (t * 2.9) : 0f);
+            Matrix4f vue = ps.last().pose();
+            m.placer(Aeronef.poser(BASE, vue, pos.x - cam.x, pos.y - cam.y, pos.z - cam.z, (float) ORI[0], (float) ORI[1], (float) ORI[2], 0, 0, 0, 1f));
+            // ce qui pend sous les ailes
+            boolean charge = false;
+            for (int i = 0; i < 8 && !charge; i++) charge = cs.emport[i] != null && t < cs.releaseAt[i];
+            if (charge && d < 220) {
+                Aeronef.commencer(vue, TEX_MUNITIONS, 0, 15, pt);
+                Maille mun = ModModels.maille(ModModels.MUNITIONS);
+                for (int i = 0; i < 8; i++) {
+                    if (cs.emport[i] == null || t >= cs.releaseAt[i]) continue;
+                    double[] h = AircraftData.JET_HARDPOINTS[i];
+                    Aeronef.dessiner(mun.piece(cs.emport[i].part), PIECE.set(BASE).translate((float) -h[0], (float) -h[1], (float) h[2]));
+                }
+            }
+            Aeronef.commencer(vue, TEX_JET, 0, 15, pt);
+            if (tire) Aeronef.chaleur(1f, 0.62f, 0.25f, 0.35f + 0.35f * Mth.abs(Mth.sin((float) t * 9.7f)));
+            Aeronef.dessiner(m.piece("body"));
+            Aeronef.dessiner(m.piece("body/aileron_r"));
+            Aeronef.dessiner(m.piece("body/aileron_l"));
+            Aeronef.dessiner(m.piece("body/elevator"));
+            Aeronef.dessiner(m.piece("body/rudder_r"));
+            Aeronef.dessiner(m.piece("body/rudder_l"));
+            Aeronef.dessiner(m.piece("body/fan_r"));
+            Aeronef.dessiner(m.piece("body/fan_l"));
+            Aeronef.dessiner(m.piece("gun"));
+            Aeronef.mode(Aeronef.VERRE);
+            Aeronef.dessiner(m.piece("glass"));
+            Aeronef.mode(Aeronef.FEUX);
+            feux(m, eclat, gyro);
+            Aeronef.teinte(0.75f, 0.75f, 0.75f, 1f);
+            Aeronef.dessiner(m.piece("emit_exhaust"));
+            Aeronef.teinte(0.5f, 0.5f, 0.5f, 1f);
+            Aeronef.dessiner(m.piece("emit_form"));
+            Aeronef.finir();
+        }
+        if (tire) renderMuzzle(cs, t, pos, ps, buffers, cam);
+    }
+
+    private static void feux(Maille m, boolean eclat, float gyro) {
+        Aeronef.teinte(1f, 1f, 1f, 1f);
+        Aeronef.dessiner(m.piece("emit_nav_l"));
+        Aeronef.dessiner(m.piece("emit_nav_r"));
+        if (eclat) Aeronef.dessiner(m.piece("emit_strobe"));
+        if (gyro > 0.05f) {
+            Aeronef.teinte(gyro, gyro, gyro, 1f);
+            Aeronef.dessiner(m.piece("emit_beacon"));
+        }
+    }
+
+    private static void tourner(Maille m, String piece, float x, float y, float z) {
+        Maille.Piece p = m.piece(piece);
+        if (p == null) return;
+        p.ax = x;
+        p.ay = y;
+        p.az = z;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------ avion cargo
+
+    private static void cargo(ClientStrikes.ClientStrike cs, double t, Vec3 pos, double d, PoseStack ps, MultiBufferSource buffers, Vec3 cam, float pt) {
+        double tDrop = cs.largage;
+        // la rampe s'ouvre cinq secondes avant le largage et se referme trois secondes après
+        float ouverte = (float) (Mth.clamp((t - (tDrop - 100)) / 30.0, 0, 1) * Mth.clamp(((tDrop + 60) - t) / 30.0, 0, 1));
+        float rampe = (float) Math.toRadians(-21 * ouverte), tour = (float) (t * 1.35);
+        long gt = (long) Math.floor(t);
+        boolean eclat = gt % 30 < 2;
+        float gyro = (float) Math.max(0, Math.sin(t * 0.4));
+        if (!Aeronef.pret()) {
+            GeoModel m = ModModels.cargo();
+            for (int i = 0; i < 4; i++) {
+                setRot(m.part(HELICES[i]), 0, 0, tour + i * 0.7f);
+                setRot(m.part(FLOUS[i]), 0, 0, -tour * 0.37f);
+            }
+            setRot(m.part("body/ramp"), rampe, 0, 0);
+            pushAircraft(ps, pos, cam, ORI[0], ORI[1], ORI[2], CARGO_SCALE);
+            secours(m, TEX_CARGO, ps, buffers, eclat, gyro, ouverte > 0.5f);
+            ps.popPose();
+        } else {
+            Maille m = ModModels.maille(d > LOIN_CARGO ? ModModels.CARGO_LOIN : ModModels.CARGO);
+            for (int i = 0; i < 4; i++) {
+                tourner(m, HELICES[i], 0, 0, tour + i * 0.7f);
+                tourner(m, FLOUS[i], 0, 0, -tour * 0.37f);
+            }
+            tourner(m, "body/ramp", rampe, 0, 0);
+            Matrix4f vue = ps.last().pose();
+            m.placer(Aeronef.poser(BASE, vue, pos.x - cam.x, pos.y - cam.y, pos.z - cam.z, (float) ORI[0], (float) ORI[1], (float) ORI[2], 0, 0, 0, CARGO_SCALE));
+            Aeronef.commencer(vue, TEX_CARGO, 0, 15, pt);
+            Aeronef.dessiner(m.piece("body"));
+            Aeronef.dessiner(m.piece("body/ramp"));
+            for (int i = 0; i < 4; i++) Aeronef.dessiner(m.piece(HELICES[i]));
+            Aeronef.mode(Aeronef.VERRE);
+            Aeronef.dessiner(m.piece("glass"));
+            Aeronef.mode(Aeronef.FLOU);
+            for (int i = 0; i < 4; i++) Aeronef.dessiner(m.piece(FLOUS[i]));
+            Aeronef.mode(Aeronef.FEUX);
+            feux(m, eclat, gyro);
+            if (ouverte > 0f) {
+                Aeronef.teinte(0.9f * ouverte, 0.9f * ouverte, 0.9f * ouverte, 1f);
+                Aeronef.dessiner(m.piece("emit_bay"));
+            }
+            Aeronef.finir();
+        }
+        // la caisse, visible seulement rampe ouverte : elle attend dans la soute, puis glisse sur les rouleaux
+        if (t < tDrop && ouverte > 0f && d < 260) {
+            double glisse = Mth.clamp((t - (tDrop - 16)) / 16.0, 0, 1);
+            Vec3 soute = ModModels.cargo().point("cargo_bay");
+            pushAircraft(ps, pos, cam, ORI[0], ORI[1], ORI[2], 1f);
+            ps.translate(-soute.x / 16.0 * CARGO_SCALE, -soute.y / 16.0 * CARGO_SCALE, (soute.z + glisse * glisse * 60.0) / 16.0 * CARGO_SCALE);
+            GeoModel caisse = ModModels.crate();
+            SupplyCrateRenderer.pose(caisse, -1f, fr.heraliz.airstrike.entity.SupplyCrateEntity.GEAR_PIECES);
+            caisse.renderList(caisse.solid, ps, buffers.getBuffer(RenderType.entityCutout(ModModels.texture("supply_crate"))), SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            ps.popPose();
+        }
+    }
+
+    /** Le cargo est écrit à la moitié de sa taille et dessiné deux fois plus grand. */
+    public static final float CARGO_SCALE = 2.0f;
+
+    // ------------------------------------------------------------------------------------------------------------ secours : dessin par le processeur
 
     private static void pushAircraft(PoseStack ps, Vec3 pos, Vec3 cam, double yaw, double pitch, double roll, float scale) {
         ps.pushPose();
@@ -99,82 +278,27 @@ public final class StrikeRenderer {
         p.zRot = z;
     }
 
-    private static void renderJet(ClientStrikes.ClientStrike cs, double t, Vec3 pos, PoseStack ps,
-                                  MultiBufferSource buffers, Vec3 cam) {
-        GeoModel m = ModModels.jet();
-        FlightPath path = cs.strike.path;
-        path.orientation(t, ORI);
-        double yaw = ORI[0], pitch = ORI[1], roll = ORI[2];
-        double[] prev = PREV;
-        path.orientation(t - 1, prev);
-        double rollRate = roll - prev[2];
-        double pitchRate = pitch - prev[1];
-        double yawRate = Mth.wrapDegrees(yaw - prev[0]);
-
-        // --- animation
-        float spin = (float) (t * 1.7);
-        GeoPart fanR = m.part("body/engine_r/fan_r"), fanL = m.part("body/engine_l/fan_l");
-        if (fanR != null) fanR.zRot = spin;
-        if (fanL != null) fanL.zRot = -spin;
-        float ail = (float) Math.toRadians(Mth.clamp(rollRate * 6.0, -18, 18));
-        for (String a : AILERONS_R) setRot(m.part(a), ail, 0, 0);
-        for (String a : AILERONS_L) setRot(m.part(a), -ail, 0, 0);
-        setRot(m.part("body/tail/elevator"), (float) Math.toRadians(Mth.clamp(pitchRate * 8.0, -15, 15)), 0, 0);
-        float rud = (float) Math.toRadians(Mth.clamp(yawRate * 4.0, -12, 12));
-        setRot(m.part("body/tail/fin_r/rudder_r"), 0, rud, 0);
-        setRot(m.part("body/tail/fin_l/rudder_l"), 0, rud, 0);
-        // the pilot looks at the target
-        Vec3 toTarget = cs.strike.target.subtract(pos);
-        double rel = Mth.wrapDegrees(FlightPath.yawOf(toTarget.x, toTarget.z) - yaw);
-        setRot(m.part("body/cockpit/pilot_head"), 0.25f, (float) Math.toRadians(Mth.clamp(rel, -75, 75)), 0);
-
-        pushAircraft(ps, pos, cam, yaw, pitch, roll, 1.0f);
-        VertexConsumer solid = buffers.getBuffer(RenderType.entityCutout(ModModels.texture("attack_jet")));
-        m.renderList(m.solid, ps, solid, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-
-        // stores under the wings
-        GeoModel ord = ModModels.ordnance();
-        OrdnanceKind[] loadout = cs.strike.type.loadout();
-        VertexConsumer ordVc = buffers.getBuffer(RenderType.entityCutout(ModModels.texture("ordnance")));
-        for (int i = 0; i < 8; i++) {
-            if (loadout[i] == null) continue;
-            if (t >= cs.releaseAt[i]) continue;
-            Vec3 hp = m.point(HARDPOINTS[i]);
-            ps.pushPose();
-            ps.translate(-hp.x / 16.0, -hp.y / 16.0, hp.z / 16.0);
-            ord.renderPart(loadout[i].part, ps, ordVc, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-            ps.popPose();
-        }
-
-        VertexConsumer glass = buffers.getBuffer(RenderType.entityTranslucentCull(ModModels.texture("attack_jet")));
-        m.renderList(m.glass, ps, glass, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-
-        VertexConsumer emissive = buffers.getBuffer(RenderType.eyes(ModModels.texture("attack_jet")));
-        long gt = (long) Math.floor(t);
-        m.renderPart("emit_nav_l", ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-        m.renderPart("emit_nav_r", ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-        m.renderPart("emit_form", ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 0.55f, 0.55f, 0.55f, 1);
-        m.renderPart("emit_exhaust", ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 0.7f, 0.7f, 0.7f, 1);
-        if (gt % 24 < 2 || (gt + 5) % 24 < 1) m.renderPart("emit_strobe", ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-        float beacon = (float) Math.max(0, Math.sin(t * 0.45));
-        if (beacon > 0.05f) m.renderPart("emit_beacon", ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, beacon, beacon, beacon, 1);
-        if (cs.isFiring(t) && (gt % 2 == 0)) {
-            GeoPart flash = m.topLevel.get("emit_flash");
-            if (flash != null) {
-                flash.zRot = (float) (t * 2.3);
-                flash.render(ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-                flash.zRot = 0;
-            }
-        }
-        ps.popPose();
-        if (cs.isFiring(t)) renderMuzzle(cs, t, pos, ps, buffers, cam);
+    /** Programme absent ou pack de shaders : l'ancien dessin, sommet par sommet. */
+    private static void secours(GeoModel m, ResourceLocation image, PoseStack ps, MultiBufferSource buffers, boolean eclat, float gyro, boolean soute) {
+        int ov = OverlayTexture.NO_OVERLAY;
+        m.renderList(m.solid, ps, buffers.getBuffer(RenderType.entitySolid(image)), SKY_LIGHT, ov, 1, 1, 1, 1);
+        m.renderList(m.glass, ps, buffers.getBuffer(RenderType.entityTranslucentCull(image)), SKY_LIGHT, ov, 1, 1, 1, 1);
+        VertexConsumer feux = buffers.getBuffer(RenderType.eyes(image));
+        m.renderPart("emit_nav_l", ps, feux, SKY_LIGHT, ov, 1, 1, 1, 1);
+        m.renderPart("emit_nav_r", ps, feux, SKY_LIGHT, ov, 1, 1, 1, 1);
+        if (eclat) m.renderPart("emit_strobe", ps, feux, SKY_LIGHT, ov, 1, 1, 1, 1);
+        if (gyro > 0.05f) m.renderPart("emit_beacon", ps, feux, SKY_LIGHT, ov, gyro, gyro, gyro, 1);
+        if (soute) m.renderPart("emit_bay", ps, feux, SKY_LIGHT, ov, 0.9f, 0.9f, 0.9f, 1);
+        m.renderPart("emit_exhaust", ps, feux, SKY_LIGHT, ov, 0.7f, 0.7f, 0.7f, 1);
     }
+
+    // ------------------------------------------------------------------------------------------------------------ tir du canon
 
     /** Cannon fire: a flickering star of flame at the muzzle and a tongue of fire ahead of the nose. */
     private static void renderMuzzle(ClientStrikes.ClientStrike cs, double t, Vec3 pos, PoseStack ps,
                                      MultiBufferSource buffers, Vec3 cam) {
         FlightPath path = cs.strike.path;
-        double[] g = fr.heraliz.airstrike.strike.AircraftData.JET_GUN;
+        double[] g = AircraftData.JET_GUN;
         Vec3 muzzle = pos.add(path.frameOffset(t, g[0], g[1], g[2])).subtract(cam);
         Vec3 fwd = path.position(t + 0.5).subtract(path.position(t - 0.5)).normalize();
         // fast irregular flicker (the cannon fires ~65 rounds per second)
@@ -193,138 +317,28 @@ public final class StrikeRenderer {
         Flares.billboard(glow, mat, ps.last().normal(), c, camera.getLeftVector(), camera.getUpVector(), 4f * k, k, 0.95f * k, 0.75f * k);
     }
 
-    /**
-     * Soft shadow of the aircraft on the ground when it flies low: the silhouette texture laid on a small grid that
-     * follows the terrain height, fainter and blurrier the higher the aircraft.
-     */
-    private static void renderShadow(ClientStrikes.ClientStrike cs, double t, Vec3 pos, boolean cargo, PoseStack ps,
-                                     MultiBufferSource buffers, Vec3 cam, Frustum frustum, float sky) {
-        net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
-        int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(pos.x), Mth.floor(pos.z));
-        double alt = pos.y - ground;
-        if (alt < 0 || alt > 75) return;
-        float a = (float) (0.55 * Mth.clamp((75 - alt) / 45.0, 0, 1)) * (sky - 0.15f) / 0.85f;
-        if (a < 0.03f) return;
-        float half = (cargo ? CARGO_SHADOW_HALF : JET_SHADOW_HALF) * (float) (1.0 + alt / 140.0);
-        if (!frustum.isVisible(new AABB(pos.x - half, ground - 2, pos.z - half, pos.x + half, ground + 4, pos.z + half))) return;
-        cs.strike.path.orientation(t, ORI);
-        double yaw = Math.toRadians(180.0 - ORI[0]);
-        float cos = (float) Math.cos(yaw), sin = (float) Math.sin(yaw);
-        // a banked aircraft casts a narrower shadow
-        float hx = half * (float) Math.max(0.3, Math.abs(Math.cos(Math.toRadians(ORI[2])))), hz = half;
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityShadow(cargo ? CARGO_SHADOW : JET_SHADOW));
-        Matrix4f mat = ps.last().pose();
-        org.joml.Matrix3f nm = ps.last().normal();
-        final int n = SHADOW_GRID;
-        float[] hy = SHADOW_Y, wx = SHADOW_X, wz = SHADOW_Z;
-        for (int j = 0; j <= n; j++) {
-            for (int i = 0; i <= n; i++) {
-                float lx = (-1f + 2f * i / n) * hx, lz = (-1f + 2f * j / n) * hz;
-                // same yaw as the model (natural x right, z towards the tail)
-                float x = (float) pos.x + lx * cos + lz * sin, z = (float) pos.z - lx * sin + lz * cos;
-                int idx = j * (n + 1) + i;
-                wx[idx] = x;
-                wz[idx] = z;
-                int bx = Mth.floor(x), bz = Mth.floor(z);
-                hy[idx] = (float) fr.heraliz.noyau.api.Sols.dessus(level, bx, level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz), bz) + 0.02f;
-            }
-        }
-        int light = LightTexture.FULL_BRIGHT, ov = OverlayTexture.NO_OVERLAY;
-        // same winding as the vanilla shadows: the render type culls faces seen from below
-        for (int j = 0; j < n; j++) {
-            for (int i = 0; i < n; i++) {
-                for (int v = 0; v < 4; v++) {
-                    int ci = i + (v >= 2 ? 1 : 0), cj = j + (v == 1 || v == 2 ? 1 : 0);
-                    int id = cj * (n + 1) + ci;
-                    vc.vertex(mat, (float) (wx[id] - cam.x), (float) (hy[id] - cam.y), (float) (wz[id] - cam.z))
-                            .color(1f, 1f, 1f, a).uv(ci / (float) n, cj / (float) n).overlayCoords(ov).uv2(light)
-                            .normal(nm, 0, 1, 0).endVertex();
-                }
-            }
-        }
-    }
+    // ------------------------------------------------------------------------------------------------------------ ce qui tombe
 
-    private static void renderCargo(ClientStrikes.ClientStrike cs, double t, Vec3 pos, PoseStack ps,
-                                    MultiBufferSource buffers, Vec3 cam) {
-        GeoModel m = ModModels.cargo();
-        FlightPath path = cs.strike.path;
-        path.orientation(t, ORI);
-        double tDrop = 1e9;
-        for (Drop d : cs.strike.drops) if (d.kind == OrdnanceKind.CRATE) tDrop = d.t0;
-
-        float spin = (float) (t * 1.35);
-        for (int i = 0; i < 4; i++) {
-            GeoPart prop = m.part("prop_" + i);
-            if (prop != null) prop.zRot = spin + i * 0.7f;
-            GeoPart blur = m.part("blur_" + i);
-            if (blur != null) blur.zRot = -spin * 0.37f;
-        }
-        // rear ramp: opens 5 s before the drop, closes 3 s after
-        double open = Mth.clamp((t - (tDrop - 100)) / 30.0, 0, 1) * Mth.clamp(((tDrop + 60) - t) / 30.0, 0, 1);
-        setRot(m.part("body/ramp_mount/ramp"), (float) Math.toRadians(-21 * open), 0, 0);
-
-        float scale = CARGO_SCALE;
-        pushAircraft(ps, pos, cam, ORI[0], ORI[1], ORI[2], scale);
-        VertexConsumer solid = buffers.getBuffer(RenderType.entityCutout(ModModels.texture("cargo_plane")));
-        m.renderList(m.solid, ps, solid, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-
-        // the crate sliding out of the cargo bay
-        if (t < tDrop) {
-            Vec3 bay = m.point("cargo_bay");
-            double slide = Mth.clamp((t - (tDrop - 16)) / 16.0, 0, 1);
-            ps.pushPose();
-            ps.translate(-bay.x / 16.0, -bay.y / 16.0, (bay.z + slide * slide * 60.0) / 16.0);
-            ps.scale(1.0f / scale, 1.0f / scale, 1.0f / scale);
-            GeoModel crate = ModModels.crate();
-            SupplyCrateRenderer.pose(crate, -1f, fr.heraliz.airstrike.entity.SupplyCrateEntity.GEAR_PIECES);
-            crate.renderList(crate.solid, ps, buffers.getBuffer(RenderType.entityCutout(ModModels.texture("supply_crate"))),
-                    SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-            ps.popPose();
-        }
-
-        VertexConsumer glass = buffers.getBuffer(RenderType.entityTranslucentCull(ModModels.texture("cargo_plane")));
-        m.renderList(m.glass, ps, glass, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-        VertexConsumer emissive = buffers.getBuffer(RenderType.eyes(ModModels.texture("cargo_plane")));
-        long gt = (long) Math.floor(t);
-        m.renderPart("emit_nav_l", ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-        m.renderPart("emit_nav_r", ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-        if (gt % 30 < 2) m.renderPart("emit_strobe", ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-        float beacon = (float) Math.max(0, Math.sin(t * 0.4));
-        if (beacon > 0.05f) m.renderPart("emit_beacon", ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, beacon, beacon, beacon, 1);
-        if (open > 0.5) m.renderPart("emit_bay", ps, emissive, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 0.9f, 0.9f, 0.9f, 1);
-        ps.popPose();
-    }
-
-    /** The cargo model is authored at half scale (8 texels per block) and rendered twice as big. */
-    public static final float CARGO_SCALE = 2.0f;
-
-    // ------------------------------------------------------------------------------------------------------------
-
-    private static void renderDrops(ClientStrikes.ClientStrike cs, double t, PoseStack ps, MultiBufferSource buffers,
-                                    Vec3 cam, Frustum frustum) {
-        GeoModel ord = null;
-        VertexConsumer vc = null;
-        VertexConsumer glow = null;
-        Matrix4f mat = null;
-        for (Drop d : cs.strike.drops) {
-            if (t < d.t0 || t > d.t1) continue;
-            if (d.kind == OrdnanceKind.CRATE) continue;
+    private static void renderDrops(ClientStrikes.ClientStrike cs, double t, PoseStack ps, MultiBufferSource buffers, Vec3 cam, Frustum frustum, float pt) {
+        boolean carte = Aeronef.pret(), commence = false;
+        Matrix4f vue = ps.last().pose();
+        VertexConsumer glow = null, vc = null;
+        Maille mun = null;
+        java.util.List<Drop> drops = cs.strike.drops;
+        for (int i = 0; i < drops.size(); i++) {
+            Drop d = drops.get(i);
+            if (t < d.t0 || t > d.t1 || d.kind == OrdnanceKind.CRATE) continue;
             Vec3 p = d.position(t);
-            if (!frustum.isVisible(new AABB(p, p).inflate(d.kind == OrdnanceKind.BULLET ? 8 : 3))) continue;
-            if (d.kind == OrdnanceKind.BULLET) {
-                if (glow == null) {
-                    glow = buffers.getBuffer(ModRenderTypes.GLOW);
-                    mat = ps.last().pose();
-                }
+            boolean balle = d.kind == OrdnanceKind.BULLET;
+            double g = balle ? 8 : 3;
+            if (!frustum.isVisible(new AABB(p.x - g, p.y - g, p.z - g, p.x + g, p.y + g, p.z + g))) continue;
+            if (balle) {
+                if (glow == null) glow = buffers.getBuffer(ModRenderTypes.GLOW);
                 Vec3 dir = d.velocity(t).normalize();
                 Vec3 tail = p.subtract(dir.scale(5.5));
-                ribbon(glow, mat, tail.subtract(cam), p.subtract(cam), 0.12f, 1.0f, 0.78f, 0.35f, 0.9f);
-                ribbon(glow, mat, tail.subtract(cam), p.subtract(cam), 0.35f, 1.0f, 0.45f, 0.1f, 0.35f);
+                ribbon(glow, vue, tail.subtract(cam), p.subtract(cam), 0.12f, 1.0f, 0.78f, 0.35f, 0.9f);
+                ribbon(glow, vue, tail.subtract(cam), p.subtract(cam), 0.35f, 1.0f, 0.45f, 0.1f, 0.35f);
                 continue;
-            }
-            if (ord == null) {
-                ord = ModModels.ordnance();
-                vc = buffers.getBuffer(RenderType.entityCutout(ModModels.texture("ordnance")));
             }
             Vec3 v = d.velocity(t);
             double h = Math.sqrt(v.x * v.x + v.z * v.z);
@@ -340,17 +354,21 @@ public final class StrikeRenderer {
                 roll = tau * 45.0;
                 pitch = tau * 31.0;
             }
-            // leave the pylon gently: the first few ticks the store keeps the aircraft attitude
-            float s = 1.0f;
-            ps.pushPose();
-            ps.translate(p.x - cam.x, p.y - cam.y, p.z - cam.z);
-            ps.mulPose(Axis.YP.rotationDegrees((float) (180.0 - yaw)));
-            ps.mulPose(Axis.XP.rotationDegrees((float) -pitch));
-            ps.mulPose(Axis.ZP.rotationDegrees((float) -roll));
-            ps.scale(-s, -s, s);
-            ord.renderPart(d.kind.part, ps, vc, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-            ps.popPose();
+            if (carte) {
+                if (!commence) {
+                    commence = true;
+                    mun = ModModels.maille(ModModels.MUNITIONS);
+                    Aeronef.commencer(vue, TEX_MUNITIONS, 0, 15, pt);
+                }
+                Aeronef.dessiner(mun.piece(d.kind.part), Aeronef.poser(PIECE, vue, p.x - cam.x, p.y - cam.y, p.z - cam.z, (float) yaw, (float) pitch, (float) roll, 0, 0, 0, 1f));
+            } else {
+                if (vc == null) vc = buffers.getBuffer(RenderType.entityCutout(TEX_MUNITIONS));
+                pushAircraft(ps, p, cam, yaw, pitch, roll, 1f);
+                ModModels.ordnance().renderPart(d.kind.part, ps, vc, SKY_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+                ps.popPose();
+            }
         }
+        if (commence) Aeronef.finir();
     }
 
     /** Camera facing quad between two points (relative to the camera). */

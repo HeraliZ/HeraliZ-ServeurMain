@@ -73,7 +73,8 @@ def peindre(sp, V, tex, img, zb, sol, foyer, amb):
                     t1 = (tex[j, i, 1] * (1 - fu) + tex[j, i + 1, 1] * fu) * (1 - fv) + (tex[j + 1, i, 1] * (1 - fu) + tex[j + 1, i + 1, 1] * fu) * fv
                     t2 = (tex[j, i, 2] * (1 - fu) + tex[j, i + 1, 2] * fu) * (1 - fv) + (tex[j + 1, i, 2] * (1 - fu) + tex[j + 1, i + 1, 2] * fu) * fv
                     t3 = (tex[j, i, 3] * (1 - fu) + tex[j, i + 1, 3] * fu) * (1 - fv) + (tex[j + 1, i, 3] * (1 - fu) + tex[j + 1, i + 1, 3] * fu) * fv
-                    r, g, bl, al, ch, us, pe = V[a, 3], V[a, 4], V[a, 5], V[a, 6], V[a, 9], V[a, 10], V[a, 11]
+                    r, g, bl, ch, us, pe = V[a, 3], V[a, 4], V[a, 5], V[a, 9], V[a, 10], V[a, 11]
+                    al = V[a, 6] * w0 + V[b, 6] * w1 + V[c, 6] * w2
                     if pe > 0.5:
                         e = t3 * al
                         img[y, x, 0] += r * e
@@ -98,7 +99,10 @@ def peindre(sp, V, tex, img, zb, sol, foyer, amb):
                         # lueur du foyer, d'en bas et de côté
                         dx, dy, dz = V[a, 0] * w0 + V[b, 0] * w1 + V[c, 0] * w2 - foyer[0], V[a, 1] * w0 + V[b, 1] * w1 + V[c, 1] * w2 - foyer[1], V[a, 2] * w0 + V[b, 2] * w1 + V[c, 2] * w2 - foyer[2]
                         k_ = foyer[3] / (1 + (dx * dx + dy * dy + dz * dz) / (foyer[4] * foyer[4])) * (1.05 - 0.75 * t0)
-                        cr, cg, cb = cr + (r + 0.06) * k_ * 1.75, cg + (g + 0.05) * k_ * 0.78, cb + (bl + 0.04) * k_ * 0.24
+                        cl = 0.34 * r + 0.50 * g + 0.16 * bl
+                        kc = min(max((cl - 0.12) / 0.22, 0.0), 1.0)
+                        kc = kc * kc * (3 - 2 * kc)
+                        cr, cg, cb = cr + (r + 0.06 * (1 - cl)) * k_ * (1.75 - 1.13 * kc), cg + (g + 0.05 * (1 - cl)) * k_ * (0.78 - 0.35 * kc), cb + (bl + 0.04 * (1 - cl)) * k_ * (0.24 - 0.02 * kc)
                         if ch > 0.02:
                             te = ch * (0.80 + 0.42 * t3) - moy * (0.38 + 0.85 * (1.2 - min(ch, 1.2)))
                             er, eg, eb = rampe(te)

@@ -200,7 +200,7 @@ final class HelicoEffets {
             // chaque foyer a sa taille ; le moteur droit et la soute brûlent le plus fort
             float s = f == 1 ? 1.35f : f == 0 ? 1.1f : f == 2 ? 1.0f : 0.6f;
             if (R.nextFloat() < 0.85f * q) Recettes.flamme(n, px + n.g() * 0.35, py - 0.35, pz + n.g() * 0.45, (1.3f + 0.9f * n.r()) * s, true);
-            if ((w.tickCount + f * 3) % 7 == 0 && R.nextFloat() < Math.max(0.3f, q)) Recettes.fumeeDeFeu(n, px, py + 0.9, pz, 1.5f * s, 0.9f, 120 + R.nextInt(40));
+            if ((w.tickCount + f) % 5 == 0 && R.nextFloat() < Math.max(0.3f, q)) Recettes.fumeeDeFeu(n, px, py + 0.7, pz, 0.85f * s, 0.95f, 44 + R.nextInt(26));
             if (f == 1) NueeRendu.foyer(px, py, pz, 5f, 0.65f + 0.12f * Mth.sin(w.tickCount * 0.9f));
         }
         if (d < 60 && R.nextFloat() < 0.12f) Recettes.etincelles(n, w.getX() + n.g(), w.getY() + 1.8, w.getZ() + n.g(), 0.4f, 2, 1f, 0);

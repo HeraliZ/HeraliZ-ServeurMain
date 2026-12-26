@@ -22,17 +22,18 @@ import java.util.List;
 
 /**
  * Traces laissées au sol, seulement dans le jeu du joueur (26/12) : terre brûlée sous une explosion, sillon labouré par l'hélicoptère. Rien de la
- * carte ne change. Une trace est posée sur le dessus de chaque bloc qu'elle couvre (elle suit les marches et les pentes) ; toutes les traces
+ * carte ne change. Une trace est posée sur le dessus et sur les côtés des marches de chaque bloc qu'elle couvre (les collines de l'île sont en marches de 1/8 de bloc :
+ * sans leurs côtés, la tache se voyait en damier) ; toutes les traces
  * tiennent dans un seul tampon de la carte graphique, refait seulement quand l'une arrive, pâlit ou s'en va.
  */
 public final class Traces {
     private static final int MAX = 20, PALIR = 100;
 
     private static final class Trace {
-        /** Carrés : x, y, z du coin, puis u et v des quatre coins ; onze nombres par carré. */
+        /** Vingt nombres par carré : x, y, z des quatre coins, puis u et v des quatre coins. */
         float[] f;
         int n, couleur, lumiere;
-        float force, pas;
+        float force;
         long fin;
         int lien = -1;
         double x, y, z, rayon;
@@ -50,7 +51,7 @@ public final class Traces {
 
     /** Terre brûlée ronde ; {@code lien} : entité dont la trace partage la vie (−1 : {@code duree} ticks). */
     public static void brulure(ClientLevel l, double x, double y, double z, float rayon, float force, int duree, int lien) {
-        poser(l, x, y, z, rayon, rayon, NueeRendu.NUEE.r() * Mth.TWO_PI, Nuee.I_BRULURE, 0x1B1613, force, duree, lien);
+        poser(l, x, y, z, rayon, rayon, NueeRendu.NUEE.r() * Mth.TWO_PI, Nuee.I_BRULURE, 0x231B15, force, duree, lien);
     }
 
     /** Sillon de terre labourée, long selon {@code angle} (radians, sens du nez). */
@@ -65,41 +66,51 @@ public final class Traces {
         // une trace étroite est découpée plus fin que les blocs : son image reste droite
         float pas = Math.min(a, b) < 3f ? 0.25f : 1f;
         int x0 = Mth.floor((x - r) / pas), x1 = Mth.floor((x + r) / pas), z0 = Mth.floor((z - r) / pas), z1 = Mth.floor((z + r) / pas);
-        float[] f = new float[(x1 - x0 + 1) * (z1 - z0 + 1) * 11];
         int[] c = Nuee.CASES[image];
         float u0 = c[0] / 1024f, v0 = c[1] / 1024f, w = c[2] / 1024f, h = c[3] / 1024f;
+        // hauteur du sol, une fois par bloc
+        int bx0 = Mth.floor(x0 * pas) - 1, bz0 = Mth.floor(z0 * pas) - 1, lx = Mth.floor(x1 * pas) + 2 - bx0, lz = Mth.floor(z1 * pas) + 2 - bz0;
+        float[] sols = new float[lx * lz];
+        java.util.Arrays.fill(sols, Float.NaN);
+        float[] f = new float[256 * 20];
         int n = 0;
         for (int bx = x0; bx <= x1; bx++) {
             for (int bz = z0; bz <= z1; bz++) {
-                int k = n * 11;
+                double xa = bx * pas, za = bz * pas;
                 boolean dedans = false;
-                for (int q = 0; q < 4; q++) {
-                    float dx = (float) ((bx + (q == 2 || q == 3 ? 1 : 0)) * pas - x), dz = (float) ((bz + (q == 1 || q == 2 ? 1 : 0)) * pas - z);
-                    float u = (dx * co + dz * si) / a * 0.5f + 0.5f, v = (-dx * si + dz * co) / b * 0.5f + 0.5f;
-                    dedans |= u > 0f && u < 1f && v > 0f && v < 1f;
-                    f[k + 3 + q * 2] = u;
-                    f[k + 4 + q * 2] = v;
+                for (int q = 0; q < 4 && !dedans; q++) {
+                    float dx = (float) (xa + (q >= 2 ? pas : 0) - x), dz = (float) (za + (q == 1 || q == 2 ? pas : 0) - z);
+                    dedans = Math.abs(dx * co + dz * si) < a && Math.abs(-dx * si + dz * co) < b;
                 }
                 if (!dedans) continue;
-                float s = NueeRendu.sol(l, (bx + 0.5) * pas, (bz + 0.5) * pas);
+                float s = sol(l, sols, bx0, bz0, lx, lz, xa + pas * 0.5, za + pas * 0.5);
                 if (Math.abs(s - y) > 3.2f) continue;      // toit, falaise : pas de trace
-                f[k] = (float) (bx * pas - x);
-                f[k + 1] = (float) (s - y);
-                f[k + 2] = (float) (bz * pas - z);
-                n++;
+                if (n + 5 > f.length / 20) f = java.util.Arrays.copyOf(f, f.length * 2);
+                float gx = (float) (xa - x), gz = (float) (za - z), gy = (float) (s - y) + 0.012f;
+                n = carre(f, n, gx, gz, gy, gx, gz + pas, gy, gx + pas, gz + pas, gy, gx + pas, gz, gy);
+                // côtés des marches qui descendent
+                for (int q = 0; q < 4; q++) {
+                    int vx = q == 0 ? -1 : q == 1 ? 1 : 0, vz = q == 2 ? -1 : q == 3 ? 1 : 0;
+                    float bas = sol(l, sols, bx0, bz0, lx, lz, xa + pas * (0.5 + vx), za + pas * (0.5 + vz));
+                    if (bas > s - 0.01f || bas < s - 1.1f) continue;
+                    float e = 0.012f, py = (float) (bas - y) + 0.012f;
+                    float ax = gx + (vx > 0 ? pas + e : vx < 0 ? -e : 0), az = gz + (vz > 0 ? pas + e : vz < 0 ? -e : 0);
+                    float cx = vx != 0 ? ax : gx + pas, cz = vz != 0 ? az : gz + pas;
+                    n = carre(f, n, ax, az, gy, ax, az, py, cx, cz, py, cx, cz, gy);
+                }
             }
         }
         if (n == 0) return;
-        // coins ramenés dans la case de l'image : au-delà du bord, l'image est vide (marge transparente)
+        // place dans l'image de chaque coin, d'après sa place au sol ; au-delà du bord, l'image est vide (marge transparente)
         for (int k = 0; k < n; k++) {
             for (int q = 0; q < 4; q++) {
-                f[k * 11 + 3 + q * 2] = u0 + Mth.clamp(f[k * 11 + 3 + q * 2], 0.004f, 0.996f) * w;
-                f[k * 11 + 4 + q * 2] = v0 + Mth.clamp(f[k * 11 + 4 + q * 2], 0.004f, 0.996f) * h;
+                float dx = f[k * 20 + q * 3], dz = f[k * 20 + q * 3 + 2];
+                f[k * 20 + 12 + q * 2] = u0 + Mth.clamp((dx * co + dz * si) / a * 0.5f + 0.5f, 0.004f, 0.996f) * w;
+                f[k * 20 + 13 + q * 2] = v0 + Mth.clamp((-dx * si + dz * co) / b * 0.5f + 0.5f, 0.004f, 0.996f) * h;
             }
         }
-        t.f = java.util.Arrays.copyOf(f, n * 11);
+        t.f = java.util.Arrays.copyOf(f, n * 20);
         t.n = n;
-        t.pas = pas;
         t.x = x;
         t.y = y;
         t.z = z;
@@ -120,6 +131,32 @@ public final class Traces {
         }
         TRACES.add(t);
         refaire = true;
+    }
+
+    private static int carre(float[] f, int n, float x0, float z0, float y0, float x1, float z1, float y1, float x2, float z2, float y2, float x3, float z3, float y3) {
+        int k = n * 20;
+        f[k] = x0;
+        f[k + 1] = y0;
+        f[k + 2] = z0;
+        f[k + 3] = x1;
+        f[k + 4] = y1;
+        f[k + 5] = z1;
+        f[k + 6] = x2;
+        f[k + 7] = y2;
+        f[k + 8] = z2;
+        f[k + 9] = x3;
+        f[k + 10] = y3;
+        f[k + 11] = z3;
+        return n + 1;
+    }
+
+    /** Hauteur du sol sous ce point, lue une seule fois par bloc. */
+    private static float sol(ClientLevel l, float[] sols, int bx0, int bz0, int lx, int lz, double x, double z) {
+        int i = Mth.floor(x) - bx0, j = Mth.floor(z) - bz0;
+        if (i < 0 || j < 0 || i >= lx || j >= lz) return NueeRendu.sol(l, x, z);
+        float s = sols[i * lz + j];
+        if (Float.isNaN(s)) sols[i * lz + j] = s = NueeRendu.sol(l, x, z);
+        return s;
     }
 
     /** Une entité a-t-elle déjà ses traces ? */
@@ -155,7 +192,7 @@ public final class Traces {
 
     /** Après le terrain plein, avant les entités : une commande. */
     public static void dessiner(RenderLevelStageEvent e) {
-        if (TRACES.isEmpty() || !NueeRendu.pret()) return;
+        if (TRACES.isEmpty() || !NueeRendu.pret() || !Reglage.fumee) return;
         Vec3 o = e.getCamera().getPosition();
         boolean vue = false;
         for (int i = 0; i < TRACES.size() && !vue; i++) {
@@ -182,17 +219,16 @@ public final class Traces {
         oy = Math.floor(p.y);
         oz = Math.floor(p.z);
         BufferBuilder bb = new BufferBuilder(1 << 14);
-        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
         for (int i = 0; i < TRACES.size(); i++) {
             Trace t = TRACES.get(i);
             float a = t.force * Mth.clamp((t.fin - temps) / (float) PALIR, 0f, 1f);
             float r = (t.couleur >> 16 & 255) / 255f, g = (t.couleur >> 8 & 255) / 255f, b = (t.couleur & 255) / 255f;
+            float x = (float) (t.x - ox), y = (float) (t.y - oy) + i * 0.0007f, z = (float) (t.z - oz);
             for (int k = 0; k < t.n; k++) {
-                int q = k * 11;
-                float x = (float) (t.x - ox) + t.f[q], y = (float) (t.y - oy) + t.f[q + 1] + 0.012f + i * 0.0007f, z = (float) (t.z - oz) + t.f[q + 2];
                 for (int s = 0; s < 4; s++) {
-                    bb.vertex(x + (s == 2 || s == 3 ? t.pas : 0f), y, z + (s == 1 || s == 2 ? t.pas : 0f), r, g, b, a, t.f[q + 3 + s * 2], t.f[q + 4 + s * 2],
-                            OverlayTexture.NO_OVERLAY, t.lumiere, 0f, 0f, -1f);
+                    int q = k * 20 + s * 3, m = k * 20 + 12 + s * 2;
+                    bb.vertex(x + t.f[q], y + t.f[q + 1], z + t.f[q + 2], r, g, b, a, t.f[m], t.f[m + 1], OverlayTexture.NO_OVERLAY, t.lumiere, 0f, 0f, -1f);
                 }
             }
         }

@@ -531,7 +531,10 @@ public final class HelicoClient {
         PoseStack ps = e.getPoseStack();
         float pt = e.getPartialTick();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        if (!LISTE.isEmpty()) rendreLointains(e.getCamera(), mc, level, cam, ps, pt, buffers);
+        if (!LISTE.isEmpty()) {
+            rendreLointains(e.getCamera(), mc, level, cam, ps, pt, buffers);
+            ombres(e, level, cam, ps, pt, buffers);
+        }
         if (!ROQUETTES.isEmpty()) rendreRoquettes(e.getCamera(), cam, ps, pt, buffers);
         if (TRACANTES.isEmpty() && ROQUETTES.isEmpty()) return;
         VertexConsumer vc = buffers.getBuffer(ModRenderTypes.GLOW);
@@ -613,6 +616,19 @@ public final class HelicoClient {
             RenderSystem.setShaderFogStart(debut);
             RenderSystem.setShaderFogEnd(fin);
         }
+    }
+
+    /** Ombre de l'hélicoptère au sol quand il vole bas ({@link OmbreAuSol}) : elle dit où il est mieux que tout. */
+    private static void ombres(RenderLevelStageEvent e, ClientLevel level, Vec3 cam, PoseStack ps, float pt, MultiBufferSource.BufferSource buffers) {
+        if (!fr.heraliz.airstrike.client.fx.Reglage.modeles) return;
+        float ciel = Mth.clamp((level.getSkyDarken(pt) - 0.2f) / 0.8f, 0f, 1f) * 0.85f + 0.15f;
+        for (int i = 0; i < LISTE.size(); i++) {
+            Suivi s = LISTE.get(i);
+            if (s.fini || !s.place) continue;
+            fr.heraliz.airstrike.client.render.OmbreAuSol.dessiner(fr.heraliz.airstrike.client.render.OmbreAuSol.HELICO, Mth.lerp(pt, s.xo, s.x), Mth.lerp(pt, s.yo, s.y), Mth.lerp(pt, s.zo, s.z),
+                    Mth.rotLerp(pt, s.lacetO, s.lacet), Mth.lerp(pt, s.roulisO, s.roulis), 48, 0.5f, ciel, ps, buffers, cam, e.getFrustum());
+        }
+        buffers.endLastBatch();
     }
 
     /** Roquettes : le missile du modèle des munitions (sans son rail), tourné dans le sens du vol, et l'éclat du moteur. */

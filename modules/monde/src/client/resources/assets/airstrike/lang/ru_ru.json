@@ -161,5 +161,8 @@
   "tooltip.airstrike.designator.uses": "Осталось ударов: %s",
   "msg.airstrike.zone_carte": "Здесь нельзя вызвать авиаудар: только на карте.",
   "msg.airstrike.zone_vip": "Авиаудар запрещён в VIP-зоне.",
-  "msg.airstrike.largage_creatif": "Творческий режим или наблюдатель: очки сезона за этот сброс получит первый игрок в режиме выживания, который его откроет."
+  "msg.airstrike.largage_creatif": "Творческий режим или наблюдатель: очки сезона за этот сброс получит первый игрок в режиме выживания, который его откроет.",
+  "airstrike.appareils.etat": "Техника: видеокарта %s, дым и огонь %s, модели %s.",
+  "airstrike.appareils.oui": "да",
+  "airstrike.appareils.non": "нет"
 }

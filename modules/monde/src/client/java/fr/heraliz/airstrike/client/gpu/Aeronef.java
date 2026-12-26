@@ -42,6 +42,11 @@ public final class Aeronef {
     }
 
     public static boolean pret() {
+        return programme != null && fr.heraliz.airstrike.client.fx.Reglage.carte && !packDeShaders();
+    }
+
+    /** Le programme de la nuée peut servir même si les appareils sont dessinés par le processeur ({@code /appareils carte non}). */
+    public static boolean sansPack() {
         return programme != null && !packDeShaders();
     }
 

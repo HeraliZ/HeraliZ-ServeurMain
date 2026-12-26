@@ -48,18 +48,19 @@ final class Nuages {
             }
             case EffectCloudEntity.GAS -> {
                 if (R.nextFloat() < 0.36f * budget) {
-                    int c = melange(e.getColor(), 0x7C8A3A, R.nextFloat() * 0.6f);
+                    int c = melange(e.getColor(), 0x666C42, 0.45f + R.nextFloat() * 0.45f);
                     bouffee(l, e, r, 0.3 + R.nextFloat() * 1.2, c, (3.6f + R.nextFloat() * 3.0f) * gros, 150 + R.nextInt(70), 0.003f, 0.78f * k, 0.02f);
                 }
                 if (age < 240 && age % 4 == 0) {
-                    l.addParticle(SmokeParticleOptions.of(0xC9CF6A, 1.2f, 40, 0.08f, 0.8f), x, y + 0.3, z, (R.nextFloat() - 0.5f) * 0.1f, 0.12f, (R.nextFloat() - 0.5f) * 0.1f);
+                    l.addParticle(SmokeParticleOptions.of(0xA3A868, 1.2f, 40, 0.08f, 0.8f), x, y + 0.3, z, (R.nextFloat() - 0.5f) * 0.1f, 0.12f, (R.nextFloat() - 0.5f) * 0.1f);
                 }
             }
             case EffectCloudEntity.NAPALM -> feu(l, e, k, q, budget, r, x, y, z);
             case EffectCloudEntity.MARKER -> {
                 if (age % 2 != 0) return;
                 if (e.getColor() == NOIRE && NueeRendu.pret()) {
-                    if (R.nextFloat() < Math.max(0.35f, q)) Recettes.fumeeDeFeu(NueeRendu.NUEE, x + R.nextGaussian() * 0.5, y + 1.1, z + R.nextGaussian() * 0.5, 2.3f * gros, 0.35f, 170 + R.nextInt(50));
+                    // la grande colonne : une bouffée épaisse tous les quatre ticks (au lieu de deux plus légères), la même épaisseur pour deux fois moins de couches
+                    if (age % 4 == 0 && R.nextFloat() < Math.max(0.5f, q)) Recettes.fumeeDeFeu(NueeRendu.NUEE, x + R.nextGaussian() * 0.45, y + 1.1, z + R.nextGaussian() * 0.45, 2.7f * gros, 0.35f, 150 + R.nextInt(40));
                     return;
                 }
                 l.addParticle(SmokeParticleOptions.of(e.getColor(), 1.2f + R.nextFloat() * 0.8f, 90 + R.nextInt(40), 0.11f, 0.95f * k), x + (R.nextFloat() - 0.5f) * 0.3, y + 0.2,
@@ -86,9 +87,9 @@ final class Nuages {
             if (Math.abs(s - y) > 2.5) s = (float) y;
             Recettes.flamme(NueeRendu.NUEE, fx, s - 0.05, fz, (1.3f + 1.4f * R.nextFloat()) * (1.3f - 0.6f * (float) (d / r)) * (0.5f + 0.5f * k), true);
         }
-        if (R.nextFloat() < 0.32f * k * budget) {
+        if (R.nextFloat() < 0.30f * k * budget) {
             double a = R.nextFloat() * Math.PI * 2, d = r * 0.6 * Math.sqrt(R.nextFloat());
-            Recettes.fumeeDeFeu(NueeRendu.NUEE, x + Math.cos(a) * d, y + 1.2, z + Math.sin(a) * d, 1.9f * FxQuality.grow(q), 0.85f, 110 + R.nextInt(40));
+            Recettes.fumeeDeFeu(NueeRendu.NUEE, x + Math.cos(a) * d, y + 1.2, z + Math.sin(a) * d, 1.15f * FxQuality.grow(q), 0.9f, 50 + R.nextInt(30));
         }
         if (d2 < 48 * 48 && R.nextFloat() < 0.25f) Recettes.etincelles(NueeRendu.NUEE, x + R.nextGaussian() * r * 0.4, y + 0.4, z + R.nextGaussian() * r * 0.4, 0.35f, 1, 0.9f, 0);
         NueeRendu.foyer(x, y + 0.8, z, r * 0.8f, 0.55f * k * (0.85f + 0.15f * Mth.sin(e.getAge() * 0.8f)));
