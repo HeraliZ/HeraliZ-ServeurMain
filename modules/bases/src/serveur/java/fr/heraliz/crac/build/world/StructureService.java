@@ -552,6 +552,29 @@ public final class StructureService {
         }
         if (p.kind().isFoundation()) {
             oterSouchesAutour(level, p);
+            oterFourres(level, p);
+        }
+    }
+
+    /** Hauteur dégagée au-dessus d'une fondation : celle d'un mur, et du plus grand des fourrés. */
+    private static final int HAUT_FOURRE = 3;
+
+    /**
+     * Un fourré enraciné à côté passe ses branches au-dessus de la fondation, et quelques-uns sont plantés l'un sur l'autre (26/12) : il en restait dans la
+     * base. Toute case de fourré au-dessus de la fondation s'en va, et le reste de la plante tombe avec elle.
+     */
+    private static void oterFourres(ServerLevel level, Piece p) {
+        int haut = PlacementRules.hautDalle(p.key());
+        for (BlockPos pos : PieceIndex.blocksOf(p)) {
+            if (pos.getY() != haut) {
+                continue;
+            }
+            for (int k = 1; k <= HAUT_FOURRE; k++) {
+                BlockPos n = pos.above(k);
+                if (Sols.buisson(level.getBlockState(n))) {
+                    setBlockInternal(level, n, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
         }
     }
 
