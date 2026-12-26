@@ -129,9 +129,16 @@ public final class Verifier {
 
     // --------------------------------------------------------------------------------------------------------------- dessins
 
-    /** Deuxième ou troisième dessin d'une même image : la carte ne reçoit plus rien ({@link fr.heraliz.capture.client.mixin.CarteFigeeMixin}). */
+    static boolean actif() {
+        return nom != null;
+    }
+
+    /**
+     * La carte ne reçoit ses morceaux redessinés que pendant le premier dessin de chaque image ({@link fr.heraliz.capture.client.mixin.CarteFigeeMixin}) : les autres se
+     * comparent, et aucun trou n'arrive sans être vu, dans l'image que le jeu dessine pour l'écran.
+     */
     public static boolean figee() {
-        return dessin == 2;
+        return nom != null && dessin != 1;
     }
 
     /** Fois où un cube plein a disparu de la carte dessinée, depuis le début. */
@@ -207,16 +214,22 @@ public final class Verifier {
                                 carte++;
                                 return;
                             }
-                            // image d'aujourd'hui d'abord et différente une seule fois : c'est justement l'erreur cherchée, sauf si rien n'était ou ne venait d'être caché
+                            // quelque chose a bougé tout seul entre le premier dessin et le troisième : le deuxième, pareil au troisième, est venu après ; sinon on ne sait pas.
+                            // Sauf si l'image d'aujourd'hui est passée d'abord, avec un morceau de carte reçu : différente une seule fois, c'est justement l'erreur cherchée.
                             if (compter(a, encore, false) > 0 && !(neufDabord && c1 != c0)) {
-                                scene++;
-                                return;
+                                if (compter(b, encore, false) > 0) {
+                                    scene++;
+                                    return;
+                                }
+                                d = 0;
                             }
                         }
-                        compter(a, b, true);
-                        differentes++;
-                        points += d;
-                        garder(mc, j, neufDabord ? b : a, neufDabord ? a : b, d, n);
+                        if (d > 0) {
+                            compter(a, b, true);
+                            differentes++;
+                            points += d;
+                            garder(mc, j, neufDabord ? b : a, neufDabord ? a : b, d, n);
+                        }
                     }
                     images++;
                     if (c1 != c0) apres++;

@@ -201,7 +201,9 @@ public final class Script {
         gestes = false;
         if (Mesure.active() || Decoupe.active() || Comparer.actif() || Envois.actif()) return;   // étapes « mesurer », « decouper » et « comparer »
         if (Travelling.actif()) return;         // film en cours (étape « travelling »)
-        JsonObject o = etapes.get(index++);
+        JsonObject o = etapes.get(index);
+        if (Verifier.actif() && (o.has("fin") || o.has("verifier") || o.has("mesurer"))) return;   // une comparaison en cours va jusqu'au bout avant la suivante, une mesure ou la fin
+        index++;
         try {
             jouer(mc, o);
         } catch (RuntimeException ex) {
