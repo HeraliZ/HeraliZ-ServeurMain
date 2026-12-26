@@ -1,164 +1,134 @@
 {
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/objets_1/echaf_croix.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
  "ambientocclusion": false,
+ "render_type": "minecraft:solid",
  "textures": {
-  "bois": "heralisz_utils:block/echaf_bois",
-  "particle": "heralisz_utils:block/echaf_bois"
+  "particle": "minecraft:block/oak_planks"
  },
- "elements": [
-  {
-   "from": [
-    -3.3,
-    7.0,
-    0.5
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
    ],
-   "to": [
-    19.3,
-    9.0,
-    2.5
+   "translation": [
+    -2.616,
+    1.572,
+    -3.927
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      0.0,
-      0.0,
-      16.0,
-      2.0
-     ],
-     "texture": "#bois"
-    },
-    "south": {
-     "uv": [
-      0.0,
-      8.17,
-      16.0,
-      10.17
-     ],
-     "texture": "#bois"
-    },
-    "east": {
-     "uv": [
-      8.4,
-      1.17,
-      10.4,
-      3.17
-     ],
-     "texture": "#bois"
-    },
-    "west": {
-     "uv": [
-      12.6,
-      9.33,
-      14.6,
-      11.33
-     ],
-     "texture": "#bois"
-    },
-    "up": {
-     "uv": [
-      0.0,
-      2.33,
-      16.0,
-      4.33
-     ],
-     "texture": "#bois"
-    },
-    "down": {
-     "uv": [
-      0.0,
-      10.5,
-      16.0,
-      12.5
-     ],
-     "texture": "#bois"
-    }
-   },
-   "rotation": {
-    "axis": "z",
-    "angle": 45,
-    "origin": [
-     8.0,
-     8.0,
-     1.5
-    ]
-   }
+   "scale": [
+    0.759,
+    0.759,
+    0.759
+   ]
   },
-  {
-   "from": [
-    -3.3,
-    7.0,
-    0.6
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
    ],
-   "to": [
-    19.3,
-    9.0,
-    2.4
+   "translation": [
+    0.0,
+    1.0,
+    -2.708
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      0.0,
-      5.83,
-      16.0,
-      7.83
-     ],
-     "texture": "#bois"
-    },
-    "south": {
-     "uv": [
-      0.0,
-      14.0,
-      16.0,
-      16.0
-     ],
-     "texture": "#bois"
-    },
-    "east": {
-     "uv": [
-      2.84,
-      7.0,
-      4.64,
-      9.0
-     ],
-     "texture": "#bois"
-    },
-    "west": {
-     "uv": [
-      7.1,
-      0.0,
-      8.9,
-      2.0
-     ],
-     "texture": "#bois"
-    },
-    "up": {
-     "uv": [
-      0.0,
-      8.28,
-      16.0,
-      10.08
-     ],
-     "texture": "#bois"
-    },
-    "down": {
-     "uv": [
-      0.0,
-      1.18,
-      16.0,
-      2.98
-     ],
-     "texture": "#bois"
-    }
-   },
-   "rotation": {
-    "axis": "z",
-    "angle": -45,
-    "origin": [
-     8.0,
-     8.0,
-     1.5
-    ]
-   }
+   "scale": [
+    0.406,
+    0.406,
+    0.406
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.0,
+    5.416
+   ],
+   "scale": [
+    0.811,
+    0.811,
+    0.811
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -2.079,
+    2.333,
+    -2.103
+   ],
+   "scale": [
+    0.452,
+    0.452,
+    0.452
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -2.079,
+    2.333,
+    -2.103
+   ],
+   "scale": [
+    0.452,
+    0.452,
+    0.452
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.569,
+    2.0,
+    -2.638
+   ],
+   "scale": [
+    0.559,
+    0.559,
+    0.559
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.569,
+    2.0,
+    -2.638
+   ],
+   "scale": [
+    0.559,
+    0.559,
+    0.559
+   ]
   }
- ],
- "render_type": "minecraft:cutout"
+ }
 }

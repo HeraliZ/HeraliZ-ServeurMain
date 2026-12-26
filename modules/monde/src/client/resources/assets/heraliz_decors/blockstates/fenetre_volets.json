@@ -1,64 +1,64 @@
 {
  "variants": {
   "facing=north,partie=seule": {
-   "model": "heraliz_decors:block/fenetre_volets_seule"
+   "model": "heraliz_decors:block/fenetre_volets_seule",
+   "y": 180
   },
   "facing=north,partie=bas": {
-   "model": "heraliz_decors:block/fenetre_volets_bas"
+   "model": "heraliz_decors:block/fenetre_volets_bas",
+   "y": 180
   },
   "facing=north,partie=milieu": {
-   "model": "heraliz_decors:block/fenetre_volets_milieu"
+   "model": "heraliz_decors:block/fenetre_volets_milieu",
+   "y": 180
   },
   "facing=north,partie=haut": {
-   "model": "heraliz_decors:block/fenetre_volets_haut"
+   "model": "heraliz_decors:block/fenetre_volets_haut",
+   "y": 180
   },
   "facing=east,partie=seule": {
    "model": "heraliz_decors:block/fenetre_volets_seule",
-   "y": 90
+   "y": 270
   },
   "facing=east,partie=bas": {
    "model": "heraliz_decors:block/fenetre_volets_bas",
-   "y": 90
+   "y": 270
   },
   "facing=east,partie=milieu": {
    "model": "heraliz_decors:block/fenetre_volets_milieu",
-   "y": 90
+   "y": 270
   },
   "facing=east,partie=haut": {
    "model": "heraliz_decors:block/fenetre_volets_haut",
-   "y": 90
+   "y": 270
   },
   "facing=south,partie=seule": {
-   "model": "heraliz_decors:block/fenetre_volets_seule",
-   "y": 180
+   "model": "heraliz_decors:block/fenetre_volets_seule"
   },
   "facing=south,partie=bas": {
-   "model": "heraliz_decors:block/fenetre_volets_bas",
-   "y": 180
+   "model": "heraliz_decors:block/fenetre_volets_bas"
   },
   "facing=south,partie=milieu": {
-   "model": "heraliz_decors:block/fenetre_volets_milieu",
-   "y": 180
+   "model": "heraliz_decors:block/fenetre_volets_milieu"
   },
   "facing=south,partie=haut": {
-   "model": "heraliz_decors:block/fenetre_volets_haut",
-   "y": 180
+   "model": "heraliz_decors:block/fenetre_volets_haut"
   },
   "facing=west,partie=seule": {
    "model": "heraliz_decors:block/fenetre_volets_seule",
-   "y": 270
+   "y": 90
   },
   "facing=west,partie=bas": {
    "model": "heraliz_decors:block/fenetre_volets_bas",
-   "y": 270
+   "y": 90
   },
   "facing=west,partie=milieu": {
    "model": "heraliz_decors:block/fenetre_volets_milieu",
-   "y": 270
+   "y": 90
   },
   "facing=west,partie=haut": {
    "model": "heraliz_decors:block/fenetre_volets_haut",
-   "y": 270
+   "y": 90
   }
  }
 }

@@ -1,139 +1,99 @@
 {
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/objets_2/porte_au_sol.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
  "textures": {
-  "p": "heraliz_decors:block/porte_arrachee",
-  "particle": "heraliz_decors:block/porte_arrachee"
+  "particle": "minecraft:block/iron_block"
  },
- "elements": [
-  {
-   "from": [
-    1,
-    0,
-    0.5
-   ],
-   "to": [
-    15,
-    1.5,
-    15.5
-   ],
-   "faces": {
-    "north": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      14,
-      1.5
-     ]
-    },
-    "south": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      14,
-      1.5
-     ]
-    },
-    "east": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      15.0,
-      1.5
-     ]
-    },
-    "west": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      15.0,
-      1.5
-     ]
-    },
-    "up": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      14,
-      15.0
-     ]
-    },
-    "down": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      14,
-      15.0
-     ]
-    }
-   },
-   "rotation": {
-    "origin": [
-     8,
-     0,
-     8
-    ],
-    "axis": "y",
-    "angle": 22.5
-   }
-  }
- ],
  "display": {
   "gui": {
    "rotation": [
-    30,
-    225,
+    24,
+    32,
     0
    ],
    "translation": [
-    0,
-    0,
-    0
+    -0.007,
+    4.192,
+    1.858
    ],
    "scale": [
-    0.6,
-    0.6,
-    0.6
+    0.641,
+    0.641,
+    0.641
    ]
   },
   "ground": {
-   "translation": [
+   "rotation": [
     0,
-    3,
+    0,
     0
    ],
+   "translation": [
+    -0.001,
+    3.711,
+    -0.006
+   ],
    "scale": [
-    0.25,
-    0.25,
-    0.25
+    0.379,
+    0.379,
+    0.379
    ]
   },
   "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.002,
+    5.421,
+    0.013
+   ],
    "scale": [
-    0.5,
-    0.5,
-    0.5
+    0.758,
+    0.758,
+    0.758
    ]
   },
   "thirdperson_righthand": {
    "rotation": [
-    75,
+    10,
     45,
     0
    ],
    "translation": [
-    0,
-    2.5,
-    0
+    -0.005,
+    4.668,
+    0.467
    ],
    "scale": [
-    0.375,
-    0.375,
-    0.375
+    0.379,
+    0.379,
+    0.379
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.005,
+    4.668,
+    0.467
+   ],
+   "scale": [
+    0.379,
+    0.379,
+    0.379
    ]
   },
   "firstperson_righthand": {
@@ -142,10 +102,32 @@
     45,
     0
    ],
+   "translation": [
+    -0.006,
+    5.053,
+    -0.004
+   ],
    "scale": [
-    0.4,
-    0.4,
-    0.4
+    0.427,
+    0.427,
+    0.427
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.006,
+    5.053,
+    -0.004
+   ],
+   "scale": [
+    0.427,
+    0.427,
+    0.427
    ]
   }
  }

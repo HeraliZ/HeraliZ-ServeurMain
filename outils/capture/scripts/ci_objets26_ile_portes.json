@@ -1,0 +1,390 @@
+{
+ "_lisez_moi": [
+  "Portes refaites (lot 1), en place sur l'île : hôtel, rue de motel, Mirage, prison, grange, arctique, quatre ouvertes contre un mur ; mesure dans le quartier aux 657 portes. Vraie île, objets déjà posés, places trouvées par le recensement ; écrit par un programme de l'atelier du 26/12."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "vue": 8,
+  "largeur": 1920
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -184.85 69.00 1285.4 -155.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_hotel_bambou"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1171.15 81.00 1277.4 -155.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_motel_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1911.85 81.00 332.4 -155.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_motel_ouverte"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1910.4 86.00 322.15 -65.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -65.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_motel_ouverte_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1000.4 74.00 250.85 115.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    115.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_orientale"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1200.6 73.00 194.15 -65.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -65.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_orientale_bleue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1294.6 65.00 565.15 65.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    65.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_cellule"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1292.49 72.00 639.17 -130.0 13.4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -130.0,
+    13.4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_cellule_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1571.15 65.00 574.6 25.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    25.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_grange"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1399.15 81.00 1504.6 25.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    25.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_grange_ouverte"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -970.15 73.00 -1240.4 25.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    25.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_arctique"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1390.65 81.00 -153.06 -79.9 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -79.9,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_cloutee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1911.6 91.00 347.85 115.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    115.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_atelier_ouverte"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1561.3 66.00 571.5 90.0 11.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90.0,
+    11.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile_chene"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1104 140 1360 45 0"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1104 0 1360 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 45 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "regard": [
+    45,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "quartier_portes_45",
+   "secondes": 8
+  },
+  {
+   "capture": "m_quartier_portes_45"
+  },
+  {
+   "regard": [
+    225,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "quartier_portes_225",
+   "secondes": 8
+  },
+  {
+   "capture": "m_quartier_portes_225"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368 140 240 135 0"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 368 0 240 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 135 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "regard": [
+    135,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "rue_portes_135",
+   "secondes": 8
+  },
+  {
+   "capture": "m_rue_portes_135"
+  },
+  {
+   "regard": [
+    315,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "rue_portes_315",
+   "secondes": 8
+  },
+  {
+   "capture": "m_rue_portes_315"
+  }
+ ]
+}

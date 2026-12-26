@@ -1,6 +1,3 @@
 {
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "heraliz_decors:block/combinaison_nrbc"
- }
+ "parent": "heraliz_decors:block/combinaison_nrbc"
 }
