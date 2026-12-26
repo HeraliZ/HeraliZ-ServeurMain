@@ -514,7 +514,14 @@ public final class MatchCw extends Partie {
 
     /** Le plus de dégâts infligés ; 26/12 : à égalité parfaite, tiré au sort (avant : toujours la première équipe du tableau). */
     private Equipe parDegats() {
-        if (degatsA == degatsB) return tournoi.rnd.nextBoolean() ? ea : eb;
+        if (degatsA == degatsB) {
+            for (ServerPlayer p : joueursEnLigne()) {
+                fr.heraliz.noyau.api.Notifs.envoyer(p, Component.translatableWithFallback("clashwar.egalite", "Égalité parfaite"),
+                        Component.translatableWithFallback("clashwar.egalite.texte", "Autant de joueurs en vie et de dégâts : manche tirée au sort."),
+                        fr.heraliz.noyau.api.Notifs.INFO);
+            }
+            return tournoi.rnd.nextBoolean() ? ea : eb;
+        }
         return degatsA > degatsB ? ea : eb;
     }
 

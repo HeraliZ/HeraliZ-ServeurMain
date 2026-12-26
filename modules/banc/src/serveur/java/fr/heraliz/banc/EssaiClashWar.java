@@ -71,7 +71,7 @@ import java.util.function.BooleanSupplier;
  * {@code /bots tournoi jouer <format> [clans] [joueur]} : les bots sont de vrais joueurs pour le serveur, immobiles, et le metteur en scène fait ce que
  * feraient les joueurs : clans, inscriptions, choix de classe, coups, tirs TaCZ, déconnexions, commandes. {@code joueur} : le premier joueur du premier
  * clan est ce vrai joueur (il voit les écrans). Rien n'est changé dans le ClashWar : tout passe par les mêmes portes que les paquets et les commandes.
- * <p>Cas joués : refus à l'inscription (sans clan, membre sur la carte), inscrit qui part ou se déconnecte, retiré au départ (en combat, à terre), salle,
+ * <p>Cas joués : refus à l'inscription (sans clan, membre sur la carte), inscrit qui part ou se déconnecte, retiré au départ (en combat, parti sur la carte), entrée refusée à terre, salle,
  * dépôt de l'inventaire, sol des arènes après la pose, classes limitées, barrière de départ, coéquipier intouchable, balles arrêtées par les murs, objets
  * qu'on ne peut pas jeter, déconnexion et retour en plein match, équipe incomplète, zone de mort subite, égalité, départ volontaire et forfait, spectateur,
  * podium, primes, points de saison, clés, retour au même endroit avec exactement le même inventaire.
@@ -278,7 +278,36 @@ public final class EssaiClashWar {
                 fonder(List.of(aTerre), "CWZ");
             }
         });
-        attendre(40);
+        // fonder un clan lance le tutoriel des bases du chef : il le quitte, comme un joueur pressé
+        attendre(140);
+        puis("tutoriel des bases quitté", 5, () -> true, () -> {
+            for (Camp4 c : CAMPS) commande(null, "tuto finir " + j(c.joueurs.get(0)).getGameProfile().getName());
+            if (combat != null) {
+                commande(null, "tuto finir " + j(combat).getGameProfile().getName());
+                commande(null, "tuto finir " + j(aTerre).getGameProfile().getName());
+            }
+        });
+        attendre(100);
+        if (!panne) {
+            puis("à terre", 5, () -> true, () -> {
+                ServerLevel l = srv.overworld();
+                BlockPos s = l.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, l.getSharedSpawnPos());
+                for (UUID u : new UUID[]{combat, aTerre}) j(u).teleportTo(l, s.getX() + 0.5, s.getY() + 0.1, s.getZ() + 0.5, 0, 0);
+            });
+            attendre(40);
+            puis("à terre (2)", 5, () -> true, () -> frapper(j(combat), j(aTerre), 1000));
+            attendre(10);
+            puis("à terre (3)", 5, () -> true, () -> {
+                ServerPlayer p = j(aTerre);
+                verif("refus : un joueur à terre ne peut pas entrer", ATerre.aTerre(p) && Coffre.refus(p) == Coffre.Refus.A_TERRE,
+                        "à terre " + ATerre.aTerre(p) + ", refus " + Coffre.refus(p) + ", vie " + p.getHealth());
+                verif("refus : un joueur en combat ne peut pas entrer", Coffre.refus(j(combat)) == Coffre.Refus.COMBAT, String.valueOf(Coffre.refus(j(combat))));
+                ATerre.relever(p);
+                CombatTag.effacer(p.getUUID());
+                CombatTag.effacer(combat);
+            });
+            attendre(20);
+        }
         puis("inventaires d'essai", 5, () -> true, () -> {
             for (UUID u : tous) {
                 auSpawn(u);
@@ -313,16 +342,19 @@ public final class EssaiClashWar {
                 Tournois.inscrire(j(aTerre), List.of(List.of(aTerre)));
                 verif("deux équipes de plus inscrites", (int) appeler(Tournois.courant(), "equipesInscrites") == nbClans + 2, "");
             });
-            attendre(10);
-            puis("à terre", 5, () -> true, () -> commande(null, "reanimation down " + j(aTerre).getGameProfile().getName()));
             attendre(20);
         }
         puis("départ", 5, () -> true, () -> {
             if (combat != null) {
                 CombatTag.marquer(j(combat));
-                note("à terre avant le départ : " + ATerre.aTerre(j(aTerre)));
+                ServerLevel l = srv.overworld();
+                j(aTerre).teleportTo(l, 0.5, l.getMaxBuildHeight() - 40, 0.5, 0, 0);
             }
             commande(null, "clashwar cloturer");
+        });
+        attendre(4);
+        puis("retour de celui qui est parti", 5, () -> true, () -> {
+            if (aTerre != null) auSpawn(aTerre);
         });
         puis("salle d'attente", 90, () -> "PAUSE".equals(etat()), () -> {
         });
@@ -481,8 +513,7 @@ public final class EssaiClashWar {
         verif("tous en salle, inventaire déposé, mode aventure", n == attendus, n + " sur " + attendus + faux);
         if (combat != null) {
             verif("refus : inscrit en combat au départ", MatchApi.partieDe(j(combat)) == null && !Coffre.aUnDepot(combat), "");
-            verif("refus : inscrit à terre au départ", MatchApi.partieDe(j(aTerre)) == null && !Coffre.aUnDepot(aTerre), "");
-            ATerre.relever(j(aTerre));
+            verif("refus : inscrit parti sur la carte au moment du départ", MatchApi.partieDe(j(aTerre)) == null && !Coffre.aUnDepot(aTerre), "");
         }
         verif("tableau tiré avec les bonnes équipes", Tournois.courant().tableau().equipes().size() == nbClans, "");
         for (Instance i : Arenes.instances()) if (i.prete()) pose(i, "à la pose");
@@ -695,6 +726,10 @@ public final class EssaiClashWar {
                 }
                 placer(tireur, derriere[0]);
                 placer(cible, derriere[1]);
+                for (int k = 0; k < 9; k++) {
+                    ItemStack st = tireur.getInventory().getItem(k);
+                    if (st.hasTag() && st.getTag().getString("GunId").equals(arme("clashwar_assaut"))) tireur.getInventory().selected = k;
+                }
                 IGunOperator.fromLivingEntity(tireur).draw(tireur::getMainHandItem);
                 vie = cible.getHealth();
                 balles = 0;
@@ -714,6 +749,7 @@ public final class EssaiClashWar {
             if (ticks == 335 || (touche && ticks < 335 && !balisticFini && ticks > 215)) {
                 verif(partie.id() + " : à découvert, les balles touchent", touche, balles + " balle(s), vie " + vie + " -> " + cible.getHealth());
                 balisticFini = true;
+                placer(cible, derriere[1]);   // à l'abri pendant l'essai de la vitre
                 essaiVitre(tireur);
             }
         }

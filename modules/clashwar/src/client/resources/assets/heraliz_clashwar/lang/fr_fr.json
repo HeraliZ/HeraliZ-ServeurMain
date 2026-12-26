@@ -301,5 +301,7 @@
   "heraliz_clashwar.commande.carte.echec": "Sauvegarde impossible (voir le journal) : rien n'a changé.",
   "heraliz_clashwar.commande.carte.tournoi": "Des matchs sont en cours : retouche possible après le tournoi.",
   "heraliz_clashwar.commande.carte.en_match": "Impossible en match ou en regardant un match.",
-  "clashwar.mur.par_staff": "Annoncé par le staff"
+  "clashwar.mur.par_staff": "Annoncé par le staff",
+  "clashwar.egalite": "Égalité parfaite",
+  "clashwar.egalite.texte": "Autant de joueurs en vie et de dégâts : manche tirée au sort."
 }
