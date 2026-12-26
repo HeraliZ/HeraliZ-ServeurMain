@@ -12,6 +12,7 @@ public final class AmbianceConfig {
     private static final ForgeConfigSpec.BooleanValue FILTRE;
     private static final ForgeConfigSpec.BooleanValue FILANTES;
     private static final ForgeConfigSpec.BooleanValue ARBRES;
+    private static final ForgeConfigSpec.BooleanValue FACES, COULEURS, VENT;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -22,6 +23,10 @@ public final class AmbianceConfig {
         FILANTES = b.comment("Étoiles filantes les nuits dégagées.").define("etoiles_filantes", true);
         ARBRES = b.comment("Nouveaux arbres : vraies branches et feuilles ajourées (false : cubes de feuilles d'avant). En jeu : /arbres nouveaux ou /arbres anciens.")
                 .define("nouveaux_arbres", true);
+        FACES = b.comment("Murs éclairés selon l'heure : dorés du côté du soleil, un peu plus froids de l'autre. En jeu : /lumiere faces oui ou non.")
+                .define("faces_selon_heure", true);
+        COULEURS = b.comment("Couleurs un peu plus franches le jour (terrain, joueurs, zombies). En jeu : /lumiere couleurs oui ou non.").define("couleurs_franches", true);
+        VENT = b.comment("Vent dans les feuillages et les herbes. En jeu : /lumiere vent oui ou non.").define("vent_feuillages", true);
         b.pop();
         SPEC = b.build();
     }
@@ -56,5 +61,33 @@ public final class AmbianceConfig {
     public static void arbresNouveaux(boolean oui) {
         ARBRES.set(oui);
         ARBRES.save();
+    }
+
+    private static boolean lire(ForgeConfigSpec.BooleanValue v) {
+        try {
+            return v.get();
+        } catch (IllegalStateException e) {
+            return true;
+        }
+    }
+
+    public static boolean faces() {
+        return lire(FACES);
+    }
+
+    public static boolean couleurs() {
+        return lire(COULEURS);
+    }
+
+    public static boolean vent() {
+        return lire(VENT);
+    }
+
+    /** Choix du joueur (/lumiere), gardé d'une partie à l'autre ; quoi : faces, couleurs, vent ou tout. */
+    public static void lumiere(String quoi, boolean oui) {
+        if (quoi.equals("faces") || quoi.equals("tout")) FACES.set(oui);
+        if (quoi.equals("couleurs") || quoi.equals("tout")) COULEURS.set(oui);
+        if (quoi.equals("vent") || quoi.equals("tout")) VENT.set(oui);
+        SPEC.save();
     }
 }

@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "fr.heralisz.utils.ambiance.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "heraliz_monde.refmap.json",
+  "client": [
+    "FacesTerrainMixin",
+    "ProgrammesTerrainMixin",
+    "TextesProgrammesMixin",
+    "TextesTerrainMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -17,6 +17,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec SPEC;
    private static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
+   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
    private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
    private static final ForgeConfigSpec.EnumValue<Noms> NOMS_CARTE;
@@ -34,6 +35,16 @@ public final class AffichageConfig {
       ARBRES_NOUVEAUX = b.comment("Arbres en blocs (spawn exclu) : true = vraies branches et feuilles ajourées (24/12) ; false = portillons et cubes de",
             "feuilles d'avant. Seul le dessin change, jamais les blocs. Chez un seul joueur : /arbres anciens.")
             .define("arbres_nouveaux", true);
+      FACES_SELON_HEURE = b.comment("Lumière du terrain, des joueurs et des zombies (26/12), sans calque ni calcul par point : true = les murs tournés vers le soleil sont",
+            "plus clairs et dorés, ceux d'en face un peu plus froids ; false = même ombre toute la journée, comme avant. La nuit et sous la pluie, rien ne",
+            "change. Chez un seul joueur : /lumiere faces non.")
+            .define("faces_selon_heure", true);
+      COULEURS_FRANCHES = b.comment("Couleurs un peu plus franches le jour, les mêmes pour le terrain et pour les joueurs (26/12) ; false = comme avant. Chez un seul joueur :",
+            "/lumiere couleurs non. Si les trois réglages sont à false, le terrain reprend le programme de dessin d'origine : à faire si le sol ou les",
+            "arbres disparaissent, clignotent ou changent de couleur chez quelqu'un.")
+            .define("couleurs_franches", true);
+      VENT_FEUILLAGES = b.comment("Vent dans les feuillages, les fourrés et les herbes (26/12) ; false = immobiles, comme avant. Chez un seul joueur : /lumiere vent non.")
+            .define("vent_feuillages", true);
       FOULE_GROUPEE = b.comment("Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les",
             "plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se",
             "voit à travers ce qui devrait la cacher.")
@@ -98,5 +109,20 @@ public final class AffichageConfig {
    /** Nouveaux arbres permis par le serveur (true tant que rien n'est reçu). */
    public static boolean arbresNouveaux() {
       return !SPEC.isLoaded() || ARBRES_NOUVEAUX.get();
+   }
+
+   /** Murs éclairés selon l'heure permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean facesSelonHeure() {
+      return !SPEC.isLoaded() || FACES_SELON_HEURE.get();
+   }
+
+   /** Couleurs plus franches permises par le serveur (true tant que rien n'est reçu). */
+   public static boolean couleursFranches() {
+      return !SPEC.isLoaded() || COULEURS_FRANCHES.get();
+   }
+
+   /** Vent dans les feuillages permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean ventFeuillages() {
+      return !SPEC.isLoaded() || VENT_FEUILLAGES.get();
    }
 }

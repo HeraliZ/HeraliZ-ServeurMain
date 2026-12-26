@@ -9,6 +9,16 @@
 	#Arbres en blocs (spawn exclu) : true = vraies branches et feuilles ajourées (24/12) ; false = portillons et cubes de
 	#feuilles d'avant. Seul le dessin change, jamais les blocs. Chez un seul joueur : /arbres anciens.
 	arbres_nouveaux = true
+	#Lumière du terrain, des joueurs et des zombies (26/12), sans calque ni calcul par point : true = les murs tournés vers le soleil sont
+	#plus clairs et dorés, ceux d'en face un peu plus froids ; false = même ombre toute la journée, comme avant. La nuit et sous la pluie, rien ne
+	#change. Chez un seul joueur : /lumiere faces non.
+	faces_selon_heure = true
+	#Couleurs un peu plus franches le jour, les mêmes pour le terrain et pour les joueurs (26/12) ; false = comme avant. Chez un seul joueur :
+	#/lumiere couleurs non. Si les trois réglages sont à false, le terrain reprend le programme de dessin d'origine : à faire si le sol ou les
+	#arbres disparaissent, clignotent ou changent de couleur chez quelqu'un.
+	couleurs_franches = true
+	#Vent dans les feuillages, les fourrés et les herbes (26/12) ; false = immobiles, comme avant. Chez un seul joueur : /lumiere vent non.
+	vent_feuillages = true
 	#Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les
 	#plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se
 	#voit à travers ce qui devrait la cacher.
