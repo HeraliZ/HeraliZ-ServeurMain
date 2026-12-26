@@ -1,4 +1,4 @@
-"""Images des portes et trappes de Minecraft posées sur la carte (paquet heraliz_terrain) : 64 points par bloc, mêmes points vides que les images d'avant
+"""Images des portes et trappes de Minecraft posées sur la carte (paquet heraliz_terrain) : 128 points par bloc, mêmes points vides que les images d'avant
 (on voit et on tire au travers aux mêmes endroits). Peintes avec les outils de portes.py ; poignée à droite, comme les modèles de Minecraft."""
 import math
 import sys
@@ -50,7 +50,7 @@ def blanche(T):
 
 def chene_noir(T):
     """Porte d'entrée : chêne sombre, quatre carreaux en haut, deux panneaux en bas."""
-    cadre_bois(T, "#69482e", "#452b18", 311, [(2.4, 19.6, 7.4, 29.4), (8.6, 19.6, 13.6, 29.4)], 2.4, 0.35, 0.16); creux(T, 2.7, 2.7, 13.3, 14.3, 0.22, 0.4, False); crasse_porte(T, 0.32, 312, "#21160d"); poignee_peinte(T, 2.4, 16.9, 3.0, "#5a5954", "#474641"); charniere(T, (4.8, 27.2), "#4c4b47", 3.2)
+    cadre_bois(T, "#85583a", "#573621", 311, [(2.4, 19.6, 7.4, 29.4), (8.6, 19.6, 13.6, 29.4)], 2.4, 0.35, 0.16); creux(T, 2.7, 2.7, 13.3, 14.3, 0.22, 0.4, False); crasse_porte(T, 0.32, 312, "#21160d"); poignee_peinte(T, 2.4, 16.9, 3.0, "#5a5954", "#474641"); charniere(T, (4.8, 27.2), "#4c4b47", 3.2)
 
 
 def vitree(T):
@@ -77,7 +77,7 @@ def blindee(T):
 
 def acajou(T):
     """Porte de maison bourgeoise : acajou presque noir, quatre panneaux moulurés, bouton de laiton."""
-    cadre_bois(T, "#54352a", "#331d17", 351, [(2.3, 2.4, 7.3, 18.0), (8.7, 2.4, 13.7, 18.0), (2.3, 21.6, 7.3, 29.6), (8.7, 21.6, 13.7, 29.6)], 2.3, 0.2, 0.22); crasse_porte(T, 0.26, 352, "#170d0a"); d = lambda T: T.disque(1.3, 19.6, 0.62); ombre_sous(T, d, 0.6, 0.6); zone(T, d(T), LAITON); T.h += 0.5 * np.sqrt(np.clip(1 - (np.hypot(T.s - 1.3, T.t - 19.6) / 0.62) ** 2, 0, 1)); charniere(T, (4.6, 27.4), "#8c7340", 2.6)
+    cadre_bois(T, "#6d4030", "#43231b", 351, [(2.3, 2.4, 7.3, 18.0), (8.7, 2.4, 13.7, 18.0), (2.3, 21.6, 7.3, 29.6), (8.7, 21.6, 13.7, 29.6)], 2.3, 0.2, 0.22); crasse_porte(T, 0.26, 352, "#170d0a"); d = lambda T: T.disque(1.3, 19.6, 0.62); ombre_sous(T, d, 0.6, 0.6); zone(T, d(T), LAITON); T.h += 0.5 * np.sqrt(np.clip(1 - (np.hypot(T.s - 1.3, T.t - 19.6) / 0.62) ** 2, 0, 1)); charniere(T, (4.6, 27.4), "#8c7340", 2.6)
 
 
 def fer_bleu(T):
@@ -102,7 +102,7 @@ def volet(clair, fonce, g, lames_=5, fer="#3d3b38"):
 
 def panneau_bois(T):
     """Volet plein à quatre panneaux, coins ferrés."""
-    cadre_bois16(T, "#5f4028", "#3d2615", 391); T.crasse(0.2, 392, 0.6, 0.5, (0.12, 0.08, 0.05))
+    cadre_bois16(T, "#7a5232", "#4f321c", 391); T.crasse(0.2, 392, 0.6, 0.5, (0.12, 0.08, 0.05))
     for x in (0, 16):
         for y in (0, 16):
             d = np.maximum(np.abs(T.s - x) + np.abs(T.t - y) - 3.4, 0 * T.s - 9); zone(T, d, avec(fonte, "#3f3e3b", 393, 0.2)); T.h += 0.12 * lisse(0, 0.2, -d); clous(T, [abs(x - 0.9)], [abs(y - 0.9)], 0.24, "#6d6a63", 0.4)
@@ -123,13 +123,13 @@ def trappe_fer(T):
 
 
 PORTES_MC = {"bamboo_door": blanche, "dark_oak_door": chene_noir, "birch_door": vitree, "acacia_door": technique, "spruce_door": blindee, "cherry_door": acajou, "iron_door": fer_bleu, "oak_door": bleue}
-TRAPPES = {"spruce_trapdoor": volet("#80603d", "#553a22", 381), "dark_oak_trapdoor": panneau_bois, "iron_trapdoor": trappe_fer}
+TRAPPES = {"spruce_trapdoor": volet("#94704a", "#65472a", 381), "dark_oak_trapdoor": panneau_bois, "iron_trapdoor": trappe_fer}
 NOMS = [f"{n}_{h}" for n in PORTES_MC for h in ("top", "bottom")] + list(TRAPPES)
 
 
 def cuire(p, haut=None):
-    """Une image de 64 x 64 : moitié de porte, ou trappe entière."""
-    f = Face((0, 16, 3), (1, 0, 0), (0, -1, 0), 16, 16, p, rond=0.12, D=4); f.pw = f.ph = 64; T = Toile(f, 4.0)
+    """Une image de 128 x 128 : moitié de porte, ou trappe entière."""
+    f = Face((0, 16, 3), (1, 0, 0), (0, -1, 0), 16, 16, p, rond=0.12, D=8); f.pw = f.ph = 128; T = Toile(f, 8.0)
     if haut is None: p(T)
     else: T.dec = 0.0 if haut else 16.0; T.P = T.P + np.array([0, 16.0 if haut else 0.0, 0]); T.t = T.t + T.dec; T.h_ = 32.0; p(T)
     return T.finir()
@@ -149,10 +149,12 @@ def main():
                     for q in ((0, 1), (1, 0), (0, -1), (-1, 0)): k |= np.roll(k, q, (0, 1)) & ~v
                     if (k == cadre).all(): break
                     cadre = k
-            reflet = ~v & ~cadre                          # petits morceaux au milieu du vide : reflets et poussière sur la vitre
+            reflet = ~v & ~cadre; v, cadre, reflet = (np.repeat(np.repeat(q, 2, 0), 2, 1) for q in (v, cadre, reflet)); b = np.zeros(v.shape, bool)
+            for q in ((0, 1), (1, 0), (0, -1), (-1, 0)): b |= np.roll(v, q, (0, 1))
+            for q in ((0, 1), (1, 0), (0, -1), (-1, 0)): b |= np.roll(b, q, (0, 1)) & ~v                          # petits morceaux au milieu du vide : reflets et poussière sur la vitre
             a[b & cadre] = (a[b & cadre] * 0.45).astype(np.uint8); a[reflet] = (196, 208, 209); a[v] = (150, 160, 160)
-        Image.fromarray(np.dstack([a, np.where(v, 0, 255).astype(np.uint8)]), "RGBA").save(PAQUET / f"{nom}.png", optimize=True); n += 1
-    print("[portes] Minecraft :", n, "images de 64 x 64 dans heraliz_terrain")
+        v = v if v.shape == a.shape[:2] else np.repeat(np.repeat(v, 2, 0), 2, 1); Image.fromarray(np.dstack([a, np.where(v, 0, 255).astype(np.uint8)]), "RGBA").save(PAQUET / f"{nom}.png", optimize=True); n += 1
+    print("[portes] Minecraft :", n, "images de 128 x 128 dans heraliz_terrain")
 
 
 if __name__ == "__main__":

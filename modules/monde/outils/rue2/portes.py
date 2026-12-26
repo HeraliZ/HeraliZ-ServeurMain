@@ -3,6 +3,7 @@
 Repère : porte fermée vue de devant, battant de 16 x 32 points et 3 d'épaisseur (z de 0 à 3), poignée à gauche, gonds à droite ; t compte depuis le haut.
 Chaque battant est coupé en deux moitiés (un bloc chacune) ; les deux côtés ont la même image, en miroir : la poignée reste au même bord."""
 from outils_rue2 import *
+from photos import bois, peinture, tole, fonte, acier, ecailler  # vraies matières (photos.py)  # noqa: E402
 
 L_, H_, E_ = 16.0, 32.0, 3.0
 
@@ -216,13 +217,13 @@ def anneau(o, x, y, r, p, z=0.55, ep=0.34):
 
 
 def P_cloutee(T):
-    lames(T, 5, "#5a3f28", "#382515", 81, 0.45); crasse_porte(T, 0.3, 82, "#1a120b"); clous(T, (1.6, 4.8, 8.0, 11.2, 14.4), (8.6, 23.4), 0.40, "#4c4842", 0.40)
+    lames(T, 5, "#765235", "#4a301d", 81, 0.45); crasse_porte(T, 0.3, 82, "#1a120b"); clous(T, (1.6, 4.8, 8.0, 11.2, 14.4), (8.6, 23.4), 0.40, "#4c4842", 0.40)
     d = lambda T: T.disque(3.0, 16.6, 1.15); ombre_sous(T, d); zone(T, d(T), FER_F); T.h += 0.2 * lisse(0, 0.3, -d(T)); T.mettre(T.rect(2.75, 19.0, 3.25, 20.0, 0.1), "#0a0908", 1); T.mettre(np.abs(T.rect(2.3, 18.6, 3.7, 20.4, 0.2)) - 0.12, "#4c4842", 1)
 
 
 @meuble("porte_cloutee_sombre", (1, 2, 1), matiere="bois")
 def porte_cloutee_sombre(o):
-    battant(o, P_cloutee, C_bois("#50361f", "#321f12", 83))
+    battant(o, P_cloutee, C_bois("#6b4a2e", "#432b19", 83))
     deux_cotes(o, lambda: (penture(o, 4.6, 12.6, plat_cloue(n=5), 1.7), penture(o, 27.4, 12.6, plat_cloue(n=5), 1.7), anneau(o, 3.0, 14.4, 1.35, FER_F)))
 
 

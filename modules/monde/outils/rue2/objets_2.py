@@ -8,6 +8,7 @@ for _n in ("objets_1", "portes"):
     if "rue2_" + _n not in _sys.modules: _d = _iu.spec_from_file_location("rue2_" + _n, _Path(__file__).resolve().parent / (_n + ".py")); _m = _iu.module_from_spec(_d); _sys.modules["rue2_" + _n] = _m; _d.loader.exec_module(_m)
     globals().update({k: v for k, v in vars(_sys.modules["rue2_" + _n]).items() if not k.startswith("_") and k != "FACES"})
 from outils_rue2 import *  # noqa: E402,F401,F403
+from photos import bois, peinture, tole, fonte, acier, ecailler, coulures  # vraies matières (photos.py)  # noqa: E402
 
 
 def percee(o, coins, p, cle=None, D=5, double=True, ao=0.3, lum=False): return ajouree(o.plan(coins, p, cle, D, double=double, ao=ao, lum=lum))
@@ -387,7 +388,7 @@ def trefle(T, cx, cy, r, noir="#1b1c1a"):
 
 def plaque_danger(T, g, texte="DANGER"):
     tole(T, "#c19a2e", g, 0.3, sale=0.12); T.mettre(np.abs(T.rect(0.45, 0.45, T.w - 0.45, T.h_ - 0.45, 0.4)) - 0.16, "#1b1c1a", 0.95); trefle(T, T.w / 2, T.h_ * 0.42, T.w * 0.27); T.mettre(T.rect(0.8, T.h_ * 0.74, T.w - 0.8, T.h_ - 0.9), "#1b1c1a", 0.95); T.texte(texte, T.w / 2, T.h_ * 0.825, 1.25, "#d3b04a", force=0.95); [T.vis(x, y, 0.26, "#a9aaa2") for x in (1.05, T.w - 1.05) for y in (1.05, T.h_ - 1.05)]
-    e = np.minimum(np.minimum(T.s, T.w - T.s), np.minimum(T.t, T.h_ - T.t)); q = bruit3(T.P, 0.7, g + 1, 4); T.c = mel(T.c, hexa("#7a4526") * (0.75 + 0.5 * bruit3(T.P, 2.6, g + 2, 2))[..., None], 0.85 * lisse(0.62, 0.68, q + 0.16 * np.exp(-e / 0.6)))
+    e = np.minimum(np.minimum(T.s, T.w - T.s), np.minimum(T.t, T.h_ - T.t)); q = bruit3(T.P, 1.1, g + 1, 4); T.c = mel(T.c, hexa("#7a4526") * (0.75 + 0.5 * bruit3(T.P, 2.6, g + 2, 2))[..., None], 0.85 * lisse(0.0, 0.06, 0.42 * np.exp(-e / 0.45) + 0.35 * (q - 0.5) - 0.13)); coulures(T, [(x, y + 0.3) for x in (1.05, T.w - 1.05) for y in (1.05, T.h_ - 1.05)], "#8a4f2c", 0.5, 0.22, 2.2, g)
 
 
 @meuble("panneau_danger", (1, 1, 1), matiere="metal", sol=False)
@@ -413,7 +414,7 @@ def porte_au_sol(o):
 @meuble("fauteuil_renverse", (1, 1, 1), matiere="tissu")
 def fauteuil_renverse(o):
     """Fauteuil de bureau en cuir, tombé sur le dossier : piètement à cinq branches en l'air, roulettes."""
-    def cu(T): T.fond("#4a3226"); voile(T, 0.2, 2161, 0.3); T.h += 0.5 * bruit3(T.P, 0.45, 2162, 3); T.usure("#8a6a4c", 0.5, 0.35, 2163, 1.0); T.b += 0.14
+    def cu(T): T.fond("#6d4630"); voile(T, 0.2, 2161, 0.3); T.h += 0.5 * bruit3(T.P, 0.45, 2162, 3); T.usure("#8a6a4c", 0.5, 0.35, 2163, 1.0); T.b += 0.14
     no = nomme("noir_fa", avec(plastique, "#25282a", 2164, 0.25, 0.4)); ch = nomme("chrome_fa", avec(acier, "#8f9496", 2165))
     def capiton(T): cu(T); [T.mettre(np.abs(T.t - T.h_ * q) - 0.10, "#1d120c", 0.7, haut=-0.45, rond=0.35) for q in (0.27, 0.52, 0.77)]; [T.mettre(T.disque(T.w * x, T.h_ * y, 0.24), "#20140d", 0.9) for x in (0.3, 0.7) for y in (0.27, 0.52, 0.77)]
     with o.place(8, 0.2, 3.6, rx=-90, ry=180):
@@ -456,7 +457,7 @@ def caisse_polaire(o):
 @meuble("poele_a_bois_arctique", (1, 2, 1), matiere="metal", lumiere=7)
 def poele(o):
     """Poêle de fonte : porte vitrée où rougeoie le feu, tiroir à cendres, plaque et bouilloire, tuyau à clef qui monte au plafond."""
-    fo = nomme("fonte_po", avec(fonte, "#3a3e42", 2191, 0.10)); la = nomme("laiton_po", avec(acier, "#94763d", 2193))
+    fo = nomme("fonte_po", avec(fonte, "#454e56", 2191, 0.06)); la = nomme("laiton_po", avec(acier, "#94763d", 2193))
     for x in (3.4, 11.0):
         for z in (3.4, 10.4): o.boite((x, 0, z), (x + 1.6, 2.4, z + 1.6), fo, "agdr", D=3, cle="pied")
     def flanc(T): fo(T); T.mettre(np.abs(T.rect(1.0, 1.0, T.w - 1.0, T.h_ - 1.0, 0.3)) - 0.14, None, 1, haut=0.25, rond=0.12); T.mettre(np.abs(np.hypot((T.s - T.w / 2) / 1.3, T.t - T.h_ / 2) - 1.8) - 0.16, None, 1, haut=0.22, rond=0.12)

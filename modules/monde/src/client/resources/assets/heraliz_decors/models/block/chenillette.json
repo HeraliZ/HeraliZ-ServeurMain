@@ -1,0 +1,148 @@
+{
+ "loader": "forge:composite",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "children": {
+  "corps": {
+   "loader": "forge:obj",
+   "model": "heraliz_decors:models/block/rue2/engins/chenillette.obj",
+   "flip_v": false,
+   "automatic_culling": false,
+   "shade_quads": true,
+   "emissive_ambient": true,
+   "render_type": "minecraft:cutout_mipped"
+  },
+  "verre": {
+   "loader": "forge:obj",
+   "model": "heraliz_decors:models/block/rue2/engins/chenillette_verre.obj",
+   "flip_v": false,
+   "automatic_culling": false,
+   "shade_quads": true,
+   "emissive_ambient": true,
+   "render_type": "minecraft:translucent"
+  }
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.447,
+    -2.696,
+    4.003
+   ],
+   "scale": [
+    0.292,
+    0.292,
+    0.292
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.8,
+    -0.462,
+    3.623
+   ],
+   "scale": [
+    0.225,
+    0.225,
+    0.225
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.6,
+    -2.925,
+    -7.245
+   ],
+   "scale": [
+    0.45,
+    0.45,
+    0.45
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.871,
+    0.768,
+    2.488
+   ],
+   "scale": [
+    0.159,
+    0.159,
+    0.159
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.871,
+    0.768,
+    2.488
+   ],
+   "scale": [
+    0.159,
+    0.159,
+    0.159
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.982,
+    0.835,
+    3.053
+   ],
+   "scale": [
+    0.179,
+    0.179,
+    0.179
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.982,
+    0.835,
+    3.053
+   ],
+   "scale": [
+    0.179,
+    0.179,
+    0.179
+   ]
+  }
+ }
+}

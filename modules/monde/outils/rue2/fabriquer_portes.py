@@ -46,7 +46,7 @@ def icone(im):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("--sans-minecraft", action="store_true"); a = ap.parse_args()
-    L = [A.FACES[n]() for n in P.PORTES]; pl = R.planche("portes", L, (512, None)); D.mkdir(parents=True, exist_ok=True); Image.fromarray(pl.img, "RGBA").save(B / "textures/block/rue2/portes.png", optimize=True); F.ecrire(D / "portes.mtl", F.MTL.format(t="heraliz_decors:block/rue2/portes")); tot = 0
+    L = [A.FACES[n]() for n in P.PORTES]; [setattr(f, "D", f.D * 8 / 3) for m in L for f in m.faces]; pl = R.planche("portes", L, (1024, None)); D.mkdir(parents=True, exist_ok=True); Image.fromarray(pl.img, "RGBA").save(B / "textures/block/rue2/portes.png", optimize=True); F.ecrire(D / "portes.mtl", F.MTL.format(t="heraliz_decors:block/rue2/portes")); tot = 0   # 128 points par bloc : une porte est toujours sous les yeux
     for m in L:
         Q = m.quads(); tot += len(Q); troue = any((pl.img[f.source.y:f.source.y + f.source.ph, f.source.x:f.source.x + f.source.pw, 3] < 128).any() for f in m.faces)
         for h, dy, v in (("bottom", 0, 0), ("top", -16, 1)):

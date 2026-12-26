@@ -16,7 +16,7 @@ import fabriquer_meubles as F  # noqa: E402
 import fabriquer_rue2 as R  # noqa: E402
 
 RACINES = {"heraliz_decors": A.ASSETS, "heralisz_utils": A.ASSETS.parent / "heralisz_utils", "heraliz_loot": A.ICI.parents[2] / "loot/src/client/resources/assets/heraliz_loot"}
-LOTS = {"objets_1": (512, None), "objets_2": (512, None)}
+LOTS = {"objets_1": (1024, None, 1.5), "objets_2": (1024, None, 1.5), "engins": (1024, None)}                      # largeur, hauteur (au plus juste), finesse
 AILLEURS = {"herisson": "heralisz_utils", "echaf_croix": "heralisz_utils", "vanne": "heralisz_utils", "panneau_radiation": "heralisz_utils"}                                       # blocs d'un autre mod
 VIDE = "heraliz_decors:block/rue2/vide_metal"
 COTES = {"north": 0, "east": 90, "south": 180, "west": 270}
@@ -32,15 +32,31 @@ def partie(cle, qui, tour=True):
 
 # bloc -> règle : états -> (modèle ou None pour une case vide, quart de tour) ; sans règle : un seul modèle, tourné par « facing » s'il existe
 ETATS = {"lampe_mineur": pose("lampe_mineur"), "projecteur": pose("projecteur"), "fenetre_volets": lambda p: ("fenetre_volets_" + p["partie"], F.ANGLE[p["facing"]]),
-         "cuve_specimen": lambda p: ("cuve_specimen" + ("_cassee" if p["cassee"] == "true" else ""), F.ANGLE[p["facing"]]), "grand_groupe_ventilation": partie("partie", "so", False)}
+         "cuve_specimen": lambda p: ("cuve_specimen" + ("_cassee" if p["cassee"] == "true" else ""), F.ANGLE[p["facing"]]), "grand_groupe_ventilation": partie("partie", "so", False), "pompe_essence": partie("partie", "bas"), "chenillette": partie("partie", "avant_droite")}
 BARRIERES = ("balustrade_fer", "barriere_file_attente")                                                          # poteau et côtés, comme une barrière de Minecraft
 OBJET = {"balustrade_fer": "balustrade_fer_cote", "barriere_file_attente": "barriere_file_attente_poteau", "lampe_mineur": "lampe_mineur_sol", "projecteur": "projecteur_sol", "fenetre_volets": "fenetre_volets_seule"}    # modèle montré dans l'inventaire
 
 
+def verres(m, vitres):
+    """Maillage des vitres : toutes lisent l'image commune « vitre », entière."""
+    L = [f"# vitres de {m.nom}, écrit par modules/monde/outils/rue2/fabriquer_objets.py", "mtllib vitre.mtl", "o verre"]; vs, F_ = [], []; pz = 1 - m.cases[2]; vt = {}; n = 0
+    for f in vitres:
+        P, uv = m.coins(f)
+        for J in ([0, 3, 2, 1],) + (([0, 1, 2, 3],) if f.double else ()):
+            c = []
+            for i in J: vs.append("v %.5f %.5f %.5f" % (P[i][0] / 16, P[i][1] / 16, P[i][2] / 16 + pz)); q = "%.5f %.5f" % tuple(uv[i]); c.append("%d/%d" % (len(vs), vt.setdefault(q, len(vt) + 1)))
+            F_.append("f " + " ".join(c))
+    return "\n".join(L + vs + ["vt " + q for q in vt] + ["usemtl verre"] + F_) + "\n"
+
+
 def ecrire_modele(nom, m, pl, lot, faits):
     """Maillage (toujours dans heraliz_decors) et son fichier de modèle."""
-    ns = AILLEURS.get(nom, "heraliz_decors"); M = A.ASSETS / f"models/block/rue2/{lot}"; o = M / f"{nom}.obj"; F.ecrire(o, m.obj(lot).replace("outils/meubles", "outils/rue2"))
-    d = R.modele("heraliz_decors", f"rue2/{lot}/{nom}", pl, m, F.PARTICULE[m.matiere]); d["automatic_culling"] = m.cases == (1, 1, 1); d["display"] = F.affichage(m); j = RACINES[ns] / f"models/block/{nom}.json"; F.ecrire(j, json.dumps(d, indent=1) + "\n"); faits += [o, j]
+    ns = AILLEURS.get(nom, "heraliz_decors"); M = A.ASSETS / f"models/block/rue2/{lot}"; o = M / f"{nom}.obj"; vitres = [f for f in m.faces if getattr(f, "verre", False)]; tout = m.faces; m.faces = [f for f in tout if not getattr(f, "verre", False)]
+    F.ecrire(o, m.obj(lot).replace("outils/meubles", "outils/rue2")); d = R.modele("heraliz_decors", f"rue2/{lot}/{nom}", pl, m, F.PARTICULE[m.matiere])
+    if vitres:                                                            # vitres transparentes : un second maillage, dans la passe transparente du jeu
+        v = M / f"{nom}_verre.obj"; F.ecrire(v, verres(m, vitres)); F.ecrire(M / "vitre.mtl", "newmtl verre\nmap_Kd heraliz_decors:block/rue2/vitre\nKa 0 0 0\n"); faits.append(v); base = {k: d.pop(k) for k in ("loader", "model", "flip_v", "automatic_culling", "shade_quads", "emissive_ambient", "render_type")}
+        d = {"loader": "forge:composite", "ambientocclusion": False, "textures": d["textures"], "children": {"corps": base, "verre": {**base, "model": f"heraliz_decors:models/block/rue2/{lot}/{nom}_verre.obj", "render_type": "minecraft:translucent"}}}
+    m.faces = tout; d.update({"automatic_culling": m.cases == (1, 1, 1)} if not vitres else {}); d["display"] = F.affichage(m); j = RACINES[ns] / f"models/block/{nom}.json"; F.ecrire(j, json.dumps(d, indent=1) + "\n"); faits += [o, j]
 
 
 def ecrire_bloc(nom, noms):
@@ -59,8 +75,13 @@ def ecrire_bloc(nom, noms):
 
 def lot(nom_lot, taille):
     R.charger(nom_lot); L = [m() for m in A.FACES.values() if any(getattr(c.cell_contents, "__module__", "") == "rue2_" + nom_lot for c in m.__closure__)]      # seulement ceux de ce programme (il peut en lire d'autres)
-    pl = R.planche(nom_lot, L, taille); faits = []; t = A.ASSETS / f"textures/block/rue2/{nom_lot}.png"
+    finesse = taille[2] if len(taille) > 2 else 1
+    for m in L:
+        m.D *= finesse
+        for f in m.faces: f.D = f.D * finesse if f.D else None
+    pl = R.planche(nom_lot, L, taille[:2]); faits = []; t = A.ASSETS / f"textures/block/rue2/{nom_lot}.png"
     Image.fromarray(pl.img, "RGBA").save(t, optimize=True); F.ecrire(A.ASSETS / f"models/block/rue2/{nom_lot}/{nom_lot}.mtl", F.MTL.format(t=f"heraliz_decors:block/rue2/{nom_lot}"))
+    if any(getattr(f, "verre", False) for m in L for f in m.faces): Image.fromarray(R.charger("photos").image_vitre(), "RGBA").save(A.ASSETS / "textures/block/rue2/vitre.png", optimize=True)
     for m in L: ecrire_modele(m.nom, m, pl, nom_lot, faits)
     noms = {m.nom for m in L}; blocs = {n for n in noms if (RACINES[AILLEURS.get(n, "heraliz_decors")] / f"blockstates/{n}.json").exists()} | {b for b in list(BARRIERES) + ["lampe_mineur", "projecteur", "fenetre_volets"] if any(n.startswith(b + "_") for n in noms)}
     for b in sorted(blocs): ecrire_bloc(b, noms)

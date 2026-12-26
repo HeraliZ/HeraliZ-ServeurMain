@@ -1,6 +1,7 @@
 """Objets d'avant le 23/12 refaits, premier lot : chaises et tables, voie de mine, balustrade, lampes, projecteurs, toits. Identifiants, états, place et
 collisions d'origine (fabriquer_objets.py écrit les modèles). Même repère que les autres : x à droite, y en haut, avant vers celui qui regarde (z)."""
 from outils_rue2 import *
+from photos import bois, peinture, tole, fonte, acier, ecailler  # vraies matières (photos.py)  # noqa: E402
 
 
 def bois_n(clair, fonce, g, sens="s", use=0.35, planches=0, sale=0.0):
@@ -27,7 +28,7 @@ def pied_tourne(o, p0, p1, r, p, cle, N=5):
 @meuble("chaise_bistrot", (1, 1, 1), matiere="bois")
 def chaise_bistrot(o):
     """Chaise de café en bois courbé : assise ronde cannée, dossier en arceau, cercle entre les pieds."""
-    b = bois_n("#6d452a", "#41271a", 1301, "t", 0.5); b2 = bois_n("#6d452a", "#41271a", 1301, "s", 0.5); C = (8.0, 8.4)
+    b = bois_n("#955b34", "#5f351f", 1301, "t", 0.5); b2 = bois_n("#955b34", "#5f351f", 1301, "s", 0.5); C = (8.0, 8.4)
     def cannage(T):
         """Cannage : brins en long, en large et en biais, petits trous sombres."""
         b2(T); d = T.disque(T.w / 2, T.h_ / 2, T.w / 2 - 1.0); c = mel(hexa("#b58f55"), hexa("#93703f"), bruit3(T.P, 0.8, 1302, 3)); k = T.m(d, 0.3); T.c = mel(T.c, c, k); u, v = T.s / 0.62, T.t / 0.62; tr = np.hypot(u % 1 - 0.5, v % 1 - 0.5) < 0.27; T.c = np.where((tr & (d < -0.15))[..., None], hexa("#4a3219"), T.c); T.h -= 0.10 * tr * (d < 0); T.mettre(np.abs(d) - 0.10, "#22140b", 0.7, haut=-0.1)
@@ -48,7 +49,7 @@ def chaise_bistrot(o):
 @meuble("chaise_paillee", (1, 1, 1), matiere="bois")
 def chaise_paillee(o):
     """Chaise de ferme : montants de hêtre, trois barreaux galbés, assise de paille tressée en quatre coins."""
-    b = bois_n("#a98a5c", "#7a5d38", 1311, "t", 0.5); b2 = bois_n("#a98a5c", "#7a5d38", 1311, "s", 0.5)
+    b = bois_n("#c09a62", "#8f6a3c", 1311, "t", 0.5); b2 = bois_n("#c09a62", "#8f6a3c", 1311, "s", 0.5)
     for x in (4.1, 11.9):
         o.barre((x, 0, 12.0), (x, 9.6, 12.0), 1.3, 1.3, b, "ahrbd", haut=(0, 0, 1), D=4, cle="pieda"); o.barre((x, 0, 4.0), (x, 9.4, 4.2), 1.3, 1.3, b, "ahrb", haut=(0, 0, 1), D=4, cle="piedr"); o.barre((x, 9.2, 4.2), (x, 19.4, 3.2), 1.25, 1.25, b, "ahrbd", haut=(0, 0, 1), D=4, cle="montant")
     def dos(T): b2(T); T.a = np.where(T.t > 0.55 * (np.abs(T.s - T.w / 2) / (T.w / 2)) ** 2, 1.0, 0.0)
@@ -84,9 +85,9 @@ def table_bistrot(o):
 @meuble("table_rustique", (1, 1, 1), matiere="bois")
 def table_rustique(o):
     """Table de ferme : plateau de planches épaisses à emboîtures, tiroir, entretoise usée par les pieds."""
-    b = bois_n("#8a633d", "#5b3d23", 1331, "s", 0.5); bt = bois_n("#7e5935", "#52361f", 1332, "t", 0.5); bs = bois_n("#7e5935", "#52361f", 1332, "s", 0.4)
+    b = bois_n("#b07c48", "#7a5230", 1331, "s", 0.5); bt = bois_n("#a3713f", "#6f4a2a", 1332, "t", 0.5); bs = bois_n("#a3713f", "#6f4a2a", 1332, "s", 0.4)
     def plateau(T):
-        bois(T, "#94693f", "#614226", 1333, "s", 3.75, 0.68, 0.6); T.mettre(np.minimum(np.abs(T.s - 1.7), np.abs(T.s - T.w + 1.7)) - 0.08, "#22150b", 0.7, haut=-0.1); q = bruit3(T.P, 0.35, 1334, 3); T.c = mel(T.c, hexa("#3b2613"), 0.30 * lisse(0.55, 0.8, q))
+        bois(T, "#b98550", "#805733", 1333, "s", 3.75, 0.68, 0.6); T.mettre(np.minimum(np.abs(T.s - 1.7), np.abs(T.s - T.w + 1.7)) - 0.08, "#22150b", 0.7, haut=-0.1); q = bruit3(T.P, 0.35, 1334, 3); T.c = mel(T.c, hexa("#3b2613"), 0.30 * lisse(0.55, 0.8, q))
         for x, y in ((0.8, 2.0), (0.8, 7.5), (0.8, 13.0), (15.2, 2.0), (15.2, 7.5), (15.2, 13.0)): T.mettre(T.disque(x, y, 0.20), "#24170d", 0.9)
         T.mettre(T.trait(5.0, 9.6, 8.2, 9.2, 0.10), "#3b2613", 0.5); T.mettre(T.trait(5.8, 10.6, 8.0, 10.4, 0.08), "#3b2613", 0.45)
     o.boite((0.0, 14.4, 0.5), (16.0, 16.0, 15.5), b, "agdr", D=4, h=(plateau, {"D": 4}), b=(bs, {"D": 1.5}))
@@ -113,7 +114,7 @@ def P_dessus(T):
 def traverse(o, x0, x1, z, y=0.0, l=2.4, h=1.9, ry=0.0, g=0):
     """Traverse de chêne noircie, tire-fond peints de chaque côté des rails."""
     def p(T):
-        bois(T, "#5b4531", "#35261a", 1351 + g % 3, "s", 0, 0.7, 0.4); T.crasse(0.3, 1354, 0.6, 0.3, (0.10, 0.08, 0.06))
+        bois(T, "#735539", "#463120", 1351 + g % 3, "s", 0, 0.7, 0.4); T.crasse(0.3, 1354, 0.6, 0.3, (0.10, 0.08, 0.06))
         if T.w > 9 and T.h_ > 1.2 and abs(T.n[1]) > 0.7:
             for q in (4 - x0 - 1.35, 4 - x0 + 1.35, 12 - x0 - 1.35, 12 - x0 + 1.35): T.vis(q, T.h_ / 2, 0.34, "#7a5d48")
     p.__name__ = "traverse%d" % (g % 3)
@@ -148,7 +149,7 @@ def rail_mine_pente(o):
     with o.place(0, 0, 0, rx=-45):
         for i in range(4): traverse(o, (1.2, 1.7, 1.3, 1.6)[i], (14.6, 14.7, 14.9, 14.5)[i], L * (i + 0.5) / 4, 0.0, 2.5, 1.35, (0.8, -1.2, 0.5, -0.6)[i], i)
         rail_droit(o, L, 1.35)
-        for x in (1.9, 13.1): o.boite((x - 0.6, -1.6, 0), (x + 0.6, 0.0, L), bois_n("#5b4531", "#35261a", 1355, "s"), "agdb", D=2.5, cle="longrine")
+        for x in (1.9, 13.1): o.boite((x - 0.6, -1.6, 0), (x + 0.6, 0.0, L), bois_n("#735539", "#463120", 1355, "s"), "agdb", D=2.5, cle="longrine")
     o.solide((0, 0, 0, 16, 4, 4), (0, 0, 4, 16, 8, 8), (0, 0, 8, 16, 12, 12), (0, 0, 12, 16, 16, 16))
 
 
@@ -159,7 +160,7 @@ def rail_mine_virage(o):
     ajouree(o.plan([(0.2, 0.12, 0.6), (15.4, 0.12, 0.6), (15.4, 0.12, 16), (0.2, 0.12, 16)], nomme("cailloux_v", lambda T: (cailloux(T, 1362, False), T.a.__imul__((np.hypot(T.s + 0.2, T.h_ - T.t) < 14.8) & (np.hypot(T.s + 0.2, T.h_ - T.t) > 1.6)))), D=3.5, ao=0.6))
     for i, a in enumerate((9, 29, 45, 61, 81)):
         with o.place(0, 0, 16, ry=0):
-            t = math.radians(a); d = np.array([math.sin(t), 0, -math.cos(t)]); o.barre(d * (2.0 if i % 2 else 2.6) + [0, 0.95, 0], d * 14.7 + [0, 0.95, 0], 2.3, 1.9, nomme("travv", lambda T: (bois(T, "#5b4531", "#35261a", 1356, "s", 0, 0.7, 0.4), T.crasse(0.3, 1354, 0.6, 0.3, (0.10, 0.08, 0.06)))), "ahrd", D=3.5, cle=("travv", i % 2))
+            t = math.radians(a); d = np.array([math.sin(t), 0, -math.cos(t)]); o.barre(d * (2.0 if i % 2 else 2.6) + [0, 0.95, 0], d * 14.7 + [0, 0.95, 0], 2.3, 1.9, nomme("travv", lambda T: (bois(T, "#735539", "#463120", 1356, "s", 0, 0.7, 0.4), T.crasse(0.3, 1354, 0.6, 0.3, (0.10, 0.08, 0.06)))), "ahrd", D=3.5, cle=("travv", i % 2))
     for r, n in ((4.0, 3), (12.0, 5)):
         for k in range(n):
             a, b = math.pi / 2 * k / n, math.pi / 2 * (k + 1) / n; q = lambda r0, y0, r1, y1: [pt(r1, a, y1), pt(r1, b, y1), pt(r0, b, y0), pt(r0, a, y0)]
@@ -170,7 +171,7 @@ def rail_mine_virage(o):
 
 
 # ------------------------------------------------------------------------------------------------ balustrade de fer (poteau et côté, comme une barrière)
-def P_fer(T): fonte(T, "#2f3335", 1371, 0.14); T.usure("#6a6e70", 0.55, 0.10, 1372, 1.6)
+def P_fer(T): fonte(T, "#3b464e", 1371, 0.10); T.usure("#6a6e70", 0.55, 0.10, 1372, 1.6)
 
 
 @meuble("balustrade_fer_poteau", (1, 1, 1), matiere="metal")
@@ -214,7 +215,7 @@ def barriere_cote(o):
 def lampe_urgence(o):
     """Hublot de secours au plafond : embase d'acier, verre rouge allumé, panier de protection."""
     e = nomme("embase", avec(fonte, "#4a4f52", 1391, 0.25))
-    def rouge(T): T.c = mel(hexa("#ff7a5c"), hexa("#b81c12"), lisse(0.0, 1.0, np.abs(T.t / T.h_ - 0.45) * 1.7)); T.c *= (0.94 + 0.10 * np.sin(T.s * 9))[..., None]; T.g[:] = 1
+    def rouge(T): T.c = mel(hexa("#ff7a5c"), hexa("#b81c12"), lisse(0.0, 1.0, np.abs(T.t / T.h_ - 0.45) * 1.7)); T.g[:] = 1
     def fond_(T): d = np.hypot(T.s - T.w / 2, T.t - T.h_ / 2) / (T.w / 2); T.c = mel(hexa("#ff9a78"), hexa("#c22116"), lisse(0.1, 1.0, d)); T.g[:] = 1
     o.boite((4.2, 14.6, 4.2), (11.8, 16.0, 11.8), e, "agdrb", D=4, rond=0.25); o.cylindre((8, 11.4, 8), (0, 1, 0), [(2.7, 3.2), (2.7, 0.9), (1.7, 0)], 8, rouge, D=4, bas=fond_, lum=True, cle="verre")
     def panier(T): e(T); x = np.abs((T.s / T.w) - 0.5) * T.w; d = np.minimum(np.minimum(np.abs(T.t - 1.5), np.abs(T.t - T.h_ + 0.28)) - 0.24, T.w / 2 - x - 0.24); T.a = np.where(d < 0, 1.0, 0.0)
