@@ -35,9 +35,9 @@ import org.joml.Matrix4f;
  * 26/12, fluidité (il coûtait 29 ms par image à quai, plus que tout le terrain) :
  * la rame opaque est dessinée AVANT le terrain, du véhicule le plus proche au plus lointain : ce qu'elle cache n'est plus peint ;
  * seules partent les tranches de voiture dans le champ et les faces tournées vers la caméra ({@link RameMaille}) ;
- * l'intérieur n'est dessiné qu'à moins de {@link #PRES} blocs, ou s'il y a quelqu'un à bord (un passager reste visible, donc visé, comme avant) ; sinon une
+ * l'intérieur n'est dessiné qu'à moins de {@link #PRES} blocs, ou si un joueur est à bord ou sur le seuil d'une porte ({@link #OCCUPEE}) ; sinon une
  * image de cet intérieur est tendue derrière les baies (outils/train/leger.py), et ses bagages ne sont pas dessinés non plus ;
- * au-delà de {@link #LOIN} blocs, chaque véhicule prend une version de moins de 600 faces, bogies compris ;
+ * au-delà de {@link #LOIN} blocs, chaque véhicule vide prend une version de moins de 600 faces, bogies compris ;
  * un seul programme, sans rejet de points, les portes fermées et la caisse en un ou deux envois.
  */
 public final class RameRendu {
@@ -245,11 +245,37 @@ public final class RameRendu {
         return veh >= 0 && veh < TOTAL && DEDANS[veh];
     }
 
-    /** Quelqu'un à bord : son intérieur est toujours le vrai, un passager ne disparaît jamais derrière une image. */
-    private static boolean habitee(int veh) {
+    /** Voitures occupées : un joueur à bord, ou debout dans l'encadrement d'une porte. Leur intérieur est toujours le vrai et leurs portes ouvertes se voient
+     *  ouvertes, à toute distance : personne ne peut tirer caché derrière une image ou une porte peinte. */
+    private static final boolean[] OCCUPEE = new boolean[TOTAL];
+    private static long occupeeAu = Long.MIN_VALUE;
+
+    /** Vingt fois par seconde au plus ; les places des véhicules de l'image viennent d'être calculées. */
+    private static void occupees(ClientLevel lvl, Horaire h, float partial) {
+        if (occupeeAu == lvl.getGameTime()) return;
+        occupeeAu = lvl.getGameTime();
+        java.util.Arrays.fill(OCCUPEE, false);
         List<Voyageur> l = Voyageurs.CLIENT;
-        for (int i = 0; i < l.size(); i++) if (l.get(i).pv == veh && l.get(i).isVehicle()) return true;
-        return false;
+        for (int i = 0; i < l.size(); i++) {
+            Voyageur v = l.get(i);
+            if (v.pv >= 0 && v.pv < TOTAL && v.isVehicle()) OCCUPEE[v.pv] = true;
+        }
+        for (int rame = 0; rame < Horaire.RAMES; rame++) {
+            if (h.etatRame(TrainClient.temps(partial), rame).aQuai() < 0) continue;         // en marche, portes fermées : personne sur le seuil
+            for (int veh = rame * Horaire.N; veh < (rame + 1) * Horaire.N; veh++) {
+                if (!VU[veh] || OCCUPEE[veh] || !Voyageurs.voiture(veh)) continue;
+                Horaire.Placement pl = POSES[veh];
+                for (var j : lvl.players()) {
+                    double dx = j.getX() - pl.x, dy = j.getY() - pl.y, dz = j.getZ() - pl.z;
+                    if (dx * dx + dz * dz > 14 * 14 || Math.abs(dy) > 6) continue;
+                    versLocal(dx, dy, dz, pl.cap, pl.pente, L);
+                    if (Math.abs(L[0]) < 11.5 && Math.abs(L[2]) < 2.7) {
+                        OCCUPEE[veh] = true;
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     /** Couleur de la carte de lumière pour ce couple bloc et ciel (0..15), comme si le programme la lisait. */
@@ -329,11 +355,12 @@ public final class RameRendu {
                 VUS[k] = v;
             }
         }
+        if (nVus > 0) occupees(lvl, h, partial);
         for (int k = 0; k < nVus; k++) {
             Vu v = VUS[k];
-            boolean habitee = !v.loco && habitee(v.veh);
-            v.loin = !habitee && v.d > (aBord ? LOIN_A_BORD : LOIN);
-            v.dedans = !v.loco && (habitee || v.d < PRES);
+            boolean occupee = !v.loco && OCCUPEE[v.veh];
+            v.loin = !occupee && v.d > (aBord ? LOIN_A_BORD : LOIN);
+            v.dedans = !v.loco && (occupee || v.d < PRES);
             DEDANS[v.veh] = v.dedans;
         }
         aBordIci = aBord;
