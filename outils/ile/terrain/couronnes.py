@@ -43,7 +43,9 @@ class Releve:
             t = np.full((len(B.NOMS), 6), -1, np.int32); t[:len(self.tab)] = self.tab
             for i in range(len(self.tab), len(B.NOMS)):
                 if B.NOMS[i] and B.NOMS[i].startswith("heraliz_decors:arbre_"):
-                    n, p = B.decouper(B.NOMS[i]); f = self.rang[n.split("arbre_", 1)[1]]; q = self.A3._ORDRE.index(p["facing"]); k = int(p["case"]) + 10 * int(p.get("dizaine", 0)); x, y, z = self.fiches[f]["cases"][k]; x, z = self.A3._tour(x, z, q); t[i] = f, q, k, x, y, z
+                    n, p = B.decouper(B.NOMS[i]); f = self.rang.get(n.split("arbre_", 1)[1])
+                    if f is None: continue                                    # fourré du sous-bois (terrain/sous_bois.py) : pas un arbre, on n'y touche pas
+                    q = self.A3._ORDRE.index(p["facing"]); k = int(p["case"]) + 10 * int(p.get("dizaine", 0)); x, y, z = self.fiches[f]["cases"][k]; x, z = self.A3._tour(x, z, q); t[i] = f, q, k, x, y, z
             self.tab = t
         return self.tab[ids, 0] >= 0
 
