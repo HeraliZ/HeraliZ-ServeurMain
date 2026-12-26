@@ -57,6 +57,8 @@ import java.util.concurrent.CompletableFuture;
  *     <li>{@code {"maintenir": ["key.forward", "key.jump"], "ticks": 20}} : une ou plusieurs touches tenues ;
  *     {@code {"position": "nom"}} : position, pose et appui du joueur dans le journal ; {@code {"plan": "ramp",
  *     "rotation": 0}} : pièce choisie dans la roue du plan de construction ;</li>
+ *     <li>(26/12) {@code {"attendre_niveau": 3, "max": 1200}} : jusqu'à ce que le niveau d'expérience du joueur atteigne ce nombre (0 : revienne à zéro) ; le banc
+ *     ({@code /bots zombies jouer}) s'en sert pour dire à celui qui filme où en est l'essai ;</li>
  *     <li>{@code {"attendre": 40}} ; {@code {"attendre_ecran": "EcranBoutique", "max": 100}} : jusqu'à ce que l'écran ouvert
  *     ait ce nom de classe ;</li>
  *     <li>(23/12, vrai jeu automatique de GitHub : {@code outils/jeu_essai.py}) {@code {"console": "tp @j 0 80 0"}} : commande
@@ -134,6 +136,7 @@ public final class Script {
     private static int appuiTicks;
     private static java.lang.reflect.Method souris;
     private static String ecranAttendu;
+    private static int niveauAttendu = -1;
     private static CompletableFuture<Void> rechargement;
     private static List<String> packsDepart;
     private static boolean tirs, conduite, gestes;
@@ -173,6 +176,14 @@ public final class Script {
             if (!ok && attente-- > 0) return;
             if (!ok) journal(mc, "ecran attendu absent : " + ecranAttendu + " (ouvert : " + nomEcran(mc.screen) + ")");
             ecranAttendu = null;
+            attente = 0;
+        }
+        if (niveauAttendu >= 0) {
+            int n = mc.player.experienceLevel;
+            boolean la = niveauAttendu == 0 ? n == 0 : n >= niveauAttendu;
+            if (!la && attente-- > 0) return;
+            if (!la) journal(mc, "niveau attendu jamais vu : " + niveauAttendu + " (niveau " + n + ")");
+            niveauAttendu = -1;
             attente = 0;
         }
         if (attente > 0) {
@@ -312,6 +323,9 @@ public final class Script {
             mc.resizeDisplay();
         } else if (o.has("attendre")) {
             attente = o.get("attendre").getAsInt();
+        } else if (o.has("attendre_niveau")) {
+            niveauAttendu = o.get("attendre_niveau").getAsInt();
+            attente = o.has("max") ? o.get("max").getAsInt() : 1200;
         } else if (o.has("attendre_ecran")) {
             ecranAttendu = o.get("attendre_ecran").getAsString();
             attente = o.has("max") ? o.get("max").getAsInt() : 100;

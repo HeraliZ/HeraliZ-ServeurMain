@@ -119,6 +119,7 @@ public final class Bots {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (LivingHurtEvent e) -> Rythmes.degats(e));
         MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> HeralizBanc.LOG.info("[banc] JVM {}", Jvm.infos(e.getServer())));
         Scenario.init();
+        EssaiZombies.init();
         Mesure.init();
         Pics.init();
         Troncons.init();
@@ -334,6 +335,16 @@ public final class Bots {
                                         .then(Commands.argument("joueur", StringArgumentType.word()).executes(x -> EssaiClashWar.lancer(x.getSource().getServer(),
                                                 StringArgumentType.getString(x, "format"), IntegerArgumentType.getInteger(x, "clans"),
                                                 StringArgumentType.getString(x, "joueur"), false) ? 1 : 0))))))
+                // déplacements des zombies jugés sur la vraie carte (26/12) : /bots zombies jouer <lieu> [observateur], puis bilan
+                .then(Commands.literal("zombies")
+                        .then(Commands.literal("bilan").executes(x -> {
+                            EssaiZombies.bilan();
+                            return 1;
+                        }))
+                        .then(Commands.literal("jouer").then(Commands.argument("lieu", StringArgumentType.word())
+                                .executes(x -> EssaiZombies.jouer(x.getSource().getServer(), StringArgumentType.getString(x, "lieu"), "") ? 1 : 0)
+                                .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> EssaiZombies.jouer(x.getSource().getServer(),
+                                        StringArgumentType.getString(x, "lieu"), StringArgumentType.getString(x, "observateur")) ? 1 : 0)))))
                 .then(Commands.literal("troncons").executes(x -> {
                     HeralizBanc.LOG.info("[banc] TRONCONS {}", Troncons.releve(x.getSource().getServer()));
                     ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "troncons", "diag");
@@ -578,6 +589,7 @@ public final class Bots {
         if (e.phase != TickEvent.Phase.END || PILOTES.isEmpty()) return;
         EssaiClashWar.plusTard();
         EssaiClashWar.tick();
+        EssaiZombies.tick(e.getServer());
         long t0 = System.nanoTime(), j0 = Couts.joueurs();
         MinecraftServer srv = e.getServer();
         int t = srv.getTickCount();
@@ -1046,6 +1058,7 @@ public final class Bots {
 
     static void toutRetirer(MinecraftServer srv) {
         EssaiClashWar.oublier();
+        EssaiZombies.oublier();
         for (Pilote p : pilotes()) retirer(srv, p);
         PILOTES.clear();
         PAR_ID.clear();

@@ -574,7 +574,7 @@ def jouer(a):
     relance = banc_charge.installation_prevue(d, jar[-1])
     class ServeurJeu(demarrage_essai.ServeurEssai):
         """Aussi dans le journal de la tâche : tout ce qui touche le joueur d'essai (tirs refusés, poses jugées, alertes)."""
-        IMPORTANT = re.compile(demarrage_essai.ServeurEssai.IMPORTANT.pattern + "|" + PSEUDO + r"|\[armes\]|\[Spartan\]|\[CRac\]|\[tournoi\]|\[clashwar\]|\[matchs\]")
+        IMPORTANT = re.compile(demarrage_essai.ServeurEssai.IMPORTANT.pattern + "|" + PSEUDO + r"|\[armes\]|\[Spartan\]|\[CRac\]|\[tournoi\]|\[clashwar\]|\[matchs\]|\[zombies\] [A-ZÉ]{4}")
 
         en_relance = False
         preuves = []
@@ -741,6 +741,8 @@ def jouer(a):
             suivi.arret = True
         if serveur.vivant():
             serveur.arreter(120)
+        if (d / "diag" / "essai_zombies").is_dir():        # /bots zombies jouer : trajets de chaque zombie, un fichier par lieu
+            shutil.copytree(d / "diag" / "essai_zombies", rapport / "essai_zombies", dirs_exist_ok=True)
         ranger(jeu, rapport, passe)
         memoire_video(jeu)
         if suivi:
@@ -811,7 +813,7 @@ def bilan(essai, lignes):
     """Option « bilan » : ce que les bots du banc ont raté, d'après le journal du serveur ; tableau dans le résumé de la tâche GitHub."""
     if not essai:
         return []
-    vus = [(m[1], m[2]) for m in (re.search(r"\[%s\] (RÉUSSI|RATÉ|BILAN) ?:? ?(.*)$" % re.escape(essai), l) for l in lignes) if m]
+    vus = [(m[1], m[2]) for m in (re.search(r"\[%s\] (RÉUSSI|A_REVOIR|RATÉ|BILAN) ?:? ?(.*)$" % re.escape(essai), l) for l in lignes) if m]
     print("\n".join(["===== %s" % essai] + ["%s : %s" % v for v in vus]), flush=True)
     s = os.environ.get("GITHUB_STEP_SUMMARY")
     if s and vus:
