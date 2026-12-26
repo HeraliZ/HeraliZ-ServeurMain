@@ -235,7 +235,7 @@ class Atelier:
         s.ilots, s.nuances, s.modeles, s.cles = [], {}, [], {}
         s.courant = None                                               # modèle en cours : ses lampes et ses ombres éclairent ses îlots
         s.rng = np.random.default_rng(7)
-        s.marge = 3
+        s.marge = 3; s.tuile = False
         s.varie = False; s.finesse = finesse                           # finesse : règle toutes les densités d'un coup (mémoire)
 
     def ilot(s, larg, haut, mat, genre='dehors', dens=None, cle=None, instance=False, tout=False, **par):
@@ -341,6 +341,13 @@ class Atelier:
 def _nrm(a):
     a = np.asarray(a, float)
     return a / (np.linalg.norm(a) + 1e-12)
+
+
+class Tuile:
+    """Une matière qui se répète (image carrée tendue sur `metres` blocs, à part) : st en mètres, lumière dans les sommets."""
+    tuile, varie, W, H = True, False, 1, 1
+
+    def __init__(s, tex, metres): s.tex, s.metres, s.nuances, s.modeles, s.courant = tex, metres, {}, [], None
 
 
 class Modele:
@@ -492,6 +499,8 @@ class Modele:
             idx = [i for i, q in enumerate(Q) if q[9] == genre and q[8] is None and (q[2] is None or q[2].instance)]
             if not idx: continue
             Pc = P[idx]; mi = Pc.mean(1, keepdims=True)
+            if at.tuile:                                                 # nappes : la lumière est prise au sommet même, sans couture entre voisins
+                C[idx, :, :3] = f((Pc + (mi - Pc) * 0.02).reshape(-1, 3), Ns[idx].reshape(-1, 3)).reshape(len(idx), 4, 3); continue
             for k in (0.12, 0.40):                                       # deux points par coin : un coin caché par une barre ne noircit pas tout
                 C[idx, :, :3] += f((Pc + (mi - Pc) * k).reshape(-1, 3), Ns[idx].reshape(-1, 3)).reshape(len(idx), 4, 3) / 2
             C[idx, :, :3] -= 1
@@ -507,7 +516,9 @@ class Modele:
                 a, b = lum(P[idx], Ns[idx]), lum(np.array([j[0] for j in jum]), np.array([j[1] for j in jum])); C[idx, :, :3] *= np.clip(a / np.maximum(b, 0.05), 0.50, 1.0)
         uv = np.zeros((n, 4, 2))
         for i, q in enumerate(Q):
-            if q[2] is not None:
+            if at.tuile:
+                uv[i] = q[3] / at.metres
+            elif q[2] is not None:
                 il = q[2]
                 uv[i] = [il.x, il.y] + np.clip(q[3] * [il.w / il.larg, il.h / il.haut], 0.02, [il.w - 0.02, il.h - 0.02])
             elif q[4] is not None:
@@ -544,7 +555,7 @@ class Modele:
         s.binaires = {}
         for g in s.groupes.values():
             v = s.sommets(g); s.binaires[g['nom']] = v
-            b += chaine(g['nom']) + chaine('heralisz_utils:textures/train/' + g['at'].tex + '.png')
+            b += chaine(g['nom']) + chaine('heralisz_utils:textures/' + (g['at'].tex if '/' in g['at'].tex else 'train/' + g['at'].tex) + '.png')
             b += struct.pack('<b3fii', g['nature'], *g['gliss'], g['porte'], len(v)) + v.tobytes()
         open(chemin, 'wb').write(b)
         return len(b)

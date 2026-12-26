@@ -23,7 +23,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class TrainClient {
     static boolean actif;
     static long decalage;
-    static ShaderInstance shTrain;
+    static ShaderInstance shTrain, shEpave;
     /** Temps de l'horaire (secondes) au début du tick client en cours et au tick précédent : les voyageurs sont placés à
      *  tTick, et la rame est dessinée entre les deux (temps), exactement là où le moteur interpole leur position. */
     static double tTick, tPrec;
@@ -200,13 +200,15 @@ public final class TrainClient {
 
         @SubscribeEvent
         public static void shaders(RegisterShadersEvent e) {
-            PlateauRendu.vider();                                     // l'atlas des blocs a pu changer
+            PlateauRendu.vider();                                     // les images ont pu changer
             try {
                 e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(HeraliszUtils.MODID, "train"),
                         DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> shTrain = s);
+                e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(HeraliszUtils.MODID, "epave"),
+                        DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> shEpave = s);
             } catch (Exception ex) {
                 HeraliszUtils.LOG.error("Shader du train illisible : pas de rendu du train", ex);
-                shTrain = null;
+                shTrain = shEpave = null;
             }
         }
     }
@@ -226,13 +228,13 @@ public final class TrainClient {
                 long d0 = System.nanoTime();
                 try {
                     if (vitres) {                                      // sang et lambeaux collés dehors sur les vitres
-                        fr.heralisz.utils.cine.CineActeurs.decors(e.getPoseStack(), cam, e.getPartialTick());
+                        fr.heralisz.utils.cine.CineActeurs.decors(e.getPoseStack(), e.getProjectionMatrix(), cam, e.getPartialTick());
                     }
                     PlateauRendu.dessiner(e.getPoseStack().last().pose(), e.getProjectionMatrix(), cam, e.getPartialTick(), vitres);
-                    if (!vitres) {                                     // goules et corps du joueur
-                        fr.heralisz.utils.cine.CineActeurs.opaque(e.getPoseStack(), cam, e.getPartialTick());
+                    if (!vitres) {                                     // les morts et le corps du joueur
+                        fr.heralisz.utils.cine.CineActeurs.opaque(e.getPoseStack(), e.getProjectionMatrix(), cam, e.getPartialTick());
                     }
-                    PlateauRendu.dessinerEpave(e.getPoseStack().last().pose(), e.getProjectionMatrix(), cam, vitres);
+                    PlateauRendu.dessinerEpave(e.getPoseStack().last().pose(), e.getProjectionMatrix(), cam, e.getPartialTick(), vitres);
                     fr.heralisz.utils.cine.Cinematique.rendus(System.nanoTime() - d0);
                 } catch (Exception ex) {
                     HeraliszUtils.LOG.error("Plateau de la cinématique en panne", ex);

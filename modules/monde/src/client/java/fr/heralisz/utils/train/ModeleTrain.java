@@ -82,6 +82,26 @@ public final class ModeleTrain {
         MIPMAPS.clear();
     }
 
+    /** Rend un modèle qui ne sert plus (décors de la cinématique) : ses tampons, et ses images si aucun autre modèle ne les emploie. */
+    public static void oublier(String nom) {
+        ModeleTrain m = CACHE.remove(nom);
+        if (m == null) return;
+        for (Groupe g : m.groupes) {
+            g.vbo.close();
+            if (g.fenetres != null) for (VertexBuffer f : g.fenetres) if (f != null) f.close();
+        }
+        for (Groupe g : m.groupes) {
+            boolean sert = false;
+            for (ModeleTrain a : CACHE.values()) for (Groupe b : a.groupes) sert |= b.texture.equals(g.texture);
+            if (!sert) oublierImage(g.texture);
+        }
+    }
+
+    /** Rend une image à la carte graphique ; elle sera relue si on la redemande. */
+    public static void oublierImage(ResourceLocation tex) {
+        if (MIPMAPS.remove(tex)) Minecraft.getInstance().getTextureManager().release(tex);
+    }
+
     /** Textures de la rame lues et décodées en arrière-plan (23/12 : 73 ms pour voiture.png, sur le fil d'affichage au premier
      *  train vu sinon). Le fichier n'a qu'un niveau : {@link #lier} refait les mipmaps une fois la texture arrivée. */
     static void prechaufferTextures() {
@@ -100,7 +120,7 @@ public final class ModeleTrain {
 
     private static ModeleTrain charger(String nom) {
         ModeleTrain m = new ModeleTrain();
-        ResourceLocation rl = new ResourceLocation(HeraliszUtils.MODID, "train/" + nom + ".bin");
+        ResourceLocation rl = new ResourceLocation(HeraliszUtils.MODID, (nom.indexOf('/') < 0 ? "train/" : "") + nom + ".bin");
         Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(rl);
         if (res.isEmpty()) {
             HeraliszUtils.LOG.warn("Modèle de train introuvable : {}", rl);
@@ -191,7 +211,7 @@ public final class ModeleTrain {
     }
 
     /** Lie la texture du groupe (mipmaps générés la première fois : pas de scintillement au loin). */
-    static void lier(ResourceLocation tex) {
+    public static void lier(ResourceLocation tex) {
         RenderSystem.setShaderTexture(0, tex);
         if (MIPMAPS.add(tex)) {
             AbstractTexture t = Minecraft.getInstance().getTextureManager().getTexture(tex);

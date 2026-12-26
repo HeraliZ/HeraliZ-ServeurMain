@@ -1,0 +1,770 @@
+{
+ "_aide": "Cinématique d'arrivée, deuxième passage (26/12) : gare, tunnel et grotte neufs, morts sculptés, explosion ; une image toutes les 24 images du jeu, toutes les 6 pendant le déraillement et l'explosion.",
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "vue": 6,
+  "largeur": 1280,
+  "connexion": false
+ },
+ "depart": 1,
+ "etapes": [
+  {
+   "attendre": 40
+  },
+  {
+   "commande": "register @mdp @mdp"
+  },
+  {
+   "attendre_ecran": "CharacterCreatorScreen",
+   "max": 600
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "widgets": true
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 285 2.5 0 90"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -90 264 -16 -32 264 28 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -90 264 -17 -32 268 -17 minecraft:stone_bricks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -90 264 29 -32 268 29 minecraft:stone_bricks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -91 264 -17 -91 268 29 minecraft:stone_bricks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -31 264 -17 -31 268 29 minecraft:stone_bricks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -90 270 -16 -32 270 28 minecraft:light[level=7]"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 -8 heralisz_utils:borne_depart[facing=south]"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -55 265 -8 heraliz_quetes:recycleur[facing=south]"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -49 265 -8 tacz:gun_smith_table[facing=south]"
+  },
+  {
+   "console": "save-all flush"
+  },
+  {
+   "console": "cinematique info"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 2.5 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "touche_ecran": 257
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "cinematique"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "c000_t0012"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c001_t0036"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c002_t0060"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c003_t0084"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c004_t0108"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c005_t0132"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c006_t0156"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c007_t0180"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c008_t0204"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c009_t0228"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c010_t0252"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c011_t0276"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c012_t0300"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c013_t0324"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c014_t0348"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c015_t0372"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c016_t0396"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c017_t0420"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c018_t0444"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c019_t0468"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c020_t0492"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c021_t0516"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c022_t0540"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c023_t0564"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c024_t0588"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c025_t0612"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c026_t0636"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c027_t0660"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c028_t0684"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c029_t0708"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c030_t0732"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c031_t0756"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c032_t0780"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c033_t0804"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c034_t0828"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c035_t0852"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c036_t0876"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c037_t0900"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c038_t0924"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c039_t0948"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c040_t0972"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c041_t0996"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c042_t1020"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c043_t1044"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c044_t1068"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c045_t1092"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c046_t1116"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c047_t1140"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c048_t1164"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c049_t1188"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c050_t1212"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c051_t1236"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c052_t1260"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c053_t1284"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c054_t1308"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c055_t1332"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c056_t1356"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c057_t1380"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c058_t1404"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c059_t1428"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c060_t1452"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c061_t1476"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c062_t1500"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c063_t1524"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c064_t1548"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c065_t1572"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c066_t1596"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c067_t1620"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c068_t1644"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c069_t1668"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c070_t1692"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c071_t1716"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c072_t1740"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c073_t1764"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c074_t1788"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c075_t1812"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c076_t1836"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c077_t1860"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c078_t1884"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "capture": "c079_t1906"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c080_t1912"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c081_t1918"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c082_t1924"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c083_t1930"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c084_t1936"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c085_t1942"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c086_t1948"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c087_t1954"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c088_t1960"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c089_t1966"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c090_t1972"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c091_t1978"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c092_t1984"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c093_t1990"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c094_t1996"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c095_t2002"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c096_t2008"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c097_t2014"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c098_t2020"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c099_t2026"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c100_t2032"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c101_t2038"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c102_t2044"
+  },
+  {
+   "attendre": 66
+  },
+  {
+   "capture": "c103_t2110"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c104_t2134"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c105_t2158"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c106_t2182"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c107_t2206"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c108_t2230"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c109_t2254"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "c110_t2278"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "etat": "fin"
+  }
+ ]
+}
