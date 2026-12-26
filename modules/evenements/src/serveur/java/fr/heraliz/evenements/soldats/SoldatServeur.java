@@ -49,6 +49,8 @@ public class SoldatServeur extends Soldat {
     private Vec3 but;
     private final Deque<Vec3> etapes = new ArrayDeque<>();
     private boolean aLabri, coince;
+    /** Pas avant cette heure : recherche d'un abri de ceux qui se couvrent d'abord. */
+    private long prochainAbri;
     private int bloque, ronde, regardAuHasard;
     private long prochainMouvement, prochainPas;
     private double restait = 1e9, allure = 1;
@@ -375,6 +377,7 @@ public class SoldatServeur extends Soldat {
     }
 
     private void finRafale(EscouadeServeur e) {
+        if (cible != null && voit && level().getServer() != null && level().getServer().getPlayerList().getPlayer(cible) instanceof ServerPlayer p) e.rafale(p);
         reste = 0;
         premiere = false;
         ReglagesSoldats.Difficulte d = e.difficulte;
@@ -396,6 +399,7 @@ public class SoldatServeur extends Soldat {
             dy += TirsSoldats.chute(balistique, plat);                                  // visé un peu haut : la balle tombe en route
             tangage = (float) -(Mth.atan2(dy, plat) * Mth.RAD_TO_DEG);
             if (c.isSprinting()) ecart *= 1.45;
+            else if (c instanceof ServerPlayer p) ecart *= e.reglage(p, plat);
         } else {
             ecart *= 1.8;                                                            // tir de couverture vers l'endroit où il était
         }
@@ -458,6 +462,14 @@ public class SoldatServeur extends Soldat {
             prochainMouvement = t + (bond ? 45 + random.nextInt(40) : 120 + random.nextInt(160));
             return;
         }
+        if (e.difficulte.couvert() && !aLabri && but == null && t >= prochainAbri) {     // découvert : à l'abri d'abord
+            essais = 8;
+            essai = null;
+            essaiNote = -1e9;
+            prochainAbri = t + 80;
+            prochainMouvement = t + 100 + random.nextInt(140);
+            return;
+        }
         boolean tient = f.role == Role.APPUI || f.role == Role.PRECISION, cache = !voit && t - vueFin > 100;
         if (but != null || t < prochainMouvement && !(cache && !tient && t > prochainMouvement - 100)) return;
         if (!aLabri || !tient) {
@@ -485,7 +497,7 @@ public class SoldatServeur extends Soldat {
         if (bond) {
             double a = Math.atan2(c.getZ() - ici.z, c.getX() - ici.x) + (random.nextDouble() - 0.5) * 1.5, r = 6 + random.nextDouble() * 5;
             p = ici.add(Math.cos(a) * r, 0, Math.sin(a) * r);
-        } else if (!e.couverts.isEmpty() && random.nextInt(loin ? 8 : 3) > 0) {
+        } else if (!e.couverts.isEmpty() && random.nextInt(loin || e.difficulte.couvert() ? 8 : 3) > 0) {
             p = e.couverts.get(random.nextInt(e.couverts.size()));
         } else {
             double a = random.nextDouble() * Math.PI * 2, r = 2.5 + random.nextDouble() * 7;
@@ -498,12 +510,11 @@ public class SoldatServeur extends Soldat {
             if (m != null && !prise(e, m)) {
                 Vec3 oeil = new Vec3(c.getX(), c.getEyeY(), c.getZ());
                 boolean abri = !libre(e, oeil, m.add(0, 0.75, 0));
-                if (bond && !abri) return;                                            // jamais à découvert : il attend un vrai abri devant lui
                 boolean vue = libre(e, m.add(0, YEUX, 0), oeil);
                 double note = bond ? (distanceTo(c) - m.distanceTo(c.position())) * 0.25 + random.nextDouble() * 0.5
                         : loin ? (abri ? 5 : 0) - m.distanceTo(position()) * 0.08 + random.nextDouble() * 0.5
-                        : (abri ? 3 : 0) + (vue ? 2 : 0) - Math.abs(m.distanceTo(c.position()) - 18) * 0.05 - m.distanceTo(position()) * 0.05 + random.nextDouble() * 0.5;
-                if (note > essaiNote) {
+                        : (abri ? e.difficulte.couvert() ? 6 : 3 : 0) + (vue ? 2 : 0) - Math.abs(m.distanceTo(c.position()) - 18) * 0.05 - m.distanceTo(position()) * 0.05 + random.nextDouble() * 0.5;
+                if (note > essaiNote && (abri || !bond)) {                            // un bond ne finit jamais à découvert : sinon il attend un vrai abri devant lui
                     essaiNote = note;
                     essai = new Vec3(p.x, y, p.z);
                     essaiAbri = abri;

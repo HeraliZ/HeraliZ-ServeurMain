@@ -63,6 +63,11 @@ public final class EscouadeServeur implements Escouade {
         long contact, vu;
         @Nullable
         Vec3 ou;
+        /** Rafales tirées vers lui depuis qu'il se tient là, et la dernière (heure du jeu). */
+        int rafales;
+        long derniere;
+        @Nullable
+        Vec3 camp;
 
         Cible(UUID id) {
             this.id = id;
@@ -336,6 +341,28 @@ public final class EscouadeServeur implements Escouade {
     double porteeContre(ServerPlayer p) {
         Cible c = cibles.get(p.getUUID());
         return c != null && niveau.getGameTime() - c.contact < 300 ? riposte() : portee();
+    }
+
+    // ------------------------------------------------------------------ réglage du tir
+    /** Une rafale vient de partir vers ce joueur : s'il n'a pas bougé, la suivante sera plus juste. Quatre blocs de côté, ou dix secondes de calme : tout est à refaire. */
+    void rafale(ServerPlayer p) {
+        Cible c = cibles.get(p.getUUID());
+        if (c == null || difficulte.reglage() <= 0) return;
+        long t = niveau.getGameTime();
+        if (c.camp == null || t - c.derniere > 200 || p.position().distanceToSqr(c.camp) > 16) {
+            c.camp = p.position();
+            c.rafales = 0;
+        }
+        c.derniere = t;
+        c.rafales++;
+    }
+
+    /** Part de l'écart des tirs qui reste contre ce joueur (1 : tout). */
+    double reglage(ServerPlayer p, double distance) {
+        double r = difficulte.reglage();
+        Cible c = r <= 0 || distance <= r || tireurLoin != null ? null : cibles.get(p.getUUID());      // jamais de loin : ils n'y sont pas des tireurs d'élite
+        if (c == null || c.camp == null || niveau.getGameTime() - c.derniere > 200 || p.position().distanceToSqr(c.camp) > 16) return 1;
+        return Math.max(r / distance, Math.pow(0.93, c.rafales));
     }
 
     // ------------------------------------------------------------------ attaqués de loin

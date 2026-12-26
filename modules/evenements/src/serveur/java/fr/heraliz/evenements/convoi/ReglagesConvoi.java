@@ -176,7 +176,7 @@ public final class ReglagesConvoi {
         o.add("vie_vehicules", p);
         JsonObject t = new JsonObject();
         t.add("patrouille", taille(50, 0, new String[]{"quatre", "camion"}, 4, 5, 1, 0, 0, "facile", 1));
-        t.add("convoi", taille(35, 6, new String[]{"quatre", "camion", "quatre"}, 7, 8, 2, 0, 0.08, "normal", 2));
+        t.add("convoi", taille(35, 6, new String[]{"quatre", "camion", "quatre"}, 7, 8, 2, 0, 0.08, "aguerri", 2));
         t.add("blinde", taille(15, 10, new String[]{"quatre", "camion", "blinde"}, 10, 12, 1, 1, 0.25, "dur", 3));
         o.add("tailles", t);
         return o;

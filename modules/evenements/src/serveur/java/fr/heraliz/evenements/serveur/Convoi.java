@@ -196,17 +196,38 @@ final class Convoi implements Evenement {
     }
 
     // ------------------------------------------------------------------ cargaison
-    /** Les places où le sol est au niveau d'un bloc entier, puis les autres. */
-    private static List<Vec3> plates(ConvoiServeur c, List<Vec3> places) {
-        List<Vec3> l = new ArrayList<>(), biais = new ArrayList<>();
-        for (Vec3 v : places) {
-            Vec3 s = c.derriere(v.x, v.z);
-            if (s == null) continue;
-            double reste = s.y - Math.floor(s.y);
-            (reste < 0.07 || reste > 0.98 ? l : biais).add(v);
+    /**
+     * Places derrière le camion (recul, 0, côté), les meilleures d'abord. Une route est faite de couches d'un à huit huitièmes de bloc : HeraliZ Loot remplit
+     * celles qui sont sous la caisse (PointsT7.socle), ce qui fait une bosse, un demi-bloc le plus souvent. On cherche donc la plus petite bosse, jusqu'à
+     * 12 blocs derrière : 12 cm en général (essai sur 1 642 endroits des routes de l'île).
+     */
+    private static List<Vec3> places(ConvoiServeur c) {
+        List<Vec3> l = new ArrayList<>();
+        java.util.Map<Vec3, Double> notes = new java.util.IdentityHashMap<>();
+        for (double recul = 1.8; recul < 12; recul += 0.8) {
+            for (double cote : new double[]{0, 1.7, -1.7, 3.4, -3.4, 5.1, -5.1}) {
+                double b = bosse(c, recul, cote);
+                if (Double.isNaN(b)) continue;
+                Vec3 v = new Vec3(recul, 0, cote);
+                l.add(v);
+                notes.put(v, b + 0.02 * recul);
+            }
         }
-        l.addAll(biais);
+        l.sort(java.util.Comparator.comparingDouble(notes::get));
         return l;
+    }
+
+    /** De combien le sol est sous le bloc où la caisse se poserait, ici et juste autour ; NaN : pas de sol. */
+    private static double bosse(ConvoiServeur c, double recul, double cote) {
+        Vec3 s = c.derriere(recul, cote);
+        if (s == null) return Double.NaN;
+        double haut = Math.ceil(s.y - 1.0E-3), pire = haut - s.y;
+        for (int k = 0; k < 4; k++) {
+            Vec3 q = c.derriere(recul + (k == 0 ? 1 : k == 1 ? -1 : 0), cote + (k == 2 ? 1 : k == 3 ? -1 : 0));
+            if (q == null) return Double.NaN;
+            pire = Math.max(pire, q.y > haut + 0.02 ? 1 : haut - q.y);       // plus haut : la caisse serait enfoncée dans le talus
+        }
+        return pire;
     }
 
     /** Coffre T7 et caisses T6 derrière le camion, fermés tant qu'un soldat est debout. */
@@ -214,12 +235,8 @@ final class Convoi implements Evenement {
         if (serveur == null || caissesPosees > 0) return;
         ServerLevel l = serveur.overworld();
         int presence = (ReglagesConvoi.presence()) * 1200;
-        // d'abord ce qui est derrière le camion, puis de plus en plus loin et sur les côtés
-        List<Vec3> places = new ArrayList<>();
-        for (double recul = 1.8; recul < 7; recul += 1.3) for (double cote : new double[]{0.9, -0.9, 2.6, -2.6, 4.2, -4.2}) places.add(new Vec3(recul, 0, cote));
-        // Sur une route en pente, la chaussée lissée est à mi-hauteur : la caisse, posée au bloc du dessus, laissait voir un cube de pierre sous elle.
-        // Les places de niveau d'abord ; les autres seulement s'il n'y en a pas.
-        places = plates(c, places);
+        // là où le sol est le plus au niveau d'un bloc entier, le plus près possible derrière le camion
+        List<Vec3> places = places(c);
         List<BlockPos> prises = new ArrayList<>();
         Direction face = Direction.fromYRot(c.cap() + 180);
         String nom = objet();
