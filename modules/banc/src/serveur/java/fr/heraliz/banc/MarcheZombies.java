@@ -106,11 +106,36 @@ final class MarcheZombies {
         /** Apparitions autour du groupe, sous ses yeux, là où il les verrait en tournant la tête, et la plus proche de lui. */
         int nes, nesVus, nesTour;
         double nesPres = 999;
+        /** Rôdeurs envoyés vers ce groupe, dont ceux partis de là où quelqu'un regardait, et arrivés près de lui. */
+        int rodeurs, rodeursFace, rodeursArrives;
         final java.util.Set<Integer> connus = new java.util.HashSet<>();
         final List<Integer> parMinute = new ArrayList<>();
     }
 
     private static boolean actif, parti;
+    /** Suite du nom des groupes ({@code /bots zombies rodeur}). */
+    private static String suite = "";
+
+    /** Allume ou éteint le rôdeur pour la marche suivante, et le dit dans le nom des groupes. */
+    static void rodeur(boolean oui) {
+        ZombiesConfig.RODEUR.set(oui);
+        suite = oui ? "_rodeur" : "_sans";
+        note("rôdeur : " + (oui ? "oui" : "non"));
+    }
+
+    private static void temoin(ServerPlayer p, String x) {
+        for (Suivi s : SUIVIS) {
+            for (Pilote b : s.bots) {
+                if (b.joueur != p) continue;
+                if (x.startsWith("départ")) s.rodeurs++;
+                if (x.startsWith("départ de face")) s.rodeursFace++;
+                if (x.startsWith("arrivé") || x.startsWith("a vu")) s.rodeursArrives++;
+                note("rôdeur de " + s.g.nom + suite + " à " + t / 20 + " s : " + x);
+                return;
+            }
+        }
+    }
+
     private static MinecraftServer srv;
     private static String observateur = "";
     private static int t, attente, fin;
@@ -137,6 +162,7 @@ final class MarcheZombies {
 
     static void oublier() {
         actif = false;
+        fr.heralisz.utils.zombies.RodeurZombies.temoin = null;
         SUIVIS.clear();
         POSES.clear();
         comptes = null;
@@ -190,6 +216,7 @@ final class MarcheZombies {
         fin = f.minutes * 1200;
         // le peuplement ignore d'habitude les bots de charge : pas pour cet essai
         if (paliers.isEmpty()) ZombiesConfig.PEUPLEMENT_BOTS.set(true);
+        fr.heralisz.utils.zombies.RodeurZombies.temoin = MarcheZombies::temoin;
         t = attente = 0;
         parti = false;
         actif = true;
@@ -254,6 +281,7 @@ final class MarcheZombies {
             parti = true;
             t = 0;
             for (ZombieSurvie z : lv.getEntitiesOfClass(ZombieSurvie.class, new AABB(-2100, -64, -2100, 2100, 320, 2100))) z.discard();
+            fr.heralisz.utils.zombies.Peuplement.placesNeuves();
             note("marche : " + SUIVIS.size() + " groupes en route pour " + fin / 1200 + " minutes");
         } else if (attente > 1800) {
             note("RATÉ : les marcheurs ne sont jamais prêts");
@@ -306,7 +334,8 @@ final class MarcheZombies {
 
     private static void relever(ServerLevel lv, Suivi s) {
         boolean vu = false;
-        double affiche = srv.getScaledTrackingDistance(48);       // spigot.yml : monstres suivis à 48 blocs, fois entity-broadcast-range-percentage
+        // réglage affichage ; 0 : spigot.yml, monstres suivis à 48 blocs, fois entity-broadcast-range-percentage
+        double affiche = ZombiesConfig.AFFICHAGE.get() > 0 ? ZombiesConfig.AFFICHAGE.get() : srv.getScaledTrackingDistance(48);
         Map<Integer, Boolean> comptes = new HashMap<>();
         for (Pilote p : s.bots) {
             ServerPlayer j = p.joueur;
@@ -474,7 +503,7 @@ final class MarcheZombies {
     private static void finir() {
         for (Suivi s : SUIVIS) {
             JsonObject o = new JsonObject();
-            o.addProperty("groupe", s.g.nom);
+            o.addProperty("groupe", s.g.nom + suite);
             o.addProperty("joueurs", s.g.joueurs);
             o.addProperty("minutes", fin / 1200);
             o.addProperty("blocs", Math.round(s.avance));
@@ -489,17 +518,23 @@ final class MarcheZombies {
             o.addProperty("apparitions_vues", s.nesVus);
             o.addProperty("apparitions_vues_en_tournant", s.nesTour);
             o.addProperty("apparition_la_plus_proche", Math.round(s.nesPres * 10) / 10.0);
+            o.addProperty("rodeurs", s.rodeurs);
+            o.addProperty("rodeurs_de_face", s.rodeursFace);
+            o.addProperty("rodeurs_venus", s.rodeursArrives);
             JsonArray a = new JsonArray();
             s.parMinute.forEach(a::add);
             o.add("rencontres_minute_par_minute", a);
             note("MARCHE " + GSON.toJson(o));
             note(String.format(Locale.ROOT, "RÉUSSI : marche %s (%d joueur%s, %d blocs en %d min) : %d zombies vus, %d rencontrés à 24 blocs, %d qui l'ont visé, %d au contact, %d abattus ; %.1f autour en moyenne ; "
-                            + "plus long moment sans en voir : %d s ; %d apparitions, %d sous ses yeux, %d visibles en tournant la tête, la plus proche à %.1f blocs", s.g.nom, s.g.joueurs, s.g.joueurs > 1 ? "s" : "", Math.round(s.avance), fin / 1200, s.vus, s.rencontres, s.cibles, s.contacts, s.tues,
-                    (double) s.autour / Math.max(1, s.releves), s.pireSansRien / 20, s.nes, s.nesVus, s.nesTour, s.nesPres));
+                            + "plus long moment sans en voir : %d s ; %d apparitions, %d sous ses yeux, %d visibles en tournant la tête, la plus proche à %.1f blocs ; %d rôdeurs, %d venus", s.g.nom + suite, s.g.joueurs, s.g.joueurs > 1 ? "s" : "", Math.round(s.avance), fin / 1200, s.vus, s.rencontres, s.cibles, s.contacts, s.tues,
+                    (double) s.autour / Math.max(1, s.releves), s.pireSansRien / 20, s.nes, s.nesVus, s.nesTour, s.nesPres, s.rodeurs, s.rodeursArrives));
         }
         note("BILAN : marche finie, " + SUIVIS.size() + " groupes");
         ZombiesConfig.PEUPLEMENT_BOTS.set(false);
+        // les marcheurs s'en vont : une deuxième marche dans la même partie ne doit pas les trouver encore là
+        for (Suivi s : SUIVIS) for (Pilote p : s.bots) Bots.partir(p.id);
         actif = false;
+        fr.heralisz.utils.zombies.RodeurZombies.temoin = null;
         SUIVIS.clear();
         niveau(5);
     }

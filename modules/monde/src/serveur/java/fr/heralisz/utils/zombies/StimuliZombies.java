@@ -159,6 +159,7 @@ public final class StimuliZombies {
             ZombieSurvie z = en.zombie();
             if (z.isRemoved() || !z.isAlive() || z.getTarget() != null || z.level().getGameTime() - en.tick() > FILE_ATTENTE) continue;
             lances++;
+            RodeurZombies.lacher(z);
             if (envoyer(z, en.x(), en.y(), en.z(), facteur)) attires++;
         }
     }

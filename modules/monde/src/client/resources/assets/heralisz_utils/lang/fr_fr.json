@@ -443,5 +443,6 @@
   "heralisz_utils.lumiere.origine": "Le terrain garde son dessin d'origine.",
   "heralisz_utils.lumiere.oui": "oui",
   "heralisz_utils.lumiere.non": "non",
-  "heralisz_utils.zombies.cmd.stats.plus_long": "Plus long calcul isole : %s ; chemins de voisins impossibles a rejoindre : %s"
+  "heralisz_utils.zombies.cmd.stats.plus_long": "Plus long calcul isole : %s ; chemins de voisins impossibles a rejoindre : %s",
+  "heralisz_utils.zombies.cmd.stats.rodeur": "Rodeurs : %s partis, %s en route, %s arrives, %s ont vu quelqu'un, %s abandons ; personne ne pouvait venir : %s ; cible prise sans la voir : %s"
 }

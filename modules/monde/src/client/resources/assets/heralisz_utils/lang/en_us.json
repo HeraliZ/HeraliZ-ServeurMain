@@ -443,5 +443,6 @@
   "heralisz_utils.lumiere.origine": "The terrain keeps its original rendering.",
   "heralisz_utils.lumiere.oui": "on",
   "heralisz_utils.lumiere.non": "off",
-  "heralisz_utils.zombies.cmd.stats.plus_long": "Longest single path calculation: %s; neighbours' paths that could not be joined: %s"
+  "heralisz_utils.zombies.cmd.stats.plus_long": "Longest single path calculation: %s; neighbours' paths that could not be joined: %s",
+  "heralisz_utils.zombies.cmd.stats.rodeur": "Prowlers: %s sent, %s on their way, %s arrived, %s spotted someone, %s gave up; nobody could come: %s; target taken without seeing it: %s"
 }

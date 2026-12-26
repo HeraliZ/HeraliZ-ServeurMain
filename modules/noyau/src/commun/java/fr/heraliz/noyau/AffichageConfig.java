@@ -55,9 +55,9 @@ public final class AffichageConfig {
       FACES_PLEINES = b.comment("Images par seconde (26/12) : les faces sans trou des arbres et des meubles (troncs, planches) sont dessinées avec le terrain plein, plus vite ;",
             "même image. false = comme avant : à essayer si un meuble ou un tronc s'affiche mal. Chez un seul joueur : /lumiere pleines non.")
             .define("faces_pleines", true);
-      ZOMBIES_FONDU = b.comment("Zombies (26/12) : true = un zombie qui entre dans la distance d'affichage (38 blocs) apparaît en fondu sur une demi-seconde au lieu de",
+      ZOMBIES_FONDU = b.comment("Zombies (26/12) : true = un zombie qui entre dans la distance d'affichage (48 blocs) apparaît en fondu sur une demi-seconde au lieu de",
             "surgir d'un coup, surtout dans une lunette ; false = comme avant.")
-            .define("zombies_fondu", false);
+            .define("zombies_fondu", true);
       MORCEAUX_CACHES = b.comment("Images par seconde en ville (26/12) : les morceaux de carte entièrement cachés derrière des murs pleins ne sont plus envoyés à la carte",
             "graphique ; même image (prouvé en jeu : ci_fps26_5.json, ci_fps26_6.json), et rien n'est caché à moins de 32 blocs. false = tout est envoyé, comme",
             "avant : à mettre si un bout de mur, de sol ou d'immeuble disparaît. Chez un seul joueur : /lumiere caches non.")

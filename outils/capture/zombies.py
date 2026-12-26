@@ -73,14 +73,22 @@ vue += [{"console": FUSIL}, {"attendre": 60}, {"appui": "key.tacz.aim.desc", "ti
 vue += [{"console": "kill @e[type=heralisz_utils:zombie_survie]"}, {"console": "item replace entity @j weapon.mainhand with air"}, {"console": "gamemode spectator @j"}, {"attendre": 20}]
 fixes = [{"nom": n, "joueurs": k, "vitesse": 0, "points": [[x, z], [x + 4, z]]} for n, k, x, z in (("piste_seul", 1, 213.5, -786.5), ("foret_seul", 1, 520.0, 900.0), ("nationale_seul", 1, 726.7, -307.5), ("champ_a_cinq", 5, 1165.0, 1407.0),
                                                                                               ("rue_a_cinq", 5, -330.0, 1480.0))]
+# là où le rôdeur ne doit jamais venir : dans une base (posée juste avant), à vingt blocs d'une extraction ouverte
+fixes += [{"nom": "base_seul", "joueurs": 1, "vitesse": 0, "y": 70, "points": [[-322.5, 1107.5], [-318.5, 1107.5]]}, {"nom": "extraction_seul", "joueurs": 1, "vitesse": 0, "points": [[16.0, 1183.5], [20.0, 1183.5]]}]
 # deux zombies de front dans la même porte : corrections livrées, sans puis avec ceder_passage
 porte = [e for oui in (False, True) for e in [{"console": "bots zombies ceder " + str(oui).lower()}, {"attendre": 10}]
          + jouer(next(q for q in LIEUX if q["nom"] == "maison_etage"), "_cede" if oui else "_sans_ceder", False)] + [{"console": "bots zombies ceder true"}]
-immobiles = [{"console": "bots zombies marcher @j"}, {"attendre_niveau": 0, "max": 200}, {"attendre_niveau": 5, "max": 13000}, {"attendre": 20}]
-ecrire("ci_zombies_3.json", ["Distance d'affichage des zombies à l'œil nu et dans une lunette ; attente devant une base, un toit, une maison fermée, un joueur dans l'eau, corrections éteintes puis allumées ; deux zombies dans la même porte ; huit minutes de joueurs immobiles à découvert "
-                             "(où apparaissent les zombies, et sous leurs yeux ou non). Environ 25 minutes."],
+ecrire("ci_zombies_3.json", ["Distance d'affichage des zombies à l'œil nu et dans une lunette ; attente devant une base, un toit, une maison fermée, un joueur dans l'eau, corrections éteintes puis allumées ; deux zombies dans la même porte. Environ 17 minutes."],
        vue + [e for n in ("base", "toit", "maison_fermee", "plage_eau", "plage_bord") for oui in (False, True) for e in [{"console": "bots zombies corrections " + str(oui).lower()}, {"attendre": 10}]
-              + jouer(next(q for q in LIEUX if q["nom"] == n), "_apres" if oui else "_avant", False)] + porte + immobiles, 0, {"config/heraliz_banc/marche_zombies.json": {"minutes": 8, "groupes": fixes}}, {"heraliz_zombies-server.toml": {"vue_tour": "40"}})
+              + jouer(next(q for q in LIEUX if q["nom"] == n), "_apres" if oui else "_avant", False)] + porte, 0)
+
+# ---- le rôdeur : huit minutes de joueurs immobiles sans lui, puis avec lui, mêmes places de zombies ; dont un dans une base et un près d'une extraction ouverte
+immobiles = [{"attendre_niveau": 0, "max": 400}, {"attendre_niveau": 5, "max": 13000}, {"attendre": 60}]
+ecrire("ci_zombies_rodeur.json", ["Joueurs immobiles huit minutes sans le rôdeur puis huit minutes avec, dans la même partie : zombies rencontrés, plus long moment sans en voir, apparitions à la vue. Environ 22 minutes.",
+                                  "Attendu : des rencontres seulement avec le rôdeur ; aucun rôdeur pour base_seul ni extraction_seul ; dans zombies stats, « cible prise sans la voir : 0 »."],
+       [{"console": "extraction open prairie_bellerive 60"}] + jouer(next(q for q in LIEUX if q["nom"] == "base"), "_pose", False)
+       + [e for oui in (False, True) for e in [{"console": "bots zombies rodeur " + str(oui).lower()}, {"attendre": 10}, {"console": "bots zombies marcher @j"}] + immobiles + [{"console": "zombies stats"}, {"attendre": 20}]],
+       0, {"config/heraliz_banc/marche_zombies.json": {"minutes": 8, "groupes": fixes}})
 
 # ---- distance d'affichage (38, 48, 64 blocs) : images par seconde chez le joueur ; et l'apparition en fondu, image par image
 def endroit(nom, x, y, z, lacet, n):

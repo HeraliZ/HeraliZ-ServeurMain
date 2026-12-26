@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Distance d'affichage des zombies à l'œil nu et dans une lunette ; attente devant une base, un toit, une maison fermée, un joueur dans l'eau, corrections éteintes puis allumées ; deux zombies dans la même porte ; huit minutes de joueurs immobiles à découvert (où apparaissent les zombies, et sous leurs yeux ou non). Environ 25 minutes."
+  "Distance d'affichage des zombies à l'œil nu et dans une lunette ; attente devant une base, un toit, une maison fermée, un joueur dans l'eau, corrections éteintes puis allumées ; deux zombies dans la même porte. Environ 17 minutes."
  ],
  "options": {
   "carte": "carte-ile",
@@ -239,91 +239,6 @@
       ]
      }
     ]
-   },
-   "config/heraliz_banc/marche_zombies.json": {
-    "minutes": 8,
-    "groupes": [
-     {
-      "nom": "piste_seul",
-      "joueurs": 1,
-      "vitesse": 0,
-      "points": [
-       [
-        213.5,
-        -786.5
-       ],
-       [
-        217.5,
-        -786.5
-       ]
-      ]
-     },
-     {
-      "nom": "foret_seul",
-      "joueurs": 1,
-      "vitesse": 0,
-      "points": [
-       [
-        520.0,
-        900.0
-       ],
-       [
-        524.0,
-        900.0
-       ]
-      ]
-     },
-     {
-      "nom": "nationale_seul",
-      "joueurs": 1,
-      "vitesse": 0,
-      "points": [
-       [
-        726.7,
-        -307.5
-       ],
-       [
-        730.7,
-        -307.5
-       ]
-      ]
-     },
-     {
-      "nom": "champ_a_cinq",
-      "joueurs": 5,
-      "vitesse": 0,
-      "points": [
-       [
-        1165.0,
-        1407.0
-       ],
-       [
-        1169.0,
-        1407.0
-       ]
-      ]
-     },
-     {
-      "nom": "rue_a_cinq",
-      "joueurs": 5,
-      "vitesse": 0,
-      "points": [
-       [
-        -330.0,
-        1480.0
-       ],
-       [
-        -326.0,
-        1480.0
-       ]
-      ]
-     }
-    ]
-   }
-  },
-  "reglages": {
-   "heraliz_zombies-server.toml": {
-    "vue_tour": "40"
    }
   }
  },
@@ -896,20 +811,6 @@
   },
   {
    "console": "bots zombies ceder true"
-  },
-  {
-   "console": "bots zombies marcher @j"
-  },
-  {
-   "attendre_niveau": 0,
-   "max": 200
-  },
-  {
-   "attendre_niveau": 5,
-   "max": 13000
-  },
-  {
-   "attendre": 20
   },
   {
    "console": "bots zombies bilan"

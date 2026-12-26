@@ -361,6 +361,10 @@ public final class Bots {
                                     return o == null ? 0 : EssaiZombies.devant(o, IntegerArgumentType.getInteger(x, "nombre"), IntegerArgumentType.getInteger(x, "pres"),
                                             IntegerArgumentType.getInteger(x, "loin"));
                                 }))))))
+                        .then(Commands.literal("rodeur").then(Commands.argument("oui", BoolArgumentType.bool()).executes(x -> {
+                            MarcheZombies.rodeur(BoolArgumentType.getBool(x, "oui"));
+                            return 1;
+                        })))
                         .then(Commands.literal("ceder").then(Commands.argument("oui", BoolArgumentType.bool()).executes(x -> {
                             EssaiZombies.ceder(BoolArgumentType.getBool(x, "oui"));
                             return 1;

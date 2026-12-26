@@ -42,6 +42,9 @@ public final class ZombiesConfig {
             EXTRACTION_VIDE;
     public static final ForgeConfigSpec.DoubleValue PEUPLEMENT_NUIT, PEUPLEMENT_HORS_VUE, PEUPLEMENT_DEVANT, PEUPLEMENT_TICK_MAX, CHANCE_ESSAI, CAP_PAR_VALEUR,
             REGEN_NATURE, REGEN_VILLE, EXTRACTION_FACTEUR;
+    // rôdeur (voir RodeurZombies)
+    public static final ForgeConfigSpec.BooleanValue RODEUR;
+    public static final ForgeConfigSpec.IntValue RODEUR_DELAI, RODEUR_SEJOUR, RODEUR_MIN, RODEUR_MAX, RODEUR_TRAJET, RODEUR_ENSEMBLE;
     // bruit et sang (voir StimuliZombies)
     public static final ForgeConfigSpec.BooleanValue STIMULI;
     public static final ForgeConfigSpec.IntValue STIMULUS_TIR, STIMULUS_TIR_SILENCIEUX, STIMULUS_EXPLOSION, STIMULUS_SANG, STIMULUS_MAX,
@@ -195,19 +198,20 @@ public final class ZombiesConfig {
                 .defineInRange("ecart_interieur", 40, 0, 256);
         TEST_VUE = b.comment("Jamais d'apparition a un endroit qu'un joueur voit (rayon tire depuis ses yeux vers la tete et les pieds).")
                 .define("test_vue", true);
-        VUE_PORTEE = b.comment("Portee du test de vue (blocs).").defineInRange("vue_portee", 44, 16, 256);
+        VUE_PORTEE = b.comment("Portee du test de vue (blocs).").defineInRange("vue_portee", 54, 16, 256);
         VUE_TOUR = b.comment("26/12 : en deca de tant de blocs, jamais d'apparition a un endroit qu'un joueur verrait en tournant la tete (son jeu affiche",
-                        "les zombies jusqu'a 38 blocs : 40 suffit). 0 : comme avant, seulement ce qu'il a devant lui.")
-                .defineInRange("vue_tour", 40, 0, 96);
+                        "les zombies jusqu'a affichage : mettre deux blocs de plus). 0 : comme avant, seulement ce qu'il a devant lui.")
+                .defineInRange("vue_tour", 50, 0, 96);
         PEUPLEMENT_HORS_VUE = b.comment("Part des essais faits derriere ou sur les cotes du joueur.").defineInRange("part_hors_vue", 0.8, 0.0, 1.0);
         PEUPLEMENT_DEVANT = b.comment("26/12 : part des essais faits DEVANT un joueur qui marche, la ou il va (40 degres de chaque cote), a devant_min",
-                        "blocs au moins : son jeu n'affiche un zombie qu'a 38 blocs (spigot.yml 48, entity-broadcast-range-percentage 80 %),",
+                        "blocs au moins : son jeu n'affiche un zombie qu'a affichage blocs,",
                         "il ne peut donc pas le voir apparaitre. Le reste des essais : comme avant. 0 : comme avant (il les laissait derriere lui).")
                 .defineInRange("part_devant", 0.6, 0.0, 1.0);
-        DEVANT_MIN = b.defineInRange("devant_min", 46, 16, 160);
+        DEVANT_MIN = b.defineInRange("devant_min", 54, 16, 160);
         AFFICHAGE = b.comment("26/12 : jusqu'a combien de blocs le jeu d'un joueur affiche les zombies du peuplement (eux seuls). 0 : comme les autres monstres,",
-                        "38 blocs. Plus loin : plus de paquets et de dessin ; mettre aussi devant_min et vue_portee six blocs au-dela.")
-                .defineInRange("affichage", 0, 0, 96);
+                        "38 blocs (spigot.yml 48, entity-broadcast-range-percentage 80 %). Plus loin : plus de paquets ; mettre aussi devant_min et vue_portee",
+                        "six blocs au-dela, vue_tour deux. Au-dela de 50, le profil Performance des joueurs ne les dessine plus.")
+                .defineInRange("affichage", 48, 0, 96);
         MAX_AUTOUR = b.comment("Rien de neuf si deja tant de zombies HeraliZ a moins de max_autour_rayon blocs du joueur.")
                 .defineInRange("max_autour", 14, 0, 200);
         MAX_AUTOUR_RAYON = b.defineInRange("max_autour_rayon", 48, 16, 160);
@@ -224,6 +228,17 @@ public final class ZombiesConfig {
         PEUPLEMENT_REGLE = b.comment("true : rien tant que la regle doMobSpawning du monde est a false. false : peuplement quand meme",
                 "(la carte de construction l'avait a false).").define("suivre_doMobSpawning", false);
         PEUPLEMENT_BOTS = b.comment("true : les bots de charge (/bots) attirent aussi des zombies.").define("bots", false);
+        b.pop();
+        b.comment("Rodeur (26/12, choix du proprietaire) : quand un joueur reste au meme endroit sans croiser aucun zombie, un seul de ceux deja la vient",
+                "flaner pres de lui, sans le viser. Jamais un zombie de plus, ni plus fort, ni plus rapide ; jamais pour un joueur en vehicule, dans",
+                "une base, une zone VIP ou pres d'une extraction ouverte.").push("rodeur");
+        RODEUR = b.define("actif", true);
+        RODEUR_DELAI = b.comment("Secondes sans zombie a moins de 24 blocs en vue libre avant qu'il parte.").defineInRange("sans_zombie_secondes", 150, 20, 3600);
+        RODEUR_SEJOUR = b.comment("Le joueur est « reste au meme endroit » tant qu'il ne sort pas d'un cercle de tant de blocs.").defineInRange("rayon_sejour", 24, 4, 128);
+        RODEUR_MIN = b.comment("Il vient a cette distance du joueur, au moins (blocs)...").defineInRange("distance_min", 12, 4, 64);
+        RODEUR_MAX = b.comment("... et au plus.").defineInRange("distance_max", 16, 4, 64);
+        RODEUR_TRAJET = b.comment("Secondes au plus pour venir ; apres, il redevient un zombie ordinaire.").defineInRange("trajet_max_secondes", 60, 5, 600);
+        RODEUR_ENSEMBLE = b.comment("Rodeurs en route au plus en meme temps, sur toute la carte.").defineInRange("ensemble_max", 20, 0, 200);
         b.pop();
         b.comment("Bruit et sang (25/10) : tirs, explosions et joueurs blesses attirent les zombies HeraliZ proches qui n'ont pas de",
                 "cible (ils vont voir). Un seul calcul au moment du bruit, jamais a chaque tick ; tirs d'un meme tireur une fois par",

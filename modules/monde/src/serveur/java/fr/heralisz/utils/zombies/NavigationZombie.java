@@ -255,6 +255,22 @@ final class NavigationZombie extends GroundPathNavigation {
     }
 
     /**
+     * Va flâner jusqu'à un point ({@link RodeurZombies}) : recherche entière, vitesse normale ; un point plus loin que sa portée de suivi est
+     * approché par un bout de chemin dans sa direction. Puis la taille de recherche de son niveau d'IA est rétablie.
+     */
+    boolean flaner(double x, double y, double z) {
+        double dx = x - mob.getX(), dy = y - mob.getY(), dz = z - mob.getZ();
+        double d = Math.sqrt(dx * dx + dy * dy + dz * dz), portee = mob.getAttributeValue(Attributes.FOLLOW_RANGE) - 4.0, f = portee > 4.0 && d > portee ? portee / d : 1.0;
+        float avant = multiplicateur;
+        super.setMaxVisitedNodesMultiplier(1.0F);
+        try {
+            return moveTo(mob.getX() + dx * f, mob.getY() + dy * f, mob.getZ() + dz * f, 1.0);
+        } finally {
+            super.setMaxVisitedNodesMultiplier(avant);
+        }
+    }
+
+    /**
      * Va voir un point (bruit, {@link StimuliZombies}) avec une recherche de chemin bornée à {@code facteur} fois celle de
      * Minecraft (et jamais plus grande que celle de son niveau d'IA), puis rétablit la taille de son niveau d'IA.
      */

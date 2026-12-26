@@ -128,7 +128,7 @@ public final class IaZombies {
                 COMPTE[2]++;
             } else {
                 niveau(z, 40, chemins * 0.25F);
-                if (z.getTarget() == null && !z.getNavigation().isDone()) z.getNavigation().stop();
+                if (z.getTarget() == null && !z.getNavigation().isDone() && !RodeurZombies.enRoute(z)) z.getNavigation().stop();
                 COMPTE[3]++;
             }
         }

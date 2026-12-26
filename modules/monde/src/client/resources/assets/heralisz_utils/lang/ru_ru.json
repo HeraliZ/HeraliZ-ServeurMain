@@ -443,5 +443,6 @@
   "heralisz_utils.lumiere.origine": "Рельеф сохраняет исходную отрисовку.",
   "heralisz_utils.lumiere.oui": "вкл.",
   "heralisz_utils.lumiere.non": "выкл.",
-  "heralisz_utils.zombies.cmd.stats.plus_long": "Самый долгий расчёт пути: %s; пути соседей, к которым не удалось присоединиться: %s"
+  "heralisz_utils.zombies.cmd.stats.plus_long": "Самый долгий расчёт пути: %s; пути соседей, к которым не удалось присоединиться: %s",
+  "heralisz_utils.zombies.cmd.stats.rodeur": "Бродячие: отправлено %s, в пути %s, дошли %s, увидели кого-то %s, сдались %s; некому было прийти: %s; цель выбрана не видя её: %s"
 }

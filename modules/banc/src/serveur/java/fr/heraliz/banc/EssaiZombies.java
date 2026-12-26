@@ -151,12 +151,13 @@ final class EssaiZombies {
 
     /**
      * Distance d'affichage des zombies essayée ({@code /bots zombies affichage}) : tous ceux de la carte, et les suivants ; le peuplement suit (il ne
-     * les fait apparaître que plus loin). 0 : comme aujourd'hui, 38 blocs.
+     * les fait apparaître que plus loin). 0 : comme les autres monstres, 38 blocs.
      */
     static void affichage(MinecraftServer s, int blocs) {
         ZombiesConfig.AFFICHAGE.set(blocs);
         ZombiesConfig.VUE_PORTEE.set(blocs == 0 ? 44 : blocs + 6);
-        ZombiesConfig.DEVANT_MIN.set(blocs == 0 ? 46 : blocs + 8);
+        ZombiesConfig.VUE_TOUR.set(blocs == 0 ? 40 : blocs + 2);
+        ZombiesConfig.DEVANT_MIN.set(blocs == 0 ? 46 : blocs + 6);
         ZombiesConfig.APPARITION_MAX.set(Math.max(72, blocs + 14));
         int n = 0;
         for (Entity e : s.overworld().getAllEntities()) {
@@ -166,7 +167,7 @@ final class EssaiZombies {
             }
         }
         for (ServerPlayer p : s.overworld().players()) s.overworld().getChunkSource().move(p);   // ce que chacun voit est rejugé tout de suite
-        note("affichage " + (blocs == 0 ? "38 (comme aujourd'hui)" : String.valueOf(blocs)) + ", " + n + " zombies");
+        note("affichage " + (blocs == 0 ? "38 (comme les autres monstres)" : String.valueOf(blocs)) + ", " + n + " zombies");
     }
 
     /** {@code n} zombies devant ce joueur, entre {@code pres} et {@code loin} blocs, à 50 degrés de chaque côté de son regard (mesure des images par seconde). */

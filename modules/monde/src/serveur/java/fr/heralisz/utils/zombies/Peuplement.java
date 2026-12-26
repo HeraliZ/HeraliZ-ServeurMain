@@ -162,6 +162,7 @@ public final class Peuplement {
             extractionsLues = t;
             extractionsOuvertes(srv);
         }
+        if (ZombiesConfig.RODEUR.get()) for (ServerPlayer p : peuplants) RodeurZombies.passage(sl, p, tous, t, iv);
         double chance = ZombiesConfig.CHANCE_ESSAI.get() * (sl.isNight() ? ZombiesConfig.PEUPLEMENT_NUIT.get() : 1.0);
         int plafond = ZombiesConfig.PLAFOND_CARTE.get(), max = ZombiesConfig.PEUPLEMENT_MAX.get();
         int maxAutour = maxAutour(srv.getAverageTickTime());
@@ -203,6 +204,16 @@ public final class Peuplement {
                 && (ZombiesConfig.PEUPLEMENT_BOTS.get() || !p.getTags().contains("heraliz_bot"));
     }
 
+    /** Zombies du peuplement présents ({@link RodeurZombies}, quand il en cherche un). */
+    static Iterable<ZombieSurvie> peuples() {
+        return PEUPLES;
+    }
+
+    /** Essais automatiques seulement (banc) : toutes les places des lieux de nouveau libres, pour comparer deux parties égales. */
+    public static void placesNeuves() {
+        ReservesZombies.vider();
+    }
+
     /** Zombies suivis (pour /zombies stats). */
     static int suivis() {
         return PEUPLES.size();
@@ -224,7 +235,7 @@ public final class Peuplement {
     }
 
     /** Un centre d'extraction ouverte à moins de r blocs. */
-    private static boolean pres(double x, double z, double r) {
+    static boolean pres(double x, double z, double r) {
         if (r <= 0) return false;
         double r2 = r * r;
         for (double[] c : EXTRACTIONS) {
@@ -266,7 +277,7 @@ public final class Peuplement {
     }
 
     /** Un joueur (sauf spectateur) à moins de √d2 blocs, à plat. */
-    private static boolean proche(double x, double z, List<ServerPlayer> tous, double d2) {
+    static boolean proche(double x, double z, List<ServerPlayer> tous, double d2) {
         for (ServerPlayer p : tous) {
             if (p.isSpectator()) continue;
             double dx = p.getX() - x, dz = p.getZ() - z;
@@ -447,7 +458,7 @@ public final class Peuplement {
 
     // ------------------------------------------------------------------ zones VIP (HeraliZ Grades, fichier lu tel quel)
 
-    private static boolean dansVip(int x, int z) {
+    static boolean dansVip(int x, int z) {
         for (int[] b : vip) if (x >= b[0] && x < b[2] && z >= b[1] && z < b[3]) return true;
         return false;
     }
