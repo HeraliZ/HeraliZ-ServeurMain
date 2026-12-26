@@ -41,6 +41,8 @@ import org.lwjgl.glfw.GLFW;
  * ({@code monter_arme_en_main} de {@code heraliz_affichage-server.toml}, éteint par défaut : à couvert derrière une voiture, un clic droit pour
  * viser ne doit pas asseoir le joueur au volant). Réglage éteint, on monte arme en main par la touche « Interagir avec l'arme » de TaCZ (O),
  * qui connaît nos véhicules ({@code data/tacz/tags/entity_types/interact_key/whitelist.json} du module monde).</p>
+ * <p><b>Au spawn</b> (26/12), où l'on ne se bat pas : le clic droit va d'abord à tout ce qu'on vise (PNJ, caisses, machines du casino, borne de départ, table
+ * d'armurier). Avant, un joueur avec son pistolet en main (le premier objet du kit de départ) cliquait sur le Guide et ne faisait que viser. Rien pris : visée.</p>
  */
 public final class PortesEnMain {
    private PortesEnMain() {
@@ -76,13 +78,28 @@ public final class PortesEnMain {
       if (p == null || mc.level == null || mc.gameMode == null || mc.screen != null || mc.getOverlay() != null) return false;
       if (p.isSpectator() || p.isSecondaryUseActive() || p.isHandsBusy() || mc.getCameraEntity() != p) return false;
       if (!prendLeClic(p, p.getMainHandItem()) || ATerre.aTerreReanimation(p)) return false;
-      if (mc.hitResult instanceof EntityHitResult e) return vehicule(mc, p, e);
+      boolean spawn = mc.level.dimension().location().equals(SPAWN);
+      if (mc.hitResult instanceof EntityHitResult e) return spawn ? parler(mc, p, e) : vehicule(mc, p, e);
       if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return false;
-      if (!Portes.visee(mc.level, hit)) return false;
+      if (!spawn && !Portes.visee(mc.level, hit) && !recycleur(mc, hit)) return false;
       InteractionResult r = mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, hit);
       if (!r.consumesAction()) return false;
       if (r.shouldSwing()) p.swing(InteractionHand.MAIN_HAND);
       return true;
+   }
+
+   /** Le recycleur de la carte : il s'ouvre comme un conteneur de loot, arme en main (26/12 ; les conteneurs sont ouverts par HeraliZ Loot). */
+   private static boolean recycleur(Minecraft mc, BlockHitResult hit) {
+      ResourceLocation id = ForgeRegistries.BLOCKS.getKey(mc.level.getBlockState(hit.getBlockPos()).getBlock());
+      return id != null && id.getNamespace().equals("heraliz_quetes") && id.getPath().startsWith("recycleur");
+   }
+
+   private static final ResourceLocation SPAWN = new ResourceLocation("heralisz", "spawn");
+
+   /** Clic droit envoyé au personnage visé, comme avec une main vide ; vrai s'il l'a pris. */
+   private static boolean parler(Minecraft mc, LocalPlayer p, EntityHitResult hit) {
+      return !p.isPassenger() && (mc.gameMode.interactAt(p, hit.getEntity(), hit, InteractionHand.MAIN_HAND).consumesAction()
+            || mc.gameMode.interact(p, hit.getEntity(), InteractionHand.MAIN_HAND).consumesAction());
    }
 
    /** Clic droit envoyé au véhicule visé, comme avec une main vide : le serveur décide (portière, place, coffre, droits). */

@@ -175,6 +175,7 @@ def fouille_2():
     l += [c("clear @j"), c("item replace entity @j hotbar.2 with heraliz_composants:ferraille 5"), arme(0, "tacz:m1911", 0, "SEMI")]
     l += aller(-600.5, 65, 1532.5, 90, 31, 260) + main_vide() + [{"viser_bloc": "heraliz_quetes:recycleur_carte", "rayon": 5}, a(4), photo("f50_recycleur"), CLIC, {"attendre_ecran": "EcranRecycleur", "max": 80},
           a(20), photo("f51_recycleur_ouvert"), {"prendre": 2, "poser": True}, a(20), photo("f52_recycleur_rempli"), {"widgets": True}, a(400), photo("f53_recycle"), {"contenu": "recycleur"}, {"prendre": 9}, a(10)] + FERMER
+    l += [arme(0, "tacz:ak47", 30), a(8), {"case": 0}, a(20), {"viser_bloc": "heraliz_quetes:recycleur_carte", "rayon": 5}, a(4), CLIC, {"attendre_ecran": "EcranRecycleur", "max": 60}, photo("f53b_arme_en_main")] + FERMER
     l += [{"etat": "après le recycleur"}, c("bourse donner @j 120"), a(20), {"etat": "avec une bourse"}, photo("f54_bourse")]
     ecrire("ci_vie_2_fouille", "Première heure (2) : douze meubles et conteneurs fouillés en ville, au village et à l'aérodrome, porte, arme trouvée vide puis rechargée, faim, soin, zombie, recycleur de la carte.",
            {"difficulte": "easy"}, l)
