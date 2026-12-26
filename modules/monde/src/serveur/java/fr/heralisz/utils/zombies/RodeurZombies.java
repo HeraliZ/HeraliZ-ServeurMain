@@ -125,6 +125,11 @@ public final class RodeurZombies {
         return Peuplement.pres(x, z, ZombiesConfig.EXTRACTION_RAYON.get()) || Peuplement.dansVip(Mth.floor(x), Mth.floor(z)) || Peuplement.claimCrac(sl, ou);
     }
 
+    /** Essais automatiques (banc) : ce joueur est-il là où aucun rôdeur ne part pour lui ? */
+    public static boolean protege(ServerPlayer p) {
+        return interdit(p.serverLevel(), p.getX(), p.getZ(), p.blockPosition());
+    }
+
     private static void partir(ServerLevel sl, ServerPlayer p, List<ServerPlayer> tous, int t) {
         List<ServerPlayer> groupe = new ArrayList<>(), autres = new ArrayList<>();
         for (ServerPlayer q : tous) {

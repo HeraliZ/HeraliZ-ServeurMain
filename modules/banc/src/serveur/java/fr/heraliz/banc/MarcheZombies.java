@@ -134,6 +134,7 @@ final class MarcheZombies {
                 return;
             }
         }
+        note("rôdeur d'un joueur hors des groupes (" + p.getGameProfile().getName() + ") à " + t / 20 + " s : " + x);
     }
 
     private static MinecraftServer srv;
@@ -189,6 +190,7 @@ final class MarcheZombies {
             note("RATÉ : config/heraliz_banc/" + fichier + ".json illisible (" + ex + ")");
             return false;
         }
+        EssaiZombies.liberer();
         srv = s;
         observateur = obs;
         SUIVIS.clear();
@@ -518,6 +520,9 @@ final class MarcheZombies {
             o.addProperty("apparitions_vues", s.nesVus);
             o.addProperty("apparitions_vues_en_tournant", s.nesTour);
             o.addProperty("apparition_la_plus_proche", Math.round(s.nesPres * 10) / 10.0);
+            ServerPlayer un = s.bots.get(0).joueur;
+            boolean protege = un != null && fr.heralisz.utils.zombies.RodeurZombies.protege(un);
+            o.addProperty("rodeur_interdit_ici", protege);
             o.addProperty("rodeurs", s.rodeurs);
             o.addProperty("rodeurs_de_face", s.rodeursFace);
             o.addProperty("rodeurs_venus", s.rodeursArrives);
@@ -526,8 +531,8 @@ final class MarcheZombies {
             o.add("rencontres_minute_par_minute", a);
             note("MARCHE " + GSON.toJson(o));
             note(String.format(Locale.ROOT, "RÉUSSI : marche %s (%d joueur%s, %d blocs en %d min) : %d zombies vus, %d rencontrés à 24 blocs, %d qui l'ont visé, %d au contact, %d abattus ; %.1f autour en moyenne ; "
-                            + "plus long moment sans en voir : %d s ; %d apparitions, %d sous ses yeux, %d visibles en tournant la tête, la plus proche à %.1f blocs ; %d rôdeurs, %d venus", s.g.nom + suite, s.g.joueurs, s.g.joueurs > 1 ? "s" : "", Math.round(s.avance), fin / 1200, s.vus, s.rencontres, s.cibles, s.contacts, s.tues,
-                    (double) s.autour / Math.max(1, s.releves), s.pireSansRien / 20, s.nes, s.nesVus, s.nesTour, s.nesPres, s.rodeurs, s.rodeursArrives));
+                            + "plus long moment sans en voir : %d s ; %d apparitions, %d sous ses yeux, %d visibles en tournant la tête, la plus proche à %.1f blocs ; %d rôdeurs, %d venus%s", s.g.nom + suite, s.g.joueurs, s.g.joueurs > 1 ? "s" : "", Math.round(s.avance), fin / 1200, s.vus, s.rencontres, s.cibles, s.contacts, s.tues,
+                    (double) s.autour / Math.max(1, s.releves), s.pireSansRien / 20, s.nes, s.nesVus, s.nesTour, s.nesPres, s.rodeurs, s.rodeursArrives, protege ? " ; aucun rôdeur permis ici" : ""));
         }
         note("BILAN : marche finie, " + SUIVIS.size() + " groupes");
         ZombiesConfig.PEUPLEMENT_BOTS.set(false);

@@ -90,6 +90,16 @@ ecrire("ci_zombies_rodeur.json", ["Joueurs immobiles huit minutes sans le rôdeu
        + [e for oui in (False, True) for e in [{"console": "bots zombies rodeur " + str(oui).lower()}, {"attendre": 10}, {"console": "bots zombies marcher @j"}] + immobiles + [{"console": "zombies stats"}, {"attendre": 20}]],
        0, {"config/heraliz_banc/marche_zombies.json": {"minutes": 8, "groupes": fixes}})
 
+# ---- le rôdeur et les bases : un joueur dans sa base (avec une vraie armoire, les bases des bots n'en ont pas), seul, puis avec un autre joueur dehors à 26 blocs
+DANS = {"nom": "dans_sa_base", "joueurs": 1, "vitesse": 0, "y": 70, "points": [[-322.5, 1107.5], [-318.5, 1107.5]]}
+TEMOIN = {"nom": "temoin_piste", "joueurs": 1, "vitesse": 0, "points": [[213.5, -786.5], [217.5, -786.5]]}
+DEHORS = {"nom": "dehors_a_26_blocs", "joueurs": 1, "vitesse": 0, "points": [[-298.0, 1098.5], [-294.0, 1098.5]]}
+ecrire("ci_zombies_rodeur_base.json", ["Le rôdeur et les bases. Première partie : un joueur seul dans sa base (armoire posée), un témoin en plein champ. Deuxième partie : le même, et un autre joueur dehors à 26 blocs. Environ 17 minutes.",
+                                       "Attendu : aucun rôdeur pour dans_sa_base (« aucun rôdeur permis ici »), aucun joueur hors des groupes, deux ou trois pour le témoin et pour celui de dehors."],
+       jouer(next(q for q in LIEUX if q["nom"] == "base"), "_pose", False) + [{"console": "bots zombies armoire -323 70 1107"}, {"attendre": 20}, {"console": "bots zombies rodeur true"}, {"attendre": 10}]
+       + [{"console": "bots zombies marcher @j marche_base"}] + immobiles + [{"console": "zombies stats"}, {"attendre": 20}] + [{"console": "bots zombies marcher @j marche_voisin"}] + immobiles,
+       0, {"config/heraliz_banc/marche_base.json": {"minutes": 7, "groupes": [DANS, TEMOIN]}, "config/heraliz_banc/marche_voisin.json": {"minutes": 7, "groupes": [DANS, DEHORS]}})
+
 # ---- distance d'affichage (38, 48, 64 blocs) : images par seconde chez le joueur ; et l'apparition en fondu, image par image
 def endroit(nom, x, y, z, lacet, n):
     """n zombies de 20 à 75 blocs devant le joueur ; chaque distance mesurée trois fois, dans la même partie"""

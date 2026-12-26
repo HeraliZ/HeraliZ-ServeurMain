@@ -231,6 +231,39 @@ final class EssaiZombies {
         return etat != Etat.RIEN;
     }
 
+    /** Le bot des lieux s'en va : il comptait comme un joueur de plus, resté à son dernier lieu, pendant une marche (rôdeurs venus pour lui, 26/12). */
+    static void liberer() {
+        if (etat != Etat.RIEN || pilote == null) return;
+        Bots.partir(pilote.id);
+        pilote = null;
+    }
+
+    /**
+     * Pose une armoire (claim) dans la base de l'essai, près de {@code c} ({@code /bots zombies armoire}) : les bases des bots n'en ont pas, et sans
+     * elle ce n'est la base de personne pour le serveur.
+     */
+    static boolean armoire(MinecraftServer s, BlockPos c) {
+        ServerLevel lv = s.overworld();
+        for (BlockPos p : BlockPos.withinManhattan(c, 4, 2, 4)) {   // les plus proches d'abord
+            if (p.getX() == c.getX() && p.getZ() == c.getZ() || !lv.getBlockState(p).isAir() || !lv.getBlockState(p.above()).isAir()
+                    || lv.getBlockState(p.below()).isAir() || lv.canSeeSky(p)) continue;
+            BlockPos ou = p.immutable();
+            try {
+                Block b = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(new net.minecraft.resources.ResourceLocation("crac", "claim_block"));
+                lv.setBlock(ou, b.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                Class.forName("fr.heraliz.crac.claim.ClaimManager").getMethod("addClaim", ServerLevel.class, BlockPos.class, java.util.UUID.class, int.class)
+                        .invoke(null, lv, ou, java.util.UUID.randomUUID(), 1);
+                note("armoire posée en " + ou.toShortString());
+                return true;
+            } catch (ReflectiveOperationException | RuntimeException ex) {
+                note("RATÉ : armoire pas posée (" + ex + ")");
+                return false;
+            }
+        }
+        note("RATÉ : pas de place pour une armoire près de " + c.toShortString());
+        return false;
+    }
+
     static void oublier() {
         etat = Etat.RIEN;
         pilote = null;

@@ -345,7 +345,13 @@ public final class Bots {
                         // combien un joueur en rencontre : des bots marchent dix minutes sur l'île
                         .then(Commands.literal("marcher").executes(x -> MarcheZombies.lancer(x.getSource().getServer(), "", "marche_zombies") ? 1 : 0)
                                 .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> MarcheZombies.lancer(x.getSource().getServer(),
-                                        StringArgumentType.getString(x, "observateur"), "marche_zombies") ? 1 : 0)))
+                                        StringArgumentType.getString(x, "observateur"), "marche_zombies") ? 1 : 0)
+                                        // d'autres groupes que ceux de marche_zombies.json : config/heraliz_banc/<fichier>.json
+                                        .then(Commands.argument("fichier", StringArgumentType.word()).executes(x -> MarcheZombies.lancer(x.getSource().getServer(),
+                                                StringArgumentType.getString(x, "observateur"), StringArgumentType.getString(x, "fichier")) ? 1 : 0))))
+                        .then(Commands.literal("armoire").then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("y", IntegerArgumentType.integer())
+                                .then(Commands.argument("z", IntegerArgumentType.integer()).executes(x -> EssaiZombies.armoire(x.getSource().getServer(), new net.minecraft.core.BlockPos(
+                                        IntegerArgumentType.getInteger(x, "x"), IntegerArgumentType.getInteger(x, "y"), IntegerArgumentType.getInteger(x, "z"))) ? 1 : 0)))))
                         // ce que coûtent 100, 400, 1 000 zombies éveillés, ou les soldats
                         .then(Commands.literal("cout").executes(x -> MarcheZombies.lancer(x.getSource().getServer(), "", "cout_zombies") ? 1 : 0)
                                 .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> MarcheZombies.lancer(x.getSource().getServer(),
