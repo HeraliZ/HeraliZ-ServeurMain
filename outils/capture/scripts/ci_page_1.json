@@ -1,0 +1,464 @@
+{
+ "_lisez_moi": "Photos de l'île pour la page du propriétaire (26/12), prises aux points de vue des ci_ile_*.json, partie 1 sur 4.",
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 496.0 70.95 396.0 274 -16"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 496.0 0 396.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 274 -16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    274,
+    -16
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_avenue_sous_la_tour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 394.0 72.58 330.0 190 -12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 394.0 0 330.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 190 -12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    190,
+    -12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_rue_des_tilleuls"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 470.0 102.38 372.0 170 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    170,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_vue_sur_la_riviere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 358.7 85.98 413.3 45 12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    45,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_bibliotheque"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -352.0 70.83 1546.0 270 -12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -352.0 0 1546.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 -12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    -12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_arbre_tombe"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -150.0 66.70 1446.0 178 -38"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -150.0 0 1446.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 178 -38"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    178,
+    -38
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_pont_des_tours"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -738.0 77.70 812.0 92 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -738.0 0 812.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 92 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    92,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_montee_nord"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -826.0 85.33 872.0 180 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -826.0 0 872.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_mairie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 168.0 73.70 476.0 150 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 168.0 0 476.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 150 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    150,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_quai"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -724.0 76.45 -950.0 200 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -724.0 0 -950.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    200,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_grand_hotel"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -790.0 74.08 -939.0 0 -12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -790.0 0 -939.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    -12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_escalier_de_la_gare"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1152.0 69.58 285.0 270 -5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1152.0 0 285.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 -5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    -5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_porte_ouest"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1211.5 75.00 142.0 180 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_caravanserail"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1331.0 81.08 -160.0 180 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1331.0 0 -160.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "marbois_eglise"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1398.0 66.08 466.0 90 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "port_quais_quai_ouest"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -47.9 75.58 254.5 20 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -47.9 0 254.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 20 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    20,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_les_etangs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 629.5 82.08 720.5 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 629.5 0 720.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_montoire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1300.0 71.33 289.0 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1300.0 0 289.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_place_du_puits"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1105.0 131.08 1216.5 274 -9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    274,
+    -9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "chateau_chateau_cour"
+  }
+ ]
+}
