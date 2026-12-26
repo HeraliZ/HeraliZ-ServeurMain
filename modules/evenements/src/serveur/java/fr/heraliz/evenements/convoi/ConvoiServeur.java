@@ -541,14 +541,16 @@ public final class ConvoiServeur {
         return sol(k, -etat.membres[k].type.arriere - recul, cote);
     }
 
-    /** Étape demandée par le staff : au premier endroit permis devant lui. Faux : déjà arrêté, ou plus aucun endroit avant la fin. */
-    public boolean etape() {
-        if (phase != Phase.ROULE) return false;
+    /** Étape demandée par le staff : au premier endroit permis devant lui. Null : c'est fait ; sinon, pourquoi pas. */
+    @Nullable
+    public String etape() {
+        if (phase == Phase.VAINCU) return "Convoi déjà vaincu : il ne repart plus.";
+        if (phase != Phase.ROULE) return "Le convoi est déjà à l'arrêt, ou en train de freiner.";
         long t = niveau.getGameTime();
         double v = etat.allure.vitesse(t), a = etat.trajet.arretApres(etat.trajet.metres(etat.allure.en(t) + v * v / (2 * FREIN) + v * 6));
-        if (a < 0) return false;
+        if (a < 0) return "Plus aucun endroit où s'arrêter avant la fin du trajet.";
         etapes.addFirst(a);
-        return true;
+        return null;
     }
 
     /** Cap du camion (degrés de Minecraft). */

@@ -485,6 +485,8 @@ y a de butin ; on fouille les corps, jamais les armes.
   dégâts réduits, fumigène, et le convoi s'en va.
 - **Véhicules** : 700 (4×4), 900 (camion), 2 200 (blindé) points de vie ; une balle compte pour un quart sur le blindé, un explosif pour trois. Détruits
   seulement à l'arrêt ; détruit, son tireur se tait et le convoi ne repart plus.
+- **Difficulté visée** (calcul hors jeu avec les vrais réglages, tenue Rare, fusil d'assaut Rare, à 40 blocs derrière un muret) : la patrouille se fait seul en une à deux
+  minutes ; le convoi à deux ; le blindé à trois ou quatre, un joueur seul y tient environ 75 s ; avec le minigun, à quatre.
 - **Cargaison** : posée derrière le camion à chaque arrêt, fermée tant qu'un soldat est debout (« Caisse verrouillée · 5 soldats encore debout »), reprise s'il
   repart. Vaincu : elle s'ouvre pour tous, 12 min au moins. Valeur moyenne à la revente (tables du 26/12) : patrouille 510 hérals, convoi 720, blindé 1 130, contre 665 pour un
   largage et 1 120 pour un hélicoptère. L'objet d'événement est dans le coffre T7 ; sans coffre T7, sur le corps du chef.
@@ -494,6 +496,9 @@ y a de butin ; on fouille les corps, jamais les armes.
   jamais gagnée reste scellée jusqu'à sa disparition.
 - **Réglages** : `serveur/config/heraliz_evenements/convoi.json` et `soldats.json` (vie, dégâts, adresse, armes, butin des corps, garde-fous), relus par
   `/recharger evenements`.
+- **Affichage** : modèles faits par `modules/evenements/outils/convoi` (`cuire.py` : la forme de jeu et ses passes ; `composer.py` : l'image), chargés au premier
+  convoi vu, dans la carte graphique. Par véhicule, roues comprises : moins de 2 500 faces de près, 490 au-delà de 48 blocs ; cabine et soldats assis seulement à
+  moins de 26 blocs ; une image de 11 Mo. Un nouveau véhicule garde ces limites.
 - **Soldats** (`fr.heraliz.evenements.soldats`) : brique commune au convoi, à la plateforme et au cargo (`Escouades.creer`). Ils tirent de vraies balles TaCZ, ne
   blessent que leurs cibles et les zombies, ne cassent rien, ne donnent pas le marquage de combat PvP. Un soldat coincé est ramené à son poste, puis compté mort.
 - **À vérifier en jeu** : le convoi passe sans à-coups ; les trois tailles ; attaque en marche puis à l'arrêt ; caisse fermée, puis ouverte ; corps fouillés ; mort d'un

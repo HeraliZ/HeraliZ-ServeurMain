@@ -36,6 +36,8 @@ public final class Outils {
     private static final DateTimeFormatter HEURE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(PARIS);
     /** Côté d'un secteur de la carte M (grille de 500 m depuis le coin nord-ouest de la bordure du monde). */
     private static final int SECTEUR = 500;
+    /** Côté de l'île (sa bordure, centrée sur 0 0). */
+    private static final int ILE = 4500;
     @Nullable
     static Path dossier;
 
@@ -71,8 +73,11 @@ public final class Outils {
     /** Secteur de la carte M (« C4 ») d'un point : colonnes A, B… d'ouest en est, lignes 1, 2… du nord au sud. */
     public static String secteur(ServerLevel level, double x, double z) {
         WorldBorder b = level.getWorldBorder();
-        int col = (int) Math.max(0, Math.floor((x - b.getMinX()) / SECTEUR));
-        int lig = (int) Math.max(0, Math.floor((z - b.getMinZ()) / SECTEUR)) + 1;
+        // bordure jamais réglée (serveur d'essai : 60 millions de blocs) : le cadre de l'île (serveur/commandes/ile_24dec.txt), sinon « secteur Z5999660001 »
+        boolean reglee = b.getSize() <= 20_000;
+        double ouest = reglee ? b.getMinX() : -ILE / 2.0, nord = reglee ? b.getMinZ() : -ILE / 2.0;
+        int col = (int) Math.max(0, Math.floor((x - ouest) / SECTEUR));
+        int lig = (int) Math.max(0, Math.floor((z - nord) / SECTEUR)) + 1;
         return (col < 26 ? String.valueOf((char) ('A' + col)) : "Z" + col) + lig;
     }
 

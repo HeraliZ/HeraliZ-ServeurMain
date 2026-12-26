@@ -19,7 +19,7 @@ def camion(P):
     percer(coq,out,.009); groupe('verre')
     for t in (1,-1): solide([q(t,a_,b_,-.018) for a_,b_ in g],[(0,1,2,3)],P['miroir'],0)
     for Q in PB: solide([p(a_,b_,-.018) for a_,b_ in Q],[(0,1,2,3)],P['miroir'],0)
-    groupe('caisse'); a=len(PIECES); poste(P,W)
+    groupe('caisse'); a=len(PIECES); groupe('dedans'); poste(P,W); groupe('caisse')
     for o in PIECES[a:]: o.matrix_world=Matrix.Translation((2.98,0,.60 if False else .56))@o.matrix_world
     boite(2.03,-W+.06,1.355,3.75,W-.06,1.365,P['tapis'],0)
     for t in (1,-1):

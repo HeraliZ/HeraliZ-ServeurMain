@@ -107,7 +107,7 @@ final class Plateforme implements Evenement {
     @Override
     public String refus(MinecraftServer server) {
         String reseau = fr.heralisz.utils.train.TrainServeur.donnees(server).reseau;
-        if (!Trajets.reseau().equals(reseau)) return "places faites pour une autre version de la carte";
+        if (!Trajets.reseau().equals(reseau)) return "plateforme introuvable sur cette carte (places de « " + Trajets.reseau() + " », ici « " + reseau + " »)";
         if (GARDES.isEmpty()) return "plateforme.json sans gardes";
         for (ServerPlayer p : server.overworld().players()) if (!p.isSpectator() && zone.inflate(30).contains(p.position())) return "un joueur est deja sur la plateforme";
         return null;

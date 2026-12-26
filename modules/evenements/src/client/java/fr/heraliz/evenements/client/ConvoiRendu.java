@@ -53,6 +53,9 @@ final class ConvoiRendu {
                     {-2.4f, 1.15f, -0.86f, -90}, {-1.6f, 1.15f, 0.86f, 90}},
             {}};
 
+    /** Distances (blocs) : cabine et soldats assis dessinés en deçà ; version légère et vitres pleines au-delà. */
+    private static final double CABINE = 26, LOIN = 48;
+
     static void vider() {
         ModeleVehicule.vider();
         ModeleSoldat.vider();
@@ -89,7 +92,8 @@ final class ConvoiRendu {
         Vehicule q = m.type;
         e.placer(i, t, P, T);
         double dx = P.x - cam.x, dy = P.y - cam.y, dz = P.z - cam.z, d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 > portee * portee || vitres && d2 > 96 * 96) return;
+        boolean loin = d2 > LOIN * LOIN;
+        if (d2 > portee * portee || vitres && loin) return;
         if (!champ.isVisible(new AABB(P.x - 5.5, P.y - 1, P.z - 5.5, P.x + 5.5, P.y + 5, P.z + 5.5))) return;
         ModeleVehicule modele = ModeleVehicule.de(q.nom);
         BlockPos bp = BlockPos.containing(P.x, P.y + 2.2, P.z);
@@ -102,7 +106,7 @@ final class ConvoiRendu {
         if (detruit) G.translate(0, -0.16f, 0).rotateX(0.045f).rotateZ(-0.03f);
         else G.translate(0, (float) (tremble * 2), 0).rotateZ((float) (elan * 3.2 + tremble)).rotateX((float) (tremble * 0.8 - P.braquage * v * 0.12));
         S.set(G);
-        if (vitres && d2 < 64 * 64) {                                         // ombre au sol, avant les vitres
+        if (vitres) {                                         // ombre au sol, avant les vitres
             Tampons.lier(OMBRE, true);
             Tampons.lumiere(15, 15);
             Tampons.matiere(2, 0, 0);
@@ -113,22 +117,25 @@ final class ConvoiRendu {
         Tampons.matiere(vitres ? 1 : 0, detruit ? 1 : 0, 0);
         boolean nuit = !detruit && !e.alerte && (jour < 0.55f || ciel < 6);
         for (ModeleVehicule.Groupe g : modele.groupes) {
-            if (g.nom().equals("verre") != vitres || g.nom().equals("roue")) continue;
+            boolean verre = g.nature == ModeleVehicule.VERRE;
+            if (g.nature == ModeleVehicule.ROUE || g.loin != loin && !verre || verre != vitres && !(verre && loin) || g.nature == ModeleVehicule.DEDANS && d2 > CABINE * CABINE) continue;
             Matrix4f mg = G;
-            boolean lampe = nuit && g.nom().equals("phare") || g.nom().equals("feu") && !detruit && (nuit || elan < -1e-4);
-            if (g.nom().equals("tourelle")) {
+            boolean lampe = nuit && g.nature == ModeleVehicule.PHARE || g.nature == ModeleVehicule.FEU && !detruit && (nuit || elan < -1e-4);
+            if (g.nature == ModeleVehicule.TOURELLE) {
                 float cap = 0;
                 if (m.tireur != 0 && l.getEntity(m.tireur) instanceof LivingEntity x) cap = Mth.wrapDegrees(Mth.rotLerp(partiel, x.yHeadRotO, x.yHeadRot) - P.lacet());
                 else if (detruit) cap = 37;
-                mg = TOURELLE.set(G).translate(g.px(), g.py(), g.pz()).rotateY(-cap * Mth.DEG_TO_RAD).translate(-g.px(), -g.py(), -g.pz());
+                mg = TOURELLE.set(G).translate(g.px, g.py, g.pz).rotateY(-cap * Mth.DEG_TO_RAD).translate(-g.px, -g.py, -g.pz);
             }
             if (lampe) Tampons.lumiere(15, 15);
-            Tampons.dessiner(g.tampon(), mg, projection);
+            if (verre && loin) Tampons.matiere(3, detruit ? 1 : 0, 0);        // de loin : vitre pleine et sombre, avec le reste
+            Tampons.dessiner(g.tampon, mg, projection);
+            if (verre && loin) Tampons.matiere(0, detruit ? 1 : 0, 0);
             if (lampe) Tampons.lumiere(bloc, ciel);
         }
         if (vitres) return;
         for (ModeleVehicule.Groupe g : modele.groupes) {
-            if (!g.nom().equals("roue")) continue;
+            if (g.nature != ModeleVehicule.ROUE || g.loin != loin) continue;
             float angle = (float) (s / q.rayonRoue);
             for (int r = 0; r < q.roues.length; r++) {
                 for (int c = -1; c <= 1; c += 2) {
@@ -136,11 +143,11 @@ final class ConvoiRendu {
                     if (r == 0 || q == Vehicule.BLINDE && r == 1) G.rotateY((float) -P.braquage * (r == 0 ? 1 : 0.6f));
                     if (c > 0) G.rotateY((float) Math.PI).rotateZ(angle);
                     else G.rotateZ(-angle);
-                    Tampons.dessiner(g.tampon(), G, projection);
+                    Tampons.dessiner(g.tampon, G, projection);
                 }
             }
         }
-        if (detruit || m.aBord <= 0 || d2 > 56 * 56) return;
+        if (detruit || m.aBord <= 0 || d2 > CABINE * CABINE) return;
         // les soldats assis, vus par les vitres
         float[][] l2 = SIEGES[q.ordinal()];
         Tampons.matiere(0, 0, 0);

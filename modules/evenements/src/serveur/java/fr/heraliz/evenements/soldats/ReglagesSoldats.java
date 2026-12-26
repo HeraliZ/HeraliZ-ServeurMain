@@ -52,7 +52,7 @@ public final class ReglagesSoldats {
 
     /** Garde-fous. Durées en secondes, distances en blocs. */
     static int coinceS = 20, perduS = 90, harceleS = 20, oubliS = 60, corpsMinutes = 8, grenadeS = 20;
-    static double porteeMax = 90, partLoin = 0.25, groupe = 20, laisse = 18, degatsZombies = 9, chuteDegats = 0.5, grenadeDegats = 9, grenadeRayon = 4.5;
+    static double porteeMax = 90, partLoin = 0.25, groupe = 0, laisse = 18, degatsZombies = 9, chuteDegats = 0.5, grenadeDegats = 9, grenadeRayon = 4.5;
     static boolean teteCompte;
 
     static Difficulte difficulte(String nom) {
@@ -130,7 +130,7 @@ public final class ReglagesSoldats {
         grenadeS = (int) reel(g, "grenade_s", 20, 1, 600);
         porteeMax = reel(g, "portee_max", 90, 8, 512);
         partLoin = reel(g, "part_loin", 0.25, 0, 1);
-        groupe = reel(g, "groupe", 20, 0, 200);
+        groupe = reel(g, "groupe", 0, 0, 200);
         laisse = reel(g, "laisse", 18, 2, 128);
         degatsZombies = reel(g, "degats_zombies", 9, 0, 1000);
         chuteDegats = reel(g, "degats_de_loin", 0.5, 0, 1);
@@ -260,7 +260,7 @@ public final class ReglagesSoldats {
         g.addProperty("part_loin", 0.25);
         g.addProperty("harcele_s", 20);
         g.addProperty("oubli_s", 60);
-        g.addProperty("groupe", 20);
+        g.addProperty("groupe", 0);
         g.addProperty("laisse", 18);
         g.addProperty("degats_zombies", 9);
         g.addProperty("degats_de_loin", 0.5);

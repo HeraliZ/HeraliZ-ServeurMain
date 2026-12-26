@@ -15,10 +15,28 @@ import java.util.Map;
 /**
  * Modèle d'un véhicule : {@code vehicules/<nom>.bin}, écrit par {@code modules/evenements/outils/convoi/cuire.py}. « HZV1 »,
  * nombre de groupes, puis par groupe : nom, pivot (3 nombres), nombre de points, points de 24 octets (place, image, normale).
- * Groupes : caisse, tourelle (tourne autour de son pivot), roue (une seule, au centre), phare, feu, verre (vitres, en dernier).
+ * Groupes : caisse, tourelle (tourne autour de son pivot), roue (une seule, au centre), phare, feu, verre (vitres, en dernier), dedans (cabine),
+ * et la version légère : loin, loin_tourelle, loin_roue. Moins de 2 500 faces de près, 500 au plus de loin, roues comprises.
  */
 final class ModeleVehicule {
-    record Groupe(String nom, float px, float py, float pz, VertexBuffer tampon) {
+    static final int CAISSE = 0, TOURELLE = 1, ROUE = 2, PHARE = 3, FEU = 4, VERRE = 5, DEDANS = 6;
+    private static final List<String> NATURES = List.of("caisse", "tourelle", "roue", "phare", "feu", "verre", "dedans");
+
+    static final class Groupe {
+        final int nature;
+        /** Version légère, dessinée au-delà de 48 blocs (« loin », « loin_tourelle », « loin_roue »). */
+        final boolean loin;
+        final float px, py, pz;
+        final VertexBuffer tampon;
+
+        Groupe(String nom, float px, float py, float pz, VertexBuffer tampon) {
+            this.loin = nom.startsWith("loin");
+            this.nature = Math.max(0, NATURES.indexOf(loin ? nom.substring(Math.min(nom.length(), 5)) : nom));
+            this.px = px;
+            this.py = py;
+            this.pz = pz;
+            this.tampon = tampon;
+        }
     }
 
     final List<Groupe> groupes = new ArrayList<>();

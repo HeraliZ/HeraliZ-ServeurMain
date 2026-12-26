@@ -19,7 +19,7 @@ import org.joml.Matrix4f;
 
 /**
  * Un soldat debout, en marche, accroupi, qui vise ou recharge (26/12). Six morceaux déjà dans la carte graphique, une matrice
- * chacun ; au-delà de 26 blocs, la version légère. Son arme est la vraie arme TaCZ, dessinée par TaCZ.
+ * chacun ; au-delà de 18 blocs, la version légère. Son arme est la vraie arme TaCZ, dessinée par TaCZ.
  */
 final class RenduSoldat extends EntityRenderer<Soldat> {
     private static final ModeleSoldat.Pose POSE = new ModeleSoldat.Pose();
@@ -96,9 +96,9 @@ final class RenduSoldat extends EntityRenderer<Soldat> {
         ps.scale(-ECHELLE, -ECHELLE, ECHELLE);
         ps.translate(0, -1.501f, 0);
         CORPS.set(ps.last().pose());
-        dessiner(s.tenue(), CORPS, POSE, d > 26 * 26, lumiere, s.hurtTime > 0 || s.deathTime > 0 ? 1f : 0f);
+        dessiner(s.tenue(), CORPS, POSE, d > 18 * 18, lumiere, s.hurtTime > 0 || s.deathTime > 0 ? 1f : 0f);
         ItemStack arme = s.getMainHandItem();
-        if (!tourelle && !arme.isEmpty() && d < 72 * 72) {
+        if (!tourelle && !arme.isEmpty() && d < 48 * 48) {
             ModeleSoldat.placer(CORPS, POSE, ModeleSoldat.BRAS_D, MAIN);
             ps.pushPose();
             ps.last().pose().set(MAIN);

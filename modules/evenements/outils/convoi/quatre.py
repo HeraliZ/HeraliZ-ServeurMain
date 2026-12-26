@@ -38,7 +38,7 @@ def cordon(P,a,b,m,r=.006):
     for i in range(n): tube(a.lerp(b,i/n),a.lerp(b,(i+.8)/n),r*(1+.15*math.sin(i*2.1)),m,6,jeu=False)
 def cadran_(P,c,r,ech,val,n=9,titre=''):
     """Cadran rond, face vers l'arrière du véhicule : graduations, chiffres, aiguille."""
-    x,y,z=c; tour([(r*1.18,-.012),(r*1.18,.004),(r*1.02,.006),(r*1.02,-.002)],P['plast'],c,'x',16,ferme=False); fin(tour([(r*1.05,-.004),(.0005,-.004)],P['cadran'],c,'x',16),4.2 if r>.05 else 5.)
+    x,y,z=c; tour([(r*1.18,-.012),(r*1.18,.004),(r*1.02,.006),(r*1.02,-.002)],P['plast'],c,'x',16,ferme=False,jeu=False); tour([(r*1.05,-.004),(.0005,-.004)],P['cadran'],c,'x',16,jeu=False)
     f=lambda a,q: (x-.0060,y-q*math.sin(a),z+q*math.cos(a))
     for i in range(n):
         a=math.radians(-130+260*i/(n-1)); tube(f(a,r*.80),f(a,r*.95),.0016,P['aig'],4,jeu=False)
@@ -140,7 +140,7 @@ def quatre(P):
     cintre([(1.05,-W-.02,1.22),(.98,-W-.05,1.42),(.40,-.99,1.98),(.34,-.97,2.10)],.05,n,10); boite(.26,-1.05,2.08,.44,-.88,2.26,n,.02); [boite(.43,-1.04,2.10+.034*i,.452,-.89,2.115+.034*i,ac,.004,jeu=False) for i in range(5)]
     for x,yy,z in ((.86,.995,1.58),(.52,.935,1.86)): boite(x-.03,-yy-.055,z-.02,x+.03,-yy+.02,z+.02,ac,.006)
     texte('217',(.38,-W-.0375,.845),.17,P['encre'],(math.pi/2,0,0),.0012); texte('217',(.62,W+.0375,.845),.17,P['encre'],(math.pi/2,0,math.pi),.0012)
-    interieur(P,W)
+    groupe('dedans'); interieur(P,W); groupe('caisse')
     return [(x,t*.93,R) for x in ESS for t in (1,-1)],R,.32
 def mitrailleuse2(P,x,y,z,c):
     n=P['noir']; ac=P['acier']; boite(x-.38*c,y-.055*c,z,x+.32*c,y+.055*c,z+.15*c,n,.010); boite(x-.30*c,y-.058*c,z+.03*c,x+.24*c,y+.058*c,z+.075*c,ac,.004,jeu=False)
@@ -161,7 +161,7 @@ def poste(P,W,gauche=0.,camion=False):
     F6=[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
     solide([(.92,-D_,1.10),(.92,D_,1.10),(.62,D_,1.12),(.62,-D_,1.12),(.92,-D_,1.375),(.92,D_,1.375),(.56,D_,1.335),(.56,-D_,1.335)],[(3,2,1,0)]+F6[1:],pl,.022).__setitem__('finesse',2.0)
     boite(.60,-D_,1.09,.92,D_,1.105,n,.006); X=.578
-    solide([(.60,.24,1.13),(.60,.72,1.13),(.545,.72,1.14),(.545,.24,1.14),(.60,.24,1.40),(.60,.72,1.40),(.515,.72,1.395),(.515,.24,1.395)],[(3,2,1,0)]+F6[1:],de,.016).__setitem__('finesse',2.4); xc=lambda z: .545-(z-1.14)/.255*.030-.002
+    solide([(.60,.24,1.13),(.60,.72,1.13),(.545,.72,1.14),(.545,.24,1.14),(.60,.24,1.40),(.60,.72,1.40),(.515,.72,1.395),(.515,.24,1.395)],[(3,2,1,0)]+F6[1:],de,.016).__setitem__('finesse',4.0); xc=lambda z: .545-(z-1.14)/.255*.030-.002
     cadran_(P,(xc(1.30),.585,1.30),.066,10,.0,9,'km/h'); cadran_(P,(xc(1.30),.385,1.30),.066,5,.22,9,'tr/min'); cadran_(P,(xc(1.185),.655,1.185),.030,25,.62,5,'°C'); cadran_(P,(xc(1.185),.565,1.185),.030,25,.48,5,'L'); cadran_(P,(xc(1.185),.395,1.185),.030,2,.70,5,'bar'); cadran_(P,(xc(1.185),.305,1.185),.030,4,.55,5,'V')
     for i,m in enumerate(('voyant_v','voyant_r','voyant_r','voyant_v')): tube((xc(1.185)+.004,.462+.018*i,1.20),(xc(1.185)-.006,.462+.018*i,1.20),.0055,P[m],8,jeu=False)
     for i in range(7): y=.16-.058*i; boite(X-.012,y-.022,1.245,X+.02,y+.022,1.315,n,.004,jeu=False); tube((X-.012,y,1.28),(X-.040,y,1.292),.0055,P['blanc'] if i%3 else P['rouge'],6,jeu=False)
@@ -177,7 +177,7 @@ def poste(P,W,gauche=0.,camion=False):
     fin(boite(-.26,-.155,1.06,.05,.155,1.27,P['plast2'],.014),2.2); boite(-.10,-.145,1.268,.045,.145,1.276,pl,.004,jeu=False)
     for i,(x,r) in enumerate(((-.21,.020),(-.13,.014),(-.05,.020))): tour([(.001,.030),(r,.028),(r*1.15,.0)],pl,(x,.085,1.270),'z',12)
     fin(boite(-.225,-.12,1.270,-.06,.03,1.274,P['cadran'],.002),3.); texte('41.250',(-.165,.012,1.2745),.040,P['voyant_v'],(0,0,-math.pi/2),.0006)
-    cintre([(-.16,-.13,1.30),(-.10,-.15,1.325),(.04,-.15,1.325),(.10,-.13,1.30)],.020,pl,8); H=[Vector((-.16+.012*i,-.155-.030*math.sin(i*.35)+.012*math.cos(i*2.2),1.26-.05*math.sin(math.pi*i/26)+.012*math.sin(i*2.2))) for i in range(27)]; cintre(H,.0045,n,5)
+    cintre([(-.16,-.13,1.30),(-.10,-.15,1.325),(.04,-.15,1.325),(.10,-.13,1.30)],.020,pl,8); H=[Vector((-.16+.012*i,-.155-.030*math.sin(i*.35)+.012*math.cos(i*2.2),1.26-.05*math.sin(math.pi*i/26)+.012*math.sin(i*2.2))) for i in range(27)]; cintre(H,.0045,n,5,jeu=False)
     boite(.18,-.15,1.06,.44,-.02,1.075,P['papier'],.002)
     # sièges, extincteur, trousse, caisses, fusil au râtelier
     siege(P,.02,.48); siege(P,.02,-.48)

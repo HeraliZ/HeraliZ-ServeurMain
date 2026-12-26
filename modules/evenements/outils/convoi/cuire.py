@@ -17,16 +17,17 @@ for o in roues: o.matrix_world=Matrix.Translation((0,EX,R))@o.matrix_world
 bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); sc=bpy.context.scene; textes=[]
 for o in corps:
     if o.name.startswith('texte'): bb=[o.matrix_world@Vector(c) for c in o.bound_box]; textes.append(sum(bb,Vector((0,0,0)))/8)
-GR=['caisse','tourelle','roue','phare','feu','verre']; bm=bmesh.new(); lg=bm.faces.layers.int.new('g'); lf=bm.faces.layers.float.new('f'); mats=[]
+GR=['caisse','tourelle','roue','phare','feu','verre','dedans']; bm=bmesh.new(); lg=bm.faces.layers.int.new('g'); lf=bm.faces.layers.float.new('f'); mats=[]
 for o in corps+roues:
     if not o['jeu']: continue
-    b=bmesh.new(); b.from_mesh(o.data); b.transform(o.matrix_world); b.verts.index_update(); W=[bm.verts.new(v.co) for v in b.verts]
-    o.data.calc_loop_triangles(); TR={}
-    for lt in o.data.loop_triangles: TR.setdefault(lt.polygon_index,[]).append(tuple(lt.vertices))
+    D_=bpy.data.meshes[o['leger']] if o.get('leger') else o.data                       # forme de jeu de la pièce, plus légère
+    b=bmesh.new(); b.from_mesh(D_); b.transform(o.matrix_world); b.verts.index_update(); W=[bm.verts.new(v.co) for v in b.verts]
+    D_.calc_loop_triangles(); TR={}
+    for lt in D_.loop_triangles: TR.setdefault(lt.polygon_index,[]).append(tuple(lt.vertices))
     for f,v_ in [(f,v_) for f in b.faces for v_ in ([[v.index for v in f.verts]] if len(f.verts)<=4 else TR[f.index])]:      # faces percées : la découpe du maillage lui-même (bmesh bouche les fenêtres)
         try: q=bm.faces.new([W[i] for i in v_])
         except ValueError: continue
-        m=o.data.materials[f.material_index]; n=m.name; q[lg]=5 if o['groupe']=='verre' else 3 if n=='phare2' else 4 if n=='rouge_feu' else GR.index(o['groupe']); q.smooth=f.smooth; q[lf]=o.get('finesse',1.0)
+        m=D_.materials[f.material_index]; n=m.name; q[lg]=5 if o['groupe']=='verre' else 3 if n=='phare2' else 4 if n=='rouge_feu' else 6 if n=='dedans' else GR.index(o['groupe']); q.smooth=f.smooth; q[lf]=o.get('finesse',1.0)
         if m not in mats: mats.append(m)
         q.material_index=mats.index(m)
     b.free()
@@ -58,7 +59,8 @@ for f in bm.faces:
 bmesh.ops.delete(bm,geom=mort,context='FACES'); bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS'); me=bpy.data.meshes.new('jeu'); bm.to_mesh(me); bas=bpy.data.objects.new('jeu',me); sc.collection.objects.link(bas)
 trou('fin')
 if '-d' in sys.argv: sys.exit()
-print(nom,'faces',n0,'->',len(me.polygons),{GR[g]:sum(1 for f in bm.faces if f[lg]==g) for g in range(6)},flush=True)
+NB={'quatre':4,'camion':6,'blinde':8}[nom]
+print(nom,'faces',n0,'->',len(me.polygons),{GR[g]:sum(1 for f in bm.faces if f[lg]==g) for g in range(7)},flush=True)
 # ---- dépliage, puis rangement à nous : îlots droits, finesse par pièce, côtés partagés
 for o in bpy.context.selected_objects: o.select_set(False)
 bas.select_set(True); bpy.context.view_layer.objects.active=bas; me.uv_layers.new(name='UV'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(48),island_margin=0); bpy.ops.object.mode_set(mode='OBJECT')
@@ -203,21 +205,57 @@ for f in F:
 np.savez_compressed(D/(nom+'.npz'),dens=dens,verres=np.array(V),roue=np.array([(uv[i].uv.x*LA,(1-uv[i].uv.y)*HA) for f in F if g_[f.index]==2 for i in f.loop_indices]),**PAS)
 # ---- fichier du jeu
 bm2=bmesh.new(); bm2.from_mesh(me); lg=bm2.faces.layers.int['g']; u2=bm2.loops.layers.uv[0]; piv={'quatre':(-.42,0,2.08),'camion':(0,0,0),'blinde':(.25,0,2.02)}[nom]; KE={'quatre':1.10}.get(nom,1.); S_=[]
-for gi,gn in enumerate(GR):
+def ecrire_faces(gn,choix):
     V=[]
-    for f in bm2.faces:
-        if f[lg]!=gi: continue
+    for f in choix:
         lo=list(f.loops); lo=lo+[lo[-1]] if len(lo)==3 else lo
         for q in lo:
             p=q.vert.co; n=f.normal
             if f.smooth: n=Vector((0,0,0)); [n.__iadd__(h.normal*h.calc_area()) for h in q.vert.link_faces if h.smooth and h.normal.dot(f.normal)>.5]; n.normalize()
             x_,y_,z_=p.x,p.y,p.z
-            if gn=='roue': y_-=EX; z_-=R
+            if gn.endswith('roue'): y_-=EX; z_-=R
             V.append((x_*KE,z_*KE,-y_*KE,q[u2].uv.x,1-q[u2].uv.y,n.x,n.z,-n.y))
     if V: S_.append((gn,V))
+for gi,gn in enumerate(GR): ecrire_faces(gn,[f for f in bm2.faces if f[lg]==gi])
+# de loin (au-delà de 48 blocs) : les faces qui comptent, mêmes images ; 500 au plus avec les roues
+bm2.faces.ensure_lookup_table()
+def roue_loin():
+    """Roue de loin : un disque (l'image du flanc et de la jante, d'un seul tenant) et la bande de roulement. 17 faces."""
+    A=lambda p:math.atan2(p.z-R,p.x); rr=lambda p:math.hypot(p.x,p.z-R); F_=[f for f in bm2.faces if f[lg]==2]; pts={}; ce=None; h_=max(v.co.y for f in F_ for v in f.verts)-EX; jante={}
+    for f in F_:
+        if f.normal.y<.5: continue
+        for q in f.loops:
+            p=q.vert.co
+            if p.y-EX>h_*.985 and rr(p)>.8*R: pts[round(A(p),2)]=(p.x,p.z-R,q[u2].uv.copy())
+            if rr(p)<.01: ce=1
+        if any(rr(v.co)<.01 for v in f.verts):                                  # moyeu : une seule pièce de l'image, agrandie jusqu'au bord de la jante
+            for q in f.loops:
+                p=q.vert.co
+                if rr(p)>.05: e_=.61*R/rr(p); jante[round(A(p),2)]=(p.x*e_,(p.z-R)*e_,q[u2].uv.copy())
+    V=[]; print('roue de loin : flanc',len(pts),'points, jante',len(jante),flush=True)
+    for Q_,y_ in ((pts,h_),(jante,h_*1.02)):
+        L_=[Q_[k_] for k_ in sorted(Q_)]; n_=len(L_); i=1
+        while i<n_-1:
+            for k_ in (0,i,i+1,min(i+2,n_-1)): x_,z_,w_=L_[k_]; V.append((x_*KE,z_*KE,-y_*KE,w_.x,1-w_.y,0,0,-1))
+            i+=2
+    L_=list(pts.values()); n_=len(L_)
+    ray=sum(math.hypot(q[0],q[1]) for q in L_)/n_
+    for f in F_:
+        if abs(f.normal.y)>.2 or rr(f.calc_center_median())<.9*R: continue
+        lo=list(f.loops); lo=lo+[lo[-1]] if len(lo)==3 else lo
+        for q in lo: a_=A(q.vert.co); V.append((ray*math.cos(a_)*KE,ray*math.sin(a_)*KE,-math.copysign(h_,q.vert.co.y-EX)*KE,q[u2].uv.x,1-q[u2].uv.y,f.normal.x,f.normal.z,-f.normal.y))
+    return V
+VR=roue_loin(); lr=[0]*(len(VR)//4)
+ob=BVHTree.FromPolygons([v.co for v in bm2.verts],[[v.index for v in f.verts] for f in bm2.faces if f[lg]!=5]) if (bm2.verts.index_update() or True) else None; note=[]
+HO=[Vector((math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e))) for e in (.05,.45) for a in [2*math.pi*i/14 for i in range(14)]]
+for f in bm2.faces:
+    if f[lg] in (2,5,6): continue
+    c_=f.calc_center_median(); P_=[c_]+[c_.lerp(v.co,.7) for v in f.verts]; k_=sum(d.dot(f.normal) for p in P_ for d in HO if d.dot(f.normal)>.05 and ob.ray_cast(p+f.normal*.035,d,9.)[0] is None)/len(P_); note.append((f.calc_area()*k_*(6 if f[lg] in (3,4) else 1),f))
+note.sort(key=lambda q:-q[0]); garde_=[f for s_,f in note[:490-NB*len(lr)] if s_>1e-4]
+ecrire_faces('loin',[f for f in garde_ if f[lg]!=1]); ecrire_faces('loin_tourelle',[f for f in garde_ if f[lg]==1]); S_.append(('loin_roue',VR)); print('de loin',len(garde_)+NB*len(lr),'faces, roues comprises ; de pres',sum(1 for f in bm2.faces if f[lg]!=2)+NB*sum(1 for f in bm2.faces if f[lg]==2),flush=True)
 with open(D/(nom+'.bin'),'wb') as G_:
     G_.write(b'HZV1'); G_.write(struct.pack('<i',len(S_)))
     for gn,V in S_:
-        b=gn.encode(); G_.write(struct.pack('<H',len(b))+b); p=piv if gn=='tourelle' else (0,0,0); G_.write(struct.pack('<3f',p[0]*KE,p[2]*KE,-p[1]*KE)); G_.write(struct.pack('<i',len(V)))
+        b=gn.encode(); G_.write(struct.pack('<H',len(b))+b); p=piv if gn.endswith('tourelle') else (0,0,0); G_.write(struct.pack('<3f',p[0]*KE,p[2]*KE,-p[1]*KE)); G_.write(struct.pack('<i',len(V)))
         for v in V: G_.write(struct.pack('<5f',*v[:5])+struct.pack('<4b',*[max(-127,min(127,round(q*127))) for q in v[5:]],0))
 print('FICHIER',(D/(nom+'.bin')).stat().st_size,'octets',{g:len(v)//4 for g,v in S_},flush=True)

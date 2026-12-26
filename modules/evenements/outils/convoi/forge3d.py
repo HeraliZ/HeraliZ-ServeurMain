@@ -1,6 +1,7 @@
 """Atelier des véhicules du convoi : pièces décrites en mètres (x vers l'avant, y vers la gauche, z en haut), vraies matières (photos CC0), une version détaillée
 (biseaux, boulons, soudures) et une version de jeu (les mêmes pièces sans les petits détails) dont l'image est cuite d'après la première."""
 import bpy, bmesh, math, random, os, sys, time
+from mathutils.bvhtree import BVHTree
 from mathutils import Vector, Matrix
 from pathlib import Path
 import numpy as np
@@ -121,12 +122,34 @@ def plaque(P,ep,m,biseau=.006,**k):
     for i in range(len(P)): n+=P[i].cross(P[(i+1)%len(P)])
     n.normalize(); k_=len(P); V=P+[p+n*ep for p in P]; F=[tuple(range(k_-1,-1,-1)),tuple(range(k_,2*k_))]+[(i,(i+1)%k_,(i+1)%k_+k_,i+k_) for i in range(k_)]
     return objet('plaque',V,F,m,biseau,**k)
+def leger(o,V,F,lisse,mi=None):
+    """Forme de jeu d'une pièce ronde : moins de côtés, l'arrondi reste dans l'image cuite."""
+    if not o['jeu']: return o
+    me=bpy.data.meshes.new('leger'); me.from_pydata([tuple(v) for v in V],[],F); bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5); T_=BVHTree.FromPolygons([v.co for v in o.data.vertices],[list(p.vertices) for p in o.data.polygons])
+    bm.normal_update()
+    for f in bm.faces:                                         # même côté dehors que la pièce détaillée (une surface ouverte se retourne toute seule)
+        h=T_.find_nearest(f.calc_center_median())
+        if h[1] is not None and h[1].dot(f.normal)<0: f.normal_flip()
+    bm.to_mesh(me); bm.free()
+    for x in o.data.materials: me.materials.append(x)
+    for i,p in enumerate(me.polygons): p.use_smooth=bool(lisse) and len(p.vertices)<=4 and lisse>1; p.material_index=mi[i] if mi and i<len(mi) else 0
+    o['leger']=me.name; me.use_fake_user=True; return o
+def simplifier(P,tol):
+    """Points gardés d'une ligne : ceux qui s'écartent de plus de tol (premier et dernier compris)."""
+    P=[Vector(p) for p in P]
+    if len(P)<3: return P
+    a,b=P[0],P[-1]; d=b-a; k,e=0,-1
+    for i in range(1,len(P)-1): q=P[i]-a; h=(q-d*(q.dot(d)/max(d.dot(d),1e-12))).length if d.length>1e-9 else q.length; k,e=(i,h) if h>e else (k,e)
+    return simplifier(P[:k+1],tol)[:-1]+simplifier(P[k:],tol) if e>tol else [a,b]
+def cotes(r): return 3 if r<.013 else 4 if r<.04 else 6 if r<.12 else 8 if r<.22 else 10
 def tube(a,b,r,m,n=12,r2=None,biseau=0,**k):
     a,b=Vector(a),Vector(b); d=(b-a).normalized(); u=d.orthogonal().normalized(); v=d.cross(u); r2=r if r2 is None else r2; V=[]
     for p,q in ((a,r),(b,r2)): V+=[p+(u*math.cos(2*math.pi*i/n)+v*math.sin(2*math.pi*i/n))*q for i in range(n)]
     F=[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]+[tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]; o=objet('tube',V,F,m,biseau,**k)
     for p in o.data.polygons: p.use_smooth=len(p.vertices)==4
-    return o
+    q=min(n,cotes(max(r,r2))); e=1/math.sqrt(math.cos(math.pi/q)); W=[p+(u*math.cos(2*math.pi*(i+.5)/q)+v*math.sin(2*math.pi*(i+.5)/q))*h*e for p,h in ((a,r),(b,r2)) for i in range(q)]; G=[(i,(i+1)%q,(i+1)%q+q,i+q) for i in range(q)]
+    if max(r,r2)>=.02: G+=[tuple(range(q-1,-1,-1)),tuple(range(q,2*q))]
+    return leger(o,W,G,1)
 def cintre(P,r,m,n=8,**k):
     """Tube plié qui passe par les points P."""
     P=[Vector(p) for p in P]; V=[]; F=[]; u=None
@@ -135,8 +158,13 @@ def cintre(P,r,m,n=8,**k):
     for i in range(len(P)-1): F+=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for j in range(n)]
     F+=[tuple(range(n-1,-1,-1)),tuple(range(len(V)-n,len(V)))]; o=objet('cintre',V,F,m,0,**k)
     for p in o.data.polygons: p.use_smooth=len(p.vertices)==4
-    return o
-def tour(P,m,centre=(0,0,0),axe='y',n=24,lisse=True,mats=None,ferme=False,**k):
+    q=min(n,3 if r<.012 else 4 if r<.06 else 6); S_=simplifier(P,max(.4*r,.008)) if (P[0]-P[-1]).length>1e-6 else P[:len(P)//2+1:2]+P[len(P)//2+2::2]; W=[]; G=[]; u=None; e=1/math.sqrt(math.cos(math.pi/q))
+    for i,p in enumerate(S_):
+        d=(S_[min(i+1,len(S_)-1)]-S_[max(i-1,0)]).normalized(); u=(u-d*u.dot(d)).normalized() if u else d.orthogonal().normalized(); v=d.cross(u); W+=[p+(u*math.cos(2*math.pi*(j+.5)/q)+v*math.sin(2*math.pi*(j+.5)/q))*r*e for j in range(q)]
+    for i in range(len(S_)-1): G+=[(i*q+j,i*q+(j+1)%q,(i+1)*q+(j+1)%q,(i+1)*q+j) for j in range(q)]
+    if r>=.03: G+=[tuple(range(q-1,-1,-1)),tuple(range(len(W)-q,len(W)))]
+    return leger(o,W,G,1)
+def tour(P,m,centre=(0,0,0),axe='y',n=24,lisse=True,mats=None,ferme=False,jeu_=None,**k):
     """Pièce de révolution : profil (distance à l'axe, position le long de l'axe)."""
     V=[]; F=[]; mi=[]; q=len(P); c=Vector(centre)
     for i in range(n):
@@ -146,7 +174,14 @@ def tour(P,m,centre=(0,0,0),axe='y',n=24,lisse=True,mats=None,ferme=False,**k):
         for j in range(q-1): F.append((i*q+j,((i+1)%n)*q+j,((i+1)%n)*q+j+1,i*q+j+1)); mi.append(mats[j] if mats else 0)
     o=objet('tour',V,F,m,0,**k)
     for p,x in zip(o.data.polygons,mi): p.material_index=x; p.use_smooth=lisse
-    return o
+    # forme de jeu : profil simplifié (ou donné : jeu_ = points, côtés), moins de côtés
+    R=max(r for r,_ in P); Q,q=jeu_ if jeu_ else ([(p[0],p[1]) for p in simplifier([(r,t_,0) for r,t_ in P],max(.007,.07*R))],min(n,6 if R<.05 else 8 if R<.16 else 12)); W=[]; G=[]; z=len(Q); e=1/math.sqrt(math.cos(math.pi/q))
+    for i in range(q):
+        a=2*math.pi*(i+.5)/q
+        for r,t in Q: r=r*e if r>.002 else 0.; W.append(c+(Vector((r*math.cos(a),t,r*math.sin(a))) if axe=='y' else Vector((r*math.cos(a),r*math.sin(a),t)) if axe=='z' else Vector((t,r*math.cos(a),r*math.sin(a)))))
+    G=[(i*z+j,((i+1)%q)*z+j,((i+1)%q)*z+j+1,i*z+j+1) for i in range(q) for j in range(z-1)]; gm=None
+    if mats: gm=[mats[min(range(len(P)-1),key=lambda h:abs((P[h][0]+P[h+1][0])/2-(Q[j][0]+Q[j+1][0])/2)+abs((P[h][1]+P[h+1][1])/2-(Q[j][1]+Q[j+1][1])/2))] for i in range(q) for j in range(z-1)]
+    return leger(o,W,G,2 if lisse else 0,gm)
 def boulons(L,r,m,n=(0,0,1),h=None,cotes=6):
     n=Vector(n).normalized(); h=h or r*.7
     for p in L: tube(p,Vector(p)+n*h,r,m,cotes,jeu=False)

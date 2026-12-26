@@ -31,15 +31,16 @@ def lire(f):
         a=np.frombuffer(b,np.dtype([('f','<f4',5),('n','i1',4)]),nv,p); p+=24*nv; G[g]=(np.concatenate([a['f'],a['n'][:,:3]/127.],1),piv)
     return G
 MES={'quatre':([(1.52,.93),(-1.50,.93)],.52,1.10),'camion':([(2.75,1.02),(-1.35,1.02),(-2.75,1.02)],.60,1.0),'blinde':([(2.45,1.04),(1.15,1.04),(-.35,1.04),(-1.75,1.04)],.56,1.0),'quatre':([(1.52,.93),(-1.50,.93)],.52,1.0),'camion':([(2.75,1.02),(-1.35,1.02),(-2.75,1.02)],.60,1.0),'blinde':([(2.45,1.04),(1.15,1.04),(-.35,1.04),(-1.75,1.04)],.56,1.0)}
-def vehicule(nom,x,z,cap,tourelle=0.,braque=0.,dossier='sortie',assis=()):
+def vehicule(nom,x,z,cap,tourelle=0.,braque=0.,dossier='sortie',assis=(),loin=False,dedans=True):
     d=S/'convoi'/dossier; G=lire(d/(nom+'.bin')); t=tex(d/(nom+'.png')); M=T(x,0,z)@R(1,-cap); ro,r,k=MES[nom]
     for g,(V,p) in G.items():
-        if g=='roue': continue
+        if g.endswith('roue') or loin!=g.startswith('loin') and not (loin and g=='verre') or g=='dedans' and not dedans: continue
+        if loin and g=='verre': objet(V,M,tex(Image.new('RGBA',(4,4),(26,33,35,255)))); continue
         Q=np.eye(4)
-        if g=='tourelle': Q=T(*p)@R(1,-tourelle)@T(*[-q for q in p])
+        if g.endswith('tourelle'): Q=T(*p)@R(1,-tourelle)@T(*[-q for q in p])
         objet(V,M@Q,t,verre=g=='verre')
     for i,(rx,rz) in enumerate(ro):
-        for s in (1,-1): objet(G['roue'][0],M@T(rx*k,r*k,-rz*s*k)@R(1,-(braque if i==0 else 0)+(0 if s>0 else 180))@R(2,i*40),t)
+        for s in (1,-1): objet(G['loin_roue' if loin else 'roue'][0],M@T(rx*k,r*k,-rz*s*k)@R(1,-(braque if i==0 else 0)+(0 if s>0 else 180))@R(2,i*40),t)
     for n,ax,ay,az,pose in assis: soldat(n,0,0,0,pose,base=M@T(ax*k,ay*k,az*k))
 PIV=[(0,0,0),(0,0,0),(-5,2,0),(5,2,0),(-1.9,12,0),(1.9,12,0)]
 POSES={'debout':{},'viser':{0:(0,0,0),2:(-85,-6,0),3:(-88,46,0),4:(24,0,3),5:(-22,0,-3)},'marche':{2:(-50,-25,0),3:(-60,40,0),4:(30,0,0),5:(-30,0,0)},'genou':{2:(-85,-6,0),3:(-88,46,0),4:(38,0,3),5:(-70,0,-2)},

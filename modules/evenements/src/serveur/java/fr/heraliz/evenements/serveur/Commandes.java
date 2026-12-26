@@ -125,7 +125,11 @@ public final class Commandes {
 
     static int lancer(CommandContext<CommandSourceStack> c, String type, boolean points) {
         String refus = Directeur.lancer(c.getSource().getServer(), type, points, c.getSource().getTextName(), 0);
-        if (refus != null) return echec(c.getSource(), "Pas lancé : " + refus + ".");
+        if (refus != null) {
+            // aussi au journal : la réponse d'une commande tapée dans la console n'y reste pas toujours
+            Outils.journal(type + " demande par " + c.getSource().getTextName() + " : pas lance (" + refus + ")");
+            return echec(c.getSource(), "Pas lancé : " + refus + ".");
+        }
         ok(c.getSource(), Component.literal(type + " lancé" + (points ? " (avec points de saison)." : " (sans points de saison).")));
         return 1;
     }

@@ -9,7 +9,6 @@ for d in (Path(__file__).resolve().parents[i] / "equipement/outils/tenues" for i
     if d.exists():
         sys.path.insert(0, str(d))
 import mastodonte as _lourd
-from mannequin import tete as _tete
 from patrons import *
 from tissus import *
 
@@ -31,23 +30,28 @@ UNI = lambda c: Rampe(*[c] * 5, base=2)
 
 
 def visage(o, i=0):
-    """Le regard dans la fente de la cagoule : la vraie peau du créateur de personnages, seulement le devant de la tête."""
+    """Le regard dans la fente de la cagoule, en pixels francs (deux points de la toile par pixel) : peau en trois aplats, sourcils froncés, yeux nets,
+    deux traits de noir sous les yeux. Le style des personnages de Minecraft, jamais une photo."""
     o.pour("face")
-    im = np.asarray(_tete(i)[1]).astype(float)
+    peau, ombre, clair, poil, iris = (("#b88a64", "#97694a", "#cda07a", "#3a2618", "#4a6f86"), ("#8d6343", "#6d4a30", "#a67a55", "#1d1511", "#4d2c16"))[i % 2]
 
     def f(t):
-        c = im[64 + t.v, 64 + t.u][..., :3].copy()
-        iris = c[..., 2] > c[..., 0] + 22                                            # yeux clairs : iris assombri, tiré vers le brun
-        c[iris] = c[iris] @ np.array([[0.30, 0.30, 0.30], [0.30, 0.32, 0.32], [0.12, 0.14, 0.18]])
-        blanc = (c.min(-1) > 150) & ~iris                                            # blanc de l'œil terni
-        c[blanc] = c[blanc] * (0.84, 0.80, 0.76)
-        x, y = np.abs(t.x), t.y
-        ombre = np.clip((y - 28.0) / 1.4, 0, 1) * 0.26 + np.clip((x - 2.2) / 1.6, 0, 1) * 0.12     # ombre du casque et des tempes
-        sale = alea(t.u // 2, t.v // 2, 9) * 0.5 + alea(t.u // 5, t.v // 3, 4) * 0.5
-        m = 0.78 - ombre - 0.07 * (sale > 0.55) - 0.07 * (sale > 0.72)
-        fard = (y > 26.95) & (y < 27.3) & (x > 0.8) & (x < 3.0)                     # noir de camouflage sous les yeux
-        m = np.where(fard, m * (0.42 + 0.2 * (sale > 0.5)), m)
-        t.im[..., :3] = c * m[..., None] * (1.02, 0.98, 0.93)
+        c, l = t.u // 2, t.v // 2                                                    # colonne 0 à 31, ligne 0 à 31 (haut de la tête en haut)
+        m = np.where(c > 15, 31 - c, c)                                              # les deux moitiés du visage sont pareilles
+        def pose(k, h):
+            t.im[k, :3] = hexa(h)
+        pose(c >= 0, peau)
+        pose((l <= 10) | (m <= 3), ombre)                                            # sous le bord du casque, tempes
+        pose((l == 13) & (m >= 5) & (m <= 12), ombre)                                # creux de l'œil
+        pose((m == 15) & (l >= 12) & (l <= 21), clair)                               # arête du nez
+        pose((m == 14) & (l >= 13) & (l <= 21), ombre)
+        pose((l == 11) & (m >= 4) & (m <= 10) | (l == 12) & (m >= 8) & (m <= 13), poil)   # sourcils froncés
+        pose((l == 14) & (m >= 6) & (m <= 11), "#1c1310")                            # cils
+        pose((l >= 15) & (l <= 16) & (m >= 6) & (m <= 11), "#d9d3c4")                # blanc
+        pose((l >= 15) & (l <= 16) & (m >= 8) & (m <= 10), iris)
+        pose((l >= 15) & (l <= 16) & (m == 9), "#0e0b0a")
+        pose((l == 17) & (m >= 7) & (m <= 11), ombre)
+        pose((l >= 18) & (l <= 19) & (m >= 5) & (m <= 11), "#26251f")                # noir de camouflage
         t.im[..., 3] = 255
     o.face([(4, 32, -4), (4, 24, -4), (-4, 24, -4), (-4, 32, -4)], f, "head")
     o._note()

@@ -103,7 +103,8 @@ final class Convoi implements Evenement {
     public String refus(MinecraftServer server) {
         if (Trajets.tous().isEmpty()) return "trajets absents du mod";
         String reseau = fr.heralisz.utils.train.TrainServeur.donnees(server).reseau;
-        if (!Trajets.reseau().equals(reseau)) return "trajets faits pour une autre version de la carte (" + Trajets.reseau() + ", ici " + reseau + ")";
+        if (!Trajets.reseau().equals(reseau)) return (trajetDemande >= 0 ? "trajet " + (trajetDemande + 1) : "aucun trajet") + " introuvable sur cette carte (routes de « " + Trajets.reseau()
+                + " », ici « " + reseau + " »)";
         if (trajetDemande >= 0) return null;
         return ConvoiServeur.candidats(server.overworld(), 120).isEmpty() ? "un joueur est pres de chaque point de depart" : null;
     }
@@ -291,15 +292,13 @@ final class Convoi implements Evenement {
                     String t = q == null ? "Aucun convoi en cours." : e.id + " : " + q.taille.id() + ", trajet " + q.trajet() + ", en " + BlockPos.containing(q.ou()).toShortString() + " (secteur "
                             + Outils.secteur(c.getSource().getServer().overworld(), q.ou().x, q.ou().z) + "), " + q.escouade().vivants() + "/" + q.escouade().total() + " soldats debout"
                             + (q.attaque() ? ", ATTAQUÉ" : "") + (e.points ? "" : ", sans points");
-                    CommandSourceStack s = c.getSource();
-                    if (s.getEntity() instanceof ServerPlayer p) p.sendSystemMessage(Component.literal(t));
-                    else s.sendSuccess(() -> Component.literal(t), false);
-                    return q == null ? 0 : 1;
+                    return dire(c.getSource(), t);
                 }))
                 .then(Commands.literal("arret").executes(c -> {
                     Convoi e = (Convoi) Directeur.EVENEMENTS.get(ID);
-                    if (e.convoi != null && e.convoi.etape()) return 1;
-                    c.getSource().sendFailure(Component.literal("Aucun convoi en route, ou plus aucun endroit où s'arrêter."));
+                    String non = e.convoi == null ? "Aucun convoi en cours." : e.convoi.etape();
+                    if (non == null) return dire(c.getSource(), "Le convoi s'arrête au prochain endroit permis.");
+                    c.getSource().sendFailure(Component.literal(non));
                     return 0;
                 }))
                 .then(Commands.literal("lancer").then(Commands.argument("taille", StringArgumentType.word())
@@ -323,6 +322,13 @@ final class Convoi implements Evenement {
                                 trajetDemande = -1;
                             }
                         })))));
+    }
+
+    /** Réponse au staff, visible aussi quand la règle sendCommandFeedback est coupée. */
+    private static int dire(CommandSourceStack s, String t) {
+        if (s.getEntity() instanceof ServerPlayer p) p.sendSystemMessage(Component.literal(t));
+        else s.sendSuccess(() -> Component.literal(t), false);
+        return 1;
     }
 
     private static int lancer(CommandContext<CommandSourceStack> c, boolean points) {
