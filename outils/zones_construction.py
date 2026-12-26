@@ -270,14 +270,15 @@ def voisins(secret, ouverts):
 
 
 def enclave(n, cases):
-    """Taille du trou qu'un lieu secret laisse dans le voile rouge des grands lieux, s'il y est enfermé (moins de huit fois ce que le lieu occupe) ; sinon 0."""
+    """Taille du trou qu'un lieu secret laisse dans le voile rouge des grands lieux s'il y est enfermé : moins de huit fois ce que le lieu occupe, et au moins un quart
+    du lieu dedans (un interstice entre deux ronds voisins ne dit rien) ; sinon 0."""
     im = Image.fromarray(np.where(n == GRAND, 255, 0).astype(np.uint8)).copy()        # copie : sinon en lecture seule, le remplissage se perd sans erreur
-    dedans = len({(int(i), int(j)) for i, j in cases})
-    for i, j in cases:
-        if im.getpixel((int(i), int(j))) == 0:
-            ImageDraw.floodfill(im, (int(i), int(j)), 128)
+    cases = sorted({(int(i), int(j)) for i, j in cases})
+    for c in cases:
+        if im.getpixel(c) == 0:
+            ImageDraw.floodfill(im, c, 128)
             t = int((np.array(im) == 128).sum())
-            if t < 8 * dedans:
+            if t < 8 * len(cases) and sum(im.getpixel(q) == 128 for q in cases) * 4 >= len(cases):
                 return t
             im = im.point(lambda v: 64 if v == 128 else v)
     return 0
