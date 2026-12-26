@@ -212,7 +212,7 @@
   "item.heralisz_camo.camo_givre_vivant": "Camouflage Givre Vivant",
   "camo.heralisz_camo.givre_vivant": "Givre Vivant",
   "item.heralisz_camo.camo.desc.givre_vivant": "Glace bleue que l'inspection couvre de givre ; une nouvelle inspection le fait fondre",
-  "item.heralisz_camo.camo.astuce.givre_vivant": "Inspectez l'arme pour la givrer, puis pour la dégivrer",
+  "item.heralisz_camo.camo.astuce.givre_vivant": "Inspecte l'arme pour la givrer, puis pour la dégivrer",
   "itemGroup.heralisz_camo.skinx": "HeraliZ - skinX",
   "tier.heralisz_camo.mythic": "Unique ✦ Skin X",
   "msg.heralisz_camo.wrong_gun": "%s",

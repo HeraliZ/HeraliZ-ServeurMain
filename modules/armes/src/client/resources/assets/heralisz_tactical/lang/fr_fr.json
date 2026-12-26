@@ -78,7 +78,7 @@
   "enchantment.heralisz_tactical.backstab": "Coup dans le dos",
   "config.heralisz_tactical.effect": "Effets",
   "config.heralisz_tactical.effect.blackflash": "Flash noir",
-  "config.heralisz_tactical.effect.blackflash.desc": "Voile noir au lieu de blanc quand une grenade aveuglante vous éblouit",
+  "config.heralisz_tactical.effect.blackflash.desc": "Voile noir au lieu de blanc quand une grenade aveuglante t'éblouit",
   "config.heralisz_tactical.grenade": "Grenades",
   "config.heralisz_tactical.grenade.explode": "Les explosions de grenade détruisent les blocs",
   "config.heralisz_tactical.grenade.explode.desc": "Si activé, les grenades peuvent détruire des blocs en explosant (si elles en sont capables)",

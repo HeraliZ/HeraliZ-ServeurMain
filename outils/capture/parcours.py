@@ -94,14 +94,14 @@ def spawn_1():
         l += [{"commande": t}, a(12)]
     l += [{"commande": "money"}, a(30), photo("v07_argent")]
     # le Guide, sa visite, puis Varga
-    l += pnj("guide", -60.5, 9.5, ["visiter"], "v10_guide") + [a(150), photo("v11_visite_1"), a(240), photo("v12_visite_2"), CLIC_SAUT(), a(80),
+    l += pnj("", -60.5, 9.5, ["visiter"], "v10_guide") + [a(150), photo("v11_visite_1"), a(240), photo("v12_visite_2"), CLIC_SAUT(), a(80),
          photo("v13_visite_3"), CLIC_SAUT(), a(60), photo("v14_visite_4")]
     for _ in range(11):
         l += [CLIC_SAUT(), a(30)]
     l += [a(60), photo("v15_visite_finie"), {"fermer": True}, a(20)]
-    l += pnj("varga", -54.5, 9.5, ["première mission"], "v16_varga") + [photo("v17_varga_mission"), {"repondre": "accepte"}, a(40), {"fermer": True}, a(40), photo("v18_suivi_mission"),
+    l += pnj("", -54.5, 9.5, ["première mission"], "v16_varga") + [photo("v17_varga_mission"), {"repondre": "accepte"}, a(40), {"fermer": True}, a(40), photo("v18_suivi_mission"),
          {"touche": "key.heraliz_quetes.journal"}, a(50), photo("v19_journal")] + FERMER
-    l += pnj("varga", -54.5, 9.5, ["faire ma base"], "v20_varga_base") + [a(60), photo("v21_faire_base"), {"widgets": True}] + FERMER
+    l += pnj("", -54.5, 9.5, ["infos sur les bases"], "v20_varga_base") + [a(60), photo("v21_faire_base"), {"widgets": True}] + FERMER
     # les marchands, un par un : ce qu'ils disent, ce qu'ils vendent, à quel prix
     l += [c("eco donner @j 5000"), a(20)]
     for n, x in (("mila", -84.5), ("batisseur", -78.5), ("jacqueline", -72.5), ("doyen", -66.5), ("jack", -60.5), ("contremaitre", -48.5), ("passeur", -42.5)):
@@ -109,17 +109,18 @@ def spawn_1():
     l += pnj("", -54.5, 20.5, ["hôtel des ventes"], "v3_commissaire_dialogue") + [a(40), photo("v3_commissaire_hdv")] + FERMER
     l += pnj("", -36.5, 20.5, ["recycler"], "v3_recycleur_dialogue") + [a(30), photo("v3_recycleur_ecran")] + FERMER
     # achats : une boisson au Doyen ou un bandage à Jacqueline (le premier article de l'étal), puis vendre à Mila
-    l += pnj("", -72.5, 20.5, ["ce que tu vends"], "v40_achat_soin") + [{"clic": [520, 420]}, a(20), photo("v41_achat_quantite"), {"widgets": True}, {"bouton": "confirmer"}, a(30),
+    l += pnj("", -72.5, 20.5, ["ce que tu vends"], "v40_achat_soin") + [{"clic": [425, 470]}, a(20), photo("v41_achat_quantite"), {"widgets": True}, {"bouton": "confirmer"}, a(30),
          photo("v42_achat_fait")] + FERMER + [{"etat": "après l'achat"}]
     l += [c("bourse donner @j 250"), c("give @j heraliz_composants:ferraille 6"), a(20)] + pnj("", -84.5, 20.5, ["vendre"], "v43_mila") + [a(30), photo("v44_mila_vendre"),
          {"widgets": True}, {"bouton": "tout"}, a(40), photo("v45_mila_vendu")] + FERMER + [{"etat": "après la vente à Mila"}]
     # caisses : sans clé, puis une clé de vote
     l += aller(-65.5, 265, -5.2, 180, 15, 30, SPAWN) + [{"viser_bloc": "heralizcrates:", "rayon": 5}, a(4), CLIC, a(50), photo("v50_caisse_sans_cle"), {"widgets": True}] + FERMER
     l += [c("heraliz givekey @j vote 1"), a(30), {"viser_bloc": "heralizcrates:", "rayon": 5}, a(4), CLIC, {"attendre_ecran": "CaseOpenScreen", "max": 80}, a(20), photo("v51_caisse_vote"),
-         {"widgets": True}, {"bouton": "ouvrir"}, a(60), photo("v52_roue"), a(200), photo("v53_lot")] + FERMER + [{"etat": "après la caisse"}]
+         {"widgets": True}, {"clic": [960, 943]}, a(60), photo("v52_roue"), a(240), photo("v53_lot")] + FERMER + [{"etat": "après la caisse"}]
     # casino, table d'armurier
+    l += [c("give @j heralizcasino:jeton_10 20"), a(10)]
     l += aller(-42.5, 265, -5.4, 180, 12, 30, SPAWN) + [{"viser_bloc": "heralizcasino:", "rayon": 5}, a(4), CLIC, a(50), photo("v54_distributeur"), {"widgets": True}] + FERMER
-    l += aller(-36.5, 265, -5.0, 180, 8, 30, SPAWN) + [{"viser_bloc": "heralizcasino:", "rayon": 6}, a(4), CLIC, a(60), photo("v55_machine"), {"widgets": True}] + FERMER
+    l += aller(-36.5, 265, -5.0, 180, 8, 30, SPAWN) + [{"viser_bloc": "heralizcasino:", "rayon": 6}, a(4), CLIC, a(60), photo("v55_machine"), {"bouton": "lancer"}, a(160), photo("v55b_apres_un_tour"), {"etat": "après un tour de machine"}] + FERMER
     l += aller(-48.5, 265, -5.4, 180, 20, 30, SPAWN) + [{"viser_bloc": "tacz:gun_smith_table", "rayon": 5}, a(4), CLIC, a(70), photo("v56_table_armurier")] + FERMER
     # les écrans d'un joueur neuf
     for t in ("kit", "boutique", "journalieres", "warp", "event", "saison", "extractions", "profil", "clan", "hdv", "discord", "emote", "home", "rtp"):
@@ -362,8 +363,8 @@ def route_6():
          {"entites": "voiture posée", "rayon": 20}, {"plein": 50}, a(20), {"monter": "fourgon", "cote": "gauche"}, a(30), photo("t10_au_volant"), {"position": "au volant"}, {"maintenir": "key.forward", "ticks": 60}, a(70),
          {"position": "après 3 s"}, photo("t11_roule"), {"maintenir": "key.back", "ticks": 30}, a(80), {"descendre": True}, a(30), {"position": "descendu"}, photo("t12_descendu")]
     # le train à la gare de Clairval : il arrive, on monte à pied, il part
-    l += aller(94.5, 77, 906.5, 0, 5, 260) + [c("train gare 9"), c("train info"), a(120), photo("t20_quai"), {"viser_bloc": "tableau_gare", "rayon": 8}, a(10), photo("t21_horaire"), {"regard": [0, 5]}, a(10),
-         {"maintenir": "key.forward", "ticks": 36}, a(50), {"position": "monté dans le train ?"}, photo("t22_dans_le_train"), a(700), {"position": "35 s plus tard"}, photo("t23_en_route"), c("train info"), a(400),
+    l += aller(94.5, 77, 906.5, 0, 5, 260) + [c("train gare 9"), c("train info"), a(120), photo("t20_quai"), {"viser_bloc": "tableau_gare", "rayon": 8}, a(10), photo("t21_horaire")]
+    l += aller(103.4, 77, 907.5, 0, 5, 20) + [photo("t21b_porte"), {"maintenir": "key.forward", "ticks": 22}, a(50), {"position": "monté dans le train ?"}, photo("t22_dans_le_train"), a(700), {"position": "35 s plus tard"}, photo("t23_en_route"), c("train info"), a(400),
          {"position": "55 s plus tard"}, photo("t24_plus_loin"), {"etat": "dans le train"}]
     # ping, vocal, chat
     l += aller(*CLAIRIERE, 0, 10, 260) + [appui("key.heraliz_ping.ping", 3), a(30), photo("t30_ping"), appui("key.heraliz_ping.ping", 30), a(12), photo("t31_roue_ping"), a(30), {"touche": "key.caracrea.voice.settings"}, a(50),
@@ -411,6 +412,13 @@ def pvp_8(rue, lacet):
         for k in range(3):
             l += [{"tir_cible": "HzBot001", "nom": "duel %d.%d" % (i, k), "tirs": 5, "hauteur": 1.1, "decalages": [0.0]}, c("data get entity HzBot001 Health"), {"etat": "duel %d.%d" % (i, k)}, photo("p2_duel_%d_%d" % (i, k))]
         l += [a(60), {"entites": "après le duel", "rayon": 40}, c("bots retirer"), a(60), c("reanimation revive @j"), a(20), {"reapparaitre": True}, a(120)]
+    # la même balle (8 de dégâts), sans rien, puis en tenue complète : ce que l'armure retire
+    l += [c("bots cible 2 immobile true 0"), a(40)]
+    for tenue, pieces in (("sans armure", ()), ("en tenue Ranger", ("head", "face", "chest", "vest", "legs", "feet", "hands", "knees"))):
+        l += [c("clear @j"), c("effect clear @j"), a(30)] + [c("give @j heraliz_armory:ranger_" + p) for p in pieces]
+        for k in range(len(pieces)):
+            l += [{"case": k}, a(6), CLIC, a(6)]
+        l += [c("effect give @j minecraft:instant_health 1 4 true"), a(30), photo("p4_tenue_%d" % bool(pieces)), {"etat": "avant la balle, " + tenue}, c("damage @j 8 tacz:bullet by HzBot001"), a(6), {"etat": "après la balle, " + tenue}, a(40)]
     ecrire("ci_pvp_ile", "PvP sur l'île : trois armes à 5, 25 et 80 blocs dans une rue (ping 60 ms), duel contre un robot qui tire, avec et sans armure, à terre, réanimation, exécution.", {"banc": True, "reseau": True}, l)
 
 

@@ -50,7 +50,7 @@
       "ru": "Каждую нашивку нужно заслужить."
     },
     {
-      "fr": "Vos ordres sont simples : revenir vivant.",
+      "fr": "Tes ordres sont simples : revenir vivant.",
       "en": "Your orders are simple: come back alive.",
       "ru": "Ваш приказ прост: вернуться живым."
     }
@@ -62,23 +62,23 @@
   },
   "accueil": {
     "inconnu": {
-      "fr": "Repos. Qu'est-ce que vous voulez ?",
+      "fr": "Repos. Qu'est-ce que tu veux ?",
       "en": "At ease. What do you want?",
       "ru": "Вольно. Что вам нужно?"
     },
     "connu": {
-      "fr": "Ah, vous. Prêt pour une opération ?",
+      "fr": "Ah, toi. Prêt pour une opération ?",
       "en": "Ah, you. Ready for an operation?",
       "ru": "А, это вы. Готовы к операции?"
     },
     "ami": {
-      "fr": "Lieutenant ! Enfin... presque. J'ai une mission pour vous.",
+      "fr": "Lieutenant ! Enfin... presque. J'ai une mission pour toi.",
       "en": "Lieutenant! Well... almost. I have a mission for you.",
       "ru": "Лейтенант! Ну... почти. У меня для вас задание."
     },
     "besoin": [
       {
-        "fr": "Vous ! J'ai une mission pour vous.",
+        "fr": "Toi ! J'ai une mission pour toi.",
         "en": "You! I have a mission for you.",
         "ru": "Вы! У меня для вас задание."
       },
@@ -90,7 +90,7 @@
     ],
     "en_cours": [
       {
-        "fr": "Votre mission n'est pas terminée. Repos, puis au travail.",
+        "fr": "Ta mission n'est pas terminée. Repos, puis au travail.",
         "en": "Your mission isn't over. Rest up, then get back to work.",
         "ru": "Ваше задание не выполнено. Передохните — и за работу."
       },
