@@ -30,8 +30,9 @@ def cadrer(C, lacet, tangage, cote=COTE):
     a = image(C, cote, cote, c, haut, yaw=lacet, pitch=tangage, fov=8, ss=8, alpha=True)
     r = a[..., :3]
     g = r.mean(-1, keepdims=True)
-    r = (g + (r - g) * 1.12) * 1.16 + 4                                           # un rien plus clair et plus franc : les cases sont sombres
     al = a[..., 3:] > 110
+    m = float(g[al].mean()) if al.any() else 128
+    r = (g + (r - g) * 1.12) * float(np.clip(62 / max(m, 1), 1.16, 1.75)) + 4        # plus clair et plus franc, surtout les pièces noires : les cases sont sombres
     return np.where(al, np.concatenate([np.clip(r, 0, 255), np.full_like(g, 255)], 2), 0).round().astype(np.uint8)
 
 

@@ -1,16 +1,16 @@
 # Écrit par tenues_loin.py --installer : empreinte des images des tenues (contrôle --verifier).
 textures/models/armor/arctique.png 24f751d2209bd22c
 textures/models/armor/arctique_renforcee.png c208285d8664acc3
-textures/models/armor/belier.png 0b1c81848ea60882
-textures/models/armor/blizzard.png e684cd70faaa1bfe
-textures/models/armor/citadin.png c3f73d84e78036a3
-textures/models/armor/cobra.png 234ab9c4d4b5436e
-textures/models/armor/gardien.png 2b8183e15e7046af
+textures/models/armor/belier.png dc954bb8387b190c
+textures/models/armor/blizzard.png 8fbfed266da265b2
+textures/models/armor/citadin.png 8a8ac8603b17c7be
+textures/models/armor/cobra.png b4692d1bc4d6f312
+textures/models/armor/gardien.png 80bf336298635b71
 textures/models/armor/hazmat.png 0bd5b0b1c321f5b8
 textures/models/armor/hazmat_renforce.png 15df54e61f7f4282
-textures/models/armor/mastodonte.png 4f1d2617d9c0682d
+textures/models/armor/mastodonte.png 227f885be8142148
 textures/models/armor/ours.png 2f6a32b19e8d6c2f
 textures/models/armor/plongee.png dbe6ff0ab8b8156e
-textures/models/armor/ranger.png 6994843f0ac032e2
-textures/models/armor/siberie.png 103df168425bcf74
-textures/models/armor/vipere.png 70a1661beb4f1ce1
+textures/models/armor/ranger.png d9906328848fb3f8
+textures/models/armor/siberie.png 8a294140ada60a96
+textures/models/armor/vipere.png 1a6a80bf2fe6483f

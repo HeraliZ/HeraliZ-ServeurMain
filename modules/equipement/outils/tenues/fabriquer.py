@@ -18,7 +18,7 @@ from PIL import Image
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 RES = ICI.parents[1] / "src/client/resources/assets/heraliz_armory"
-TENUES = ("citadin", "ours")
+TENUES = ("citadin", "ranger", "gardien", "cobra", "siberie", "vipere", "belier", "blizzard", "ours", "mastodonte")
 PIV = {"head": (0, 0, 0), "body": (0, 0, 0), "right_arm": (-5, 2, 0), "left_arm": (5, 2, 0), "right_leg": (-1.9, 12, 0), "left_leg": (1.9, 12, 0)}
 # volumes de base, sans aucune face : le jeu y lit l'épaisseur du haut pour poser une ghillie ou un brassard par-dessus (ArmorModels.Fit)
 MESURES = {"chest": {"body": [-4.55, 0.0, -2.62, 9.1, 13.1, 5.24], "right_arm": [-3.45, -2.0, -2.42, 4.6, 10.5, 4.84], "left_arm": [-1.15, -2.0, -2.42, 4.6, 10.5, 4.84]},
