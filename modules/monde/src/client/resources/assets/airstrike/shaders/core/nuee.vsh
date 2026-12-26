@@ -1,7 +1,7 @@
 #version 150
 
 // Particules des frappes et de l'hélicoptère (fr.heraliz.airstrike.client.fx.Nuee). La « normale » porte la chaleur (1,27 au plus), l'usure et la
-// façon de peindre (0 fumée, 1 lueur ajoutée, -1 matière simple) ; UV1 le cosinus et le sinus de la rotation de l'image. Tout ce qui est le même sur
+// façon de peindre (0 fumée, 0,3 écran de fumée ou gaz, 1 lueur ajoutée, -1 matière simple) ; UV1 le cosinus et le sinus de la rotation de l'image. Tout ce qui est le même sur
 // une particule (lumière, soleil tourné dans le repère de l'image, feu voisin) se calcule ici, une fois par sommet : la fumée couvre beaucoup de points.
 
 in vec3 Position;
@@ -56,6 +56,8 @@ void main() {
     vec2 r = vec2(UV1) / 32767.0, s = vec2(r.x * Soleil.x + r.y * Soleil.y, r.y * Soleil.x - r.x * Soleil.y);
     ton = Color.rgb * vec3(1.0, 0.99, 0.97) * lumiere;
     poids = vec4(vec3(max(-s.y, 0.0), max(-s.x, 0.0), max(s.x, 0.0)) + max(Soleil.z, 0.0) * 0.3, 0.0) * (0.95 * Soleil.w) + vec4(0.48, 0.0, 0.0, 0.30 + 0.25 * (1.0 - Soleil.w));
+    // écran de fumée, gaz et fumées blanches : très clairs et vus de tout près, ils sortaient en blanc pur à côté de gris foncés. Lumière étale, creux à peine marqués
+    if (Normal.z > 0.15) poids = vec4(poids.xyz * vec3(0.26, 0.34, 0.34), 0.62 + 0.10 * (1.0 - Soleil.w));
     if (Braise > 0.0) {
         vec3 d = p.xyz - Foyer.xyz;
         // la poussière garde la couleur de sa terre : plus elle est claire, moins le feu la teinte (la suie, elle, prend tout)

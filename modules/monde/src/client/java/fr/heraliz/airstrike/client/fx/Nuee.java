@@ -452,6 +452,8 @@ public final class Nuee {
     /** Par ligne : première et dernière colonne où l'on voit encore quelque chose. Le reste n'est plus parcouru. */
     private final int[] ouvreG = new int[GY], ouvreD = new int[GY];
     private static final float VU = 0.012f;
+    /** Façon de peindre des écrans de fumée, du gaz et des fumées blanches : lumière étale (programme nuee). */
+    private static final float DOUX = 0.3f;
     /** Un carreau est bouché quand il ne passe plus que cette part de ce qui est derrière. */
     private static final float BOUCHE = 0.05f, BOUCHE_ECRAN = 0.05f;
     /** Bouffée qui a bouché le carreau, si c'est un écran de fumée ou du gaz (−1 sinon) : une plaque de fumée pleine s'y pose, elle cache tout. */
@@ -813,7 +815,7 @@ public final class Nuee {
         int[] c = CASES[I_BOUFFEE + 5];
         float u = (c[0] + c[2] * (0.34f + 0.32f * a / GX)) / COTE, v = (c[1] + c[3] * (0.66f - 0.32f * b / GY)) / COTE;
         int rvb = teinte[i];
-        s.sommet(rx_ * d + gx_ * g + vx_ * h, ry_ * d + gy_ * g + vy_ * h, rz_ * d + gz_ * g + vz_ * h, (rvb >> 16 & 255) / 255f, (rvb >> 8 & 255) / 255f, (rvb & 255) / 255f, 1f, u, v, jour[i] >> 4, jour[i] & 15, 0f, 0f, 0f, 1f, 0f);
+        s.sommet(rx_ * d + gx_ * g + vx_ * h, ry_ * d + gy_ * g + vy_ * h, rz_ * d + gz_ * g + vz_ * h, (rvb >> 16 & 255) / 255f, (rvb >> 8 & 255) / 255f, (rvb & 255) / 255f, 1f, u, v, jour[i] >> 4, jour[i] & 15, 0f, 0f, DOUX, 1f, 0f);
     }
 
     private float grandeur(int i, float pt) {
@@ -917,7 +919,7 @@ public final class Nuee {
             }
         }
         int rvb = teinte[i], bloc = jour[i] >> 4, ciel = jour[i] & 15;
-        float r = (rvb >> 16 & 255) / 255f, v = (rvb >> 8 & 255) / 255f, b = (rvb & 255) / 255f, pe = p == FUMEE ? 0f : p == LUEUR ? 1f : -1f;
+        float r = (rvb >> 16 & 255) / 255f, v = (rvb >> 8 & 255) / 255f, b = (rvb & 255) / 255f, pe = p == FUMEE ? traine[i] == 2 || (rvb >> 8 & 255) > 0xB0 ? DOUX : 0f : p == LUEUR ? 1f : -1f;
         int k = g == BOUFFEE ? (im < 8 ? im : im == I_HALO ? 8 : im == I_ETOILE ? 9 : -1) : g == DEBOUT ? (im == I_GERBE ? 18 : im >= I_FLAMME && im < I_FLAMME + 8 ? 10 + im - I_FLAMME : -1) : -1;
         if (k >= 0) {
             // octogone au plus près de l'image : trois quadrilatères

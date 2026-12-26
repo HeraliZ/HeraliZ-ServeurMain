@@ -7,7 +7,8 @@
   "carte": "carte-ile",
   "vue": 6,
   "largeur": 1280,
-  "taille": "1280x720"
+  "taille": "1280x720",
+  "lot": "ile_24dec"
  },
  "depart": 120,
  "etapes": [
