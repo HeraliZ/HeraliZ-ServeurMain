@@ -18,8 +18,9 @@ Options :
   --installer           écrire dans le mod (modules/monde/src/client/resources/assets/heraliz_carte/carte)
   --dimension <id>      dimension lue (défaut minecraft:overworld, dossier region/ ; ex. heralisz_matchs:arenes)
   --echelle <n>         blocs par pixel (puissance de 2, défaut 1)
-  --cacher <poses.json> recouvre de la végétation voisine les constructions des lieux que la carte ne montre pas (bunkers :
-                        SECRETS de outils/zones_construction.py) ; poses.json : bâtiments posés par outils/ile. Un fichier
+  --cacher <poses.json> remplace les lieux que la carte ne montre pas (bunkers : SECRETS de outils/zones_construction.py) et le
+                        chemin qui y mène par un bout de campagne comme celle d'à côté (scipy ; --reseau obligatoire) ;
+                        poses.json : bâtiments posés par outils/ile. Un fichier
                         caches.json à côté ([[x, z, rayon], …]) recouvre aussi ces ronds entiers (replats cachés en forêt)
   --ignorer <ns,...>    namespaces de blocs vus « à travers » (défaut : crac, les constructions des joueurs)
   --reseau <json>       trace les routes et la voie ferrée sur l'aperçu seulement (outils/ile/routes/reseau.json) : de loin, elles
@@ -760,11 +761,158 @@ def elargir(m, n):
     return m
 
 
-def constructions(classes_px, x1, z1, x2, z2):
-    """Masque des constructions du rectangle (en points) ; le toit et la cour ont des bouts de terre et des ombres : trous refermés, puis deux points de plus."""
-    m = np.zeros(classes_px.shape, bool)
-    m[z1:z2, x1:x2] = classes_px[z1:z2, x1:x2] == C_BATIMENT
-    return ~elargir(~elargir(m, 5), 3)
+CHEMIN = "heraliz_decors:couche_terre"                     # sol des chemins de l'île
+
+
+def bruit(rng, forme, taille):
+    """Bruit doux entre -1 et 1, à taches d'environ `taille` blocs."""
+    from scipy import ndimage as nd
+    b = nd.gaussian_filter(rng.standard_normal(forme), taille / 2.5, mode="wrap")
+    return np.clip(b / (2 * b.std()), -1, 1)
+
+
+def bout_de_chemin(chemin, poses, terre, x0, z0):
+    """Chemins qui ne mènent qu'à un lieu caché : leurs points (en cases) depuis le dernier croisement. Un croisement : assez de chemin à côté du tracé."""
+    from scipy import ndimage as nd
+    out = {}
+    for q in json.loads(Path(chemin).read_text(encoding="utf-8"))["routes"]:
+        if q.get("vers") not in {p["nom"] for p in poses}:
+            continue
+        pts = np.array([[a[0] - x0, a[1] - z0] for a in q["points"]], float)
+        loin = np.ones(terre.shape, bool)
+        ij = np.round(pts).astype(int)
+        loin[np.clip(ij[:, 1], 0, terre.shape[0] - 1), np.clip(ij[:, 0], 0, terre.shape[1] - 1)] = False
+        d = nd.distance_transform_edt(loin)
+        n, k = nd.label(terre & (d > 6) & (d < 14), np.ones((3, 3)))
+        t = np.bincount(n.ravel(), minlength=k + 1)
+        t[0] = 0
+        jz, jx = np.nonzero((t >= 12)[n] & (d < 8))
+        au_bout = np.hypot(jx - pts[-1, 0], jz - pts[-1, 1]) < 20       # l'entrée du lieu elle-même
+        jz, jx = jz[~au_bout], jx[~au_bout]
+        fin = 0                                            # sans croisement : tout le chemin
+        for i in range(len(pts) - 1, -1, -1):
+            if len(jx) and np.hypot(jx - pts[i, 0], jz - pts[i, 1]).min() < 9:
+                fin = i
+                break
+        out[q["vers"]] = pts[fin:]
+    return out
+
+
+def fondre(p, pts, a, classes, roches, terre, x0, z0):
+    """Un lieu caché devient un bout de campagne comme celle d'à côté, avant le dessin : relief raccordé, sol recopié en miroir de part et d'autre d'un bord
+    irrégulier, arbres pris dans la forêt voisine et semés à sa densité (elle change en douceur, sans bord droit), chemin d'accès effacé.
+    a : tableaux surf_y, surf_id, fond_y, sol_y, biome, changés sur place."""
+    from scipy import ndimage as nd
+    M = 110
+    X1, Z1 = max(0, p["x"] - x0 - M), max(0, p["z"] - z0 - M)
+    c = (slice(Z1, p["z"] - z0 + p["taille"][2] + M), slice(X1, p["x"] - x0 + p["taille"][0] + M))
+    sy, sid, fy, so, bio = (a[k][c].copy() for k in ("surf_y", "surf_id", "fond_y", "sol_y", "biome"))
+    H, W = sy.shape
+    rng = np.random.default_rng([p["taille"][0], p["taille"][2], H, W])
+    zz, xx = np.mgrid[:H, :W]
+    cl, te = classes[sid], terre[c]
+    # distance au rectangle du lieu (coins arrondis), et au bout de chemin
+    bx, bz = p["x"] - x0 - X1, p["z"] - z0 - Z1
+    dx = np.maximum(np.maximum(bx - xx, xx - (bx + p["taille"][0] - 1)), 0)
+    dz = np.maximum(np.maximum(bz - zz, zz - (bz + p["taille"][2] - 1)), 0)
+    d = np.hypot(dx, dz)
+    route, debut = np.ones((H, W), bool), (-99, -99) if pts is None else (pts[0][0] - X1, pts[0][1] - Z1)
+    for x, z in pts if pts is not None else ():
+        i, j = int(round(x)) - X1, int(round(z)) - Z1
+        if 0 <= i < W and 0 <= j < H:
+            route[j, i] = False
+    dr = nd.distance_transform_edt(route) if not route.all() else np.full((H, W), 1e9)
+    # tout le bout de chemin, même après le dernier point du tracé, mais pas ce qui part du croisement
+    n, k = nd.label(te & (np.hypot(xx - debut[0], zz - debut[1]) > 8), np.ones((3, 3)))
+    acces = te & (dr < 5) | np.isin(n, np.unique(n[(dr < 3) & (n > 0)]))
+    n, k = nd.label(nd.binary_dilation(cl == C_BATIMENT, iterations=2))                          # une construction qui touche le lieu est à lui
+    autres = (cl == C_BATIMENT) & ~np.isin(n, np.unique(n[(d == 0) & (n > 0)])) & (d > 0) | te & ~acces & (d > 0) | (cl == C_EAU)
+    garde = nd.distance_transform_edt(~autres) if autres.any() else np.full((H, W), 1e9)
+    zone = ((d < 11 + 9 * bruit(rng, (H, W), 26)) | (dr < 5 + 2 * bruit(rng, (H, W), 14))) & (garde > 3)
+    # grand pan de roche nue taillé contre le lieu : il part avec lui
+    n, k = nd.label(nd.uniform_filter((roches[sid] & (cl == C_SOL)).astype(np.float32), 7) > 0.7)
+    pan = np.isin(n, np.unique(n[(d < 4) & (n > 0)])) & (d < 45)
+    zone |= nd.binary_dilation(pan, iterations=5) & (garde > 3)
+    zone = nd.binary_opening(zone, iterations=2) | (d == 0) & (garde > 3) | nd.binary_dilation(acces, iterations=2) & (garde > 1) | (cl == C_BATIMENT) & ~autres
+    arbre = cl == C_ARBRE
+    # sol nu : chaque case prend celle d'en face, de l'autre côté du bord ; sinon le sol propre le plus proche de là
+    sain = np.isin(cl, (C_SOL, C_PLANTE)) & ~zone & ~te & (garde > 2)
+    _, (bj, bi) = nd.distance_transform_edt(zone, return_indices=True)
+    _, (nj, ni) = nd.distance_transform_edt(~sain, return_indices=True)
+    g1, g2 = 5 * bruit(rng, (H, W), 9), 5 * bruit(rng, (H, W), 9)
+    mj = np.clip(2 * bj - zz + g1 * zone, 0, H - 1).astype(int)
+    mi = np.clip(2 * bi - xx + g2 * zone, 0, W - 1).astype(int)
+    qj, qi = nj[mj, mi], ni[mj, mi]
+    # relief : nappe tendue entre les bords, plus les petites bosses du sol recopié
+    nu = np.where(zone, so[bj, bi], so).astype(np.float32)
+    for _ in range(2500):
+        m = (np.roll(nu, 1, 0) + np.roll(nu, -1, 0) + np.roll(nu, 1, 1) + np.roll(nu, -1, 1)) / 4
+        nu = np.where(zone, m, nu)
+    bosses = so - nd.gaussian_filter(so.astype(np.float32), 4)
+    bord = np.clip(nd.distance_transform_edt(zone) / 6, 0, 1)
+    neuf = np.where(zone, np.round(nu + (np.clip(bosses[qj, qi], -2, 2) + 0.9 * bruit(rng, (H, W), 13) + 0.6 * bruit(rng, (H, W), 5)) * bord), so).astype(int)
+    # arbres un par un : chaque case va au sommet le plus proche
+    haut = np.where(arbre, sy, -999).astype(np.float32)
+    lisse = nd.gaussian_filter(np.where(arbre, (sy - so).clip(0, 40), 0).astype(np.float32), 1.2)
+    sommets = (lisse == nd.maximum_filter(lisse, 7)) & arbre
+    num, n = nd.label(sommets, np.ones((3, 3)))
+    ds, (tj, ti) = nd.distance_transform_edt(~sommets, return_indices=True)
+    num = np.where(arbre & (ds < 9), num[tj, ti], 0)
+    # densité voulue : celle des alentours (hors du lieu, de l'eau et des chemins), étalée en douceur
+    poids = (~zone & (cl != C_EAU) & (d < 95)).astype(np.float32)
+    voulue = nd.gaussian_filter(arbre * poids, 24) / np.maximum(nd.gaussian_filter(poids, 24), 1e-3)
+    la = zone & (d == 0) & (cl != C_BATIMENT)
+    serre = float(arbre[la].mean() / max(voulue[la].mean(), 0.05))
+    if serre > 1.25:                                       # bois plus serré que ses voisins : tout est replanté
+        partis = np.unique(num[zone & (num > 0)])
+        ote = np.isin(num, partis[partis > 0]) | arbre & zone
+    else:
+        ote = arbre & zone & te
+    # tampons : de vrais arbres des alentours, entiers et ronds
+    tampons = []
+    for k, s in enumerate(nd.find_objects(num), 1):
+        if s is None:
+            continue
+        m = num[s] == k
+        r = max(m.shape) / 2
+        if not 24 <= m.sum() <= 190 or m.sum() < 0.72 * 3.14 * r * r or min(m.shape) < 1.6 * r or zone[s][m].any() or d[s].min() > 95:
+            continue
+        j, i = np.nonzero(m)
+        pied = so[s][m].min()
+        tampons.append((j - int(j.mean()), i - int(i.mean()), sy[s][m] - pied, sid[s][m], bio[s][m], s[0].start, s[1].start))
+    if len(tampons) < 12:
+        raise SystemExit("[carte] pas assez d'arbres autour de %s pour le cacher : fond non écrit" % p["nom"])
+    lieux = np.array([t[5:] for t in tampons], float)
+    taille = float(np.mean([len(t[0]) for t in tampons]))
+    reste = arbre & ~ote
+    sol = zone & ~reste | ote
+    pas = neuf - so
+    sy2 = np.where(reste, sy + pas, np.where(sol, neuf + np.clip(sy[qj, qi] - so[qj, qi], 0, 2), sy)).astype(int)
+    sid2, bio2 = np.where(sol, sid[qj, qi], sid), np.where(sol, bio[qj, qi], bio)
+    # semis : un arbre là où il en manque, par petits groupes
+    plante, touffes = reste.copy(), 1 + 0.55 * bruit(rng, (H, W), 22)
+    jz, ix = np.nonzero(ote & (garde > 3) | zone & (garde > 4))
+    poses = 0
+    for q in rng.permutation(len(jz)):
+        j, i = jz[q], ix[q]
+        v = 7 if voulue[j, i] > 0.5 else 14                # forêt : aucun trou ; bois clair : on regarde plus large
+        if plante[j, i] or plante[max(0, j - v):j + v + 1, max(0, i - v):i + v + 1].sum() + taille / 2 >= (2 * v + 1) ** 2 * voulue[j, i] * touffes[j, i]:
+            continue
+        w = np.exp(-np.hypot(lieux[:, 0] - j, lieux[:, 1] - i) / 14.0) + 1e-12                    # l'essence d'à côté, surtout
+        t = tampons[rng.choice(len(tampons), p=w / w.sum())]
+        J, I = j + t[0], i + t[1]
+        if J.min() < 0 or I.min() < 0 or J.max() >= H or I.max() >= W or plante[J, I].mean() > 0.35 or (garde[J, I] < 2).any():
+            continue
+        y = neuf[j, i] + t[2]
+        o = y > sy2[J, I]
+        sy2[J[o], I[o]], sid2[J[o], I[o]], bio2[J[o], I[o]] = y[o], t[3][o], t[4][o]
+        plante[J, I] = True
+        poses += 1
+    for k, v in (("surf_y", sy2), ("surf_id", sid2), ("biome", bio2), ("sol_y", neuf)):
+        a[k][c] = v
+    a["fond_y"][c] = np.where(zone | ote, neuf, fy)
+    print("[carte] %s caché : %d points, bois %.2f fois celui des alentours (%.0f %%), %d arbres semés, %s"
+          % (p["nom"], zone.sum(), serre, 100 * voulue[la].mean(), poses, "chemin effacé" if acces.any() else "aucun chemin à effacer"))
 
 
 def rond(forme, x, z, r):
@@ -1071,19 +1219,25 @@ def main():
             print("  %8d  %-48s %-9s %-15s %s" % (compte[i], noms[i], NOMS_CLASSES[classes[i]], origines[noms[i]],
                                                   "#%02X%02X%02X" % tuple(int(v) for v in couleurs[i])))
         print()
-    sat = rendu_satellite(surf_y, surf_id, fond_y, biome, pres_blocs, couleurs, teintes, biomes, k, o["mer"])
     if o["cacher"]:
-        if k != 1:
-            raise SystemExit("--cacher : seulement à un bloc par pixel (--echelle 1)")
+        if k != 1 or not o["reseau"]:
+            raise SystemExit("--cacher : seulement à un bloc par pixel (--echelle 1), et avec --reseau (le chemin qui mène aux lieux cachés s'efface aussi)")
         from zones_construction import SECRETS
         poses = [p for p in json.loads(Path(o["cacher"]).read_text(encoding="utf-8")) if p["nom"] in SECRETS and p["taille"][0]]
         if {p["nom"] for p in poses} != set(SECRETS):
             raise SystemExit("[carte] lieux cachés introuvables dans %s : fond non écrit" % o["cacher"])
-        masques = [constructions(classes_px, max(0, p["x"] - x0 - 4), max(0, p["z"] - z0 - 4), p["x"] + p["taille"][0] - x0 + 4, p["z"] + p["taille"][2] - z0 + 4) for p in poses]
+        terre = np.array([n == CHEMIN for n in noms])[surf_id]
+        roches = (teintes == T_AUCUNE) & (classes == C_SOL) & (np.ptp(couleurs, axis=1) < 30) & (couleurs.mean(axis=1) < 190)
+        bouts = bout_de_chemin(o["reseau"], poses, terre, x0, z0)
+        tableaux = {"surf_y": surf_y, "surf_id": surf_id, "fond_y": fond_y, "sol_y": sol_y, "biome": biome}
+        for p in poses:
+            fondre(p, bouts.get(p["nom"]), tableaux, classes, roches, terre, x0, z0)
+        classes_px = classes[surf_id]
+    sat = rendu_satellite(surf_y, surf_id, fond_y, biome, pres_blocs, couleurs, teintes, biomes, k, o["mer"])
+    if o["cacher"]:
         ronds = Path(o["cacher"]).with_name("caches.json")
         if ronds.is_file():
-            masques += [rond(classes_px.shape, x - x0, z - z0, r) for x, z, r in json.loads(ronds.read_text(encoding="utf-8"))]
-        sat = recouvrir(sat, classes_px, masques)
+            sat = recouvrir(sat, classes_px, [rond(classes_px.shape, x - x0, z - z0, r) for x, z, r in json.loads(ronds.read_text(encoding="utf-8"))])
     sortie.mkdir(parents=True, exist_ok=True)
     for f in list(sortie.glob("satellite_*.png")) + list(sortie.glob("relief_*.png")):
         f.unlink()
