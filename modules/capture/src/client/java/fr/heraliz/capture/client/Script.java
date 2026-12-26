@@ -59,6 +59,9 @@ import java.util.concurrent.CompletableFuture;
  *     "rotation": 0}} : pièce choisie dans la roue du plan de construction ;</li>
  *     <li>(26/12) {@code {"attendre_niveau": 3, "max": 1200}} : jusqu'à ce que le niveau d'expérience du joueur atteigne ce nombre (0 : revienne à zéro) ; le banc
  *     ({@code /bots zombies jouer}) s'en sert pour dire à celui qui filme où en est l'essai ;</li>
+ *     <li>(26/12) {@code {"redemander": "event convoi essai patrouille 19 train", "toutes_les": 600, "jusqua": "^chat< .*est entrée", "max": 12000}} : commande de la
+ *     console (comme « console »), tapée de nouveau toutes les 600 ticks jusqu'à ce qu'une ligne du journal du joueur, venue après elle, réponde au motif ; au bout de
+ *     {@code max}, une ligne « redemande en vain » et le script continue ;</li>
  *     <li>{@code {"attendre": 40}} ; {@code {"attendre_ecran": "EcranBoutique", "max": 100}} : jusqu'à ce que l'écran ouvert
  *     ait ce nom de classe ;</li>
  *     <li>(23/12, vrai jeu automatique de GitHub : {@code outils/jeu_essai.py}) {@code {"console": "tp @j 0 80 0"}} : commande
@@ -137,6 +140,11 @@ public final class Script {
     private static java.lang.reflect.Method souris;
     private static String ecranAttendu;
     private static int niveauAttendu = -1;
+    /** Étape « redemander » : commande tapée de nouveau de temps en temps tant que {@code jusqua} n'est pas venu dans le journal. */
+    private static String redemande;
+    private static java.util.regex.Pattern jusqua;
+    private static boolean jusquaVu;
+    private static int redemandeTous, redemandeDans;
     private static CompletableFuture<Void> rechargement;
     private static List<String> packsDepart;
     private static boolean tirs, conduite, gestes;
@@ -184,6 +192,18 @@ public final class Script {
             if (!la && attente-- > 0) return;
             if (!la) journal(mc, "niveau attendu jamais vu : " + niveauAttendu + " (niveau " + n + ")");
             niveauAttendu = -1;
+            attente = 0;
+        }
+        if (jusqua != null) {
+            if (!jusquaVu && attente-- > 0) {
+                if (redemandeDans-- <= 0) {
+                    redemandeDans = redemandeTous;
+                    journal(mc, "console> " + redemande);
+                }
+                return;
+            }
+            if (!jusquaVu) journal(mc, "redemande en vain : " + redemande + " (jamais vu : " + jusqua + ")");
+            jusqua = null;
             attente = 0;
         }
         if (attente > 0) {
@@ -328,6 +348,13 @@ public final class Script {
         } else if (o.has("attendre_niveau")) {
             niveauAttendu = o.get("attendre_niveau").getAsInt();
             attente = o.has("max") ? o.get("max").getAsInt() : 1200;
+        } else if (o.has("redemander")) {
+            redemande = o.get("redemander").getAsString();
+            redemandeTous = o.has("toutes_les") ? o.get("toutes_les").getAsInt() : 600;
+            redemandeDans = 0;
+            jusquaVu = false;
+            attente = o.has("max") ? o.get("max").getAsInt() : 12_000;
+            jusqua = java.util.regex.Pattern.compile(o.get("jusqua").getAsString());
         } else if (o.has("attendre_ecran")) {
             ecranAttendu = o.get("attendre_ecran").getAsString();
             attente = o.has("max") ? o.get("max").getAsInt() : 100;
@@ -827,6 +854,7 @@ public final class Script {
 
     private static void journal(Minecraft mc, String ligne) {
         LOG.info("[capture] {}", ligne);
+        if (jusqua != null && !ligne.startsWith("console> ") && jusqua.matcher(ligne).find()) jusquaVu = true;
         try {
             Path f = mc.gameDirectory.toPath().resolve("capture").resolve("journal.txt");
             Files.createDirectories(f.getParent());
