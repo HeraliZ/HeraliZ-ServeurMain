@@ -250,12 +250,17 @@ final class Plateforme implements Evenement {
         List<String> noms = new ArrayList<>(ReglagesConvoi.caissesT6());
         Collections.shuffle(noms, ALEA);
         int poses = 0;
+        List<BlockPos> notees = new ArrayList<>(coffres);
         for (int i = 0; i < 24 && poses < t6; i++) {
             double a = i * Math.PI / 4;
             int r = 3 + i / 8;
             BlockPos p = sommet.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r));
-            if (Caisses.t6(l, p, Direction.EAST, noms.get(i % noms.size()), presence, objet(), b -> true)) poses++;
+            if (Caisses.t6(l, p, Direction.EAST, noms.get(i % noms.size()), presence, objet(), b -> true)) {
+                poses++;
+                notees.add(p);
+            }
         }
+        if (!vaincu) Caisses.noter(objet(), notees);
         Outils.journal(id + " : coffre T7 " + (coffres.isEmpty() ? "absent" : "pose") + ", " + poses + " caisse(s) T6 sur l'helisurface");
     }
 
@@ -279,6 +284,7 @@ final class Plateforme implements Evenement {
     // ------------------------------------------------------------------ fin
     private void gagner(MinecraftServer server) {
         if (!Etat.recompenser(id)) return;                                         // noté sur le disque AVANT de donner quoi que ce soit
+        Caisses.oublier(objet());
         vaincu = true;
         finMs = System.currentTimeMillis() + butinMin * 60_000L;
         ServerLevel l = server.overworld();
@@ -301,6 +307,7 @@ final class Plateforme implements Evenement {
         for (Escouade e : escouades) e.retirer(!vaincu);
         escouades.clear();
         if (!vaincu) Caisses.retirer(server.overworld(), objet(), coffres);
+        Caisses.oublier(objet());
         coffres.clear();
         Outils.journal(id + " : fin (" + pourquoi + ")");
         for (ServerPlayer p : server.getPlayerList().getPlayers()) Reseau.envoyer(p, new Reseau.Repere(ID, Reseau.Repere.PLATEFORME, 0, 0, Reseau.Repere.PARTI));

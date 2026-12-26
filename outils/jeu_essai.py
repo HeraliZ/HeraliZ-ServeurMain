@@ -28,6 +28,10 @@ mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) p
 {"fichiers": {"heraliz_clashwar/clashwar.json": {...}}} fichiers écrits dans le dossier de CE serveur d'essai avant son démarrage (texte, ou JSON) ;
 {"bilan": "tournoi"} essai joué par des bots du banc (/bots tournoi) : une ligne « [tournoi] RATÉ » du serveur, ou pas de « [tournoi] BILAN », et la partie
 est comptée en échec ;
+{"controles": [{"nom": "caisse ouverte", "dans": "joueur", "motif": "^contenu caisse", "apres": "MARQUE 1", "avant": "MARQUE 2", "fois": [1, 1]}]} une ligne « RÉUSSI »
+ou « RATÉ » par contrôle, dans le journal et dans <rapport>/controles.txt : combien de lignes du journal du serveur (ou du joueur : "dans": "joueur") répondent au motif entre
+deux repères (écrits par exemple par {"console": "say MARQUE 1"} ; sans repère : du début à la fin) ; "fois" [1, null] sinon, [0, 0] : jamais. Un seul raté, et la partie est
+comptée en échec ;
 {"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon) ; {"avant_apres": true} le même script deux
 fois de suite sur la même machine, sans les images proposées (textures, textures_bases, modeles) puis avec : photos « avant_… » et
 « apres_… », et tableau des durées d'image (étapes « mesurer ») ; seule façon sûre de comparer la fluidité (les machines de GitHub ont jusqu'à 25 % d'écart) ;
@@ -726,6 +730,8 @@ def jouer(a):
             if code:
                 break
         rates = [] if code else ratees(lignes + suivi.lignes) + bilan(options.get("bilan"), serveur.depuis(0))
+        if options.get("controles"):                    # aussi quand la partie s'arrête en route : on voit jusqu'où elle est allée
+            rates += controles(options["controles"], lignes + suivi.lignes, serveur.depuis(0), rapport)
         if options.get("preuve") and not code:
             serveur.arreter(120)                   # arrêt normal, navire encore à l'ancre
             serveur.preuve("arrêt normal")
@@ -807,6 +813,32 @@ def ratees(lignes):
         elif c and json.loads(c[2])["resultat"].startswith("RATÉ"):
             r.append("conduite %s : %s" % (c[1], json.loads(c[2])["resultat"][:300]))
     return r
+
+
+def controles(liste, joueur, serveur, rapport):
+    """Option « controles » : une ligne RÉUSSI ou RATÉ par point à prouver ; rend les ratés."""
+    rates, sortie = [], []
+    for c in liste:
+        l = joueur if c.get("dans") == "joueur" else serveur
+        debut = next((i + 1 for i, x in enumerate(l) if re.search(c["apres"], x)), None) if c.get("apres") else 0
+        a, b = c.get("fois", [1, None])
+        if debut is None:
+            ok, vu = False, "repère « %s » jamais atteint" % c["apres"]
+        else:
+            fin = next((i for i in range(debut, len(l)) if re.search(c["avant"], l[i])), len(l)) if c.get("avant") else len(l)
+            trouve = [x for x in l[debut:fin] if re.search(c["motif"], x)]
+            ok = len(trouve) >= a and (b is None or len(trouve) <= b)
+            vu = "%d fois" % len(trouve) + (" : " + trouve[0].strip()[:220] if trouve else "")
+        sortie.append("%s : %s · %s" % ("RÉUSSI" if ok else "RATÉ", c["nom"], vu))
+        dire("[controle] " + sortie[-1])
+        if not ok:
+            rates.append(sortie[-1])
+    Path(rapport, "controles.txt").write_text("\n".join(sortie) + "\n", encoding="utf-8")
+    s = os.environ.get("GITHUB_STEP_SUMMARY")
+    if s:
+        with open(s, "a", encoding="utf-8") as f:
+            f.write("### Contrôles\n\n" + "\n".join("- " + x for x in sortie) + "\n")
+    return rates
 
 
 def bilan(essai, lignes):

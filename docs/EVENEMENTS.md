@@ -507,6 +507,9 @@ y a de butin ; on fouille les corps, jamais les armes.
 - **Attaqués de loin** (plus de 45 blocs, `loin_des`) : les soldats se mettent à couvert derrière les véhicules et ripostent peu, un ou deux avancent d'abri en abri. Le convoi repart après
   20 s sans avoir touché personne (`harcele_s`), ou 8 s après un mort (`perte_s`), et ne redescend plus pour des tirs lointains pendant 90 s : un tireur d'élite en abat un ou deux, jamais
   tous. Au-delà de 75 blocs, ses balles comptent au quart (`portee_max`, `part_loin`).
+- **Coupure du serveur** : soldats et véhicules ne sont jamais enregistrés avec la carte ; les caisses pas encore gagnées (convoi et plateforme) sont notées dans
+  `heraliz_evenements/caisses.json` et enlevées au redémarrage. Essais du staff : `/event convoi essai <taille> <trajet> <mètres> [avec_points]`, et `… <trajet> train` pour arriver au passage à
+  niveau en même temps que le train. Partie complète : `ci_convoi_5.json`, `ci_plateforme_3.json` (option « controles » : une ligne RÉUSSI ou RATÉ par point).
 - **Vol** : la cargaison reste fermée tant qu'un soldat est debout. Qui touche à une caisse ou fouille un corps sans s'être battu, avec un soldat debout à moins de 32 blocs, est
   averti une fois ; s'il recommence dans les 30 s, c'est une attaque comme un tir.
 - **Cargaison** : posée derrière le camion à chaque arrêt, fermée tant qu'un soldat est debout (« Caisse verrouillée · 5 soldats encore debout »), reprise s'il

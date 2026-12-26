@@ -63,6 +63,8 @@ final class Convoi implements Evenement {
     private static String tailleDemandee;
     /** Essai du staff ({@code /event convoi essai}) : ce trajet, à partir de cette distance ; -1 : tiré au sort, depuis le début. */
     private static int trajetDemande = -1, metresDemandes;
+    /** Essai réglé sur le train ({@code /event convoi essai <taille> <trajet> train}) : il arrive au passage à niveau en même temps que lui, sans étape. */
+    private static boolean avecTrain;
 
     Convoi() {
         Entites.VEHICULE_USINE.serveur(VehiculeConvoiServeur::new);
@@ -105,7 +107,8 @@ final class Convoi implements Evenement {
         String reseau = fr.heralisz.utils.train.TrainServeur.donnees(server).reseau;
         if (!Trajets.reseau().equals(reseau)) return (trajetDemande >= 0 ? "trajet " + (trajetDemande + 1) : "aucun trajet") + " introuvable sur cette carte (routes de « " + Trajets.reseau()
                 + " », ici « " + reseau + " »)";
-        if (trajetDemande >= 0) return null;
+        if (trajetDemande >= 0) return avecTrain && ConvoiServeur.departTrain(server.overworld(), Trajets.tous().get(trajetDemande)) < 0
+                ? "pas de train au passage a niveau de ce trajet dans les trois minutes (ou aucun passage)" : null;
         return ConvoiServeur.candidats(server.overworld(), 120).isEmpty() ? "un joueur est pres de chaque point de depart" : null;
     }
 
@@ -117,7 +120,9 @@ final class Convoi implements Evenement {
         List<Trajets.Trajet> possibles = ConvoiServeur.candidats(l, 120);
         if (t == null || possibles.isEmpty() && trajetDemande < 0) return false;
         Trajets.Trajet trajet = trajetDemande >= 0 ? Trajets.tous().get(trajetDemande) : possibles.get(0);
-        double depart = trajetDemande >= 0 ? Mth.clamp(metresDemandes, 0, trajet.longueur - 80) : 0;
+        boolean direct = avecTrain;
+        double depart = direct ? ConvoiServeur.departTrain(l, trajet) : trajetDemande >= 0 ? Mth.clamp(metresDemandes, 0, trajet.longueur - 80) : 0;
+        if (depart < 0) return false;
         // entre le moins et le plus de la taille, selon le monde sur la carte (au plus à 20 joueurs)
         int soldats = t.soldatsMin() + (int) Math.round((t.soldatsMax() - t.soldatsMin()) * Mth.clamp((joueurs - 4) / 16.0, 0, 1));
         boolean lourd = ALEA.nextDouble() < t.minigun();
@@ -128,6 +133,7 @@ final class Convoi implements Evenement {
         caissesPosees = 0;
         attaqueDite = false;
         convoi = new ConvoiServeur(l, numero, id, t, trajet, depart, soldats, lourd, rapport());
+        if (direct) convoi.sansEtape();
         double[] a = new double[3], b = new double[3];
         trajet.point(depart, a);
         trajet.point(trajet.longueur, b);
@@ -265,6 +271,7 @@ final class Convoi implements Evenement {
             prises.add(p);
             caissesPosees++;
         }
+        if (!Etat.recompense(id)) Caisses.noter(nom, prises);
         Outils.journal(id + " : a l'arret en " + BlockPos.containing(c.ou()).toShortString() + ", " + caissesPosees + " caisse(s) posee(s)" + (t7 + t6 > 0 ? ", " + (t7 + t6) + " SANS PLACE" : ""));
     }
 
@@ -272,6 +279,7 @@ final class Convoi implements Evenement {
     private void reprendre() {
         if (serveur == null || caissesPosees == 0) return;
         Caisses.retirer(serveur.overworld(), objet(), coffresT7);
+        Caisses.oublier(objet());
         coffresT7.clear();
         caissesPosees = 0;
     }
@@ -301,6 +309,7 @@ final class Convoi implements Evenement {
     private void vaincu(ConvoiServeur c) {
         MinecraftServer server = serveur;
         if (server == null || !Etat.recompenser(id)) return;                      // noté sur le disque AVANT de donner quoi que ce soit
+        Caisses.oublier(objet());
         ServerLevel l = server.overworld();
         if (caissesPosees == 0) poser(c);                                          // tués avant l'arrêt complet
         String sec = Outils.secteur(l, c.ou().x, c.ou().z);
@@ -339,23 +348,32 @@ final class Convoi implements Evenement {
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(ReglagesConvoi.tailles().keySet(), b))
                         .executes(c -> lancer(c, false))
                         .then(Commands.literal("avec_points").executes(c -> lancer(c, true)))))
-                // essai sans points : ce trajet (numéro, 1 au premier), à partir de cette distance de son début (mètres)
+                // essai : ce trajet (numéro, 1 au premier), à partir de cette distance de son début (mètres), sans points sauf « avec_points » ;
+                // « train » : parti pour arriver au passage à niveau en même temps que le train
                 .then(Commands.literal("essai").then(Commands.argument("taille", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(ReglagesConvoi.tailles().keySet(), b))
-                        .then(Commands.argument("trajet", IntegerArgumentType.integer(1)).then(Commands.argument("metres", IntegerArgumentType.integer(0)).executes(c -> {
-                            int n = IntegerArgumentType.getInteger(c, "trajet") - 1;
-                            if (n >= Trajets.tous().size()) {
-                                c.getSource().sendFailure(Component.literal("Trajets : 1 à " + Trajets.tous().size() + "."));
-                                return 0;
-                            }
-                            trajetDemande = n;
-                            metresDemandes = IntegerArgumentType.getInteger(c, "metres");
-                            try {
-                                return lancer(c, false);
-                            } finally {
-                                trajetDemande = -1;
-                            }
-                        })))));
+                        .then(Commands.argument("trajet", IntegerArgumentType.integer(1))
+                                .then(Commands.literal("train").executes(c -> essai(c, 0, true, false)))
+                                .then(Commands.argument("metres", IntegerArgumentType.integer(0))
+                                        .executes(c -> essai(c, IntegerArgumentType.getInteger(c, "metres"), false, false))
+                                        .then(Commands.literal("avec_points").executes(c -> essai(c, IntegerArgumentType.getInteger(c, "metres"), false, true)))))));
+    }
+
+    private static int essai(CommandContext<CommandSourceStack> c, int metres, boolean train, boolean points) {
+        int n = IntegerArgumentType.getInteger(c, "trajet") - 1;
+        if (n >= Trajets.tous().size()) {
+            c.getSource().sendFailure(Component.literal("Trajets : 1 à " + Trajets.tous().size() + "."));
+            return 0;
+        }
+        trajetDemande = n;
+        metresDemandes = metres;
+        avecTrain = train;
+        try {
+            return lancer(c, points);
+        } finally {
+            trajetDemande = -1;
+            avecTrain = false;
+        }
     }
 
     /** Réponse au staff, visible aussi quand la règle sendCommandFeedback est coupée. */
@@ -386,6 +404,11 @@ final class Convoi implements Evenement {
 
     @Override
     public void seconde(MinecraftServer server) {
+    }
+
+    @Override
+    public void minute(MinecraftServer server) {
+        Caisses.minute(server);                                                     // aussi celles de la plateforme
     }
 
     @Override

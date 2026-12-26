@@ -85,6 +85,7 @@ public final class Directeur {
         Etat.charger(dossier);
         Lieux.charger(dossier);
         ObjetsServeur.charger(dossier);
+        Caisses.oublierLecture();
         charger();
         FAITS.clear();
         ANNULATIONS_RATEES.clear();

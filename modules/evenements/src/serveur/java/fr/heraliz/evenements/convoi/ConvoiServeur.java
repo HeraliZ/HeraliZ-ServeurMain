@@ -201,7 +201,7 @@ public final class ConvoiServeur {
         }
     }
 
-    private double[][] passages(Trajets.Trajet t) {
+    private static double[][] passages(Trajets.Trajet t) {
         Horaire h = Horaire.get();
         if (h == null || t.rails.length == 0) return new double[0][];
         double[][] r = new double[t.rails.length][2];
@@ -222,6 +222,41 @@ public final class ConvoiServeur {
         }
         return r;
     }
+
+    /** Aucune étape : il va droit au bout. */
+    public void sansEtape() {
+        etapes.clear();
+    }
+
+    /**
+     * D'où partir sur ce trajet pour arriver à son premier passage à niveau en même temps que le prochain train (essai du staff) ; -1 : pas de passage, ou
+     * pas de train dans le temps qu'il faut pour y venir.
+     */
+    public static double departTrain(ServerLevel l, Trajets.Trajet t) {
+        Horaire h = Horaire.get();
+        if (h == null || !TrainServeur.actif(l.getServer())) return -1;
+        double maintenant = TrainServeur.temps(l.getServer()), v = ReglagesConvoi.vitesse * 20;
+        for (double[] p : passages(t)) {
+            for (double x = 16; v * x < p[0] - 40; x += 0.5) {
+                for (int r = 0; r < Horaire.RAMES; r++) {
+                    if (Math.abs(h.reseau.ecart(h.etatRame(maintenant + x, r).s(), p[1])) < 12) return p[0] - 14 - v * (x - 2);
+                }
+            }
+        }
+        return -1;
+    }
+
+    /** Une rame est-elle sur ce passage en ce moment (sa longueur, à deux blocs près) ? */
+    private boolean rame(double abscisse) {
+        Horaire h = Horaire.get();
+        if (h == null || !TrainServeur.actif(niveau.getServer())) return false;
+        double t = TrainServeur.temps(niveau.getServer());
+        for (int r = 0; r < Horaire.RAMES; r++) if (Math.abs(h.reseau.ecart(h.etatRame(t, r).s(), abscisse)) < Horaire.LONGUEUR / 2 + 2) return true;
+        return false;
+    }
+
+    /** Déjà dit au journal : un train est passé sur le convoi (ne doit jamais arriver). */
+    private boolean heurte;
 
     /** Un train sera-t-il sur ce passage entre ces deux moments (secondes à partir de maintenant) ? */
     private boolean train(double abscisse, double de, double a) {
@@ -269,7 +304,14 @@ public final class ConvoiServeur {
                     finir("fin du trajet");
                     return;
                 }
-                while (passage < passages.length && s - queue() - 6 > passages[passage][0]) passage++;
+                while (passage < passages.length && s - queue() - 6 > passages[passage][0]) {
+                    HeralizEvenements.LOG.info("[evenements] {} : passage a niveau franchi", id);
+                    passage++;
+                }
+                if (!heurte && passage < passages.length && s + 4 > passages[passage][0] && rame(passages[passage][1])) {
+                    heurte = true;
+                    HeralizEvenements.LOG.error("[evenements] {} : TRAIN ET CONVOI ensemble sur le passage a niveau", id);
+                }
                 while (!etapes.isEmpty() && s > etapes.peekFirst() + 4) etapes.pollFirst();
                 double frein = attaque ? FREIN_FORT : FREIN, h = etat.allure.en(t), arret = Double.NaN;
                 boolean voie = false;
@@ -297,6 +339,7 @@ public final class ConvoiServeur {
                     changer(etat.allure.jusqua(t, etat.trajet.allure(arret), FREIN_FORT));
                     phase = Phase.FREINE;
                     attendTrain = voie;
+                    if (voie) HeralizEvenements.LOG.info("[evenements] {} : train annonce, il attend avant le passage a niveau", id);
                     if (!voie && !etapes.isEmpty() && !attaque) etapes.pollFirst();
                 }
             }
@@ -320,6 +363,7 @@ public final class ConvoiServeur {
                     if (passage < passages.length && t - depuis < 20 * 90 && train(passages[passage][1], 0, (ici + queue() + 8) / vit + 4)) return;
                     attendTrain = false;
                     phase = Phase.ROULE;
+                    HeralizEvenements.LOG.info("[evenements] {} : train passe, il repart", id);
                     changer(etat.allure.vers(t, attaque ? ReglagesConvoi.vitesseAlerte : ReglagesConvoi.vitesse, ACCELERE));
                     return;
                 }
