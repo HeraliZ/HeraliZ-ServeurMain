@@ -456,6 +456,7 @@ monde).
   à cinq, 10 → 63, 11 → 29 et 23 → 63 (`ci_zombies_marche.json`). Plafond du peuplement inchangé (`max_total`). Coût : `ci_zombies_cout.json`.
   Eau (choix du propriétaire, 26/12) : les zombies ne poursuivent pas mieux dans l'eau, `nage` reste à 1 (très lents, comme dans Minecraft) ; ne pas l'augmenter sans son accord.
   Bases : un zombie n'entre jamais dans une base, même restée ouverte.
+  Sang (choix du propriétaire, 26/12) : un joueur blessé n'attire plus les zombies (`sang = 0`, et `awareness_Scent = false` pour Zombie Awareness).
 
 ## 14. Butin des zombies (26/10)
 

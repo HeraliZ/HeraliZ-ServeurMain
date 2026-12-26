@@ -232,8 +232,8 @@ public final class ZombiesConfig {
         STIMULUS_TIR = b.comment("Rayon (blocs) d'un tir sans silencieux.").defineInRange("tir", 80, 0, 256);
         STIMULUS_TIR_SILENCIEUX = b.comment("Rayon d'un tir avec silencieux.").defineInRange("tir_silencieux", 16, 0, 256);
         STIMULUS_EXPLOSION = b.comment("Rayon d'une explosion.").defineInRange("explosion", 96, 0, 256);
-        STIMULUS_SANG = b.comment("Rayon de l'odeur du sang d'un joueur blesse (toutes les 3 s au plus par joueur).")
-                .defineInRange("sang", 14, 0, 64);
+        STIMULUS_SANG = b.comment("Rayon de l'odeur du sang d'un joueur blesse (toutes les 3 s au plus par joueur). 0 : aucune (choix du proprietaire, 26/12).")
+                .defineInRange("sang", 0, 0, 64);
         STIMULUS_MAX = b.comment("Zombies au plus attires par un meme bruit.").defineInRange("max_zombies", 16, 1, 200);
         STIMULUS_PAR_TICK = b.comment("01/11 : zombies lances vers un bruit au plus par tick (les autres partent aux ticks suivants, 2 s au plus ;",
                         "avant : jusqu'a max_zombies calculs de chemin dans le meme tick, plus de 10 ms par tir vu dans le journal).")

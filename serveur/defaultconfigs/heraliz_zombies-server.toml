@@ -220,7 +220,7 @@
 	#Range: 0 ~ 256
 	explosion = 96
 	#Range: 0 ~ 64
-	sang = 14
+	sang = 0
 	#Range: 1 ~ 200
 	max_zombies = 16
 	#01/11 : zombies lances vers un bruit au plus par tick (les autres aux ticks suivants, 2 s au plus).
