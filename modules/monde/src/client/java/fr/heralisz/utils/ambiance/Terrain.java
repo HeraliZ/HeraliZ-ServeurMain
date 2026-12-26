@@ -118,7 +118,7 @@ public final class Terrain {
 
     /** Réglages d'un de nos programmes : places de ses variables, et ce qu'il a déjà reçu. */
     public static final class Reglages {
-        private final int faces, courbe, camera, vent;
+        private final int faces, courbe, camera, vent, eau, vagues, haut, milieu, bas, basSoleil, soleil, disque;
         private int version;
 
         /** p : numéro du programme, en service. */
@@ -127,6 +127,14 @@ public final class Terrain {
             courbe = GL20.glGetUniformLocation(p, "u_Courbe");
             camera = GL20.glGetUniformLocation(p, "u_Camera");
             vent = GL20.glGetUniformLocation(p, "u_Vent");
+            eau = GL20.glGetUniformLocation(p, "u_Eau");
+            vagues = GL20.glGetUniformLocation(p, "u_Vagues");
+            haut = GL20.glGetUniformLocation(p, "u_CielHaut");
+            milieu = GL20.glGetUniformLocation(p, "u_CielMilieu");
+            bas = GL20.glGetUniformLocation(p, "u_CielBas");
+            basSoleil = GL20.glGetUniformLocation(p, "u_CielBasSoleil");
+            soleil = GL20.glGetUniformLocation(p, "u_Soleil");
+            disque = GL20.glGetUniformLocation(p, "u_SoleilCouleur");
         }
 
         /** Au début de chaque passe, le programme étant en service. */
@@ -136,10 +144,22 @@ public final class Terrain {
                 if (faces >= 0) GL20.glUniform4fv(faces, Rendu.FACES.faces);
                 if (courbe >= 0) GL20.glUniform2f(courbe, Rendu.COURBE[0], Rendu.COURBE[1]);
             }
-            if (vent >= 0) {
+            if (camera >= 0) {
                 Vec3 c = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
                 GL20.glUniform3f(camera, (float) (c.x - Math.floor(c.x / 256) * 256), (float) (c.y - Math.floor(c.y / 256) * 256), (float) (c.z - Math.floor(c.z / 256) * 256));
-                GL20.glUniform4f(vent, Rendu.VENT[0], Rendu.VENT[1], Rendu.VENT[2], Rendu.VENT[3]);
+            }
+            if (vent >= 0) GL20.glUniform4f(vent, Rendu.VENT[0], Rendu.VENT[1], Rendu.VENT[2], Rendu.VENT[3]);
+            if (eau >= 0) {                                              // passe transparente seulement ; le ciel de cette image est déjà dessiné, ses couleurs sont prêtes
+                boolean vive = Rendu.eauVivante();
+                GL20.glUniform1f(eau, vive ? 1f : 0f);
+                if (!vive) return;
+                GL20.glUniform4fv(vagues, Rendu.VAGUES);
+                GL20.glUniform3fv(haut, PaletteCiel.haut);
+                GL20.glUniform3fv(milieu, PaletteCiel.milieu);
+                GL20.glUniform3fv(bas, PaletteCiel.bas);
+                GL20.glUniform3fv(basSoleil, PaletteCiel.basSoleil);
+                GL20.glUniform4f(soleil, PaletteCiel.soleilX, PaletteCiel.soleilY, 0f, PaletteCiel.haloForce);
+                GL20.glUniform3fv(disque, PaletteCiel.disque);
             }
         }
     }

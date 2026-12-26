@@ -26,9 +26,12 @@ uniform vec4 u_FogColor;
 
 // facteur de lumière des 32 sortes de faces selon l'heure (TableFaces) ; 1 partout : l'image d'avant
 uniform vec4 u_Faces[32];
-#ifdef USE_FRAGMENT_DISCARD
-// vent : place de la caméra dans une boucle de 256 blocs ; poussée est-ouest et nord-sud, puis où en sont les deux vagues (0 à 1)
+#ifndef PASSE_PLEINE
+// place de la caméra dans une boucle de 256 blocs
 uniform vec3 u_Camera;
+#endif
+#ifdef USE_FRAGMENT_DISCARD
+// vent : poussée est-ouest et nord-sud, puis où en sont les deux vagues (0 à 1)
 uniform vec4 u_Vent;
 #endif
 
@@ -39,7 +42,12 @@ out vec2 v_Matiere;    // finesse de l'image (0 ou -4), opacité sous laquelle u
 const float COUPURE[4] = float[4](0.0, 0.1, 0.5, 1.0);
 #endif
 #ifdef PASSE_TRANSPARENTE
+uniform float u_Eau;   // 0 : eau d'avant ; 1 : eau vivante
 out float v_Opacite;
+out vec3 v_Vue;        // du regard vers ce point
+out vec4 v_Eau;        // dessus de l'eau : place (est-ouest, nord-sud), profondeur 0 à 1, bord 1 à 0 ; profondeur -1 : autre chose (vitre, côté)
+// profondeur écrite par EauTerrain dans les trois derniers bits de la hauteur (moins de 4 mm) : 0 au bord, puis 1, 2, 3, 5, 8, 13, 14 blocs et plus
+const float PROFONDEUR[8] = float[8](0.0, 0.10, 0.20, 0.32, 0.48, 0.66, 0.85, 1.0);
 #endif
 
 void main() {
@@ -67,7 +75,17 @@ void main() {
 
     // lumière d'avant (carte de lumière x couleur du sommet), puis le côté face au soleil : seulement là où le ciel arrive (niveaux 13 à 15)
     vec3 c = a_Color.rgb * texture(u_LightTex, clamp(vec2(clair) / 256.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0))).rgb;
-#ifndef PASSE_TRANSPARENTE
+#ifdef PASSE_TRANSPARENTE
+    v_Vue = p;
+    v_Eau = vec4(0.0, 0.0, -1.0, 0.0);
+#ifdef USE_VERTEX_COMPRESSION
+    if (matiere >= 128u && u_Eau > 0.0) {
+        uint n = a_PosId.y & 7u;
+        v_Eau = vec4(p.xz + u_Camera.xz, PROFONDEUR[n], n == 0u ? 1.0 : 0.0);
+        c = texture(u_LightTex, clamp(vec2(clair) / 256.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0))).rgb;      // sans la teinte bleue du biome
+    }
+#endif
+#else
     c += c * (u_Faces[matiere >> 3u].rgb - 1.0) * clamp(float(clair.y) * (1.0 / 40.0) - 5.0, 0.0, 1.0);
 #endif
 

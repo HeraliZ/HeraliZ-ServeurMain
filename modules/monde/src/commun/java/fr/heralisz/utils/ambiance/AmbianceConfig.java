@@ -12,7 +12,7 @@ public final class AmbianceConfig {
     private static final ForgeConfigSpec.BooleanValue FILTRE;
     private static final ForgeConfigSpec.BooleanValue FILANTES;
     private static final ForgeConfigSpec.BooleanValue ARBRES;
-    private static final ForgeConfigSpec.BooleanValue FACES, COULEURS, VENT;
+    private static final ForgeConfigSpec.BooleanValue FACES, COULEURS, VENT, EAU;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -27,6 +27,7 @@ public final class AmbianceConfig {
                 .define("faces_selon_heure", true);
         COULEURS = b.comment("Couleurs un peu plus franches le jour (terrain, joueurs, zombies). En jeu : /lumiere couleurs oui ou non.").define("couleurs_franches", true);
         VENT = b.comment("Vent dans les feuillages et les herbes. En jeu : /lumiere vent oui ou non.").define("vent_feuillages", true);
+        EAU = b.comment("Eau vivante : reflet du ciel, profondeur, écume au bord. En jeu : /lumiere eau oui ou non.").define("eau_vivante", true);
         b.pop();
         SPEC = b.build();
     }
@@ -83,11 +84,16 @@ public final class AmbianceConfig {
         return lire(VENT);
     }
 
-    /** Choix du joueur (/lumiere), gardé d'une partie à l'autre ; quoi : faces, couleurs, vent ou tout. */
+    public static boolean eau() {
+        return lire(EAU);
+    }
+
+    /** Choix du joueur (/lumiere), gardé d'une partie à l'autre ; quoi : faces, couleurs, vent, eau ou tout. */
     public static void lumiere(String quoi, boolean oui) {
         if (quoi.equals("faces") || quoi.equals("tout")) FACES.set(oui);
         if (quoi.equals("couleurs") || quoi.equals("tout")) COULEURS.set(oui);
         if (quoi.equals("vent") || quoi.equals("tout")) VENT.set(oui);
+        if (quoi.equals("eau") || quoi.equals("tout")) EAU.set(oui);
         SPEC.save();
     }
 }

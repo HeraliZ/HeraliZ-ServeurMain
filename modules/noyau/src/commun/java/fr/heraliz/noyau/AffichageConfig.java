@@ -17,7 +17,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec SPEC;
    private static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
-   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES;
+   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
    private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
    private static final ForgeConfigSpec.EnumValue<Noms> NOMS_CARTE;
@@ -40,11 +40,14 @@ public final class AffichageConfig {
             "change. Chez un seul joueur : /lumiere faces non.")
             .define("faces_selon_heure", true);
       COULEURS_FRANCHES = b.comment("Couleurs un peu plus franches le jour, les mêmes pour le terrain et pour les joueurs (26/12) ; false = comme avant. Chez un seul joueur :",
-            "/lumiere couleurs non. Si les trois réglages sont à false, le terrain reprend le programme de dessin d'origine : à faire si le sol ou les",
+            "/lumiere couleurs non. Si les quatre réglages sont à false, le terrain reprend le programme de dessin d'origine : à faire si le sol ou les",
             "arbres disparaissent, clignotent ou changent de couleur chez quelqu'un.")
             .define("couleurs_franches", true);
       VENT_FEUILLAGES = b.comment("Vent dans les feuillages, les fourrés et les herbes (26/12) ; false = immobiles, comme avant. Chez un seul joueur : /lumiere vent non.")
             .define("vent_feuillages", true);
+      EAU_VIVANTE = b.comment("Eau vivante (26/12) : elle reflète le ciel, s'assombrit avec la profondeur, scintille au soleil et écume au bord ; false = l'eau bleue unie",
+            "d'avant. Le dessin seulement : on y nage et on y coule pareil. Chez un seul joueur : /lumiere eau non.")
+            .define("eau_vivante", true);
       FOULE_GROUPEE = b.comment("Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les",
             "plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se",
             "voit à travers ce qui devrait la cacher.")
@@ -124,5 +127,10 @@ public final class AffichageConfig {
    /** Vent dans les feuillages permis par le serveur (true tant que rien n'est reçu). */
    public static boolean ventFeuillages() {
       return !SPEC.isLoaded() || VENT_FEUILLAGES.get();
+   }
+
+   /** Eau vivante permise par le serveur (true tant que rien n'est reçu). */
+   public static boolean eauVivante() {
+      return !SPEC.isLoaded() || EAU_VIVANTE.get();
    }
 }

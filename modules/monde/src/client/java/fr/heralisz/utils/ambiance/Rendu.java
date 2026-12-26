@@ -20,11 +20,11 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Lumière du terrain et des entités (26/12), sans passe ni calque de plus : faces éclairées selon l'heure ({@link TableFaces}), couleurs un peu plus franches,
- * vent dans les feuillages et les herbes. Le dessin : {@link Terrain} (programme du terrain) et {@link ProgrammesEntites} (joueurs, zombies, objets).
+ * vent dans les feuillages et les herbes, eau qui reflète le ciel ({@link EauTerrain}). Le dessin : {@link Terrain} (programme du terrain) et {@link ProgrammesEntites} (joueurs, zombies, objets).
  * <p>
- * Interrupteurs, un par effet : le serveur pour tout le monde ({@code faces_selon_heure}, {@code couleurs_franches}, {@code vent_feuillages} de
- * heraliz_affichage-server.toml, reçus à la connexion ; false s'impose à tous) et le joueur chez lui ({@code /lumiere faces|couleurs|vent|tout oui|non}, gardé
- * d'une partie à l'autre). Tout change à l'image suivante : aucun morceau de carte n'est refait. Les trois coupés, le terrain reprend le programme d'Embeddium.
+ * Interrupteurs, un par effet : le serveur pour tout le monde ({@code faces_selon_heure}, {@code couleurs_franches}, {@code vent_feuillages}, {@code eau_vivante} de
+ * heraliz_affichage-server.toml, reçus à la connexion ; false s'impose à tous) et le joueur chez lui ({@code /lumiere faces|couleurs|vent|eau|tout oui|non}, gardé
+ * d'une partie à l'autre). Tout change à l'image suivante : aucun morceau de carte n'est refait. Les quatre coupés, le terrain reprend le programme d'Embeddium.
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, value = Dist.CLIENT)
 public final class Rendu {
@@ -38,12 +38,15 @@ public final class Rendu {
     static final TableFaces FACES = new TableFaces();
     /** Contraste et saturation du moment. */
     static final float[] COURBE = new float[2];
+    /** Où en sont les quatre trains de vagues de l'eau (radians). */
+    static final float[] VAGUES = new float[4];
+    private static final double[] VITESSES = {1.1, 1.7, 2.6, 3.1};
     /** Poussée du vent (est-ouest, nord-sud, en blocs) et temps des deux vagues, pour l'image en cours. */
     static final float[] VENT = new float[4];
     /** Change à chaque nouvelle valeur de FACES ou de COURBE : les programmes savent s'ils sont à jour. */
     static int version = 1;
 
-    private static boolean faces = true, couleurs = true, vent = true;
+    private static boolean faces = true, couleurs = true, vent = true, eau = true;
     private static float ancienX = 9f, ancienY, ancienForce = -1f;
 
     private static int depuis;
@@ -52,13 +55,19 @@ public final class Rendu {
 
     /** Au moins un effet demandé : le terrain prend notre programme. */
     static boolean demande() {
-        return faces || couleurs || vent;
+        return faces || couleurs || vent || eau;
+    }
+
+    /** Eau vivante à cette image : elle reflète notre ciel en dégradé, donc jamais sans lui. */
+    static boolean eauVivante() {
+        return eau && Ambiance.actif && Ciel.degradeActif();
     }
 
     private static void appliquer() {
         faces = AffichageConfig.facesSelonHeure() && AmbianceConfig.faces();
         couleurs = AffichageConfig.couleursFranches() && AmbianceConfig.couleurs();
         vent = AffichageConfig.ventFeuillages() && AmbianceConfig.vent();
+        eau = AffichageConfig.eauVivante() && AmbianceConfig.eau();
         ancienX = 9f;                                                    // recalcul au prochain tick
     }
 
@@ -95,11 +104,12 @@ public final class Rendu {
     public static void image(TickEvent.RenderTickEvent e) {
         ClientLevel l = Minecraft.getInstance().level;
         if (e.phase != TickEvent.Phase.START || l == null) return;
+        double t = (l.getGameTime() + (double) (Minecraft.getInstance().isPaused() ? 0f : e.renderTickTime)) / 20.0;
+        for (int i = 0; i < 4; i++) VAGUES[i] = (float) (t * VITESSES[i] % (2 * Math.PI));
         if (!vent || !Ambiance.actif) {
             VENT[0] = VENT[1] = 0f;
             return;
         }
-        double t = (l.getGameTime() + (double) (Minecraft.getInstance().isPaused() ? 0f : e.renderTickTime)) / 20.0;
         float f = Mth.lerp(Ambiance.pluie, VENT_CALME, VENT_PLUIE) * (0.75f + 0.25f * (float) Math.sin(t * 0.21));
         VENT[0] = f * 0.9f;
         VENT[1] = f * 0.43f;
@@ -112,7 +122,7 @@ public final class Rendu {
     @SubscribeEvent
     public static void commandes(RegisterClientCommandsEvent e) {
         LiteralArgumentBuilder<CommandSourceStack> c = Commands.literal("lumiere").executes(x -> dire(x.getSource()));
-        for (String quoi : new String[]{"faces", "couleurs", "vent", "tout"}) {
+        for (String quoi : new String[]{"faces", "couleurs", "vent", "eau", "tout"}) {
             LiteralArgumentBuilder<CommandSourceStack> q = Commands.literal(quoi);
             for (boolean oui : new boolean[]{true, false}) {
                 q.then(Commands.literal(oui ? "oui" : "non").executes(x -> {
@@ -127,8 +137,8 @@ public final class Rendu {
     }
 
     private static int dire(CommandSourceStack s) {
-        MutableComponent m = Component.translatableWithFallback("heralisz_utils.lumiere.etat", "Lumière : faces selon l'heure %s, couleurs franches %s, vent %s.",
-                etat(faces), etat(couleurs), etat(vent));
+        MutableComponent m = Component.translatableWithFallback("heralisz_utils.lumiere.etat", "Lumière : faces selon l'heure %s, couleurs franches %s, vent %s, eau vivante %s.",
+                etat(faces), etat(couleurs), etat(vent), etat(eau));
         if (!Terrain.pret()) m.append(" ").append(Component.translatableWithFallback("heralisz_utils.lumiere.origine", "Le terrain garde son dessin d'origine."));
         s.sendSuccess(() -> m, false);
         return 1;

@@ -439,7 +439,7 @@
   "heralisz_utils.arbres.nouveaux": "Деревья: новые (настоящие ветки и сквозная листва).",
   "heralisz_utils.arbres.anciens": "Деревья: старые (кубы листвы).",
   "heralisz_utils.arbres.serveur": "Деревья: старые, сервер оставил их для всех.",
-  "heralisz_utils.lumiere.etat": "Свет: стены по времени суток %s, более яркие цвета %s, ветер %s.",
+  "heralisz_utils.lumiere.etat": "Свет: стены по времени суток %s, более яркие цвета %s, ветер %s, живая вода %s.",
   "heralisz_utils.lumiere.origine": "Рельеф сохраняет исходную отрисовку.",
   "heralisz_utils.lumiere.oui": "вкл.",
   "heralisz_utils.lumiere.non": "выкл."

@@ -35,6 +35,11 @@ C = {
     "render.chunk.compile.pipeline.BlockRenderContext": "public class BlockRenderContext { public BlockState state() { return null; } public BlockPos pos() { return null; } public org.joml.Vector3fc origin() { return null; } }",
     "render.chunk.compile.pipeline.BlockRenderer": "public class BlockRenderer { private void writeGeometry(BlockRenderContext ctx, ChunkModelBuilder builder, Vec3 offset, Material material, BakedQuadView quad, "
         "int[] colors, QuadLightData light) { new ChunkMeshBufferBuilder().push(null, material); } }",
+    "world.WorldSlice": "public class WorldSlice {}",
+    "render.chunk.compile.ChunkBuildBuffers": "public class ChunkBuildBuffers {}",
+    "render.chunk.compile.pipeline.FluidRenderer": "public class FluidRenderer { public void render(WorldSlice world, net.minecraft.world.level.material.FluidState fluidState, BlockPos blockPos, BlockPos offset, "
+        "ChunkBuildBuffers buffers) {} private void writeQuad(ChunkModelBuilder builder, Material material, BlockPos offset, ModelQuadView quad, ModelQuadFacing facing, boolean flip) { "
+        "new ChunkMeshBufferBuilder().push(null, material); } }",
     "model.light.data.QuadLightData": "public class QuadLightData { public final int[] lm = null; public final float[] br = null; }",
     "model.quad.properties.ModelQuadFacing": "public enum ModelQuadFacing { POS_X, POS_Y, POS_Z, NEG_X, NEG_Y, NEG_Z, UNASSIGNED }",
     "model.quad.ModelQuadView": "public interface ModelQuadView { float getX(int i); float getY(int i); float getZ(int i); int getLight(int i); TextureAtlasSprite getSprite(); Direction getLightFace(); "
