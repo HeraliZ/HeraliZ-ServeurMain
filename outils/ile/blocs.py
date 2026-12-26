@@ -32,6 +32,11 @@ _c = ICI / "donnees/conteneurs.json"
 FOUILLABLES = {"heraliz_loot:" + k: "heraliz_decors:" + v["prop"] for k, v in json.loads(_c.read_text()).items() if "prop" in v} if _c.exists() else {}
 for _k in FOUILLABLES:
     DEFS.setdefault(_k, {"p": {"facing": ["north", "east", "south", "west"]}, "lum": 0, "plein": False, "opaque": False, "dur": True, "be": False})
+# fourrés du sous-bois (terrain/sous_bois.py) : connus de tous les programmes, même de ceux qui ne lisent que le plan ou les blocs écrits ; on les traverse
+_b = ICI / "donnees/fourres.json"
+for _d in json.loads(_b.read_text()) if _b.exists() else ():
+    DEFS.setdefault("heraliz_decors:arbre_" + _d["nom"], {"p": {"facing": ["north", "east", "south", "west"], "case": [str(i) for i in range(len(_d["cases"]))]}, "lum": 0, "plein": False, "opaque": False,
+                                                         "dur": False, "be": False})
 RIEN, AIR = 0, 1
 NOMS = ["", "minecraft:air"]
 _IDS = {"": 0, "minecraft:air": 1}
