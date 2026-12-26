@@ -1,0 +1,59 @@
+{
+ "textures": {
+  "f": "heraliz_decors:block/flaque_toxique_2",
+  "b": "heraliz_decors:block/flaque_toxique_bord_2",
+  "particle": "heraliz_decors:block/flaque_toxique"
+ },
+ "render_type": "minecraft:cutout_mipped",
+ "ambientocclusion": false,
+ "elements": [
+  {
+   "from": [
+    -7,
+    0.29,
+    -7
+   ],
+   "to": [
+    23,
+    0.29,
+    23
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "texture": "#b",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -7,
+    0.71,
+    -7
+   ],
+   "to": [
+    23,
+    0.71,
+    23
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "texture": "#f",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

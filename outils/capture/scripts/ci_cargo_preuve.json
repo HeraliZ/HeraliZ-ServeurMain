@@ -1,0 +1,324 @@
+{
+ "_lisez_moi": [
+  "Preuve « aucune trace sur la carte » du cargo en mer (26/12, condition posée avant sa mise en ligne) : le navire à l'ancre au mouillage « est » avec un joueur à bord, puis enregistrement forcé, joueur parti et enregistrement, coupure brutale (kill -9), départ normal, arrêt normal du serveur. Chaque fois, les fichiers de région autour des cinq mouillages sont relus et comparés case par case à la carte livrée (outils/preuve_carte.py) : lignes « [preuve] … RÉUSSI », 0 case du navire différente exigé. Le joueur revenu après la coupure doit être sur la plage, vivant ; après le départ, dans l'eau, vivant.",
+  "Écrit par un programme de l'atelier du 26/12."
+ ],
+ "options": {
+  "carte": "carte-ile", "lot": "ile_24dec",
+  "preuve": true,
+  "largeur": 1280
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "echelle": 2
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1870.0 93.0 -406.0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "capture": "0_mer_nue"
+  },
+  {
+   "console": "event cargo verifier"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "event cargo lancer est"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "event cargo mouiller"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "1_a_l_ancre"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance 3600 4 true"
+  },
+  {
+   "console": "effect give @j minecraft:saturation 3600 4 true"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1833.0 69.1 -405.5 90 5"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "position": "a bord"
+  },
+  {
+   "capture": "2_sur_le_pont"
+  },
+  {
+   "console": "execute at @j run summon item ~ ~1 ~1 {Item:{id:\"minecraft:diamond\",Count:3b}}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "save-all flush"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "console": "!preuve save-all pendant l'escale"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -56.5 265 8.5"
+  },
+  {
+   "attendre": 1400
+  },
+  {
+   "console": "save-all flush"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "console": "!preuve joueur parti au spawn, troncons a decharger"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance 3600 4 true"
+  },
+  {
+   "console": "effect give @j minecraft:saturation 3600 4 true"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1833.0 69.1 -405.5 90 5"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "position": "a bord avant la coupure"
+  },
+  {
+   "reconnecter": 60,
+   "tuer": true
+  },
+  {
+   "attendre": 400
+  },
+  {
+   "position": "revenu apres la coupure"
+  },
+  {
+   "capture": "3_revenu_sur_la_plage"
+  },
+  {
+   "console": "save-all flush"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "!preuve apres le redemarrage"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "event cargo verifier"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "event cargo lancer est"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "event cargo mouiller"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance 3600 4 true"
+  },
+  {
+   "console": "effect give @j minecraft:saturation 3600 4 true"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1833.0 69.1 -405.5 90 5"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "position": "a bord avant le depart"
+  },
+  {
+   "console": "execute at @j run summon item ~ ~1 ~1 {Item:{id:\"minecraft:diamond\",Count:3b}}"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "event cargo partir"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "4_il_part_dans_10_s"
+  },
+  {
+   "attendre": 400
+  },
+  {
+   "position": "apres le depart"
+  },
+  {
+   "capture": "5_debarque_a_l_eau"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "console": "save-all flush"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "console": "!preuve depart normal"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "event cargo verifier"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "event annuler cargo"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "event cargo lancer est"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "event cargo mouiller"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance 3600 4 true"
+  },
+  {
+   "console": "effect give @j minecraft:saturation 3600 4 true"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1833.0 69.1 -405.5 90 5"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "position": "a bord avant l'arret normal"
+  },
+  {
+   "console": "save-all"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "6_a_bord_avant_l_arret"
+  },
+  {
+   "attendre": 20
+  }
+ ]
+}

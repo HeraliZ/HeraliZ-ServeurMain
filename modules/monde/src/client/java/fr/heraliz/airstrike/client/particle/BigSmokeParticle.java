@@ -2,6 +2,7 @@ package fr.heraliz.airstrike.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.airstrike.client.CloudFog;
+import fr.heraliz.airstrike.client.fx.NueeRendu;
 import fr.heraliz.airstrike.particle.SmokeBudget;
 import fr.heraliz.airstrike.particle.SmokeParticleOptions;
 import net.minecraft.client.Camera;
@@ -14,7 +15,7 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** Large soft puff used by smoke screens, gas, explosions and trails. */
+/** Large soft puff used by smoke screens, gas, explosions and trails. 26/12 : ne sert plus qu'en secours, la nuée prend chaque bouffée ({@link NueeRendu#bouffee}). */
 public class BigSmokeParticle extends TextureSheetParticle {
     private final float baseSize;
     private final float rise;
@@ -115,6 +116,10 @@ public class BigSmokeParticle extends TextureSheetParticle {
 
         @Override
         public Particle createParticle(SmokeParticleOptions o, ClientLevel level, double x, double y, double z, double vx, double vy, double vz) {
+            if (NueeRendu.pret()) {
+                NueeRendu.bouffee(o, x, y, z, vx, vy, vz);
+                return null;
+            }
             return new BigSmokeParticle(level, x, y, z, vx, vy, vz, o, sprites);
         }
     }

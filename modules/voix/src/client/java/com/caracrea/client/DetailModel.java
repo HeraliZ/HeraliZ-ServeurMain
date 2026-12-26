@@ -23,6 +23,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * The 3D body: the six vanilla bones (same pivots, so it follows every
@@ -35,8 +36,13 @@ import java.util.Set;
 public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
     private static final int BONES = Bone.values().length;
     private static final int GROUPS = BoxSpec.Group.VALUES.length;
+    /** Place à part, la dernière : la coque des cheveux, seule partie du corps à demi transparente (HairPainter), sur la tête. */
+    private static final int COQUE = BONES * GROUPS;
     /** Les boîtes déjà construites : elles ne changent jamais et servent à toutes les apparences. */
     private static final Map<BoxSpec, ModelPart.Cube> CUBES = new IdentityHashMap<>();
+
+    /** Vrai pour un joueur dont une capuche cache les cheveux sans rien porter dans la case du casque (ghillies de l'Armurerie, qui le branche au démarrage). */
+    public static Predicate<AbstractClientPlayer> capuche = joueur -> false;
 
     /** Le corps de chaque apparence : ses pièces, par os puis par famille (null : rien). */
     private final Map<Appearance, ModelPart[]> bodies = new HashMap<>();
@@ -74,12 +80,12 @@ public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
     private static ModelPart[] build(Appearance appearance) {
         List<List<ModelPart.Cube>> cubes = new ArrayList<>();
         List<Map<String, ModelPart>> turned = new ArrayList<>();
-        for (int i = 0; i < BONES * GROUPS; i++) {
+        for (int i = 0; i <= COQUE; i++) {
             cubes.add(new ArrayList<>());
             turned.add(new HashMap<>());
         }
         for (BoxSpec box : CharacterModelSpec.visible(appearance)) {
-            int at = box.bone().ordinal() * GROUPS + box.group().ordinal();
+            int at = box.name().startsWith("hair_shell") ? COQUE : box.bone().ordinal() * GROUPS + box.group().ordinal();
             ModelPart.Cube cube = CUBES.computeIfAbsent(box, DetailModel::cube);
             if (box.isRotated()) {
                 ModelPart part = new ModelPart(List.of(cube), Map.of());
@@ -91,7 +97,7 @@ public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
                 cubes.get(at).add(cube);
             }
         }
-        ModelPart[] parts = new ModelPart[BONES * GROUPS];
+        ModelPart[] parts = new ModelPart[COQUE + 1];
         for (int i = 0; i < parts.length; i++) {
             if (!cubes.get(i).isEmpty() || !turned.get(i).isEmpty()) {
                 parts[i] = new ModelPart(cubes.get(i), turned.get(i));
@@ -142,6 +148,8 @@ public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
         hidden = 0;
         if (!player.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && CaraCreaConfig.CLIENT.hideHairUnderHelmet.get()) {
             hidden |= 1 << BoxSpec.Group.HAIR_HEAD.ordinal();
+        } else if (capuche.test(player)) {
+            hidden |= 1 << BoxSpec.Group.HAIR_HEAD.ordinal();
         }
         if (!player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
             hidden |= 1 << BoxSpec.Group.CLOTH_TORSO.ordinal();
@@ -157,6 +165,11 @@ public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
             shown = build(appearance);
             bodies.put(appearance, shown);
         }
+    }
+
+    /** La coque des cheveux de ce personnage sera dessinée (après {@link #showFor}). */
+    boolean coque() {
+        return shown != null && shown[COQUE] != null && (hidden & 1 << BoxSpec.Group.HAIR_HEAD.ordinal()) == 0 && head.visible;
     }
 
     @Override
@@ -177,6 +190,12 @@ public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
                     part.render(pose, buffer, light, overlay, r, g, b, a);
                 }
             }
+            pose.popPose();
+        }
+        if (coque()) {
+            pose.pushPose();
+            head.translateAndRotate(pose);
+            shown[COQUE].render(pose, buffer, light, overlay, r, g, b, a);
             pose.popPose();
         }
     }

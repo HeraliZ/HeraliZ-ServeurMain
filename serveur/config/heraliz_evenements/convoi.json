@@ -1,0 +1,81 @@
+{
+  "_aide": "Convoi militaire. tailles : chance (poids du tirage), joueurs_min (joueurs sur la carte pour que cette taille sorte), vehicules de l'avant a l'arriere (quatre, camion, blinde), soldats (tireurs du toit compris), caisses posees au pied du camion a l'arret et fermees tant qu'un soldat est debout, chance_minigun, difficulte (soldats.json), points (multiplie events.points.convoi de saison.json). etapes : arrets prevus en route. vie_vehicules : points de vie ; part_balle_blinde : part d'une balle comptee sur le blinde. Relu par /recharger evenements (convoi suivant).",
+  "vitesse_blocs_s": 7.2,
+  "vitesse_attaque_blocs_s": 10,
+  "etapes_min": 2,
+  "etapes_max": 3,
+  "etape_min_s": 60,
+  "etape_max_s": 110,
+  "butin_minutes": 12,
+  "combat_max_minutes": 15,
+  "part_balle_blinde": 0.25,
+  "explosif_multiplie": 3,
+  "part_degats_min": 0.25,
+  "coffre_t7": "t7_coffre_armes",
+  "caisses_t6": [
+    "t6_caisse_missiles",
+    "t6_caisse_scellee",
+    "t6_coffre_munitions_blinde",
+    "t6_valise_drone",
+    "t6_caisse_prototype",
+    "t6_conteneur_securise",
+    "t6_loot_militaire_7",
+    "t6_loot_militaire_12",
+    "t6_loot_militaire_22",
+    "t6_loot_militaire_23"
+  ],
+  "vie_vehicules": {
+    "quatre": 700,
+    "camion": 900,
+    "blinde": 2200
+  },
+  "tailles": {
+    "patrouille": {
+      "chance": 50,
+      "joueurs_min": 0,
+      "vehicules": [
+        "quatre",
+        "camion"
+      ],
+      "soldats_min": 4,
+      "soldats_max": 5,
+      "caisses_t6": 1,
+      "caisses_t7": 0,
+      "chance_minigun": 0.0,
+      "difficulte": "facile",
+      "points": 1.0
+    },
+    "convoi": {
+      "chance": 35,
+      "joueurs_min": 6,
+      "vehicules": [
+        "quatre",
+        "camion",
+        "quatre"
+      ],
+      "soldats_min": 7,
+      "soldats_max": 8,
+      "caisses_t6": 2,
+      "caisses_t7": 0,
+      "chance_minigun": 0.08,
+      "difficulte": "aguerri",
+      "points": 2.0
+    },
+    "blinde": {
+      "chance": 15,
+      "joueurs_min": 10,
+      "vehicules": [
+        "quatre",
+        "camion",
+        "blinde"
+      ],
+      "soldats_min": 10,
+      "soldats_max": 12,
+      "caisses_t6": 1,
+      "caisses_t7": 1,
+      "chance_minigun": 0.25,
+      "difficulte": "dur",
+      "points": 3.0
+    }
+  }
+}

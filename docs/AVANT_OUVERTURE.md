@@ -150,6 +150,11 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 70. Mourir près d'une base ou au bord d'une ville, rester 5 secondes sur l'écran de mort, puis revenir ; plus tard `/diag etat`, ligne
     des tronçons : aucune écriture abandonnée.
 71. Porte de bunker et sas : ouvrir, passer, s'éloigner de plus de 150 blocs, revenir : le jeu ne plante pas.
+72. En grande ville : courir, tourner aux coins de rue, monter aux étages, regarder par les fenêtres et depuis un toit. Aucun bout de mur, de sol ou
+    d'immeuble ne doit manquer, même un instant. Puis casser un mur de sa base et regarder au travers. Si quelque chose disparaît : `/lumiere caches non`
+    chez ce joueur, ou pour tous `morceaux_caches = false` dans `world/serverconfig/heraliz_affichage-server.toml` (compte au redémarrage).
+73. Zombies : rester 3 minutes au même endroit dans la nature, un zombie vient traîner ; refaire dans sa base, porte fermée, avec l'armoire posée :
+    aucun ne vient. Marcher 10 minutes sur une route : on en croise, et aucun n'apparaît d'un coup devant soi.
 
 ## À prévoir à part
 

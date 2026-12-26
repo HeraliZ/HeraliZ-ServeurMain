@@ -9,10 +9,40 @@
 	#Arbres en blocs (spawn exclu) : true = vraies branches et feuilles ajourées (24/12) ; false = portillons et cubes de
 	#feuilles d'avant. Seul le dessin change, jamais les blocs. Chez un seul joueur : /arbres anciens.
 	arbres_nouveaux = true
+	#Lumière du terrain, des joueurs et des zombies (26/12), sans calque ni calcul par point : true = les murs tournés vers le soleil sont
+	#plus clairs et dorés, ceux d'en face un peu plus froids ; false = même ombre toute la journée, comme avant. La nuit et sous la pluie, rien ne
+	#change. Chez un seul joueur : /lumiere faces non.
+	faces_selon_heure = true
+	#Couleurs un peu plus franches le jour, les mêmes pour le terrain et pour les joueurs (26/12) ; false = comme avant. Chez un seul joueur :
+	#/lumiere couleurs non. Si faces, couleurs, vent et eau sont à false, le terrain reprend le programme de dessin d'origine : à faire si le sol ou les
+	#arbres disparaissent, clignotent ou changent de couleur chez quelqu'un.
+	couleurs_franches = true
+	#Vent dans les feuillages, les fourrés et les herbes (26/12) ; false = immobiles, comme avant. Chez un seul joueur : /lumiere vent non.
+	vent_feuillages = true
+	#Eau vivante (26/12) : elle reflète le ciel, s'assombrit avec la profondeur, scintille au soleil et écume au bord ; false = l'eau bleue unie
+	#d'avant. Le dessin seulement : on y nage et on y coule pareil. Chez un seul joueur : /lumiere eau non.
+	eau_vivante = true
+	#Lever et coucher du soleil (26/12) : or, rose et violet, nuages éclairés par le soleil ; false = le ciel d'avant à ces heures. Le bas du
+	#ciel et la brume ne changent pas. Chez un seul joueur : /lumiere ciel non.
+	ciel_du_soir = true
+	#Images par seconde (26/12) : les faces sans trou des arbres et des meubles (troncs, planches) sont dessinées avec le terrain plein, plus vite ;
+	#même image. false = comme avant : à essayer si un meuble ou un tronc s'affiche mal. Chez un seul joueur : /lumiere pleines non.
+	faces_pleines = true
+	#Zombies (26/12) : true = un zombie qui entre dans la distance d'affichage (48 blocs) apparaît en fondu sur une demi-seconde au lieu de
+	#surgir d'un coup, surtout dans une lunette ; false = comme avant.
+	zombies_fondu = true
+	#Images par seconde en ville (26/12) : les morceaux de carte entièrement cachés derrière des murs pleins ne sont plus envoyés à la carte
+	#graphique ; même image (prouvé en jeu : ci_fps26_5.json, ci_fps26_6.json), et rien n'est caché à moins de 32 blocs. false = tout est envoyé, comme
+	#avant : à mettre si un bout de mur, de sol ou d'immeuble disparaît. Chez un seul joueur : /lumiere caches non.
+	morceaux_caches = true
 	#Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les
 	#plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se
 	#voit à travers ce qui devrait la cacher.
 	foule_groupee = true
+	#Images par seconde dans un écran de fumée ou un nuage de gaz (26/12) : quand ils couvrent beaucoup d'écran, ils sont peints dans une image
+	#deux fois plus petite puis reposés ; même image, ils cachent autant. false = peints en entier, comme avant : à mettre si la fumée clignote, manque
+	#ou bave autour des joueurs. Une carte graphique qui ne sait pas le faire revient seule au dessin normal.
+	fumee_demi = true
 	#À bord d'un véhicule : true = notre tableau de bord (24/12) ; false = l'affichage vert d'origine du mod des véhicules.
 	tableau_vehicules = true
 	#Ce qui flotte au-dessus des têtes sur la carte de loot (24/12). Au spawn, au casino, dans les arènes et le tutoriel, rien ne change jamais.

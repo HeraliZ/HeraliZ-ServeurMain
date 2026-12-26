@@ -1,0 +1,733 @@
+{
+ "_lisez_moi": [
+  "Hélicoptère de combat et son épave (26/12) : de près, de loin, abîmé, abattu, écrasé, en feu, la nuit ; durée des images avec lui, avec l'épave en feu, puis sans rien au même endroit.",
+  "Le même script marche sur la version d'avant (mêmes commandes) : à lancer aussi là-dessus pour comparer les durées. Écrit d'un coup : la caméra suit l'appareil par « execute at », il vole où il veut."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "vue": 6,
+  "largeur": 1280,
+  "taille": "1280x720",
+  "lot": "ile_24dec"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -250 90 838 90 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "regard": [
+    90,
+    0
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "a0_lieu"
+  },
+  {
+   "console": "execute as @j at @j run event helico lancer ici"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-7 ^2.5 ^10 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-7 ^2.5 ^10 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "a1_trois_quarts_avant"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^13 ^1.5 ^0 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^13 ^1.5 ^0 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "a2_profil"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-2.6 ^3.2 ^6.0 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-2.6 ^3.2 ^6.0 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "a3_poste"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^4 ^-9 ^6 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^4 ^-9 ^6 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "a4_dessous"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-7 ^4 ^-13 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-7 ^4 ^-13 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "a5_arriere"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-42 ^-14 ^44 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-42 ^-14 ^44 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "a6_loin_60"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-110 ^-22 ^110 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-110 ^-22 ^110 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "a7_tres_loin"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "helico_pres",
+   "secondes": 4
+  },
+  {
+   "console": "damage @e[type=airstrike:helicopter,limit=1] 1300 minecraft:player_attack by @j"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-8 ^3 ^-12 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-8 ^3 ^-12 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "b1_fumee_legere"
+  },
+  {
+   "console": "damage @e[type=airstrike:helicopter,limit=1] 1500 minecraft:player_attack by @j"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-8 ^3 ^-13 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-8 ^3 ^-13 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "b2_en_feu"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-10 ^1 ^12 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-10 ^1 ^12 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "b3_en_feu_devant"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-14 ^4 ^-10 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "damage @e[type=airstrike:helicopter,limit=1] 9000 minecraft:player_attack by @j"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "c1_rotor_de_queue"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "c2"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d00_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d01_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d02_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d03_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d04_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d05_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d06_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d07_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d08_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d09_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d10_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d11_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d12_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d13_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d14_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d15_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d16_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d17_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d18_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d19_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d20_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d21_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d22_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d23_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d24_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d25_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d26_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d27_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d28_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d29_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d30_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d31_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d32_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "d33_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~19 ~5 ~17 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "e00_suite"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e01_suite"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e02_suite"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e03_suite"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e04_suite"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e05_suite"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e06_suite"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e07_suite"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~12 ~4 ~10 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~12 ~4 ~10 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "f1_epave_feu"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~-6 ~2.2 ~-6 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~-6 ~2.2 ~-6 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "f2_epave_pres"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~3 ~14 ~8 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~3 ~14 ~8 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "f3_epave_haut"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~60 ~14 ~60 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~60 ~14 ~60 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "f4_epave_loin"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~12 ~4 ~10 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "epave_en_feu",
+   "secondes": 8
+  },
+  {
+   "console": "cycle heure 23:30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "g1_nuit_feu"
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "event annuler helico"
+  },
+  {
+   "console": "kill @e[type=airstrike:helicopter_wreck]"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "mesurer": "meme_endroit_sans",
+   "secondes": 8
+  },
+  {
+   "capture": "h1_sans"
+  },
+  {
+   "fin": true
+  }
+ ]
+}

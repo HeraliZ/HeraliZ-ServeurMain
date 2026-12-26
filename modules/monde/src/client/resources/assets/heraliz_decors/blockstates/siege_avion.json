@@ -1,19 +1,19 @@
 {
  "variants": {
   "facing=north": {
-   "model": "heraliz_decors:block/siege_avion"
-  },
-  "facing=east": {
-   "model": "heraliz_decors:block/siege_avion",
-   "y": 90
-  },
-  "facing=south": {
    "model": "heraliz_decors:block/siege_avion",
    "y": 180
   },
-  "facing=west": {
+  "facing=east": {
    "model": "heraliz_decors:block/siege_avion",
    "y": 270
+  },
+  "facing=south": {
+   "model": "heraliz_decors:block/siege_avion"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/siege_avion",
+   "y": 90
   }
  }
 }

@@ -30,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -41,8 +42,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Peuplement de la carte (24/10, refait le 25/10 : « pas obligatoirement N zombies autour de chaque joueur qui apparaissent
@@ -72,12 +76,12 @@ public final class Peuplement {
     /** Secteur d'origine du zombie (données de l'entité) : sa place y revient quand il est retiré. */
     static final String SECTEUR = "HeralizSecteur";
 
-    private static final int ESSAIS = 3, MONTEE = 10, DESCENTE = 12, PROFONDEUR_MAX = 12, TOIT_MAX = 8, MARGE_VIP = 8;
+    private static final int MONTEE = 10, DESCENTE = 12, PROFONDEUR_MAX = 12, TOIT_MAX = 8, MARGE_VIP = 8;
     /** Cosinus du demi-angle de vue retenu pour le test de vue (≈ 72° : large, pour les champs de vision élevés). */
     private static final double COS_VUE = 0.3;
 
     private static final ReferenceOpenHashSet<ZombieSurvie> PEUPLES = new ReferenceOpenHashSet<>();
-    private static int poses, retires, refusVue, refusReserve, servis, extractionsLues = -100000;
+    private static int poses, retires, refusVue, refusTour, refusReserve, servis, extractionsLues = -100000;
     /** Zombies posés au plus par tick (26/10 : la création d'un zombie coûte quelques ms). */
     private static final int POSES_PAR_TICK = 2;
     /** Au-delà de tant de ms par tick, moins de zombies voulus autour de chaque joueur (jusqu'au quart à {@code tick_max_ms}). */
@@ -93,6 +97,7 @@ public final class Peuplement {
     @SubscribeEvent
     public static void demarrage(ServerStartedEvent e) {
         PEUPLES.clear();
+        MARCHES.clear();
         ReservesZombies.vider();
         ZonesZombies.charger(e.getServer());
         dateVip = -1;
@@ -139,7 +144,11 @@ public final class Peuplement {
 
         List<ServerPlayer> peuplants = new ArrayList<>();
         int tour = t % iv;
-        for (ServerPlayer p : tous) if (Math.floorMod(p.getUUID().hashCode(), iv) == tour && peuple(p)) peuplants.add(p);
+        for (ServerPlayer p : tous) {
+            if (Math.floorMod(p.getUUID().hashCode(), iv) != tour || !peuple(p)) continue;
+            peuplants.add(p);
+            suivreMarche(p, t);
+        }
         if (peuplants.isEmpty()) return;
         servis += peuplants.size();
         RandomSource rnd = sl.getRandom();
@@ -153,6 +162,7 @@ public final class Peuplement {
             extractionsLues = t;
             extractionsOuvertes(srv);
         }
+        if (ZombiesConfig.RODEUR.get()) for (ServerPlayer p : peuplants) RodeurZombies.passage(sl, p, tous, t, iv);
         double chance = ZombiesConfig.CHANCE_ESSAI.get() * (sl.isNight() ? ZombiesConfig.PEUPLEMENT_NUIT.get() : 1.0);
         int plafond = ZombiesConfig.PLAFOND_CARTE.get(), max = ZombiesConfig.PEUPLEMENT_MAX.get();
         int maxAutour = maxAutour(srv.getAverageTickTime());
@@ -164,14 +174,14 @@ public final class Peuplement {
             if (pres(p.getX(), p.getZ(), ZombiesConfig.EXTRACTION_RAYON.get())) c *= ZombiesConfig.EXTRACTION_FACTEUR.get();
             if (rnd.nextDouble() >= c) continue;
             if (maxAutour > 0 && PlafondZombies.zombiesAutour(p.getX(), p.getZ(), rayonAutour) >= maxAutour) continue;
-            if (essayer(sl, p, tous, rnd, now)) crees++;
+            if (essayer(sl, p, tous, rnd, now, capDeMarche(p))) crees++;
         }
         if (now >= prochainJournal) {
             prochainJournal = now + 300_000L;
             HeraliszUtils.LOG.info("[zombies] peuplement : {} zombies suivis, {} joueurs servis, {} monstres sur la carte, {} poses et {} retires en 5 min"
-                            + " ({} points refuses car vus, {} faute de place dans le secteur, {} secteurs entames)",
-                    PEUPLES.size(), servis, PlafondZombies.total(), poses, retires, refusVue, refusReserve, ReservesZombies.entames());
-            poses = retires = refusVue = refusReserve = 0;
+                            + " ({} points refuses car vus, {} car visibles en tournant la tete, {} faute de place dans le secteur, {} secteurs entames)",
+                    PEUPLES.size(), servis, PlafondZombies.total(), poses, retires, refusVue, refusTour, refusReserve, ReservesZombies.entames());
+            poses = retires = refusVue = refusTour = refusReserve = 0;
             servis = 0;
         }
     }
@@ -192,6 +202,16 @@ public final class Peuplement {
     private static boolean peuple(ServerPlayer p) {
         return p.isAlive() && !p.isSpectator() && p.gameMode.isSurvival() && !p.isPassenger()
                 && (ZombiesConfig.PEUPLEMENT_BOTS.get() || !p.getTags().contains("heraliz_bot"));
+    }
+
+    /** Zombies du peuplement présents ({@link RodeurZombies}, quand il en cherche un). */
+    static Iterable<ZombieSurvie> peuples() {
+        return PEUPLES;
+    }
+
+    /** Essais automatiques seulement (banc) : toutes les places des lieux de nouveau libres, pour comparer deux parties égales. */
+    public static void placesNeuves() {
+        ReservesZombies.vider();
     }
 
     /** Zombies suivis (pour /zombies stats). */
@@ -215,7 +235,7 @@ public final class Peuplement {
     }
 
     /** Un centre d'extraction ouverte à moins de r blocs. */
-    private static boolean pres(double x, double z, double r) {
+    static boolean pres(double x, double z, double r) {
         if (r <= 0) return false;
         double r2 = r * r;
         for (double[] c : EXTRACTIONS) {
@@ -257,7 +277,7 @@ public final class Peuplement {
     }
 
     /** Un joueur (sauf spectateur) à moins de √d2 blocs, à plat. */
-    private static boolean proche(double x, double z, List<ServerPlayer> tous, double d2) {
+    static boolean proche(double x, double z, List<ServerPlayer> tous, double d2) {
         for (ServerPlayer p : tous) {
             if (p.isSpectator()) continue;
             double dx = p.getX() - x, dz = p.getZ() - z;
@@ -268,21 +288,63 @@ public final class Peuplement {
 
     // ------------------------------------------------------------------ apparition
 
-    /** Un seul essai d'apparition pour ce joueur (au plus {@link #ESSAIS} colonnes regardées). */
-    private static boolean essayer(ServerLevel sl, ServerPlayer p, List<ServerPlayer> tous, RandomSource rnd, long now) {
+    /** Par joueur : place au dernier passage et sens de sa marche depuis (x, z, tick, cap ; cap NaN : à l'arrêt). */
+    private static final Map<UUID, double[]> MARCHES = new HashMap<>();
+    /** Il marche : au moins tant de blocs depuis son dernier passage (3 s) ; au-delà de l'autre borne, il a été téléporté. */
+    private static final double MARCHE_MIN = 5.0, MARCHE_MAX = 60.0;
+
+    private static void suivreMarche(ServerPlayer p, int t) {
+        double[] m = MARCHES.get(p.getUUID());
+        if (m == null) {
+            MARCHES.put(p.getUUID(), new double[]{p.getX(), p.getZ(), t, Double.NaN});
+            return;
+        }
+        double dx = p.getX() - m[0], dz = p.getZ() - m[1], d2 = dx * dx + dz * dz;
+        m[3] = d2 >= MARCHE_MIN * MARCHE_MIN && d2 <= MARCHE_MAX * MARCHE_MAX && t - m[2] <= 400 ? Math.atan2(dz, dx) : Double.NaN;
+        m[0] = p.getX();
+        m[1] = p.getZ();
+        m[2] = t;
+    }
+
+    /** Sens de la marche de ce joueur (radians, comme {@code cap}), NaN à l'arrêt. */
+    private static double capDeMarche(ServerPlayer p) {
+        double[] m = MARCHES.get(p.getUUID());
+        return m == null ? Double.NaN : m[3];
+    }
+
+    @SubscribeEvent
+    public static void depart(PlayerEvent.PlayerLoggedOutEvent e) {
+        MARCHES.remove(e.getEntity().getUUID());
+    }
+
+    /**
+     * Un seul essai d'apparition pour ce joueur (au plus {@code essais} colonnes regardées). 26/12 : celui qui marche laissait ses
+     * zombies derrière lui (80 % des essais derrière ou sur les côtés, et rien devant là où il voit) ; une part des essais
+     * ({@code part_devant}) vise maintenant là où il va, plus loin que son jeu n'affiche un zombie ({@code devant_min}).
+     */
+    private static boolean essayer(ServerLevel sl, ServerPlayer p, List<ServerPlayer> tous, RandomSource rnd, long now, double capMarche) {
         int dMin = ZombiesConfig.APPARITION_MIN.get(), dMax = Math.max(dMin, ZombiesConfig.APPARITION_MAX.get());
         double dj = ZombiesConfig.ECART_JOUEUR.get(), dj2 = dj * dj, horsVue = ZombiesConfig.PEUPLEMENT_HORS_VUE.get();
         double di = ZombiesConfig.ECART_INTERIEUR.get(), di2 = di * di;
         Vec3 vue = p.getLookAngle();
         double cap = Math.atan2(vue.z, vue.x);
         int py = Mth.floor(p.getY());
-        for (int i = 0; i < ESSAIS; i++) {
+        for (int i = 0, essais = ZombiesConfig.ESSAIS.get(); i < essais; i++) {
             // derrière et sur les côtés (60° à 300° du regard) de préférence ; sinon n'importe où
             double a = rnd.nextDouble() < horsVue ? cap + Math.toRadians(60 + rnd.nextDouble() * 240) : rnd.nextDouble() * Math.PI * 2;
             double dist = dMin + rnd.nextDouble() * (dMax - dMin);
+            boolean devant = !Double.isNaN(capMarche) && rnd.nextDouble() < ZombiesConfig.PEUPLEMENT_DEVANT.get();
+            if (devant) {
+                double loin = Math.min(dMax, Math.max(dMin, ZombiesConfig.DEVANT_MIN.get()));
+                a = capMarche + Math.toRadians((rnd.nextDouble() - 0.5) * 80);
+                dist = loin + rnd.nextDouble() * (dMax - loin);
+            }
             int bx = Mth.floor(p.getX() + Math.cos(a) * dist), bz = Mth.floor(p.getZ() + Math.sin(a) * dist);
             if (proche(bx + 0.5, bz + 0.5, tous, dj2)) continue;
             if (pres(bx + 0.5, bz + 0.5, ZombiesConfig.EXTRACTION_VIDE.get())) continue;
+            // devant un joueur qui marche vers une extraction ouverte : aussi rare que lorsqu'il y est (le tirage de chaque joueur ne
+            // regarde que sa propre place, encore loin)
+            if (devant && pres(bx + 0.5, bz + 0.5, ZombiesConfig.EXTRACTION_RAYON.get()) && rnd.nextDouble() >= ZombiesConfig.EXTRACTION_FACTEUR.get()) continue;
             long cle = ReservesZombies.cle(bx + 0.5, bz + 0.5);
             if (ReservesZombies.disponible(cle, now) <= 0) {
                 refusReserve++;
@@ -292,8 +354,10 @@ public final class Peuplement {
             if (place == null) continue;
             BlockPos bp = BlockPos.containing(place);
             if (dansVip(bx, bz) || claimCrac(sl, bp)) continue;
-            if (ZombiesConfig.TEST_VUE.get() && vu(sl, place, tous)) {
-                refusVue++;
+            int vu = ZombiesConfig.TEST_VUE.get() ? vu(sl, place, tous) : 0;
+            if (vu != 0) {
+                if (vu == 1) refusVue++;
+                else refusTour++;
                 continue;
             }
             ZombieSurvie z = ZombiesSurvie.ZOMBIE.get().create(sl);
@@ -309,6 +373,7 @@ public final class Peuplement {
             z.addTag(TAG);
             if (sl.addFreshEntity(z)) {   // refusé par un plugin (région WorldGuard...) : la place revient
                 PlafondZombies.compter(place.x, place.z);
+                PorteeZombies.arrivee(z);
                 poses++;
                 return true;
             }
@@ -320,12 +385,15 @@ public final class Peuplement {
 
     /**
      * Un joueur voit cet endroit : dans son champ de vision (large), à moins de {@code vue_portee} blocs, et un rayon tiré
-     * de ses yeux atteint la tête ou les pieds du futur zombie sans heurter de bloc. Les tronçons traversés sont ceux entre
+     * de ses yeux atteint la tête ou les pieds du futur zombie sans heurter de bloc. À moins de {@code vue_tour} blocs (26/12), même
+     * derrière lui : il se retournerait sur un zombie qui n'y était pas. Les tronçons traversés sont ceux entre
      * un joueur et un point d'un tronçon actif : déjà chargés.
+     * 1 : il l'a devant lui ; 2 : il le verrait en tournant la tête ; 0 : ni l'un ni l'autre.
      */
-    private static boolean vu(ServerLevel sl, Vec3 pied, List<ServerPlayer> tous) {
-        double portee = ZombiesConfig.VUE_PORTEE.get(), p2 = portee * portee;
+    private static int vu(ServerLevel sl, Vec3 pied, List<ServerPlayer> tous) {
+        double portee = Math.max(ZombiesConfig.VUE_PORTEE.get(), ZombiesConfig.VUE_TOUR.get()), p2 = portee * portee, tour = ZombiesConfig.VUE_TOUR.get();
         Vec3 tete = pied.add(0, 1.7, 0), bas = pied.add(0, 0.4, 0);
+        boolean derriere = false;
         for (ServerPlayer p : tous) {
             if (p.isSpectator() || p.level() != sl) continue;
             Vec3 oeil = p.getEyePosition();
@@ -333,10 +401,12 @@ public final class Peuplement {
             if (d2 > p2) continue;
             Vec3 dir = tete.subtract(oeil);
             double n = Math.sqrt(d2);
-            if (n > 1e-3 && p.getLookAngle().dot(dir) / n < COS_VUE) continue;
-            if (libre(sl, oeil, tete, p) || libre(sl, oeil, bas, p)) return true;
+            boolean dos = n > 1e-3 && p.getLookAngle().dot(dir) / n < COS_VUE;
+            if (dos && (n > tour || derriere) || !libre(sl, oeil, tete, p) && !libre(sl, oeil, bas, p)) continue;
+            if (!dos) return 1;
+            derriere = true;
         }
-        return false;
+        return derriere ? 2 : 0;
     }
 
     private static boolean libre(ServerLevel sl, Vec3 a, Vec3 b, ServerPlayer p) {
@@ -388,7 +458,7 @@ public final class Peuplement {
 
     // ------------------------------------------------------------------ zones VIP (HeraliZ Grades, fichier lu tel quel)
 
-    private static boolean dansVip(int x, int z) {
+    static boolean dansVip(int x, int z) {
         for (int[] b : vip) if (x >= b[0] && x < b[2] && z >= b[1] && z < b[3]) return true;
         return false;
     }

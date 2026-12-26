@@ -23,6 +23,20 @@ final class PaletteCiel {
     static final float[] HALO_HEURES = {0.00f, 0.20f, 0.50f, 1.00f};
     static final float[][] C_HALO = {{255, 138, 84}, {255, 176, 124}, {255, 230, 196}, {255, 247, 230}};
     static final float[][] C_DISQUE = {{255, 40, 90}, {255, 190, 140}, {255, 245, 219}, {255, 255, 255}};
+    /**
+     * Lever et coucher (26/12), selon la hauteur du soleil : couleurs franches au lieu d'une lueur presque blanche. Lueur et disque du soleil, voile rose au-dessus
+     * de l'or, anneau rose à l'opposé, nuages éclairés de près (orange) ou de loin (rose), ventre des nuages (violet). Le bas du ciel ne change pas : c'est la
+     * couleur de la brume. SOIR_DEBUT, SOIR_FIN : hauteurs où ces couleurs sont absentes, puis entières.
+     */
+    static final float SOIR_DEBUT = 0.52f, SOIR_FIN = 0.18f;
+    static final float[] SOIR_HEURES = {0.00f, 0.10f, 0.26f, 0.50f};
+    static final float[][] S_LUEUR = {{255, 116, 72}, {255, 138, 78}, {255, 172, 100}, {255, 230, 196}};
+    static final float[][] S_DISQUE = {{255, 90, 72}, {255, 128, 96}, {255, 235, 205}, {255, 247, 226}};
+    static final float[][] S_ROSE = {{206, 98, 118}, {232, 128, 128}, {240, 160, 150}, {206, 196, 212}};
+    static final float[][] S_ANNEAU = {{196, 128, 150}, {214, 150, 164}, {214, 176, 190}, {190, 196, 216}};
+    static final float[][] S_NUAGE_PRES = {{255, 124, 78}, {255, 160, 96}, {255, 196, 132}, {255, 244, 226}};
+    static final float[][] S_NUAGE_LOIN = {{206, 112, 130}, {244, 160, 160}, {255, 194, 180}, {255, 248, 242}};
+    static final float[][] S_NUAGE_VENTRE = {{92, 66, 104}, {128, 96, 134}, {158, 138, 170}, {182, 192, 214}};
     /** Ciel couvert (haut, bas), nuages gris (clair, ombre). */
     static final float[] GRIS_HAUT = {104, 130, 168}, GRIS_BAS = {190, 202, 210}, GRIS_CLAIR = {214, 220, 226}, GRIS_OMBRE = {156, 169, 188};
     /** Sous la pluie, tout le ciel est multiplié par cette couleur ; un orage l'assombrit encore un peu. */
@@ -46,6 +60,12 @@ final class PaletteCiel {
 
     static final float[] haut = new float[3], milieu = new float[3], bas = new float[3], basSoleil = new float[3];
     static final float[] nuageClair = new float[3], nuageOmbre = new float[3], halo = new float[3], disque = new float[3];
+    /** Lever et coucher : voile rose, anneau rose à l'opposé, nuages loin du soleil (nuageClair : près de lui). */
+    static final float[] rose = new float[3], anneau = new float[3], nuageLoin = new float[3];
+    private static final float[] TABLE = new float[3];
+    /** Force de ces couleurs (0 : le ciel d'avant) ; soirPermis : interrupteur, {@link Rendu}. */
+    static float soir;
+    static boolean soirPermis = true;
     /** Direction du soleil (est-ouest, hauteur) : il tourne dans le plan est-ouest. */
     static float soleilX, soleilY;
     static float haloForce, nuagesForce, nuagesSeuil, nuagesBord;
@@ -84,6 +104,18 @@ final class PaletteCiel {
             disque[k] /= 255f;
         }
         haloForce = (1f - nuit) * (1f - 0.85f * nuages) * (1f - pluie);
+        soir = soirPermis ? haloForce * (1f - Lumiere.lisse(SOIR_FIN, SOIR_DEBUT, s)) : 0f;
+        System.arraycopy(nuageClair, 0, nuageLoin, 0, 3);
+        if (soir > 0f) {
+            float h = Math.max(0f, s);
+            vers(halo, h, S_LUEUR, soir);
+            vers(disque, h, S_DISQUE, soir);
+            vers(rose, h, S_ROSE, 1f);
+            vers(anneau, h, S_ANNEAU, 1f);
+            vers(nuageClair, h, S_NUAGE_PRES, soir);
+            vers(nuageLoin, h, S_NUAGE_LOIN, soir);
+            vers(nuageOmbre, h, S_NUAGE_VENTRE, 0.9f * soir);
+        }
         nuagesForce = mix(0.86f, 0.94f, nuages) * (1f - nuit);
         nuagesSeuil = mix(NUAGES_CLAIR, NUAGES_COUVERT, nuages);
         nuagesBord = mix(BORD_CLAIR, BORD_COUVERT, nuages);
@@ -102,6 +134,14 @@ final class PaletteCiel {
         float k = coteSoleil(x, z);
         for (int i = 0; i < 3; i++) {
             sortie[i] = mix(MATIN_DOS[i], MATIN_SOLEIL[i], k) / 255f * clarte;
+        }
+    }
+
+    /** Ce que l'eau reflète du ciel au-dessus de l'horizon quand on regarde dans une direction : rosi au lever et au coucher. */
+    static void refletVers(float x, float z, float[] sortie) {
+        float k = coteSoleil(x, z);
+        for (int i = 0; i < 3; i++) {
+            sortie[i] = mix(milieu[i], mix(anneau[i], rose[i], k), soir * (0.30f + 0.45f * k));
         }
     }
 
@@ -124,6 +164,7 @@ final class PaletteCiel {
             basSoleil[i] = mix(basSoleil[i], brume[i], k);
         }
         haloForce *= 1f - ecart;
+        soir *= 1f - ecart;
         nuagesForce *= 1f - ecart;
     }
 
@@ -136,6 +177,12 @@ final class PaletteCiel {
     private static void table(float s, float[][] t, float[] sortie) {
         Lumiere.parHauteur(s, HEURES, t, sortie);
         for (int k = 0; k < 3; k++) sortie[k] /= 255f;
+    }
+
+    /** c se rapproche (part : 0 à 1) de la couleur du lever ou du coucher à cette hauteur du soleil. */
+    private static void vers(float[] c, float h, float[][] t, float part) {
+        Lumiere.parHauteur(h, SOIR_HEURES, t, TABLE);
+        for (int k = 0; k < 3; k++) c[k] = mix(c[k], TABLE[k] / 255f, part);
     }
 
     private static float eclaire(float c, float eclair, int k) {

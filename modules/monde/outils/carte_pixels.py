@@ -46,6 +46,10 @@ SIGNES = [
     ("plus", ["...B...", "...B...", "...B...", "BBBBBBB", "...B...", "...B...", "...B..."], {}),
     ("moins", [".......", ".......", ".......", "BBBBBBB", ".......", ".......", "......."], {}),
     ("plein", ["BBBBB"] * 5, {}),
+    # événements (26/12, MarquesEvenement) : convoi militaire (camion de profil), navire, plateforme en mer
+    ("convoi", [".........", ".KKKKKK..", "KBBBBBBKK", "KBSBSBBKK", "KBBBBBBBB", "KSSSSSSSS", "KKKKKKKKK", ".KBK..KBK", "..K....K."], {}),
+    ("navire", ["....K....", "...KBK...", "..KBBBK..", "..KSBSK..", "KKKBBBKKK", "KBBBBBBBK", ".KSSSSSK.", "..KSSSK..", "...KKK..."], {}),
+    ("plateforme", ["...K.K...", "...KBK...", "...KBK.K.", "..KBSBKBK", "KKKKKKKKK", "KBBBBBBBK", "KKKKKKKKK", ".KSK.KSK.", ".KSK.KSK."], {}),
 ]
 
 

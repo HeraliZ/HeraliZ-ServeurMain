@@ -30,8 +30,18 @@ public class PlaneSound extends AbstractTickableSoundInstance {
         update(Minecraft.getInstance().getPartialTick());
     }
 
+    /** Heure de l'avion qu'on entend maintenant : le bruit met le temps de venir (17 blocs par tick), il arrive donc après lui. */
+    private double entendu(double t) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return t;
+        Vec3 oreille = mc.gameRenderer.getMainCamera().getPosition();
+        double e = t;
+        for (int i = 0; i < 3; i++) e = t - Math.min(30, strike.strike.path.position(e).distanceTo(oreille) / SPEED_OF_SOUND);
+        return e;
+    }
+
     private void update(float pt) {
-        double t = strike.time(pt);
+        double t = entendu(strike.time(pt));
         Vec3 p = strike.strike.path.position(t);
         x = p.x;
         y = p.y;
@@ -52,7 +62,7 @@ public class PlaneSound extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        if (strike.finished() || strike.time(0) > strike.strike.path.duration + 10) {
+        if (strike.finished() || strike.time(0) > strike.strike.path.duration + 34) {
             stop();
             return;
         }

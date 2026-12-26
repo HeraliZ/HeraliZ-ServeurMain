@@ -1,192 +1,99 @@
 {
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/machines/poteau_basket.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
  "textures": {
-  "p": "heraliz_decors:block/basket_poteau",
-  "pa": "heraliz_decors:block/basket_panneau",
-  "ce": "heraliz_decors:block/basket_cercle",
-  "f": "heraliz_decors:block/basket_filet",
-  "particle": "heraliz_decors:block/basket_poteau"
+  "particle": "minecraft:block/iron_block"
  },
- "elements": [
-  {
-   "from": [
-    6.5,
-    0,
-    12.5
-   ],
-   "to": [
-    9.5,
-    16,
-    15.5
-   ],
-   "faces": {
-    "north": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      3.0,
-      16
-     ]
-    },
-    "south": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      3.0,
-      16
-     ]
-    },
-    "east": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      3.0,
-      16
-     ]
-    },
-    "west": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      3.0,
-      16
-     ]
-    },
-    "up": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      3.0,
-      3.0
-     ]
-    },
-    "down": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      3.0,
-      3.0
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    5.5,
-    0,
-    11.5
-   ],
-   "to": [
-    10.5,
-    1,
-    16
-   ],
-   "faces": {
-    "north": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      5.0,
-      1
-     ]
-    },
-    "south": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      5.0,
-      1
-     ]
-    },
-    "east": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      4.5,
-      1
-     ]
-    },
-    "west": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      4.5,
-      1
-     ]
-    },
-    "up": {
-     "texture": "#p",
-     "uv": [
-      0,
-      0,
-      5.0,
-      4.5
-     ]
-    }
-   }
-  }
- ],
  "display": {
   "gui": {
    "rotation": [
-    30,
-    225,
+    24,
+    32,
     0
    ],
    "translation": [
-    0,
-    0,
-    0
+    2.718,
+    -1.596,
+    3.974
    ],
    "scale": [
-    0.6,
-    0.6,
-    0.6
+    0.892,
+    0.892,
+    0.892
    ]
   },
   "ground": {
-   "translation": [
+   "rotation": [
     0,
-    3,
+    0,
     0
    ],
+   "translation": [
+    0.0,
+    1.0,
+    2.587
+   ],
    "scale": [
-    0.25,
-    0.25,
-    0.25
+    0.45,
+    0.45,
+    0.45
    ]
   },
   "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.0,
+    -5.175
+   ],
    "scale": [
-    0.5,
-    0.5,
-    0.5
+    0.9,
+    0.9,
+    0.9
    ]
   },
   "thirdperson_righthand": {
    "rotation": [
-    75,
+    10,
     45,
     0
    ],
    "translation": [
-    0,
-    2.5,
-    0
+    2.137,
+    1.677,
+    2.105
    ],
    "scale": [
-    0.375,
-    0.375,
-    0.375
+    0.526,
+    0.526,
+    0.526
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    2.137,
+    1.677,
+    2.105
+   ],
+   "scale": [
+    0.526,
+    0.526,
+    0.526
    ]
   },
   "firstperson_righthand": {
@@ -195,10 +102,32 @@
     45,
     0
    ],
+   "translation": [
+    2.521,
+    2.0,
+    2.521
+   ],
    "scale": [
-    0.4,
-    0.4,
-    0.4
+    0.62,
+    0.62,
+    0.62
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    2.521,
+    2.0,
+    2.521
+   ],
+   "scale": [
+    0.62,
+    0.62,
+    0.62
    ]
   }
  }

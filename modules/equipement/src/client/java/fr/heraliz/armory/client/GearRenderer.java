@@ -1,15 +1,16 @@
 package fr.heraliz.armory.client;
 
+import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.armory.HeralizArmory;
 import fr.heraliz.armory.armor.GearDef;
+import fr.heraliz.armory.armor.ReglagesArmurerie;
 import fr.heraliz.noyau.client.EnvoisGroupes;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -17,6 +18,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -58,14 +60,19 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
     /**
      * Cubes de chaque os pré-transformés : GeckoLib recalcule à chaque image le pivot et la rotation de chaque cube (3
      * rotations + allocations par cube), alors qu'ils sont fixes dans l'os. Ici c'est fait une fois : par face,
-     * {nx, ny, nz, drapeaux « cube plat »} puis 4 × {x, y, z, u, v}. Les ghillies (2 000 cartes) passent de ~2 ms à une
+     * {nx, ny, nz, drapeaux} puis 4 × {x, y, z, u, v} ; drapeaux : cube plat (3 bits), groupe de balancement (2), points libres d'une carte (4). Les ghillies (2 000 cartes) passent de ~2 ms à une
      * fraction ; toutes les tenues en profitent. Clés faibles : un rechargement des ressources libère les anciens os.
+     * Clés comparées par identité, jamais par égalité (26/12) : pour GeckoLib, deux os de même nom qui ont autant de cubes sont égaux, et la capuche de
+     * l'incomplète prenait les faces de l'intégrale, avec des morceaux d'image pris à côté.
      */
-    private static final Map<GeoBone, float[]> BAKED = new WeakHashMap<>();
+    private static final Map<GeoBone, float[]> BAKED = new MapMaker().weakKeys().makeMap();
     private static final int STRIDE = 24, HEAD = 2;
     /** Niveau de détail des ghillies : part des cartes dessinées selon la distance à la caméra (la base reste pleine). */
     private static final double LOD1 = 10 * 10, LOD2 = 22 * 22, LOD3 = 45 * 45;
     private float lodFrac = 1.0F;
+    /** Mèches qui balancent : bout libre de chaque carte de ghillie, décalé de vent[2 × groupe] (x) et vent[2 × groupe + 1] (z), en blocs ; quatre groupes. */
+    private boolean balance;
+    private final float[] vent = new float[8];
     /** Rendu Curios en un seul passage (toutes les parties visibles) au lieu d'un passage par partie. */
     private boolean allParts;
     private final Vector3f tmpNormal = new Vector3f();
@@ -113,8 +120,16 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
         if (!(parent.getModel() instanceof HumanoidModel<?> base)) {
             return;
         }
+        // sous une ghillie intégrale, le masque ne se voit plus ; le brassard reste, il sert à reconnaître ses alliés
+        if (piece.gh() == null && !"bracelet".equals(piece.curio()) && GearLayering.of(slotContext.entity()).couvre()) {
+            return;
+        }
         T item = (T) stack.getItem();
         prepForRender(slotContext.entity(), stack, EquipmentSlot.CHEST, base);
+        balance = piece.gh() != null && ReglagesArmurerie.ghillieBalance() && Lod.distVue(slotContext.entity()) < Lod.ANIM_RANGE_SQR;
+        if (balance) {
+            souffler(limbSwing, Math.min(1.0F, limbSwingAmount), ageInTicks);
+        }
         // une piece lumineuse garde l'ordre d'avant : sa lueur se pose exactement sur elle
         RenderType type = RenderType.armorCutoutNoCull(getTextureLocation(item));
         VertexConsumer consumer = piece.glow() ? buffers.getBuffer(type) : EnvoisGroupes.tampon(buffers, type, EnvoisGroupes.PLEIN);
@@ -123,6 +138,16 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
             renderToBuffer(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         } finally {
             allParts = false;
+            balance = false;
+        }
+    }
+
+    /** Une respiration au repos, un balancement au rythme des pas en marchant, un peu en arrière en courant. */
+    private void souffler(float pas, float allure, float age) {
+        for (int g = 0; g < 4; g++) {
+            float a = g * 1.5708F, repos = age * 0.055F + a, marche = pas * 0.6662F + a;
+            vent[2 * g] = 0.007F * Mth.sin(repos) + 0.014F * allure * Mth.sin(marche);
+            vent[2 * g + 1] = 0.007F * Mth.cos(repos * 0.8F) + 0.030F * allure * Mth.cos(marche) + 0.018F * allure;
         }
     }
 
@@ -164,11 +189,14 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
         GearLayering.State layers = GearLayering.of(getCurrentEntity());
         if (piece.gh() != null) {
             applyZones(layers);
-            double d = Lod.distSqr(getCurrentEntity());
+            double d = Lod.distVue(getCurrentEntity());
             lodFrac = d < LOD1 ? 1.0F : d < LOD2 ? 0.5F : d < LOD3 ? 0.25F : 0.1F;
             return;
         }
         lodFrac = 1.0F;
+        if ("mask".equals(piece.curio())) {
+            sousCasque(layers.ghillie() != null || layers.head() && getCurrentEntity() instanceof LivingEntity porteur && HatHider.hidesHat(porteur));
+        }
         if (layers.ghillie() == null) {
             overClothes(layers.chestOv());
             return;
@@ -201,13 +229,21 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
     /** Ghillie : cache les zones sur lesquelles un équipement vient appuyer (le modèle est partagé : on remet tout à chaque rendu). */
     private void applyZones(GearLayering.State layers) {
         BakedGeoModel model = getGeoModel().getBakedModel(getGeoModel().getModelResource(animatable));
-        hide(model, "armorHead_top", layers.head());
-        hide(model, "armorHead_cap", !layers.head());
-        hide(model, "armorHead_veil", layers.face());
-        hide(model, "armorBody_chest", layers.vest());
-        hide(model, "armorBody_back", layers.vest() || layers.back());
+        boolean dessus = layers.couvre(), casque = layers.head() && !dessus, gilet = layers.vest() && !dessus;
+        hide(model, "armorHead_top", casque);
+        hide(model, "armorHead_cap", !casque);
+        hide(model, "armorHead_veil", layers.face() && !dessus);
+        hide(model, "armorBody_chest", gilet);
+        hide(model, "armorBody_back", gilet || layers.back());
         hide(model, "armorRightArm_band", layers.armband());
         hide(model, "armorRightArm_bandshort", !layers.armband());
+    }
+
+    /** Masque à gaz : sous un casque ou une capuche de ghillie (cheveux cachés), la cagoule et le harnais collent à la tête au lieu de traverser le casque. */
+    private void sousCasque(boolean casque) {
+        BakedGeoModel model = getGeoModel().getBakedModel(getGeoModel().getModelResource(animatable));
+        hide(model, "armorHead_libre", casque);
+        hide(model, "armorHead_casque", !casque);
     }
 
     private static void hide(BakedGeoModel model, String bone, boolean hidden) {
@@ -313,6 +349,17 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
                 out[n++] = nrm.y;
                 out[n++] = nrm.z;
                 out[n++] = flags;
+                int bits = flags;
+                if (!boxes) {
+                    // une carte tient par son point d'attache (son pivot) : les points qui en sont loin sont libres
+                    bits |= (n / STRIDE * 7 + 3) % 4 << 3;
+                    for (int k = 0; k < 4; k++) {
+                        if (Math.abs(quad.vertices()[k].position().y() * 16 - cube.pivot().y) > 0.5) {
+                            bits |= 1 << 5 + k;
+                        }
+                    }
+                }
+                out[n - 1] = bits;
                 for (GeoVertex v : quad.vertices()) {
                     Vector4f p = m.transform(new Vector4f(v.position(), 1.0F));
                     out[n++] = p.x;
@@ -357,8 +404,19 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
             if (n.z < 0 && (f & 4) != 0) {
                 n.z = -n.z;
             }
-            for (int k = i + 4; k < i + STRIDE; k += 5) {
-                pose.transform(d[k], d[k + 1], d[k + 2], 1.0F, p);
+            float vx = 0, vz = 0;
+            int libres = 0;
+            if (balance) {
+                libres = f >> 5;
+                vx = vent[f >> 2 & 6];
+                vz = vent[f >> 2 & 6 | 1];
+            }
+            for (int k = i + 4; k < i + STRIDE; k += 5, libres >>= 1) {
+                if ((libres & 1) == 0) {
+                    pose.transform(d[k], d[k + 1], d[k + 2], 1.0F, p);
+                } else {
+                    pose.transform(d[k] + vx, d[k + 1], d[k + 2] + vz, 1.0F, p);
+                }
                 buffer.vertex(p.x, p.y, p.z, red, green, blue, alpha, d[k + 3], d[k + 4], overlay, light, n.x, n.y, n.z);
             }
         }

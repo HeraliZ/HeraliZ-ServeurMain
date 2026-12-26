@@ -1,0 +1,606 @@
+{
+ "_lisez_moi": [
+  "Lot 3 en place sur l'île : barreaux de fer, treillis, matières refaites, portes et objets à la nouvelle finesse, pompe et chenillette. Vraie île, objets déjà posés, places trouvées par le recensement ; écrit par un programme de l'atelier du 26/12."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "vue": 8,
+  "largeur": 1920
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1597.45 86.00 -1144.56 55.1 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    55.1,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_barreaux_fer"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1882.55 111.00 331.44 55.1 17.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    55.1,
+    17.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_treillis_acier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1051.81 112.00 162.74 -39.9 -47.2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -39.9,
+    -47.2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_treillis_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1558.87 85.00 -1103.95 -169.9 17.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -169.9,
+    17.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_barreaux"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1197.51 72.00 388.43 -115.0 27.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -115.0,
+    27.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_zellige_ocre"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1211.98 75.00 156.76 -155.0 -38.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    -38.7
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_zellige_vert"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1391.3 70.00 260.97 10.0 -22.2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    10.0,
+    -22.2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_stuc"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 346.09 94.00 158.81 -39.8 29.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -39.8,
+    29.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_cedre"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1002.24 79.00 233.98 -65.0 -13.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -65.0,
+    -13.7
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_moucharabieh"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1417.33 79.00 187.56 -65.1 -40.2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -65.1,
+    -40.2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_claustra"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -927.3 74.00 1651.76 -125.0 27.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -125.0,
+    27.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_hublot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1840.98 64.00 1729.24 -25.0 -13.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -25.0,
+    -13.7
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_verriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -354.13 91.00 151.95 -10.1 -27.5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -10.1,
+    -27.5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_cables"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1446.02 91.00 -884.24 -155.0 22.9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    22.9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_flaque"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1092.45 69.00 607.44 55.1 22.9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    55.1,
+    22.9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_kilim"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -431.26 78.00 -1506.81 -50.1 -38.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -50.1,
+    -38.7
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_polaire_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -418.98 67.00 -1311.76 25.0 17.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    25.0,
+    17.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_polaire_orange"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1005.79 77.00 -40.11 54.9 2.5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    54.9,
+    2.5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_toile_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -59.55 83.00 912.56 124.9 17.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    124.9,
+    17.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_toile_bleue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 990.98 76.00 -34.24 -155.0 -13.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    -13.7
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_toile_safran"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1782.56 76.00 -818.55 -145.1 -15.2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -145.1,
+    -15.2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_filet_camo"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1156.98 73.00 419.76 -155.0 -19.6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    -19.6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_pompe"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -387.82 66.00 -1309.52 -155.0 6.4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    6.4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_chenillette"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -359.32 83.00 1609.96 24.9 12.5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    24.9,
+    12.5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_porte_motel"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -43.32 73.00 873.96 24.9 12.5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    24.9,
+    12.5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_porte_maison"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -319.76 97.00 183.98 -65.0 1.9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -65.0,
+    1.9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile3_panneau_danger"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1104 140 1360 0 0"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1104 0 1360 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes_0",
+   "secondes": 8
+  },
+  {
+   "capture": "m_portes_0"
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes_180",
+   "secondes": 8
+  },
+  {
+   "capture": "m_portes_180"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368 140 240 90 0"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 368 0 240 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "regard": [
+    90,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes_2_90",
+   "secondes": 8
+  },
+  {
+   "capture": "m_portes_2_90"
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes_2_270",
+   "secondes": 8
+  },
+  {
+   "capture": "m_portes_2_270"
+  }
+ ]
+}

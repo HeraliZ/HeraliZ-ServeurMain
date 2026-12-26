@@ -145,7 +145,7 @@
  "strike.airstrike.smoke.short": "Smoke",
  "strike.airstrike.gas.short": "Gas",
  "strike.airstrike.supply.short": "Supply",
-  "airstrike.hud.metres": "%s m",
+ "airstrike.hud.metres": "%s m",
  "entity.airstrike.helicopter": "Military Helicopter",
  "entity.airstrike.helicopter_wreck": "Helicopter Wreck",
  "death.attack.airstrike.helico": "%1$s was cut down by a military helicopter's minigun",
@@ -157,9 +157,12 @@
  "subtitles.airstrike.helico_alerte": "Lock-on warning",
  "subtitles.airstrike.helico_alarme": "Helicopter alarm",
  "subtitles.airstrike.helico_crash": "Helicopter crashes",
-  "tooltip.airstrike.cartridge.uses": "Strikes: %s / %s",
-  "tooltip.airstrike.designator.uses": "Strikes left: %s",
-  "msg.airstrike.zone_carte": "No air strike here: only on the map.",
-  "msg.airstrike.zone_vip": "No air strike in a VIP area.",
-  "msg.airstrike.largage_creatif": "Creative or spectator mode: this airdrop keeps its season points for the first survival player who opens it."
+ "tooltip.airstrike.cartridge.uses": "Strikes: %s / %s",
+ "tooltip.airstrike.designator.uses": "Strikes left: %s",
+ "msg.airstrike.zone_carte": "No air strike here: only on the map.",
+ "msg.airstrike.zone_vip": "No air strike in a VIP area.",
+ "msg.airstrike.largage_creatif": "Creative or spectator mode: this airdrop keeps its season points for the first survival player who opens it.",
+ "airstrike.appareils.etat": "Aircraft: graphics card %s, smoke and fire %s, models %s, flares %s.",
+ "airstrike.appareils.oui": "yes",
+ "airstrike.appareils.non": "no"
 }

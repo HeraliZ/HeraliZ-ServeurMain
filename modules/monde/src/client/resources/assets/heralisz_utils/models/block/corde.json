@@ -1,80 +1,134 @@
 {
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/machines/corde.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
  "ambientocclusion": false,
+ "render_type": "minecraft:solid",
  "textures": {
-  "corde": "heralisz_utils:block/corde",
-  "bois": "heralisz_utils:block/echaf_bois",
-  "fer": "heralisz_utils:block/fonte",
-  "particle": "heralisz_utils:block/corde"
+  "particle": "minecraft:block/gray_wool"
  },
- "elements": [
-  {
-   "from": [
-    7.3,
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
     0.0,
-    7.3
+    0.0,
+    0.0
    ],
-   "to": [
-    8.7,
-    16.0,
-    8.7
+   "scale": [
+    0.991,
+    0.991,
+    0.991
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      0.0,
-      0.0,
-      1.4,
-      16.0
-     ],
-     "texture": "#corde"
-    },
-    "south": {
-     "uv": [
-      4.38,
-      0.0,
-      5.78,
-      16.0
-     ],
-     "texture": "#corde"
-    },
-    "east": {
-     "uv": [
-      8.76,
-      0.0,
-      10.16,
-      16.0
-     ],
-     "texture": "#corde"
-    },
-    "west": {
-     "uv": [
-      13.14,
-      0.0,
-      14.54,
-      16.0
-     ],
-     "texture": "#corde"
-    },
-    "up": {
-     "uv": [
-      1.46,
-      2.43,
-      2.86,
-      3.83
-     ],
-     "texture": "#corde"
-    },
-    "down": {
-     "uv": [
-      5.84,
-      10.95,
-      7.24,
-      12.35
-     ],
-     "texture": "#corde"
-    }
-   }
+   "translation": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "scale": [
+    0.45,
+    0.45,
+    0.45
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.551,
+    0.551,
+    0.551
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.551,
+    0.551,
+    0.551
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.62,
+    0.62,
+    0.62
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.62,
+    0.62,
+    0.62
+   ]
   }
- ],
- "render_type": "minecraft:cutout"
+ }
 }

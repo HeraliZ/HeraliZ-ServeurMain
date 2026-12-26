@@ -17,6 +17,8 @@ _cylindre = Meuble.cylindre
 def _rond(self, C, axe, profil, N, p, **k):
     """Objets tournés : pas d'usure ni d'ombre le long des arêtes entre deux côtés (ce ne sont pas de vraies arêtes)."""
     def q(T): T.ang = 0; p(T)
+    s = getattr(self, "sobre", None)
+    if s: r = max(a for a, _ in profil); N = min(N, s[0] if r < 0.42 else s[1] if r < 1.0 else s[2] if r < 2.3 else s[3])      # objet posé en nombre : tubes fins à trois ou quatre côtés
     q.__name__ = getattr(p, "__name__", "q"); return _cylindre(self, C, axe, profil, N, q, **k)
 
 
@@ -74,6 +76,11 @@ def toile_jute(T, coul="#a08a60", g=1):
 def corde_tex(T, coul="#a88f62", g=1, pas=0.7):
     """Cordage : torons en biais."""
     T.fond(coul); q = 0.5 + 0.5 * np.sin(2 * math.pi * (T.s + T.t * 0.9) / pas); T.h += 0.10 * q; T.c *= (0.70 + 0.42 * q)[..., None]; T.grain(0.06, 5, g, 2)
+
+
+def sobre(o, *n, seuil=0.2, mur=False):
+    """Objet posé en nombre : moins de côtés aux tubes et aux disques (rayon < 0,42 ; < 1 ; < 2,3 ; au-delà), et les faces jamais vues sont retirées à la fabrication."""
+    o.sobre = n or (3, 4, 6, 8); o.elague = dict(seuil=seuil, mur=mur)
 
 
 def tube(o, a, b, r, p, N=6, D=4, bouts="", cle=None, r1=None, **k):

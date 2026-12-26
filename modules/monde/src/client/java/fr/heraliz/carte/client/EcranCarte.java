@@ -116,6 +116,8 @@ public final class EcranCarte extends Screen {
     private CarteNet.BaseS2C baseIci;
     /** Hélicoptère en vol et épaves (événement de la carte, sur la carte seulement), toujours montrés. */
     private List<HelicoCarte.Marque> helicos = List.of();
+    /** Marques des autres événements (convoi, navire, plateforme) sur l'île. */
+    private List<MarquesEvenement.Marque> evenements = List.of();
     private List<Lieu> lieuxIci = List.of();
     private int recycleurs, gares;
     @Nullable
@@ -418,6 +420,14 @@ public final class EcranCarte extends Screen {
                 helicos.add(h);
             }
         }
+        evenements = List.of();
+        if (ile) {
+            for (MarquesEvenement.Marque m : MarquesEvenement.toutes()) {
+                if (!dansCarte(m.x(), m.z())) continue;
+                if (evenements.isEmpty()) evenements = new ArrayList<>(2);
+                evenements.add(m);
+            }
+        }
         construction = ile ? CalquesClient.construction() : null;
         bunkers = ile ? CalquesClient.bunkers() : List.of();
         fermees = new ArrayList<>();
@@ -538,6 +548,7 @@ public final class EcranCarte extends Screen {
             for (Sources.Zone z : zones) if (z.drapeau()) signe(Pixels.DRAPEAU, z.drapeauX() + 0.5, z.drapeauZ() + 0.5, clair(couleurZone(z)), 4);
         }
         for (CarteNet.Point q : bunkers) signe(Pixels.MILITAIRE, q.x() + 0.5, q.z() + 0.5, BLANC, 4);
+        for (MarquesEvenement.Marque m : evenements) signe(m.signe().n, m.x(), m.z(), m.clignote() && maintenant % 900 >= 450 ? BLANC : m.couleur(), 4);
         for (HelicoCarte.Marque h : helicos) {
             double hx = h.x(maintenant), hz = h.z(maintenant);
             if (h.epave) {
@@ -1147,6 +1158,11 @@ public final class EcranCarte extends Screen {
         }
         if (baseIci != null && vise(baseIci.x() + 0.5, baseIci.z() + 0.5, mx, my)) {
             bulle(clair(couleurClan()), baseIci.x() + 0.5, baseIci.z() + 0.5, I18n.get("heraliz_carte.base"));
+            return;
+        }
+        for (MarquesEvenement.Marque m : evenements) {
+            if (!vise(m.x(), m.z(), mx, my)) continue;
+            bulle(m.couleur(), m.x(), m.z(), I18n.get(m.titre()), I18n.get(m.aide()));
             return;
         }
         for (HelicoCarte.Marque h : helicos) {

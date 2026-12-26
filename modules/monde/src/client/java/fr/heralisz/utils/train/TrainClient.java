@@ -16,14 +16,14 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Le train côté client : état annoncé par le serveur (actif, décalage de l'horaire), temps de l'horaire (temps du
- * monde + fraction de l'image), et rendu à trois étapes de l'image : la voie avec les blocs « cutout » (même état que
- * les chunks), la rame après les entités (opaque, lumière de la cabine), les vitres après les blocs translucides.
+ * monde + fraction de l'image), et rendu à deux étapes de l'image : la rame opaque puis la voie avant le terrain (ce qu'elles
+ * cachent n'est pas peint), les vitres après les blocs translucides.
  */
 @OnlyIn(Dist.CLIENT)
 public final class TrainClient {
     static boolean actif;
     static long decalage;
-    static ShaderInstance shTrain;
+    static ShaderInstance shTrain, shEpave;
     /** Temps de l'horaire (secondes) au début du tick client en cours et au tick précédent : les voyageurs sont placés à
      *  tTick, et la rame est dessinée entre les deux (temps), exactement là où le moteur interpole leur position. */
     static double tTick, tPrec;
@@ -200,13 +200,15 @@ public final class TrainClient {
 
         @SubscribeEvent
         public static void shaders(RegisterShadersEvent e) {
-            PlateauRendu.vider();                                     // l'atlas des blocs a pu changer
+            PlateauRendu.vider();                                     // les images ont pu changer
             try {
                 e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(HeraliszUtils.MODID, "train"),
                         DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> shTrain = s);
+                e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(HeraliszUtils.MODID, "epave"),
+                        DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> shEpave = s);
             } catch (Exception ex) {
                 HeraliszUtils.LOG.error("Shader du train illisible : pas de rendu du train", ex);
-                shTrain = null;
+                shTrain = shEpave = null;
             }
         }
     }
@@ -226,13 +228,13 @@ public final class TrainClient {
                 long d0 = System.nanoTime();
                 try {
                     if (vitres) {                                      // sang et lambeaux collés dehors sur les vitres
-                        fr.heralisz.utils.cine.CineActeurs.decors(e.getPoseStack(), cam, e.getPartialTick());
+                        fr.heralisz.utils.cine.CineActeurs.decors(e.getPoseStack(), e.getProjectionMatrix(), cam, e.getPartialTick());
                     }
                     PlateauRendu.dessiner(e.getPoseStack().last().pose(), e.getProjectionMatrix(), cam, e.getPartialTick(), vitres);
-                    if (!vitres) {                                     // goules et corps du joueur
-                        fr.heralisz.utils.cine.CineActeurs.opaque(e.getPoseStack(), cam, e.getPartialTick());
+                    if (!vitres) {                                     // les morts et le corps du joueur
+                        fr.heralisz.utils.cine.CineActeurs.opaque(e.getPoseStack(), e.getProjectionMatrix(), cam, e.getPartialTick());
                     }
-                    PlateauRendu.dessinerEpave(e.getPoseStack().last().pose(), e.getProjectionMatrix(), cam, vitres);
+                    PlateauRendu.dessinerEpave(e.getPoseStack().last().pose(), e.getProjectionMatrix(), cam, e.getPartialTick(), vitres);
                     fr.heralisz.utils.cine.Cinematique.rendus(System.nanoTime() - d0);
                 } catch (Exception ex) {
                     HeraliszUtils.LOG.error("Plateau de la cinématique en panne", ex);
@@ -242,13 +244,28 @@ public final class TrainClient {
             if (!actif()) return;
             try {
                 if (st == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
-                    VoieRendu.dessiner(e.getPoseStack(), e.getProjectionMatrix(), cam, e.getFrustum());
+                    if (!RameRendu.avantTerrain) VoieRendu.dessiner(e.getPoseStack(), e.getProjectionMatrix(), cam, e.getFrustum(), null, 0f);
                 } else if (st == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-                    RameRendu.dessiner(e.getPoseStack(), e.getProjectionMatrix(), cam, e.getFrustum(), e.getPartialTick(), false);
+                    if (!RameRendu.avantTerrain) RameRendu.opaque(e.getPoseStack(), e.getProjectionMatrix(), e.getCamera(), e.getPartialTick(), false);
                     BagagesClient.dessiner(e.getPoseStack(), cam, e.getFrustum(), e.getPartialTick());
                 } else if (st == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
-                    RameRendu.dessiner(e.getPoseStack(), e.getProjectionMatrix(), cam, e.getFrustum(), e.getPartialTick(), true);
+                    RameRendu.vitres(e.getProjectionMatrix(), e.getPartialTick());
                 }
+            } catch (Exception ex) {
+                HeraliszUtils.LOG.error("Rendu du train en panne : désactivé jusqu'à la prochaine connexion", ex);
+                actif = false;
+            }
+        }
+
+        /** Rame opaque puis voie, avant le terrain ; après les autres écouteurs : la lumière rouge des alarmes est réglée au même moment. */
+        @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOW)
+        public static void rameAvantTerrain(RenderLevelStageEvent e) {
+            if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+            RameRendu.avancer();                                      // modèles et images lus en arrière-plan : une part à chaque image
+            if (!RameRendu.avantTerrain || !actif()) return;
+            try {
+                RameRendu.opaque(e.getPoseStack(), e.getProjectionMatrix(), e.getCamera(), e.getPartialTick(), true);
+                VoieRendu.dessiner(e.getPoseStack(), e.getProjectionMatrix(), e.getCamera().getPosition(), e.getFrustum(), e.getCamera(), e.getPartialTick());
             } catch (Exception ex) {
                 HeraliszUtils.LOG.error("Rendu du train en panne : désactivé jusqu'à la prochaine connexion", ex);
                 actif = false;

@@ -1,0 +1,851 @@
+{
+ "_lisez_moi": [
+  "Zombies affichés à 38, 48 ou 64 blocs : images par seconde en ville et sur la route, dans la même partie, puis l'apparition en fondu image par image (zombies_fondu). Environ 9 minutes.",
+  "Paquets et temps du serveur à 150 joueurs : « Banc de charge », champ des commandes du diagnostic : bots zombies affichage 64; diag profil {s}; diag mesure {s300}"
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "banc": true,
+  "difficulte": "easy",
+  "vue": 6,
+  "taille": "1280x720",
+  "largeur": 1280,
+  "bilan": "zombies",
+  "fichiers": {
+   "config/heraliz_banc/essai_zombies.json": {
+    "zombies": 30,
+    "immobile": 600,
+    "course": 0,
+    "lieux": [
+     {
+      "nom": "rue_bellerive",
+      "ici": [
+       -330,
+       69,
+       1480
+      ]
+     },
+     {
+      "nom": "place_mirage",
+      "ici": [
+       1330,
+       71,
+       250
+      ]
+     },
+     {
+      "nom": "cloture",
+      "ici": [
+       80,
+       74,
+       371
+      ],
+      "portes": "fermees"
+     },
+     {
+      "nom": "maison_rdc",
+      "ici": [
+       82,
+       75,
+       390
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       40
+      ],
+      "vue": [
+       82.5,
+       77.2,
+       390.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "maison_fermee",
+      "ici": [
+       82,
+       75,
+       390
+      ],
+      "portes": "fermees",
+      "sol": [
+       95,
+       74,
+       385
+      ],
+      "vue": [
+       82.5,
+       77.2,
+       390.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "maison_etage",
+      "ici": [
+       82,
+       80,
+       377
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       45
+      ],
+      "vue": [
+       82.5,
+       82.2,
+       377.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "immeuble_etage",
+      "ici": [
+       209,
+       84,
+       435
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       48
+      ],
+      "vue": [
+       209.5,
+       86.2,
+       435.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "supermarche",
+      "ici": [
+       280,
+       76,
+       612
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       40
+      ],
+      "vue": [
+       280.5,
+       78.2,
+       612.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "foret_fourres",
+      "ici": [
+       231,
+       70,
+       832
+      ]
+     },
+     {
+      "nom": "pente",
+      "ici": [
+       -988,
+       78,
+       229
+      ]
+     },
+     {
+      "nom": "plage_sable",
+      "ici": [
+       1634,
+       63,
+       443
+      ]
+     },
+     {
+      "nom": "plage_eau",
+      "ici": [
+       1646,
+       62,
+       443
+      ],
+      "sol": [
+       1630,
+       64,
+       443
+      ],
+      "fuite": [
+       1616,
+       68,
+       443
+      ],
+      "course": 800
+     },
+     {
+      "nom": "plage_bord",
+      "ici": [
+       1639,
+       62,
+       443
+      ]
+     },
+     {
+      "nom": "pont",
+      "ici": [
+       -1165,
+       68,
+       545
+      ]
+     },
+     {
+      "nom": "toit",
+      "ici": [
+       172,
+       80,
+       632
+      ],
+      "sol": [
+       196,
+       75,
+       640
+      ]
+     },
+     {
+      "nom": "trou",
+      "ici": [
+       213,
+       76,
+       -787
+      ],
+      "trou": 3
+     },
+     {
+      "nom": "base",
+      "ici": [
+       -323,
+       68,
+       1108
+      ],
+      "base": true,
+      "sol": [
+       -312,
+       68,
+       1108
+      ]
+     }
+    ]
+   }
+  },
+  "reglages": {
+   "heraliz_affichage-server.toml": {
+    "zombies_fondu": "true"
+   }
+  }
+ },
+ "depart": 200,
+ "etapes": [
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -329.5 70.6 1480.5 180 0"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "bots zombies devant @j 60 20 75"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "bots zombies affichage 0"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "entites": "ville__a38_1",
+   "rayon": 90
+  },
+  {
+   "mesurer": "ville__a38_1",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "capture": "ville__a38_1"
+  },
+  {
+   "console": "bots zombies affichage 48"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "entites": "ville__a48_1",
+   "rayon": 90
+  },
+  {
+   "mesurer": "ville__a48_1",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "capture": "ville__a48_1"
+  },
+  {
+   "console": "bots zombies affichage 64"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "entites": "ville__a64_1",
+   "rayon": 90
+  },
+  {
+   "mesurer": "ville__a64_1",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "capture": "ville__a64_1"
+  },
+  {
+   "console": "bots zombies affichage 0"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "entites": "ville__a38_2",
+   "rayon": 90
+  },
+  {
+   "mesurer": "ville__a38_2",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "bots zombies affichage 48"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "entites": "ville__a48_2",
+   "rayon": 90
+  },
+  {
+   "mesurer": "ville__a48_2",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "bots zombies affichage 64"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "entites": "ville__a64_2",
+   "rayon": 90
+  },
+  {
+   "mesurer": "ville__a64_2",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "bots zombies affichage 0"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "entites": "ville__a38_3",
+   "rayon": 90
+  },
+  {
+   "mesurer": "ville__a38_3",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "bots zombies affichage 48"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "entites": "ville__a48_3",
+   "rayon": 90
+  },
+  {
+   "mesurer": "ville__a48_3",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "bots zombies affichage 64"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "entites": "ville__a64_3",
+   "rayon": 90
+  },
+  {
+   "mesurer": "ville__a64_3",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "kill @e[type=heralisz_utils:zombie_survie]"
+  },
+  {
+   "console": "bots zombies affichage 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 726.7 78.5 -307.5 0 0"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "bots zombies devant @j 60 20 75"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "bots zombies affichage 0"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "entites": "route__a38_1",
+   "rayon": 90
+  },
+  {
+   "mesurer": "route__a38_1",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "capture": "route__a38_1"
+  },
+  {
+   "console": "bots zombies affichage 48"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "entites": "route__a48_1",
+   "rayon": 90
+  },
+  {
+   "mesurer": "route__a48_1",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "capture": "route__a48_1"
+  },
+  {
+   "console": "bots zombies affichage 64"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "entites": "route__a64_1",
+   "rayon": 90
+  },
+  {
+   "mesurer": "route__a64_1",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "capture": "route__a64_1"
+  },
+  {
+   "console": "bots zombies affichage 0"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "entites": "route__a38_2",
+   "rayon": 90
+  },
+  {
+   "mesurer": "route__a38_2",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "bots zombies affichage 48"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "entites": "route__a48_2",
+   "rayon": 90
+  },
+  {
+   "mesurer": "route__a48_2",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "bots zombies affichage 64"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "entites": "route__a64_2",
+   "rayon": 90
+  },
+  {
+   "mesurer": "route__a64_2",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "bots zombies affichage 0"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "entites": "route__a38_3",
+   "rayon": 90
+  },
+  {
+   "mesurer": "route__a38_3",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "bots zombies affichage 48"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "entites": "route__a48_3",
+   "rayon": 90
+  },
+  {
+   "mesurer": "route__a48_3",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "bots zombies affichage 64"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "entites": "route__a64_3",
+   "rayon": 90
+  },
+  {
+   "mesurer": "route__a64_3",
+   "secondes": 8
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "console": "kill @e[type=heralisz_utils:zombie_survie]"
+  },
+  {
+   "console": "bots zombies affichage 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 189.5 77.9 -786.5 -90 0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 233.5 76.3 -788.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 234.5 76.3 -786.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 235.5 76.3 -784.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fov": 30
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "fondu_0_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 201.5 77.9 -786.5 -90 0"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "fondu_1"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "fondu_2"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "fondu_3"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "fondu_4"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "fondu_5"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "fondu_6"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "fondu_7"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "fondu_8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "fondu_9_fini"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "kill @e[type=heralisz_utils:zombie_survie]"
+  },
+  {
+   "console": "bots zombies bilan"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "zombies stats"
+  },
+  {
+   "attendre": 40
+  }
+ ]
+}

@@ -14,6 +14,13 @@ public final class SmokeBudget {
     private SmokeBudget() {
     }
 
+    private static int nuee;
+
+    /** Particules de la nuée ({@code client.fx.Nuee}, 26/12) en vie ce tick : comptées avec les anciennes. */
+    public static void vivantes(int n) {
+        nuee = n;
+    }
+
     /** Called by every big puff each tick. */
     public static void count() {
         counting++;
@@ -21,7 +28,8 @@ public final class SmokeBudget {
 
     /** Called once per client tick after the particles ticked. */
     public static void endTick() {
-        live = counting;
+        live = counting + nuee;
+        nuee = 0;
         counting = 0;
     }
 

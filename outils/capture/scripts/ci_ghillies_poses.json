@@ -1,0 +1,1673 @@
+{
+ "_lisez_moi": [
+  "Ghillies, suite du 26/12 : manches de l'incomplète et noire la nuit dans le vrai décor, puis accroupi, couché, en course et l'arme épaulée, intégrale et incomplète, de face, de dos et de côté ; joues de l'intégrale tête tournée, levée et baissée ; inventaire en survie, puis le joueur vu de face (en créatif : la touche F5 est réservée au staff, règle du serveur). Écrit par un programme de l'atelier."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "vue": 8,
+  "largeur": 1920
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "fov": 50
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 739.8 140 -176 228 2"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 739.8 0 -176 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 228 2"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    228,
+    2
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_desert",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "knees": "heraliz_armory:ranger_knees"
+     }
+    }
+   ],
+   "distance": 4.2,
+   "ecart": 1.9,
+   "lacet": 16,
+   "au_sol": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "sable_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_desert",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "knees": "heraliz_armory:ranger_knees"
+     }
+    }
+   ],
+   "distance": 4.2,
+   "ecart": 1.9,
+   "lacet": 130,
+   "au_sol": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "sable_cote"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 520.1 140 -1297.1 51 2"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 520.1 0 -1297.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 51 2"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    51,
+    2
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_snow",
+      "knees": "heraliz_armory:ranger_knees"
+     }
+    }
+   ],
+   "distance": 4.2,
+   "ecart": 1.9,
+   "lacet": 16,
+   "au_sol": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "neige_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_snow",
+      "knees": "heraliz_armory:ranger_knees"
+     }
+    }
+   ],
+   "distance": 4.2,
+   "ecart": 1.9,
+   "lacet": 130,
+   "au_sol": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "neige_cote"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 496 140 396 274 2"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 496 0 396 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 274 2"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    274,
+    2
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_cave",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cave",
+      "knees": "heraliz_armory:ranger_knees"
+     }
+    }
+   ],
+   "distance": 4.2,
+   "ecart": 1.9,
+   "lacet": 16,
+   "au_sol": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "ruines_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_cave",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cave",
+      "knees": "heraliz_armory:ranger_knees"
+     }
+    }
+   ],
+   "distance": 4.2,
+   "ecart": 1.9,
+   "lacet": 130,
+   "au_sol": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "ruines_cote"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 624.5 140 439.5 345 2"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 624.5 0 439.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 345 2"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    345,
+    2
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_badlands",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_badlands",
+      "knees": "heraliz_armory:ranger_knees"
+     }
+    }
+   ],
+   "distance": 4.2,
+   "ecart": 1.9,
+   "lacet": 16,
+   "au_sol": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "herbes_seches_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_badlands",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_badlands",
+      "knees": "heraliz_armory:ranger_knees"
+     }
+    }
+   ],
+   "distance": 4.2,
+   "ecart": 1.9,
+   "lacet": 130,
+   "au_sol": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "herbes_seches_cote"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -595.3 140 1188.8 137 2"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -595.3 0 1188.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 137 2"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    137,
+    2
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "cycle heure 20:40"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_black",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_black",
+      "knees": "heraliz_armory:ranger_knees"
+     }
+    }
+   ],
+   "distance": 4.2,
+   "ecart": 1.9,
+   "lacet": 16,
+   "au_sol": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "nuit_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_black",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_black",
+      "knees": "heraliz_armory:ranger_knees"
+     }
+    }
+   ],
+   "distance": 4.2,
+   "ecart": 1.9,
+   "lacet": 130,
+   "au_sol": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "nuit_cote"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "persos": []
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -38.5 140 1167.5 345 2"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -38.5 0 1167.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 345 2"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "regard": [
+    345,
+    2
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.6,
+   "ecart": 1.6,
+   "lacet": 18,
+   "au_sol": true,
+   "pose": "crouching"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "accroupi_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.8,
+   "ecart": 2.1,
+   "lacet": 18,
+   "au_sol": true,
+   "pose": "swimming"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "couche_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.6,
+   "ecart": 1.6,
+   "lacet": 198,
+   "au_sol": true,
+   "pose": "crouching"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "accroupi_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.8,
+   "ecart": 2.1,
+   "lacet": 198,
+   "au_sol": true,
+   "pose": "swimming"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "couche_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.6,
+   "ecart": 1.6,
+   "lacet": 90,
+   "au_sol": true,
+   "pose": "crouching"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "accroupi_cote"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.8,
+   "ecart": 1.5,
+   "lacet": 90,
+   "au_sol": true,
+   "pose": "swimming"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "couche_cote"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.8,
+   "ecart": 1.6,
+   "lacet": 25,
+   "au_sol": true,
+   "allure": 1
+  },
+  {
+   "attendre": 23
+  },
+  {
+   "capture": "course_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.8,
+   "ecart": 1.6,
+   "lacet": 205,
+   "au_sol": true,
+   "allure": 1
+  },
+  {
+   "attendre": 23
+  },
+  {
+   "capture": "course_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {},
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.8,
+   "ecart": 1.6,
+   "lacet": 90,
+   "au_sol": true,
+   "allure": 1
+  },
+  {
+   "attendre": 23
+  },
+  {
+   "capture": "course_cote"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.6,
+   "ecart": 1.6,
+   "lacet": 20,
+   "au_sol": true,
+   "epauler": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "viser_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.6,
+   "ecart": 1.6,
+   "lacet": 20,
+   "au_sol": true,
+   "epauler": true,
+   "pose": "crouching"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "viser_accroupi_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.6,
+   "ecart": 1.6,
+   "lacet": 80,
+   "au_sol": true,
+   "epauler": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "viser_cote"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "chacun": [
+    {
+     "tenue": "mastodonte",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest",
+      "bracelet": "heraliz_armory:armband_blue",
+      "back": "backpacked:backpack_hiking_green"
+     }
+    },
+    {
+     "tenue": "blizzard",
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow",
+      "bracelet": "heraliz_armory:armband_orange"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ours_chest",
+      "legs": "heraliz_armory:ours_legs",
+      "feet": "heraliz_armory:ours_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_cherry",
+      "bracelet": "heraliz_armory:armband_white",
+      "back": "backpacked:backpack_tactical_black"
+     }
+    },
+    {
+     "objets": {
+      "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}",
+      "chest": "heraliz_armory:ranger_chest",
+      "legs": "heraliz_armory:ranger_legs",
+      "feet": "heraliz_armory:ranger_feet"
+     },
+     "curios": {
+      "body": "heraliz_armory:ghillie_leafy_desert",
+      "bracelet": "heraliz_armory:armband_blue"
+     }
+    }
+   ],
+   "distance": 4.6,
+   "ecart": 1.6,
+   "lacet": 80,
+   "au_sol": true,
+   "epauler": true,
+   "pose": "crouching"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "viser_accroupi_cote"
+  },
+  {
+   "fov": 40
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest"
+     }
+    },
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow"
+     }
+    },
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_cave"
+     }
+    }
+   ],
+   "distance": 3.0,
+   "ecart": 1.3,
+   "lacet": 40,
+   "au_sol": true,
+   "tete": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "joues_trois_quarts"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest"
+     }
+    },
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow"
+     }
+    },
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_cave"
+     }
+    }
+   ],
+   "distance": 3.0,
+   "ecart": 1.3,
+   "lacet": 10,
+   "au_sol": true,
+   "tete": [
+    60,
+    0
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "joues_tournee"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest"
+     }
+    },
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow"
+     }
+    },
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_cave"
+     }
+    }
+   ],
+   "distance": 3.0,
+   "ecart": 1.3,
+   "lacet": 35,
+   "au_sol": true,
+   "tete": [
+    -40,
+    -55
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "joues_levee"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "chacun": [
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_forest"
+     }
+    },
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_snow"
+     }
+    },
+    {
+     "tenue": "ours",
+     "curios": {
+      "body": "heraliz_armory:ghillie_full_cave"
+     }
+    }
+   ],
+   "distance": 3.0,
+   "ecart": 1.3,
+   "lacet": 35,
+   "au_sol": true,
+   "tete": [
+    30,
+    50
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "joues_baissee"
+  },
+  {
+   "persos": []
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "effect give @j minecraft:resistance infinite 4 true"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "case": 0
+  },
+  {
+   "console": "item replace entity @j armor.head with heraliz_armory:ours_head"
+  },
+  {
+   "console": "item replace entity @j armor.chest with heraliz_armory:ours_chest"
+  },
+  {
+   "console": "item replace entity @j armor.legs with heraliz_armory:ours_legs"
+  },
+  {
+   "console": "item replace entity @j armor.feet with heraliz_armory:ours_feet"
+  },
+  {
+   "console": "curios replace body 0 @j with heraliz_armory:ghillie_full_forest"
+  },
+  {
+   "console": "curios replace belt 0 @j with heraliz_armory:ours_vest"
+  },
+  {
+   "console": "curios replace bracelet 0 @j with heraliz_armory:armband_orange"
+  },
+  {
+   "console": "curios replace back 0 @j with backpacked:backpack_hiking_green"
+  },
+  {
+   "console": "curios replace hands 0 @j with heraliz_armory:ours_hands"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "joueur_inventaire"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "appui": "key.togglePerspective"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "appui": "key.togglePerspective"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "joueur_debout"
+  },
+  {
+   "maintenir": "key.sneak",
+   "ticks": 40
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "joueur_accroupi"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "maintenir": "key.tacz.crawl.desc",
+   "ticks": 60
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "joueur_rampe"
+  },
+  {
+   "fin": true
+  }
+ ]
+}

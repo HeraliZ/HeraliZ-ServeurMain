@@ -35,6 +35,10 @@ public final class ArmorConfig {
     public static final ForgeConfigSpec.BooleanValue CHIFFRES_JOUEURS;
     /** 20/11 (audit réseau) : contenu des sacs et équipements Curios envoyé seulement au porteur (curios.ContenuReserve). */
     public static final ForgeConfigSpec.BooleanValue CONTENU_PORTEUR_SEUL;
+    /** 26/12 (retours au camp à cinquante) : équipement mis en forme une fois pour tous les spectateurs (curios.ArriveesPartagees). */
+    public static final ForgeConfigSpec.BooleanValue ARRIVEES_PARTAGEES;
+    /** 26/12 : affichage des ghillies, envoyé aux joueurs (retour en arrière sans nouvelle version). */
+    public static final ForgeConfigSpec.BooleanValue GHILLIE_DESSUS, GHILLIE_BALANCE;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -90,6 +94,18 @@ public final class ArmorConfig {
                         "Les autres joueurs ne recoivent que l'apparence du sac (son contenu leur etait envoye a chaque changement",
                         "et a chaque fois qu'ils voyaient le porteur arriver). false = comme avant.")
                 .define("contenu_porteur_seul", true);
+        ARRIVEES_PARTAGEES = b.comment("Equipement d'un joueur que plusieurs autres voient arriver au meme instant : mis en forme une seule fois,",
+                        "puis le meme paquet part a tous (avant : refait pour chacun, le serveur se figeait quand 50 joueurs",
+                        "revenaient au camp ensemble). false = comme avant. Pris en compte tout de suite.")
+                .define("arrivees_partagees", true);
+        b.pop();
+        b.push("ghillies");
+        GHILLIE_DESSUS = b.comment("Ghillie integrale portee par-dessus tout : le haut, le gilet, le casque, le masque et les genouilleres ne se",
+                        "voient plus (ils protegent toujours, et les lunettes de nuit et le masque a gaz marchent toujours).",
+                        "false : le casque, le masque et le gilet repassent par-dessus, comme avant le 26/12. Pris en compte tout de suite.")
+                .define("integrale_par_dessus", true);
+        GHILLIE_BALANCE = b.comment("Les meches des ghillies balancent quand on marche (a moins de 20 blocs). false : immobiles. Pris en compte tout de suite.")
+                .define("meches_qui_balancent", true);
         b.pop();
         SPEC = b.build();
     }

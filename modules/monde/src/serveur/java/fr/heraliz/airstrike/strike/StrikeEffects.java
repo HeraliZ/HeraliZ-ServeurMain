@@ -185,29 +185,30 @@ public final class StrikeEffects {
                 && (d.kind != OrdnanceKind.BULLET || level.random.nextInt(8) == 0)) {
             attractMonsters(level, p);
         }
+        // l'impact part avant l'explosion : l'écran sait alors que l'image de Minecraft (ronds blancs) est de trop (ExplosionFrappeMixin)
         switch (d.kind) {
             case BOMB -> {
-                explode(level, caller, p, AirstrikeConfig.BOMB_POWER.get().floatValue(), false, true);
                 Network.sendImpact(level, new ImpactPacket(ImpactPacket.BOMB, p.x, p.y, p.z, AirstrikeConfig.BOMB_POWER.get().floatValue()));
+                explode(level, caller, p, AirstrikeConfig.BOMB_POWER.get().floatValue(), false, true);
             }
             case GBU -> {
-                explode(level, caller, p, AirstrikeConfig.PRECISION_POWER.get().floatValue(), false, true);
                 Network.sendImpact(level, new ImpactPacket(ImpactPacket.HEAVY, p.x, p.y, p.z, AirstrikeConfig.PRECISION_POWER.get().floatValue()));
+                explode(level, caller, p, AirstrikeConfig.PRECISION_POWER.get().floatValue(), false, true);
             }
             case CLUSTER -> {
                 level.playSound(null, p.x, p.y, p.z, ModSounds.CANISTER_POP.get(), SoundSource.NEUTRAL, 4.0f, 1.0f);
                 Network.sendImpact(level, new ImpactPacket(ImpactPacket.POP, p.x, p.y, p.z, 1.0f));
             }
             case BOMBLET -> {
-                explode(level, caller, p, AirstrikeConfig.BOMBLET_POWER.get().floatValue(), false, true);
                 Network.sendImpact(level, new ImpactPacket(ImpactPacket.SMALL, p.x, p.y, p.z, AirstrikeConfig.BOMBLET_POWER.get().floatValue()));
+                explode(level, caller, p, AirstrikeConfig.BOMBLET_POWER.get().floatValue(), false, true);
             }
             case NAPALM -> {
+                Network.sendImpact(level, new ImpactPacket(ImpactPacket.NAPALM, p.x, p.y, p.z, 2.0f));
                 explode(level, caller, p, 1.6f, true, false);
                 level.addFreshEntity(EffectCloudEntityServeur.create(level, EffectCloudEntity.NAPALM, p, 6.0f,
                         AirstrikeConfig.NAPALM_SECONDS.get() * 20, 0xFF6A00));
                 level.playSound(null, p.x, p.y, p.z, ModSounds.NAPALM_WHOOSH.get(), SoundSource.NEUTRAL, 5.0f, 0.9f);
-                Network.sendImpact(level, new ImpactPacket(ImpactPacket.NAPALM, p.x, p.y, p.z, 2.0f));
             }
             case SMOKE_CAN -> {
                 level.addFreshEntity(EffectCloudEntityServeur.create(level, EffectCloudEntity.SMOKE, p, 6.5f,

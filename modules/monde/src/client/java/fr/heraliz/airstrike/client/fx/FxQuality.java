@@ -11,7 +11,7 @@ import net.minecraft.util.Mth;
  */
 public final class FxQuality {
     /** Particles our effects may spawn in one client tick before they get thinned out. */
-    private static final int TICK_BUDGET = 700;
+    private static final int TICK_BUDGET = 520;
     private static int spawnedThisTick;
 
     private FxQuality() {
@@ -57,6 +57,11 @@ public final class FxQuality {
         int c = Math.max(min, Math.round(n * q));
         spawnedThisTick += c;
         return c;
+    }
+
+    /** Particules posées par un effet ce tick (la nuée, 26/12) : comptées dans la même limite. */
+    public static void depense(int n) {
+        if (n > 0) spawnedThisTick += n;
     }
 
     /** Size multiplier keeping the look of an effect drawn with fewer particles. */

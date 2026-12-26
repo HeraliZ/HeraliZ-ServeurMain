@@ -1,0 +1,50 @@
+{
+  "_aide": "Cargo en mer « BELCOURT ». annonce_minutes : du message a son entree sur la carte ; escale_minutes : temps a l'ancre ; vitesse en blocs par seconde ; loin_des_bases : jamais de mouillage a moins de tant de blocs d'une base de clan ; recul : secondes perdues par seconde quand plus personne ne tient une caisse, apres grace_secondes ; gardes_comptes_max : gardes tues qui rapportent, par clan et par cargo. caisses : a tenir (rester a cote « secondes » secondes, a moins de « rayon » blocs, un seul clan present ; contestees sinon) ; case dans le repere du navire (x vers l'avant, y = 0 niveau de la mer, z vers tribord), face avant (+x, -x, +z, -z), conteneur de HeraliZ Loot (nom exact, ou t5 : au hasard), points : source du bareme de saison. conteneurs : ouverts a tous, sans attente. gardes : soldats (roles et difficultes dans soldats.json), un groupe par partie du navire, qui n'en sort jamais ; portee 0 : celle de la difficulte. Mouillages, routes et plages : cargo_mouillages.json, ecrit par un programme. Relu par /recharger evenements (le cargo en cours garde ses reglages).",
+  "annonce_minutes": 4,
+  "escale_minutes": 20,
+  "vitesse": 7.0,
+  "loin_des_bases": 64,
+  "recul": 0.5,
+  "grace_secondes": 6,
+  "gardes_comptes_max": 12,
+  "caisses": [
+    {"nom": "passerelle", "case": [-35, 17, -1], "face": "+x", "conteneur": "t7_mallette", "secondes": 240, "rayon": 5.0, "points": "cargo_t7"},
+    {"nom": "cale", "case": [30, -5, -5], "face": "+x", "conteneur": "t6_conteneur_securise", "secondes": 150, "rayon": 5.0, "points": "cargo_caisse"},
+    {"nom": "machines", "case": [-29, -5, 5], "face": "-z", "conteneur": "t6_caisson_plomb", "secondes": 150, "rayon": 5.0, "points": "cargo_caisse"},
+    {"nom": "pont", "case": [-21, 6, 0], "face": "+x", "conteneur": "t5_caisse_munitions_lourdes", "secondes": 90, "rayon": 5.0, "points": "cargo_caisse"},
+    {"nom": "gaillard", "case": [38, 9, 3], "face": "+x", "conteneur": "t5_caisse_transmissions", "secondes": 90, "rayon": 5.0, "points": "cargo_caisse"}
+  ],
+  "conteneurs": [
+    {"case": [-27, 6, -4], "face": "+x", "conteneur": "t5_caisse_medicale_onu"},
+    {"case": [-27, 13, 2], "face": "-x", "conteneur": "t5_caisse_optiques"},
+    {"case": [4, -5, -5], "face": "+z", "conteneur": "t5"},
+    {"case": [-2, -5, 5], "face": "+x", "conteneur": "t5"}
+  ],
+  "gardes": {
+    "niveau": "normal",
+    "portee": 0,
+    "groupes": [
+      {"nom": "pont", "zone": [-54, 5, -8.6, 55, 12.5, 8.6], "postes": [
+        {"ronde": [[-20.5, 6, -3.5], [-20.5, 6, 3.5]], "role": "FUSILIER"},
+        {"ronde": [[7.5, 6, -4.5], [7.5, 6, 2.5]], "role": "FUSILIER"},
+        {"place": [37.5, 9, -3.5], "cap": 180, "role": "APPUI"},
+        {"ronde": [[-50.5, 6, 1.5], [-47.5, 6, -1.5]], "role": "FUSILIER"}
+      ]},
+      {"nom": "chateau", "zone": [-42, 6, -6, -24, 16.2, 6], "postes": [
+        {"ronde": [[-39.5, 6, 0], [-27.5, 6, 0]], "role": "FUSILIER"},
+        {"ronde": [[-39.5, 13, 0], [-27.5, 13, 0]], "role": "FUSILIER"}
+      ]},
+      {"nom": "passerelle", "zone": [-36.4, 16.4, -6.2, -25, 20, 6.2], "postes": [
+        {"place": [-29.5, 16.5, 0], "cap": 180, "role": "CHEF"},
+        {"place": [-31.5, 16.5, 4.5], "cap": 180, "role": "PRECISION"}
+      ]},
+      {"nom": "machines", "zone": [-41.5, -5.2, -7, -21, 5, 7], "postes": [
+        {"ronde": [[-30.5, -5, 4.5], [-22.5, -5, 1.5]], "role": "FUSILIER"}
+      ]},
+      {"nom": "cales", "zone": [-20.5, -5.2, -7, 36, 5, 7], "postes": [
+        {"place": [30.5, -5, 0.5], "cap": 180, "role": "FUSILIER"},
+        {"ronde": [[1.5, -5, 0.5], [5.5, -5, -2.5]], "role": "FUSILIER"}
+      ]}
+    ]
+  }
+}

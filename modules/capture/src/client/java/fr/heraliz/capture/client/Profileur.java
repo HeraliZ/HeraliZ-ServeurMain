@@ -18,7 +18,7 @@ import java.util.concurrent.locks.LockSupport;
 
 /**
  * Où passe le temps du fil de rendu du client (étape {@code {"profil_cpu": "nom", "secondes": 30}}, 23/12) : la pile
- * d'appels est relevée toutes les 4 ms environ, puis comptée par mod, par méthode (elle-même) et par méthode de nos mods
+ * d'appels est relevée toutes les 2 ms environ, puis comptée par mod, par méthode (elle-même) et par méthode de nos mods
  * (avec ce qu'elle appelle). Les appels à la carte graphique (org.lwjgl) sont comptés à part : sur la machine d'essai,
  * sans carte graphique, ils prennent bien plus de temps que chez un joueur ; le reste (Java) est comparable. Un arbre des
  * appels suit (24/12) : ce que coûte chaque méthode avec ce qu'elle appelle, et la part de la carte graphique. Résultat dans
@@ -26,7 +26,7 @@ import java.util.concurrent.locks.LockSupport;
  */
 final class Profileur extends Thread {
     private static final Logger LOG = LogUtils.getLogger();
-    private static final long PAS_NS = 4_000_000L;
+    private static final long PAS_NS = 2_000_000L;
     /** Débuts de paquets et nom affiché ; le premier trouvé en partant du haut de la pile porte l'échantillon. */
     private static final String[][] MODS = {
         {"fr.heralisz.tactical", "LR Tactical (armes)"}, {"fr.heraliz.", null}, {"fr.heralisz.", null}, {"com.heraliz.", null},

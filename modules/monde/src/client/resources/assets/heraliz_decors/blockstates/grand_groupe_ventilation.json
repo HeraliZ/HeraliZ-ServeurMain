@@ -1,16 +1,16 @@
 {
  "variants": {
   "partie=no": {
-   "model": "heraliz_decors:block/grand_groupe_ventilation_no"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "partie=ne": {
-   "model": "heraliz_decors:block/grand_groupe_ventilation_ne"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "partie=so": {
-   "model": "heraliz_decors:block/grand_groupe_ventilation_so"
+   "model": "heraliz_decors:block/grand_groupe_ventilation"
   },
   "partie=se": {
-   "model": "heraliz_decors:block/grand_groupe_ventilation_se"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   }
  }
 }

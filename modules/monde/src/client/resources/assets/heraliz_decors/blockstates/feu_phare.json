@@ -1,19 +1,19 @@
 {
  "variants": {
   "facing=north": {
-   "model": "heraliz_decors:block/feu_phare"
-  },
-  "facing=east": {
-   "model": "heraliz_decors:block/feu_phare",
-   "y": 90
-  },
-  "facing=south": {
    "model": "heraliz_decors:block/feu_phare",
    "y": 180
   },
-  "facing=west": {
+  "facing=east": {
    "model": "heraliz_decors:block/feu_phare",
    "y": 270
+  },
+  "facing=south": {
+   "model": "heraliz_decors:block/feu_phare"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/feu_phare",
+   "y": 90
   }
  }
 }

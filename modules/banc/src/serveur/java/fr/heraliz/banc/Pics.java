@@ -1,6 +1,8 @@
 package fr.heraliz.banc;
 
 import com.google.gson.JsonObject;
+import fr.heralisz.utils.zombies.CheminsZombies;
+import fr.heralisz.utils.zombies.ZombieSurvie;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.MinecraftForge;
@@ -26,7 +28,9 @@ import java.util.Map;
  *     <li>{@code spawn} : {@code nombre} bots de zones différentes vont au spawn en même temps (fin de {@code /spawn} :
  *     {@link Camp#versSpawn}) ;</li>
  *     <li>{@code borne} : {@code nombre} bots déjà au camp cliquent sur la borne de départ dans le même tick
- *     ({@link Camp#borne}) ; fenêtre de 15 s (compte à rebours, points cherchés, arrivées) ;</li>
+ *     ({@link Camp#borne}) ; fenêtre de 15 s (compte à rebours, points cherchés, arrivées) ; à vingt ou plus (26/12, « quand il y
+ *     avait beaucoup de joueurs qui se téléportaient en map »), une minute : l'arrivée sur l'île, puis les zombies qui apparaissent
+ *     autour d'eux ;</li>
  *     <li>{@code connexion} : un bot se reconnecte (déconnecté 3 s avant) : coût d'une connexion.</li>
  * </ul>
  * Coût hors pic : un test par tick. Fil serveur.
@@ -46,7 +50,9 @@ final class Pics {
     private static long actionNs, debutTick;
     private static double sommeAvant;
     private static int nbAvant, nbApres;
-    private static double[] apres = new double[400];
+    private static double[] apres = new double[1300];
+    /** Chemins des zombies au déclenchement ({@link CheminsZombies#compteurs}). */
+    private static long[] chemins;
     private static final List<Pilote> CHOISIS = new ArrayList<>();
 
     static void init() {
@@ -148,7 +154,7 @@ final class Pics {
                     if (CHOISIS.size() >= pic.n()) break;
                     if (Bots.allerAuCamp(p, true)) CHOISIS.add(p);
                 }
-                fenetre = 300;
+                fenetre = pic.n() >= 20 ? 1200 : 300;
                 phase = PREPARATION;
                 compte = 160;
             }
@@ -175,6 +181,7 @@ final class Pics {
     }
 
     private static void declencher(MinecraftServer srv) {
+        chemins = CheminsZombies.compteurs();
         long t0 = System.nanoTime();
         Bots.dansUnPic = true;
         try {
@@ -242,6 +249,16 @@ final class Pics {
         j.addProperty("moyenne_ms", Math.round(somme / Math.max(1, nbApres) * 10) / 10.0);
         j.addProperty("avant_ms", Math.round(sommeAvant / Math.max(1, nbAvant) * 10) / 10.0);
         j.addProperty("fenetre_s", fenetre / 20);
+        // ticks lents et part des zombies : temps de leurs chemins, et combien il y en a sur la carte à la fin
+        int lents = 0;
+        for (int i = 0; i < nbApres; i++) if (apres[i] > 50) lents++;
+        j.addProperty("ticks_plus_de_50", lents);
+        long[] c = CheminsZombies.compteurs();
+        j.addProperty("chemins_ms_par_tick", Math.round((c[8] - chemins[8]) / 1e4 / Math.max(1, nbApres)) / 100.0);
+        j.addProperty("chemins_calcules", c[0] - chemins[0]);
+        int zombies = 0;
+        for (net.minecraft.world.entity.Entity e : CHOISIS.get(0).origine.niveau().getServer().overworld().getAllEntities()) if (e instanceof ZombieSurvie) zombies++;
+        j.addProperty("zombies_fin", zombies);
         HeralizBanc.LOG.info("[banc] PIC {}", j);
         HeralizBanc.LOG.info("[banc] pic {} : {} sur {}, tick du déclenchement {} ms, pire {} ms ({} ticks après), avant {} ms",
                 pic.cas(), faits, CHOISIS.size(), String.format(Locale.ROOT, "%.1f", apres[0]), String.format(Locale.ROOT, "%.1f", max), pire,

@@ -1,5 +1,6 @@
 package fr.heraliz.airstrike.client.particle;
 
+import fr.heraliz.airstrike.client.fx.NueeRendu;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -53,6 +54,10 @@ public class SparkParticle extends TextureSheetParticle {
 
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double vx, double vy, double vz) {
+            if (NueeRendu.pret()) {
+                NueeRendu.etincelle(x, y, z, vx, vy, vz);
+                return null;
+            }
             return new SparkParticle(level, x, y, z, vx, vy, vz, sprites);
         }
     }

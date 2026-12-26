@@ -1,0 +1,348 @@
+{
+  "_aide": "Soldats des evenements (convoi, plateforme, cargo). difficultes : vie et degats multiplient ceux du role ; imprecision : ecart des tirs en degres (plus petit = plus adroit) ; reaction_s : temps avant le premier tir ; pause_s : entre deux rafales ; portee : jusqu'ou ils voient et tirent ; grenades : chance par seconde contre un joueur cache ; reglage (1 : non) : contre qui reste au meme endroit, l'ecart des tirs descend peu a peu jusqu'a cette part ; couvert : ils courent d'abord a l'abri. roles : armes TaCZ (au hasard dans la liste, elles ne tombent jamais et ne sont pas sur le corps), pv, degats d'une balle avant l'armure du joueur, cadence en coups par minute (1200 au plus), rafale, chargeur, imprecision (x celle de la difficulte), vitesse, chauffe_s (minigun : montee en regime avant de tirer), butin. butins : tirages dans les tables de HeraliZ Loot (sortes = _cat de ces tables ; armes, accessoires et explosifs toujours refuses), usure des armures (0.65 = usee a 65 %), herals verses au premier qui fouille. garde_fous : coince_s (ramene a son poste s'il est coince, a l'eau ou hors de sa zone), perdu_s (compte mort au-dela), portee_riposte (qui les touche se fait tirer dessus jusque-la, meme hors de leur portee), portee_max et part_loin (au-dela, les balles ne font que cette part des degats), harcele_s (attaques de loin sans toucher personne en retour : le convoi repart), perte_s (un des leurs abattu de loin : il repart au bout de ce temps), oubli_s (une cible oubliee sans nouveau coup ni regard), groupe (allies du meme clan a moins de tant de blocs du tireur : cibles aussi ; 0 : seulement ceux qui tirent), laisse (distance a leur poste), bond (la meme pour ceux qui avancent vers un tireur lointain), loin_des (au-dela, ils se mettent a couvert et finissent par decrocher), degats_de_loin (part des degats a la portee maximale), tete_compte (tir a la tete compte plus : non par defaut), corps_minutes. Relu par /recharger evenements.",
+  "difficultes": {
+    "facile": {
+      "vie": 0.85,
+      "degats": 0.8,
+      "imprecision": 2.3,
+      "reaction_s": [
+        0.9,
+        1.6
+      ],
+      "pause_s": [
+        1.6,
+        3
+      ],
+      "portee": 40.0,
+      "grenades": 0.0
+    },
+    "normal": {
+      "vie": 1.0,
+      "degats": 1.0,
+      "imprecision": 1.8,
+      "reaction_s": [
+        0.65,
+        1.2
+      ],
+      "pause_s": [
+        1.3,
+        2.5
+      ],
+      "portee": 46.0,
+      "grenades": 0.04
+    },
+    "aguerri": {
+      "vie": 1.0,
+      "degats": 1.0,
+      "imprecision": 1.8,
+      "reaction_s": [
+        0.4,
+        0.8
+      ],
+      "pause_s": [
+        2.4,
+        4
+      ],
+      "portee": 46.0,
+      "grenades": 0.04,
+      "reglage": 0.78,
+      "couvert": true
+    },
+    "dur": {
+      "vie": 1.2,
+      "degats": 1.1,
+      "imprecision": 1.4,
+      "reaction_s": [
+        0.45,
+        0.9
+      ],
+      "pause_s": [
+        1,
+        2
+      ],
+      "portee": 52.0,
+      "grenades": 0.07
+    }
+  },
+  "roles": {
+    "fusilier": {
+      "armes": [
+        "tacz:m16a1",
+        "tacz:scar_l",
+        "maxstuff:ak74"
+      ],
+      "pv": 30.0,
+      "degats": 2.3,
+      "cadence": 600,
+      "rafale": [
+        3,
+        5
+      ],
+      "chargeur": 30,
+      "imprecision": 1.0,
+      "vitesse": 1.0,
+      "butin": "soldat"
+    },
+    "appui": {
+      "armes": [
+        "tacz:m249"
+      ],
+      "pv": 34.0,
+      "degats": 2.0,
+      "cadence": 700,
+      "rafale": [
+        7,
+        12
+      ],
+      "chargeur": 100,
+      "imprecision": 1.35,
+      "vitesse": 0.85,
+      "butin": "soldat"
+    },
+    "precision": {
+      "armes": [
+        "maxstuff:mk11"
+      ],
+      "pv": 26.0,
+      "degats": 5.0,
+      "cadence": 80,
+      "rafale": [
+        1,
+        1
+      ],
+      "chargeur": 10,
+      "imprecision": 0.55,
+      "vitesse": 0.9,
+      "butin": "soldat"
+    },
+    "chef": {
+      "armes": [
+        "tacz:hk416d"
+      ],
+      "pv": 42.0,
+      "degats": 2.6,
+      "cadence": 600,
+      "rafale": [
+        3,
+        6
+      ],
+      "chargeur": 30,
+      "imprecision": 0.9,
+      "vitesse": 1.0,
+      "butin": "chef"
+    },
+    "minigun": {
+      "armes": [
+        "tacz:minigun"
+      ],
+      "pv": 150.0,
+      "degats": 1.15,
+      "cadence": 1200,
+      "rafale": [
+        50,
+        90
+      ],
+      "chargeur": 400,
+      "imprecision": 1.9,
+      "vitesse": 0.55,
+      "chauffe_s": 1.2,
+      "butin": "lourd"
+    },
+    "tourelle": {
+      "armes": [
+        "tacz:m249"
+      ],
+      "pv": 1000.0,
+      "degats": 2.2,
+      "cadence": 500,
+      "rafale": [
+        5,
+        8
+      ],
+      "chargeur": 200,
+      "imprecision": 1.5,
+      "vitesse": 0.0,
+      "butin": ""
+    }
+  },
+  "butins": {
+    "soldat": {
+      "herals": [
+        4,
+        12
+      ],
+      "tirages": [
+        {
+          "table": "munitions",
+          "nombre": [
+            1,
+            1
+          ],
+          "chance": 0.55
+        },
+        {
+          "table": "soins4",
+          "nombre": [
+            1,
+            1
+          ],
+          "chance": 0.4
+        },
+        {
+          "table": "nourriture",
+          "nombre": [
+            1,
+            1
+          ],
+          "chance": 0.35
+        },
+        {
+          "table": "t4",
+          "sortes": [
+            "composants"
+          ],
+          "nombre": [
+            1,
+            2
+          ],
+          "chance": 0.55
+        },
+        {
+          "table": "t4",
+          "sortes": [
+            "armures"
+          ],
+          "nombre": [
+            1,
+            1
+          ],
+          "chance": 0.03,
+          "usure": 0.7
+        }
+      ]
+    },
+    "chef": {
+      "herals": [
+        20,
+        40
+      ],
+      "tirages": [
+        {
+          "table": "munitions",
+          "nombre": [
+            1,
+            2
+          ],
+          "chance": 0.8
+        },
+        {
+          "table": "soins5",
+          "nombre": [
+            1,
+            1
+          ],
+          "chance": 0.7
+        },
+        {
+          "table": "nourriture",
+          "nombre": [
+            1,
+            1
+          ],
+          "chance": 0.4
+        },
+        {
+          "table": "t5",
+          "sortes": [
+            "composants"
+          ],
+          "nombre": [
+            1,
+            2
+          ],
+          "chance": 0.9
+        },
+        {
+          "table": "t5",
+          "sortes": [
+            "armures"
+          ],
+          "nombre": [
+            1,
+            1
+          ],
+          "chance": 0.08,
+          "usure": 0.65
+        }
+      ]
+    },
+    "lourd": {
+      "herals": [
+        60,
+        100
+      ],
+      "tirages": [
+        {
+          "table": "munitions",
+          "nombre": [
+            2,
+            3
+          ],
+          "chance": 1.0
+        },
+        {
+          "table": "soins6",
+          "nombre": [
+            1,
+            2
+          ],
+          "chance": 1.0
+        },
+        {
+          "table": "t6",
+          "sortes": [
+            "composants"
+          ],
+          "nombre": [
+            2,
+            3
+          ],
+          "chance": 1.0
+        },
+        {
+          "table": "t5",
+          "sortes": [
+            "armures"
+          ],
+          "nombre": [
+            1,
+            1
+          ],
+          "chance": 0.25,
+          "usure": 0.6
+        }
+      ]
+    }
+  },
+  "garde_fous": {
+    "coince_s": 20,
+    "perdu_s": 90,
+    "portee_riposte": 75,
+    "portee_max": 75,
+    "part_loin": 0.25,
+    "harcele_s": 20,
+    "perte_s": 8,
+    "oubli_s": 60,
+    "groupe": 0,
+    "laisse": 18,
+    "bond": 45,
+    "loin_des": 45,
+    "degats_zombies": 9,
+    "degats_de_loin": 0.5,
+    "tete_compte": false,
+    "grenade_s": 20,
+    "grenade_degats": 9,
+    "grenade_rayon": 4.5,
+    "corps_minutes": 8
+  }
+}

@@ -119,6 +119,8 @@ public final class Bots {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (LivingHurtEvent e) -> Rythmes.degats(e));
         MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> HeralizBanc.LOG.info("[banc] JVM {}", Jvm.infos(e.getServer())));
         Scenario.init();
+        EssaiZombies.init();
+        MarcheZombies.init();
         Mesure.init();
         Pics.init();
         Troncons.init();
@@ -334,6 +336,57 @@ public final class Bots {
                                         .then(Commands.argument("joueur", StringArgumentType.word()).executes(x -> EssaiClashWar.lancer(x.getSource().getServer(),
                                                 StringArgumentType.getString(x, "format"), IntegerArgumentType.getInteger(x, "clans"),
                                                 StringArgumentType.getString(x, "joueur"), false) ? 1 : 0))))))
+                // déplacements des zombies jugés sur la vraie carte (26/12) : /bots zombies jouer <lieu> [observateur], puis bilan
+                .then(Commands.literal("zombies")
+                        .then(Commands.literal("bilan").executes(x -> {
+                            EssaiZombies.bilan();
+                            return 1;
+                        }))
+                        // combien un joueur en rencontre : des bots marchent dix minutes sur l'île
+                        .then(Commands.literal("marcher").executes(x -> MarcheZombies.lancer(x.getSource().getServer(), "", "marche_zombies") ? 1 : 0)
+                                .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> MarcheZombies.lancer(x.getSource().getServer(),
+                                        StringArgumentType.getString(x, "observateur"), "marche_zombies") ? 1 : 0)
+                                        // d'autres groupes que ceux de marche_zombies.json : config/heraliz_banc/<fichier>.json
+                                        .then(Commands.argument("fichier", StringArgumentType.word()).executes(x -> MarcheZombies.lancer(x.getSource().getServer(),
+                                                StringArgumentType.getString(x, "observateur"), StringArgumentType.getString(x, "fichier")) ? 1 : 0))))
+                        .then(Commands.literal("armoire").then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("y", IntegerArgumentType.integer())
+                                .then(Commands.argument("z", IntegerArgumentType.integer()).executes(x -> EssaiZombies.armoire(x.getSource().getServer(), new net.minecraft.core.BlockPos(
+                                        IntegerArgumentType.getInteger(x, "x"), IntegerArgumentType.getInteger(x, "y"), IntegerArgumentType.getInteger(x, "z"))) ? 1 : 0)))))
+                        // ce que coûtent 100, 400, 1 000 zombies éveillés, ou les soldats
+                        .then(Commands.literal("cout").executes(x -> MarcheZombies.lancer(x.getSource().getServer(), "", "cout_zombies") ? 1 : 0)
+                                .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> MarcheZombies.lancer(x.getSource().getServer(),
+                                        StringArgumentType.getString(x, "observateur"), "cout_zombies") ? 1 : 0)))
+                        // jusqu'où les zombies s'affichent, et de quoi le mesurer
+                        .then(Commands.literal("affichage").then(Commands.argument("blocs", IntegerArgumentType.integer(0, 96)).executes(x -> {
+                            EssaiZombies.affichage(x.getSource().getServer(), IntegerArgumentType.getInteger(x, "blocs"));
+                            return 1;
+                        })))
+                        .then(Commands.literal("devant").then(Commands.argument("joueur", StringArgumentType.word()).then(Commands.argument("nombre", IntegerArgumentType.integer(1, 300))
+                                .then(Commands.argument("pres", IntegerArgumentType.integer(1, 90)).then(Commands.argument("loin", IntegerArgumentType.integer(2, 96)).executes(x -> {
+                                    ServerPlayer o = x.getSource().getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(x, "joueur"));
+                                    return o == null ? 0 : EssaiZombies.devant(o, IntegerArgumentType.getInteger(x, "nombre"), IntegerArgumentType.getInteger(x, "pres"),
+                                            IntegerArgumentType.getInteger(x, "loin"));
+                                }))))))
+                        .then(Commands.literal("rodeur").then(Commands.argument("oui", BoolArgumentType.bool()).executes(x -> {
+                            MarcheZombies.rodeur(BoolArgumentType.getBool(x, "oui"));
+                            return 1;
+                        })))
+                        .then(Commands.literal("ceder").then(Commands.argument("oui", BoolArgumentType.bool()).executes(x -> {
+                            EssaiZombies.ceder(BoolArgumentType.getBool(x, "oui"));
+                            return 1;
+                        })))
+                        .then(Commands.literal("nage").then(Commands.argument("vitesse", DoubleArgumentType.doubleArg(0.1, 5)).executes(x -> {
+                            EssaiZombies.nage(DoubleArgumentType.getDouble(x, "vitesse"));
+                            return 1;
+                        })))
+                        .then(Commands.literal("corrections").then(Commands.argument("oui", BoolArgumentType.bool()).executes(x -> {
+                            EssaiZombies.corriger(BoolArgumentType.getBool(x, "oui"));
+                            return 1;
+                        })))
+                        .then(Commands.literal("jouer").then(Commands.argument("lieu", StringArgumentType.word())
+                                .executes(x -> EssaiZombies.jouer(x.getSource().getServer(), StringArgumentType.getString(x, "lieu"), "") ? 1 : 0)
+                                .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> EssaiZombies.jouer(x.getSource().getServer(),
+                                        StringArgumentType.getString(x, "lieu"), StringArgumentType.getString(x, "observateur")) ? 1 : 0)))))
                 .then(Commands.literal("troncons").executes(x -> {
                     HeralizBanc.LOG.info("[banc] TRONCONS {}", Troncons.releve(x.getSource().getServer()));
                     ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "troncons", "diag");
@@ -578,6 +631,8 @@ public final class Bots {
         if (e.phase != TickEvent.Phase.END || PILOTES.isEmpty()) return;
         EssaiClashWar.plusTard();
         EssaiClashWar.tick();
+        EssaiZombies.tick(e.getServer());
+        MarcheZombies.tick();
         long t0 = System.nanoTime(), j0 = Couts.joueurs();
         MinecraftServer srv = e.getServer();
         int t = srv.getTickCount();
@@ -1046,6 +1101,8 @@ public final class Bots {
 
     static void toutRetirer(MinecraftServer srv) {
         EssaiClashWar.oublier();
+        EssaiZombies.oublier();
+        MarcheZombies.oublier();
         for (Pilote p : pilotes()) retirer(srv, p);
         PILOTES.clear();
         PAR_ID.clear();

@@ -31,7 +31,7 @@ public class CurioPieceRenderer implements ICurioRenderer {
                                                                           float limbSwing, float limbSwingAmount, float partialTicks,
                                                                           float ageInTicks, float netHeadYaw, float headPitch) {
         ArmorModels.Variants v = ArmorModels.INSTANCE.get(def);
-        if (v == null || !TexturesDouces.prete(v.texture()) || !(parent.getModel() instanceof HumanoidModel parentModel)) return;
+        if (v == null || GearLayering.cachee(slotContext.entity(), def) || !TexturesDouces.prete(v.texture()) || !(parent.getModel() instanceof HumanoidModel parentModel)) return;
         HumanoidModel<LivingEntity> model = ArmorModels.INSTANCE.modelFor(def, slotContext.entity());
         if (!stack.hasFoil() && SetArmorLayer.ecrire(v, model, slotContext.entity(), poseStack, parentModel, SetArmorLayer.TOUT, buffers, light)) return;
         parentModel.copyPropertiesTo((HumanoidModel) model);

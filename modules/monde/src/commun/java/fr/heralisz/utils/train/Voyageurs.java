@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
  * portes d'intercirculation et de cloison qui s'ouvrent quand quelqu'un s'en approche, passage d'une voiture à
  * l'autre par le soufflet, montée par une porte ouverte en gare (on entre en marchant), descente de même, et les
  * joueurs restés sur la voie : poussés hors du gabarit à l'arrêt, percutés en marche. Coordonnées des voitures :
- * celles de tools/gen_train.py (lx le long de la voiture, +lx vers l'avant, lz en travers, +lz à droite).
+ * celles de outils/train (lx le long de la voiture, +lx vers l'avant, lz en travers, +lz à droite).
  */
 public final class Voyageurs {
     // Jar fusionné : ici la géométrie des voitures, les collisions et les portes (lus des deux côtés) ; la marche côté
@@ -32,7 +32,7 @@ public final class Voyageurs {
     static final float SAUT_PORTE = 0.8f;
     /** Objets des vestibules (x0, z0, x1, z1 : samovar, poubelle, extincteur), lus dans train/voitures.json. */
     static float[][] OBJETS = new float[0][];
-    /** Par modèle de voiture (train/voitures.json, écrit par tools/gen_train.py) : banquettes ou non, obstacles en plus
+    /** Par modèle de voiture (train/voitures.json, écrit par outils/train) : banquettes ou non, obstacles en plus
      *  (caisses du fourgon). */
     private static final java.util.Map<String, float[][]> OBSTACLES = new java.util.HashMap<>();
     private static final java.util.Set<String> SANS_SIEGES = new java.util.HashSet<>();
@@ -61,7 +61,7 @@ public final class Voyageurs {
                         for (int j = 0; j < 4; j++) t[i][j] = a.get(i).getAsJsonArray().get(j).getAsFloat();
                     OBJETS = t;
                 }
-                // cotes du modèle (tools/gen_train.py) et du mod : les mêmes, sinon on marche dans les murs
+                // cotes du modèle (outils/train) et du mod : les mêmes, sinon on marche dans les murs
                 if (racine.has("vest") && (Math.abs(racine.get("vest").getAsFloat() - VEST) > 1e-3
                         || Math.abs(racine.get("bout_l").getAsFloat() - BOUT) > 1e-3
                         || Math.abs(racine.getAsJsonArray("porte_x").get(0).getAsFloat() - PX0) > 1e-3

@@ -85,6 +85,7 @@ public final class Directeur {
         Etat.charger(dossier);
         Lieux.charger(dossier);
         ObjetsServeur.charger(dossier);
+        Caisses.oublierLecture();
         charger();
         FAITS.clear();
         ANNULATIONS_RATEES.clear();
@@ -129,6 +130,7 @@ public final class Directeur {
                 annulerApresErreur(server, ev, ex, maintenant);
             }
         }
+        Caisses.seconde(server);                 // une plante à remettre sous une caisse partie, événement fini ou non
         long minute = System.currentTimeMillis() / 60_000L;
         if (minute != derniereMinute) {
             derniereMinute = minute;
@@ -275,6 +277,20 @@ public final class Directeur {
         c.addProperty("probabilite", 1.0);
         c.addProperty("joueurs_min", 4);
         a.add(c);
+        JsonObject v = new JsonObject();
+        v.addProperty("evenement", "convoi");
+        v.addProperty("toutes_les", "2:30");
+        v.addProperty("premier_apres", "1:10");
+        v.addProperty("probabilite", 1.0);
+        v.addProperty("joueurs_min", 6);
+        a.add(v);
+        JsonObject f = new JsonObject();
+        f.addProperty("evenement", "plateforme");
+        f.addProperty("toutes_les", "4:30");
+        f.addProperty("premier_apres", "2:20");
+        f.addProperty("probabilite", 1.0);
+        f.addProperty("joueurs_min", 8);
+        a.add(f);
         o.add("creneaux", a);
         return o;
     }

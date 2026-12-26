@@ -17,8 +17,23 @@
       "mallette_scellee": 28,
       "disque_dur_militaire": 7
     },
+    "cargo": {
+      "dossier_classe": 45,
+      "mallette_scellee": 40,
+      "disque_dur_militaire": 15
+    },
     "helico": {
       "boite_noire_helico": 100
+    },
+    "convoi": {
+      "dossier_classe": 55,
+      "mallette_scellee": 35,
+      "disque_dur_militaire": 10
+    },
+    "plateforme": {
+      "dossier_classe": 30,
+      "mallette_scellee": 50,
+      "disque_dur_militaire": 20
     }
   }
 }

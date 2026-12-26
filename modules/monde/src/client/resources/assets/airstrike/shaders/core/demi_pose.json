@@ -1,0 +1,52 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "srcalpha",
+        "dstrgb": "1-srcalpha"
+    },
+    "vertex": "airstrike:demi",
+    "fragment": "airstrike:demi_pose",
+    "attributes": [
+        "Position"
+    ],
+    "samplers": [
+        {
+            "name": "Fumee"
+        },
+        {
+            "name": "Loin"
+        },
+        {
+            "name": "Profondeur"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "Taille",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "name": "Petite",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "name": "Vue",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1.0,
+                1.0
+            ]
+        }
+    ]
+}

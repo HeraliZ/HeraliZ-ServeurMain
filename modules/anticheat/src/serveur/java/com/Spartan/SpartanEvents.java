@@ -214,7 +214,7 @@ public class SpartanEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             com.Spartan.integrity.PorteJoueurs.rattacher(player);
         CheckManager.grantGrace(player.getUUID(), GRACE_MS);
-            VisibilityEngine.forget(player);
+            VisibilityEngine.changeDeMonde(player);
         }
     }
 

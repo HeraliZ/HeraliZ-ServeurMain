@@ -1,144 +1,134 @@
 {
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/objets_1/barriere_file_attente_cote.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
  "textures": {
-  "c": "heraliz_decors:block/chrome",
-  "particle": "heraliz_decors:block/chrome"
+  "particle": "minecraft:block/gray_wool"
  },
- "elements": [
-  {
-   "from": [
-    7.5,
-    12.6,
-    0.0
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
    ],
-   "to": [
-    8.5,
-    13.6,
-    7.2
+   "translation": [
+    7.951,
+    -21.929,
+    4.165
    ],
-   "faces": {
-    "north": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      1.0
-     ]
-    },
-    "south": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      1.0
-     ]
-    },
-    "east": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      7.2,
-      1.0
-     ]
-    },
-    "west": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      7.2,
-      1.0
-     ]
-    },
-    "up": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      7.2
-     ]
-    },
-    "down": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      7.2
-     ]
-    }
-   }
+   "scale": [
+    3.334,
+    3.334,
+    3.334
+   ]
   },
-  {
-   "from": [
-    7.6,
-    6.6,
-    0.0
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
    ],
-   "to": [
-    8.4,
-    7.4,
-    7.2
+   "translation": [
+    0.0,
+    -17.0,
+    14.727
    ],
-   "faces": {
-    "north": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      0.8,
-      0.8
-     ]
-    },
-    "south": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      0.8,
-      0.8
-     ]
-    },
-    "east": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      7.2,
-      0.8
-     ]
-    },
-    "west": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      7.2,
-      0.8
-     ]
-    },
-    "up": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      0.8,
-      7.2
-     ]
-    },
-    "down": {
-     "texture": "#c",
-     "uv": [
-      0.0,
-      0.0,
-      0.8,
-      7.2
-     ]
-    }
-   }
+   "scale": [
+    3.273,
+    3.273,
+    3.273
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -22.0,
+    -18.0
+   ],
+   "scale": [
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    5.351,
+    -8.038,
+    3.664
+   ],
+   "scale": [
+    1.682,
+    1.682,
+    1.682
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    5.351,
+    -8.038,
+    3.664
+   ],
+   "scale": [
+    1.682,
+    1.682,
+    1.682
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    6.032,
+    -8.427,
+    6.032
+   ],
+   "scale": [
+    1.896,
+    1.896,
+    1.896
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    6.032,
+    -8.427,
+    6.032
+   ],
+   "scale": [
+    1.896,
+    1.896,
+    1.896
+   ]
   }
- ]
+ }
 }

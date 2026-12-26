@@ -887,8 +887,8 @@ def gros_tuyau(ton, g):
 # ------------------------------------------------------------------------------------------------ liste (même ordre que BlocsConstruction.java)
 MURS = {
     # nom : (peinture(variante), poids de chaque variante)
-    "enduit_gris": (lambda v: enduit((203, 197, 186), 201, v), (6, 6, 1)),
-    "enduit_terre": (lambda v: enduit((166, 148, 128), 221, v), (6, 6, 1)),
+    "enduit_gris": (lambda v: enduit((203, 197, 186), 201, v), (12, 12, 1)),
+    "enduit_terre": (lambda v: enduit((166, 148, 128), 221, v), (12, 12, 1)),
     "bardage_blanc": (lambda v: bardage([(204, 200, 190), (198, 194, 184), (208, 205, 196)], (138, 129, 116), 241, v, True), (6, 5, 3, 1)),
     "bardage_gris": (lambda v: bardage([(138, 133, 125), (128, 123, 115), (147, 142, 134), (133, 126, 116)], (112, 104, 94), 261, v, False), (4, 4, 3)),
     "bardage_rouge": (lambda v: bardage([(112, 65, 57), (105, 60, 53), (118, 70, 61)], (112, 96, 82), 281, v, True), (6, 5, 3, 1)),
@@ -998,7 +998,13 @@ def ecrire(rel, o):
     f.write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
+# images repeintes le 26/12 à 64 à 128 points par bloc par rue2/interieurs.py et rue2/matieres_blocs.py : ce programme n'écrit plus que leurs modèles
+FINES = ("papier_peint_", "lambris_blanc", "plafond_dalles", "parquet_", "linoleum_", "moquette_", "carrelage_", "enduit_gris", "enduit_terre", "treillis_")
+
+
 def image(nom, a):
+    if nom.startswith(FINES):
+        return
     f = A / ("textures/block/construction/%s.png" % nom)
     f.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(a, "RGBA" if a.shape[-1] == 4 else "RGB").save(f, "PNG", optimize=True)

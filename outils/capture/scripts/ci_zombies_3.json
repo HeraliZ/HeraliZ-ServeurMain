@@ -1,0 +1,828 @@
+{
+ "_lisez_moi": [
+  "Distance d'affichage des zombies à l'œil nu et dans une lunette ; attente devant une base, un toit, une maison fermée, un joueur dans l'eau, corrections éteintes puis allumées ; deux zombies dans la même porte. Environ 17 minutes."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "banc": true,
+  "difficulte": "easy",
+  "vue": 6,
+  "taille": "1280x720",
+  "largeur": 1280,
+  "bilan": "zombies",
+  "fichiers": {
+   "config/heraliz_banc/essai_zombies.json": {
+    "zombies": 30,
+    "immobile": 600,
+    "course": 0,
+    "lieux": [
+     {
+      "nom": "rue_bellerive",
+      "ici": [
+       -330,
+       69,
+       1480
+      ]
+     },
+     {
+      "nom": "place_mirage",
+      "ici": [
+       1330,
+       71,
+       250
+      ]
+     },
+     {
+      "nom": "cloture",
+      "ici": [
+       80,
+       74,
+       371
+      ],
+      "portes": "fermees"
+     },
+     {
+      "nom": "maison_rdc",
+      "ici": [
+       82,
+       75,
+       390
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       40
+      ],
+      "vue": [
+       82.5,
+       77.2,
+       390.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "maison_fermee",
+      "ici": [
+       82,
+       75,
+       390
+      ],
+      "portes": "fermees",
+      "sol": [
+       95,
+       74,
+       385
+      ],
+      "vue": [
+       82.5,
+       77.2,
+       390.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "maison_etage",
+      "ici": [
+       82,
+       80,
+       377
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       45
+      ],
+      "vue": [
+       82.5,
+       82.2,
+       377.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "immeuble_etage",
+      "ici": [
+       209,
+       84,
+       435
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       48
+      ],
+      "vue": [
+       209.5,
+       86.2,
+       435.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "supermarche",
+      "ici": [
+       280,
+       76,
+       612
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       40
+      ],
+      "vue": [
+       280.5,
+       78.2,
+       612.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "foret_fourres",
+      "ici": [
+       231,
+       70,
+       832
+      ]
+     },
+     {
+      "nom": "pente",
+      "ici": [
+       -988,
+       78,
+       229
+      ]
+     },
+     {
+      "nom": "plage_sable",
+      "ici": [
+       1634,
+       63,
+       443
+      ]
+     },
+     {
+      "nom": "plage_eau",
+      "ici": [
+       1646,
+       62,
+       443
+      ],
+      "sol": [
+       1630,
+       64,
+       443
+      ],
+      "fuite": [
+       1616,
+       68,
+       443
+      ],
+      "course": 800
+     },
+     {
+      "nom": "plage_bord",
+      "ici": [
+       1639,
+       62,
+       443
+      ]
+     },
+     {
+      "nom": "pont",
+      "ici": [
+       -1165,
+       68,
+       545
+      ]
+     },
+     {
+      "nom": "toit",
+      "ici": [
+       172,
+       80,
+       632
+      ],
+      "sol": [
+       196,
+       75,
+       640
+      ]
+     },
+     {
+      "nom": "trou",
+      "ici": [
+       213,
+       76,
+       -787
+      ],
+      "trou": 3
+     },
+     {
+      "nom": "base",
+      "ici": [
+       -323,
+       68,
+       1108
+      ],
+      "base": true,
+      "sol": [
+       -312,
+       68,
+       1108
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "depart": 200,
+ "etapes": [
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 213.5 76.3 -786.5 -90 0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 241.5 76.3 -789.7 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 243.5 76.3 -788.1 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 245.5 76.3 -786.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 247.5 76.3 -784.9 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 249.5 76.3 -783.3 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 251.5 76.3 -789.7 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 253.5 76.3 -788.1 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 255.5 76.3 -786.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 257.5 76.3 -784.9 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 259.5 76.3 -783.3 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 261.5 76.3 -789.7 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 263.5 76.3 -788.1 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 265.5 76.3 -786.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 267.5 76.3 -784.9 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 269.5 76.3 -783.3 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 271.5 76.3 -789.7 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 273.5 76.3 -788.1 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 275.5 76.3 -786.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 277.5 76.3 -784.9 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 279.5 76.3 -783.3 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 281.5 76.3 -789.7 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 283.5 76.3 -788.1 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon heralisz_utils:zombie_survie 285.5 76.3 -786.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "entites": "affiches_a_moins_de_30",
+   "rayon": 30
+  },
+  {
+   "entites": "affiches_a_moins_de_34",
+   "rayon": 34
+  },
+  {
+   "entites": "affiches_a_moins_de_36",
+   "rayon": 36
+  },
+  {
+   "entites": "affiches_a_moins_de_38",
+   "rayon": 38
+  },
+  {
+   "entites": "affiches_a_moins_de_39",
+   "rayon": 39
+  },
+  {
+   "entites": "affiches_a_moins_de_40",
+   "rayon": 40
+  },
+  {
+   "entites": "affiches_a_moins_de_42",
+   "rayon": 42
+  },
+  {
+   "entites": "affiches_a_moins_de_44",
+   "rayon": 44
+  },
+  {
+   "entites": "affiches_a_moins_de_48",
+   "rayon": 48
+  },
+  {
+   "entites": "affiches_a_moins_de_60",
+   "rayon": 60
+  },
+  {
+   "entites": "affiches_a_moins_de_80",
+   "rayon": 80
+  },
+  {
+   "regard": [
+    -90,
+    1
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "affichage_oeil_nu"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:aiawp\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_lpvo_1_6\"}}}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "appui": "key.tacz.aim.desc",
+   "ticks": 80
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "entites": "affiches_dans_la_lunette",
+   "rayon": 90
+  },
+  {
+   "capture": "affichage_lunette"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "console": "kill @e[type=heralisz_utils:zombie_survie]"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with air"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "bots zombies corrections false"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer base @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "base_avant_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies corrections true"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer base @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "base_apres_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies corrections false"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer toit @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "toit_avant_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies corrections true"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer toit @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "toit_apres_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies corrections false"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer maison_fermee @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "maison_fermee_avant_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies corrections true"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer maison_fermee @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "maison_fermee_apres_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies corrections false"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer plage_eau @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "plage_eau_avant_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies corrections true"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer plage_eau @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "plage_eau_apres_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies corrections false"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer plage_bord @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "plage_bord_avant_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies corrections true"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer plage_bord @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "plage_bord_apres_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies ceder false"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer maison_etage @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "maison_etage_sans_ceder_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies ceder true"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer maison_etage @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "maison_etage_cede_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies ceder true"
+  },
+  {
+   "console": "bots zombies bilan"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "zombies stats"
+  },
+  {
+   "attendre": 40
+  }
+ ]
+}

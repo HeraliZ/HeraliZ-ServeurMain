@@ -1,0 +1,390 @@
+{
+ "_lisez_moi": [
+  "Lot 2 en place sur l'île : cafés, voie de mine, balustrades, lampes, projecteurs, toits, laboratoires ; mesure à l'endroit le plus chargé en balustrades. Vraie île, objets déjà posés, places trouvées par le recensement ; écrit par un programme de l'atelier du 26/12."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "vue": 8,
+  "largeur": 1920
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 420.87 71.00 272.05 -169.9 12.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -169.9,
+    12.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_cafe"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1034.91 85.00 151.81 -39.8 32.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -39.8,
+    32.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_voie_mine"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -880.98 65.00 -1035.24 155.0 -15.2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    155.0,
+    -15.2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_balustrade"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1317.7 80.00 1205.97 -10.0 -23.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -10.0,
+    -23.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_projecteur_mur"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 280.87 132.00 -565.95 -169.9 17.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -169.9,
+    17.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_projecteur_sol"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 445.98 83.00 1280.76 -155.0 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_clim_toit"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1208.02 81.00 235.24 25.0 1.9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    25.0,
+    1.9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_volets_mirage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 883.91 78.00 1013.19 140.2 32.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    140.2,
+    32.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_sac_mortuaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 288.24 124.00 -577.02 -65.0 9.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -65.0,
+    9.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_cuve"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1376.45 77.00 1271.44 55.1 9.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    55.1,
+    9.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_combinaison"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -71.76 71.00 1282.02 -115.0 17.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -115.0,
+    17.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_boutique"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 910.24 89.00 -554.02 -65.0 18.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -65.0,
+    18.7
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_herisson"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1058.98 72.00 1653.24 -25.0 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -25.0,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_poele"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -392.11 67.00 -1272.21 -144.9 21.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -144.9,
+    21.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile2_fut_gele"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1035 140 159 0 0"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1035 0 159 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades_0",
+   "secondes": 8
+  },
+  {
+   "capture": "m_balustrades_0"
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades_180",
+   "secondes": 8
+  },
+  {
+   "capture": "m_balustrades_180"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1075 140 162 90 0"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1075 0 162 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "regard": [
+    90,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades_2_90",
+   "secondes": 8
+  },
+  {
+   "capture": "m_balustrades_2_90"
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades_2_270",
+   "secondes": 8
+  },
+  {
+   "capture": "m_balustrades_2_270"
+  }
+ ]
+}

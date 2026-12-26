@@ -20,18 +20,27 @@ CE serveur d'essai (comparer avant / après) ; {"carte": "carte-ile"} nouvelle c
 {"lot": "ile_24dec"} serveur/commandes/<lot>.txt joué dans la console avant l'arrivée du joueur, comme le jour de la bascule (protection de la carte,
 salles à carte, extractions, arrivées, territoires, zones de zombies) ; {"monde": "plat", "carte_locale":
 "outils/capture/parcelles/foret.zip"} petit monde d'essai du dépôt, monde plat autour ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
+{"packs": ["outils/capture/packs/avant_objets26"]} paquets d'images du dépôt copiés dans resourcepacks/ du joueur ; l'étape {"packs": ["file/avant_objets26"]} les met,
+{"packs": []} les retire, dans la même partie (mesures « endroit__avant_1 », « endroit__apres_1 »… : tableau d'alternance) ;
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
 mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) pareil pour plusieurs mods, un sous-dossier par mod ;
 {"configs": {"heraliz_loot-client.toml": "[rendu]\\n..."}} réglages du joueur, écrits dans config/ de son jeu ;
 {"fichiers": {"heraliz_clashwar/clashwar.json": {...}}} fichiers écrits dans le dossier de CE serveur d'essai avant son démarrage (texte, ou JSON) ;
 {"bilan": "tournoi"} essai joué par des bots du banc (/bots tournoi) : une ligne « [tournoi] RATÉ » du serveur, ou pas de « [tournoi] BILAN », et la partie
 est comptée en échec ;
+{"controles": [{"nom": "caisse ouverte", "dans": "joueur", "motif": "^contenu caisse", "apres": "MARQUE 1", "avant": "MARQUE 2", "fois": [1, 1]}]} une ligne « RÉUSSI »
+ou « RATÉ » par contrôle, dans le journal et dans <rapport>/controles.txt : combien de lignes du journal du serveur (ou du joueur : "dans": "joueur") répondent au motif entre
+deux repères (écrits par exemple par {"console": "say MARQUE 1"} ; sans repère : du début à la fin) ; "fois" [1, null] sinon, [0, 0] : jamais. Un seul raté, et la partie est
+comptée en échec ;
 {"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon) ; {"avant_apres": true} le même script deux
 fois de suite sur la même machine, sans les images proposées (textures, textures_bases, modeles) puis avec : photos « avant_… » et
 « apres_… », et tableau des durées d'image (étapes « mesurer ») ; seule façon sûre de comparer la fluidité (les machines de GitHub ont jusqu'à 25 % d'écart) ;
 "temoin" au lieu de true : deux fois SANS les images (dit combien le deuxième passage perd ou gagne tout seul) ; "inverse" : avec, puis sans.
 {"carte": "carte-ile", "carte_avant": "carte-loot"} deux cartes l'une après l'autre sur la même machine : « etapes_avant » du script sur la
 première, puis « etapes » sur la seconde (le serveur redémarre entre les deux), et le même tableau des durées d'image.
+{"preuve": true} preuve « aucune trace » (outils/preuve_carte.py, cargo en mer) : les fichiers de région autour des mouillages comparés à la carte livrée, case par
+case, à chaque ligne {"console": "!preuve <nom>"}, après chaque arrêt brutal (« tuer ») avant que le serveur ne reparte, et après l'arrêt normal de la fin ; une seule
+case du navire différente, et la partie est comptée en échec.
 Étape « travelling » (film, outils/film_ile.py) : les images de chaque plan reviennent en vidéo, <rapport>/film/<plan>.mp4, et cinq d'entre elles en captures.
 
 Le client entre comme un nouveau joueur : /register, puis le créateur de personnage (PREAMBULE). Sans ça, AuthMe ne le dit
@@ -259,6 +268,9 @@ def dossier_de_jeu(jeu, script, serveur, vue=None, mdp=None, retour=False):
     modeles = script.get("options", {}).get("modeles") or []       # modèles de plusieurs mods : un dossier « assets » du dépôt (ou une
     for dossier in [modeles] if isinstance(modeles, str) else modeles:      # liste), un sous-dossier par mod
         assets_dans_jars(mods, RACINE / dossier)
+    shutil.rmtree(jeu / "resourcepacks", ignore_errors=True)
+    for dossier in script.get("options", {}).get("packs", []):     # paquets d'images posés à côté du jeu : l'étape « packs » les met et les retire en cours de partie
+        shutil.copytree(RACINE / dossier, jeu / "resourcepacks" / Path(dossier).name)
     for nom, texte in script.get("options", {}).get("configs", {}).items():      # réglages du joueur : {"mod-client.toml": "texte"}
         (jeu / "config").mkdir(exist_ok=True)
         (jeu / "config" / Path(nom).name).write_text(texte, encoding="utf-8")
@@ -414,6 +426,8 @@ class Suivi(threading.Thread):
                 dire(self.nom + "|", l[:3000] if "BILAN" in l else l[:400])
                 if l == "console> !tuer":
                     self.serveur.tuer_et_relancer(Path(self.fichier).with_name("serveur_pret.txt"))
+                elif l.startswith("console> !preuve"):
+                    self.serveur.preuve(l[16:].strip() or "en cours")
                 elif l.startswith("console> "):
                     self.serveur.commande(l[9:].replace("@j", PSEUDO))
                 elif l.startswith("reseau> ") and self.relais:
@@ -564,9 +578,29 @@ def jouer(a):
     relance = banc_charge.installation_prevue(d, jar[-1])
     class ServeurJeu(demarrage_essai.ServeurEssai):
         """Aussi dans le journal de la tâche : tout ce qui touche le joueur d'essai (tirs refusés, poses jugées, alertes)."""
-        IMPORTANT = re.compile(demarrage_essai.ServeurEssai.IMPORTANT.pattern + "|" + PSEUDO + r"|\[armes\]|\[Spartan\]|\[CRac\]|\[tournoi\]|\[clashwar\]|\[matchs\]")
+        IMPORTANT = re.compile(demarrage_essai.ServeurEssai.IMPORTANT.pattern + "|" + PSEUDO + r"|\[armes\]|\[Spartan\]|\[CRac\]|\[tournoi\]|\[clashwar\]|\[matchs\]|\[zombies\] [A-ZÉ]{4}")
 
         en_relance = False
+        preuves = []
+        preuve_impossible = False                  # l'outil n'a pas pu lire : rien ne sera prouvé, la partie s'arrête là
+
+        def preuve(self, nom):
+            """Option « preuve » : les fichiers du monde, tels qu'ils sont sur le disque à cet instant, comparés à la carte livrée."""
+            if not options.get("preuve"):
+                return
+            import preuve_carte
+            for essai in range(3):                 # serveur en marche : un fichier peut être en pleine écriture, on relit
+                try:
+                    a, b, c, detail = preuve_carte.comparer(d / monde, carte, dire=dire)
+                    break
+                except Exception as e:             # noqa: BLE001
+                    a, b, c, detail = -1, 0, 0, ["relecture impossible : %r" % e]
+                    dire("[preuve] %s : %s" % (nom, detail[0]))
+                    time.sleep(3)
+            self.preuves.append((nom, a, b, c))
+            if a < 0:
+                ServeurJeu.preuve_impossible = True
+            dire("[preuve] %s : %s · %d case(s) du navire différente(s), %d ailleurs, %d tronçon(s) absent(s)" % (nom, "RÉUSSI" if a == 0 else "RATÉ", a, b, c))
 
         def vivant(self):
             return self.en_relance or super().vivant()
@@ -587,6 +621,7 @@ def jouer(a):
             self.proc.wait(60)
             while not self.fini:
                 time.sleep(0.1)
+            self.preuve("coupure brutale")
             (self.dossier / monde / "session.lock").unlink(missing_ok=True)
             self.fini, n = False, self.nb()
             self.demarrer()
@@ -617,6 +652,17 @@ def jouer(a):
             jouer_lot(s, RACINE / "serveur" / "commandes" / (Path(options["lot"]).stem + ".txt"))
         return True
 
+    if options.get("preuve"):                       # l'outil d'abord, sur la carte intacte : s'il ne marche pas, on le sait en une minute, pas après toute la partie
+        try:
+            import preuve_carte
+            a_, b_, c_, _ = preuve_carte.comparer(d / monde, carte, dire=dire)
+        except Exception as e:                      # noqa: BLE001 (numpy absent, carte illisible...)
+            dire("ÉCHEC : l'outil de preuve ne marche pas ici (%r) : partie pas lancée" % e)
+            return 1
+        if a_ or b_ or c_:
+            dire("ÉCHEC : la carte n'est déjà plus celle livrée avant le premier démarrage (%d case(s) au navire, %d ailleurs, %d tronçon(s) absent(s)) : partie pas lancée" % (a_, b_, c_))
+            return 1
+        dire("[preuve] outil essayé sur la carte intacte : RÉUSSI")
     serveur = lancer("serveur.log")
     client = suivi = None
     code, lignes = 1, []
@@ -670,9 +716,11 @@ def jouer(a):
                 dire("ÉCHEC : le client n'est jamais entré (client encore ouvert : %s)" % (client.poll() is None))
                 return 1
             limite = time.time() + a.duree * 60
-            while time.time() < limite and client.poll() is None and not suivi.fini.is_set() and serveur.vivant():
+            while time.time() < limite and client.poll() is None and not suivi.fini.is_set() and serveur.vivant() and not serveur.preuve_impossible:
                 time.sleep(1)
-            if suivi.dehors:
+            if serveur.preuve_impossible:
+                dire("ÉCHEC : la preuve ne peut pas être faite (voir plus haut) : partie arrêtée")
+            elif suivi.dehors:
                 dire("ÉCHEC : joueur mis dehors par le serveur : %s" % suivi.dehors)
             elif suivi.fini.is_set():
                 dire("script fini en %d s" % (time.time() - debut))
@@ -682,6 +730,12 @@ def jouer(a):
             if code:
                 break
         rates = [] if code else ratees(lignes + suivi.lignes) + bilan(options.get("bilan"), serveur.depuis(0))
+        if options.get("controles"):                    # aussi quand la partie s'arrête en route : on voit jusqu'où elle est allée
+            rates += controles(options["controles"], lignes + suivi.lignes, serveur.depuis(0), rapport)
+        if options.get("preuve") and not code:
+            serveur.arreter(120)                   # arrêt normal, navire encore à l'ancre
+            serveur.preuve("arrêt normal")
+            rates += ["preuve %s : %d case(s) du navire sur le disque" % (n, x) for n, x, _, _ in serveur.preuves if x]
         if rates:
             dire("ÉCHEC : %d étape(s) ratée(s)\n  " % len(rates) + "\n  ".join(rates))
             code = 2
@@ -693,6 +747,10 @@ def jouer(a):
             suivi.arret = True
         if serveur.vivant():
             serveur.arreter(120)
+        if (d / "diag" / "essai_zombies").is_dir():        # /bots zombies jouer : trajets de chaque zombie, un fichier par lieu
+            shutil.copytree(d / "diag" / "essai_zombies", rapport / "essai_zombies", dirs_exist_ok=True)
+        for f in sorted((d / "diag").glob("profil-*.txt")):         # /diag profil : où passe le temps du serveur (celui du joueur s'appelle pareil)
+            shutil.copy2(f, rapport / ("serveur_" + f.name))
         ranger(jeu, rapport, passe)
         memoire_video(jeu)
         if suivi:
@@ -759,11 +817,37 @@ def ratees(lignes):
     return r
 
 
+def controles(liste, joueur, serveur, rapport):
+    """Option « controles » : une ligne RÉUSSI ou RATÉ par point à prouver ; rend les ratés."""
+    rates, sortie = [], []
+    for c in liste:
+        l = joueur if c.get("dans") == "joueur" else serveur
+        debut = next((i + 1 for i, x in enumerate(l) if re.search(c["apres"], x)), None) if c.get("apres") else 0
+        a, b = c.get("fois", [1, None])
+        if debut is None:
+            ok, vu = False, "repère « %s » jamais atteint" % c["apres"]
+        else:
+            fin = next((i for i in range(debut, len(l)) if re.search(c["avant"], l[i])), len(l)) if c.get("avant") else len(l)
+            trouve = [x for x in l[debut:fin] if re.search(c["motif"], x)]
+            ok = len(trouve) >= a and (b is None or len(trouve) <= b)
+            vu = "%d fois" % len(trouve) + (" : " + trouve[0].strip()[:220] if trouve else "")
+        sortie.append("%s : %s · %s" % ("RÉUSSI" if ok else "RATÉ", c["nom"], vu))
+        dire("[controle] " + sortie[-1])
+        if not ok:
+            rates.append(sortie[-1])
+    Path(rapport, "controles.txt").write_text("\n".join(sortie) + "\n", encoding="utf-8")
+    s = os.environ.get("GITHUB_STEP_SUMMARY")
+    if s:
+        with open(s, "a", encoding="utf-8") as f:
+            f.write("### Contrôles\n\n" + "\n".join("- " + x for x in sortie) + "\n")
+    return rates
+
+
 def bilan(essai, lignes):
     """Option « bilan » : ce que les bots du banc ont raté, d'après le journal du serveur ; tableau dans le résumé de la tâche GitHub."""
     if not essai:
         return []
-    vus = [(m[1], m[2]) for m in (re.search(r"\[%s\] (RÉUSSI|RATÉ|BILAN) ?:? ?(.*)$" % re.escape(essai), l) for l in lignes) if m]
+    vus = [(m[1], m[2]) for m in (re.search(r"\[%s\] (RÉUSSI|A_REVOIR|RATÉ|BILAN) ?:? ?(.*)$" % re.escape(essai), l) for l in lignes) if m]
     print("\n".join(["===== %s" % essai] + ["%s : %s" % v for v in vus]), flush=True)
     s = os.environ.get("GITHUB_STEP_SUMMARY")
     if s and vus:

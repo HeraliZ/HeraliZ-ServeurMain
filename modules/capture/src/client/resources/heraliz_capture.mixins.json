@@ -6,8 +6,12 @@
   "refmap": "heraliz_capture.refmap.json",
   "client": [
     "BandeauMixin",
+    "CarteFigeeMixin",
+    "EchangeMixin",
     "EnvoiMixin",
     "NomDessineMixin",
+    "RoutesFigeesMixin",
+    "SansPeintureMixin",
     "SourisAcces",
     "TempsMixin",
     "TypeDeRenduMixin"

@@ -2,7 +2,6 @@ package fr.heraliz.airstrike.client;
 
 import fr.heraliz.airstrike.AirstrikeConfig;
 import fr.heraliz.airstrike.client.fx.FxQuality;
-import fr.heraliz.airstrike.client.model.GeoModel;
 import fr.heraliz.airstrike.client.model.ModModels;
 import fr.heraliz.airstrike.client.sound.FollowSound;
 import fr.heraliz.airstrike.client.sound.PlaneSound;
@@ -44,6 +43,10 @@ public final class ClientStrikes {
         public final List<double[]> bursts = new ArrayList<>();
         /** Strike time each hardpoint lets go of its store (+inf if never). */
         public final double[] releaseAt = new double[8];
+        /** Ce qui pend sous chaque point d'emport au départ (null : rien) ; heure du largage de la caisse (+inf : aucune). */
+        public final OrdnanceKind[] emport;
+        public final double largage;
+        public final fr.heraliz.airstrike.client.fx.Sillage sillage;
         /** Decoy flare salvos fired on the way out of each attack (strike time of the salvo). */
         public final List<Double> flareSalvos = new ArrayList<>();
         boolean engineStarted;
@@ -55,6 +58,11 @@ public final class ClientStrikes {
         ClientStrike(Strike strike) {
             this.strike = strike;
             this.whistled = new boolean[strike.drops.size()];
+            this.emport = strike.type.loadout();
+            this.sillage = new fr.heraliz.airstrike.client.fx.Sillage(strike.type.plane == PlaneType.ATTACK_JET);
+            double caisse = Double.POSITIVE_INFINITY;
+            for (Drop d : strike.drops) if (d.kind == OrdnanceKind.CRATE) caisse = d.t0;
+            this.largage = caisse;
             List<Double> shots = new ArrayList<>();
             for (Drop d : strike.drops) {
                 if (d.kind == OrdnanceKind.BULLET) shots.add(d.t0);
@@ -124,6 +132,7 @@ public final class ClientStrikes {
 
     public static void add(Strike strike) {
         STRIKES.removeIf(s -> s.strike.id == strike.id);
+        ModModels.prechaufferAvion(strike.type.plane == PlaneType.CARGO);      // l'image se lit pendant qu'il est encore loin
         STRIKES.add(new ClientStrike(strike));
     }
 
@@ -220,40 +229,14 @@ public final class ClientStrikes {
         }
     }
 
-    private static final String[] JET_EXHAUSTS = {"exhaust_r", "exhaust_l"};
-    private static final String[] CARGO_EXHAUSTS = {"exhaust_0", "exhaust_1", "exhaust_2", "exhaust_3"};
-    private static final double[] ORI = new double[3];
-
+    /** Traînées de l'avion (rubans, {@link fr.heraliz.airstrike.client.fx.Sillage}) et fumée du canon pendant qu'il tire. */
     private static void trails(Minecraft mc, ClientStrike cs, double t, boolean jet, Vec3 cam) {
         FlightPath path = cs.strike.path;
         Vec3 here = path.position(t);
         double dist = here.distanceTo(cam);
         if (dist > 420) return;
-        GeoModel model = jet ? ModModels.jet() : ModModels.cargo();
-        String[] exhausts = jet ? JET_EXHAUSTS : CARGO_EXHAUSTS;
-        double[] o = ORI;
-        // up to three puffs per tick along the path give a continuous trail; fewer (and bigger) far away
+        cs.sillage.noter(cs, t);
         float q = FxQuality.at(dist);
-        int steps = q > 0.66f ? 3 : q > 0.33f ? 2 : 1;
-        float size = 1f + 0.3f * (3 - steps);
-        for (int k = 0; k < steps; k++) {
-            double tk = t - k / (double) steps;
-            Vec3 pos = path.position(tk);
-            path.orientation(tk, o);
-            for (String name : exhausts) {
-                Vec3 e = model.point(name);
-                Vec3 p = pos.add(FlightPath.rotate(e.x / 16.0, e.y / 16.0, e.z / 16.0, o[0], o[1], o[2]));
-                mc.level.addParticle(SmokeParticleOptions.of(jet ? 0x77736E : 0x55524E, (jet ? 0.8f : 1.1f) * size, 40, 0.0f, jet ? 0.16f : 0.22f),
-                        p.x, p.y, p.z, 0, 0, 0);
-            }
-            // vapour trails at the wing tips while pulling hard
-            if (jet && dist < 220 && Math.abs(o[2]) > 25) {
-                for (int side = -1; side <= 1; side += 2) {
-                    Vec3 p = pos.add(FlightPath.rotate(side * 8.9, -0.4, 0.2, o[0], o[1], o[2]));
-                    mc.level.addParticle(SmokeParticleOptions.of(0xF4F6F8, 0.4f, 26, 0.0f, 0.45f), p.x, p.y, p.z, 0, 0, 0);
-                }
-            }
-        }
         // gun smoke: the cannon leaves a grey wake while it fires
         if (jet && dist < 300 && cs.isFiring(t) && cs.frozenTime == null) {
             double[] g = AircraftData.JET_GUN;

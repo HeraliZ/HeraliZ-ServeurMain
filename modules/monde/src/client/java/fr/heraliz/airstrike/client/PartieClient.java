@@ -1,6 +1,5 @@
 package fr.heraliz.airstrike.client;
 
-import fr.heraliz.airstrike.client.fx.FxQuality;
 import fr.heraliz.airstrike.entity.EffectCloudEntity;
 import fr.heraliz.airstrike.entity.Helicopter;
 import fr.heraliz.airstrike.entity.HelicopterWreck;
@@ -16,8 +15,8 @@ import fr.heraliz.airstrike.pont.Partie;
 import net.minecraftforge.eventbus.api.IEventBus;
 
 /**
- * Partie client d'Airstrike (docs/METHODE_CLIENT_SERVEUR.md §7) : branche les paquets reçus, le rendu des jumelles, la
- * qualité des particules des nuages et l'hélicoptère de l'événement (HelicoClient). Visée, HUD, rendus, effets, sons et
+ * Partie client d'Airstrike (docs/METHODE_CLIENT_SERVEUR.md §7) : branche les paquets reçus, le rendu des jumelles,
+ * l'image des nuages et l'hélicoptère de l'événement (HelicoClient). Visée, HUD, rendus, effets, sons et
  * acouphène s'inscrivent seuls (ClientSetup, ClientEvents : {@code value = Dist.CLIENT}).
  */
 public final class PartieClient implements Partie {
@@ -40,23 +39,8 @@ public final class PartieClient implements Partie {
       });
       // hélicoptère de l'événement (25/10) : sons, fumée, feu, traînée ; flammes de l'épave
       Helicopter.TICK_CLIENT.brancher(HelicoClient::entite);
-      HelicopterWreck.TICK_CLIENT.brancher(HelicoClient::epave);
+      HelicopterWreck.TICK_CLIENT.brancher(HelicoEffets::epave);
       DesignatorItem.RENDU_CLIENT.brancher(c -> c.accept(DesignatorItemExtensions.INSTANCE));
-      EffectCloudEntity.QUALITE_FX = new EffectCloudEntity.QualiteFx() {
-         @Override
-         public float gameplay(double x, double y, double z) {
-            return FxQuality.gameplay(x, y, z);
-         }
-
-         @Override
-         public float at(double x, double y, double z) {
-            return FxQuality.at(x, y, z);
-         }
-
-         @Override
-         public float grow(float q) {
-            return FxQuality.grow(q);
-         }
-      };
+      EffectCloudEntity.RENDU = Nuages::emettre;
    }
 }

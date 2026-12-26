@@ -1,0 +1,108 @@
+{
+  "_aide": "Plateforme petroliere gardee. postes : la garde (place, cap en degres de Minecraft, role de soldats.json, ou une ronde de point en point) ; gardes_min a gardes_max y sont tires au sort, selon le monde sur la carte. renforts : places possibles des vagues (jamais sous les yeux d'un joueur). vagues : a partir de tant de joueurs venus, tant de renforts. coffre_ou : place du coffre T7, sur l'helisurface. zone : x y z x y z, ils n'en sortent pas et ne tirent a vue que dedans. points : multiplie events.points.plateforme de saison.json. Places relevees sur la carte du 24/12 : a refaire si la plateforme change (modules/evenements/outils/convoi/postes.py). Relu par /recharger evenements.",
+  "duree_minutes": 45,
+  "butin_minutes": 12,
+  "zone": [-1926, 60, 306, -1854, 114, 364],
+  "portee": 42,
+  "difficulte": "normal",
+  "difficulte_derniere_vague": "dur",
+  "vagues": [
+    {
+      "joueurs": 1,
+      "vagues": 1
+    },
+    {
+      "joueurs": 4,
+      "vagues": 2
+    },
+    {
+      "joueurs": 8,
+      "vagues": 3
+    }
+  ],
+  "gardes_min": 10,
+  "gardes_max": 14,
+  "renfort_min": 5,
+  "renfort_max": 8,
+  "reste_avant_renfort": 2,
+  "chance_minigun": 0.4,
+  "coffre_t7": "t7_mallette",
+  "coffre_ou": [-1910, 105, 334],
+  "caisses_t6": 1,
+  "points": 1,
+  "postes": [
+    {"x": -1885.5, "y": 73, "z": 340.5, "cap": 180, "role": "fusilier"},
+    {"x": -1867.5, "y": 73, "z": 322.5, "cap": -90, "role": "fusilier"},
+    {"x": -1892.5, "y": 73, "z": 318.5, "cap": 0, "role": "fusilier"},
+    {"x": -1883.5, "y": 81, "z": 354.5, "cap": 0, "role": "fusilier"},
+    {"x": -1860.5, "y": 81, "z": 335.5, "cap": -90, "role": "appui"},
+    {"x": -1916.5, "y": 81, "z": 341.5, "cap": 90, "role": "fusilier"},
+    {"x": -1879.5, "y": 81, "z": 347.5, "cap": -20, "role": "fusilier"},
+    {"x": -1889.5, "y": 81, "z": 313.5, "cap": 180, "role": "fusilier"},
+    {"x": -1885.5, "y": 91, "z": 354.5, "cap": 0, "role": "precision"},
+    {"x": -1863.5, "y": 91, "z": 315.5, "cap": -120, "role": "fusilier"},
+    {"x": -1892.5, "y": 91, "z": 336.5, "cap": -60, "role": "fusilier"},
+    {"x": -1878.5, "y": 96, "z": 340.5, "cap": 0, "role": "appui"},
+    {"x": -1873.5, "y": 96, "z": 323.5, "cap": -120, "role": "fusilier"},
+    {"x": -1911.5, "y": 101, "z": 351.5, "cap": 20, "role": "fusilier"},
+    {"x": -1899.5, "y": 101, "z": 316.5, "cap": -150, "role": "precision"},
+    {"x": -1907.5, "y": 105, "z": 337.5, "cap": -90, "role": "chef"},
+    {"x": -1901.5, "y": 105, "z": 328.5, "cap": -130, "role": "fusilier"},
+    {
+      "role": "fusilier",
+      "ronde": [
+        [-1891.5, 91.0, 320.5],
+        [-1877.5, 91.0, 320.5],
+        [-1862.5, 91.0, 320.5]
+      ]
+    },
+    {
+      "role": "fusilier",
+      "ronde": [
+        [-1916.5, 81.0, 344.5],
+        [-1916.5, 81.0, 322.5],
+        [-1916.5, 81.0, 313.5]
+      ]
+    },
+    {
+      "role": "fusilier",
+      "ronde": [
+        [-1884.5, 81.0, 312.5],
+        [-1865.5, 81.0, 312.5]
+      ]
+    },
+    {
+      "role": "fusilier",
+      "ronde": [
+        [-1892.5, 73.0, 346.5],
+        [-1892.5, 73.0, 326.5]
+      ]
+    }
+  ],
+  "renforts": [
+    {"x": -1911.5, "y": 73, "z": 347.5, "cap": 0},
+    {"x": -1888.5, "y": 73, "z": 322.5, "cap": 90},
+    {"x": -1863.5, "y": 73, "z": 335.5, "cap": -90},
+    {"x": -1880.5, "y": 73, "z": 337.5, "cap": 0},
+    {"x": -1917.5, "y": 81, "z": 315.5, "cap": 90},
+    {"x": -1871.5, "y": 81, "z": 341.5, "cap": 0},
+    {"x": -1888.5, "y": 81, "z": 328.5, "cap": -90},
+    {"x": -1892.5, "y": 81, "z": 349.5, "cap": -90},
+    {"x": -1863.5, "y": 81, "z": 341.5, "cap": -90},
+    {"x": -1875.5, "y": 81, "z": 321.5, "cap": 180},
+    {"x": -1917.5, "y": 81, "z": 353.5, "cap": 45},
+    {"x": -1889.5, "y": 91, "z": 351.5, "cap": 45},
+    {"x": -1877.5, "y": 91, "z": 343.5, "cap": -90},
+    {"x": -1891.5, "y": 91, "z": 325.5, "cap": -90},
+    {"x": -1861.5, "y": 91, "z": 319.5, "cap": 0},
+    {"x": -1888.5, "y": 96, "z": 338.5, "cap": 0},
+    {"x": -1886.5, "y": 96, "z": 323.5, "cap": 180},
+    {"x": -1872.5, "y": 96, "z": 337.5, "cap": -90},
+    {"x": -1911.5, "y": 101, "z": 316.5, "cap": 150},
+    {"x": -1898.5, "y": 101, "z": 350.5, "cap": -30},
+    {"x": -1913.5, "y": 105, "z": 330.5, "cap": 90},
+    {"x": -1904.5, "y": 105, "z": 344.5, "cap": 0},
+    {"x": -1900.5, "y": 105, "z": 335.5, "cap": -90},
+    {"x": -1910.5, "y": 105, "z": 323.5, "cap": 180}
+  ]
+}

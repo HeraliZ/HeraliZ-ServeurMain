@@ -6,6 +6,7 @@
   "refmap": "heraliz_monde.refmap.json",
   "client": [
     "BordureCinematiqueMixin",
+    "CarteLumiereAccessor",
     "F4BloqueMixin",
     "JaugesABordMixin",
     "LivingEntityTrainMixin",

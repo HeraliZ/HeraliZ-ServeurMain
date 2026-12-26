@@ -68,6 +68,7 @@ public final class IaZombies {
         if (e.getLevel().isClientSide() || !(e.getEntity() instanceof ZombieSurvie z)) return;
         SUIVIS.add(z);
         variete(z);
+        base(z.getAttribute(net.minecraftforge.common.ForgeMod.SWIM_SPEED.get()), ZombiesConfig.NAGE.get());
         if (!ZombiesConfig.IA_ALLEGEE.get()) return;
         z.goalSelector.getAvailableGoals().removeIf(w -> !w.isRunning()
                 && (w.getGoal() instanceof MoveThroughVillageGoal || w.getGoal() instanceof RemoveBlockGoal));
@@ -127,7 +128,7 @@ public final class IaZombies {
                 COMPTE[2]++;
             } else {
                 niveau(z, 40, chemins * 0.25F);
-                if (z.getTarget() == null && !z.getNavigation().isDone()) z.getNavigation().stop();
+                if (z.getTarget() == null && !z.getNavigation().isDone() && !RodeurZombies.enRoute(z)) z.getNavigation().stop();
                 COMPTE[3]++;
             }
         }

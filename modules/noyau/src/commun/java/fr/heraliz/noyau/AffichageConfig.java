@@ -17,7 +17,9 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec SPEC;
    private static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
+   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE, CIEL_DU_SOIR, FACES_PLEINES, MORCEAUX_CACHES, ZOMBIES_FONDU;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
+   private static final ForgeConfigSpec.BooleanValue FUMEE_DEMI;
    private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
    private static final ForgeConfigSpec.EnumValue<Noms> NOMS_CARTE;
    private static final ForgeConfigSpec.BooleanValue JAUGES_A_BORD;
@@ -34,10 +36,40 @@ public final class AffichageConfig {
       ARBRES_NOUVEAUX = b.comment("Arbres en blocs (spawn exclu) : true = vraies branches et feuilles ajourées (24/12) ; false = portillons et cubes de",
             "feuilles d'avant. Seul le dessin change, jamais les blocs. Chez un seul joueur : /arbres anciens.")
             .define("arbres_nouveaux", true);
+      FACES_SELON_HEURE = b.comment("Lumière du terrain, des joueurs et des zombies (26/12), sans calque ni calcul par point : true = les murs tournés vers le soleil sont",
+            "plus clairs et dorés, ceux d'en face un peu plus froids ; false = même ombre toute la journée, comme avant. La nuit et sous la pluie, rien ne",
+            "change. Chez un seul joueur : /lumiere faces non.")
+            .define("faces_selon_heure", true);
+      COULEURS_FRANCHES = b.comment("Couleurs un peu plus franches le jour, les mêmes pour le terrain et pour les joueurs (26/12) ; false = comme avant. Chez un seul joueur :",
+            "/lumiere couleurs non. Si faces, couleurs, vent et eau sont à false, le terrain reprend le programme de dessin d'origine : à faire si le sol ou les",
+            "arbres disparaissent, clignotent ou changent de couleur chez quelqu'un.")
+            .define("couleurs_franches", true);
+      VENT_FEUILLAGES = b.comment("Vent dans les feuillages, les fourrés et les herbes (26/12) ; false = immobiles, comme avant. Chez un seul joueur : /lumiere vent non.")
+            .define("vent_feuillages", true);
+      EAU_VIVANTE = b.comment("Eau vivante (26/12) : elle reflète le ciel, s'assombrit avec la profondeur, scintille au soleil et écume au bord ; false = l'eau bleue unie",
+            "d'avant. Le dessin seulement : on y nage et on y coule pareil. Chez un seul joueur : /lumiere eau non.")
+            .define("eau_vivante", true);
+      CIEL_DU_SOIR = b.comment("Lever et coucher du soleil (26/12) : or, rose et violet, nuages éclairés par le soleil ; false = le ciel d'avant à ces heures. Le bas du",
+            "ciel et la brume ne changent pas. Chez un seul joueur : /lumiere ciel non.")
+            .define("ciel_du_soir", true);
+      FACES_PLEINES = b.comment("Images par seconde (26/12) : les faces sans trou des arbres et des meubles (troncs, planches) sont dessinées avec le terrain plein, plus vite ;",
+            "même image. false = comme avant : à essayer si un meuble ou un tronc s'affiche mal. Chez un seul joueur : /lumiere pleines non.")
+            .define("faces_pleines", true);
+      ZOMBIES_FONDU = b.comment("Zombies (26/12) : true = un zombie qui entre dans la distance d'affichage (48 blocs) apparaît en fondu sur une demi-seconde au lieu de",
+            "surgir d'un coup, surtout dans une lunette ; false = comme avant.")
+            .define("zombies_fondu", true);
+      MORCEAUX_CACHES = b.comment("Images par seconde en ville (26/12) : les morceaux de carte entièrement cachés derrière des murs pleins ne sont plus envoyés à la carte",
+            "graphique ; même image (prouvé en jeu : ci_fps26_5.json, ci_fps26_6.json), et rien n'est caché à moins de 32 blocs. false = tout est envoyé, comme",
+            "avant : à mettre si un bout de mur, de sol ou d'immeuble disparaît. Chez un seul joueur : /lumiere caches non.")
+            .define("morceaux_caches", true);
       FOULE_GROUPEE = b.comment("Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les",
             "plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se",
             "voit à travers ce qui devrait la cacher.")
             .define("foule_groupee", true);
+      FUMEE_DEMI = b.comment("Images par seconde dans un écran de fumée ou un nuage de gaz (26/12) : quand ils couvrent beaucoup d'écran, ils sont peints dans une image",
+            "deux fois plus petite puis reposés ; même image, ils cachent autant. false = peints en entier, comme avant : à mettre si la fumée clignote, manque",
+            "ou bave autour des joueurs. Une carte graphique qui ne sait pas le faire revient seule au dessin normal.")
+            .define("fumee_demi", true);
       TABLEAU_VEHICULES = b.comment("À bord d'un véhicule : true = notre tableau de bord (24/12) ; false = l'affichage vert d'origine du mod des véhicules.")
             .define("tableau_vehicules", true);
       NOMS_CARTE = b.comment("Ce qui flotte au-dessus des têtes sur la carte de loot (24/12). Au spawn, au casino, dans les arènes et le tutoriel, rien ne change jamais.",
@@ -98,5 +130,50 @@ public final class AffichageConfig {
    /** Nouveaux arbres permis par le serveur (true tant que rien n'est reçu). */
    public static boolean arbresNouveaux() {
       return !SPEC.isLoaded() || ARBRES_NOUVEAUX.get();
+   }
+
+   /** Murs éclairés selon l'heure permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean facesSelonHeure() {
+      return !SPEC.isLoaded() || FACES_SELON_HEURE.get();
+   }
+
+   /** Couleurs plus franches permises par le serveur (true tant que rien n'est reçu). */
+   public static boolean couleursFranches() {
+      return !SPEC.isLoaded() || COULEURS_FRANCHES.get();
+   }
+
+   /** Vent dans les feuillages permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean ventFeuillages() {
+      return !SPEC.isLoaded() || VENT_FEUILLAGES.get();
+   }
+
+   /** Eau vivante permise par le serveur (true tant que rien n'est reçu). */
+   public static boolean eauVivante() {
+      return !SPEC.isLoaded() || EAU_VIVANTE.get();
+   }
+
+   /** Lever et coucher aux couleurs franches permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean cielDuSoir() {
+      return !SPEC.isLoaded() || CIEL_DU_SOIR.get();
+   }
+
+   /** Zombies en fondu à leur entrée dans la distance d'affichage (faux tant que rien n'est reçu). */
+   public static boolean zombiesFondu() {
+      return SPEC.isLoaded() && ZOMBIES_FONDU.get();
+   }
+
+   /** Faces sans trou rangées avec le terrain plein, permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean facesPleines() {
+      return !SPEC.isLoaded() || FACES_PLEINES.get();
+   }
+
+   /** Écran de fumée et gaz peints en demi-taille, permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean fumeeDemi() {
+      return !SPEC.isLoaded() || FUMEE_DEMI.get();
+   }
+
+   /** Morceaux de carte cachés derrière des murs laissés de côté, permis par le serveur (false tant que rien n'est reçu). */
+   public static boolean morceauxCaches() {
+      return SPEC.isLoaded() && MORCEAUX_CACHES.get();
    }
 }

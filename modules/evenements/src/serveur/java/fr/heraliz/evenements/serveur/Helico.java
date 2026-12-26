@@ -28,7 +28,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -594,13 +593,10 @@ final class Helico implements Evenement {
         Etat.oublierVerrou(butin);
         // 19/11 : les conteneurs T6 encore fermés aussi (jamais ouverts : rien n'en est sorti)
         if (ferme && monde != null && !butin.isEmpty()) {
-            int n = retirerLootables(monde, butin);
+            int n = Caisses.retirer(monde, butin, List.of());
             if (n > 0) Outils.journal(butin + " : " + n + " conteneur(s) T6 encore ferme(s) retire(s) (" + motif + "), rien n'est donne");
         }
-        if (!ferme || level == null || pos == null || level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) return;
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be == null || !evenement.equals(be.saveWithoutMetadata().getString("Evenement"))) return;
-        level.removeBlock(pos, false);
+        if (!ferme || level == null || pos == null || !Caisses.retirerT7(level, evenement, pos)) return;
         Outils.journal(evenement + " : coffre encore ferme retire (" + motif + "), rien n'est donne");
     }
 
@@ -635,12 +631,8 @@ final class Helico implements Evenement {
     }
 
     // ------------------------------------------------------------------ butin
-    @Nullable
-    private static Method apparaitre;
-    private static boolean lootCherche;
-
     /**
-     * Coffre T7 (HeraliZ Loot, {@code PointsT7.apparaitre} avec le numéro de l'événement, par réflexion) sur le sol libre le
+     * Coffre T7 ({@link Caisses#t7}, avec le numéro de l'événement ; la plante remplacée revient après lui) sur le sol libre le
      * plus proche de l'épave (deux cercles de 5 et 8 blocs autour), face avant vers l'extérieur : à 2 blocs de hauteur au
      * plus de l'épave (jamais sur un toit ni au fond d'un trou), posé sur un sol de crash ({@code #airstrike:sol_crash}) et
      * jamais dans ni contre les boîtes de collision de l'épave {@code helico} (11/11). Il reste {@code feuTicks} (feu
@@ -648,16 +640,7 @@ final class Helico implements Evenement {
      */
     @Nullable
     private static BlockPos poserCoffre(ServerLevel level, BlockPos epave, String id, String helico, int feuTicks) {
-        if (!lootCherche) {
-            lootCherche = true;
-            try {
-                apparaitre = Class.forName("fr.heraliz.loot.PointsT7").getMethod("apparaitre", ServerLevel.class, BlockPos.class,
-                        Direction.class, String.class, int.class, String.class, String.class);
-            } catch (ReflectiveOperationException | LinkageError e) {
-                HeralizEvenements.LOG.warn("[evenements] helico : HeraliZ Loot absent, pas de coffre T7 ({})", e.toString());
-            }
-        }
-        if (apparaitre == null) return null;
+        if (!Caisses.pret()) return null;
         int presence = Math.max(1, coffreT7Min) * 60 * 20 + Math.max(0, feuTicks);
         for (int n = 0; n < 32; n++) {
             int i = n % 16, rayon = i < 8 ? 5 : 8;
@@ -671,39 +654,12 @@ final class Helico implements Evenement {
             // jamais dans la carcasse ni contre elle (coffre de 2 blocs de large, tourné vers l'extérieur)
             if (!HelicoApi.libre(helico, new AABB(p).inflate(1.0, 0.0, 1.0))) continue;
             Direction face = Direction.getNearest((float) Math.cos(a), 0f, (float) Math.sin(a));
-            try {
-                if ((boolean) apparaitre.invoke(null, level, p, face, coffreT7, presence, "", id)) return p;
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                HeralizEvenements.LOG.warn("[evenements] helico : coffre T7 impossible : {}", e.toString());
-                return null;
-            }
+            if (Caisses.t7(level, p, face, coffreT7, presence, id)) return p;
         }
         return null;
     }
 
     // ------------------------------------------------------------------ conteneurs T6 de l'épave (19/11)
-    @Nullable
-    private static Method poserConteneur, retirerConteneurs, nomsConteneurs;
-    private static boolean conteneursCherche;
-
-    /** HeraliZ Loot sait poser des conteneurs d'événement ({@code ConteneursEvenement}, par réflexion) ? */
-    private static boolean conteneurs() {
-        if (!conteneursCherche) {
-            conteneursCherche = true;
-            try {
-                Class<?> c = Class.forName("fr.heraliz.loot.ConteneursEvenement");
-                poserConteneur = c.getMethod("poser", ServerLevel.class, BlockPos.class, Direction.class, String.class, int.class,
-                        String.class, Predicate.class);
-                retirerConteneurs = c.getMethod("retirer", ServerLevel.class, String.class);
-                nomsConteneurs = c.getMethod("noms", String.class);
-            } catch (ReflectiveOperationException | LinkageError e) {
-                poserConteneur = null;
-                HeralizEvenements.LOG.warn("[evenements] helico : HeraliZ Loot sans conteneurs d'evenement, pas de conteneur T6 ({})", e.toString());
-            }
-        }
-        return poserConteneur != null;
-    }
-
     /**
      * Conteneurs T6 de l'épave (19/11, demande du propriétaire : « en plus du loot T7, deux lootables T6 aléatoires ») :
      * {@code nombre} conteneurs tirés au hasard dans {@code lootables_t6} (deux différents quand c'est possible ; liste
@@ -715,8 +671,8 @@ final class Helico implements Evenement {
      */
     private static int poserLootables(ServerLevel level, BlockPos epave, String evenement, String helico, int feuTicks, int nombre,
                                       @Nullable BlockPos coffre) {
-        if (nombre <= 0 || !conteneurs()) return 0;
-        List<String> noms = new ArrayList<>(lootables.isEmpty() ? tousLesT6() : lootables);
+        if (nombre <= 0 || !Caisses.pret()) return 0;
+        List<String> noms = new ArrayList<>(lootables.isEmpty() ? Caisses.noms("t6") : lootables);
         if (noms.isEmpty()) return 0;
         Collections.shuffle(noms, ALEA);
         int presence = Math.max(1, coffreT7Min) * 60 * 20 + Math.max(0, feuTicks);
@@ -738,7 +694,7 @@ final class Helico implements Evenement {
             // le suivant de la liste tirée ; trop grand pour cette place : les trois d'après
             for (int k = 0; k < Math.min(4, noms.size()); k++) {
                 String nom = noms.get((suivant + k) % noms.size());
-                if (poserConteneur(level, p, face, nom, presence, evenement, libre)) {
+                if (Caisses.t6(level, p, face, nom, presence, evenement, libre)) {
                     pris.add(p);
                     poses++;
                     suivant = (suivant + k + 1) % noms.size();
@@ -763,40 +719,6 @@ final class Helico implements Evenement {
             if (dx * dx + dz * dz < 3.5 * 3.5) return true;
         }
         return false;
-    }
-
-    private static boolean poserConteneur(ServerLevel level, BlockPos p, Direction face, String nom, int presence, String evenement,
-                                          Predicate<AABB> libre) {
-        try {
-            return Boolean.TRUE.equals(poserConteneur.invoke(null, level, p, face, nom, presence, evenement, libre));
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            HeralizEvenements.LOG.warn("[evenements] helico : conteneur {} impossible : {}", nom, e.toString());
-            return false;
-        }
-    }
-
-    /** Tous les conteneurs T6 de HeraliZ Loot (lootables_t6 vide). */
-    private static List<String> tousLesT6() {
-        List<String> l = new ArrayList<>();
-        try {
-            if (nomsConteneurs != null && nomsConteneurs.invoke(null, "t6") instanceof List<?> noms) {
-                for (Object o : noms) if (o instanceof String s) l.add(s);
-            }
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            HeralizEvenements.LOG.warn("[evenements] helico : liste des conteneurs T6 illisible : {}", e.toString());
-        }
-        return l;
-    }
-
-    /** Annulé pendant le feu : les conteneurs T6 de l'événement jamais ouverts sont retirés. -> combien. */
-    private static int retirerLootables(ServerLevel level, String evenement) {
-        if (!conteneurs() || retirerConteneurs == null) return 0;
-        try {
-            return retirerConteneurs.invoke(null, level, evenement) instanceof Integer n ? n : 0;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            HeralizEvenements.LOG.warn("[evenements] helico : conteneurs T6 pas retires : {}", e.toString());
-            return 0;
-        }
     }
 
     // ------------------------------------------------------------------ objet d'événement au sol

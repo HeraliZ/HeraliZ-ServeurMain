@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.heraliz.airstrike.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "heraliz_monde.refmap.json",
+  "client": [
+    "ExplosionFrappeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

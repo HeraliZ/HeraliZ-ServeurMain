@@ -105,6 +105,11 @@
     },
     "points": {
       "largage": 8.0,
+      "cargo_t7": 10.0,
+      "cargo_caisse": 4.0,
+      "cargo_garde": 0.25,
+      "convoi": 4.0,
+      "plateforme": 10.0,
       "objet_dossier_classe": 2.0,
       "objet_mallette_scellee": 4.0,
       "objet_disque_dur_militaire": 8.0,
@@ -112,6 +117,11 @@
     },
     "par_jour": {
       "largage": 3,
+      "cargo_t7": 2,
+      "cargo_caisse": 6,
+      "cargo_garde": 2,
+      "convoi": 3,
+      "plateforme": 2,
       "objet_dossier_classe": 5,
       "objet_mallette_scellee": 3,
       "objet_disque_dur_militaire": 2,

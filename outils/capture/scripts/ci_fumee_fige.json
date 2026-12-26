@@ -1,0 +1,1582 @@
+{
+ "_lisez_moi": [
+  "Fumée et gaz en plein et en demi-taille, comparés au même instant (26/12) : tout est figé (/appareils figer oui), puis quatre images : plein, demi, plein à nouveau (témoin) et sans fumée. Soldat armé, mur et grille, à 3, 6, 10 et 20 blocs, dans le nuage et à son bord.",
+  "Ensuite les durées, plein et demi sur le même nuage, à trois places à l'écart de la ligne des nuages.",
+  "Le réglage serveur fumee_demi est mis à true pour cet essai seulement. Au journal, aucune erreur graphique (GL_INVALID) ne doit rester."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "vue": 6,
+  "largeur": 1280,
+  "taille": "1280x720",
+  "lot": "ile_24dec",
+  "reglages": {
+   "heraliz_affichage-server.toml": {
+    "fumee_demi": "true"
+   }
+  }
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 72.5 90 -976.5 180 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "commande": "appareils compte oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -1003.5 positioned over motion_blocking run fill ~-4 ~ ~ ~-3 ~2 ~ minecraft:stone_bricks"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -1003.5 positioned over motion_blocking run fill ~2 ~ ~ ~4 ~2 ~ minecraft:iron_bars"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -1003.5 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_demi\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run fill ~-4 ~ ~ ~-3 ~2 ~ minecraft:stone_bricks"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run fill ~2 ~ ~ ~4 ~2 ~ minecraft:iron_bars"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_demi\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -1003.5 positioned over motion_blocking run tp @j ~ ~0.1 ~3 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_3_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_3_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_3_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_3_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -1003.5 positioned over motion_blocking run tp @j ~ ~0.1 ~6 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_6_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_6_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_6_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_6_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -1003.5 positioned over motion_blocking run tp @j ~ ~0.1 ~10 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_10_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_10_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_10_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_10_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -1003.5 positioned over motion_blocking run tp @j ~ ~0.1 ~20 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_20_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_20_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_20_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_dedans_20_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~0.1 ~3 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_3_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_3_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_3_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_3_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~0.1 ~6 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_6_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_6_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_6_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_6_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~0.1 ~10 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_10_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_10_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_10_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_10_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~0.1 ~20 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_20_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_20_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_20_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_smoke_bord_20_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -1003.5 positioned over motion_blocking run tp @j ~ ~0.1 ~3 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_3_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_3_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_3_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_3_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -1003.5 positioned over motion_blocking run tp @j ~ ~0.1 ~6 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_6_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_6_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_6_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_6_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -1003.5 positioned over motion_blocking run tp @j ~ ~0.1 ~10 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_10_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_10_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_10_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_10_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -1003.5 positioned over motion_blocking run tp @j ~ ~0.1 ~20 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_20_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_20_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_20_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_dedans_20_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~0.1 ~3 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_3_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_3_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_3_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_3_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~0.1 ~6 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_6_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_6_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_6_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_6_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~0.1 ~10 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_10_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_10_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_10_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_10_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~0.1 ~20 facing ~ ~1.4 ~"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_20_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_20_demi"
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_20_plein2"
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fige_gas_bord_20_vide"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 76 -1003.5 run fill ~-5 ~-1 ~-1 ~5 ~4 ~1 minecraft:air replace minecraft:iron_bars"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 76 -1003.5 run fill ~-5 ~-1 ~-1 ~5 ~4 ~1 minecraft:air replace minecraft:stone_bricks"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 76 -1008.5 run fill ~-5 ~-1 ~-1 ~5 ~4 ~1 minecraft:air replace minecraft:iron_bars"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 76 -1008.5 run fill ~-5 ~-1 ~-1 ~5 ~4 ~1 minecraft:air replace minecraft:stone_bricks"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand,tag=essai_demi]"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_cote_14",
+   "secondes": 3
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_cote_9",
+   "secondes": 3
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 83.5 0 -1000.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_biais_16",
+   "secondes": 3
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 340
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_cote_14_plein_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_cote_14_demi_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_cote_14_demi_b",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_cote_14_plein_b",
+   "secondes": 3
+  },
+  {
+   "capture": "smoke_cote_14"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 340
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_cote_9_plein_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_cote_9_demi_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_cote_9_demi_b",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_cote_9_plein_b",
+   "secondes": 3
+  },
+  {
+   "capture": "smoke_cote_9"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 340
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 83.5 0 -1000.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_biais_16_plein_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_biais_16_demi_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_biais_16_demi_b",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_biais_16_plein_b",
+   "secondes": 3
+  },
+  {
+   "capture": "smoke_biais_16"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 340
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_cote_14_plein_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_cote_14_demi_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_cote_14_demi_b",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_cote_14_plein_b",
+   "secondes": 3
+  },
+  {
+   "capture": "gas_cote_14"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 340
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_cote_9_plein_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_cote_9_demi_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_cote_9_demi_b",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_cote_9_plein_b",
+   "secondes": 3
+  },
+  {
+   "capture": "gas_cote_9"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 340
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 83.5 0 -1000.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_biais_16_plein_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_biais_16_demi_a",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_biais_16_demi_b",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_biais_16_plein_b",
+   "secondes": 3
+  },
+  {
+   "capture": "gas_biais_16"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_cote_14_fin",
+   "secondes": 3
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_cote_9_fin",
+   "secondes": 3
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 83.5 0 -1000.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_biais_16_fin",
+   "secondes": 3
+  },
+  {
+   "fin": true
+  }
+ ]
+}

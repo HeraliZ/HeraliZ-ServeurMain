@@ -80,6 +80,10 @@ public final class CommandeZombies {
         ok(s, t("stats.directs", "Poursuites en ligne droite (sans calcul de chemin) : %s", ch[3]));
         ok(s, t("stats.chemins_temps", "Chemins gardes (cible loin ou hors d'atteinte) : %s ; refuses faute de temps : %s ; pire tick : %s ms de calcul",
                 ch[5], ch[4], String.format(Locale.ROOT, "%.2f", ch[6] / 1_000_000.0)));
+        ok(s, t("stats.plus_long", "Plus long calcul isole : %s ; chemins de voisins impossibles a rejoindre : %s", CheminsZombies.plusLong(), ch[7]));
+        int[] ro = RodeurZombies.compteurs();
+        ok(s, t("stats.rodeur", "Rodeurs : %s partis, %s en route, %s arrives, %s ont vu quelqu'un, %s abandons ; personne ne pouvait venir : %s ; cible prise sans la voir : %s",
+                ro[0], ro[1], ro[2], ro[3], ro[4], ro[5], ro[6]));
         ok(s, t("stats.bruit", "Bruits : %s, zombies attires : %s ; coups retenus (3 attaquants au plus) : %s",
                 st[0], st[1], JetonsAttaque.refuses()));
         ok(s, t("stats.tick", "Tick moyen : %s ms", String.format(Locale.ROOT, "%.1f", srv.getAverageTickTime())));

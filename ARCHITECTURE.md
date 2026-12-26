@@ -676,6 +676,10 @@ Ce que l'île a apporté aux mods :
   compléter pour un nouveau véhicule. Essais : `ci_conduite.json`, `ci_conduite_manoeuvres.json`, `ci_monter_arme.json`, `ci_tableau_bord_vues.json`.
 - **Réglages d'affichage de tous les joueurs** : `serveur/defaultconfigs/heraliz_affichage-server.toml` (`AffichageConfig`), le seul fichier d'affichage envoyé aux joueurs ; chaque
   nouveauté visuelle y a son interrupteur de retour. Le nom d'un joueur est déjà caché au-delà de 2 blocs par `geckolib222` : ne pas chercher à le cacher ailleurs.
+- **Murs qui cachent** (26/12, `fr.heralisz.utils.ambiance.Caches` et `Murs`) : les morceaux de carte entièrement derrière des murs pleins ne partent plus à la carte graphique
+  (temps par image : −11 à −13 % en grande ville, −5 à −7 % à Belcourt, 0 à −3 % à Vertigny, rien à Clairval ; mesuré sans carte graphique). Seuls comptent les cubes pleins au modèle simple, tels que
+  dessinés ; en cas de doute, tout est dessiné. Interrupteur : `morceaux_caches`. Après tout changement : `ci_fps26_6.json` puis `ci_fps26_5.json`, DIFFERENTES à 0 partout (un mur caché à
+  tort laisserait voir à travers). Un modèle de bloc enveloppé (`BakedModelWrapper`) ne cache rien : un mod qui envelopperait tous les blocs éteindrait ce gain sans le dire (journal, ligne « Lumière »).
 - **Conteneurs de loot** : les 246 anciens, dessinés en Java, sont devenus des modèles (184 599 faces → 15 559) ; programmes : `modules/monde/outils/rue2/conteneurs_*.py`.
 - **Meubles à fouiller** `heraliz_loot:<niveau>_<meuble>` : même modèle que le meuble, écrits par `python modules/loot/outils/meubles_fouillables.py` (à relancer après
   chaque nouveau meuble).

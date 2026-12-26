@@ -1,0 +1,450 @@
+{
+ "_lisez_moi": [
+  "Coût du cargo en images par seconde : mêmes endroits avec et sans lui, deux tours alternés dans la même partie (au large, à quai, sur le pont, dans une cabine, aux machines).",
+  "Écrit par un programme de l'atelier du 26/12."
+ ],
+ "options": {
+  "carte": "carte-ile", "lot": "ile_24dec",
+  "largeur": 1280
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "echelle": 2
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 2040.00 67.38 -416.00 92.7 -0.0"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "au_large__sans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "au_large_sans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1857.00 64.58 -438.00 53.5 -8.1"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_quai__sans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_quai_sans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1833.40 69.08 -405.50 173.8 -1.8"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_pont__sans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_bord_pont_sans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.80 72.58 -391.80 -69.8 8.4"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_cabine__sans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_bord_cabine_sans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.60 58.08 -403.40 11.0 0.4"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_machines__sans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_bord_machines_sans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1890.00 81.38 -416.00 99.5 13.0"
+  },
+  {
+   "console": "event cargo lancer est"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "event cargo mouiller"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 2040.00 67.38 -416.00 92.7 -0.0"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "au_large__navire_1",
+   "secondes": 8
+  },
+  {
+   "capture": "au_large_navire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1857.00 64.58 -438.00 53.5 -8.1"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_quai__navire_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_quai_navire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1833.40 69.08 -405.50 173.8 -1.8"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_pont__navire_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_bord_pont_navire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.80 72.58 -391.80 -69.8 8.4"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_cabine__navire_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_bord_cabine_navire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.60 58.08 -403.40 11.0 0.4"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_machines__navire_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_bord_machines_navire"
+  },
+  {
+   "console": "event annuler cargo"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 2040.00 67.38 -416.00 92.7 -0.0"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "au_large__sans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1857.00 64.58 -438.00 53.5 -8.1"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_quai__sans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1833.40 69.08 -405.50 173.8 -1.8"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_pont__sans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.80 72.58 -391.80 -69.8 8.4"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_cabine__sans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.60 58.08 -403.40 11.0 0.4"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_machines__sans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1890.00 81.38 -416.00 99.5 13.0"
+  },
+  {
+   "console": "event cargo lancer est"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "event cargo mouiller"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 2040.00 67.38 -416.00 92.7 -0.0"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "au_large__navire_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1857.00 64.58 -438.00 53.5 -8.1"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_quai__navire_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1833.40 69.08 -405.50 173.8 -1.8"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_pont__navire_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.80 72.58 -391.80 -69.8 8.4"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_cabine__navire_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.60 58.08 -403.40 11.0 0.4"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "a_bord_machines__navire_2",
+   "secondes": 8
+  },
+  {
+   "console": "event annuler cargo"
+  },
+  {
+   "attendre": 200
+  }
+ ]
+}

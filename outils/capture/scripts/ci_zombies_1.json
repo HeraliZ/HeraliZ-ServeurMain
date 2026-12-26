@@ -1,0 +1,1047 @@
+{
+ "_lisez_moi": [
+  "Déplacements des zombies sur la vraie île (26/12), écrit par outils/capture/zombies.py : quinze lieux, trente zombies chacun, joueur immobile puis qui court (environ 17 minutes).",
+  "Résultat : lignes « [zombies] » du journal, trajets dans essai_zombies/ du rapport."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "banc": true,
+  "difficulte": "easy",
+  "vue": 6,
+  "taille": "1280x720",
+  "largeur": 1280,
+  "bilan": "zombies",
+  "fichiers": {
+   "config/heraliz_banc/essai_zombies.json": {
+    "zombies": 30,
+    "immobile": 600,
+    "course": 500,
+    "lieux": [
+     {
+      "nom": "rue_bellerive",
+      "ici": [
+       -330,
+       69,
+       1480
+      ]
+     },
+     {
+      "nom": "place_mirage",
+      "ici": [
+       1330,
+       71,
+       250
+      ]
+     },
+     {
+      "nom": "cloture",
+      "ici": [
+       80,
+       74,
+       371
+      ],
+      "portes": "fermees"
+     },
+     {
+      "nom": "maison_rdc",
+      "ici": [
+       82,
+       75,
+       390
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       40
+      ],
+      "vue": [
+       82.5,
+       77.2,
+       390.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "maison_fermee",
+      "ici": [
+       82,
+       75,
+       390
+      ],
+      "portes": "fermees",
+      "sol": [
+       95,
+       74,
+       385
+      ],
+      "vue": [
+       82.5,
+       77.2,
+       390.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "maison_etage",
+      "ici": [
+       82,
+       80,
+       377
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       45
+      ],
+      "vue": [
+       82.5,
+       82.2,
+       377.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "immeuble_etage",
+      "ici": [
+       209,
+       84,
+       435
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       48
+      ],
+      "vue": [
+       209.5,
+       86.2,
+       435.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "supermarche",
+      "ici": [
+       280,
+       76,
+       612
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       40
+      ],
+      "vue": [
+       280.5,
+       78.2,
+       612.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "foret_fourres",
+      "ici": [
+       231,
+       70,
+       832
+      ]
+     },
+     {
+      "nom": "pente",
+      "ici": [
+       -988,
+       78,
+       229
+      ]
+     },
+     {
+      "nom": "plage_sable",
+      "ici": [
+       1634,
+       63,
+       443
+      ]
+     },
+     {
+      "nom": "plage_eau",
+      "ici": [
+       1646,
+       62,
+       443
+      ],
+      "sol": [
+       1630,
+       64,
+       443
+      ],
+      "fuite": [
+       1616,
+       68,
+       443
+      ],
+      "course": 800
+     },
+     {
+      "nom": "plage_bord",
+      "ici": [
+       1639,
+       62,
+       443
+      ]
+     },
+     {
+      "nom": "pont",
+      "ici": [
+       -1165,
+       68,
+       545
+      ]
+     },
+     {
+      "nom": "toit",
+      "ici": [
+       172,
+       80,
+       632
+      ],
+      "sol": [
+       196,
+       75,
+       640
+      ]
+     },
+     {
+      "nom": "trou",
+      "ici": [
+       213,
+       76,
+       -787
+      ],
+      "trou": 3
+     },
+     {
+      "nom": "base",
+      "ici": [
+       -323,
+       68,
+       1108
+      ],
+      "base": true,
+      "sol": [
+       -312,
+       68,
+       1108
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "depart": 200,
+ "etapes": [
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "bots zombies jouer rue_bellerive @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "rue_bellerive_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "rue_bellerive_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "rue_bellerive_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "rue_bellerive_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer place_mirage @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "place_mirage_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "place_mirage_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "place_mirage_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "place_mirage_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer cloture @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "cloture_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "cloture_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "cloture_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "cloture_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer maison_rdc @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "maison_rdc_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "maison_rdc_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "maison_rdc_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "maison_rdc_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer maison_fermee @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "maison_fermee_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "maison_fermee_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "maison_fermee_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "maison_fermee_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer maison_etage @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "maison_etage_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "maison_etage_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "maison_etage_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "maison_etage_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer immeuble_etage @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "immeuble_etage_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "immeuble_etage_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "immeuble_etage_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "immeuble_etage_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer supermarche @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "supermarche_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "supermarche_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "supermarche_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "supermarche_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer foret_fourres @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "foret_fourres_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "foret_fourres_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "foret_fourres_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "foret_fourres_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer pente @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "pente_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "pente_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "pente_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "pente_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer plage_sable @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "plage_sable_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "plage_sable_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "plage_sable_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "plage_sable_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer plage_eau @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "plage_eau_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "plage_eau_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "plage_eau_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "plage_eau_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer plage_bord @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "plage_bord_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "plage_bord_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "plage_bord_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "plage_bord_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer pont @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "pont_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "pont_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "pont_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "pont_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer toit @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "toit_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "toit_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "toit_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "toit_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer trou @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "trou_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "trou_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "trou_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "trou_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer base @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "base_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "base_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "base_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "base_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies bilan"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "zombies stats"
+  },
+  {
+   "attendre": 40
+  }
+ ]
+}

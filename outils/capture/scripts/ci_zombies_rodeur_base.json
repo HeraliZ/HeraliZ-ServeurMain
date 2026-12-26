@@ -1,0 +1,425 @@
+{
+ "_lisez_moi": [
+  "Le rôdeur et les bases. Première partie : un joueur seul dans sa base (armoire posée), un témoin en plein champ. Deuxième partie : le même, et un autre joueur dehors à 26 blocs. Environ 17 minutes.",
+  "Attendu : aucun rôdeur pour dans_sa_base (« aucun rôdeur permis ici »), aucun joueur hors des groupes, deux ou trois pour le témoin et pour celui de dehors."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "banc": true,
+  "difficulte": "easy",
+  "vue": 6,
+  "taille": "1280x720",
+  "largeur": 1280,
+  "bilan": "zombies",
+  "fichiers": {
+   "config/heraliz_banc/essai_zombies.json": {
+    "zombies": 30,
+    "immobile": 600,
+    "course": 0,
+    "lieux": [
+     {
+      "nom": "rue_bellerive",
+      "ici": [
+       -330,
+       69,
+       1480
+      ]
+     },
+     {
+      "nom": "place_mirage",
+      "ici": [
+       1330,
+       71,
+       250
+      ]
+     },
+     {
+      "nom": "cloture",
+      "ici": [
+       80,
+       74,
+       371
+      ],
+      "portes": "fermees"
+     },
+     {
+      "nom": "maison_rdc",
+      "ici": [
+       82,
+       75,
+       390
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       40
+      ],
+      "vue": [
+       82.5,
+       77.2,
+       390.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "maison_fermee",
+      "ici": [
+       82,
+       75,
+       390
+      ],
+      "portes": "fermees",
+      "sol": [
+       95,
+       74,
+       385
+      ],
+      "vue": [
+       82.5,
+       77.2,
+       390.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "maison_etage",
+      "ici": [
+       82,
+       80,
+       377
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       45
+      ],
+      "vue": [
+       82.5,
+       82.2,
+       377.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "immeuble_etage",
+      "ici": [
+       209,
+       84,
+       435
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       48
+      ],
+      "vue": [
+       209.5,
+       86.2,
+       435.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "supermarche",
+      "ici": [
+       280,
+       76,
+       612
+      ],
+      "portes": "ouvertes",
+      "distance": [
+       8,
+       40
+      ],
+      "vue": [
+       280.5,
+       78.2,
+       612.5,
+       90,
+       25
+      ]
+     },
+     {
+      "nom": "foret_fourres",
+      "ici": [
+       231,
+       70,
+       832
+      ]
+     },
+     {
+      "nom": "pente",
+      "ici": [
+       -988,
+       78,
+       229
+      ]
+     },
+     {
+      "nom": "plage_sable",
+      "ici": [
+       1634,
+       63,
+       443
+      ]
+     },
+     {
+      "nom": "plage_eau",
+      "ici": [
+       1646,
+       62,
+       443
+      ],
+      "sol": [
+       1630,
+       64,
+       443
+      ],
+      "fuite": [
+       1616,
+       68,
+       443
+      ],
+      "course": 800
+     },
+     {
+      "nom": "plage_bord",
+      "ici": [
+       1639,
+       62,
+       443
+      ]
+     },
+     {
+      "nom": "pont",
+      "ici": [
+       -1165,
+       68,
+       545
+      ]
+     },
+     {
+      "nom": "toit",
+      "ici": [
+       172,
+       80,
+       632
+      ],
+      "sol": [
+       196,
+       75,
+       640
+      ]
+     },
+     {
+      "nom": "trou",
+      "ici": [
+       213,
+       76,
+       -787
+      ],
+      "trou": 3
+     },
+     {
+      "nom": "base",
+      "ici": [
+       -323,
+       68,
+       1108
+      ],
+      "base": true,
+      "sol": [
+       -312,
+       68,
+       1108
+      ]
+     }
+    ]
+   },
+   "config/heraliz_banc/marche_base.json": {
+    "minutes": 7,
+    "groupes": [
+     {
+      "nom": "dans_sa_base",
+      "joueurs": 1,
+      "vitesse": 0,
+      "y": 70,
+      "points": [
+       [
+        -322.5,
+        1107.5
+       ],
+       [
+        -318.5,
+        1107.5
+       ]
+      ]
+     },
+     {
+      "nom": "temoin_piste",
+      "joueurs": 1,
+      "vitesse": 0,
+      "points": [
+       [
+        213.5,
+        -786.5
+       ],
+       [
+        217.5,
+        -786.5
+       ]
+      ]
+     }
+    ]
+   },
+   "config/heraliz_banc/marche_voisin.json": {
+    "minutes": 7,
+    "groupes": [
+     {
+      "nom": "dans_sa_base",
+      "joueurs": 1,
+      "vitesse": 0,
+      "y": 70,
+      "points": [
+       [
+        -322.5,
+        1107.5
+       ],
+       [
+        -318.5,
+        1107.5
+       ]
+      ]
+     },
+     {
+      "nom": "dehors_a_26_blocs",
+      "joueurs": 1,
+      "vitesse": 0,
+      "points": [
+       [
+        -298.0,
+        1098.5
+       ],
+       [
+        -294.0,
+        1098.5
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "depart": 200,
+ "etapes": [
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "bots zombies jouer base @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "base_pose_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies armoire -323 70 1107"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "bots zombies rodeur true"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies marcher @j marche_base"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 400
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 13000
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "zombies stats"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "bots zombies marcher @j marche_voisin"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 400
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 13000
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "bots zombies bilan"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "zombies stats"
+  },
+  {
+   "attendre": 40
+  }
+ ]
+}

@@ -1,0 +1,682 @@
+{
+ "_lisez_moi": [
+  "Masque civil blanc et masque militaire sous les dix casques, brassard orange sur les dix hauts : rien ne doit traverser le casque, le brassard doit se voir partout. Écrit par un programme de l'atelier."
+ ],
+ "depart": 120,
+ "options": {
+  "monde": "plat",
+  "vue": 6,
+  "largeur": 1920
+ },
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 500 -60 500 0 9"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 45
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:ours_head",
+    "chest": "heraliz_armory:ours_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 25
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "ours_civil_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:ours_head",
+    "chest": "heraliz_armory:ours_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "ours_civil_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:ours_head",
+    "chest": "heraliz_armory:ours_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_military_red",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "ours_militaire_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:mastodonte_head",
+    "chest": "heraliz_armory:mastodonte_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 25
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "mastodonte_civil_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:mastodonte_head",
+    "chest": "heraliz_armory:mastodonte_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "mastodonte_civil_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:mastodonte_head",
+    "chest": "heraliz_armory:mastodonte_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_military_red",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "mastodonte_militaire_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:blizzard_head",
+    "chest": "heraliz_armory:blizzard_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 25
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "blizzard_civil_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:blizzard_head",
+    "chest": "heraliz_armory:blizzard_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "blizzard_civil_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:blizzard_head",
+    "chest": "heraliz_armory:blizzard_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_military_red",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "blizzard_militaire_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:belier_head",
+    "chest": "heraliz_armory:belier_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 25
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "belier_civil_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:belier_head",
+    "chest": "heraliz_armory:belier_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "belier_civil_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:belier_head",
+    "chest": "heraliz_armory:belier_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_military_red",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "belier_militaire_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:vipere_head",
+    "chest": "heraliz_armory:vipere_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 25
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "vipere_civil_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:vipere_head",
+    "chest": "heraliz_armory:vipere_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "vipere_civil_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:vipere_head",
+    "chest": "heraliz_armory:vipere_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_military_red",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "vipere_militaire_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:siberie_head",
+    "chest": "heraliz_armory:siberie_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 25
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "siberie_civil_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:siberie_head",
+    "chest": "heraliz_armory:siberie_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "siberie_civil_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:siberie_head",
+    "chest": "heraliz_armory:siberie_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_military_red",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "siberie_militaire_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:cobra_head",
+    "chest": "heraliz_armory:cobra_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 25
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "cobra_civil_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:cobra_head",
+    "chest": "heraliz_armory:cobra_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "cobra_civil_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:cobra_head",
+    "chest": "heraliz_armory:cobra_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_military_red",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "cobra_militaire_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:gardien_head",
+    "chest": "heraliz_armory:gardien_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 25
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "gardien_civil_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:gardien_head",
+    "chest": "heraliz_armory:gardien_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "gardien_civil_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:gardien_head",
+    "chest": "heraliz_armory:gardien_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_military_red",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "gardien_militaire_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:ranger_head",
+    "chest": "heraliz_armory:ranger_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 25
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "ranger_civil_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:ranger_head",
+    "chest": "heraliz_armory:ranger_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "ranger_civil_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:ranger_head",
+    "chest": "heraliz_armory:ranger_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_military_red",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "ranger_militaire_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:citadin_head",
+    "chest": "heraliz_armory:citadin_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 25
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "citadin_civil_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:citadin_head",
+    "chest": "heraliz_armory:citadin_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_white",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "citadin_civil_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "objets": {
+    "head": "heraliz_armory:citadin_head",
+    "chest": "heraliz_armory:citadin_chest"
+   },
+   "curios": {
+    "mask": "heraliz_armory:gas_mask_military_red",
+    "bracelet": "heraliz_armory:armband_orange"
+   },
+   "distance": 2.6,
+   "lacet": 205
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "citadin_militaire_dos"
+  }
+ ]
+}

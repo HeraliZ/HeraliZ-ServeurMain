@@ -9,7 +9,7 @@ modId="heraliz_evenements"
 version="${mod_version}"
 displayName="HeraliZ Événements"
 authors="${mod_authors}"
-description='''Événements de la carte (largage public…), lancés par le Directeur à heures fixes ; chacun rapporte des points de saison aux clans.'''
+description='''Événements de la carte (largage, hélicoptère, convoi militaire, plateforme gardée), lancés par le Directeur ; chacun rapporte des points de saison aux clans.'''
 [[dependencies.heraliz_evenements]]
     modId="forge"
     mandatory=true
@@ -32,6 +32,19 @@ description='''Événements de la carte (largage public…), lancés par le Dire
     side="BOTH"
 [[dependencies.heraliz_evenements]]
     modId="airstrike"
+    mandatory=true
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"
+# TaCZ : les armes des soldats (26/12) ; carte M du module monde : repères des événements.
+[[dependencies.heraliz_evenements]]
+    modId="tacz"
+    mandatory=true
+    versionRange="[1.1.8,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.heraliz_evenements]]
+    modId="heraliz_carte"
     mandatory=true
     versionRange="[0,)"
     ordering="AFTER"

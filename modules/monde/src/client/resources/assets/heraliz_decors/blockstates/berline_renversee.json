@@ -1,19 +1,19 @@
 {
  "variants": {
   "facing=north": {
-   "model": "heraliz_decors:block/berline_renversee"
-  },
-  "facing=east": {
-   "model": "heraliz_decors:block/berline_renversee",
-   "y": 90
-  },
-  "facing=south": {
    "model": "heraliz_decors:block/berline_renversee",
    "y": 180
   },
-  "facing=west": {
+  "facing=east": {
    "model": "heraliz_decors:block/berline_renversee",
    "y": 270
+  },
+  "facing=south": {
+   "model": "heraliz_decors:block/berline_renversee"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/berline_renversee",
+   "y": 90
   }
  }
 }

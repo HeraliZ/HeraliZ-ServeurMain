@@ -4,19 +4,26 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.tacz.guns.entity.sync.ModSyncedEntityData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.commands.arguments.item.ItemParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -36,7 +43,12 @@ import java.util.UUID;
  *     "minecraft:iron_axe", "head": "heraliz_armory:rempart_head"}, "curios": {"belt": "heraliz_armory:rempart_vest"}}} : une
  *     rangée de personnages immobiles devant le joueur
  *     ({@code lacet} 0 : de face, 180 : de dos) ; remplace la rangée d'avant ; liste vide : plus personne ;
- *     {@code "tenues": ["citadin", "ranger"]} : une tenue de l'Armurerie par personnage, toutes les pièces qu'elle a.</li>
+ *     {@code "tenues": ["citadin", "ranger"]} : une tenue de l'Armurerie par personnage, toutes les pièces qu'elle a ;
+ *     {@code "chacun": [{"tenue": "ours", "objets": {...}, "curios": {...}}]} : ce que chacun porte en plus, à tour de rôle ;
+ *     {@code "au_sol": true} : chacun posé sur le sol qu'il a sous les pieds, et non à la hauteur du joueur ;
+ *     {@code "pose": "crouching"} accroupis, {@code "swimming"} couchés (laisser une seconde avant la photo) ; {@code "allure": 1} : jambes et bras en
+ *     mouvement comme un joueur qui court ({@code 0.5} : qui marche), sur place ; {@code "epauler": true} : l'arme en main est épaulée ;
+ *     {@code "tete": [40, -20]} : tête tournée (droite) et levée (moins).</li>
  * </ul>
  * Traits et valeurs : ceux de {@code Trait} et {@code Catalog} (noms en anglais, ou numéro). Cases d'objets : {@code mainhand},
  * {@code offhand}, {@code head}, {@code chest}, {@code legs}, {@code feet} ; cases de Curios : {@code mask} (visage),
@@ -45,6 +57,8 @@ import java.util.UUID;
  */
 final class Persos {
     private static final List<Entity> RANGEE = new ArrayList<>();
+    private static float allure;
+    private static boolean ecoute;
 
     private Persos() {
     }
@@ -72,23 +86,78 @@ final class Persos {
                     .newInstance(mc.level, a);
             Vec3 ou = mc.player.position().add(devant.scale(distance)).add(droite.scale((i - (n - 1) / 2f) * ecart));
             float cap = mc.player.getYRot() + 180 + lacet;
-            p.moveTo(ou.x, ou.y, ou.z, cap, 0);
+            p.moveTo(ou.x, o.has("au_sol") && o.get("au_sol").getAsBoolean() ? sol(mc, ou) : ou.y, ou.z, cap, 0);
             p.yBodyRot = p.yBodyRotO = p.yHeadRot = p.yHeadRotO = p.yRotO = cap;
+            if (o.has("pose")) {
+                // la pose d'un autre joueur vient du serveur : son jeu ne la recalcule jamais, il suffit de l'écrire
+                Pose pose = Pose.valueOf(o.get("pose").getAsString().toUpperCase(java.util.Locale.ROOT));
+                p.setShiftKeyDown(pose == Pose.CROUCHING);
+                p.setPose(pose);
+            }
+            if (o.has("tete")) {
+                p.yHeadRot = p.yHeadRotO = cap + o.getAsJsonArray("tete").get(0).getAsFloat();
+                p.setXRot(o.getAsJsonArray("tete").get(1).getAsFloat());
+                p.xRotO = p.getXRot();
+            }
             if (o.has("objets")) {
                 for (var piece : o.getAsJsonObject("objets").entrySet()) {
                     p.setItemSlot(EquipmentSlot.byName(piece.getKey()), objet(mc, piece.getValue().getAsString()));
                 }
             }
-            if (o.has("curios")) curios(mc, p, o.getAsJsonObject("curios"));
-            if (o.has("tenues")) tenue(mc, p, o.getAsJsonArray("tenues").get(i % o.getAsJsonArray("tenues").size()).getAsString());
+            // une seule pose des cases de Curios : tenue, puis ce qui est propre à chacun, puis ce qui est commun à tous
+            JsonObject cases = o.has("tenues") ? tenue(mc, p, o.getAsJsonArray("tenues").get(i % o.getAsJsonArray("tenues").size()).getAsString()) : new JsonObject();
+            if (o.has("chacun")) {
+                JsonObject c = o.getAsJsonArray("chacun").get(i % o.getAsJsonArray("chacun").size()).getAsJsonObject();
+                if (c.has("tenue")) tenue(mc, p, c.get("tenue").getAsString()).entrySet().forEach(e -> cases.add(e.getKey(), e.getValue()));
+                if (c.has("objets")) {
+                    for (var piece : c.getAsJsonObject("objets").entrySet()) {
+                        p.setItemSlot(EquipmentSlot.byName(piece.getKey()), objet(mc, piece.getValue().getAsString()));
+                    }
+                }
+                if (c.has("curios")) c.getAsJsonObject("curios").entrySet().forEach(e -> cases.add(e.getKey(), e.getValue()));
+            }
+            if (o.has("curios")) o.getAsJsonObject("curios").entrySet().forEach(e -> cases.add(e.getKey(), e.getValue()));
+            if (cases.size() > 0) curios(mc, p, cases);
             p.setId(-7000 - i++);
             mc.level.addPlayer(p.getId(), p);
             RANGEE.add(p);
+            if (o.has("epauler") && o.get("epauler").getAsBoolean()) epauler(p);
+        }
+        allure = o.has("allure") ? o.get("allure").getAsFloat() : 0;
+        if (allure > 0 && !ecoute) {
+            ecoute = true;
+            MinecraftForge.EVENT_BUS.addListener(Persos::courir);
         }
     }
 
-    /** Tenue complète de l'Armurerie ({@code heraliz_armory:<nom>_<pièce>}) : les pièces qui n'existent pas sont laissées. */
-    private static void tenue(Minecraft mc, AbstractClientPlayer p, String nom) throws ReflectiveOperationException {
+    /** Pas de course sur place : le jeu ralentit les jambes d'un joueur immobile, on les relance à chaque tick. */
+    private static void courir(TickEvent.ClientTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || allure <= 0) return;
+        for (Entity p : RANGEE) {
+            if (p instanceof LivingEntity l) l.walkAnimation.setSpeed(allure);
+        }
+    }
+
+    /** Arme de TaCZ épaulée, comme si le serveur disait que ce joueur vise. */
+    private static void epauler(LivingEntity p) {
+        ModSyncedEntityData.IS_AIMING_KEY.setValue(p, true);
+        ModSyncedEntityData.AIMING_PROGRESS_KEY.setValue(p, 1.0F);
+    }
+
+    /** Dessus du premier bloc plein sous (ou juste au-dessus de) cette place : l'herbe et les feuilles qu'on traverse ne comptent pas. */
+    private static double sol(Minecraft mc, Vec3 ou) {
+        BlockPos.MutableBlockPos b = BlockPos.containing(ou.x, ou.y + 1, ou.z).mutable();
+        // sol plus haut que le joueur : on remonte d'abord à l'air libre (partir de plus haut poserait le figurant sur une branche)
+        for (int k = 0; k < 8 && !mc.level.getBlockState(b).getCollisionShape(mc.level, b).isEmpty(); k++) b.move(0, 1, 0);
+        for (int k = 0; k < 40; k++, b.move(0, -1, 0)) {
+            VoxelShape forme = mc.level.getBlockState(b).getCollisionShape(mc.level, b);
+            if (!forme.isEmpty() && mc.level.getBlockState(b.above()).getCollisionShape(mc.level, b.above()).isEmpty()) return b.getY() + forme.max(Direction.Axis.Y);
+        }
+        return ou.y;
+    }
+
+    /** Armure d'une tenue complète de l'Armurerie ({@code heraliz_armory:<nom>_<pièce>}) mise ; rend ses pièces de Curios. Ce qui n'existe pas est laissé. */
+    private static JsonObject tenue(Minecraft mc, AbstractClientPlayer p, String nom) throws ReflectiveOperationException {
         for (String piece : new String[]{"head", "chest", "legs", "feet"}) {
             ResourceLocation id = new ResourceLocation("heraliz_armory", nom + "_" + piece);
             if (ForgeRegistries.ITEMS.containsKey(id)) p.setItemSlot(EquipmentSlot.byName(piece), objet(mc, id.toString()));
@@ -98,7 +167,7 @@ final class Persos {
             ResourceLocation id = new ResourceLocation("heraliz_armory", nom + "_" + c[0]);
             if (ForgeRegistries.ITEMS.containsKey(id)) cases.addProperty(c[1], id.toString());
         }
-        curios(mc, p, cases);
+        return cases;
     }
 
     /** Pièces des cases de Curios (gilet, gants, masque…) : le serveur ne les envoie pas pour ces personnages, on les pose ici. */

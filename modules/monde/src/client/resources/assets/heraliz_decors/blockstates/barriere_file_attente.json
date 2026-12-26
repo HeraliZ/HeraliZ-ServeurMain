@@ -10,8 +10,7 @@
     "north": "true"
    },
    "apply": {
-    "model": "heraliz_decors:block/barriere_file_attente_cote",
-    "uvlock": false
+    "model": "heraliz_decors:block/barriere_file_attente_cote"
    }
   },
   {
@@ -20,8 +19,7 @@
    },
    "apply": {
     "model": "heraliz_decors:block/barriere_file_attente_cote",
-    "y": 90,
-    "uvlock": false
+    "y": 90
    }
   },
   {
@@ -30,8 +28,7 @@
    },
    "apply": {
     "model": "heraliz_decors:block/barriere_file_attente_cote",
-    "y": 180,
-    "uvlock": false
+    "y": 180
    }
   },
   {
@@ -40,8 +37,7 @@
    },
    "apply": {
     "model": "heraliz_decors:block/barriere_file_attente_cote",
-    "y": 270,
-    "uvlock": false
+    "y": 270
    }
   }
  ]

@@ -1,19 +1,19 @@
 {
  "variants": {
   "facing=north": {
-   "model": "heraliz_decors:block/horloge_gare"
-  },
-  "facing=east": {
-   "model": "heraliz_decors:block/horloge_gare",
-   "y": 90
-  },
-  "facing=south": {
    "model": "heraliz_decors:block/horloge_gare",
    "y": 180
   },
-  "facing=west": {
+  "facing=east": {
    "model": "heraliz_decors:block/horloge_gare",
    "y": 270
+  },
+  "facing=south": {
+   "model": "heraliz_decors:block/horloge_gare"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/horloge_gare",
+   "y": 90
   }
  }
 }

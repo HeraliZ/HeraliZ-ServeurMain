@@ -3,6 +3,7 @@ package fr.heraliz.armory.client;
 import fr.heraliz.armory.HeralizArmory;
 import fr.heraliz.armory.armor.GearDef;
 import fr.heraliz.armory.armor.PieceDef;
+import fr.heraliz.armory.armor.ReglagesArmurerie;
 import fr.heraliz.armory.item.GearItem;
 import fr.heraliz.armory.item.PieceItem;
 import net.minecraft.client.model.HumanoidModel;
@@ -26,7 +27,9 @@ import java.util.Map;
  * pieces de l'Armurerie). De l'interieur vers l'exterieur : vetements (haut, pantalon, genouilleres, chaussures) ->
  * ghillie -> equipement (gilet, brassard, casque, masque, sac).
  * <ul>
- * <li>ghillie integrale : le haut, le pantalon et les genouilleres de l'Armurerie ne sont plus dessines (recouverts) ;</li>
+ * <li>ghillie integrale (26/12, choix du proprietaire) : par-dessus tout, casque, masque et gilet compris ; ces pieces ne sont plus
+ * dessinees ({@link State#couvre}). Restent visibles : sac, brassard, gants, chaussures, et les yeux. Reglage du serveur : heraliz_armory-common.toml,
+ * [ghillies] integrale_par_dessus = false remet le casque, le masque et le gilet par-dessus ;</li>
  * <li>ghillie incomplete : le haut est resserre pour rester sous la veste (le devant reste visible, veste ouverte) ;</li>
  * <li>l'equipement porte par-dessus passe au-dessus de la toile de la ghillie (casque grossi comme avant, gilet agrandi
  * juste de ce qu'il faut), et la ghillie cache ses meches la ou il appuie (poitrine et dos sous un gilet, dos sous un
@@ -52,6 +55,11 @@ public final class GearLayering {
 
         public boolean full() {
             return ghillie != null && "full".equals(ghillie.gh());
+        }
+
+        /** L'integrale recouvre le casque, le masque et le gilet, qui ne sont pas dessines. */
+        public boolean couvre() {
+            return full() && ReglagesArmurerie.ghillieDessus();
         }
     }
 
@@ -103,6 +111,12 @@ public final class GearLayering {
             }
         }
         return new State(ghillie, head, face, vest, armband, back, chestOv);
+    }
+
+    /** Piece entierement recouverte par une ghillie integrale : inutile de la dessiner. */
+    public static boolean cachee(LivingEntity entity, PieceDef def) {
+        if (def.isSuit() || "feet".equals(def.piece()) || "hands".equals(def.piece())) return false;
+        return of(entity).couvre();
     }
 
     /**

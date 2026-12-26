@@ -1,419 +1,99 @@
 {
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/objets_2/radio_militaire.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
  "textures": {
-  "k": "heraliz_decors:block/kaki_radio",
-  "f": "heraliz_decors:block/face_radio",
-  "m": "heraliz_decors:block/metal_sombre",
-  "particle": "heraliz_decors:block/kaki_radio"
+  "particle": "minecraft:block/iron_block"
  },
- "elements": [
-  {
-   "from": [
-    3.0,
-    0.0,
-    5.0
-   ],
-   "to": [
-    13.0,
-    7.0,
-    12.0
-   ],
-   "faces": {
-    "south": {
-     "texture": "#k",
-     "uv": [
-      0.0,
-      0.0,
-      10.0,
-      7.0
-     ]
-    },
-    "east": {
-     "texture": "#k",
-     "uv": [
-      0.0,
-      0.0,
-      7.0,
-      7.0
-     ]
-    },
-    "west": {
-     "texture": "#k",
-     "uv": [
-      0.0,
-      0.0,
-      7.0,
-      7.0
-     ]
-    },
-    "up": {
-     "texture": "#k",
-     "uv": [
-      0.0,
-      0.0,
-      10.0,
-      7.0
-     ]
-    },
-    "down": {
-     "texture": "#k",
-     "uv": [
-      0.0,
-      0.0,
-      10.0,
-      7.0
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    3.0,
-    0.0,
-    4.8
-   ],
-   "to": [
-    13.0,
-    7.0,
-    5.0
-   ],
-   "faces": {
-    "north": {
-     "texture": "#f",
-     "uv": [
-      0.0,
-      4.0,
-      16.0,
-      16.0
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    11.6,
-    7.0,
-    10.4
-   ],
-   "to": [
-    12.2,
-    16.0,
-    11.0
-   ],
-   "faces": {
-    "north": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      0.6,
-      9.0
-     ]
-    },
-    "south": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      0.6,
-      9.0
-     ]
-    },
-    "east": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      0.6,
-      9.0
-     ]
-    },
-    "west": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      0.6,
-      9.0
-     ]
-    },
-    "up": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      0.6,
-      0.6
-     ]
-    },
-    "down": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      0.6,
-      0.6
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    4.0,
-    7.0,
-    7.0
-   ],
-   "to": [
-    9.0,
-    8.0,
-    9.0
-   ],
-   "faces": {
-    "north": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      5.0,
-      1.0
-     ]
-    },
-    "south": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      5.0,
-      1.0
-     ]
-    },
-    "east": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      2.0,
-      1.0
-     ]
-    },
-    "west": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      2.0,
-      1.0
-     ]
-    },
-    "up": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      5.0,
-      2.0
-     ]
-    },
-    "down": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      5.0,
-      2.0
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    3.8,
-    7.0,
-    6.6
-   ],
-   "to": [
-    4.8,
-    8.6,
-    9.4
-   ],
-   "faces": {
-    "north": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      1.6
-     ]
-    },
-    "south": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      1.6
-     ]
-    },
-    "east": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      2.8,
-      1.6
-     ]
-    },
-    "west": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      2.8,
-      1.6
-     ]
-    },
-    "up": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      2.8
-     ]
-    },
-    "down": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      2.8
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    8.2,
-    7.0,
-    6.6
-   ],
-   "to": [
-    9.2,
-    8.6,
-    9.4
-   ],
-   "faces": {
-    "north": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      1.6
-     ]
-    },
-    "south": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      1.6
-     ]
-    },
-    "east": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      2.8,
-      1.6
-     ]
-    },
-    "west": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      2.8,
-      1.6
-     ]
-    },
-    "up": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      2.8
-     ]
-    },
-    "down": {
-     "texture": "#m",
-     "uv": [
-      0.0,
-      0.0,
-      1.0,
-      2.8
-     ]
-    }
-   }
-  }
- ],
- "render_type": "minecraft:cutout",
  "display": {
   "gui": {
    "rotation": [
-    30,
-    225,
+    24,
+    32,
     0
    ],
    "translation": [
-    0,
-    0,
-    0
+    0.229,
+    0.769,
+    0.382
    ],
    "scale": [
-    0.6,
-    0.6,
-    0.6
+    0.893,
+    0.893,
+    0.893
    ]
   },
   "ground": {
-   "translation": [
+   "rotation": [
     0,
-    3,
+    0,
     0
    ],
+   "translation": [
+    -0.183,
+    0.999,
+    0.135
+   ],
    "scale": [
-    0.25,
-    0.25,
-    0.25
+    0.45,
+    0.45,
+    0.45
    ]
   },
   "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.365,
+    -0.002,
+    -0.27
+   ],
    "scale": [
-    0.5,
-    0.5,
-    0.5
+    0.9,
+    0.9,
+    0.9
    ]
   },
   "thirdperson_righthand": {
    "rotation": [
-    75,
+    10,
     45,
     0
    ],
    "translation": [
-    0,
-    2.5,
-    0
+    0.183,
+    2.266,
+    0.26
    ],
    "scale": [
-    0.375,
-    0.375,
-    0.375
+    0.53,
+    0.53,
+    0.53
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.183,
+    2.266,
+    0.26
+   ],
+   "scale": [
+    0.53,
+    0.53,
+    0.53
    ]
   },
   "firstperson_righthand": {
@@ -422,10 +102,32 @@
     45,
     0
    ],
+   "translation": [
+    0.214,
+    1.999,
+    0.309
+   ],
    "scale": [
-    0.4,
-    0.4,
-    0.4
+    0.62,
+    0.62,
+    0.62
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.214,
+    1.999,
+    0.309
+   ],
+   "scale": [
+    0.62,
+    0.62,
+    0.62
    ]
   }
  }

@@ -160,6 +160,11 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   arbres pour casser les longues lignes de tir (« qu'on se fasse pas tirer dessus à l'autre bout de la map ») : en forêt, jamais une vue libre sur toute la portée.
   Les 17 fourrés (`heraliz_decors:arbre_…`, figés, validés en images le 26/12) sont écrits par `modules/monde/outils/rue/sousbois.py` : ils cachent un joueur, joueurs, zombies et balles les
   traversent ; coût mesuré à part par `ci_foret_fourres.json`.
+- Textures (26/12) : « un très beau modèle avec des textures moches, ça rend moche » ; il refuse le lisse, le gris et le « très Minecraft » (ancien train, premier essai du cargo). Règle : `docs/visuel/REGLE_TEXTURES.md`
+  (image fine, matière vraie cuite, couleurs franches, usure logique, vitres transparentes avec un vrai intérieur derrière). Toujours un échantillon en gros plan validé avant de généraliser.
+- **Rester dans la direction artistique de Minecraft** (26/12, 18 h 20) : « faut garder le style Minecraft, surtout pour les zombies, sinon au pire on refait un jeu ». Personnages, zombies et soldats toujours en blocs, avec des
+  textures en pixels ; les zombies sculptés réalistes sont refusés, on garde ceux du jeu, dans la cinématique aussi. La finesse des images sert aux objets et aux décors, jamais à quitter ce style.
+- **Modèles 3D légers** (26/12) : « qu'il fasse vraiment pas laguer du tout » (train, avions, véhicules, navire). Une version de loin pour tout gros modèle, le nombre de faces annoncé à chaque lot, et le coût mesuré dans le vrai jeu avant toute mise en ligne.
 - Outils en main : grands à l'écran, tenus à deux mains, sous le panneau de quête (`GestesOutils`, généré par
   `modules/recolte/outils/outils_v2/gestes.py`).
 

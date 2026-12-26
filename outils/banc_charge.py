@@ -4,7 +4,7 @@ une mesure, un rapport. Rien ne touche au Ptero ni au site. Sert au workflow « 
 
     python outils/banc_charge.py preparer <dossier> [--plat] [--graine N] [--vue 6] [--simulation 4]
     python outils/banc_charge.py lancer <dossier> [--bots 100] [--chauffe 4] [--minutes 5] [--diag "..."]
-                                        [--scenario normal|connexions|teleportations] [--rythmes 8/0.85/4/25|off]
+                                        [--scenario normal|connexions|teleportations|arrivees] [--rythmes 8/0.85/4/25|off]
                                         [--regles "randomTickSpeed 0; ..."] [--ab] [--memoire auto|<Mo>]
                                         [--java <java 17>] [--rapport <dossier>] [--duree-max 50]
 
@@ -544,6 +544,11 @@ def mesurer(a, serveur, d, secondes, etiquette, res, c):
             c("bots pic spawn 10")
             c("bots pic borne 6")
         pics = tours * 3
+    elif a.scenario == "arrivees":
+        # 26/12, le cas cité par le propriétaire : cinquante joueurs partent de la borne en même temps et arrivent sur l'île ; une minute suivie à chaque fois
+        pics = max(1, secondes // 75)
+        for _ in range(pics):
+            c("bots pic borne 50")
     quoi = "mesure" if etiquette == "mesure" else "mesure " + etiquette
     res["etapes"].append("%s lancée pour %d s (%.0f s)" % (quoi, secondes, time.time() - res["t0"]))
     dire("%s lancée pour %d s" % (quoi, secondes))
@@ -583,6 +588,7 @@ def banc(a):
     (d / "logs").mkdir(exist_ok=True)
     gc_log = d / "logs" / "gc_banc.log"
     gc_log.unlink(missing_ok=True)
+    arrets_log(gc_log).unlink(missing_ok=True)
     tas = int(a.memoire) if str(a.memoire).isdigit() else memoire_auto()
     bots = max(1, min(200, a.bots))
     tuto = a.tuto if a.tuto >= 0 else (round(bots * 0.10) if bots >= 10 else 0)
@@ -629,6 +635,9 @@ def banc(a):
             info["tas_mo"] = tas
         opts = ["-Xms%dM" % tas, "-Xmx%dM" % tas] + AIKAR + [
             "-Xlog:gc:file=%s:timemillis,uptime:filecount=0" % gc_log.relative_to(d).as_posix(),
+            "-Xlog:safepoint:file=%s:timemillis,uptime:filecount=0" % arrets_log(gc_log).relative_to(d).as_posix(),
+            # nomme, dans console.log, le fil qui fait attendre un arrêt de Java plus de 40 ms (26/12 : une quarantaine en 12 min)
+            "-XX:+SafepointTimeout", "-XX:SafepointTimeoutDelay=40",
             "-Dheraliz.essai.sansAuthme=true", "-Dfile.encoding=UTF-8"]
         env = environnement(a.java)
         env["JDK_JAVA_OPTIONS"] = " ".join(opts)
@@ -777,8 +786,9 @@ def banc(a):
 RX_RETARD = re.compile(r"Can't keep up! Is the server overloaded\? Running (\d+)ms or (\d+) ticks behind")
 RX_ERREUR = re.compile(r"[/ ](ERROR|FATAL)\]")
 RX_EXCEPTION = re.compile(r"((?:[a-zA-Z_$][\w$]*\.)+[A-Z][\w$]*(?:Exception|Error))(?::\s*(.*))?")
-# -Xlog:gc:...:timemillis,uptime → « [1730479808123ms][12.345s] GC(5) Pause Young (Normal) ... 12.345ms »
-RX_PAUSE = re.compile(r"^\[(\d+)ms\]\[[\d.,]+s\].*Pause (\w+).*?([\d.,]+)ms\s*$")
+# -Xlog:gc:...:timemillis,uptime → « [12.345s][1730479808123ms] GC(5) Pause Young (Normal) ... 12.345ms » (Java écrit toujours
+# la durée de marche d'abord, quel que soit l'ordre demandé : l'autre ordre, attendu ici jusqu'au 26/12, ne trouvait rien)
+RX_PAUSE = re.compile(r"^(?:\[[\d.,]+s\])?\[(\d+)ms\](?:\[[\d.,]+s\])?.*Pause (\w+).*?([\d.,]+)ms\s*$")
 
 
 def journal(lignes):
@@ -823,6 +833,45 @@ def gc_pauses(fichier, debut_ms=None, fin_ms=None):
             if (debut_ms is None or t >= debut_ms) and (fin_ms is None or t <= fin_ms):
                 pauses.append((t, m.group(2), float(m.group(3).replace(",", "."))))
     return pauses
+
+
+def arrets_log(gc_log):
+    """Journal des arrêts de Java (26/12) : tous les moments où la machine Java fige le serveur, ramasse-miettes ou non."""
+    return gc_log.with_name("arrets_banc.log")
+
+
+# -Xlog:safepoint → « [12.345s][1730479808123ms] Safepoint "ICBufferFull", Time since last: 1 ns, Reaching safepoint: 2 ns, ...
+# At safepoint: 3 ns, Total: 4 ns » ; « Reaching » : attente du dernier fil, « At » : travail pendant l'arrêt
+RX_ARRET = re.compile(r'^(?:\[[\d.,]+s\])?\[(\d+)ms\](?:\[[\d.,]+s\])? Safepoint "(\w+)".*?Reaching safepoint: (\d+) ns,.*?Total: (\d+) ns')
+
+
+def arrets_java(fichier, debut_ms, fin_ms, seuil_ms=10.0):
+    """Arrêts de Java d'au moins seuil_ms entre deux heures : [(heure ms, cause, attente ms, total ms)], et le nombre d'arrêts en tout."""
+    longs, nombre = [], 0
+    if not fichier.exists():
+        return longs, None
+    for l in fichier.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = RX_ARRET.match(l)
+        if m and debut_ms <= int(m.group(1)) <= fin_ms:
+            nombre += 1
+            if int(m.group(4)) >= seuil_ms * 1e6:
+                longs.append((int(m.group(1)), m.group(2), int(m.group(3)) / 1e6, int(m.group(4)) / 1e6))
+    return longs, nombre
+
+
+def table_arrets(o, longs, nombre):
+    if nombre is None:
+        return
+    o += ["**Arrêts de Java** (le serveur entier figé) : %d pendant la mesure, dont %d de 10 ms ou plus." % (nombre, len(longs)), ""]
+    if longs:
+        o += ["| heure (UTC) | cause | attente du dernier fil, ms | arrêt entier, ms |", "|---|---|---|---|"]
+        for t, cause, attente, total in sorted(longs, key=lambda x: -x[3])[:15]:
+            o.append("| %s | %s | %.1f | %.1f |" % (time.strftime("%H:%M:%S", time.gmtime(t / 1000)), cause, attente, total))
+        o.append("")
+        mesure = sum(1 for x in longs if x[1] == "ThreadDump")
+        if mesure:
+            o += ["« ThreadDump » (%d fois) : arrêts demandés par le relevé du banc lui-même (`/diag profil`), pas par le jeu ; sans mesure, le serveur ne les a pas."
+                  % mesure, ""]
 
 
 def ok(b):
@@ -920,6 +969,8 @@ def finir(a, d, rapport, res, serveur, gc_log):
     r_banc, e_banc, ex_banc = journal(apres_done)
     if gc_log.exists():
         shutil.copy2(gc_log, rapport / "gc.log")
+    if arrets_log(gc_log).exists():
+        shutil.copy2(arrets_log(gc_log), rapport / "arrets.log")
     diag = d / "diag"
     debut_mesures = res["mesures"][0]["debut"] if res.get("mesures") else None
     rapports = nouveaux_rapports(diag, debut_mesures) if debut_mesures else []
@@ -1016,6 +1067,7 @@ def finir(a, d, rapport, res, serveur, gc_log):
         pauses = gc_pauses(gc_log, int(mm["debut"] * 1000), int(mm["fin"] * 1000))
         titre = "Ticks pendant la mesure" if len(res["mesures"]) == 1 else "Mesure %s" % mm["etiquette"]
         table_mesure(o, titre, jm, r_mesure, pauses)
+        table_arrets(o, *arrets_java(arrets_log(gc_log), int(mm["debut"] * 1000), int(mm["fin"] * 1000)))
     if len([m for m in res.get("mesures") or [] if m.get("mesure")]) == 2:
         A, B = res["mesures"][0]["mesure"], res["mesures"][1]["mesure"]
         o += ["### Essai A/B : %s" % ", ".join("`%s %s`" % r for r in info.get("regles") or []), "",
@@ -1133,7 +1185,7 @@ def finir(a, d, rapport, res, serveur, gc_log):
             o.append("")
     # ---- pics (scénarios connexions et téléportations), par mesure
     noms_pics = {"extraction": "extraction de groupe (vrai chemin de HeraliZ Extraction)", "spawn": "/spawn de joueurs de partout",
-                 "borne": "groupe qui part de la borne (fenêtre de 15 s)", "connexion": "une connexion"}
+                 "borne": "joueurs qui partent de la borne ensemble (fenêtre de 15 s, une minute à partir de vingt)", "connexion": "une connexion"}
     for mm in res.get("mesures") or []:
         pics = mm.get("pics") or []
         if not pics:
@@ -1151,6 +1203,11 @@ def finir(a, d, rapport, res, serveur, gc_log):
                 max(p.get("pire_ms", 0) for p in l), sum(p.get("avant_ms", 0) for p in l) / len(l)))
         o += ["", "Chaque pic : 20 ticks de référence, le déclenchement dans un tick (comme de vrais joueurs), puis 5 s (15 s "
               "pour la borne : compte à rebours, point cherché, arrivées ; « faits→arrivés ») mesurées tick par tick.", ""]
+        gros = [p for p in pics if p.get("n", 0) >= 20 and "chemins_ms_par_tick" in p]
+        if gros:
+            o += ["| arrivée en masse | arrivés | moyenne, ms | pire tick, ms (après le clic) | ticks de plus de 50 ms | chemins des zombies, ms par tick | chemins calculés | zombies à la fin |", "|---|---|---|---|---|---|---|---|"]
+            o += ["| %d | %s sur %s | %.1f | %.1f (%.1f s) | %d | %.2f | %d | %d |" % (k + 1, p.get("arrives", "?"), p["n"], p["moyenne_ms"], p["pire_ms"], p["pire_apres_ticks"] / 20, p["ticks_plus_de_50"], p["chemins_ms_par_tick"],
+                                                                                 p["chemins_calcules"], p["zombies_fin"]) for k, p in enumerate(gros)] + [""]
     if res.get("chauffe"):
         o += ["### Chauffe (une ligne par minute)", "", "| ms moyenne | 95 % | pire | zombies | tronçons | créés | bots |", "|---|---|---|---|---|---|---|"]
         for t in res["chauffe"]:
@@ -1251,7 +1308,7 @@ def main():
     la.add_argument("--commandes", type=int, default=120, help="secondes entre deux commandes d'un bot (0 : aucune)")
     la.add_argument("--rythmes", default=RYTHMES_DEFAUT,
                     help="morts/connexions/voyages par minute pour 150 joueurs, puis %% du temps en combat ; off : comme avant")
-    la.add_argument("--scenario", choices=("normal", "connexions", "teleportations"), default="normal")
+    la.add_argument("--scenario", choices=("normal", "connexions", "teleportations", "arrivees"), default="normal")
     la.add_argument("--regles", default="", help="règles de jeu changées dans tous les mondes, séparées par ; (ex. « randomTickSpeed 0 »)")
     la.add_argument("--ab", action="store_true", help="avec --regles : une mesure sans, puis une mesure avec")
     la.add_argument("--chauffe", type=float, default=4, help="minutes de chauffe au moins")

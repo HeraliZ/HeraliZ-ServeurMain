@@ -57,6 +57,11 @@ import java.util.concurrent.CompletableFuture;
  *     <li>{@code {"maintenir": ["key.forward", "key.jump"], "ticks": 20}} : une ou plusieurs touches tenues ;
  *     {@code {"position": "nom"}} : position, pose et appui du joueur dans le journal ; {@code {"plan": "ramp",
  *     "rotation": 0}} : pièce choisie dans la roue du plan de construction ;</li>
+ *     <li>(26/12) {@code {"attendre_niveau": 3, "max": 1200}} : jusqu'à ce que le niveau d'expérience du joueur atteigne ce nombre (0 : revienne à zéro) ; le banc
+ *     ({@code /bots zombies jouer}) s'en sert pour dire à celui qui filme où en est l'essai ;</li>
+ *     <li>(26/12) {@code {"redemander": "event convoi essai patrouille 19 train", "toutes_les": 600, "jusqua": "^chat< .*est entrée", "max": 12000}} : commande de la
+ *     console (comme « console »), tapée de nouveau toutes les 600 ticks jusqu'à ce qu'une ligne du journal du joueur, venue après elle, réponde au motif ; au bout de
+ *     {@code max}, une ligne « redemande en vain » et le script continue ;</li>
  *     <li>{@code {"attendre": 40}} ; {@code {"attendre_ecran": "EcranBoutique", "max": 100}} : jusqu'à ce que l'écran ouvert
  *     ait ce nom de classe ;</li>
  *     <li>(23/12, vrai jeu automatique de GitHub : {@code outils/jeu_essai.py}) {@code {"console": "tp @j 0 80 0"}} : commande
@@ -69,6 +74,12 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"mesurer": "nom", "secondes": 10}} : durée de chaque image pendant ce temps, faces et pixels calculés ({@link Mesure}) ;
  *     {@code {"decouper": "nom", "images": 15}} : ce que peint et coûte chaque morceau d'une image, interface comprise ({@link Decoupe}) ;
  *     {@code {"comparer": "nom", "avant": ["ordre"]}} : la même image dessinée des deux façons, comparées point par point ({@link Comparer}) ;
+ *     {@code {"peindre": false}} : plus rien n'est peint, il reste le travail du fil de rendu ({@link SansPeinture}) ; {@code {"acoups": "nom", "secondes": 60}} : les
+ *     images trop longues et leur cause ({@link Acoups}) ; {@code {"creations": "nom", "secondes": 15}} : qui crée de la mémoire ({@link Creations}) ;
+ *     {@code {"verifier": "nom", "secondes": 4, "avant": ["caches"], "tourner": true}} : chaque image dessinée des deux façons et comparée ({@link Verifier}) ;
+ *     {@code {"caches_allumes": true}} : murs qui cachent, quel que soit le réglage du serveur ; {@code {"exiger_caches": 20}} : arrête tout s'ils cachent moins de morceaux ;
+ *     {@code {"caches": "nom"}} : morceaux de carte laissés de côté derrière des murs, et durée du dernier calcul ;
+ *     {@code {"illimite": true}} : sans la limite d'images par seconde du profil graphique ;
  *     {@code {"envois": "nom"}} : ce qu'une image envoie à la carte graphique, et pour quoi ({@link Envois}) ; {@code {"fenetre": [960, 540]}} : taille de la
  *     fenêtre ; {@code {"legers": "nom"}} : quels objets font les faces autour du joueur, par version (noyau) ;
  *     {@code {"embarquer": true}} : trois passants de la foule dans le véhicule le plus proche ; {@code "balles": 30} avec « comparer » : balles traçantes des
@@ -128,6 +139,12 @@ public final class Script {
     private static int appuiTicks;
     private static java.lang.reflect.Method souris;
     private static String ecranAttendu;
+    private static int niveauAttendu = -1;
+    /** Étape « redemander » : commande tapée de nouveau de temps en temps tant que {@code jusqua} n'est pas venu dans le journal. */
+    private static String redemande;
+    private static java.util.regex.Pattern jusqua;
+    private static boolean jusquaVu;
+    private static int redemandeTous, redemandeDans;
     private static CompletableFuture<Void> rechargement;
     private static List<String> packsDepart;
     private static boolean tirs, conduite, gestes;
@@ -169,6 +186,26 @@ public final class Script {
             ecranAttendu = null;
             attente = 0;
         }
+        if (niveauAttendu >= 0) {
+            int n = mc.player.experienceLevel;
+            boolean la = niveauAttendu == 0 ? n == 0 : n >= niveauAttendu;
+            if (!la && attente-- > 0) return;
+            if (!la) journal(mc, "niveau attendu jamais vu : " + niveauAttendu + " (niveau " + n + ")");
+            niveauAttendu = -1;
+            attente = 0;
+        }
+        if (jusqua != null) {
+            if (!jusquaVu && attente-- > 0) {
+                if (redemandeDans-- <= 0) {
+                    redemandeDans = redemandeTous;
+                    journal(mc, "console> " + redemande);
+                }
+                return;
+            }
+            if (!jusquaVu) journal(mc, "redemande en vain : " + redemande + " (jamais vu : " + jusqua + ")");
+            jusqua = null;
+            attente = 0;
+        }
         if (attente > 0) {
             attente--;
             return;
@@ -184,7 +221,9 @@ public final class Script {
         gestes = false;
         if (Mesure.active() || Decoupe.active() || Comparer.actif() || Envois.actif()) return;   // étapes « mesurer », « decouper » et « comparer »
         if (Travelling.actif()) return;         // film en cours (étape « travelling »)
-        JsonObject o = etapes.get(index++);
+        JsonObject o = etapes.get(index);
+        if (Verifier.actif() && (o.has("fin") || o.has("verifier") || o.has("mesurer"))) return;   // une comparaison en cours va jusqu'au bout avant la suivante, une mesure ou la fin
+        index++;
         try {
             jouer(mc, o);
         } catch (RuntimeException ex) {
@@ -306,6 +345,16 @@ public final class Script {
             mc.resizeDisplay();
         } else if (o.has("attendre")) {
             attente = o.get("attendre").getAsInt();
+        } else if (o.has("attendre_niveau")) {
+            niveauAttendu = o.get("attendre_niveau").getAsInt();
+            attente = o.has("max") ? o.get("max").getAsInt() : 1200;
+        } else if (o.has("redemander")) {
+            redemande = o.get("redemander").getAsString();
+            redemandeTous = o.has("toutes_les") ? o.get("toutes_les").getAsInt() : 600;
+            redemandeDans = 0;
+            jusquaVu = false;
+            attente = o.has("max") ? o.get("max").getAsInt() : 12_000;
+            jusqua = java.util.regex.Pattern.compile(o.get("jusqua").getAsString());
         } else if (o.has("attendre_ecran")) {
             ecranAttendu = o.get("attendre_ecran").getAsString();
             attente = o.has("max") ? o.get("max").getAsInt() : 100;
@@ -361,6 +410,46 @@ public final class Script {
             Foule.nomsForces = o.get("noms").getAsBoolean();
             journal(mc, "noms : " + Foule.constat);
             Foule.constat = null;
+        } else if (o.has("peindre")) {
+            SansPeinture.regler(mc, !o.get("peindre").getAsBoolean());
+        } else if (o.has("illimite")) {
+            // sans la limite d'images par seconde du profil graphique, puis avec
+            mc.getWindow().setFramerateLimit(o.get("illimite").getAsBoolean() ? 260 : mc.options.framerateLimit().get());
+        } else if (o.has("creations")) {
+            // le script continue pendant la mesure (faire suivre d'une attente)
+            Creations.lancer(mc, o.get("creations").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 15, s -> journal(mc, s));
+        } else if (o.has("acoups")) {
+            // le script continue pendant la mesure (faire suivre d'une course, puis d'une attente)
+            Acoups.lancer(mc, o.get("acoups").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 30, s -> journal(mc, s));
+        } else if (o.has("verifier")) {
+            // le script continue pendant la comparaison (faire suivre d'une course, ou d'une attente)
+            Verifier.lancer(o.get("verifier").getAsString().replaceAll("[^a-zA-Z0-9_-]", "_"), textes(o.getAsJsonArray("avant")), o.has("secondes") ? o.get("secondes").getAsInt() : 4,
+                    o.has("tourner") && o.get("tourner").getAsBoolean(), o.has("neuf_dabord") && o.get("neuf_dabord").getAsBoolean(),
+                    o.has("routes_libres") && o.get("routes_libres").getAsBoolean(), s -> journal(mc, s));
+        } else if (o.has("caches_allumes")) {
+            // murs qui cachent, quel que soit le réglage du serveur ; ensuite « basculer » : ["caches"] les coupe
+            Cacher.caches = o.get("caches_allumes").getAsBoolean();
+            Cacher.bascules(List.of());
+        } else if (o.has("exiger_caches")) {
+            int n = Verifier.caches("ecartes");
+            journal(mc, "exiger_caches : " + n + " morceaux du champ laissés de côté, " + o.get("exiger_caches").getAsInt() + " attendus au moins");
+            if (n < o.get("exiger_caches").getAsInt()) {
+                // la suite ne prouverait rien : on s'arrête tout de suite
+                try {
+                    journal(mc, "ECHEC, script arrete : " + Class.forName("fr.heralisz.utils.ambiance.Caches").getMethod("etat").invoke(null));
+                } catch (ReflectiveOperationException | LinkageError ex) {
+                    journal(mc, "ECHEC, script arrete : " + ex);
+                }
+                index = etapes.size();
+                mc.stop();
+                return;
+            }
+        } else if (o.has("caches")) {
+            try {
+                journal(mc, "caches " + o.get("caches").getAsString() + " : " + Class.forName("fr.heralisz.utils.ambiance.Caches").getMethod("etat").invoke(null));
+            } catch (ReflectiveOperationException | LinkageError ex) {
+                journal(mc, "caches : " + ex);
+            }
         } else if (o.has("envois")) {
             Envois.lancer(o.get("envois").getAsString(), s -> journal(mc, s));
         } else if (o.has("fenetre")) {
@@ -399,6 +488,15 @@ public final class Script {
             // {"reglage_recu": "monterArmeEnMain", "valeur": true} : réglage vrai/faux de heraliz_affichage-server.toml, comme si le serveur l'avait envoyé à ce joueur
             try {
                 Class.forName("fr.heraliz.noyau.AffichageConfig").getField(o.get("reglage_recu").getAsString()).setBoolean(null, o.get("valeur").getAsBoolean());
+            } catch (ReflectiveOperationException ex) {
+                journal(mc, "réglage impossible : " + ex);
+            }
+        } else if (o.has("ghillies")) {
+            // {"ghillies": [false, false]} : intégrale par-dessus le casque et le gilet, mèches qui balancent (heraliz_armory-common.toml), comme si le serveur l'avait envoyé
+            JsonArray a = o.getAsJsonArray("ghillies");
+            try {
+                Class.forName("fr.heraliz.armory.armor.ReglagesArmurerie").getMethod("definirGhillies", boolean.class, boolean.class).invoke(null, a.get(0).getAsBoolean(), a.get(1).getAsBoolean());
+                journal(mc, "ghillies : " + a);
             } catch (ReflectiveOperationException ex) {
                 journal(mc, "réglage impossible : " + ex);
             }
@@ -756,6 +854,7 @@ public final class Script {
 
     private static void journal(Minecraft mc, String ligne) {
         LOG.info("[capture] {}", ligne);
+        if (jusqua != null && !ligne.startsWith("console> ") && jusqua.matcher(ligne).find()) jusquaVu = true;
         try {
             Path f = mc.gameDirectory.toPath().resolve("capture").resolve("journal.txt");
             Files.createDirectories(f.getParent());

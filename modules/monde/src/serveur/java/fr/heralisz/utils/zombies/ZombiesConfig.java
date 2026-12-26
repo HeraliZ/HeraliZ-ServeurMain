@@ -20,7 +20,9 @@ public final class ZombiesConfig {
     public static final ForgeConfigSpec.DoubleValue IA_CHEMINS;
     // budget et partage des chemins (voir CheminsZombies), niveaux d'IA selon la distance (IaZombies)
     public static final ForgeConfigSpec.IntValue CHEMINS_BUDGET, LOD_PROCHE, LOD_MOYEN, LOD_SOMMEIL;
-    public static final ForgeConfigSpec.BooleanValue CHEMINS_PARTAGE;
+    public static final ForgeConfigSpec.BooleanValue CHEMINS_PARTAGE, CHEMINS_PRECIS, TERRAIN_PRECIS, CHEMINS_LEGERS, CEDER, ATTENDRE;
+    public static final ForgeConfigSpec.DoubleValue RECHERCHE_LARGE, NAGE, CALCUL_MAX_MS;
+    public static final ForgeConfigSpec.IntValue EAU_REFUGE;
     public static final ForgeConfigSpec.DoubleValue CHEMINS_BUDGET_MS;
     // chemin gardé vers une cible loin ou hors d'atteinte (voir NavigationZombie), Zombie Awareness (SensAwareness)
     public static final ForgeConfigSpec.IntValue CHEMIN_PRES, ATTENTE_MOYEN, ATTENTE_LOIN, ATTENTE_BLOQUE;
@@ -36,10 +38,13 @@ public final class ZombiesConfig {
     // peuplement (voir Peuplement et ReservesZombies)
     public static final ForgeConfigSpec.BooleanValue PEUPLEMENT, PEUPLEMENT_REGLE, PEUPLEMENT_BOTS, TEST_VUE;
     public static final ForgeConfigSpec.IntValue PEUPLEMENT_INTERVALLE, PEUPLEMENT_RETRAIT, PEUPLEMENT_MAX, SECTEUR, CAP_NATURE, CAP_VILLE,
-            APPARITION_MIN, APPARITION_MAX, ECART_JOUEUR, ECART_INTERIEUR, VUE_PORTEE, MAX_AUTOUR, MAX_AUTOUR_RAYON, EXTRACTION_RAYON,
+            ESSAIS, APPARITION_MIN, APPARITION_MAX, DEVANT_MIN, AFFICHAGE, ECART_JOUEUR, ECART_INTERIEUR, VUE_PORTEE, VUE_TOUR, MAX_AUTOUR, MAX_AUTOUR_RAYON, EXTRACTION_RAYON,
             EXTRACTION_VIDE;
-    public static final ForgeConfigSpec.DoubleValue PEUPLEMENT_NUIT, PEUPLEMENT_HORS_VUE, PEUPLEMENT_TICK_MAX, CHANCE_ESSAI, CAP_PAR_VALEUR,
+    public static final ForgeConfigSpec.DoubleValue PEUPLEMENT_NUIT, PEUPLEMENT_HORS_VUE, PEUPLEMENT_DEVANT, PEUPLEMENT_TICK_MAX, CHANCE_ESSAI, CAP_PAR_VALEUR,
             REGEN_NATURE, REGEN_VILLE, EXTRACTION_FACTEUR;
+    // rôdeur (voir RodeurZombies)
+    public static final ForgeConfigSpec.BooleanValue RODEUR;
+    public static final ForgeConfigSpec.IntValue RODEUR_DELAI, RODEUR_SEJOUR, RODEUR_MIN, RODEUR_MAX, RODEUR_TRAJET, RODEUR_ENSEMBLE;
     // bruit et sang (voir StimuliZombies)
     public static final ForgeConfigSpec.BooleanValue STIMULI;
     public static final ForgeConfigSpec.IntValue STIMULUS_TIR, STIMULUS_TIR_SILENCIEUX, STIMULUS_EXPLOSION, STIMULUS_SANG, STIMULUS_MAX,
@@ -95,6 +100,29 @@ public final class ZombiesConfig {
                 .defineInRange("chemins_budget", 40, 0, 10000);
         CHEMINS_PARTAGE = b.comment("Un zombie qui vise la même case qu'un autre, à 4 blocs de lui, dans la seconde, reprend son chemin au lieu",
                 "d'en recalculer un (une horde qui suit un joueur ne calcule qu'un chemin).").define("chemins_partage", true);
+        CHEMINS_PRECIS = b.comment("26/12 : un chemin repris d'un voisin est rejoint a son point le plus avance que le zombie atteint vraiment (plus",
+                        "de demi-tour vers le debut du chemin, ni a travers une cloture ou un plancher), et la poursuite en ligne droite",
+                        "tient compte de la largeur du corps (plus de zombie qui pousse contre un coin). false : comme avant.")
+                .define("chemins_precis", true);
+        TERRAIN_PRECIS = b.comment("26/12 : le chemin fait le tour des objets que Minecraft prend pour du vide (bancs, tables, barricades, conteneurs, epaves),",
+                        "et le zombie saute les marches de couches de 0,625 a 0,875 bloc au lieu de rester contre la pente. false : comme avant.")
+                .define("terrain_precis", true);
+        CHEMINS_LEGERS = b.comment("26/12 : une recherche de chemin ne relit plus les 26 cases autour de chaque case (feu, cactus, bord de l'eau), la moitie",
+                        "de son temps. Un zombie n'entre toujours ni dans le feu ni dans un cactus, mais peut passer a cote. false : comme avant.")
+                .define("chemins_legers", true);
+        CEDER = b.comment("26/12 : deux zombies coinces de front dans une porte se cedent le passage. false : comme avant.").define("ceder_passage", true);
+        ATTENDRE = b.comment("26/12 : devant une cible hors d'atteinte (base fermee, toit), un zombie rendu au plus pres attend sur place, tourne vers elle, au lieu",
+                        "de pietiner. false : comme avant.").define("attendre_au_plus_pres", true);
+        RECHERCHE_LARGE = b.comment("26/12 : quand un chemin n'atteint pas sa cible, une recherche tant de fois plus large (Minecraft : 1.0), au plus une tous",
+                        "les 5 ticks sur tout le serveur, dans le meme budget de temps ; son chemin sert a toute la horde. 0 : jamais (comme avant).")
+                .defineInRange("recherche_large", 3.0, 0.0, 8.0);
+        NAGE = b.comment("26/12 : vitesse dans l'eau (Minecraft : 1.0 ; mesure : 0,35 bloc par seconde pour un marcheur, contre 1,9 sur le sable).",
+                        "Lu a l'arrivee de chaque zombie.").defineInRange("nage", 1.0, 0.1, 5.0);
+        EAU_REFUGE = b.comment("26/12 : zombies arretes au bord (eteint : le proprietaire garde l'eau comme avant). Joueur dans l'eau, avec au moins tant de blocs d'eau entre le bord et lui :",
+                        "les zombies l'attendent au bord. Moins loin du bord : ils y vont comme avant, tres lentement. 0 : ils entrent toujours dans l'eau.")
+                .defineInRange("eau_refuge", 0, 0, 32);
+        CALCUL_MAX_MS = b.comment("26/12 : une recherche de chemin s'arrete a ce temps de vrai travail (ms) et rend le meilleur bout de chemin trouve ; le zombie",
+                        "le suit et cherche la suite plus tard. 0 : sans borne (comme avant).").defineInRange("calcul_max_ms", 4.0, 0.0, 50.0);
         LOD_PROCHE = b.comment("Niveaux d'IA selon le joueur le plus proche : jusqu'à lod_proche blocs, IA complète (objectifs revus tous les",
                         "3 ticks comme Minecraft, chemins complets) ; jusqu'à lod_moyen, ia_chemins ; jusqu'à lod_sommeil,",
                         "objectifs tous les 20 ticks et chemins quatre fois plus courts ; au-delà, endormi (objectifs toutes les 2 s, plus de",
@@ -163,6 +191,8 @@ public final class ZombiesConfig {
         REGEN_NATURE = b.comment("Minutes pour qu'une place de la reserve d'un secteur revienne (un zombie tue), hors des villes...")
                 .defineInRange("regen_nature_minutes", 8.0, 0.1, 1440.0);
         REGEN_VILLE = b.comment("... et en ville.").defineInRange("regen_ville_minutes", 5.0, 0.1, 1440.0);
+        ESSAIS = b.comment("Endroits essayes au plus a chaque fois (26/12 : etait fixe a 3). Un endroit a la vue d'un joueur ou dans un lieu plein est refuse :",
+                        "plus d'essais, moins de fois sans zombie ; jamais plus d'un zombie a la fois, ni plus de places dans un lieu.").defineInRange("essais", 5, 1, 12);
         APPARITION_MIN = b.comment("Distance d'apparition au joueur qui la provoque, au moins (blocs)...").defineInRange("apparition_min", 32, 8, 128);
         APPARITION_MAX = b.comment("... et au plus (rester sous la distance de simulation).").defineInRange("apparition_max", 72, 8, 160);
         ECART_JOUEUR = b.comment("Jamais a moins de tant de blocs d'un joueur, quel qu'il soit.").defineInRange("ecart_joueur", 28, 0, 128);
@@ -170,8 +200,20 @@ public final class ZombiesConfig {
                 .defineInRange("ecart_interieur", 40, 0, 256);
         TEST_VUE = b.comment("Jamais d'apparition a un endroit qu'un joueur voit (rayon tire depuis ses yeux vers la tete et les pieds).")
                 .define("test_vue", true);
-        VUE_PORTEE = b.comment("Portee du test de vue (blocs).").defineInRange("vue_portee", 96, 16, 256);
+        VUE_PORTEE = b.comment("Portee du test de vue (blocs).").defineInRange("vue_portee", 54, 16, 256);
+        VUE_TOUR = b.comment("26/12 : en deca de tant de blocs, jamais d'apparition a un endroit qu'un joueur verrait en tournant la tete (son jeu affiche",
+                        "les zombies jusqu'a affichage : mettre deux blocs de plus). 0 : comme avant, seulement ce qu'il a devant lui.")
+                .defineInRange("vue_tour", 50, 0, 96);
         PEUPLEMENT_HORS_VUE = b.comment("Part des essais faits derriere ou sur les cotes du joueur.").defineInRange("part_hors_vue", 0.8, 0.0, 1.0);
+        PEUPLEMENT_DEVANT = b.comment("26/12 : part des essais faits DEVANT un joueur qui marche, la ou il va (40 degres de chaque cote), a devant_min",
+                        "blocs au moins : son jeu n'affiche un zombie qu'a affichage blocs,",
+                        "il ne peut donc pas le voir apparaitre. Le reste des essais : comme avant. 0 : comme avant (il les laissait derriere lui).")
+                .defineInRange("part_devant", 0.6, 0.0, 1.0);
+        DEVANT_MIN = b.defineInRange("devant_min", 54, 16, 160);
+        AFFICHAGE = b.comment("26/12 : jusqu'a combien de blocs le jeu d'un joueur affiche les zombies du peuplement (eux seuls). 0 : comme les autres monstres,",
+                        "38 blocs (spigot.yml 48, entity-broadcast-range-percentage 80 %). Plus loin : plus de paquets ; mettre aussi devant_min et vue_portee",
+                        "six blocs au-dela, vue_tour deux. Au-dela de 50, le profil Performance des joueurs ne les dessine plus.")
+                .defineInRange("affichage", 48, 0, 96);
         MAX_AUTOUR = b.comment("Rien de neuf si deja tant de zombies HeraliZ a moins de max_autour_rayon blocs du joueur.")
                 .defineInRange("max_autour", 14, 0, 200);
         MAX_AUTOUR_RAYON = b.defineInRange("max_autour_rayon", 48, 16, 160);
@@ -189,6 +231,17 @@ public final class ZombiesConfig {
                 "(la carte de construction l'avait a false).").define("suivre_doMobSpawning", false);
         PEUPLEMENT_BOTS = b.comment("true : les bots de charge (/bots) attirent aussi des zombies.").define("bots", false);
         b.pop();
+        b.comment("Rodeur (26/12, choix du proprietaire) : quand un joueur reste au meme endroit sans croiser aucun zombie, un seul de ceux deja la vient",
+                "flaner pres de lui, sans le viser. Jamais un zombie de plus, ni plus fort, ni plus rapide ; jamais pour un joueur en vehicule, dans",
+                "une base, une zone VIP ou pres d'une extraction ouverte.").push("rodeur");
+        RODEUR = b.define("actif", true);
+        RODEUR_DELAI = b.comment("Secondes sans zombie a moins de 24 blocs en vue libre avant qu'il parte.").defineInRange("sans_zombie_secondes", 150, 20, 3600);
+        RODEUR_SEJOUR = b.comment("Le joueur est « reste au meme endroit » tant qu'il ne sort pas d'un cercle de tant de blocs.").defineInRange("rayon_sejour", 24, 4, 128);
+        RODEUR_MIN = b.comment("Il vient a cette distance du joueur, au moins (blocs)...").defineInRange("distance_min", 12, 4, 64);
+        RODEUR_MAX = b.comment("... et au plus.").defineInRange("distance_max", 16, 4, 64);
+        RODEUR_TRAJET = b.comment("Secondes au plus pour venir ; apres, il redevient un zombie ordinaire.").defineInRange("trajet_max_secondes", 60, 5, 600);
+        RODEUR_ENSEMBLE = b.comment("Rodeurs en route au plus en meme temps, sur toute la carte.").defineInRange("ensemble_max", 20, 0, 200);
+        b.pop();
         b.comment("Bruit et sang (25/10) : tirs, explosions et joueurs blesses attirent les zombies HeraliZ proches qui n'ont pas de",
                 "cible (ils vont voir). Un seul calcul au moment du bruit, jamais a chaque tick ; tirs d'un meme tireur une fois par",
                 "seconde au plus.").push("stimuli");
@@ -196,8 +249,8 @@ public final class ZombiesConfig {
         STIMULUS_TIR = b.comment("Rayon (blocs) d'un tir sans silencieux.").defineInRange("tir", 80, 0, 256);
         STIMULUS_TIR_SILENCIEUX = b.comment("Rayon d'un tir avec silencieux.").defineInRange("tir_silencieux", 16, 0, 256);
         STIMULUS_EXPLOSION = b.comment("Rayon d'une explosion.").defineInRange("explosion", 96, 0, 256);
-        STIMULUS_SANG = b.comment("Rayon de l'odeur du sang d'un joueur blesse (toutes les 3 s au plus par joueur).")
-                .defineInRange("sang", 14, 0, 64);
+        STIMULUS_SANG = b.comment("Rayon de l'odeur du sang d'un joueur blesse (toutes les 3 s au plus par joueur). 0 : aucune (choix du proprietaire, 26/12).")
+                .defineInRange("sang", 0, 0, 64);
         STIMULUS_MAX = b.comment("Zombies au plus attires par un meme bruit.").defineInRange("max_zombies", 16, 1, 200);
         STIMULUS_PAR_TICK = b.comment("01/11 : zombies lances vers un bruit au plus par tick (les autres partent aux ticks suivants, 2 s au plus ;",
                         "avant : jusqu'a max_zombies calculs de chemin dans le meme tick, plus de 10 ms par tir vu dans le journal).")

@@ -205,6 +205,7 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
 
 | Largage public (25/10) | 8 au clan du premier qui ouvre la caisse | 3 par clan et par jour ; lancé par le staff : sans points sauf `avec_points` | `evenements` · `Largage` |
 | Hélicoptère abattu (25/10, rien testé en jeu) | aucun par lui-même : 12 à la revente de sa boîte noire (`objet_boite_noire_helico`) | 2 par clan et par jour ; lancé par le staff : boîte noire « essai » (sans points) sauf `avec_points` | `evenements` · `Helico` |
+| Cargo en mer (26/12, rien testé en jeu) | mallette de la passerelle 10, autres caisses 4 chacune, garde tué 0,25 | partagé selon le temps de tenue ; par clan et par jour : 2 mallettes, 6 caisses, 2 cargos pour les gardes (12 au plus par cargo) ; lancé par le staff : sans points sauf `avec_points` | `evenements` · `Escale` |
 
 **Ne rapporte rien aujourd'hui** :
 - le **largage d'une frappe aérienne demandée par un joueur** (jumelles) : sa caisse n'est pas un coffre T7 de HeraliZ
@@ -319,6 +320,23 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   loin suit la même position (il baisse avec la distance, jusqu'à ~260 blocs). Le dessin ne coûte pas plus que celui de
   l'entité (rien de plus alloué à l'image). Un hélicoptère vu de loin ne peut pas être touché (ses morceaux n'existent que
   là où l'entité est envoyée).
+- **Dessin** (26/12) : hélicoptère, épave, avions des frappes, cargo du largage et munitions sont écrits par
+  `modules/monde/outils/aeronefs/` (`helicoptere.py`, `epave.py`, `avion_attaque.py`, `avion_cargo.py`, `munitions.py`, `ombres.py` ;
+  `controle.py` compare leurs cotes à celles du serveur : canons, moteurs, zones touchables, points d'emport) et dessinés par la carte graphique
+  (`airstrike/client/gpu`, version légère de loin). Explosions, feux et fumées : une seule nuée de particules, un seul dessin par image
+  (`client/fx/Nuee`, recettes dans `Recettes`, image `effets.py`) ; un nouvel événement s'en sert tel quel : `Recettes.explosion`, `flamme`,
+  `fumeeDeFeu`, `Traces.brulure`. Une fumée cachée derrière une autre n'est pas dessinée. Au plus 2 500 faces de près et 600 de loin par appareil (les générateurs s'arrêtent au-delà). Après tout
+  changement de la nuée ou de l'écran de fumée : `opacite.py <dossier>` (0 cas moins opaque exigé : il cache des joueurs) et l'aperçu par le vrai programme `effets_apercu.py`.
+  Une bombe passe par l'explosion de Minecraft (dégâts, recul) : son image et son bruit sont sautés chez le joueur (`ExplosionFrappeMixin`), donc envoyer l'impact AVANT l'explosion.
+  Dans la fumée, le brouillard (`CloudFog`) prend le relais des bouffées : il doit être fermé avant qu'elles s'éteignent (`FERME`). Un joueur en survie y est aussi aveuglé
+  (`smokeBlinds`), sauf derrière un mur ou à l'abri dans une base : juger la vue en survie, jamais seulement en spectateur.
+  Écran de fumée et gaz : au-delà d'environ un écran et demi peint, dessinés en demi-taille (`client/gpu/DemiEcran`, `fumee_demi` de `heraliz_affichage-server.toml`), puis reposés
+  d'après la profondeur ; prévu pour l'explosion de la cinématique et l'épave, pas branché. Contrôle des bords : `gl.py` (`demi`), essai `ci_fumee_demi.json`.
+  `/appareils carte|fumee|modeles|leurres|demi|anciennes|compte|figer|anneau oui|non` (chez un joueur ; sauf `carte`, seulement en créatif ou en spectateur ; `anciennes` : les fumées
+  d'avant le 26/12, `compte` : ce que la nuée envoie, au journal ; `figer` : tout s'arrête net, pour comparer deux dessins du même instant, essai `ci_fumee_fige.json` ;
+  `anneau` : le brouillard de la fumée d'avant le 26/12 au soir, qui laissait voir à treize blocs à cinq blocs du centre, essai `ci_fumee_anneau.json`) :
+  ancien dessin par le processeur, ou mesure avec et sans ; essais : `ci_helico_1.json`, `ci_helico_2.json`, `ci_frappes_2.json` (photos), `ci_frappes_3.json` (durées), `ci_ecran.json` (fumée et gaz de près), `ci_fumee_ancienne.json`
+  (ancienne fumée contre nouvelle, même partie, même machine : seule comparaison sûre).
 - **Carte M** : tous les joueurs de la carte voient l'hélicoptère en direct (pictogramme vu de dessus, tourné dans son
   sens de vol, rouge orangé, halo qui pulse) et l'épave tant qu'elle est là (pictogramme ambre), au-dessus des
   extractions ; infobulles « Hélicoptère militaire · abats-le pour récupérer sa boîte noire » et « Épave d'hélicoptère ·
@@ -350,7 +368,7 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   moins jusqu'au bord (rayon **4,5**), multipliés par la part visible du corps (le calcul des explosions de Minecraft :
   derrière un mur ou sous un toit, rien) ; armure contre les explosions comprise (type de dégâts `airstrike:helico_roquette`,
   dans `is_explosion`) ; petit recul ; **seulement ses agresseurs** debout et en survie ; aucun bloc cassé, aucun feu.
-  Chez le joueur : la roquette (missile du modèle des munitions des frappes, sans nouveau modèle), sa flamme, sa traînée
+  Chez le joueur : la roquette (pièce `roquette` du modèle des munitions), sa flamme, sa traînée
   de fumée, le « whoosh » du napalm au départ, et l'explosion des frappes (petite) à l'impact. Les roquettes en vol finissent
   leur vol si l'hélicoptère est abattu ; une roquette qui sort de la zone chargée disparaît (jamais de chargement).
 - **Rage** (19/11, demande du propriétaire : « plus il a peu de vie, plus il attaque vite et longtemps ») : en proportion
@@ -362,7 +380,8 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   feuillage, plat à 3 blocs près sur 9 × 9, 3 blocs pleins sous la surface au centre et aux 4 coins, surface à ±3 blocs de
   la hauteur médiane d'un anneau à 12 blocs (jamais un toit), tronçons déjà chargés, loin des bases (24), du point
   d'apparition (64) et des zones VIP ; zones VIP ou bases illisibles : point REFUSÉ, une ligne au journal, nouvelle lecture
-  plus tard. Chute scénarisée de 5 à 8 s (spirale, rotation, descente qui accélère ; le bruit du rotor au loin s'arrête) ;
+  plus tard. Chute scénarisée de 5 à 8 s (spirale, rotation, descente qui accélère ; le bruit du rotor au loin s'arrête ; 26/12 : le rotor de queue
+  saute, des morceaux se détachent, le nez touche 4 blocs avant le point de crash et laboure le sol jusqu'à lui) ;
   impact : explosion sans casse, petits dégâts tout près, bruit pour les zombies ; épave en feu 2 min à 3 min 30 (zone
   `NAPALM` sans bloc de feu, fumée noire `MARKER`) ; épave et fumée retirées 15 min après le feu (heures de jeu absolues,
   vérifiées même quand l'épave ne tourne pas). Aucun point valide : explosion en l'air, boîte noire posée sur le dernier
@@ -429,36 +448,113 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   encaissement.
 - **Complexité** : moyenne. **Priorité** : 4.
 
-### 4.6 Cargo en mer (comme le « Cargo Ship » de Rust)
-- **But** : un gros événement de clan en mer, visible de loin.
-- **Déroulement** : un navire entre par le bord de la carte, jette l'ancre au large ; on l'aborde en barque ou à la nage
-  (échelles sur la coque) ; des caisses verrouillées s'ouvrent après un temps passé à les **tenir** ; le navire repart
-  au bout de 20 à 30 min avec ce qui reste à bord.
-- **Points** : partagés selon le temps tenu près des caisses + coffres T7 + objet d'événement (« Manifeste du cargo »).
-- **Existe** : la **même logique que le train** : un objet qui n'est pas fait de blocs, calculé des deux côtés d'après
-  l'heure, sur lequel on marche et où les balles s'arrêtent (`train/`, `BallesTrain`, voyageurs).
-- **Manque** : modèle du navire (**rendus d'abord**), trajet en mer, marche à bord adaptée (pont, coursives, échelles),
-  caisses à tenir, tests de performance.
-- **Complexité** : élevée. **Priorité** : 5.
+### 4.6 Cargo en mer « BELCOURT » — **codé le 26/12** (rien testé en jeu par les propriétaires)
+- **But** : un lieu qui vient de la mer. Un cargo de 108 blocs entre par le bord de la carte, corne de brume, longe la côte, jette l'ancre à une centaine de blocs du rivage, reste
+  20 minutes, repart. On y va à la nage ou en barque, on monte par les échelles de corde de la coque.
+- **À bord** : pont et conteneurs, gaillard, deux cales, salle des machines, cabines, réfectoire, infirmerie, radio, passerelle. **Cinq caisses verrouillées à tenir** : mallette T7 de la
+  passerelle (4 min), conteneur T6 de la cale avant et caisson T6 des machines (2 min 30), caisses T5 du pont et du gaillard (1 min 30) ; quatre conteneurs T5 ouverts à tous.
+- **Tenir une caisse** : rester à côté, debout, à moins de 5 blocs. Une seconde comptée par seconde tant qu'un seul clan (ou un seul joueur sans clan) est là ; deux camps : contestée, le compte
+  s'arrête ; plus personne : après 6 s, il recule d'une demi-seconde par seconde. Tous ceux qui sont à bord voient les cinq comptes à rebours en haut de l'écran. À zéro : une minute pour ceux qui
+  l'ont tenue, puis ouverte à tous.
+- **Gardes** : une douzaine de soldats (même code que le convoi, `soldats.json`), en cinq groupes qui ne quittent pas leur partie du navire ; ils tirent à vue. Leurs armes ne se récupèrent pas.
+- **Départ** : corne et bandeau à 3 min, 1 min et 20 s. Ceux qui restent sont débarqués à l'eau du côté de la côte, vivants ; un joueur à terre, les corps des morts et les objets tombés sur le
+  pont sont déposés sur la plage la plus proche (le propriétaire du corps est prévenu, avec la place). Un joueur déconnecté à bord et revenu après le départ réapparaît sur cette plage.
+- **Points** (catégorie Événements, `saison.json`) : `cargo_t7` 10 (2 par clan et par jour), `cargo_caisse` 4 par caisse (6), partagés entre les clans selon leur temps de tenue ; `cargo_garde`
+  0,25 par garde tué, compté au départ, 12 gardes au plus (2 cargos par jour). Plus l'objet d'événement de chaque caisse, à revendre à Mila (`objets.json`, tirage `cargo`). Lancé par le staff :
+  aucun point, sauf `avec_points`.
+- **Quand** : **choix du propriétaire (26/12, soir) : lancé uniquement par le staff, par commande ; jamais dans `planning.json` sans son accord**. `/event lancer cargo [avec_points]` ; refusé près d'une base de clan (`loin_des_bases`).
+- **Comment c'est fait** : en route, le navire est seulement dessiné ; sa place est calculée d'après l'heure du jeu, le même calcul des deux côtés (comme le train), rien n'est envoyé. À l'ancre,
+  son corps est fait de blocs invisibles (`heraliz_evenements:cargo_coque`) posés dans la **mémoire** du serveur seulement.
+- **Aucune trace sur la carte** : les tronçons du mouillage ne sont pas enregistrés tant que le navire est là (`TronconsDuCargoMixin`, `TronconsReserves`) ; il ne se pose que si toute sa boîte est
+  de la mer et de l'air, et chaque case redevient cela à son départ, contrôlée avant que les tronçons soient rendus. Coupure, plantage ou arrêt pendant l'escale : les fichiers n'ont jamais vu le
+  navire. Preuve : `ci_cargo_preuve.json` (vrai serveur, enregistrement forcé, coupure brutale, départ, arrêt ; fichiers de région comparés à la carte livrée par `outils/preuve_carte.py`).
+  Ne jamais retirer cette garde ; sans elle, le cargo refuse de partir.
+- **Lieux** : `cargo_mouillages.json` (5 mouillages, leurs routes et leurs plages), écrit par `modules/evenements/outils/cargo/mouillages.py` d'après la carte livrée : à refaire quand la côte change
+  (`fonds_marins.py` d'abord), puis `python outils/preuve_carte.py` pour vérifier que chaque place est de la mer nue.
+- **Dessin** : `modules/evenements/outils/cargo/` (`plan.py` le navire, `matieres.py` les tôles, `objets.py` les meubles, `lumiere.py` les lampes et les ombres) puis `fabriquer.py` ; après un
+  changement du plan, refaire aussi `grille.py` (le corps solide) et `reperes.py` (caisses et gardes bien posés). Chargé à l'annonce, oublié au départ.
+  **Budget à tenir** (demande du propriétaire : un navire qui ne fait pas laguer) : 6 000 faces dehors, 12 000 à la fois à bord, 1 500 de loin, 24 Mo d'images, et jamais plus cher que la grande
+  ville. Aujourd'hui : 5 841, 6 400 au pire endroit, 350, 15 Mo. Formes simples et franches, belles matières : un objet neuf passe par `objets.py` (`LEGERS`).
+  **Ce qui coûte est la peinture, pas le nombre de faces** (première version : 240 ms par image en cabine). Règles à garder :
+  le navire se dessine **avant le terrain**, du plus proche au plus loin, sans les faces qui tournent le dos (`ModeleCargo.choisir`) : l'écran n'est peint qu'une fois ; rien derrière une cloison :
+  `vues.bin` dit, pour chaque case de 2 blocs du bord, ce qu'on en voit (`vues.py`, et son contrôle : des milliers de regards comparés point par point) ; une seule image de matière par point, sans
+  filtre anisotrope (il doublait le coût à lui seul), relief et brillance fondus dans la couleur ; grilles, inscriptions et vitres à part, à la fin (`cargo_voile`).
+  Après un changement du plan : `fabriquer.py`, `grille.py`, `reperes.py`, `marche.py`, puis `vues.py`. `vrai_dessin.py` dessine les fichiers livrés avec les vrais programmes du jeu, compte les
+  écrans peints et mesure. Dans le vrai jeu : `ci_cargo_mesure.json` (avec et sans, même partie), `ci_cargo_decoupe.json` (qui coûte), `ci_cargo_charge.json` (serveur), `ci_cargo_visite.json`.
+- **Quand** : **choix du propriétaire (26/12, soir) : lancé uniquement par le staff, par commande ; jamais dans `planning.json` sans son accord**.
+- **Commandes** : `/event cargo info`, `lancer [mouillage] [avec_points]`, `mouiller` (il jette l'ancre tout de suite), `partir` (dans 15 s), `verifier` (chaque mouillage est-il de la mer nue ?).
+- **Réglages** : `serveur/config/heraliz_evenements/cargo.json`. **Tests** : `docs/TESTS_EN_JEU_26DEC_cargo.md`.
 
-### 4.7 Braquage du convoi (idée Rust / DayZ)
-- **But** : un camion blindé roule sur une route, s'arrête (panne ou embuscade) ; il faut tuer ses gardes et ouvrir le
-  coffre.
-- **Points** : au clan qui ouvre le coffre + objet d'événement ; partage selon les gardes tués **[à valider]**.
-- **Existe** : véhicules (camion de ywzj, mais **aucune conduite automatique** dans ce mod), coffres temporaires.
-- **Manque** : trajet calculé du camion (comme le train, sans ywzj), **un système de PNJ tireurs** (gardes armés : visée,
-  couverture, tirs TaCZ), à mesurer au banc de charge avant tout ; modèle du camion blindé (rendus d'abord).
-- **Complexité** : élevée. **Priorité** : 6.
+### 4.7 Convoi militaire — **codé le 26/12** (jamais essayé en jeu)
+Demande du propriétaire : des véhicules militaires sur les routes avec une cargaison, qui ne se battent que si on les attaque ; plus c'est dur, plus il
+y a de butin ; on fouille les corps, jamais les armes.
+- **Quand** : **choix du propriétaire (26/12, soir) : lancé uniquement par le staff, par commande ; jamais dans `planning.json` sans son accord** ; jamais pendant un ClashWar. `/event convoi lancer <taille> [avec_points]`,
+  `/event convoi info`, `/event convoi arret` (une étape tout de suite), `/event annuler convoi` ; essai à un endroit choisi : `/event convoi essai <taille> <trajet 1 à 20> <mètres>`.
+- **Trois tailles** tirées au sort (`convoi.json`, « tailles ») : `patrouille` (4×4, camion, 4 à 5 soldats, 1 caisse T6), `convoi` (4×4, camion, 4×4, 7 à
+  8 soldats, 2 caisses T6, 8 % de chance d'un minigun ; à partir de 6 joueurs), `blinde` (4×4, camion, blindé, 10 à 12 soldats, un coffre T7 et une caisse
+  T6, 25 % de chance d'un minigun ; à partir de 10 joueurs).
+- **Trajets** : 20 trajets calculés d'avance sur les vraies chaussées (`modules/evenements/outils/convoi/trajets.py`, écrits dans
+  `heraliz_evenements/trajets.json`, dans le jar des deux côtés ; à refaire si les routes changent, sinon l'événement refuse de partir sur une autre
+  version de la carte). Le convoi se calcule d'après l'heure, comme le train : aucune entité sans joueur près, rien d'envoyé entre deux changements
+  d'allure. Départ à plus de 120 blocs de tout joueur, 2 à 3 étapes de 1 à 2 min aux endroits permis (jamais un pont, une voie ferrée, une entrée de
+  ville), et il attend le train aux passages à niveau.
+- **Attaqué** : le premier coup sur un véhicule ou un soldat donne l'alerte. En marche, les tireurs de toit ripostent et le convoi accélère jusqu'au
+  premier endroit permis (252 m au plus sur 800 essais du calcul) ; les soldats descendent, se mettent à l'abri derrière les véhicules, tirent par rafales, se
+  relaient, lancent rarement une grenade. Personne en vue pendant 60 s : ils remontent et repartent, avec leur cargaison. Tirs de très loin sans riposte possible :
+  dégâts réduits, fumigène, et le convoi s'en va.
+- **Véhicules** : 700 (4×4), 900 (camion), 2 200 (blindé) points de vie ; une balle compte pour un quart sur le blindé, un explosif pour trois. Détruits
+  seulement à l'arrêt ; détruit, son tireur se tait et le convoi ne repart plus.
+- **Difficulté visée** (calcul hors jeu avec les vrais réglages, tenue Rare, fusil d'assaut Rare, à 40 blocs derrière un muret) : la patrouille se fait seul en une à deux
+  minutes ; le convoi à deux ; le blindé à trois ou quatre, un joueur seul y tient environ 75 s ; avec le minigun, à quatre.
+- **Convoi moyen** (difficulté `aguerri`) : chaque soldat choisit un abri et, à un pas ou deux, une place d'où il voit la cible ; il sort, tire sa rafale, rentre. Contre qui reste au même
+  endroit, l'écart de ses tirs descend peu à peu jusqu'à une part fixe (`reglage`), la même à toute distance : plus loin reste plus facile ; quatre blocs de côté le remettent à zéro.
+  Mesuré en jeu, joueur immobile, à découvert, en tenue Rare : à terre en 25 et 37 s à 38 blocs en moyenne des soldats, pas à terre en 46 s à 50 blocs (blindé : 16 s ; patrouille : 20 → 8
+  en 50 s). Réglage validé ; il tient à `pause_s` et `reglage`, jamais à la vie ni aux dégâts. Se mesure en jeu (`ci_convoi_4.json`) : `/event convoi info` et la fin de chaque combat donnent balles tirées, balles au but, distance moyenne, part du temps à l'abri et au bout de combien
+  de secondes un joueur est tombé.
+- **Caisses d'événement** : toujours posées par `Caisses.t6` et `Caisses.t7` (convoi, plateforme, épave de l'hélicoptère ; à faire pour tout nouvel événement), jamais directement par HeraliZ
+  Loot. La fougère ou l'herbe remplacée est gardée dans `caisses.json` et remise quelques secondes après le départ de la caisse. Après une panne : les caisses pas encore gagnées sont enlevées ;
+  celles déjà gagnées (épave de l'hélicoptère) restent jusqu'à leur heure, puis sont enlevées même si HeraliZ Loot les a oubliées. La caisse du largage est une entité : elle ne remplace aucun
+  bloc, reste après une panne et disparaît à son heure. Essai : `ci_caisses_plantes.json`.
+- **Caisses** : posées là où la route est le plus au niveau d'un bloc entier, jusqu'à 12 blocs derrière le camion (HeraliZ Loot remplit la couche de route sous elles).
+- **Attaqués de loin** (plus de 45 blocs, `loin_des`) : les soldats se mettent à couvert derrière les véhicules et ripostent peu, un ou deux avancent d'abri en abri. Le convoi repart après
+  20 s après leur dernière balle au but (`harcele_s`), ou 8 s après un mort (`perte_s`), et ne redescend plus pour des tirs lointains pendant 90 s : un tireur d'élite en abat un ou deux, jamais
+  tous. Au-delà de 75 blocs, ses balles comptent au quart (`portee_max`, `part_loin`).
+- **Coupure du serveur** : soldats et véhicules ne sont jamais enregistrés avec la carte ; les caisses pas encore gagnées (convoi et plateforme) sont notées dans
+  `heraliz_evenements/caisses.json` et enlevées au redémarrage. Essais du staff : `/event convoi essai <taille> <trajet> <mètres> [avec_points]`, et `… <trajet> train` pour arriver au passage à
+  niveau en même temps que le train. Partie complète : `ci_convoi_5.json`, `ci_plateforme_3.json` (option « controles » : une ligne RÉUSSI ou RATÉ par point).
+- **Vol** : la cargaison reste fermée tant qu'un soldat est debout. Qui touche à une caisse ou fouille un corps sans s'être battu, avec un soldat debout à moins de 32 blocs, est
+  averti une fois ; s'il recommence dans les 30 s, c'est une attaque comme un tir.
+- **Cargaison** : posée derrière le camion à chaque arrêt, fermée tant qu'un soldat est debout (« Caisse verrouillée · 5 soldats encore debout »), reprise s'il
+  repart. Vaincu : elle s'ouvre pour tous, 12 min au moins. Valeur moyenne à la revente (tables du 26/12) : patrouille 510 hérals, convoi 720, blindé 1 130, contre 665 pour un
+  largage et 1 120 pour un hélicoptère. L'objet d'événement est dans le coffre T7 ; sans coffre T7, sur le corps du chef.
+- **Points** : `events.points.convoi` (4) multiplié par la taille (1, 2, 3), 3 par clan et par jour. Tout au clan qui a fait le plus de dégâts aux soldats, la moitié à
+  un autre qui en a fait un quart au moins. Noté « récompensé » avant de donner.
+- **Redémarrage** : le convoi est annulé et ses caisses fermées reprises ; un convoi déjà vaincu laisse ses caisses ouvertes. Après un plantage, une caisse
+  jamais gagnée reste scellée jusqu'à sa disparition.
+- **Réglages** : `serveur/config/heraliz_evenements/convoi.json` et `soldats.json` (vie, dégâts, adresse, armes, butin des corps, garde-fous), relus par
+  `/recharger evenements`.
+- **Affichage** : modèles faits par `modules/evenements/outils/convoi` (`cuire.py` : la forme de jeu et ses passes ; `composer.py` : l'image ; `dos.py`, toujours en dernier : trie les
+  faces dont on voit le dos). Limites du propriétaire : 2 500 faces de près, intérieur compris, 500 de loin. Dessinés avant le terrain (ce qu'ils cachent n'est pas peint), le plus
+  proche d'abord ; habitacle, équipage et vitres transparentes à moins de 20 blocs, version de loin au-delà de 36 (distances divisées par le grossissement d'une lunette). Soldats :
+  version légère dès 18 blocs, arme jusqu'à 48, ombre au sol jusqu'à 24. Interrupteurs d'essai de Capture (« basculer ») : `convoi`, `soldats`, `armes_soldats`, `vitres_convoi`,
+  `ordre_convoi`.
+- **Soldats** (`fr.heraliz.evenements.soldats`) : brique commune au convoi, à la plateforme et au cargo (`Escouades.creer`). Ils tirent de vraies balles TaCZ, ne
+  blessent que leurs cibles et les zombies, ne cassent rien, ne donnent pas le marquage de combat PvP. Un soldat coincé est ramené à son poste, puis compté mort.
+- **À vérifier en jeu** : le convoi passe sans à-coups ; les trois tailles ; attaque en marche puis à l'arrêt ; caisse fermée, puis ouverte ; corps fouillés ; mort d'un
+  joueur (cadavre normal) ; joueur à terre ignoré ; passage à niveau avec le train ; redémarrage au milieu ; plafond de points.
 
-### 4.8 Plateforme pétrolière
-- **But** : la « fin de partie » des clans organisés : salle à carte rouge et coffre T7 au sommet.
-- **V1** : vagues de zombies costauds à la place de gardes. **V2** : gardes armés (même système de PNJ tireurs que le
-  convoi).
-- **Points** : clé `oil_rig` déjà dans le barème (60, **trop haut** à côté de l'hélicoptère : proposition 30
-  **[à valider]**) + coffre T7 + objet d'événement.
-- **Existe** : plateforme sur la carte (construction interdite autour), salles à carte, cartes rouges et fragments,
-  vagues `Assauts`. **Manque** : déclencheur, vagues, coffre ; en V2, les PNJ tireurs.
-- **Complexité** : moyenne (V1) / élevée (V2). **Priorité** : V1 après la zone chaude si besoin ; V2 en 6.
+### 4.8 Plateforme pétrolière gardée — **codée le 26/12** (jamais essayée en jeu)
+- **Quand** : **choix du propriétaire (26/12, soir) : lancé uniquement par le staff, par commande ; jamais dans `planning.json` sans son accord** ; personne à bord au départ. `/event lancer plateforme [avec_points]`,
+  `/event annuler plateforme`. La carte n'est pas touchée : la salle à carte rouge et le butin habituel restent là.
+- **Déroulement** : 10 à 14 soldats tiennent les trois ponts et **tirent à vue** sur tout joueur à bord (`plateforme.json`, « postes » : 21 places relevées
+  sur la carte par `modules/evenements/outils/convoi/postes.py`). Quand il n'en reste que deux, des renforts arrivent, jamais sous les yeux d'un joueur : une vague,
+  deux à partir de 4 joueurs venus, trois à partir de 8. La dernière est la plus dure, avec 40 % de chance d'un minigun.
+- **Butin** : un coffre T7 (mallette, avec l'objet d'événement) et une caisse T6 sur l'hélisurface, fermés jusqu'au dernier soldat, puis ouverts 12 min ; les corps
+  se fouillent.
+- **Points** : `events.points.plateforme` (10), 2 par clan et par jour, partagés selon les dégâts comme pour le convoi.
+- **Fin** : après 45 min (55 si l'on se bat), ils s'en vont avec le butin. Redémarrage : annulée, rien n'est donné.
+- **À vérifier en jeu** : les gardes à leur place sur les trois ponts et le toit, rondes comprises ; arrivée par l'accostage et par l'échelle ; renforts ; coffre du
+  sommet fermé puis ouvert ; aucun soldat à l'eau ; repère sur la carte M.
 
 ---
 

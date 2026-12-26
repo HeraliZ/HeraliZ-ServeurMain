@@ -1,0 +1,120 @@
+{
+ "_lisez_moi": [
+  "Ce que peint et coûte chaque morceau d'une image à quai, sur le pont, en cabine et aux machines (lignes « decoupe ») : pour savoir qui coûte, le navire ou le reste.",
+  "Écrit par un programme de l'atelier du 26/12."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "largeur": 1280
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "echelle": 2
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1890.00 81.38 -416.00 99.5 13.0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "event cargo lancer est"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "event cargo mouiller"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1857.00 64.58 -438.00 53.5 -8.1"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "decouper": "a_quai",
+   "images": 12
+  },
+  {
+   "capture": "a_quai"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1833.40 69.08 -405.50 173.8 -1.8"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "decouper": "a_bord_pont",
+   "images": 12
+  },
+  {
+   "capture": "a_bord_pont"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.80 72.58 -391.80 -69.8 8.4"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "decouper": "a_bord_cabine",
+   "images": 12
+  },
+  {
+   "capture": "a_bord_cabine"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.60 58.08 -403.40 11.0 0.4"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "decouper": "a_bord_machines",
+   "images": 12
+  },
+  {
+   "capture": "a_bord_machines"
+  }
+ ]
+}

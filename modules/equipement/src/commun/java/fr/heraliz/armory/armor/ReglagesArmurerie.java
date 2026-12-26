@@ -30,6 +30,7 @@ public final class ReglagesArmurerie {
     private static volatile int bouteilleSecondes = 250, rechargeSecondes = 5;
     private static volatile Set<String> slotsBloques = Set.copyOf(SLOTS_BLOQUES_DEFAUT);
     private static volatile float plafond = Protection.CAP_DEFAUT;
+    private static volatile boolean ghillieDessus = true, ghillieBalance = true;
 
     /** Bonus de vitesse de nage des palmes (0.8 = +80 %). */
     public static double nage() {
@@ -53,6 +54,22 @@ public final class ReglagesArmurerie {
 
     public static Set<String> slotsBloques() {
         return slotsBloques;
+    }
+
+    /** 26/12 : l'intégrale se porte par-dessus le casque, le masque et le gilet, qui ne sont plus dessinés. Faux : ils passent par-dessus, comme avant. */
+    public static boolean ghillieDessus() {
+        return ghillieDessus;
+    }
+
+    /** Les mèches des ghillies balancent. Faux : immobiles. */
+    public static boolean ghillieBalance() {
+        return ghillieBalance;
+    }
+
+    /** Affichage des ghillies (serveur : chargement du fichier ; joueur : paquet reçu ; HeraliZ Capture : comparaison). */
+    public static void definirGhillies(boolean dessus, boolean balance) {
+        ghillieDessus = dessus;
+        ghillieBalance = balance;
     }
 
     /** Plafond commun des protections (%) : serveur seulement. */

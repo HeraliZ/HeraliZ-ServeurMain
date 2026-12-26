@@ -113,7 +113,7 @@ class Meuble(Objet):
         for q, L in (("g", ((z0, z1), x0, 1)), ("d", ((z1, z0), x1, -1))):
             if q not in faces: continue
             (u0, u1), x, s = L; i0, i1 = (rr, -ra) if q == "g" else (-ra, rr)
-            self.plan([(x + s * r, y1, u0 + i0), (x + s * r, y1, u1 + i1), (x, yh, u1), (x, yh, u0)], g(q), c("s" + q), **o)
+            self.plan([(x + s * r, y1, u0 + i0), (x + s * r, y1, u1 + i1), (x, yh, u1), (x, yh, u0)], g("s" + q) if "s" + q in k else g(q), c("s" + q), **o)
             self.plan([(x, yh, u0), (x, yh, u1), (x, y0 + bas, u1), (x, y0 + bas, u0)], g(q), c(q), **o)
 
     def barre(self, p0, p1, w, h, p, faces="agdh", haut=(0, 1, 0), cle=None, D=None, bouts=None, **o):

@@ -1,19 +1,19 @@
 {
  "variants": {
   "facing=north": {
-   "model": "heraliz_decors:block/fauteuil_renverse"
-  },
-  "facing=east": {
-   "model": "heraliz_decors:block/fauteuil_renverse",
-   "y": 90
-  },
-  "facing=south": {
    "model": "heraliz_decors:block/fauteuil_renverse",
    "y": 180
   },
-  "facing=west": {
+  "facing=east": {
    "model": "heraliz_decors:block/fauteuil_renverse",
    "y": 270
+  },
+  "facing=south": {
+   "model": "heraliz_decors:block/fauteuil_renverse"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/fauteuil_renverse",
+   "y": 90
   }
  }
 }

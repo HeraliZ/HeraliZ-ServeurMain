@@ -89,7 +89,7 @@ public class SetArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
     private void renderPiece(PieceDef def, ItemStack stack, EquipmentSlot slot, T entity, PoseStack pose, MultiBufferSource buffers,
                              int light) {
         ArmorModels.Variants v = ArmorModels.INSTANCE.get(def);
-        if (v == null || !TexturesDouces.prete(v.texture())) return;
+        if (v == null || GearLayering.cachee(entity, def) || !TexturesDouces.prete(v.texture())) return;
         HumanoidModel<LivingEntity> model = ArmorModels.INSTANCE.modelFor(def, entity);
         if (!def.nvg() && !stack.hasFoil() && ecrire(v, model, entity, pose, getParentModel(), def.isSuit() ? TOUT : parties(slot), buffers, light)) return;
         getParentModel().copyPropertiesTo((HumanoidModel) model);

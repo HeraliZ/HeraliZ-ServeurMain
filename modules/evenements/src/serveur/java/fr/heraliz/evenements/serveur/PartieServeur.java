@@ -15,6 +15,10 @@ public final class PartieServeur implements Partie {
         EcrituresFond.init();
         Directeur.enregistrer(new Largage());
         Directeur.enregistrer(new Helico());
+        Directeur.enregistrer(new Convoi());
+        Directeur.enregistrer(new Plateforme());
+        // soldats communs à tous les événements (26/12) : sans escouade, un test par tick
+        fr.heraliz.evenements.soldats.Escouades.brancher();
         MinecraftForge.EVENT_BUS.register(Directeur.class);
         MinecraftForge.EVENT_BUS.register(Commandes.class);
     }

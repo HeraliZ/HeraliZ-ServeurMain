@@ -85,7 +85,7 @@ public final class StimuliZombies {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void sang(LivingHurtEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || e.getAmount() < 1f || !ZombiesConfig.STIMULI.get()) return;
+        if (!(e.getEntity() instanceof ServerPlayer p) || e.getAmount() < 1f || !ZombiesConfig.STIMULI.get() || ZombiesConfig.STIMULUS_SANG.get() <= 0) return;
         if (!(p.level() instanceof ServerLevel sl) || sl.dimension() != Level.OVERWORLD || p.isCreative() || p.isSpectator()) return;
         long t = sl.getGameTime();
         Long avant = BLESSES.get(p.getUUID());
@@ -159,6 +159,7 @@ public final class StimuliZombies {
             ZombieSurvie z = en.zombie();
             if (z.isRemoved() || !z.isAlive() || z.getTarget() != null || z.level().getGameTime() - en.tick() > FILE_ATTENTE) continue;
             lances++;
+            RodeurZombies.lacher(z);
             if (envoyer(z, en.x(), en.y(), en.z(), facteur)) attires++;
         }
     }

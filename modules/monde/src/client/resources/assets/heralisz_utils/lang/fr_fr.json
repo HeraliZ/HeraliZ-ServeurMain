@@ -438,5 +438,11 @@
   "heralisz_utils.train.bagage.aide": "Clic droit : fouiller le bagage",
   "heralisz_utils.arbres.nouveaux": "Arbres : nouveaux (vraies branches et feuilles ajourées).",
   "heralisz_utils.arbres.anciens": "Arbres : anciens (cubes de feuilles).",
-  "heralisz_utils.arbres.serveur": "Arbres : anciens, le serveur les garde pour tout le monde."
+  "heralisz_utils.arbres.serveur": "Arbres : anciens, le serveur les garde pour tout le monde.",
+  "heralisz_utils.lumiere.etat": "Lumière : faces selon l'heure %s, couleurs franches %s, vent %s, eau vivante %s, ciel du soir %s, faces pleines à part %s, ce que les murs cachent laissé de côté %s.",
+  "heralisz_utils.lumiere.origine": "Le terrain garde son dessin d'origine.",
+  "heralisz_utils.lumiere.oui": "oui",
+  "heralisz_utils.lumiere.non": "non",
+  "heralisz_utils.zombies.cmd.stats.plus_long": "Plus long calcul isole : %s ; chemins de voisins impossibles a rejoindre : %s",
+  "heralisz_utils.zombies.cmd.stats.rodeur": "Rodeurs : %s partis, %s en route, %s arrives, %s ont vu quelqu'un, %s abandons ; personne ne pouvait venir : %s ; cible prise sans la voir : %s"
 }

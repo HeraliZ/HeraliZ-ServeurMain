@@ -5,15 +5,45 @@
     "model": "heraliz_decors:block/flaque_toxique"
    },
    {
-    "model": "heraliz_decors:block/flaque_toxique",
+    "model": "heraliz_decors:block/flaque_toxique_2",
     "y": 90
    },
    {
-    "model": "heraliz_decors:block/flaque_toxique",
+    "model": "heraliz_decors:block/flaque_toxique_3",
     "y": 180
    },
    {
-    "model": "heraliz_decors:block/flaque_toxique",
+    "model": "heraliz_decors:block/flaque_toxique_4",
+    "y": 270
+   },
+   {
+    "model": "heraliz_decors:block/flaque_toxique_5"
+   },
+   {
+    "model": "heraliz_decors:block/flaque_toxique_6",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/flaque_toxique_7",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/flaque_toxique_8",
+    "y": 270
+   },
+   {
+    "model": "heraliz_decors:block/flaque_toxique_9"
+   },
+   {
+    "model": "heraliz_decors:block/flaque_toxique_10",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/flaque_toxique_11",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/flaque_toxique_12",
     "y": 270
    }
   ]

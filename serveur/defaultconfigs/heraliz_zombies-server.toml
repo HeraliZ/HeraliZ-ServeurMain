@@ -42,6 +42,37 @@
 	chemins_budget = 40
 	#Un zombie qui vise la meme case qu'un autre, a 4 blocs de lui, dans la seconde, reprend son chemin.
 	chemins_partage = true
+	#26/12 : un chemin repris d'un voisin est rejoint a son point le plus avance que le zombie atteint vraiment (plus de
+	#demi-tour vers le debut du chemin, ni a travers une cloture ou un plancher), et la poursuite en ligne droite tient
+	#compte de la largeur du corps (plus de zombie qui pousse contre un coin). false : comme avant.
+	chemins_precis = true
+	#26/12 : le chemin fait le tour des objets que Minecraft prend pour du vide (bancs, tables, barricades, conteneurs, epaves),
+	#et le zombie saute les marches de couches de 0,625 a 0,875 bloc au lieu de rester contre la pente. false : comme avant.
+	terrain_precis = true
+	#26/12 : une recherche de chemin ne relit plus les 26 cases autour de chaque case (feu, cactus, bord de l'eau), la moitie de
+	#son temps. Un zombie n'entre toujours ni dans le feu ni dans un cactus, mais peut passer a cote. false : comme avant.
+	chemins_legers = true
+	#26/12 : deux zombies coinces de front dans une porte se cedent le passage. false : comme avant.
+	ceder_passage = true
+	#26/12 : devant une cible hors d'atteinte (base fermee, toit), un zombie rendu au plus pres attend sur place, tourne vers elle,
+	#au lieu de pietiner. false : comme avant.
+	attendre_au_plus_pres = true
+	#26/12 : quand un chemin n'atteint pas sa cible, une recherche tant de fois plus large (Minecraft : 1.0), au plus une tous
+	#les 5 ticks sur tout le serveur, dans le meme budget de temps ; son chemin sert a toute la horde. 0 : jamais (comme avant).
+	#Range: 0.0 ~ 8.0
+	recherche_large = 3.0
+	#26/12 : vitesse dans l'eau (Minecraft : 1.0 ; mesure : 0,35 bloc par seconde pour un marcheur, contre 1,9 sur le sable).
+	#Lu a l'arrivee de chaque zombie.
+	#Range: 0.1 ~ 5.0
+	nage = 1.0
+	#26/12 : zombies arretes au bord (eteint : le proprietaire garde l'eau comme avant). Joueur dans l'eau, avec au moins tant de blocs d'eau entre le bord et lui :
+	#les zombies l'attendent au bord. Moins loin du bord : ils y vont comme avant, tres lentement. 0 : ils entrent toujours dans l'eau.
+	#Range: 0 ~ 32
+	eau_refuge = 0
+	#26/12 : une recherche de chemin s'arrete a ce temps de vrai travail (ms) et rend le meilleur bout de chemin trouve ; le zombie
+	#le suit et cherche la suite plus tard. 0 : sans borne (comme avant).
+	#Range: 0.0 ~ 50.0
+	calcul_max_ms = 4.0
 	#Niveaux d'IA selon le joueur le plus proche (blocs) : proche (IA complete), moyen, loin, puis endormi au-dela de lod_sommeil.
 	#Range: 4 ~ 128
 	lod_proche = 16
@@ -129,6 +160,10 @@
 	regen_nature_minutes = 8.0
 	#Range: 0.1 ~ 1440.0
 	regen_ville_minutes = 5.0
+	#Endroits essayes au plus a chaque fois (26/12 : etait fixe a 3). Un endroit a la vue d'un joueur ou dans un lieu plein est
+	#refuse : plus d'essais, moins de fois sans zombie ; jamais plus d'un zombie a la fois, ni plus de places dans un lieu.
+	#Range: 1 ~ 12
+	essais = 5
 	#Range: 8 ~ 128
 	apparition_min = 32
 	#Range: 8 ~ 160
@@ -139,9 +174,25 @@
 	ecart_interieur = 40
 	test_vue = true
 	#Range: 16 ~ 256
-	vue_portee = 96
+	vue_portee = 54
+	#26/12 : en deca de tant de blocs, jamais d'apparition a un endroit qu'un joueur verrait en tournant la tete (son jeu affiche
+	#les zombies jusqu'a affichage : mettre deux blocs de plus). 0 : comme avant, seulement ce qu'il a devant lui.
+	#Range: 0 ~ 96
+	vue_tour = 50
 	#Range: 0.0 ~ 1.0
 	part_hors_vue = 0.8
+	#26/12 : part des essais faits DEVANT un joueur qui marche, la ou il va (40 degres de chaque cote), a devant_min blocs au
+	#moins : son jeu n'affiche un zombie qu'a affichage blocs, il ne peut donc pas le voir apparaitre. Le reste des essais : comme
+	#avant. 0 : comme avant (il les laissait derriere lui).
+	#Range: 0.0 ~ 1.0
+	part_devant = 0.6
+	#Range: 16 ~ 160
+	devant_min = 54
+	#26/12 : jusqu'a combien de blocs le jeu d'un joueur affiche les zombies du peuplement (eux seuls). 0 : comme les autres
+	#monstres, 38 blocs (spigot.yml 48, entity-broadcast-range-percentage 80 %). Plus loin : plus de paquets ; mettre aussi
+	#devant_min et vue_portee six blocs au-dela, vue_tour deux. Au-dela de 50, le profil Performance des joueurs ne les dessine plus.
+	#Range: 0 ~ 96
+	affichage = 48
 	#Range: 0 ~ 200
 	max_autour = 14
 	#Range: 16 ~ 160
@@ -164,6 +215,30 @@
 	suivre_doMobSpawning = false
 	bots = false
 
+#Rodeur (26/12, choix du proprietaire) : quand un joueur reste au meme endroit sans croiser aucun zombie, un seul de ceux deja la
+#vient flaner pres de lui, sans le viser. Jamais un zombie de plus, ni plus fort, ni plus rapide ; jamais pour un joueur en
+#vehicule, dans une base, une zone VIP ou pres d'une extraction ouverte.
+[rodeur]
+	actif = true
+	#Secondes sans zombie a moins de 24 blocs en vue libre avant qu'il parte.
+	#Range: 20 ~ 3600
+	sans_zombie_secondes = 150
+	#Le joueur est « reste au meme endroit » tant qu'il ne sort pas d'un cercle de tant de blocs.
+	#Range: 4 ~ 128
+	rayon_sejour = 24
+	#Il vient a cette distance du joueur, au moins (blocs)...
+	#Range: 4 ~ 64
+	distance_min = 12
+	#... et au plus.
+	#Range: 4 ~ 64
+	distance_max = 16
+	#Secondes au plus pour venir ; apres, il redevient un zombie ordinaire.
+	#Range: 5 ~ 600
+	trajet_max_secondes = 60
+	#Rodeurs en route au plus en meme temps, sur toute la carte.
+	#Range: 0 ~ 200
+	ensemble_max = 20
+
 #Bruit et sang (25/10) : tirs, explosions et joueurs blesses attirent les zombies proches sans cible.
 [stimuli]
 	actif = true
@@ -174,7 +249,7 @@
 	#Range: 0 ~ 256
 	explosion = 96
 	#Range: 0 ~ 64
-	sang = 14
+	sang = 0
 	#Range: 1 ~ 200
 	max_zombies = 16
 	#01/11 : zombies lances vers un bruit au plus par tick (les autres aux ticks suivants, 2 s au plus).

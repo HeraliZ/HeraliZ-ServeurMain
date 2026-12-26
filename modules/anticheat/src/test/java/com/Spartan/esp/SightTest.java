@@ -92,4 +92,29 @@ class SightTest {
         door.boxes(5, 2, 0, 0, 0, 0, 0.1875, 1, 1);
         assertFalse(new Sight(new Raycaster(door)).canSee(eye(0.5, 0.5), standing(9.5, 0.5), 2, 0, 0));
     }
+
+    @Test
+    void aTeleportIsNotAMove() {
+        assertFalse(Sight.teleporte(0, 0, 0));
+        assertFalse(Sight.teleporte(0.28, -3.6, 0.28), "chute rapide : un vrai déplacement");
+        assertTrue(Sight.teleporte(0, 4.1, 0));
+        assertTrue(Sight.teleporte(-1260, 190, 640), "de l'île au camp");
+    }
+
+    @Test
+    void anArrivalIsJudgedFromItsNewPlace() {
+        // 26/12 : deux joueurs au camp (y = 265), un mur entre eux. L'observateur arrive de l'île : jugé depuis son ancienne
+        // place, le rayon passe au-dessus du mur (il « voit » la cible) après avoir lu plus de mille blocs.
+        Grid g = new Grid().fill(5, 260, -30, 5, 272, 30);
+        Raycaster rc = new Raycaster(g);
+        Sight s = new Sight(rc);
+        Sight.Body cible = new Sight.Body(9.2, 265, 0.2, 9.8, 266.8, 0.8, 0, 0, 0);
+        assertTrue(s.canSee(new Sight.Eye(900.5, 77.6, 400.5, 0, 0, 0, true), cible, 1, 0.6, 0.6));
+        assertTrue(rc.steps() > 1000, rc.steps() + " blocs lus");
+        assertFalse(s.canSee(new Sight.Eye(0.5, 266.62, 0.5, 0, 0, 0, true), cible, 1, 0.6, 0.6));
+        // et sans mur, à sa vraie place : un seul rayon, une dizaine de blocs
+        long avant = rc.steps();
+        assertTrue(s.canSee(new Sight.Eye(14.5, 266.62, 3.5, 0, 0, 0, true), cible, 1, 0.6, 0.6));
+        assertTrue(rc.steps() - avant < 20, rc.steps() - avant + " blocs lus");
+    }
 }

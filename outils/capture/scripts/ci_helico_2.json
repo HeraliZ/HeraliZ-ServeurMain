@@ -1,0 +1,910 @@
+{
+ "_lisez_moi": [
+  "Hélicoptère, épave et fumée : ce que chaque partie coûte, en alternant dans la même partie avec /appareils (26/12). « carte » : dessin par la carte graphique ; « processeur » : le même modèle à l'ancienne ; « sans » : rien.",
+  "« feu_…_avec » moins « feu_…_sans » : le coût de la fumée, du feu et des traces au sol. Photos : la chute, l'explosion, le sol brûlé de près et de haut."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "vue": 6,
+  "largeur": 1280,
+  "taille": "1280x720",
+  "lot": "ile_24dec"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -250 90 838 90 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "regard": [
+    90,
+    0
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute as @j at @j run event helico lancer ici"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "commande": "appareils"
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "a_helico_carte"
+  },
+  {
+   "mesurer": "helico_carte_1",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils carte non"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "a_helico_processeur"
+  },
+  {
+   "mesurer": "helico_processeur_1",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "a_helico_sans"
+  },
+  {
+   "mesurer": "helico_sans_1",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "mesurer": "helico_carte_2",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils carte non"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "mesurer": "helico_processeur_2",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "mesurer": "helico_sans_2",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "mesurer": "helico_carte_3",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils carte non"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "mesurer": "helico_processeur_3",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-9 ^2 ^11 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "mesurer": "helico_sans_3",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ^-14 ^4 ^-10 facing entity @e[type=airstrike:helicopter,limit=1] feet"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "damage @e[type=airstrike:helicopter,limit=1] 9999 minecraft:player_attack by @j"
+  },
+  {
+   "console": "damage @e[type=airstrike:helicopter,limit=1] 9999 minecraft:player_attack by @j"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b00_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b01_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b02_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b03_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b04_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b05_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b06_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b07_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b08_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b09_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b10_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b11_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b12_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b13_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b14_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b15_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b16_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b17_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b18_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b19_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b20_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b21_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b22_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b23_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b24_chute_et_explosion"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter,limit=1] run tp @s ~17 ~6 ~15 facing entity @e[type=airstrike:helicopter,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "b25_chute_et_explosion"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~-6 ~2.2 ~-6 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~-6 ~2.2 ~-6 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "c1_sol_brule"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~4 ~8 ~5 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~4 ~8 ~5 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "c2_sol_brule_haut"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~12 ~4 ~10 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~12 ~4 ~10 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "c3_epave"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~60 ~14 ~60 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~60 ~14 ~60 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "c4_epave_loin"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~12 ~4 ~10 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_cote_avec_1",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_cote_sans_1",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_cote_avec_2",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_cote_sans_2",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_cote_avec_3",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_cote_sans_3",
+   "secondes": 5
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~5 ~2.2 ~4 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_pres_avec_1",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_pres_sans_1",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_pres_avec_2",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_pres_sans_2",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_pres_avec_3",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_pres_sans_3",
+   "secondes": 5
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~3 ~14 ~8 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_dessus_avec_1",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_dessus_sans_1",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_dessus_avec_2",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_dessus_sans_2",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_dessus_avec_3",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "feu_dessus_sans_3",
+   "secondes": 5
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "console": "execute as @j at @e[type=airstrike:helicopter_wreck,limit=1] run tp @s ~12 ~4 ~10 facing entity @e[type=airstrike:helicopter_wreck,limit=1] eyes"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "epave_carte_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils carte non"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "epave_processeur_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "epave_sans_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "epave_carte_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils carte non"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "epave_processeur_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "epave_sans_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils carte oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "console": "cycle heure 23:30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "d1_nuit"
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "console": "event annuler helico"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "fin": true
+  }
+ ]
+}

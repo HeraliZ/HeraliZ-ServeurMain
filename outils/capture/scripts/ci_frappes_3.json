@@ -1,0 +1,1462 @@
+{
+ "_lisez_moi": [
+  "Durée des images pendant chacune des huit frappes, avec et sans (/appareils), deux tours, même place en terrain ouvert (26/12) ; puis à 12 blocs de la fumée, du gaz et du napalm ; puis les leurres seuls.",
+  "« avec » moins « sans » : ce que coûtent l'avion, les bombes, les effets et les leurres."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "vue": 6,
+  "largeur": 1280,
+  "taille": "1280x720",
+  "lot": "ile_24dec"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 72.5 90 -976.5 180 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call bombing ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "bombing_avec_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call bombing ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "bombing_sans_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call bombing ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "bombing_avec_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call bombing ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "bombing_sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call precision ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "precision_avec_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call precision ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "precision_sans_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call precision ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "precision_avec_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call precision ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "precision_sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call cluster ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "cluster_avec_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call cluster ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "cluster_sans_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call cluster ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "cluster_avec_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call cluster ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "cluster_sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call napalm ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "napalm_avec_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call napalm ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "napalm_sans_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call napalm ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "napalm_avec_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call napalm ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "napalm_sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gun_run ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "gun_run_avec_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gun_run ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "gun_run_sans_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gun_run ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "gun_run_avec_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gun_run ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "gun_run_sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "mesurer": "smoke_avec_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "mesurer": "smoke_sans_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "mesurer": "smoke_avec_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "mesurer": "smoke_sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "mesurer": "gas_avec_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "mesurer": "gas_sans_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "mesurer": "gas_avec_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "mesurer": "gas_sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call supply ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "supply_avec_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call supply ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "supply_sans_1",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call supply ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "supply_avec_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "commande": "appareils modeles non"
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call supply ^ ^ ^38"
+  },
+  {
+   "attendre": 205
+  },
+  {
+   "mesurer": "supply_sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_12_blocs_avec_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_12_blocs_sans_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_12_blocs_avec_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "smoke_12_blocs_sans_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_12_blocs_avec_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_12_blocs_sans_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_12_blocs_avec_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "gas_12_blocs_sans_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call napalm ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "napalm_12_blocs_avec_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "napalm_12_blocs_sans_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "napalm_12_blocs_avec_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "napalm_12_blocs_sans_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils modeles oui"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 96 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 245
+  },
+  {
+   "mesurer": "leurres_avec_1",
+   "secondes": 4
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 96 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 245
+  },
+  {
+   "mesurer": "leurres_sans_1",
+   "secondes": 4
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 96 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 245
+  },
+  {
+   "mesurer": "leurres_avec_2",
+   "secondes": 4
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils leurres non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 96 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 245
+  },
+  {
+   "mesurer": "leurres_sans_2",
+   "secondes": 4
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "commande": "appareils leurres oui"
+  },
+  {
+   "fin": true
+  }
+ ]
+}
