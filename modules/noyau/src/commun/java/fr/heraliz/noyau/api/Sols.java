@@ -88,10 +88,21 @@ public final class Sols {
             && !s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
    }
 
-   /** Buisson modelé : une forme d'arbre qui ne se coupe pas et que l'on traverse. */
+   /** Buissons, arbustes et fourrés des sous-bois (noms figés de HeraliZ Décors, 26/12). */
+   private static final String[] BUISSONS = {"arbre_buisson", "arbre_arbuste", "arbre_noisetier", "arbre_ronce", "arbre_houx", "arbre_jeune_sapin", "arbre_fougere", "arbre_haie", "arbre_fourre"};
+
+   /** Buisson ou fourré modelé : une forme d'arbre qui ne se coupe pas et que l'on traverse. */
    public static boolean buisson(BlockState s) {
+      if (!s.is(ARBRES)) {
+         return false;
+      }
       String n = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
-      return s.is(ARBRES) && (n.startsWith("arbre_buisson") || n.startsWith("arbre_arbuste"));
+      for (String b : BUISSONS) {
+         if (n.startsWith(b)) {
+            return true;
+         }
+      }
+      return false;
    }
 
    /** Couche de sol qui ressemble à un bloc plein du terrain ({@code heraliz_decors:couche_<sol>}). */
