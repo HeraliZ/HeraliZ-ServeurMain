@@ -38,7 +38,7 @@ public final class ZombiesConfig {
     // peuplement (voir Peuplement et ReservesZombies)
     public static final ForgeConfigSpec.BooleanValue PEUPLEMENT, PEUPLEMENT_REGLE, PEUPLEMENT_BOTS, TEST_VUE;
     public static final ForgeConfigSpec.IntValue PEUPLEMENT_INTERVALLE, PEUPLEMENT_RETRAIT, PEUPLEMENT_MAX, SECTEUR, CAP_NATURE, CAP_VILLE,
-            APPARITION_MIN, APPARITION_MAX, DEVANT_MIN, AFFICHAGE, ECART_JOUEUR, ECART_INTERIEUR, VUE_PORTEE, VUE_TOUR, MAX_AUTOUR, MAX_AUTOUR_RAYON, EXTRACTION_RAYON,
+            ESSAIS, APPARITION_MIN, APPARITION_MAX, DEVANT_MIN, AFFICHAGE, ECART_JOUEUR, ECART_INTERIEUR, VUE_PORTEE, VUE_TOUR, MAX_AUTOUR, MAX_AUTOUR_RAYON, EXTRACTION_RAYON,
             EXTRACTION_VIDE;
     public static final ForgeConfigSpec.DoubleValue PEUPLEMENT_NUIT, PEUPLEMENT_HORS_VUE, PEUPLEMENT_DEVANT, PEUPLEMENT_TICK_MAX, CHANCE_ESSAI, CAP_PAR_VALEUR,
             REGEN_NATURE, REGEN_VILLE, EXTRACTION_FACTEUR;
@@ -191,6 +191,8 @@ public final class ZombiesConfig {
         REGEN_NATURE = b.comment("Minutes pour qu'une place de la reserve d'un secteur revienne (un zombie tue), hors des villes...")
                 .defineInRange("regen_nature_minutes", 8.0, 0.1, 1440.0);
         REGEN_VILLE = b.comment("... et en ville.").defineInRange("regen_ville_minutes", 5.0, 0.1, 1440.0);
+        ESSAIS = b.comment("Endroits essayes au plus a chaque fois (26/12 : etait fixe a 3). Un endroit a la vue d'un joueur ou dans un lieu plein est refuse :",
+                        "plus d'essais, moins de fois sans zombie ; jamais plus d'un zombie a la fois, ni plus de places dans un lieu.").defineInRange("essais", 5, 1, 12);
         APPARITION_MIN = b.comment("Distance d'apparition au joueur qui la provoque, au moins (blocs)...").defineInRange("apparition_min", 32, 8, 128);
         APPARITION_MAX = b.comment("... et au plus (rester sous la distance de simulation).").defineInRange("apparition_max", 72, 8, 160);
         ECART_JOUEUR = b.comment("Jamais a moins de tant de blocs d'un joueur, quel qu'il soit.").defineInRange("ecart_joueur", 28, 0, 128);

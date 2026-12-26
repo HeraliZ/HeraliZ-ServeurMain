@@ -76,7 +76,7 @@ public final class Peuplement {
     /** Secteur d'origine du zombie (données de l'entité) : sa place y revient quand il est retiré. */
     static final String SECTEUR = "HeralizSecteur";
 
-    private static final int ESSAIS = 3, MONTEE = 10, DESCENTE = 12, PROFONDEUR_MAX = 12, TOIT_MAX = 8, MARGE_VIP = 8;
+    private static final int MONTEE = 10, DESCENTE = 12, PROFONDEUR_MAX = 12, TOIT_MAX = 8, MARGE_VIP = 8;
     /** Cosinus du demi-angle de vue retenu pour le test de vue (≈ 72° : large, pour les champs de vision élevés). */
     private static final double COS_VUE = 0.3;
 
@@ -318,7 +318,7 @@ public final class Peuplement {
     }
 
     /**
-     * Un seul essai d'apparition pour ce joueur (au plus {@link #ESSAIS} colonnes regardées). 26/12 : celui qui marche laissait ses
+     * Un seul essai d'apparition pour ce joueur (au plus {@code essais} colonnes regardées). 26/12 : celui qui marche laissait ses
      * zombies derrière lui (80 % des essais derrière ou sur les côtés, et rien devant là où il voit) ; une part des essais
      * ({@code part_devant}) vise maintenant là où il va, plus loin que son jeu n'affiche un zombie ({@code devant_min}).
      */
@@ -329,7 +329,7 @@ public final class Peuplement {
         Vec3 vue = p.getLookAngle();
         double cap = Math.atan2(vue.z, vue.x);
         int py = Mth.floor(p.getY());
-        for (int i = 0; i < ESSAIS; i++) {
+        for (int i = 0, essais = ZombiesConfig.ESSAIS.get(); i < essais; i++) {
             // derrière et sur les côtés (60° à 300° du regard) de préférence ; sinon n'importe où
             double a = rnd.nextDouble() < horsVue ? cap + Math.toRadians(60 + rnd.nextDouble() * 240) : rnd.nextDouble() * Math.PI * 2;
             double dist = dMin + rnd.nextDouble() * (dMax - dMin);

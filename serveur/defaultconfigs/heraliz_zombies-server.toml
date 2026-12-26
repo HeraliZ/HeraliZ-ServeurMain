@@ -160,6 +160,10 @@
 	regen_nature_minutes = 8.0
 	#Range: 0.1 ~ 1440.0
 	regen_ville_minutes = 5.0
+	#Endroits essayes au plus a chaque fois (26/12 : etait fixe a 3). Un endroit a la vue d'un joueur ou dans un lieu plein est
+	#refuse : plus d'essais, moins de fois sans zombie ; jamais plus d'un zombie a la fois, ni plus de places dans un lieu.
+	#Range: 1 ~ 12
+	essais = 5
 	#Range: 8 ~ 128
 	apparition_min = 32
 	#Range: 8 ~ 160
