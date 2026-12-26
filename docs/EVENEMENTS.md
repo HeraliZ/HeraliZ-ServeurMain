@@ -476,13 +476,14 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   filtre anisotrope (il doublait le coût à lui seul), relief et brillance fondus dans la couleur ; grilles, inscriptions et vitres à part, à la fin (`cargo_voile`).
   Après un changement du plan : `fabriquer.py`, `grille.py`, `reperes.py`, `marche.py`, puis `vues.py`. `vrai_dessin.py` dessine les fichiers livrés avec les vrais programmes du jeu, compte les
   écrans peints et mesure. Dans le vrai jeu : `ci_cargo_mesure.json` (avec et sans, même partie), `ci_cargo_decoupe.json` (qui coûte), `ci_cargo_charge.json` (serveur), `ci_cargo_visite.json`.
+- **Quand** : **choix du propriétaire (26/12, soir) : lancé uniquement par le staff, par commande ; jamais dans `planning.json` sans son accord**.
 - **Commandes** : `/event cargo info`, `lancer [mouillage] [avec_points]`, `mouiller` (il jette l'ancre tout de suite), `partir` (dans 15 s), `verifier` (chaque mouillage est-il de la mer nue ?).
 - **Réglages** : `serveur/config/heraliz_evenements/cargo.json`. **Tests** : `docs/TESTS_EN_JEU_26DEC_cargo.md`.
 
 ### 4.7 Convoi militaire — **codé le 26/12** (jamais essayé en jeu)
 Demande du propriétaire : des véhicules militaires sur les routes avec une cargaison, qui ne se battent que si on les attaque ; plus c'est dur, plus il
 y a de butin ; on fouille les corps, jamais les armes.
-- **Quand** : toutes les 2 h 30, 6 joueurs au moins, jamais pendant un ClashWar (créneau à ajouter à `planning.json` une fois l'essai du staff fait). Staff : `/event convoi lancer <taille> [avec_points]`,
+- **Quand** : **choix du propriétaire (26/12, soir) : lancé uniquement par le staff, par commande ; jamais dans `planning.json` sans son accord** ; jamais pendant un ClashWar. `/event convoi lancer <taille> [avec_points]`,
   `/event convoi info`, `/event convoi arret` (une étape tout de suite), `/event annuler convoi` ; essai à un endroit choisi : `/event convoi essai <taille> <trajet 1 à 20> <mètres>`.
 - **Trois tailles** tirées au sort (`convoi.json`, « tailles ») : `patrouille` (4×4, camion, 4 à 5 soldats, 1 caisse T6), `convoi` (4×4, camion, 4×4, 7 à
   8 soldats, 2 caisses T6, 8 % de chance d'un minigun ; à partir de 6 joueurs), `blinde` (4×4, camion, blindé, 10 à 12 soldats, un coffre T7 et une caisse
@@ -528,7 +529,7 @@ y a de butin ; on fouille les corps, jamais les armes.
   joueur (cadavre normal) ; joueur à terre ignoré ; passage à niveau avec le train ; redémarrage au milieu ; plafond de points.
 
 ### 4.8 Plateforme pétrolière gardée — **codée le 26/12** (jamais essayée en jeu)
-- **Quand** : toutes les 4 h 30, 8 joueurs au moins sur la carte, personne à bord au départ (créneau à ajouter à `planning.json` une fois l'essai du staff fait). Staff : `/event lancer plateforme [avec_points]`,
+- **Quand** : **choix du propriétaire (26/12, soir) : lancé uniquement par le staff, par commande ; jamais dans `planning.json` sans son accord** ; personne à bord au départ. `/event lancer plateforme [avec_points]`,
   `/event annuler plateforme`. La carte n'est pas touchée : la salle à carte rouge et le butin habituel restent là.
 - **Déroulement** : 10 à 14 soldats tiennent les trois ponts et **tirent à vue** sur tout joueur à bord (`plateforme.json`, « postes » : 21 places relevées
   sur la carte par `modules/evenements/outils/convoi/postes.py`). Quand il n'en reste que deux, des renforts arrivent, jamais sous les yeux d'un joueur : une vague,
