@@ -51,7 +51,7 @@ class Forme:
             return mat
         return L[(i * 73856093 ^ j * 19349663 ^ (i * j) * 83492791) % 997 % len(L)]
 
-    def poly(self, pts, u, v, mat, o=(0, 0, 0), pas=2.0, teinte=None, genre=None, zone=None, entier=False):
+    def poly(self, pts, u, v, mat, o=(0, 0, 0), pas=99.0, teinte=None, genre=None, zone=None, entier=False):
         """Polygone plan convexe (points dans le sens direct vu de dehors) ; u, v : axes de la matière dans l'espace (v vers le haut), en blocs.
         Coupé aux bords des carreaux et tous les « pas » blocs. entier : le carreau est étiré une seule fois sur la face."""
         pts = [np.asarray(p, np.float64) for p in pts]
@@ -105,7 +105,7 @@ class Forme:
     AXES = {"+x": ((0, 0, -1), (0, 1, 0)), "-x": ((0, 0, 1), (0, 1, 0)), "+z": ((1, 0, 0), (0, 1, 0)), "-z": ((-1, 0, 0), (0, 1, 0)),
             "+y": ((1, 0, 0), (0, 0, -1)), "-y": ((1, 0, 0), (0, 0, 1))}
 
-    def boite(self, x0, y0, z0, x1, y1, z1, mat, solide=True, faces=None, sans="", pas=2.0, teinte=None, genre=None, zones=None, entier="", base=None):
+    def boite(self, x0, y0, z0, x1, y1, z1, mat, solide=True, faces=None, sans="", pas=99.0, teinte=None, genre=None, zones=None, entier="", base=None):
         """Boîte droite. mat : une matière, ou {face: matière, "*": le reste} ; sans : faces à ne pas faire (« +x-y ») ; entier : faces où la matière est étirée une fois."""
         if solide:
             self.solides.append((x0, y0, z0, x1, y1, z1))
@@ -142,8 +142,10 @@ class Forme:
             self.N[i] = self.N[i] @ A.T
 
     # ------------------------------------------------------------------ tubes
-    def tube(self, p, q, r, mat, cotes=8, bouts="", solide=False, r2=None, teinte=None, genre=None, zone=None, pas=4.0):
-        """Tube de p à q (rayon r, r2 à l'autre bout) ; bouts : « p », « q », « pq »."""
+    def tube(self, p, q, r, mat, cotes=8, bouts="", solide=False, r2=None, teinte=None, genre=None, zone=None, pas=99.0):
+        """Tube de p à q (rayon r, r2 à l'autre bout) ; bouts : « p », « q », « pq ». Volumes francs : carré s'il est fin, six ou huit pans sinon."""
+        k = max(r, r2 or 0)
+        cotes = min(cotes, 4 if k < .2 else 6 if k < .55 else 8)
         p, q = np.asarray(p, np.float64), np.asarray(q, np.float64)
         d = q - p
         L = np.linalg.norm(d)
@@ -156,7 +158,7 @@ class Forme:
         r2 = r if r2 is None else r2
         m0 = mat if mat in self.idx else self.groupes[mat][0]
         tl, th = self.T[m0][5:7]
-        ns = max(1, math.ceil(L / min(pas, th) - 1e-6))
+        ns = max(1, math.ceil(L / min(pas, max(th, 4.0)) - 1e-6))
         tour = min(1.0, 2 * math.pi * max(r, r2) / tl)
         A = [2 * math.pi * k / cotes for k in range(cotes + 1)]
         D = [math.cos(t) * a + math.sin(t) * b for t in A]
@@ -190,6 +192,7 @@ class Forme:
 
     def anneau(self, c, axe, R, r, mat, seg=14, cotes=6, teinte=None):
         """Tore (bouée, volant, pneu)."""
+        seg, cotes = min(seg, 8), min(cotes, 4)
         c, w = np.asarray(c, np.float64), np.asarray(axe, np.float64)
         w /= np.linalg.norm(w)
         a = np.cross(w, (0, 1, 0) if abs(w[1]) < .9 else (1, 0, 0))

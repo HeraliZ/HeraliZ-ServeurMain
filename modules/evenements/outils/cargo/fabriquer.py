@@ -28,7 +28,13 @@ CUITS = (("mur", "mur", 2, 3.1), ("lino", "sol", 2, 2), ("lino_marine", "sol_mar
 REMPLACES = {"mur_0", "mur_1", "lino", "plafond"}
 VOILE = ("coulure_", "nom", "tirants", "flaque_", "verre")            # transparences : une petite image à part
 # distance où une partie se dessine (blocs, de l'oeil à sa boîte) : au moins, au plus
-PORTEE = {"dehors": (0, 1e9), "details": (0, 130), "volets": (62, 1e9), "n1": (0, 62), "n2": (0, 62), "n3": (0, 62), "passerelle": (0, 70)}
+LOIN, DETAILS = 120, 40                                                # au-delà de LOIN : la version simple, seule
+# un intérieur se dessine quand l'oeil est dedans ou à moins de tant de blocs ; au-delà, ses ouvertures sont bouchées
+DEDANS = {"cale1": 9, "cale2": 9, "passerelle": 7}
+SECTIONS = ((-60, -42), (-42, -22), (-22, 9), (9, 36), (36, 60))       # le dehors est coupé en cinq : seulement ce qui est dans le champ
+# finesse des images : 1 = 128 points par bloc ; ce qu'on voit de près garde tout
+FINESSE = {"ocre": .7, "noir": .5, "gris": .7, "rouille": .5, "rouille_d": .5, "carrelage": .7, "bache": .7, "carene_": .5, "cont_sol": .7, "cont_dedans": .7, "canot": .5, "bois": .7, "bois_clair": .6,
+           "uni": .5, "uni_d": .7, "cale_sol": .8, "strie": .8, "moteur": .8, "inox": .7, "skai": .6, "gris_d": .7, "noir_d": .5, "coque_": .8, "blanc_": .85}
 
 
 def _dessiner(a):
@@ -51,12 +57,22 @@ def _dessiner(a):
     return A.L
 
 
+def reduire(a, f):
+    """Image moins fine (chaque canal à part)."""
+    from PIL import Image
+    t = max(8, round(a.shape[1] * f)), max(8, round(a.shape[0] * f))
+    return np.stack([np.asarray(Image.fromarray(a[..., k], "F").resize(t, Image.BOX)) for k in range(a.shape[2])], 2)
+
+
 def images(photos, objets, travail):
     with mp.Pool(3) as p:
         tous = [t for L in p.map(_dessiner, [(f.__name__, photos, travail) for f in matieres.TOUS], 1) for t in L]
     G, V, O = assembler.Planche(4096), assembler.Planche(2048), {}
     for n, c, m, l, h in tous:
         if n not in REMPLACES and n != "ecume":
+            f = FINESSE.get(n) or next((v for k, v in FINESSE.items() if k.endswith("_") and n.startswith(k)), 1)
+            if f != 1:
+                c, m = [reduire(q, f) for q in (c, m)]
             (V if n.startswith(VOILE) else G).mettre(n, c, m, l, h)
         if n == "ecume":
             np.save(travail / "ecume.npy", c)
@@ -101,41 +117,76 @@ def tableaux(F, J):
     # ce qui est dans l'image « voile » se dessine en transparence, quel que soit son genre d'origine
     voile = np.array([J[n][0] == "voile" for n in F.noms])[M]
     G[voile & (G == OPAQUE)] = DECALQUE
-    return dict(P=P[q], N=N[q], UV=UV[q], C=np.clip(C[q], 0, 1.35), G=G[q], M=M[q], Z=Z[q], zones=F.zones, voile=voile[q])
+    return dict(P=P[q], N=N[q], UV=UV[q], C=np.clip(C[q], 0, 1.35), G=G[q], M=M[q], Z=Z[q], zones=F.zones, images=list(F.noms), voile=voile[q])
 
 
-def eclairer(F, T, J, couleur):
-    noms = F.noms
-    alb = assembler.clartes(T, couleur, [n if J[n][0] == "dehors" else noms[0] for n in noms], J)
-    aire = np.linalg.norm(np.cross(T["P"][:, 2] - T["P"][:, 0], T["P"][:, 3] - T["P"][:, 1]), axis=1) / 2
-    dehors = T["Z"] == F.zones.index("dehors")
-    troue = np.isin(T["M"], [F.idx[n] for n in ("caillebotis", "filet_d") if n in F.idx])
-    bouche = (T["G"] == OPAQUE) & ~troue
-    dens = np.where(dehors, np.where(aire > .5, 2.5, 3.0), np.where(aire > .5, 6.0, 6.0))
+def lampes(F):
+    """Lampes du bord : (x, y, z, portée, taille, force, chaleur) ; les grands volumes en ont besoin de plus."""
     L = []
     for l in F.lampes:
         x, y, z, portee = l[:4]
-        chaud = .75 if len(l) > 5 and l[5] is not None else .30
-        L.append((x, y, z, portee * .95, .10, 1.15 + portee * .52, chaud))
+        chaude = len(l) > 6 and l[6] < .6
+        f = 1.0
+        if y < 7 and -41.6 < x < -20.7 and abs(z) < 7:
+            f = 2.6 if y < 5.4 else 1.25                              # machines ; niveau 1
+        elif y < 7 and -20.7 < x < 36:
+            f = 2.0                                                   # cales
+        elif y > 19 and x < -24:
+            f = 2.4                                                   # passerelle
+        elif chaude:
+            f = 1.35
+        L.append((x, y, z, portee * (1.15 if f > 1.5 else 1), .10, (1.15 + portee * .52) * f, .62 if chaude else .24))
+    return L
+
+
+def eclairer(F, T, J, couleur):
+    """Éclairage des trois ensembles à part : le navire, sa version de loin (les deux occupent la même place)."""
+    noms = F.noms
+    alb = assembler.clartes(T, couleur, [n if J[n][0] == "dehors" else noms[0] for n in noms], J)
+    aire = np.linalg.norm(np.cross(T["P"][:, 2] - T["P"][:, 0], T["P"][:, 3] - T["P"][:, 1]), axis=1) / 2
+    zones = np.array(T["zones"], object)[T["Z"]]
+    loin = zones == "loin"
+    volets = np.array([str(z).startswith("volets") for z in zones])
+    dehors = (zones == "dehors") | volets
+    troue = np.isin(T["M"], [F.idx[n] for n in ("caillebotis", "filet_d", "lisse", "echelle", "echelle_corde", "treillis", "volant", "bouee", "chaine", "sangle", "hublot", "baie", "neon", "applique") if n in F.idx])
+    bouche = (T["G"] == OPAQUE) & ~troue & ~volets
+    dens = np.where(dehors, 2.0, np.where(aire > .5, 4.5, 5.0))
+    LU, ims, y = np.zeros((len(aire), 4, 2), np.float32), [], 0
     t = time.time()
-    im, LU, n = lumiere.eclairer(T["P"], T["N"], L, bouche, alb, dens, rayons=64)
-    print("éclairage : %d points, image %s, %.0f s" % (n, im.shape, time.time() - t))
+    for k, d, r in ((~loin, dens, 72), (loin, np.full(len(aire), .8), 48)):
+        if k.any():
+            im, u, n = lumiere.eclairer(T["P"][k], T["N"][k], lampes(F) if k is not loin else [], bouche[k], alb[k], d[k], rayons=r)
+            LU[k] = u + (0, y)
+            ims.append(im)
+            y += im.shape[0]
+            print("éclairage : %d points, %.0f s" % (n, time.time() - t), flush=True)
     T["LU"] = LU
-    return lumiere.coder(im)
+    return lumiere.coder(np.concatenate(ims))
+
+
+# coque, ponts et murs : jamais rangés avec les détails, même en petits morceaux (sinon des trous à plus de 40 blocs)
+STRUCTURE = ("coque", "carene", "filet", "pont", "blanc", "cont", "verre", "fenetre")
 
 
 def parties(T):
-    """Rangement : dehors (grandes faces), détails, intérieurs, par genre."""
+    """Rangement en morceaux : (partie, genre, faces, distance au moins, au plus, boîte qui sert à la distance)."""
     aire = np.linalg.norm(np.cross(T["P"][:, 2] - T["P"][:, 0], T["P"][:, 3] - T["P"][:, 1]), axis=1) / 2
-    noms = np.array(T["zones"], object)[T["Z"]]
-    petit = (noms == "dehors") & (aire < .30)
-    noms[petit] = "details"
+    noms, x = np.array(T["zones"], object)[T["Z"]], T["P"][..., 0].mean(1)
+    dehors = noms == "dehors"
+    menu = (aire < .45) & ~np.array([str(n).split("_")[0] in STRUCTURE for n in T["images"]])[T["M"]]
+    for k, (a, b) in enumerate(SECTIONS):
+        noms[dehors & (x >= a) & (x < b)] = "dehors_%d" % k
+        noms[dehors & (x >= a) & (x < b) & menu] = "details_%d" % k
     R = []
-    for n in sorted(set(noms), key=lambda n: (n != "dehors", n)):
+    for n in sorted(set(noms), key=lambda n: (not n.startswith("dehors"), n)):
+        q = T["P"][noms == (n[7:] if n.startswith("volets_") else n)].reshape(-1, 3)
+        d = q.min(0), q.max(0)
+        # « loin » ou tout le reste, jamais les deux (CargoRendu.passe) ; le reste se borne ici
+        p = (LOIN, 1e9) if n == "loin" else (0, 1e9) if n.startswith("dehors") else (0, DETAILS) if n.startswith("details") else (DEDANS.get(n[7:], 4), 1e9) if n.startswith("volets") else (0, DEDANS.get(n, 4))
         for g in (OPAQUE, LUMIERE, DECALQUE, VERRE):
             k = np.where((noms == n) & (T["G"] == g))[0]
             if len(k):
-                R.append((n, g, k))
+                R.append((n, g, k, *p, d))
     return R
 
 
@@ -144,18 +195,24 @@ def ecrire_navire(T, sortie):
     b = [struct.pack("<II", 0x314E5A48, len(R))]
     d = np.dtype([("p", "<f4", 3), ("c", "u1", 4), ("uv", "<f4", 2), ("l", "<i2", 2), ("n", "i1", 3), ("_", "u1")])
     assert d.itemsize == 32
-    for n, g, k in R:
+    for n, g, k, a, z, boite in R:
         P = T["P"][k].reshape(-1, 3)
         v = np.zeros(len(P), d)
         v["p"], v["uv"] = P, T["UV"][k].reshape(-1, 2)
         v["c"][:, :3], v["c"][:, 3] = np.repeat(np.clip(T["C"][k] / 1.35 * 255 + .5, 0, 255), 4, 0), 255
         v["l"] = np.round(T["LU"][k].reshape(-1, 2) * 2)
         v["n"] = np.round(np.clip(T["N"][k].reshape(-1, 3), -1, 1) * 127)
-        a, z = PORTEE.get(n, (0, 36))
-        b.append(bytes([len(n)]) + n.encode() + bytes([g]) + struct.pack("<8fI", a, z, *P.min(0), *P.max(0), len(P)) + v.tobytes())
+        b.append(bytes([len(n)]) + n.encode() + bytes([g]) + struct.pack("<8fI", a, z, *boite[0], *boite[1], len(P)) + v.tobytes())
     b = b"".join(b)
     (sortie / "navire.bin").write_bytes(gzip.compress(b, 9, mtime=0))
+    compte = {}
+    for n, g, k, *_ in R:
+        compte[n] = compte.get(n, 0) + len(k)
     print("%d faces, %d morceaux, %.1f Mo à la carte graphique" % (len(T["P"]), len(R), len(b) / 1e6))
+    print("faces par partie :", ", ".join("%s %d" % q for q in compte.items()))
+    print("dehors %d (dont détails %d) ; de loin %d ; intérieurs %d ; tout à la fois au plus, à bord %d" % (
+        sum(v for n, v in compte.items() if n[:3] in ("deh", "det")), sum(v for n, v in compte.items() if n.startswith("details")), compte.get("loin", 0),
+        sum(v for n, v in compte.items() if n[:3] not in ("deh", "det", "loi", "vol")), sum(v for n, v in compte.items() if n != "loin")))
     return len(b)
 
 

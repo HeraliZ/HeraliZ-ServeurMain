@@ -5,7 +5,7 @@ import numpy as np
 
 import navire as N
 from forme import DECALQUE, LUMIERE, VERRE
-from navire import (CHAUDE, bache, chevet, filet, nappe, palette, sacs, sangle)
+from navire import (CHAUDE, bache, filet, palette, sacs, sangle)
 from navire import (AV, B, CALE, N1, N2, N3, N4, PONT, TOIT, bitte, bouee, caisse_bois, conteneur, demi, echelle, escalier, extincteur, fut, lampe, lisses, mur, plancher,
                     projecteur, tuyau, vanne)
 
@@ -42,20 +42,6 @@ def affiche(F, x, y, z, l, h, face, mat, genre=None, teinte=None, d=.02):
     F.quad([c - u * l / 2 - v * h / 2, c + u * l / 2 - v * h / 2, c + u * l / 2 + v * h / 2, c - u * l / 2 + v * h / 2], n, [(0, 1), (1, 1), (1, 0), (0, 0)], mat, teinte, genre)
 
 
-def fenetre(F, x, y, z, face, zone, l=.95, h=.95, ep=.25):
-    """Fenêtre fermée : cadre et verre sombre dehors, verre clair dedans."""
-    F.zone = "dehors"
-    allumee = (int(x * 7.3) * 31 + int(y * 3.1) * 17 + int(z * 5.7) * 13) % 5 < 2
-    affiche(F, x, y, z, l, h, face, "fenetre_allumee" if allumee else "fenetre", d=.03)
-    if allumee:
-        F.lueurs.append((len(F.P) - 1, .95))
-    if zone:
-        F.zone = zone
-        o = {"+x": "-x", "-x": "+x", "+z": "-z", "-z": "+z"}[face]
-        k = {"+x": (-ep, 0), "-x": (ep, 0), "+z": (0, -ep), "-z": (0, ep)}[face]
-        affiche(F, x + k[0], y, z + k[1], l, h, o, "fenetre", d=.03, teinte=(1.35, 1.4, 1.42))
-
-
 def tache(F, x, y, z, r, k=0):
     affiche(F, x, y, z, 2 * r, 2 * r, "+y", "flaque_%d" % (k % 3), DECALQUE, d=.012 + .002 * (k % 5))
 
@@ -88,23 +74,31 @@ def flancs(F, x0, x1, y0, y1, yref, mat, zone, base, membrures=0.0, mat_m=None):
     while X[-1] < x1 - 1e-6:
         droit = bord_interieur(X[-1], yref) >= 6.999 and bord_interieur(min(x1, X[-1] + 2), yref) >= 6.999
         X.append(min(x1, X[-1] + (2 if droit else 1)))
+    G = grands(X, lambda x: bord_interieur(x, yref))
     for c in (1, -1):
-        for a, b in zip(X, X[1:]):
+        for a, b in zip(G, G[1:]):
             wa, wb = bord_interieur(a, yref), bord_interieur(b, yref)
             P = [(b, y0, wb * c), (a, y0, wa * c), (a, y1, wa * c), (b, y1, wb * c)]
             F.poly(P if c > 0 else [P[1], P[0], P[3], P[2]], (-c, 0, 0), (0, 1, 0), mat, (0, base, 0))
+        for a, b in zip(X, X[1:]):
+            wa, wb = bord_interieur(a, yref), bord_interieur(b, yref)
             n = max(1, round((b - a) / .5)) if abs(wa - wb) > .01 else 1
             for k in range(n):
                 xa, xb = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
                 w = wa + (wb - wa) * (k + .5) / n
                 F.solides.append((xa, y0, min(w * c, (w + 1.6) * c), xb, y1, max(w * c, (w + 1.6) * c)))
-        if membrures:
-            x = x0 + membrures / 2
-            while x < x1:
-                w = bord_interieur(x, yref)
-                F.boite(x - .09, y0, min(c * (w - .28), c * w), x + .09, y1, max(c * (w - .28), c * w), mat_m or mat, solide=False, sans="+y-y" + ("+z" if c > 0 else "-z"))
-                F.boite(x - .20, y0, min(c * (w - .34), c * (w - .27)), x + .20, y1, max(c * (w - .34), c * (w - .27)), mat_m or mat, solide=False, sans="+y-y")
-                x += membrures
+
+
+def grands(X, w, ecart=.14):
+    """Le moins de points possible parmi X pour suivre le contour w(x) à « ecart » bloc près : le dessin n'a pas besoin des pas du corps solide."""
+    R, i = [X[0]], 0
+    while i < len(X) - 1:
+        j = i + 1
+        while j + 1 < len(X) and all(abs(w(x) - (w(X[i]) + (w(X[j + 1]) - w(X[i])) * (x - X[i]) / (X[j + 1] - X[i]))) < ecart for x in X[i + 1:j + 1]):
+            j += 1
+        R.append(X[j])
+        i = j
+    return R
 
 
 def pont_principal(F):
@@ -117,14 +111,19 @@ def pont_principal(F):
     plancher(F, PONT, .4, [], None, None, "dehors", None, [TROU_BARRE, TROU_CALE], solide=False)
     for r in N.decoupe([(-54, -7, AV, 7)], trous):
         F.solides.append((r[0], PONT - .4, r[1], r[2], PONT, r[3]))
-    # bords : jusqu'à la coque, par bandes
+    # bords : jusqu'à la coque, en grands pans (le corps solide, lui, par bandes)
+    for x0, x1 in ((-54, -27), (-27, 25), (25, 36)):
+        G = grands([x0 + (x1 - x0) * k / 24 for k in range(25)], lambda x: demi(max(-53.999, min(x, 35.999)), PONT))
+        for a, b in zip(G, G[1:]):
+            for c in (1, -1):
+                za, zb = demi(a + 1e-4, PONT), demi(b - 1e-4, PONT)
+                P = [(a, PONT, c * za), (b, PONT, c * zb), (b, PONT, c * 7), (a, PONT, c * 7)]
+                F.poly(P if c > 0 else P[::-1], (1, 0, 0), (0, 0, -1), "pont")
     X = [-54 + 1.5 * k for k in range(18)] + [-27, 25] + [25 + 1.1 * k for k in range(1, 11)]
     F.zone = "dehors"
     for a, b in zip(X, X[1:]):
         for c in (1, -1):
             za, zb = demi(a + 1e-4, PONT), demi(b - 1e-4, PONT)
-            P = [(a, PONT, c * za), (b, PONT, c * zb), (b, PONT, c * 7), (a, PONT, c * 7)]
-            F.poly(P if c > 0 else P[::-1], (1, 0, 0), (0, 0, -1), "pont")
             n = max(1, round((b - a) / .5)) if abs(za - zb) > .02 else 1
             for k in range(n):
                 xa, xb = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
@@ -133,12 +132,6 @@ def pont_principal(F):
     # dessous, vu des cales, des machines et de la barre
     for x0, x1, z, m in ((-20.5, 8, "cale2", "cale"), (10, AV, "cale1", "cale"), (-41.5, -21, "machines", "plafond"), (-53, -43, "barre", "plafond")):
         plancher(F, PONT, .4, [(x0, -7.2, x1, 7.2)], None, m, None, z, trous, solide=False, chants=False)
-        F.zone = z                                                    # barrots sous le pont
-        x = x0 + 1
-        while x < x1:
-            for r in N.decoupe([(x - .1, -7, x + .1, 7)], trous):
-                F.boite(r[0], PONT - .75, r[1], r[2], PONT - .4, r[3], m, solide=False, sans="+y")
-            x += 2
 
 
 def pavois(F, x0, x1, y0, y1, coupures=(), dehors=True):
@@ -146,9 +139,9 @@ def pavois(F, x0, x1, y0, y1, coupures=(), dehors=True):
     F.zone = "dehors"
     pas = .5 if x1 > 25 else 2.0
     for c in (1, -1):
-        K = {x0, x1, *[k * 2.0 for k in range(math.ceil(x0 / 2), math.floor(x1 / 2) + 1)]}
+        K = {x0, x1, *[k * 6.0 for k in range(math.ceil(x0 / 6), math.floor(x1 / 6) + 1)]}
         if x1 > 25:
-            K.update(25 + k for k in range(int(x1) - 24))
+            K.update(25 + k * 2.75 for k in range(5))
         T = [(x - .75, x + .75) for x, q in coupures if q == c]
         for a, b in T:
             K = {k for k in K if not a < k < b} | {a, b}
@@ -192,23 +185,19 @@ def ecoutilles(F):
         for f, a, b in (("+z", (x0, z0), (x1, z0)), ("-z", (x1, z1), (x0, z1)), ("+x", (x0, z1), (x0, z0)), ("-x", (x1, z0), (x1, z1))):
             u, v = F.AXES[f]
             F.poly([(a[0], PONT - .4, a[1]), (b[0], PONT - .4, b[1]), (b[0], 7.0, b[1]), (a[0], 7.0, a[1])], u, v, "cale")
-        F.zone = "dehors"
-        k = x0 + 1
-        while k < x1:                                                 # goussets
-            for zz, c in ((z0 - e, -1), (z1 + e, 1)):
-                F.boite(k - .05, PONT, min(zz, zz + c * .22), k + .05, 6.9, max(zz, zz + c * .22), "panneau", solide=False)
-            k += 2.4
     # panneaux : cale avant fermée sauf le bout avant, cale arrière fermée sur la moitié arrière
     for x0, x1, n, z in ((12.3, 32.3, 7, "cale1"), (-17.2, -6.0, 4, "cale2")):
         l = (x1 - x0) / n
         for k in range(n):
-            a = x0 + k * l
-            F.zone = "dehors"
-            F.boite(a + .03, 7.0, -6.35, a + l - .03, 7.34, 6.35, {"-y": None, "*": "panneau"})
-            F.boite(a + .02, 7.0, -6.42, a + .16, 7.40, 6.42, {"-y": None, "*": "gris"}, solide=False)
-            F.zone = z
-            F.poly([(a, 7.0, -6), (a + l, 7.0, -6), (a + l, 7.0, 6), (a, 7.0, 6)], (1, 0, 0), (0, 0, 1), "cale")
-            F.boite(a + l / 2 - .1, 6.65, -6, a + l / 2 + .1, 7.0, 6, "cale", solide=False, sans="+y")
+            F.plein(x0 + k * l + .03, 7.0, -6.35, x0 + (k + 1) * l - .03, 7.34, 6.35)
+        F.zone = "dehors"
+        F.boite(x0, 7.0, -6.35, x1, 7.34, 6.35, {"-y": None, "*": "panneau"}, solide=False)
+        F.zone = z
+        F.poly([(x0, 7.0, -6), (x1, 7.0, -6), (x1, 7.0, 6), (x0, 7.0, 6)], (1, 0, 0), (0, 0, 1), "cale")
+    # de loin, un fond sombre bouche les ouvertures : la cale n'est pas dessinée
+    for z, (x0, z0, x1, z1), y in (("cale2", (-6.0, -6, 5.0, 6), 6.7), ("cale1", (32.3, -6, 35.2, 6), 6.7), ("cale2", TROU_CALE, 5.7), ("barre", TROU_BARRE, 5.7)):
+        F.zone = "volets_" + z
+        F.poly([(x0, y, z1), (x1, y, z1), (x1, y, z0), (x0, y, z0)], (1, 0, 0), (0, 0, -1), "uni_d", entier=True, teinte=(.05, .06, .06))
     F.zone = "dehors"                                                 # sangles au bord des vides
     sangle(F, [(-6.12, -6.3), (-6.12, 6.3)], 7.34)
     sangle(F, [(32.18, -6.3), (32.18, -.9)], 7.34)
@@ -224,9 +213,11 @@ def applique(F, L, portee):
         z = s * (bord_interieur(x, -4.5) - .30)
         c = np.array([x, CALE + 2.7, z])
         n = np.array([0, 0, -s])
-        F.tube(c, c + n * .10, .20, "gris_d", 10, "q")
-        F.tube(c + n * .10, c + n * .17, .15, "lampe", 10, "q", r2=.12, genre=LUMIERE)
-        F.anneau(c + n * .15, n, .17, .018, "gris_d", 10, 4)
+        a, b = sorted((c[2], c[2] + n[2] * .16))
+        F.boite(x - .16, c[1] - .16, a, x + .16, c[1] + .16, b, "gris_d", solide=False, sans="+z" if n[2] > 0 else "-z")
+        e = c[2] + n[2] * .16
+        P = [(x - .16, c[1] - .16, e), (x + .16, c[1] - .16, e), (x + .16, c[1] + .16, e), (x - .16, c[1] + .16, e)]
+        F.quad(P if n[2] > 0 else [P[1], P[0], P[3], P[2]], n, [(.1, .8), (.9, .8), (.9, .2), (.1, .2)], "lampe", genre=LUMIERE)
         F.lampes.append((*(c + n * .45), portee * .62, *N.BLANCHE))
 
 
@@ -234,7 +225,7 @@ def cales(F):
     # sols
     for x0, x1, z in ((-20.5, 8.0, "cale2"), (10.0, AV - .4, "cale1")):
         F.zone = z
-        X = [x0 + k for k in range(int(math.ceil(x1 - x0)))] + [x1]
+        X = grands([x0 + k for k in range(int(math.ceil(x1 - x0)))] + [x1], lambda x: bord_interieur(x, -4.5))
         for a, b in zip(X, X[1:]):
             wa, wb = bord_interieur(a, -4.5), bord_interieur(b, -4.5)
             F.poly([(a, CALE, wa), (b, CALE, wb), (b, CALE, -wb), (a, CALE, -wa)], (1, 0, 0), (0, 0, -1), "cale_sol")
@@ -249,9 +240,6 @@ def cales(F):
         for a, b, ya, yb in ((-7, 3.8, CALE, PONT - .4), (5.2, 7, CALE, PONT - .4), (3.8, 5.2, CALE + 2.5, PONT - .4)):
             P = [(x, ya, a), (x, ya, b), (x, yb, b), (x, yb, a)]
             F.poly(P if f == "-x" else [P[1], P[0], P[3], P[2]], u, v, "cale", (0, CALE, 0))
-        s = -1 if f == "-x" else 1
-        for q in (-6, -4, -2, 0, 2, 6):
-            F.boite(min(x, x + s * .22), CALE, q - .08, max(x, x + s * .22), PONT - .4, q + .08, "cale", solide=False)
         for a in (3.8, 5.2):
             F.boite(x - .12, CALE, a - .08, x + .12, CALE + 2.58, a + .08, "uni_d", solide=False, teinte=(.80, .60, .14))
         F.boite(x - .12, CALE + 2.5, 3.72, x + .12, CALE + 2.62, 5.28, "uni_d", solide=False, teinte=(.80, .60, .14))
@@ -344,7 +332,6 @@ def cales(F):
         caisse_bois(F, x, CALE, z, 1.25, h, 1.2)
     sacs(F, 25.0, CALE, 1.0, 5, 8)
     bache(F, 32.4, CALE, -2.6, 1.8, 1.4, 1.9, 9)
-    bache(F, 16.0, CALE, 1.75, 2.0, 1.25, 1.2, 10) if False else None
     sacs(F, 24.6, CALE, 5.4, 4, 11)
     palette(F, 22.3, CALE, 1.9)
     for k, (x, z) in enumerate(((10.7, .6), (10.7, 1.4), (12.6, -3.0), (13.3, -2.6))):
@@ -382,7 +369,8 @@ def cales(F):
 def machines(F):
     F.zone = "machines"
     X = [-41.5 + k for k in range(21)] + [-21.0]
-    for a, b in zip(X, X[1:]):
+    G = grands(X, lambda x: bord_interieur(x, -4.5))
+    for a, b in zip(G, G[1:]):
         wa, wb = bord_interieur(a, -4.5), bord_interieur(b, -4.5)
         F.poly([(a, CALE, wa), (b, CALE, wb), (b, CALE, -wb), (a, CALE, -wa)], (1, 0, 0), (0, 0, -1), "strie_d")
     F.solides.append((-42, CALE - 1, -7.6, -20.5, CALE, 7.6))
@@ -396,9 +384,10 @@ def machines(F):
         w = min(bord_interieur(a, .5), bord_interieur(b, .5))
         for r in N.decoupe([(a, -w, b, w)], (puits, descente)):
             F.solides.append((r[0], .38, r[1], r[2], .5, r[3]))
-            for y, s in ((.5, 1), (.44, -1)):
-                P = [(r[0], y, r[3]), (r[2], y, r[3]), (r[2], y, r[1]), (r[0], y, r[1])]
-                F.poly(P if s > 0 else P[::-1], (1, 0, 0), (0, 0, -1), "caillebotis")
+    for r in N.decoupe([(-41.5, -7, -21, 7)], (puits, descente)):
+        for y, s in ((.5, 1), (.44, -1)):
+            P = [(r[0], y, r[3]), (r[2], y, r[3]), (r[2], y, r[1]), (r[0], y, r[1])]
+            F.poly(P if s > 0 else P[::-1], (1, 0, 0), (0, 0, -1), "caillebotis")
     J = (.85, .66, .18)
     for a, b in (((-37.2, -2.7), (-25.6, -2.7)), ((-25.6, 2.7), (-37.2, 2.7)), ((-37.2, 2.7), (-37.2, -2.7)), ((-25.6, -2.7), (-25.6, 2.7))):
         F.boite(min(a[0], b[0]) - .06, .26, min(a[1], b[1]) - .06, max(a[0], b[0]) + .06, .49, max(a[1], b[1]) + .06, "uni_d", solide=False, teinte=J)
@@ -422,8 +411,7 @@ def machines(F):
         F.tube((x, .1, .85), (x, .1, 1.5), .17, "rouille_d", 8, teinte=(1.2, 1.1, 1.05))
         F.boite(x - .55, -4.2, -1.43, x + .55, -2.3, -1.35, {"-z": "trappe", "*": "gris_d"}, solide=False, entier="-z")
         F.boite(x - .55, -4.2, 1.35, x + .55, -2.3, 1.43, {"+z": "trappe", "*": "gris_d"}, solide=False, entier="+z")
-        for z in (-1.38, 1.38):                                       # tirants, pompe d'injection
-            F.tube((x - .66, -4.45, z), (x - .66, -1.45, z), .055, "inox", 6)
+        for z in (-1.38, 1.38):                                       # pompe d'injection
             F.boite(x - .20, -2.1, min(z, z * 1.13), x + .20, -1.6, max(z, z * 1.13), "laiton", solide=False)
     F.tube((-36.2, .1, 1.62), (-26.9, .1, 1.62), .30, "rouille_d", 10, "pq", solide=True, teinte=(1.15, 1.05, 1.0))
     F.tube((-26.9, .1, 1.62), (-26.0, .6, 1.2), .30, "rouille_d", 10)
@@ -432,9 +420,6 @@ def machines(F):
     F.tube((-41.5, -3.9, 0), (-36.2, -3.9, 0), .24, "inox", 10, solide=True)
     F.tube((-36.75, -3.2, 0), (-36.2, -3.2, 0), 1.18, "gris_d", 20, "p", teinte=(.95, .72, .30))       # volant du moteur
     F.tube((-36.86, -3.2, 0), (-36.75, -3.2, 0), .45, "inox", 12, "p")
-    for k in range(10):
-        q = k * math.pi / 5
-        F.tube((-36.82, -3.2 + .85 * math.sin(q), .85 * math.cos(q)), (-36.75, -3.2 + .85 * math.sin(q), .85 * math.cos(q)), .07, "noir_d", 6, "p")
     for x in (-40, -38):
         F.boite(x - .35, CALE, -.5, x + .35, -3.55, .5, "gris_d")
     for z in (-1.9, 1.9):                                             # passerelles basses le long du moteur, tuyaux
@@ -481,33 +466,6 @@ def pupitre(F, x, y, z, l, face, mat, h=.92, e=.85):
     b, c = (l / 2, e / 2) if face[1] == "z" else (e / 2, l / 2)
     F.plein(x - b, y, z - c, x + b, y + 1.1, z + c)
     F.cuit("console2" if mat == "pupitre_1" else "console", (x, y, z), face, echelle=min(1.0, l / 2.18))
-    return
-    if face in ("+z", "-z"):
-        s = 1 if face == "+z" else -1
-        F.boite(x - l / 2, y, z - e / 2, x + l / 2, y + h, z + e / 2, "gris_d")
-        a, b = z + s * e / 2, z - s * e / 2
-        P = [(x - s * l / 2, y + h, a), (x + s * l / 2, y + h, a), (x + s * l / 2, y + h + .38, b), (x - s * l / 2, y + h + .38, b)]
-        u = (s, 0, 0)
-        for q in (-1, 1):
-            T = [(x + q * l / 2, y + h, a), (x + q * l / 2, y + h, b), (x + q * l / 2, y + h + .38, b)]
-            n = np.cross(np.subtract(T[1], T[0]), np.subtract(T[2], T[0]))
-            F.poly(T if n[0] * q > 0 else T[::-1], (0, 0, 1), (0, 1, 0), "gris_d")
-        dos = [(x + s * l / 2, y + h, b), (x - s * l / 2, y + h, b), (x - s * l / 2, y + h + .38, b), (x + s * l / 2, y + h + .38, b)]
-        F.poly(dos, (-s, 0, 0), (0, 1, 0), "gris_d")
-    else:
-        s = 1 if face == "+x" else -1
-        F.boite(x - e / 2, y, z - l / 2, x + e / 2, y + h, z + l / 2, "gris_d")
-        a, b = x + s * e / 2, x - s * e / 2
-        P = [(a, y + h, z + s * l / 2), (a, y + h, z - s * l / 2), (b, y + h + .38, z - s * l / 2), (b, y + h + .38, z + s * l / 2)]
-        u = (0, 0, -s)
-        for q in (-1, 1):
-            T = [(a, y + h, z + q * l / 2), (b, y + h, z + q * l / 2), (b, y + h + .38, z + q * l / 2)]
-            n = np.cross(np.subtract(T[1], T[0]), np.subtract(T[2], T[0]))
-            F.poly(T if n[2] * q > 0 else T[::-1], (1, 0, 0), (0, 1, 0), "gris_d")
-        dos = [(b, y + h, z - s * l / 2), (b, y + h, z + s * l / 2), (b, y + h + .38, z + s * l / 2), (b, y + h + .38, z - s * l / 2)]
-        F.poly(dos, (0, 0, s), (0, 1, 0), "gris_d")
-    v = np.subtract(P[3], P[0])
-    F.poly(P, u, v / np.linalg.norm(v), mat, entier=True, pas=9)
 
 
 # ====================================================================== mobilier
@@ -540,21 +498,6 @@ def couchettes(F, x, y, z, long_x=True, vie=None, mur_z=0):
         F.cuit("lit", (x + .95, y, z), -90)
     else:
         F.cuit("lit", (x, y, z + 2), 90)
-    return
-    for h in (.35, 1.45):
-        F.boite(x, y + h, z, x + l, y + h + .12, z + e, "bois_d")
-        if long_x:
-            F.boite(x + .03, y + h + .12, z + .03, x + l - .03, y + h + .30, z + e - .03, {"+y": "drap_3" if vie is not None else "couchette", "*": "uni_d"}, entier="+y")
-        else:
-            P = [(x + .03, y + h + .30, z + .03), (x + .03, y + h + .30, z + e - .03), (x + l - .03, y + h + .30, z + e - .03), (x + l - .03, y + h + .30, z + .03)]
-            F.poly(P, (0, 0, 1), (1, 0, 0), "drap_3" if vie is not None else "couchette", entier=True)
-            F.boite(x + .03, y + h + .12, z + .03, x + l - .03, y + h + .30, z + e - .03, {"+y": None, "*": "uni_d"})
-    for a in (x, x + l - .08):
-        for b in (z, z + e - .08):
-            F.boite(a, y, b, a + .08, y + 1.95, b + .08, "bois_d", solide=False)
-    if vie is not None:
-        lit_defait(F, x, y + .65, z, long_x, vie, tombe=mur_z == 0)
-        lit_defait(F, x, y + 1.75, z, long_x, vie + 7, tombe=False)
 
 
 def casiers(F, x, y, z, n, face):
@@ -567,14 +510,6 @@ def casiers(F, x, y, z, n, face):
         else:
             F.plein(min(x, x + s * .5), y, z + q, max(x, x + s * .5), y + 2.0, z + q + .5)
             F.cuit("casier", (x, y, z + q + (.5 if s > 0 else 0)), face)
-    return
-    for k in range(n):
-        if face in ("+z", "-z"):
-            s = 1 if face == "+z" else -1
-            F.boite(x + k * .5, y, min(z, z + s * .5), x + k * .5 + .5, y + 2.0, max(z, z + s * .5), {face: "casier", "*": "gris_d"}, entier=face)
-        else:
-            s = 1 if face == "+x" else -1
-            F.boite(min(x, x + s * .5), y, z + k * .5, max(x, x + s * .5), y + 2.0, z + k * .5 + .5, {face: "casier", "*": "gris_d"}, entier=face)
 
 
 def feuille(F, x, y, z, angle, l=.30):
@@ -585,43 +520,15 @@ def feuille(F, x, y, z, angle, l=.30):
     F.quad([c - u - v, c + u - v, c + u + v, c - u + v], (0, 1, 0), [(0, 1), (1, 1), (1, 0), (0, 0)], "papier")
 
 
-def lit_defait(F, x, y, z, long_x, graine, tombe=True):
-    """Couverture en désordre sur un matelas (2 × 0,95, coin en (x, z), dessus en y) : plis, un coin qui pend, l'oreiller de travers."""
-    r = np.random.default_rng(graine)
-    G = np.zeros((6, 6, 3))
-    d, w = r.uniform(.55, .95), r.uniform(-.10, .12)
-    for i in range(6):
-        for j in range(6):
-            a, b = d + (2.02 - d) * i / 5 + (w * (j / 5 - .5) if i == 0 else 0), -.03 + 1.02 * j / 5
-            h = .035 + .075 * r.random() + .06 * math.sin(i * 2.1 + j * 1.3 + graine)
-            if tombe and j == 5:
-                b, h = 1.04, -.30 - .18 * r.random()
-            if j == 4 and tombe:
-                b = .99
-            if i == 0:
-                h += .05
-            G[i, j] = (x + a, y + h, z + b) if long_x else (x + b, y + h, z + a)
-    nappe(F, G, "drap_%d" % (graine % 3), 2.0, dessous=True)
-    q = (x + .27, z + .48 + r.uniform(-.1, .1)) if long_x else (x + .48 + r.uniform(-.1, .1), z + .27)
-    F.tournee(q[0], y + .01, q[1], .36 if long_x else .62, .12, .62 if long_x else .36, r.uniform(-16, 16), "drap_3", teinte=(1.25, 1.24, 1.2))
-
-
-def linge(F, x, y, z, graine, l=.7):
-    """Vêtement jeté par terre."""
-    r = np.random.default_rng(graine)
-    G = np.array([[(x + (i / 3 - .5) * l + r.uniform(-.06, .06), y + (.02 if i in (0, 3) or j in (0, 3) else .06 + .10 * r.random()), z + (j / 3 - .5) * l * .8 + r.uniform(-.06, .06)) for j in range(4)] for i in range(4)])
-    nappe(F, G, "drap_%d" % (graine % 3), 2.0)
-
-
 def etagere(F, x, y, z, l, face, h=1.9):
     s = 1 if face[0] == "+" else -1
     if face[1] == "z":
-        F.boite(x, y, min(z, z + s * .34), x + l, y + h, max(z, z + s * .34), {face: None, "*": "bois_d"})
+        F.boite(x, y, min(z, z + s * .34), x + l, y + h, max(z, z + s * .34), {face: None, "+y": "bois_d", "-y": None, "*": "bois_v"})
         for k in range(4):
             F.boite(x + .04, y + .08 + k * .46, min(z, z + s * .3), x + l - .04, y + .08 + k * .46 + .42, max(z, z + s * .3), {face: "livres", "*": None}, entier=face, solide=False)
             F.boite(x, y + .03 + k * .46, min(z, z + s * .34), x + l, y + .08 + k * .46, max(z, z + s * .34), "bois_d", solide=False)
     else:
-        F.boite(min(x, x + s * .34), y, z, max(x, x + s * .34), y + h, z + l, {face: None, "*": "bois_d"})
+        F.boite(min(x, x + s * .34), y, z, max(x, x + s * .34), y + h, z + l, {face: None, "+y": "bois_d", "-y": None, "*": "bois_v"})
         for k in range(4):
             F.boite(min(x, x + s * .3), y + .08 + k * .46, z + .04, max(x, x + s * .3), y + .08 + k * .46 + .42, z + l - .04, {face: "livres", "*": None}, entier=face, solide=False)
             F.boite(min(x, x + s * .34), y + .03 + k * .46, z, max(x, x + s * .34), y + .08 + k * .46, z + l, "bois_d", solide=False)
@@ -630,14 +537,6 @@ def etagere(F, x, y, z, l, face, h=1.9):
 def fauteuil(F, x, y, z, face):
     F.plein(x - .28, y, z - .28, x + .28, y + .55, z + .28)
     F.cuit("siege", (x, y, z), {"+x": "-x", "-x": "+x", "+z": "-z", "-z": "+z"}[face])
-    return
-    s = {"+x": (1, 0), "-x": (-1, 0), "+z": (0, 1), "-z": (0, -1)}[face]
-    F.tube((x, y, z), (x, y + .45, z), .07, "inox", 8, solide=True)
-    F.boite(x - .3, y + .45, z - .3, x + .3, y + .58, z + .3, "skai")
-    if s[0]:
-        F.boite(x - s[0] * .32 - .06, y + .58, z - .28, x - s[0] * .32 + .06, y + 1.25, z + .28, "skai")
-    else:
-        F.boite(x - .28, y + .58, z - s[1] * .32 - .06, x + .28, y + 1.25, z - s[1] * .32 + .06, "skai")
 
 
 # ====================================================================== château
@@ -664,14 +563,14 @@ def chateau(F):
         c = 1.05
         port = {0: (2.6, 15.6), 1: (3.0, 15.6), 2: (3.0, 15.6)}[n]
         L0 = X0 + .13
-        mur(F, L0, -c, -35.7, -c, y, y + 3.1, .16, "mur", "mur", (port[0] + .6,), zone, zone, "porte_cabine", "bois_d", ouvert=0)
-        mur(F, -28.6, -c, X1 - .13, -c, y, y + 3.1, .16, "mur", "mur", (2.2,), zone, zone, "porte_cabine", "bois_d", ouvert=-1)
+        mur(F, L0, -c, -35.7, -c, y, y + 3.1, .16, "mur", "mur", (port[0] + .6,), zone, zone, "porte_cabine", "bois_v", ouvert=0)
+        mur(F, -28.6, -c, X1 - .13, -c, y, y + 3.1, .16, "mur", "mur", (2.2,), zone, zone, "porte_cabine", "bois_v", ouvert=-1)
         mur(F, -35.7, -W, -35.7, -c, y, y + 3.1, .16, "mur", "mur", (), zone, zone)
         mur(F, -28.6, -W, -28.6, -c, y, y + 3.1, .16, "mur", "mur", (), zone, zone)
         tri = {0: ((-33.2,), (4.5, 12.6)), 1: ((-37.4, -33.0, -28.6), (2.2, 6.6, 11.0, 15.4)), 2: ((-33.2,), (5.0, 12.0))}[n]
-        mur(F, L0, c, X1 - .13, c, y, y + 3.1, .16, "mur", "mur", tri[1], zone, zone, "porte_cabine", "bois_d", ouvert=1)
+        mur(F, L0, c, X1 - .13, c, y, y + 3.1, .16, "mur", "mur", tri[1], zone, zone, "porte_cabine", "bois_v", ouvert=1)
         for x in tri[0]:
-            mur(F, x, c, x, W, y, y + 3.1, .16, "mur", "mur", (2.4,) if n == 0 else (), zone, zone, "porte_cabine", "bois_d", ouvert=0)
+            mur(F, x, c, x, W, y, y + 3.1, .16, "mur", "mur", (2.4,) if n == 0 else (), zone, zone, "porte_cabine", "bois_v", ouvert=0)
         # lampes du couloir
         F.zone = zone
         for x in (-39, -32, -26):
@@ -755,7 +654,6 @@ def chateau(F):
         feuille(F, q - .24, y + .784, zb - .42, 12 + 40 * k, .21)
         feuille(F, q - .86, y + .786, zb - .45, 70 - 31 * k, .21)
         affiche(F, a + 1.0, y + 2.52, 5.74, .95, .57, "-z", "photos") if k % 2 == 0 else affiche(F, a + .08, y + 1.75, 3.2, 1.15, .69, "+x", "photos")
-        linge(F, a + 1.6 + .3 * k % 1.1, y, 2.9 + .5 * (k % 2), k)
         F.cuit("sac", (b - .55, y, 1.62 + .1 * k), 30 + 80 * k)
         F.cuit("bottes", (a + 1.42, y, 4.45), 15 + 40 * k)
         F.cuit("gilet", (b - .85, y + 1.35, 1.14), "+z")
@@ -770,7 +668,6 @@ def chateau(F):
     F.cuit("chaise", (-25.7, y, -4.62), 24)
     etagere(F, -28.5, y, -5.72, 1.6, "+z")
     couchettes(F, -25.3, y, -3.3, False, vie=5)
-    linge(F, -26.6, y, -2.6, 9)
     lampe(F, -26.4, y + 3.1, -3.6, 6, couleur=CHAUDE)
     for k in range(3):
         F.boite(-41.5 + k * .95, y, -5.7, -40.65 + k * .95, y + .95, -4.95, {"+z": "inox", "*": "uni_d"})
@@ -792,8 +689,8 @@ def chateau(F):
     for a, q in ((-29.9, 10), (-29.3, -25), (-28.9, 70)):
         feuille(F, a, y + .812, 3.35, q)
     feuille(F, -28.2, y + .012, 4.0, 140)
-    lit_defait(F, -26.5, y + .63, 4.45, True, 17)
-    affiche(F, -24.26, y + 1.95, 4.9, 1.15, .69, "-x", "photos") if False else None
+    F.boite(-25.7, y + .62, 4.03, -24.38, y + .69, 5.68, "drap_2", solide=False, sans="-y")                # couverture, oreiller
+    F.boite(-26.42, y + .62, 4.5, -26.0, y + .74, 5.25, "drap_3", solide=False, sans="-y", teinte=(1.2, 1.18, 1.1))
     etagere(F, -32.9, y, 5.72, 2.0, "-z")
     etagere(F, -30.8, y, 5.72, 2.0, "-z")
     F.boite(-33.0, y, 1.35, -32.3, y + 1.1, 2.05, "noir_d")                                   # coffre du commandant
@@ -808,7 +705,6 @@ def chateau(F):
         F.boite(-41.7, y, 1.3 + k * .9, -41.1, y + 2.0, 2.18 + k * .9, {"+x": "armoire", "*": "gris_d"}, entier="+x")
     lampe(F, -37.6, y + 3.1, 3.4, 8)
     couchettes(F, -26.4, y, -5.7, vie=11)
-    linge(F, -27.0, y, -3.4, 13)
     affiche(F, -25.4, y + 2.3, -5.74, 1.15, .69, "+z", "photos")
     etagere(F, -28.45, y, -5.72, 1.6, "+z")
     lampe(F, -26.4, y + 3.1, -3.4, 6, couleur=CHAUDE)
@@ -920,12 +816,8 @@ def passerelle(F):
         pupitre(F, -30.6, y, q, 2.18, "-x", "pupitre_1", 1.0, .9)
         F.plein(-30.12, y, q - 1.0, -29.72, y + 1.2, q + 1.0)
         F.boite(-30.12, y, q - 1.0, -29.72, y + 1.2, q + 1.0, "gris_d", solide=False)
-    F.tournee(-31.6, y + .02, 3.6, .55, .12, .55, 25, "skai")                                   # chaise renversée
-    F.tournee(-31.95, y + .02, 3.45, .10, .62, .52, 25, "skai", incline=8)
-    F.tube((-31.6, y + .14, 3.6), (-31.2, y + .20, 3.9), .035, "inox", 6)
-    casiers(F, -36.38, y, 3.55, 4, "+x") if False else None
-    banc(F, -34.6, y, 5.72, 2.6, dossier=1)
-    casiers(F, -36.38, y, 3.7, 4, "+x")
+    casiers(F, -35.8, y, w - .13, 3, "-z")
+    casiers(F, -36.38, y, 3.7, 3, "+x")
     F.boite(-27.9, y, 4.9, -27.1, y + .6, 5.6, "bois_clair", teinte=(.9, .72, .5))
     for k in range(2):
         F.boite(-36.36, y, -5.9 + k * 1.02, -35.8, y + 2.0, -4.9 + k * 1.02, {"+x": "armoire", "*": "gris_d"}, entier="+x")
@@ -947,8 +839,7 @@ def passerelle(F):
     F.boite(-42.86, 21.0, -1.81, -38.64, 22.7, 1.81, {"+y": "noir", "-y": "noir", "*": "noir"}, solide=False)
     F.boite(-42.84, 19.0, -1.79, -38.66, 20.0, 1.79, "blanc", solide=False)
     for a, b in ((-41.9, -.7), (-41.9, .7), (-40.4, 0)):
-        F.tube((a, 22.6, b), (a, 24.0, b), .30, "noir", 9, solide=True)
-        F.tube((a, 23.8, b), (a, 23.82, b), .29, "noir", 9, "q", teinte=(.3, .3, .3))
+        F.boite(a - .26, 22.7, b - .26, a + .26, 24.0, b + .26, "noir", sans="-y")
     F.boite(-38.72, N4 + .05, -.55, -38.6, N4 + 2.25, .55, {"+x": "porte_blanche", "*": "gris"}, entier="+x", solide=False)
     # mât radar
     h = TOIT + .3
@@ -963,7 +854,7 @@ def passerelle(F):
     F.boite(-33.42, h + 4.75, -1.35, -33.18, h + 5.0, 1.35, "blanc_1", solide=False)                  # antenne radar
     F.tube((-33.4, h + 2.3, .8), (-33.4, h + 2.6, .8), .16, "blanc_0", 8)
     F.tube((-33.4, h + 2.6, .8), (-33.4, h + 3.3, .8), .42, "blanc_0", 10, "pq", r2=.34)
-    F.boite(-33.52, h + 9.3, -.09, -33.68, h + 9.55, .09, "uni", solide=False, genre=LUMIERE, teinte=(1, .95, .8)) if False else F.boite(-33.69, h + 9.3, -.09, -33.51, h + 9.55, .09, "uni", solide=False, genre=LUMIERE, teinte=(1, .95, .8))
+    F.boite(-33.69, h + 9.3, -.09, -33.51, h + 9.55, .09, "uni", solide=False, genre=LUMIERE, teinte=(1, .95, .8))
     for zz in (-1.5, 1.5):
         F.tube((-33.6, h + 7.5, zz), (-33.6, h + 9.0, zz), .02, "noir", 4)
 
@@ -971,7 +862,7 @@ def passerelle(F):
 def vitre(F, p, q, dedans=0):
     """Vitre (des deux côtés) dans le plan x ou z ; solide. dedans : sens de l'intérieur (de loin, un fond sombre la bouche)."""
     if dedans:
-        F.zone = "volets"
+        F.zone = "volets_passerelle"
         d = .06 * dedans
         if abs(p[0] - q[0]) < 1e-6:
             Q = [(p[0] + d, p[1], q[2]), (p[0] + d, p[1], p[2]), (p[0] + d, q[1], p[2]), (p[0] + d, q[1], q[2])]
@@ -1027,7 +918,6 @@ def galeries(F):
         F.boite(-36.6, y + .7, z - .55, -34.4, y + 1.35, z + .55, "canot", solide=False)
         for x in (-36.2, -35.4, -34.8):
             affiche(F, x, y + 1.05, z + s * .55, .4, .35, "+z" if s > 0 else "-z", "fenetre")
-        F.tube((-38.3, y - .35, z), (-32.4, y - .35, z), 1.0, "blanc_0", 4) if False else None
         F.solides.append((-38.2, y - .9, z - .85, -32.6, y + .9, z + .85))
         for x in (-37.2, -33.6):
             F.tube((x, N2, s * 6.75), (x, 13.6, s * 7.0), .11, "ocre", 6)
@@ -1042,10 +932,20 @@ def gaillard(F):
     def w(x, yy):
         return demi(x, yy) - .12
     X = [AV + 1.2 * k for k in range(15)] + [52.9]
-    for a, b in zip(X, X[1:]):
+    G = grands(X, lambda x: max(0, w(x, y)), .10)
+    for a, b in zip(G, G[1:]):
         za, zb = max(0, w(a + 1e-4, y)), max(0, w(b - 1e-4, y))
         F.zone = "dehors"
         F.poly([(a, y, za), (b, y, zb), (b, y, -zb), (a, y, -za)] if zb > .01 else [(a, y, za), (b, y, 0), (a, y, -za)], (1, 0, 0), (0, 0, -1), "pont")
+        if a < 48.4:
+            F.zone = "gaillard"
+            zc, zd = w(a, 6.02) - .2, w(b, 6.02) - .2
+            F.poly([(a, y - .3, -zc), (b, y - .3, -zd), (b, y - .3, zd), (a, y - .3, zc)], (1, 0, 0), (0, 0, 1), "plafond")
+            F.poly([(a, PONT + .01, zc), (b, PONT + .01, zd), (b, PONT + .01, -zd), (a, PONT + .01, -zc)], (1, 0, 0), (0, 0, -1), "strie_d")
+            for s in (1, -1):
+                P = [(b, PONT, s * zd), (a, PONT, s * zc), (a, y - .3, s * zc), (b, y - .3, s * zd)]
+                F.poly(P if s > 0 else [P[1], P[0], P[3], P[2]], (-s, 0, 0), (0, 1, 0), "mur_machine", (0, PONT, 0))
+    for a, b in zip(X, X[1:]):
         for k in range(2):
             xa, xb = a + (b - a) * k / 2, a + (b - a) * (k + 1) / 2
             m = min(w(xa + 1e-3, y), w(xb - 1e-3, y))
@@ -1056,13 +956,8 @@ def gaillard(F):
             for s in (-1, 1):
                 F.solides.append((xa, y - .3, min(s * (m0 - .3), s * m0), xb, 10.35, max(s * (m0 - .3), s * m0)))
         if a < 48.4:
-            F.zone = "gaillard"
             zc, zd = w(a, 6.02) - .2, w(b, 6.02) - .2
-            F.poly([(a, y - .3, -zc), (b, y - .3, -zd), (b, y - .3, zd), (a, y - .3, zc)], (1, 0, 0), (0, 0, 1), "plafond")
-            F.poly([(a, PONT + .01, zc), (b, PONT + .01, zd), (b, PONT + .01, -zd), (a, PONT + .01, -zc)], (1, 0, 0), (0, 0, -1), "strie_d")
             for s in (1, -1):
-                P = [(b, PONT, s * zd), (a, PONT, s * zc), (a, y - .3, s * zc), (b, y - .3, s * zd)]
-                F.poly(P if s > 0 else [P[1], P[0], P[3], P[2]], (-s, 0, 0), (0, 1, 0), "mur_machine", (0, PONT, 0))
                 for k in range(3):
                     xa, xb = a + (b - a) * k / 3, a + (b - a) * (k + 1) / 3
                     q = zc + (zd - zc) * (k + .5) / 3
@@ -1080,10 +975,11 @@ def gaillard(F):
     lisses(F, [(AV + .05, -6.35), (AV + .05, 6.35)], y)
     # pavois du gaillard, vu de dedans
     for s in (1, -1):
-        for a, b in zip(X, X[1:]):
+        for a, b in zip(G, G[1:]):
             a, b = a, min(b, 52.8)
             za, zb = [max(.02, demi(x, 9.6) - .16) * s for x in (a, b)]
-            P = [(b, y, zb), (a, y, za), (a, 10.3, za), (b, 10.3, zb)]
+            ba, bb = [max(.0, min(abs(z), w(x, y))) * s for x, z in ((a, za), (b, zb))]      # le pied rejoint le bord du pont
+            P = [(b, y, bb), (a, y, ba), (a, 10.3, za), (b, 10.3, zb)]
             F.poly(P if s > 0 else [P[1], P[0], P[3], P[2]], (-s, 0, 0), (0, 1, 0), "blanc", (0, y, 0))
             ea, eb = demi(a, 10.3) * s, demi(b, 10.3) * s
             C = [(a, 10.35, ea + s * .04), (b, 10.35, eb + s * .04), (b, 10.35, zb - s * .05), (a, 10.35, za - s * .05)]
@@ -1099,9 +995,14 @@ def gaillard(F):
         F.tube((43.3, y + .75, s * 1.75), (43.3, y + .75, s * 2.5), .26, "noir", 10, "q", solide=True)
         d = np.array([47.6 - 43.6, -.75, s * (2.3 - .95)])
         L = np.linalg.norm(d)
-        for k in range(int(L / .34)):
-            p = np.array([43.6, y + 1.0, s * .95]) + d * (k * .34 / L)
-            F.boite(p[0] - .17, p[1] - .05 - .05 * (k % 2), p[2] - (.10 if k % 2 else .04), p[0] + .17, p[1] + .05 + .05 * (k % 2), p[2] + (.10 if k % 2 else .04), "noir", solide=False)
+        p, e = np.array([43.6, y + 1.0, s * .95]), d / L
+        for w_ in (np.array([0, .12, 0]), np.cross(e, (0, .12, 0))):
+            for k in range(3):
+                a_, b_ = p + d * (k / 3), p + d * ((k + 1) / 3)
+                P = [a_ - w_, b_ - w_, b_ + w_, a_ + w_]
+                for q, ab in ((P, [(0, 1), (1, 1), (1, 0), (0, 0)]), ([P[1], P[0], P[3], P[2]], [(1, 1), (0, 1), (0, 0), (1, 0)])):
+                    nn = np.cross(q[1] - q[0], q[3] - q[0])
+                    F.quad(q, nn / np.linalg.norm(nn), ab, "chaine")
         x, yy = 47.4, 6.4                                             # écubier et ancre contre la coque
         zz = demi(x, yy)
         n = N.normale(x, yy) * (1, 1, s)
@@ -1135,8 +1036,7 @@ def gaillard(F):
         for k in range(5):
             F.tube((x + .25 + k * .37, PONT + .56, -5.6 + (x - 37) * .35), (x + .25 + k * .37, PONT + .92, -5.6 + (x - 37) * .35), .15, "uni_d", 9, "q", teinte=((.62, .16, .11), (.18, .30, .46), (.80, .60, .16), (.75, .75, .70), (.25, .42, .30))[k])
     for x, z in ((38.6, 4.8), (40.2, 4.4)):
-        for k in range(3):
-            F.anneau((x, PONT + .10 + k * .16, z), (0, 1, 0), .52, .09, "corde" if False else "bois_clair", 14, 5)
+        F.tube((x, PONT, z), (x, PONT + .48, z), .56, "corde", 8, "q")
         F.solides.append((x - .6, PONT, z - .6, x + .6, PONT + .5, z + .6))
     for k, (x, z) in enumerate(((44.8, 2.4), (45.4, 1.7), (44.6, -2.6))):
         fut(F, x, PONT, z, ((.55, .16, .10), (.16, .28, .42), (.20, .32, .22))[k], "uni_d")
@@ -1169,16 +1069,13 @@ def grue(F):
     d = b - a
     L = np.linalg.norm(d)
     C = lambda t, i, j: a + d * t + np.array([0, (i - .5) * (1.15 - .55 * t), (j - .5) * (1.5 - .7 * t)])
-    for i in (0, 1):
-        for j in (0, 1):
-            F.tube(C(0, i, j), C(1, i, j), .09, "ocre", 5, pas=4)
-    n = 16
-    for k in range(n):
-        t, u = k / n, (k + 1) / n
-        for i in (0, 1):
-            F.tube(C(t, i, k % 2), C(u, i, 1 - k % 2), .045, "ocre", 4)
-        for j in (0, 1):
-            F.tube(C(t, k % 2, j), C(u, 1 - k % 2, j), .045, "ocre", 4)
+    for k in range(4):                                                # quatre pans de treillis (images découpées), vus des deux côtés
+        t, u = k / 4, (k + 1) / 4
+        for (i0, j0), (i1, j1) in (((0, 0), (1, 0)), ((0, 1), (1, 1)), ((0, 0), (0, 1)), ((1, 0), (1, 1))):
+            P = [C(t, i0, j0), C(u, i0, j0), C(u, i1, j1), C(t, i1, j1)]
+            for q, ab in ((P, [(0, 1), (1, 1), (1, 0), (0, 0)]), ([P[1], P[0], P[3], P[2]], [(1, 1), (0, 1), (0, 0), (1, 0)])):
+                nn = np.cross(q[1] - q[0], q[3] - q[0])
+                F.quad(q, nn / np.linalg.norm(nn), ab, "treillis")
     for k in range(9):
         p, q = a + d * (k / 9), a + d * ((k + 1) / 9)
         F.solides.append((p[0], min(p[1], q[1]) - .5, -.7, q[0], max(p[1], q[1]) + .55, .7))
@@ -1188,7 +1085,7 @@ def grue(F):
     F.tube((9.0, 16.9, 0), (9.0, 17.9, 0), .22, "ocre", 8, "q")
     F.boite(33.6, 14.0, -.28, 34.3, 15.0, .28, "ocre", solide=False)                           # moufle et croc
     F.tube((33.95, 15.0, 0), (33.95, 15.8, 0), .03, "noir", 4)
-    F.anneau((33.95, 13.75, 0), (0, 0, 1), .22, .06, "noir", 10, 5)
+    F.boite(33.80, 13.55, -.08, 34.10, 14.0, .08, "noir", solide=False)
 
 
 def pont(F):
@@ -1209,10 +1106,10 @@ def pont(F):
             F.tube((x, PONT + .8, z + s * .75), (x, PONT + .8, z + s * .86), .62, "ocre", 12, "pq", solide=True)
         F.boite(x + .75, PONT + .35, z - .4, x + 1.4, PONT + 1.1, z + .4, "gris")
     for x, z in ((-22.2, -5.2), (-22.2, 5.2), (11.4, -4.6), (11.4, 4.6)):
-        F.tube((x, PONT, z), (x, PONT + 1.7, z), .28, "blanc_0", 10, solide=True)
-        F.tube((x, PONT + 1.7, z), (x + .25, PONT + 2.1, z), .28, "blanc_0", 10, r2=.38)
-        F.tube((x + .25, PONT + 2.1, z), (x + .62, PONT + 2.2, z), .38, "blanc_0", 10, "q", r2=.50)
-    for x, s in ((-12, 1), (-12, -1), (14, 1), (14, -1), (-31, 1), (-31, -1), (-52.4, 1), (-52.4, -1), (-47, 1), (-47, -1)):
+        F.boite(x - .22, PONT, z - .22, x + .22, PONT + 1.6, z + .22, "blanc_0", sans="-y+y")   # manche à air : un fût, une bouche carrée
+        F.boite(x - .32, PONT + 1.6, z - .34, x + .55, PONT + 2.3, z + .34, {"+x": None, "*": "blanc_1"}, solide=False)
+        F.boite(x + .50, PONT + 1.64, z - .30, x + .52, PONT + 2.26, z + .30, "noir", solide=False, faces=["+x"])
+    for x, s in ((-12, 1), (-12, -1), (14, 1), (14, -1), (-52.4, 1), (-52.4, -1), (-47, 1), (-47, -1)):
         bitte(F, x, PONT, s * (demi(x, PONT) - .75))
     for x in (-51.0, -48.0):                                          # treuils d'amarrage de la dunette
         F.boite(x - .5, PONT, 2.6, x + .5, PONT + .3, 5.0, "gris")
@@ -1220,8 +1117,7 @@ def pont(F):
         F.tube((x, PONT + .75, 2.7), (x, PONT + .75, 2.85), .65, "ocre", 12, "pq")
         F.tube((x, PONT + .75, 4.65), (x, PONT + .75, 4.8), .65, "ocre", 12, "pq")
     for x, z in ((-51.5, -4.4), (-48.6, -4.6)):
-        for k in range(3):
-            F.anneau((x, PONT + .11 + k * .19, z), (0, 1, 0), .62, .11, "corde", 14, 5)
+        F.tube((x, PONT, z), (x, PONT + .55, z), .66, "corde", 8, "q")
         F.solides.append((x - .7, PONT, z - .7, x + .7, PONT + .6, z + .7))
     caisse_bois(F, -47.0, PONT, -2.2, 1.4, 1.1, 1.2)
     caisse_bois(F, 7.0, PONT, -6.4, 1.2, 1.0, 1.2)
@@ -1257,18 +1153,13 @@ def pont(F):
         extincteur(F, -23.8, N1, s * 6.3, "uni")
         projecteur(F, -23.7, N3 + 2.6, s * 6.2, (-6, PONT, s * 5), 14)
         F.boite(-24.0, N3 + 2.5, s * 6.2 - .06, -23.7, N3 + 2.7, s * 6.2 + .06, "gris", solide=False)
-        lampe(F, -24.6 if False else -43.4, N2 - .4, s * 3.8, 7)
+        lampe(F, -43.4, N2 - .4, s * 3.8, 7)
         lampe(F, -43.4, N3 - .4, s * 3.8, 7)
-        lampe(F, -28, N2 - .42, s * 7.02 - s * .3, 6) if False else None
     lampe(F, -43.4, N4 - .4, 0, 7)
     # raccords incendie, tuyaux de pont
     for s in (-1, 1):
         for a, b in ((-20, 5.4), (7.6, 31.0)):
             F.tube((a, PONT + .22, s * 6.62), (b, PONT + .22, s * 6.62), .09, "uni", 6, teinte=(.62, .14, .10), pas=4)
-            x = a + 1
-            while x < b:
-                F.boite(x - .05, PONT, s * 6.62 - .12, x + .05, PONT + .14, s * 6.62 + .12, "gris", solide=False)
-                x += 3
     # nom, marques, coulures de rouille sous les dalots
     for s in (1, -1):
         decalque(F, 37.4, 47.4, 7.42, 8.67, s, "nom", 9, 2)
@@ -1291,14 +1182,18 @@ def pont(F):
     X = [-53 + k for k in range(11)]
     for a, b in zip(X, X[1:]):
         wa, wb = [min(7.0, demi(x, 1.2) - .9) for x in (a, b)]
-        F.poly([(a, y, wa), (b, y, wb), (b, y, -wb), (a, y, -wa)], (1, 0, 0), (0, 0, -1), "strie_d")
         F.solides.append((a, 0, -min(wa, wb), b, y, min(wa, wb)))
         for s in (1, -1):
-            P = [(b, y, s * wb), (a, y, s * wa), (a, PONT - .4, s * wa), (b, PONT - .4, s * wb)]
-            F.poly(P if s > 0 else [P[1], P[0], P[3], P[2]], (-s, 0, 0), (0, 1, 0), "mur_machine", (0, y, 0))
             for k in range(2):
                 q = wa + (wb - wa) * (k + .5) / 2
                 F.solides.append((a + k * .5, 0, min(s * q, s * (q + .7)), a + k * .5 + .5, PONT - .4, max(s * q, s * (q + .7))))
+    q = lambda x: min(7.0, demi(x, 1.2) - .9)
+    G = grands(X, q)
+    for a, b in zip(G, G[1:]):
+        F.poly([(a, y, q(a)), (b, y, q(b)), (b, y, -q(b)), (a, y, -q(a))], (1, 0, 0), (0, 0, -1), "strie_d")
+        for s in (1, -1):
+            P = [(b, y, s * q(b)), (a, y, s * q(a)), (a, PONT - .4, s * q(a)), (b, PONT - .4, s * q(b))]
+            F.poly(P if s > 0 else [P[1], P[0], P[3], P[2]], (-s, 0, 0), (0, 1, 0), "mur_machine", (0, y, 0))
     F.boite(-53.6, y, -7, -53, PONT - .4, 7, {"+x": "mur_machine", "*": None}, base=y)
     F.boite(-43, y, -7.2, -42.6, PONT - .4, 7.2, {"-x": "mur_machine", "*": None}, base=y)
     grimpe(F, -49.32, 0, y, PONT + .5, (-1, 0))
@@ -1320,6 +1215,61 @@ def pont(F):
     extincteur(F, -43.3, y, 1.4)
 
 
+def lointain(F):
+    """Le navire vu de loin (zone « loin ») : la même silhouette et les mêmes couleurs en volumes simples, une image par face. Rien de solide."""
+    n0 = len(F.solides)
+    N.coque(F, True)
+    F.zone = "loin"
+    b = lambda *a, **k: F.boite(*a, solide=False, entier="+x-x+y-y+z-z", **k)
+    for x0, x1 in ((-54, -42), (-24, -17), (-6, 12), (32, 36)):       # ponts
+        w = min(demi(x0 + .01, PONT), demi(x1 - .01, PONT))
+        F.poly([(x0, PONT, w), (x1, PONT, w), (x1, PONT, -w), (x0, PONT, -w)], (1, 0, 0), (0, 0, -1), "pont_0", entier=True)
+    F.poly([(36, 9, 8.2), (44, 9, 6.2), (52.5, 9, .6), (52.5, 9, -.6)], (1, 0, 0), (0, 0, -1), "pont_1", entier=True)
+    F.poly([(36, 9, 8.2), (52.5, 9, -.6), (44, 9, -6.2), (36, 9, -8.2)], (1, 0, 0), (0, 0, -1), "pont_1", entier=True)
+    b(35.7, PONT + 1, -7.8, 36, 9, 7.8, "blanc_1", sans="-y+x+z-z")
+    b(12.3, PONT, -6.4, 32.3, 7.34, 6.4, "panneau", sans="-y")
+    b(-17.2, PONT, -6.4, -6.0, 7.34, 6.4, "panneau", sans="-y")
+    b(-6.0, PONT, -6.3, 5.3, 7.0, 6.3, "noir", sans="-y")
+    for x, z, h, c in CONTENEURS_PONT:
+        for f, m in (("+z", "cont_"), ("-z", "cont_"), ("+x", "contp_"), ("-x", "contp_"), ("+y", "cont_")):
+            F.boite(x + .03, 7.35 + 3 * h, z + .03, x + 5.97, 10.32 + 3 * h, z + 2.97, m + c, solide=False, faces=[f], entier=f)
+    # château : quatre volumes, leurs dalles, les hublots et les baies en pavés sombres ou allumés
+    b(-42, PONT, -7, -24, 9.4, 7, "blanc_0", sans="-y")
+    b(-42, 9.5, -6, -24, 16.4, 6, "blanc_2", sans="-y")
+    b(-36.5, 16.5, -6.3, -24.9, 20.3, 6.3, "blanc_1", sans="-y")
+    for y in (9.5, 13.0, 16.5):
+        b(-44.5, y - .4, -7, -24, y, 7, {"+y": "pont_2", "*": "blanc_3"}, sans="")
+    b(-42.8, 16.5, -1.75, -38.7, 22.6, 1.75, {"+y": "noir", "*": "ocre"}, sans="-y")
+    b(-42.9, 20.9, -1.85, -38.6, 22.7, 1.85, "noir", sans="-y")
+    for n, y in enumerate((N1, N2, N3)):
+        for f, L in zip(("+z", "-z", "+x", "-x"), VUES[n]):
+            for q in L:
+                w = 7.02 if n == 0 else 6.02
+                c = {"+z": (q, y + 1.75, w), "-z": (q, y + 1.75, -w), "+x": (-23.98, y + 1.75, q), "-x": (-42.02, y + 1.75, q)}[f]
+                allumee = int(abs(q) * 10) % 5 < 2
+                affiche(F, *c, .62, .62, f, "uni_d", teinte=(1.0, .74, .40) if allumee else (.07, .09, .11), genre=LUMIERE if allumee else None)
+    for f, c, l in (("+x", (-24.88, 18.4, 0), 12.0), ("+z", (-30.8, 18.4, 6.32), 10.6), ("-z", (-30.8, 18.4, -6.32), 10.6)):
+        affiche(F, *c, l, 1.5, f, "uni_d", teinte=(.09, .13, .16))
+    for s in (-1, 1):
+        b(-38.4, 10.5, s * 8.15 - .9, -32.4, 12.3, s * 8.15 + .9, "canot", sans="")
+        b(-32.6, 16.1, min(s * 7, s * 8.7), -26.4, 17.6, max(s * 7, s * 8.7), "blanc_0")
+    # mâts, grue
+    F.tube((-33.6, 20.3, 0), (-33.6, 29.7, 0), .16, "ocre", 4)
+    F.tube((38, 9, 0), (38, 22.5, 0), .28, "ocre", 4)
+    F.tube((9.2, PONT, 0), (9.2, 14.0, 0), 1.15, "ocre", 6)
+    b(6.6, 14.0, -1.5, 10.8, 16.9, 1.5, "ocre", sans="-y")
+    b(10.4, 14.4, -.6, 38.4, 15.6, .6, "treillis")
+    for s in (1, -1):
+        decalque(F, 37.4, 47.4, 7.42, 8.67, s, "nom", 4, 1, .05)
+    F.solides = F.solides[:n0]
+
+
+CONTENEURS_PONT = [(x, z, h, c) for x, z, h, c, _ in ((12.7, -5.9, 0, "rouge", 0), (12.7, -5.9, 1, "bleu", 0), (12.7, -1.5, 0, "gris", 0), (12.7, 2.9, 0, "vert", 0), (12.7, 2.9, 1, "ocre", 0),
+                   (19.3, -5.9, 0, "bleu", 0), (19.3, -5.9, 1, "brun", 0), (19.3, -1.5, 0, "ocre", 1), (19.3, -1.5, 1, "rouge", 0), (19.3, 2.9, 0, "gris", 0),
+                   (25.9, -5.9, 0, "vert", 0), (25.9, -1.5, 0, "bleu", 0), (25.9, 2.9, 0, "rouge", 0), (25.9, 2.9, 1, "gris", 0),
+                   (-16.6, -5.9, 0, "brun", 0), (-16.6, -5.9, 1, "vert", 0), (-16.6, -1.5, 0, "bleu", 1), (-16.6, 2.9, 0, "ocre", 0))]
+
+
 def construire(F):
     ECHELLES.clear()
     N.coque(F)
@@ -1333,4 +1283,6 @@ def construire(F):
     gaillard(F)
     grue(F)
     pont(F)
+    if F.O:
+        lointain(F)
     return F

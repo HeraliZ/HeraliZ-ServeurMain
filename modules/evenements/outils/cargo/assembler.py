@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage
 
 MARGE = 4
 
@@ -9,7 +10,13 @@ MARGE = 4
 def charger(dossier, nom):
     """Objet cuit : faces, taille, couleur et matière."""
     d = np.load(Path(dossier) / (nom + ".npz"))
-    f = lambda k: np.nan_to_num(d[k].astype(np.float32))
+    plein = None
+    if "vu" in d:                                                      # points que l'objet fin ne couvrait pas : pris au plus proche
+        plein = d["rugosite"][..., 0] > .005                           # rien de touché : rugosité nulle
+        for x, y, w, t in d["troues"]:                                 # filet net au bord des découpes
+            plein[y:y + t, x:x + w] &= np.pad(plein[y:y + t, x:x + w], 1)[1:-1, 1:-1]
+        i, j = ndimage.distance_transform_edt(~plein, return_distances=False, return_indices=True)
+    f = lambda k: np.nan_to_num(d[k].astype(np.float32)) if plein is None else np.nan_to_num(d[k].astype(np.float32))[i, j]
     c = np.clip(f("couleur"), 0, 1) ** (1 / 2.2)
     n = np.clip(f("normale"), 0, 1)
     h, l = c.shape[:2]
@@ -30,7 +37,37 @@ def charger(dossier, nom):
     f_rug = np.clip(f("rugosite") + .14 * lai.reshape(f("rugosite").shape[:2] + (1,) * (f("rugosite").ndim - 2)), .05, 1)
     o = dict(nom=nom, P=d["P"].astype(float), N=d["N"].astype(float), U=U.astype(float), taille=(l, h), lum=lum)
     relief = np.concatenate([n[..., :1], 1 - n[..., 1:2], f_rug, met], 2)
-    return o, np.concatenate([c, np.ones((h, l, 1), np.float32)], 2), relief
+    alpha = np.ones((h, l, 1), np.float32)
+    if plein is not None:
+        for x, y, w, t in d["troues"]:
+            alpha[y:y + t, x:x + w, 0] = plein[y:y + t, x:x + w]
+    return o, np.concatenate([c, alpha], 2), relief
+
+
+def placer(L, largeur, hauteur):
+    """Place des rectangles (l, h), dans l'ordre ; None s'ils ne tiennent pas (rectangles libres les plus grands possibles)."""
+    libres, P = [(0, 0, largeur, hauteur)], []
+    for l, h in L:
+        m = min(((min(w - l, t - h), max(w - l, t - h), x, y) for x, y, w, t in libres if w >= l and t >= h), default=None)
+        if m is None:
+            return None
+        x, y = m[2:]
+        P.append((x, y))
+        N = []
+        for a, b, w, t in libres:
+            if x >= a + w or x + l <= a or y >= b + t or y + h <= b:
+                N.append((a, b, w, t))
+                continue
+            if x > a:
+                N.append((a, b, x - a, t))
+            if x + l < a + w:
+                N.append((x + l, b, a + w - x - l, t))
+            if y > b:
+                N.append((a, b, w, y - b))
+            if y + h < b + t:
+                N.append((a, y + h, w, b + t - y - h))
+        libres = [r for i, r in enumerate(N) if not any(j != i and q[0] <= r[0] and q[1] <= r[1] and q[0] + q[2] >= r[0] + r[2] and q[1] + q[3] >= r[1] + r[3] and (q != r or j < i) for j, q in enumerate(N))]
+    return P
 
 
 class Planche:
@@ -59,18 +96,17 @@ class Planche:
         return o
 
     def ranger(self, image="dehors"):
-        J, x, y, rang = {}, 0, 0, 0
-        T = sorted(self.L, key=lambda t: (-t[1].shape[0], -t[1].shape[1]))
-        P = []
-        for n, c, r, l, h in T:
-            t, w = c.shape[:2]
-            if x + w + 2 * MARGE > self.largeur:
-                x, y, rang = 0, y + rang, 0
-            P.append((x, y))
-            J[n] = [image, x + MARGE, y + MARGE, w, t, l, h]
-            x += w + 2 * MARGE
-            rang = max(rang, t + 2 * MARGE)
-        H = (y + rang + 63) // 64 * 64
+        """Range les images au plus serré : chacune dans le trou libre où elle laisse le moins de vide."""
+        J = {}
+        T = sorted(self.L, key=lambda t: (-max(t[1].shape[:2]), -min(t[1].shape[:2])))
+        aire = sum((t[1].shape[0] + 2 * MARGE) * (t[1].shape[1] + 2 * MARGE) for t in T)
+        H = max(max(t[1].shape[0] for t in T) + 2 * MARGE, int(aire / self.largeur)) // 64 * 64
+        P = None
+        while P is None:
+            H += 64
+            P = placer([(t[1].shape[1] + 2 * MARGE, t[1].shape[0] + 2 * MARGE) for t in T], self.largeur, H)
+        for (n, c, r, l, h), (x, y) in zip(T, P):
+            J[n] = [image, x + MARGE, y + MARGE, c.shape[1], c.shape[0], l, h]
         A, R = np.zeros((H, self.largeur, 4), np.float32), np.zeros((H, self.largeur, 4), np.float32)
         R[...] = (.5, .5, .8, 0)
         for (n, c, r, l, h), (x, y) in zip(T, P):

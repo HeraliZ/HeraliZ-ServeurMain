@@ -111,7 +111,7 @@ def _direct(p, m, T, nlo, nhi, deb, fin, droite, ordre, D, L, G, dx, dy, dz):
                 continue
             co = max(0.0, (co + .12) / 1.12)
             vis = 0
-            for q in range(3):
+            for q in range(7):
                 h = i * 7 + q * 13 + k * 3
                 wx = vx + ((h * .618034) % 1.0 * 2 - 1) * L[k, 4]
                 wy = vy + (((h + 5) * .754878) % 1.0 * 2 - 1) * L[k, 4] * .5
@@ -121,7 +121,7 @@ def _direct(p, m, T, nlo, nhi, deb, fin, droite, ordre, D, L, G, dx, dy, dz):
                     vis += 1
             if vis:
                 f = 1 - d2 / (R * R)
-                e = L[k, 5] * co * f * f / (.45 + d2) * vis / 3
+                e = L[k, 5] * co * f * f / (.45 + d2) * vis / 7
                 b += e
                 c += e * L[k, 6]
         r[i, 0], r[i, 3] = b, c
@@ -188,6 +188,30 @@ def _rebond(p, m, T, nlo, nhi, deb, fin, droite, ordre, D, quad, Wq, Hq, debut, 
     return out
 
 
+@nb.njit(parallel=True, cache=True)
+def _adoucir(r, W, H, debut):
+    """Moyenne douce dans chaque face (deux passages) : plus de grain du lancer de rayons, sans rien mélanger d'une face à l'autre."""
+    for q in nb.prange(len(W)):
+        w, h, o = W[q], H[q], debut[q]
+        if w < 4 and h < 4:
+            continue
+        t = np.empty(max(w, h), np.float32)
+        for _ in range(2):
+            for c in range(4):
+                if w >= 4:
+                    for j in range(h):
+                        for i in range(w):
+                            t[i] = (r[o + j * w + max(0, i - 1), c] + 2 * r[o + j * w + i, c] + r[o + j * w + min(w - 1, i + 1), c]) / 4
+                        for i in range(w):
+                            r[o + j * w + i, c] = t[i]
+                if h >= 4:
+                    for i in range(w):
+                        for j in range(h):
+                            t[j] = (r[o + max(0, j - 1) * w + i, c] + 2 * r[o + j * w + i, c] + r[o + min(h - 1, j + 1) * w + i, c]) / 4
+                        for j in range(h):
+                            r[o + j * w + i, c] = t[j]
+
+
 def directions(n):
     k = np.arange(n) + .5
     r, f = np.sqrt(k / n), k * math.pi * (3 - math.sqrt(5))
@@ -242,6 +266,7 @@ def eclairer(P, N, lampes, bouche, albedo, dens, sol_lum=None, rayons=64, largeu
         r[:, 0] += e[:, 0]
         r[:, 1] += e[:, 1]
         r[:, 3] += e[:, 2]
+    _adoucir(r, W, H, debut)
     im = np.zeros((haut, largeur, 4), np.float32)
     im[ou[:, 1], ou[:, 0]] = np.stack([r[:, 0], r[:, 1], r[:, 2], r[:, 3] / np.maximum(r[:, 0], 1e-4)], 1)
     U = np.stack([np.stack([X + .5, Y + .5], 1), np.stack([X + W - .5, Y + .5], 1), np.stack([X + W - .5, Y + H - .5], 1), np.stack([X + .5, Y + H - .5], 1)], 1)

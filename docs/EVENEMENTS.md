@@ -463,6 +463,10 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   (`fonds_marins.py` d'abord), puis `python outils/preuve_carte.py` pour vérifier que chaque place est de la mer nue.
 - **Dessin** : `modules/evenements/outils/cargo/` (`plan.py` le navire, `matieres.py` les tôles, `objets.py` les meubles, `lumiere.py` les lampes et les ombres) puis `fabriquer.py` ; après un
   changement du plan, refaire aussi `grille.py` (le corps solide) et `reperes.py` (caisses et gardes bien posés). Chargé à l'annonce, oublié au départ.
+  **Budget à tenir** (demande du propriétaire : un navire qui ne fait pas laguer) : 6 000 faces dehors, 12 000 dessinées à la fois à bord, 1 500 de loin, 24 Mo d'images. Aujourd'hui : 5 841,
+  11 905 au pire endroit, 350, 19,3 Mo. Le navire est découpé en tronçons (dehors, détails à moins de 40 blocs, une partie par pièce) ; à plus de 120 blocs, seule sa version simple est dessinée.
+  Formes simples et franches, belles matières : un objet neuf passe par `objets.py` (`LEGERS`). `vrai_dessin.py` dessine les fichiers livrés avec le vrai programme du jeu et compte les faces.
+  Mesures dans le vrai jeu : `ci_cargo_mesure.json` (avec et sans, même partie), `ci_cargo_charge.json` (serveur, vingt bots à bord), `ci_cargo_visite.json` (images).
 - **Commandes** : `/event cargo info`, `lancer [mouillage] [avec_points]`, `mouiller` (il jette l'ancre tout de suite), `partir` (dans 15 s), `verifier` (chaque mouillage est-il de la mer nue ?).
 - **Réglages** : `serveur/config/heraliz_evenements/cargo.json`. **Tests** : `docs/TESTS_EN_JEU_26DEC_cargo.md`.
 

@@ -431,6 +431,7 @@ class Leger:
 
     def __init__(self, dens=128):
         self.dens, self.L = dens, []                                   # (points (n, m, 3), largeur, hauteur en blocs)
+        self.troues = set()                                            # rangs des faces découpées : ce que l'objet fin ne couvre pas y est vide
 
     def grille(self, G):
         G = np.asarray(G, float)
@@ -439,9 +440,11 @@ class Leger:
         self.L.append((G, l, h))
         return self
 
-    def face(self, p):
+    def face(self, p, trou=False):
         """p : 4 points dans le sens direct vu de dehors, le premier en bas à gauche."""
         p = np.asarray(p, float)
+        if trou:
+            self.troues.add(len(self.L))
         return self.grille(np.array([[p[3], p[2]], [p[0], p[1]]]))     # ligne 0 : le haut
 
     def boite(self, p, q, sans=""):
@@ -452,6 +455,20 @@ class Leger:
         for f, v in F.items():
             if f not in sans:
                 self.face(v)
+        return self
+
+    def plan(self, axe, d, u0, v0, u1, v1, sens=1):
+        """Face découpée dans le plan axe = d (« x » : u = z ; « z » : u = x), v vers le haut ; vue du côté sens (0 : des deux)."""
+        for s in ((1, -1) if sens == 0 else (sens,)):
+            a, b = (u0, u1) if (s > 0) == (axe == "z") else (u1, u0)
+            self.face([(q, v, d) if axe == "z" else (d, v, q) for q, v in ((a, v0), (b, v0), (b, v1), (a, v1))], True)
+        return self
+
+    def tourner(self, n, R, p0):
+        """Tourne les faces ajoutées depuis le rang n."""
+        for i in range(n, len(self.L)):
+            G, l, h = self.L[i]
+            self.L[i] = ((G - p0) @ np.asarray(R).T + p0, l, h)
         return self
 
     def tube(self, p, q, r, n=8, r2=None, bouts=""):
@@ -540,7 +557,7 @@ def cuire(leger, sortie, nom, dist=.06, echantillons=20, lueur=False):
     n.active = t
     o = lier(me, m, "leger")
     bk = s.render.bake
-    bk.margin, bk.margin_type = 4, "EXTEND"
+    bk.margin = 0                                                      # ce que l'objet fin ne couvre pas reste vide : comblé (ou percé) au rangement
     s.cycles.use_denoising = False
 
     def une(sorte, ech, depuis, **k):
@@ -554,7 +571,7 @@ def cuire(leger, sortie, nom, dist=.06, echantillons=20, lueur=False):
         o.select_set(True)
         bpy.context.view_layer.objects.active = o
         bk.use_selected_to_active, bk.cage_extrusion, bk.max_ray_distance = depuis, dist, dist * 2.2
-        bpy.ops.object.bake(type=sorte, use_selected_to_active=depuis, cage_extrusion=dist, max_ray_distance=dist * 2.2, margin=4, **k)
+        bpy.ops.object.bake(type=sorte, use_selected_to_active=depuis, cage_extrusion=dist, max_ray_distance=dist * 2.2, margin=0, **k)
         a = np.empty(leger.W * leger.H * 4, np.float32)
         I.pixels.foreach_get(a)
         print("  ", sorte, ech, round(time.time() - t0, 1), "s", flush=True)
@@ -576,5 +593,6 @@ def cuire(leger, sortie, nom, dist=.06, echantillons=20, lueur=False):
     coul = np.clip(haut / e, 0, 1.15)
     lu = une("EMIT", 2, True)[..., :3] if lueur else np.zeros_like(haut)
     np.savez_compressed(Path(sortie) / (nom + ".npz"), P=P.astype(np.float32), N=N.astype(np.float32), U=U.astype(np.float32), taille=(leger.W, leger.H), couleur=coul.astype(np.float16),
-                        normale=nor.astype(np.float16), rugosite=rug.astype(np.float16), metal=np.clip((met.max(2, keepdims=True) - .10) / .25, 0, 1).astype(np.float16), lueur=lu.astype(np.float16))
+                        normale=nor.astype(np.float16), rugosite=rug.astype(np.float16), metal=np.clip((met.max(2, keepdims=True) - .10) / .25, 0, 1).astype(np.float16), lueur=lu.astype(np.float16),
+                        vu=rug[..., 0] > .005, troues=np.array([leger.R[i] for i in sorted(leger.troues)], np.int32).reshape(-1, 4))
     print("cuit :", nom, leger.W, "x", leger.H, len(P), "faces", flush=True)

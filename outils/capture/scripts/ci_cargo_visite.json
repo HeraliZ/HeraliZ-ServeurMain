@@ -1,0 +1,307 @@
+{
+ "_lisez_moi": [
+  "Visite du cargo en mer, comme un joueur : dehors, ponts, intérieurs, de nuit, le compte à rebours d'une caisse, le départ.",
+  "Écrit par un programme de l'atelier du 26/12."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "largeur": 1600
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "echelle": 2
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1870.00 91.38 -406.00 116.6 28.2"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "event cargo lancer est"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "event cargo mouiller"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1950.00 79.38 -576.00 38.7 3.6"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "01_au_large"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1856.00 68.38 -500.00 40.9 2.9"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "02_a_quai"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1790.00 73.38 -340.00 -135.0 6.1"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "03_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1824.80 69.08 -434.60 -178.6 -1.8"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "04_pont"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1834.00 71.98 -462.60 159.5 3.2"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "05_gaillard"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1830.35 72.48 -384.80 178.1 1.4"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "06_couloir"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.60 72.48 -392.40 -64.0 8.7"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "07_cabine"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1835.00 79.48 -390.20 143.8 2.5"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "08_passerelle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1825.60 57.98 -460.00 -18.6 2.0"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "09_cale_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1824.00 57.98 -432.50 -23.4 1.7"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "10_cale_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1832.00 57.98 -403.00 15.1 0.9"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "11_machines"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.60 68.98 -400.60 -27.8 5.3"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "12_mess"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1829.50 79.48 -394.50 -0.0 14.9"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "13_caisse_t7"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1825.50 57.98 -459.60 -0.0 21.2"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "14_caisse_cale"
+  },
+  {
+   "console": "cycle heure 23:30"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1950.00 79.38 -576.00 38.7 3.6"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "01_au_large_nuit"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1856.00 68.38 -500.00 40.9 2.9"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "02_a_quai_nuit"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1790.00 73.38 -340.00 -135.0 6.1"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "03_arriere_nuit"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1824.80 69.08 -434.60 -178.6 -1.8"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "04_pont_nuit"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1835.00 79.48 -390.20 143.8 2.5"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "capture": "08_passerelle_nuit"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance 3600 4 true"
+  },
+  {
+   "console": "effect give @j minecraft:saturation 3600 4 true"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1829.50 79.48 -392.80 -0.0 28.3"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "20_compte_a_rebours"
+  },
+  {
+   "attendre": 1300
+  },
+  {
+   "capture": "21_compte_a_rebours_plus_tard"
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "event cargo partir"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "capture": "22_bandeau_depart"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "position": "apres le depart"
+  },
+  {
+   "capture": "23_a_l_eau"
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  }
+ ]
+}

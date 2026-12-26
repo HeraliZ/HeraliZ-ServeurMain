@@ -11,5 +11,5 @@ Pour aller vite : `/event cargo lancer est`, puis `/event cargo mouiller` (il je
 7. **Départ** : bandeaux à 3 min, 1 min, 20 s ; ceux qui restent se retrouvent à l'eau, vivants. Un joueur à terre et un corps sont sur la plage.
 8. **Déconnexion à bord** : revenir après le départ ; on est sur la plage, vivant.
 9. **Points** : `/event cargo lancer est avec_points`, puis `/saison journal <tag>` ; revente de l'objet d'événement à Mila.
-10. **Images par seconde** : à bord, avec et sans le navire.
+10. **Images par seconde** : au large, le long du bord et à bord, avec et sans le navire (F3 ou `ci_cargo_mesure.json`).
 11. **Les trois langues** : bandeaux et compte à rebours, aucun texte qui déborde.

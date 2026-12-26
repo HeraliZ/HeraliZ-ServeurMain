@@ -18,7 +18,7 @@ import org.joml.Matrix4f;
 
 /**
  * Dessine le cargo, en route comme à l'ancre : les mêmes tampons du GPU ({@link ModeleCargo}), une place et un cap. De loin (jusqu'à {@link #LOIN} blocs, bien au-delà de la distance de vue)
- * seulement ses grandes surfaces, un appel de dessin ; à bord, les pièces proches. Matière après le terrain plein (la mer se dessine par-dessus), verre et inscriptions après l'eau.
+ * sa version simple (moins de 1 500 faces) ; de près, ses tronçons qui sont dans le champ ; ses intérieurs seulement quand on y est ou tout contre, leurs ouvertures bouchées sinon. Matière après le terrain plein (la mer se dessine par-dessus), verre et inscriptions après l'eau.
  */
 final class CargoRendu {
     private CargoRendu() {
@@ -28,9 +28,11 @@ final class CargoRendu {
     /** Vu jusqu'à cette distance ; dans la brume du large d'ici là. */
     static final double LOIN = 640;
     private static final Trajet.Place P = new Trajet.Place();
-    /** Coût du dernier dessin (ns) et nombre d'appels, lus par les essais. */
+    /** Le navire entier, dans son repère. */
+    private static final float[] NAVIRE = {-55, -7, -9, 55, 24, 9};
+    /** Coût du dernier dessin (ns) et nombre d'appels et de faces, lus par les essais. */
     static long cout;
-    static int appels;
+    static int appels, faces;
     /** Distance de l'oeil au milieu du navire à la dernière image. */
     static double distance = 1e9;
 
@@ -82,14 +84,15 @@ final class CargoRendu {
         RenderSystem.enableDepthTest();
         BufferUploader.invalidate();
         appels = apresEau ? appels : 0;
+        faces = apresEau ? faces : 0;
         if (!apresEau) {
             RenderSystem.disableBlend();
             RenderSystem.depthMask(true);
             RenderSystem.enableCull();
             genre(sh, ModeleCargo.MATIERE, loin && !sousEau);
-            passe(m, ModeleCargo.MATIERE, d, ox, oy, oz);
+            passe(m, ModeleCargo.MATIERE, f, cam, dx, y, dz, c, s, ox, oy, oz);
             genre(sh, ModeleCargo.LUMIERE, false);
-            passe(m, ModeleCargo.LUMIERE, d, ox, oy, oz);
+            passe(m, ModeleCargo.LUMIERE, f, cam, dx, y, dz, c, s, ox, oy, oz);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.depthMask(false);
@@ -97,7 +100,7 @@ final class CargoRendu {
             RenderSystem.polygonOffset(-1f, -8f);
             sh.setSampler("Sampler0", m.voile);
             genre(sh, ModeleCargo.DECALQUE, loin && !sousEau);
-            passe(m, ModeleCargo.DECALQUE, d, ox, oy, oz);
+            passe(m, ModeleCargo.DECALQUE, f, cam, dx, y, dz, c, s, ox, oy, oz);
             RenderSystem.polygonOffset(0f, 0f);
             RenderSystem.disablePolygonOffset();
             RenderSystem.disableBlend();
@@ -107,7 +110,7 @@ final class CargoRendu {
             RenderSystem.depthMask(false);
             RenderSystem.disableCull();
             genre(sh, ModeleCargo.VERRE, false);
-            passe(m, ModeleCargo.VERRE, d, ox, oy, oz);
+            passe(m, ModeleCargo.VERRE, f, cam, dx, y, dz, c, s, ox, oy, oz);
             RenderSystem.enableCull();
             RenderSystem.disableBlend();
         }
@@ -123,16 +126,25 @@ final class CargoRendu {
         sh.apply();
     }
 
-    private static void passe(ModeleCargo m, int genre, double d, double ox, double oy, double oz) {
+    /** Les morceaux de ce genre qui sont à la bonne distance et dans le champ. */
+    private static void passe(ModeleCargo m, int genre, Frustum f, Vec3 cam, double dx, double y, double dz, double c, double s, double ox, double oy, double oz) {
+        boolean simple = ecart(NAVIRE, ox, oy, oz) >= m.lointain;
         for (int i = 0; i < m.morceaux.size(); i++) {
             ModeleCargo.Morceau q = m.morceaux.get(i);
             if (q.genre != genre) continue;
-            if (q.portee > 0 || q.loin < 1e6f) {
-                double e = ecart(q.boite, ox, oy, oz);
+            float[] b = q.boite;
+            if (q.lointain != simple) continue;                       // la version simple, ou tout le reste : jamais les deux
+            if (!simple) {
+                double e = ecart(b, ox, oy, oz);
                 if (e < q.portee || e >= q.loin) continue;
+                // boîte du morceau, tournée avec le navire
+                double mx = (b[0] + b[3]) / 2, mz = (b[2] + b[5]) / 2, hx = (b[3] - b[0]) / 2, hz = (b[5] - b[2]) / 2;
+                double wx = cam.x + dx + mx * c - mz * s, wz = cam.z + dz + mx * s + mz * c, ex = Math.abs(hx * c) + Math.abs(hz * s), ez = Math.abs(hx * s) + Math.abs(hz * c);
+                if (!f.isVisible(new AABB(wx - ex, cam.y + y + b[1], wz - ez, wx + ex, cam.y + y + b[4], wz + ez))) continue;
             }
             q.dessiner();
             appels++;
+            faces += q.faces();
         }
     }
 

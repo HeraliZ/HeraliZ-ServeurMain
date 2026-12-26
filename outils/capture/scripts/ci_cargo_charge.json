@@ -1,0 +1,149 @@
+{
+ "_lisez_moi": [
+  "Coût du cargo côté serveur : vingt bots sans navire, puis à bord avec les gardes, puis après son départ (/diag mesure, /diag profil).",
+  "Écrit par un programme de l'atelier du 26/12."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "banc": true,
+  "largeur": 1280
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "echelle": 2
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1870.00 91.38 -406.00 116.6 28.2"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "bots lancer 20"
+  },
+  {
+   "attendre": 600
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @a[name=!HzCapture] 1700.0 70.0 -396.0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "diag mesure 30"
+  },
+  {
+   "attendre": 700
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "event cargo lancer est"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "event cargo mouiller"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @a[name=!HzCapture] 1833.0 69.2 -405.5"
+  },
+  {
+   "console": "effect give @a[name=!HzCapture] minecraft:resistance 3600 4 true"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "capture": "vingt_a_bord"
+  },
+  {
+   "console": "diag mesure 30"
+  },
+  {
+   "attendre": 700
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "diag profil 30"
+  },
+  {
+   "attendre": 800
+  },
+  {
+   "console": "event cargo partir"
+  },
+  {
+   "attendre": 700
+  },
+  {
+   "console": "diag mesure 30"
+  },
+  {
+   "attendre": 700
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "event cargo info"
+  },
+  {
+   "attendre": 20
+  }
+ ]
+}

@@ -9,6 +9,78 @@ from PIL import Image, ImageDraw, ImageFont
 from atelier3d import (B, Leger, boite, cuire, cylindre, drap, image_plate, matiere, neuf, plaque, tissu, tore, tuyau, unie, vis)
 
 SORTIE = sys.argv[1] if len(sys.argv) > 1 else "."
+_cuire = cuire
+
+
+def _legers():
+    """Les modèles du jeu : volumes simples, façon Minecraft ; tout le détail est dans l'image. nom -> (faces, distance de cuisson)."""
+    D = {}
+
+    def m(nom, dens, dist):
+        D[nom] = (Leger(dens), dist)
+        return D[nom][0]
+    L = m("lit", 112, .10)
+    for x in (0, 1.93):
+        for z in (0, .88):
+            L.boite((x, 0, z), (x + .07, 2.05, z + .07), sans="-y")
+    for k, y in enumerate((.38, 1.38)):
+        L.boite((.05, y - .10, .885), (1.95, y + .222, .93), sans="-y-x+x")
+        for x in (.045, 1.925):
+            L.boite((x, y - .10, .045), (x + .03, y + .42, .885), sans="-z+z-y")
+        L.face([(.07, y + .26, .885), (1.93, y + .26, .885), (1.93, y + .26, .02), (.07, y + .26, .02)])
+        if k:
+            L.face([(.07, y - .05, .02), (1.93, y - .05, .02), (1.93, y - .05, .885), (.07, y - .05, .885)])
+    L.plan("z", .972, 1.59, .08, 1.95, 1.97, 0)
+    L = m("chaise", 128, .05).boite((-.22, .43, -.21), (.22, .50, .21))
+    n = len(L.L)
+    c, s = math.cos(math.radians(8)), math.sin(math.radians(8))
+    L.boite((-.20, .62, -.235), (.20, .92, -.185)).tourner(n, [[1, 0, 0], [0, c, s], [0, -s, c]], np.array([0, .77, -.21]))
+    for x in (-.19, .19):
+        L.plan("x", x, -.27, 0, .23, .64, 0)
+    L = m("siege", 128, .06).face([(-.28, .037, .28), (.28, .037, .28), (.28, .037, -.28), (-.28, .037, -.28)], True)
+    L.boite((-.045, .03, -.045), (.045, .42, .045), sans="+y-y").boite((-.29, .40, -.30), (.29, .56, .25))
+    n = len(L.L)
+    c, s = math.cos(math.radians(9)), math.sin(math.radians(9))
+    L.boite((-.27, .52, .20), (.27, 1.20, .31), sans="-y").boite((-.20, 1.19, .205), (.20, 1.36, .295), sans="-y").tourner(n, [[1, 0, 0], [0, c, -s], [0, s, c]], np.array([0, .52, .25]))
+    for x in (-.33, .33):
+        L.boite((x - .045, .70, -.22), (x + .045, .755, .22))
+        L.plan("x", x, -.20, .43, .20, .71, 0)
+    m("hublot", 150, .12).plan("z", .02, -.43, -.43, .43, .43)
+    m("baie", 120, .14).plan("z", .055, 0, 0, 1.55, 1.70)
+    L = m("barre", 140, .05).boite((-.15, .0, -.12), (.15, 1.0, .10), sans="+y-y").boite((-.18, 1.0, -.15), (.18, 1.045, .13)).boite((-.20, 0, -.17), (.20, .06, .17), sans="-y")
+    L.plan("z", .226, -.46, .36, .46, 1.28).plan("z", .174, -.46, .36, .46, 1.28, -1)
+    L = m("transmetteur", 150, .05).boite((-.05, .05, -.05), (.05, .86, .05), sans="+y-y").boite((-.13, 0, -.13), (.13, .05, .13), sans="-y")
+    L.tube((-.07, 1.03, 0), (.07, 1.03, 0), .185, 8)
+    L.plan("x", .088, -.38, .80, .38, 1.42).plan("x", -.088, -.38, .80, .38, 1.42, -1)
+    m("applique", 150, .06).boite((-.10, -.185, -.10), (.10, 0, .10), sans="+y")
+    L = m("tuyaux", 110, .05)
+    for y0, z0, y1, z1 in ((-.172, .05, -.045, .172), (-.103, .213, -.048, .267), (-.091, .304, -.05, .346)):
+        L.boite((0, y0, z0), (2, y1, z1), sans="+y-x+x-z")
+    m("gilet", 130, .13).plan("z", .10, -.34, 0, .34, .69)
+    m("sac", 110, .09).boite((-.15, 0, -.15), (.16, .60, .15), sans="-y").boite((-.03, .60, -.05), (.14, .80, .10), sans="-y")
+    L = m("bottes", 150, .05)
+    for x, z in ((-.10, 0), (.10, .06)):
+        L.boite((x - .05, .10, z - .05), (x + .05, .335, z + .055), sans="-y").boite((x - .05, 0, z - .055), (x + .05, .10, z + .185), sans="-y")
+    m("extincteur", 150, .05).boite((-.068, 0, -.068), (.068, .50, .068), sans="-y").boite((-.03, .50, -.025), (.03, .63, .105), sans="-y")
+    L = m("lampe_bureau", 170, .05).boite((-.065, 0, -.065), (.065, .028, .065), sans="-y")
+    L.plan("x", 0, -.06, .02, .06, .37, 0)
+    L.boite((-.122, .275, -.005), (.122, .355, .145))
+    L = m("livres3d", 150, .04).boite((-.275, 0, 0), (.215, .235, .166), sans="-y-z")
+    n = len(L.L)
+    L.boite((.222, 0, .03), (.375, .043, .245), sans="-y")
+    m("tasse", 180, .02).boite((-.034, 0, -.034), (.034, .10, .034), sans="-y")
+    m("neon", 130, .05).boite((-.65, -.13, -.14), (.65, 0, .14), sans="+y")
+    return D
+
+
+LEGERS = _legers()
+
+
+def cuire(L, sortie, nom, dist=.06, **k):
+    if nom in LEGERS:
+        L, dist = LEGERS[nom]
+    _cuire(L, sortie, nom, dist, **k)
+
 
 # palette du bord : crème chaud, vert canard, acajou, bleu marine ; accent orange (sauvetage), laiton
 CREME, CANARD, ACAJOU, MARINE, ORANGE, LAITON = (.90, .86, .73), (.13, .36, .36), (.50, .22, .12), (.12, .20, .36), (.86, .33, .08), (.80, .60, .27)
@@ -35,7 +107,7 @@ def bois(nom="bois", c=None, blocs=1.0, vernis=.45, photo="Wood060", sat=1.35, v
 # ====================================================================== armoire de cabine (0,5 × 2 × 0,5 ; face vers +z, dos en z = 0, coin en x = 0)
 def casier():
     neuf(1)
-    p, noir, a = peinture("p", (.16, .33, .40)), unie("noir", (.03, .03, .035), .8), acier()
+    p, noir, a = peinture("p", (.16, .33, .40), usure=.42), unie("noir", (.03, .03, .035), .8), acier()
     clair = peinture("plaque", (.82, .76, .60), usure=.4)
     boite((0, .06, 0), (.5, 2.0, .46), p, .008)
     boite((.02, 0, .03), (.48, .07, .42), noir, .004)
@@ -99,7 +171,6 @@ def lit(nom="lit", couv=("Fabric022", None, 1.0), couv2=("Fabric026", None, .85)
     for k, y in enumerate((.38, 1.38)):
         boite((.06, y - .03, .02), (1.94, y, .93), m2, .006)          # fond
         boite((.05, y - .10, .885), (1.95, y + .20, .925), b, .014, 3)    # planche de roulis, avec sa découpe
-        boite((.62, y + .13, .88), (1.50, y + .21, .93), b, .03, 3) if False else None
         boite((.05, y - .10, .015), (1.95, y + .20, .045), b, .010)
         for x in (.045, 1.925):
             boite((x, y - .10, .05), (x + .03, y + .42, .90), m2, .010)
@@ -682,10 +753,11 @@ def console(nom="console", sorte=0):
         bloc(.74, .10, 1.00, .42, 0, .006, image_plate("papier", np.asarray(_note()), .8), .001)
         bloc(.80, .40, .94, .44, .004, .020, a, .004)
     # modèle léger : socle, panneau, main courante, dossier
+    L = Leger(140)
     L.boite((-W, 0, -.42), (W, y0 - .02, .37), sans="+y-y-z")
     L.face([P(-W, 0, .012), P(W, 0, .012), P(W, lp, .012), P(-W, lp, .012)])
-    L.boite((-W, y0 - .05, z1 - .06), (W, y0 + .012, z1 + .045))
-    L.boite((-W, .0, z0 - .01), (W, y1 + .02, z0 + .03), sans="-y")
+    L.boite((-W, y0 - .05, z1 - .06), (W, y0 + .012, z1 + .045), sans="-z-x+x")
+    L.boite((-W, .0, z0 - .01), (W, y1 + .02, z0 + .03), sans="-y+z-x+x")
     for s in (-1, 1):
         x = s * W
         q = [(x, .82, z1), (x, .82, z0), (x, y1, z0), (x, y0, z1)]
@@ -957,7 +1029,7 @@ def neon():
     neuf(43)
     p, a, noir = peinture("p", (.62, .66, .64), .45, .9, .9), acier(), unie("n", (.02, .02, .02), .9)
     v = unie("v", (1.0, .93, .74), .3, lueur=1.0)
-    plaque((-.65, -.055, -.14), (.65, 0, .14), p, .02, .004) if False else boite((-.65, -.055, -.14), (.65, 0, .14), p, .014, 3)
+    boite((-.65, -.055, -.14), (.65, 0, .14), p, .014, 3)
     for z in (-.055, .055):
         cylindre((-.60, -.085, z), (.60, -.085, z), .030, v, 20)
         for s in (-1, 1):

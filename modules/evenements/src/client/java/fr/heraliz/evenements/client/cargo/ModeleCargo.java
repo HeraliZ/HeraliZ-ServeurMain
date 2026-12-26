@@ -48,6 +48,8 @@ final class ModeleCargo {
         final int genre;
         /** Dessiné quand l'oeil est entre ces deux distances de sa boîte (blocs). */
         final float portee, loin;
+        /** Partie de la version simple, vue de loin. */
+        final boolean lointain;
         final float[] boite;
         private final int sommets;
         private int vao, vbo;
@@ -57,6 +59,7 @@ final class ModeleCargo {
             this.genre = genre;
             this.portee = portee;
             this.loin = loin;
+            this.lointain = partie.equals("loin");
             this.boite = boite;
             this.sommets = sommets;
         }
@@ -83,6 +86,10 @@ final class ModeleCargo {
             GlStateManager._drawElements(GL11.GL_TRIANGLES, sommets / 4 * 6, ix.type().asGLType, 0L);
         }
 
+        int faces() {
+            return sommets / 4;
+        }
+
         void fermer() {
             if (vao != 0) GlStateManager._glDeleteVertexArrays(vao);
             if (vbo != 0) GlStateManager._glDeleteBuffers(vbo);
@@ -91,6 +98,8 @@ final class ModeleCargo {
     }
 
     final List<Morceau> morceaux = new ArrayList<>();
+    /** À partir de cette distance du navire, seule sa version simple se dessine (blocs). */
+    float lointain = 1e9f;
     /** Images : matière du bord, transparences (verre, inscriptions, coulures), relief et brillance, éclairage. */
     int couleur, voile, matiere, eclairage, largeurE = 1, hauteurE = 1;
     private final Queue<Runnable> envois = new ArrayDeque<>();
@@ -165,6 +174,7 @@ final class ModeleCargo {
                 Morceau m = new Morceau(new String(nom, StandardCharsets.UTF_8), genre, portee, loin, boite, nv);
                 b.position(debut + nv * OCTETS);
                 morceaux.add(m);
+                if (m.lointain) lointain = m.portee;
                 envoyer(() -> {
                     if (!vide) m.envoyer(b.duplicate().order(ByteOrder.LITTLE_ENDIAN).position(debut).limit(debut + nv * OCTETS));
                 });

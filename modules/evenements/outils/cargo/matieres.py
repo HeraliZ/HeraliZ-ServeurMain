@@ -155,7 +155,7 @@ class Toile:
             l = largeur * self.r.uniform(.6, 1.4)
             lo = longueur * self.r.uniform(.5, 1.3)
             d = (Y - y) / lo
-            dx = np.abs((X - x + self.l / 2) % self.l - self.l / 2) if False else np.abs(X - x + .03 * np.sin(Y * 5 + x * 9))
+            dx = np.abs(X - x + .03 * np.sin(Y * 5 + x * 9))
             m = np.where((d > 0) & (d < 1), np.clip(1 - dx / (l * (1 - .5 * d)), 0, 1) * np.clip(1 - d, 0, 1) ** .8, 0) * force * (.55 + .9 * g)
             m = np.clip(m, 0, 1)[..., None]
             self.c = self.c * (1 - m) + (self.c * .25 + np.array(teinte, np.float32) * .75) * m
@@ -402,7 +402,11 @@ def conteneurs(A):
         t.joint_rouille(.16, .75, .05, .8, .48)
         t.joint_rouille(2.80, .8, .06, .2, .46)
         t.coulures([(t.r.uniform(.2, 2.8), t.r.uniform(0, 1.5)) for _ in range(4)], .06, 1.3, .55)
-        A.mettre("dehors", "cont_" + n, t, relief=.9)
+        for x0 in (0, 2.84):                                          # coins moulés, montants
+            for y0 in (0, 2.84):
+                t.rect(x0, y0, x0 + .16, y0 + .16, (.20, .22, .24), 10)
+                t.rond(x0 + .08, y0 + .08, .035, (.05, .05, .05), -8)
+        A.mettre("dehors", "cont_" + n, t, relief=.9, usure=.10)
         p = Toile(3, 3, 64, 90 + i).peinture(c, "Metal021", 3, .35, .10)
         p.rect(0, 0, 3, 3, None, 4)
         for x0, x1 in ((.14, 1.47), (1.53, 2.86)):
@@ -421,7 +425,11 @@ def conteneurs(A):
         p.eclats(.016, .36)
         p.joint_rouille(2.82, .8, .06, .15, .46)
         p.texte("%s %06d" % (("HLZU", "SBVU", "KRNU", "TMOU", "BLTU", "OSRU")[i], 240517 + i * 91733 % 700000), 2.18, .28, .13, (.86, .86, .82), force=.8)
-        A.mettre("dehors", "contp_" + n, p, relief=.9)
+        for x0 in (0, 2.84):
+            for y0 in (0, 2.84):
+                p.rect(x0, y0, x0 + .16, y0 + .16, (.20, .22, .24), 10)
+                p.rond(x0 + .08, y0 + .08, .035, (.05, .05, .05), -8)
+        A.mettre("dehors", "contp_" + n, p, relief=.9, usure=.5)
     t = Toile(3, 3, 64, 99).matiere("Planks037A", 2.2, (1.1, 1.0, .92), 1.0, .8)
     A.mettre("dehors", "cont_sol", t)
     t = Toile(3, 3, 64, 100).peinture((.52, .53, .50), "Metal021", 3, .4, .12)
@@ -569,6 +577,15 @@ def decalques(A):
         A.mettre("dedans", "flaque_%d" % i, t, relief=0)
 
 
+def membrures(t, X, h):
+    """Couples de la coque dessinés en relief : une âme et sa semelle."""
+    for x in X:
+        t.c *= (1 - .30 * flou(t._masque(lambda d: d.rectangle((t.p(x - .30), 0, t.p(x + .30), t.T), fill=255)), t.p(.06)))[..., None]
+        t.rect(x - .17, 0, x + .17, h, None, 12, doux=.010)
+        t.c *= (1 + .34 * t._masque(lambda d: d.rectangle((t.p(x - .16), 0, t.p(x + .16), t.T), fill=255)))[..., None]
+        t.rivets([(x + q, .12 + .25 * k) for k in range(int(h / .25)) for q in (-.11, .11)], .018, 2.5)
+
+
 def interieurs(A):
     for i in range(2):                                 # murs des cabines : crème en haut, vert d'eau en bas, baguette
         t = Toile(4, 3.1, 64, 150 + i).peinture((.74, .71, .60), "CorrugatedSteel005", 3, .25, .05)
@@ -581,14 +598,11 @@ def interieurs(A):
         t.salir(.12, .45)
         t.joint_rouille(2.93, .55, .03, .06, .60)
         A.mettre("dedans", "mur_%d" % i, t)
-    t = Toile(4, 3.1, 64, 153).peinture((.66, .70, .66), "Metal021", 3, .3, .08)       # murs de la salle des machines
-    for x in (0, 1, 2, 3):
-        t.rect(x + .02, 0, x + .12, 3.1, None, 7, doux=.01)
-    t.rect(0, 2.3, 4, 3.1, (.30, .36, .35))
-    t.salir(.25, .8, (.22, .18, .14))
+    t = Toile(4, 3.5, 64, 153).peinture((.62, .74, .66), "Metal021", 3, .3, .08)       # murs de la salle des machines : vert d'eau, membrures
+    t.salir(.15, .35, (.30, .24, .18))
     t.joint_rouille(.03, .7, .035, .9, .52)
-    t.joint_rouille(2.30, .5, .025, .4, .55)
-    A.mettre("dedans", "mur_machine", t)
+    membrures(t, (1, 3), 3.5)
+    A.mettre("dedans", "mur_machine", t, usure=.5)
     t = Toile(4, 4, 64, 154).peinture((.76, .75, .70), "CorrugatedSteel005", 3, .2, .05)
     for k in range(4):
         t.trait([(k + .01, 0), (k + .01, 4)], .02, None, -3)
@@ -617,16 +631,31 @@ def interieurs(A):
         t.joint_rouille(3.95, .9, .09, .0, .44)
         t.soudure([(0, .02), (4, .02)])
         t.soudure([(.02, 0), (.02, 4)])
-        A.mettre("dedans", "cale_%d" % i, t)
+        membrures(t, (1, 3), 4)
+        A.mettre("dedans", "cale_%d" % i, t, usure=.5)
     A.mettre("dedans", "cale_sol", Toile(4, 4, 64, 162).matiere("Planks037A", 3.2, (1.12, 1.05, .98), 1.15, .75).salir(.2, .2))
     A.mettre("dedans", "rouille_d", Toile(4, 4, 64, 163).matiere("Metal041C", 3, (.72, .68, .66), .95))
     # moteur : fonte verte, laiton, inox, bois verni, skaï, draps
     A.mettre("dedans", "moteur", Toile(2, 2, 64, 164).peinture((.30, .40, .34), "Metal021", 2, .35, .08).salir(.1, .5, (.2, .16, .12)))
     A.mettre("dedans", "laiton", Toile(1, 1, 64, 165).peinture((.62, .46, .20), "Metal021", 1.5, .4, .10))
     A.mettre("dedans", "inox", Toile(2, 2, 64, 166).peinture((.62, .64, .65), "CorrugatedSteel005", 2, .4, .05))
-    A.mettre("dedans", "bois_d", Toile(2, 2, 64, 167).matiere("Wood060", 2, (1.0, .92, .85), 1.0))
+    t = Toile(2, 2, 64, 167).matiere("Wood060", 1.0, (1.12, .74, .56), 1.0, 1.1)          # acajou verni du bord, couché puis debout
+    t.q = np.clip(t.q * .55, .2, .6)
+    A.mettre("dedans", "bois_d", t)
+    d = Toile(2, 2, 64, 1671)
+    d.c, d.z, d.q = np.transpose(t.c, (1, 0, 2)).copy(), t.z.T.copy(), t.q.T.copy()
+    A.mettre("dedans", "bois_v", d)
     A.mettre("dedans", "bois_clair", Toile(2, 2, 64, 168).matiere("Wood049", 2, (1, .97, .92), 1.05))
-    A.mettre("dedans", "skai", Toile(1, 1, 64, 169).peinture((.32, .10, .09), "Concrete044D", 1, .3, .06))
+    t = Toile(1, 1, 96, 169).peinture((.52, .11, .07), "Concrete044D", 1, .35, .10)       # banquettes : cuir rouge capitonné
+    t.peint = False
+    for k in range(4):
+        t.trait([(k * .25 + .125, 0), (k * .25 + .125, 1)], .016, (.20, .04, .03), -6)
+    t.z += np.abs(np.sin((np.arange(t.W) / t.W * 4 + .5) * np.pi))[None] * 9
+    for x in range(4):
+        for y in (.25, .75):
+            t.rond(x * .25 + .125, y, .022, (.30, .06, .04), -5)
+    t.q[:] = .34
+    A.mettre("dedans", "skai", t)
     t = Toile(2, 1, 64, 170).peinture((.70, .69, .64), "Concrete030", 2, .25, .05)       # matelas, draps
     t.z += t.bruit(.35, 3) * 14
     t.rect(0, 0, .5, 1, (.80, .79, .75), 5, .08, doux=.02)
@@ -818,7 +847,131 @@ def instruments(A):
     A.mettre("dedans", "livres", t)
 
 
-TOUS = (coque, ponts, chateau, conteneurs, ouvertures, decalques, interieurs, tissus, instruments)
+def _vide(l, h, ppb, graine, c=(.90, .89, .84)):
+    t = Toile(l, h, ppb, graine).peinture(c, "Metal021", 2, .3, .05)
+    t.a[:] = 0
+    return t
+
+
+def _barreau(t, x0, y0, x1, y1, r, c=None):
+    """Barre ronde de rayon r, droite, de (x0, y0) à (x1, y1)."""
+    X, Y = np.meshgrid((np.arange(t.W) + .5) / t.p(1), (np.arange(t.T) + .5) / t.p(1))
+    dx, dy = x1 - x0, y1 - y0
+    k = np.clip(((X - x0) * dx + (Y - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+    d = np.hypot(X - x0 - k * dx, Y - y0 - k * dy) / r
+    m = d < 1
+    t.a[m] = 1
+    t.z[m] = np.maximum(t.z[m], np.sqrt(np.clip(1 - d[m] ** 2, 0, 1)) * r * t.p(1) / ECH)
+    if c is not None:
+        t.c[m] = c
+
+
+def decoupes(A):
+    """Images découpées (chaque point plein ou vide) : garde-corps, échelles, treillis, volants, bouée, chaîne."""
+    t = _vide(4, 1.15, 64, 300)                                        # garde-corps : blanc, teinté par le plan
+    for x in (.04, 1.35, 2.68):
+        _barreau(t, x, 0, x, 1.15, .040)
+    for y, r in ((.05, .050), (.42, .030), (.78, .030)):
+        _barreau(t, 0, y, 4, y, r)
+    A.mettre_troue("lisse", t)
+    t = _vide(.6, 2.28, 96, 301)                                       # échelle de fer
+    for x in (.05, .55):
+        _barreau(t, x, 0, x, 2.28, .032)
+    for k in range(6):
+        _barreau(t, .05, .19 + k * .38, .55, .19 + k * .38, .026)
+    A.mettre_troue("echelle", t)
+    t = _vide(.6, 2.28, 96, 302, (.62, .50, .30))                      # échelle de corde à barreaux de bois
+    for x in (.06, .54):
+        _barreau(t, x, 0, x, 2.28, .024)
+    t.c = t.c * (.8 + .4 * (np.sin(np.arange(t.T) * .22)[:, None, None] > 0))
+    for k in range(6):
+        _barreau(t, .02, .19 + k * .38, .58, .19 + k * .38, .034, (.40, .23, .11))
+    A.mettre_troue("echelle_corde", t)
+    t = _vide(4, 1.2, 64, 303, OCRE)                                   # treillis de la grue
+    for y in (.06, 1.14):
+        _barreau(t, 0, y, 4, y, .06)
+    for k in range(4):
+        _barreau(t, k, .06, k + .5, 1.14, .038)
+        _barreau(t, k + .5, 1.14, k + 1, .06, .038)
+    A.mettre_troue("treillis", t)
+    t = _vide(.4, .4, 128, 304)                                        # volant de vanne
+    A_ = np.linspace(0, 2 * np.pi, 25)
+    for a, b in zip(A_, A_[1:]):
+        _barreau(t, .2 + .165 * np.cos(a), .2 + .165 * np.sin(a), .2 + .165 * np.cos(b), .2 + .165 * np.sin(b), .024)
+    for k in range(3):
+        _barreau(t, .2, .2, .2 + .16 * np.cos(k * 2.094), .2 + .16 * np.sin(k * 2.094), .018)
+    _barreau(t, .199, .2, .201, .2, .035)
+    A.mettre_troue("volant", t)
+    t = _vide(.8, .8, 96, 305)                                         # bouée couronne
+    for k, (a, b) in enumerate(zip(A_, A_[1:])):
+        _barreau(t, .4 + .30 * np.cos(a), .4 + .30 * np.sin(a), .4 + .30 * np.cos(b), .4 + .30 * np.sin(b), .088, (.92, .90, .82) if k % 6 == 0 else (.86, .17, .07))
+    A.mettre_troue("bouee", t)
+    t = _vide(1.6, .24, 96, 306, (.16, .16, .17))                      # chaîne d'ancre
+    for k in range(5):
+        if k % 2:
+            _barreau(t, k * .32 + .02, .12, k * .32 + .30, .12, .038)
+        else:
+            for y in (.05, .19):
+                _barreau(t, k * .32 + .02, y, k * .32 + .30, y, .034)
+            for x in (.03, .29):
+                _barreau(t, k * .32 + x, .05, k * .32 + x, .19, .034)
+    A.mettre_troue("chaine", t)
+    t = _vide(2.1, 1.05, 64, 307)                                      # potelets et sangles rouges
+    _barreau(t, .04, 0, .04, 1.05, .040, (.86, .62, .10))
+    for y in (.08, .48):
+        for a, b in ((0, 1.05), (1.05, 2.1)):
+            _barreau(t, a, y + (0 if a == 0 else .06), b, y + (.06 if a == 0 else 0), .032, (.74, .12, .06))
+    A.mettre_troue("sangle", t)
+
+
+def charges(A):
+    """Ce qu'on empile à bord, en volumes simples : caisse de bois, sacs, fût, palette."""
+    for i, v in enumerate((1.25, .95)):
+        t = Toile(1.2, 1.2, 96, 320 + i).matiere("Planks037A", 1.5, (1.18, 1.0, .74), v * 1.25, .9)
+        for k in range(1, 6):
+            t.trait([(0, k * .2), (1.2, k * .2)], .012, (.08, .05, .03), -5)
+        t.c *= (.94 + .14 * t.bruit(.4))[..., None]
+        k_ = t.c.copy()
+        for q in ((0, 0, 1.2, .13), (0, 1.07, 1.2, 1.2), (0, 0, .13, 1.2), (1.07, 0, 1.2, 1.2)):
+            t.rect(*q, None, 9)
+            m = t._masque(lambda d: d.rectangle([t.p(x) for x in q], fill=255))[..., None]
+            t.c = t.c * (1 - m) + np.clip(np.transpose(k_, (1, 0, 2))[:t.T, :t.W] * 1.16, 0, 1) * m
+        t.poly([(.13, .96), (.96, .13), (1.07, .13), (1.07, .24), (.24, 1.07), (.13, 1.07)], None, 7)
+        t.rivets([(x, y) for x in (.065, 1.135) for y in (.065, .32, .60, .88, 1.135)] + [(x, y) for y in (.065, 1.135) for x in (.32, .60, .88)], .016, 3)
+        t.texte("FRAGILE" if i else "BELCOURT", .60, .60, .11, (.12, .10, .08), force=.75)
+        t.salir(0, .4)
+        A.mettre("dedans", "caisse_%d" % i, t)
+    t = Toile(1.3, 1.0, 96, 325).peinture((.66, .50, .28), "Concrete042A", 1, .3, .08)      # pile de sacs de jute vue de côté
+    t.peint = False
+    X, Y = np.meshgrid(np.arange(t.W) / t.p(1), np.arange(t.T) / t.p(1))
+    t.c *= (1 + .10 * np.sign(np.sin(X * 380)) * np.sign(np.sin(Y * 380)))[..., None]
+    t.q[:] = .95
+    for k in range(4):
+        for j in range(3):
+            x0, x1 = (j - (k % 2) * .5) * .65 + .02 * np.sin(k * 5 + j * 3), (j + 1 - (k % 2) * .5) * .65 + .02 * np.sin(k * 5 + j * 3 + 3)
+            u, v = np.clip((X - x0) / (x1 - x0), 0, 1), np.clip(Y / .25 - k, 0, 1)
+            m = (X >= x0) & (X < x1) & (Y >= k * .25) & (Y < (k + 1) * .25)
+            v = np.clip(v + .10 * np.sin(u * 3.1 + j) * (.5 - v), 0, 1)
+            b = np.clip(1 - np.abs(2 * u - 1) ** 3.2, 0, 1) ** .5 * np.clip(1 - np.abs(2 * v - 1) ** 2.4, 0, 1) ** .5
+            pli = .05 * np.sin(u * 34 + 5 * v + k) * np.clip(np.abs(2 * u - 1) * 1.6 - .7, 0, 1)
+            t.z[m] += ((b + pli) * 30)[m]
+            t.c[m] *= (np.clip(.62 + .42 * b + pli, 0, 1.05) * t.r.uniform(.84, 1.14))[m][:, None]
+    A.mettre("dedans", "sacs", t)
+    t = Toile(1.89, .9, 96, 326).peinture((.92, .92, .90), "Metal021", 1.5, .35, .08)       # fût d'acier, teinté par le plan
+    for y in (0, .28, .60, .86):
+        t.rect(0, y, 1.89, y + .045, None, 7, doux=.008)
+    t.eclats(.02, .3)
+    t.joint_rouille(.86, .8, .04, 0, .45)
+    t.salir(0, .4)
+    A.mettre("dedans", "fut", t)
+    t = Toile(1.2, .2, 96, 327).matiere("Planks037A", 1.4, (1.18, 1.02, .78), 1.4, .9)       # chant de palette
+    t.rect(0, .05, 1.2, .16, (.04, .03, .02), -12)
+    for x in (0, .5, 1.0):
+        t.rect(x, .05, x + .2, .16, (.52, .38, .24), 12)
+    A.mettre("dedans", "palette", t)
+
+
+TOUS = (decoupes, charges, coque, ponts, chateau, conteneurs, ouvertures, decalques, interieurs, tissus, instruments)
 
 
 def main():
