@@ -459,7 +459,7 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
 - **Points** (catégorie Événements, `saison.json`) : `cargo_t7` 10 (2 par clan et par jour), `cargo_caisse` 4 par caisse (6), partagés entre les clans selon leur temps de tenue ; `cargo_garde`
   0,25 par garde tué, compté au départ, 12 gardes au plus (2 cargos par jour). Plus l'objet d'événement de chaque caisse, à revendre à Mila (`objets.json`, tirage `cargo`). Lancé par le staff :
   aucun point, sauf `avec_points`.
-- **Quand** : toutes les 7 h, 8 joueurs sur la carte au moins (`planning.json`) ; refusé près d'une base de clan (`loin_des_bases`).
+- **Quand** : **choix du propriétaire (26/12, soir) : lancé uniquement par le staff, par commande ; jamais dans `planning.json` sans son accord**. `/event lancer cargo [avec_points]` ; refusé près d'une base de clan (`loin_des_bases`).
 - **Comment c'est fait** : en route, le navire est seulement dessiné ; sa place est calculée d'après l'heure du jeu, le même calcul des deux côtés (comme le train), rien n'est envoyé. À l'ancre,
   son corps est fait de blocs invisibles (`heraliz_evenements:cargo_coque`) posés dans la **mémoire** du serveur seulement.
 - **Aucune trace sur la carte** : les tronçons du mouillage ne sont pas enregistrés tant que le navire est là (`TronconsDuCargoMixin`, `TronconsReserves`) ; il ne se pose que si toute sa boîte est
