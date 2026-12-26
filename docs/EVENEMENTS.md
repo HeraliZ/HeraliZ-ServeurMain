@@ -503,8 +503,9 @@ y a de butin ; on fouille les corps, jamais les armes.
   seulement à l'arrêt ; détruit, son tireur se tait et le convoi ne repart plus.
 - **Difficulté visée** (calcul hors jeu avec les vrais réglages, tenue Rare, fusil d'assaut Rare, à 40 blocs derrière un muret) : la patrouille se fait seul en une à deux
   minutes ; le convoi à deux ; le blindé à trois ou quatre, un joueur seul y tient environ 75 s ; avec le minigun, à quatre.
-- **Convoi moyen** (difficulté `aguerri`) : ils courent d'abord à l'abri, réagissent plus vite et règlent leur tir sur qui reste au même endroit (`reglage`). Calcul hors jeu, tireur seul au fusil de
-  précision qui campe entre 20 et 44 blocs : une chance sur deux en moyenne (plus près, moins) ; à deux, toujours gagné ; quatre blocs de côté entre les tirs remettent leur réglage à zéro.
+- **Convoi moyen** (difficulté `aguerri`) : chaque soldat choisit un abri et, à un pas ou deux, une place d'où il voit la cible ; il sort, tire sa rafale, rentre. Il règle son tir sur qui reste
+  au même endroit (`reglage`) ; quatre blocs de côté le remettent à zéro. Difficulté à mesurer en jeu (`ci_convoi_4.json`), pas par un calcul : `/event convoi info` et la fin de chaque
+  combat donnent balles tirées, balles au but, distance moyenne et part du temps à l'abri sans voir la cible.
 - **Caisses** : posées là où la route est le plus au niveau d'un bloc entier, jusqu'à 12 blocs derrière le camion (HeraliZ Loot remplit la couche de route sous elles).
 - **Attaqués de loin** (plus de 45 blocs, `loin_des`) : les soldats se mettent à couvert derrière les véhicules et ripostent peu, un ou deux avancent d'abri en abri. Le convoi repart après
   20 s sans avoir touché personne (`harcele_s`), ou 8 s après un mort (`perte_s`), et ne redescend plus pour des tirs lointains pendant 90 s : un tireur d'élite en abat un ou deux, jamais

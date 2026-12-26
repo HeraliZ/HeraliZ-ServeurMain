@@ -412,12 +412,11 @@ public final class EscouadeServeur implements Escouade {
         ServerPlayer pres = null;
         double mieux = Double.MAX_VALUE;
         if (combat && !repli) {
-            Vec3 ici = centre();
             for (Cible c : cibles.values()) {
                 if (t - c.contact > 600) continue;
                 ServerPlayer p = niveau.getServer().getPlayerList().getPlayer(c.id);
                 if (p == null || p.level() != niveau || !visable(p)) continue;
-                double d = p.distanceToSqr(ici);
+                double d = auPlusPres(p);
                 if (d < mieux) {
                     mieux = d;
                     pres = p;
@@ -510,8 +509,14 @@ public final class EscouadeServeur implements Escouade {
         if (c == null) cibles.put(p.getUUID(), c = new Cible(p.getUUID()));
         c.contact = t;
         c.ou = p.position();
+        // attaqués de loin, même sur un véhicule seulement : le temps compte à partir de là
+        if (harceleDepuis == 0 && auPlusPres(p) > aPortee() * aPortee()) {
+            harceleDepuis = t;
+            harceleDit = false;
+        }
         if (!combat) {
             combat = true;
+            if (debutCombat == 0) debutCombat = t;
             suivi.alerte(this, p);
         }
     }
@@ -538,13 +543,53 @@ public final class EscouadeServeur implements Escouade {
         if (c == null) return;
         c.vu = niveau.getGameTime();
         c.ou = p.position();
-        if (p.distanceToSqr(centre()) < aPortee() * aPortee()) harceleDepuis = 0;
+        if (auPlusPres(p) < aPortee() * aPortee()) harceleDepuis = 0;
     }
 
-    /** Milieu des hommes présents (pas de calcul fin : premier vivant). */
-    Vec3 centre() {
-        for (Fiche f : hommes) if (!f.mort && !f.aBord) return f.dansLeMonde();
-        return Vec3.ZERO;
+    /** Distance au carré de ce joueur à l'homme présent le plus proche (un convoi fait 25 blocs de long : le premier de la liste pouvait être tout au bout). */
+    private double auPlusPres(ServerPlayer p) {
+        double d = Double.MAX_VALUE;
+        for (Fiche f : hommes) if (!f.mort && !f.aBord) d = Math.min(d, p.distanceToSqr(f.dansLeMonde()));
+        return d;
+    }
+
+    // ------------------------------------------------------------------ mesures d'un combat (journal)
+    private int tirs, touches, regards, caches;
+    private double distances, pris;
+    private long debutCombat;
+
+    /** Une balle est partie. */
+    void tir() {
+        tirs++;
+    }
+
+    /** Une balle a touché sa cible, pour tant de dégâts avant l'armure. */
+    void touche(double degats) {
+        touches++;
+        pris += degats;
+    }
+
+    /** Un homme à pied en combat, quatre fois par seconde : à combien de sa cible, et à l'abri sans la voir ? */
+    void regard(double distance, boolean cache) {
+        regards++;
+        distances += distance;
+        if (cache) caches++;
+    }
+
+    /** Ce que ce combat a donné jusqu'ici ; vide : pas de combat. */
+    public String bilan() {
+        if (debutCombat == 0) return "";
+        return "combat de " + (niveau.getGameTime() - debutCombat) / 20 + " s, " + tirs + " balles tirees, " + touches + " au but (" + Math.round(pris) + " degats avant armure), "
+                + (regards == 0 ? "aucun homme a pied en combat" : "cible a " + Math.round(distances / regards) + " blocs en moyenne, " + 100 * caches / regards + " % du temps a l'abri sans la voir")
+                + (tireurLoin != null ? ", ATTAQUES DE LOIN" : "");
+    }
+
+    private void direBilan() {
+        if (debutCombat == 0) return;
+        HeralizEvenements.LOG.info("[evenements] {} : {}", evenement, bilan());
+        debutCombat = 0;
+        tirs = touches = regards = caches = 0;
+        distances = pris = 0;
     }
 
     /** Un fumigène devant celui qui est touché sans voir d'où ça vient, au plus toutes les 25 s. */
@@ -581,6 +626,7 @@ public final class EscouadeServeur implements Escouade {
         cibles.clear();
         harceleDepuis = 0;
         if (combat) {
+            direBilan();
             combat = false;
             suivi.calme(this);
         }
@@ -704,6 +750,7 @@ public final class EscouadeServeur implements Escouade {
             }
         }
         if (cibles.isEmpty() && combat) {
+            direBilan();
             combat = false;
             harceleDepuis = 0;
             suivi.calme(this);
@@ -730,6 +777,7 @@ public final class EscouadeServeur implements Escouade {
 
     @Override
     public void retirer(boolean corpsAussi) {
+        direBilan();
         retiree = true;
         combat = false;
         cibles.clear();

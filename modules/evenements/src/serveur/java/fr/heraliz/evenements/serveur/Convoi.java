@@ -334,7 +334,7 @@ final class Convoi implements Evenement {
                     ConvoiServeur q = e.convoi;
                     String t = q == null ? "Aucun convoi en cours." : e.id + " : " + q.taille.id() + ", trajet " + q.trajet() + ", en " + BlockPos.containing(q.ou()).toShortString() + " (secteur "
                             + Outils.secteur(c.getSource().getServer().overworld(), q.ou().x, q.ou().z) + "), " + q.escouade().vivants() + "/" + q.escouade().total() + " soldats debout"
-                            + (q.attaque() ? ", ATTAQUÉ" : "") + (e.points ? "" : ", sans points");
+                            + (q.attaque() ? ", ATTAQUÉ" : "") + (e.points ? "" : ", sans points") + (q.escouade().bilan().isEmpty() ? "" : " ; " + q.escouade().bilan());
                     return dire(c.getSource(), t);
                 }))
                 .then(Commands.literal("arret").executes(c -> {

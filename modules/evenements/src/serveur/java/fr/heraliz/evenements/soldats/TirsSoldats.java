@@ -143,6 +143,7 @@ final class TirsSoldats {
             e.setBaseAmount((float) (s.degatsBalle() * (1 - (1 - ReglagesSoldats.chuteDegats) * loin * loin)));
             if (!ReglagesSoldats.teteCompte) e.setHeadshotMultiplier(1f);
             q.blesse();
+            q.touche(e.getBaseAmount());
             return;
         }
         if (v instanceof Enemy && v instanceof LivingEntity) {

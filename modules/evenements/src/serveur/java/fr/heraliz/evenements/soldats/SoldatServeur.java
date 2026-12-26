@@ -51,6 +51,14 @@ public class SoldatServeur extends Soldat {
     private boolean aLabri, coince;
     /** Pas avant cette heure : recherche d'un abri de ceux qui se couvrent d'abord. */
     private long prochainAbri;
+    /**
+     * Soldats aguerris : l'abri choisi et, tout près, la place d'où l'on voit la cible ({@code guet}, null : on la voit de l'abri même, ou pas d'abri).
+     * Il sort, tire sa rafale, rentre. Un véhicule est plus haut qu'un homme : à l'abri derrière lui, debout, on ne voit rien.
+     */
+    @Nullable
+    private Vec3 abri, guet, essaiGuet;
+    private boolean auGuet;
+    private long sorti;
     private int bloque, ronde, regardAuHasard;
     private long prochainMouvement, prochainPas;
     private double restait = 1e9, allure = 1;
@@ -180,7 +188,10 @@ public class SoldatServeur extends Soldat {
             viserVers(dernierVu.x, dernierVu.y + 1.1, dernierVu.z);
         }
         TirsSoldats.viser(this, true);
-        if (!f.fixe) bouger(e, f, c, t);
+        if (!f.fixe) {
+            if (c instanceof ServerPlayer) e.regard(distanceTo(c), !voit && (aLabri || guet != null));
+            bouger(e, f, c, t);
+        }
         // accroupi à l'abri entre deux rafales, debout pour tirer
         boolean bas = !f.fixe && !lourd() && (recharge > 0 || aLabri && but == null && (pause > 8 || !voit));
         gestes(bas, true, recharge > 0);
@@ -405,6 +416,7 @@ public class SoldatServeur extends Soldat {
             ecart *= 1.8;                                                            // tir de couverture vers l'endroit où il était
         }
         if (f.support != null || !getNavigation().isDone()) ecart *= 1.25;
+        e.tir();
         TirsSoldats.tirer(this, (float) Mth.clamp(tangage + random.nextGaussian() * ecart, -89, 89), (float) (lacet + random.nextGaussian() * ecart));
     }
 
@@ -413,6 +425,8 @@ public class SoldatServeur extends Soldat {
         reste = 0;
         vueDepuis = vueFin = 0;
         aLabri = false;
+        abri = guet = null;
+        auGuet = false;
         essais = 0;
         dernierVu = Vec3.ZERO;
         if (vise()) TirsSoldats.viser(this, false);
@@ -453,6 +467,8 @@ public class SoldatServeur extends Soldat {
             return;
         }
         if (e.tireurLoin() != null) {                                                // attaqués de trop loin : à couvert, un ou deux avancent par bonds
+            guet = null;
+            auGuet = false;
             if (but != null || t < prochainMouvement) return;
             boolean bond = avance(e, f, c);
             if (bond || !aLabri || random.nextInt(4) == 0) {
@@ -463,12 +479,36 @@ public class SoldatServeur extends Soldat {
             prochainMouvement = t + (bond ? 45 + random.nextInt(40) : 120 + random.nextInt(160));
             return;
         }
+        if (guet != null) {                                                           // aguerri, abri et poste de tir connus : il va de l'un à l'autre
+            if (but != null) return;
+            if (auGuet) {
+                if (recharge > 0 || reste <= 0 && pause > 10 || !voit && t - sorti > 50) {
+                    auGuet = false;
+                    aLabri = true;
+                    aller(abri, 1.3);
+                }
+                return;
+            }
+            if (recharge <= 0 && pause <= 8) {
+                if (t >= prochainMouvement) {                                         // il change d'abri de temps en temps
+                    guet = null;
+                    aLabri = false;
+                    prochainAbri = 0;
+                } else {
+                    auGuet = true;
+                    aLabri = false;
+                    sorti = t;
+                    aller(guet, 1.25);
+                }
+            }
+            return;
+        }
         if (e.difficulte.couvert() && !aLabri && but == null && t >= prochainAbri) {     // découvert : à l'abri d'abord
             essais = 8;
             essai = null;
             essaiNote = -1e9;
             prochainAbri = t + 80;
-            prochainMouvement = t + 100 + random.nextInt(140);
+            prochainMouvement = t + 240 + random.nextInt(200);
             return;
         }
         boolean tient = f.role == Role.APPUI || f.role == Role.PRECISION, cache = !voit && t - vueFin > 100;
@@ -511,22 +551,42 @@ public class SoldatServeur extends Soldat {
             if (m != null && !prise(e, m)) {
                 Vec3 oeil = new Vec3(c.getX(), c.getEyeY(), c.getZ());
                 boolean abri = !libre(e, oeil, m.add(0, 0.75, 0));
-                boolean vue = libre(e, m.add(0, YEUX, 0), oeil);
+                boolean vue = libre(e, m.add(0, YEUX, 0), oeil), aguerri = e.difficulte.couvert() && !loin && f.support == null;
+                Vec3 g = aguerri && abri && !vue ? posteDeTir(e, m, oeil) : null;
                 double note = bond ? (distanceTo(c) - m.distanceTo(c.position())) * 0.25 + random.nextDouble() * 0.5
                         : loin ? (abri ? 5 : 0) - m.distanceTo(position()) * 0.08 + random.nextDouble() * 0.5
-                        : (abri ? e.difficulte.couvert() ? 6 : 3 : 0) + (vue ? 2 : 0) - Math.abs(m.distanceTo(c.position()) - 18) * 0.05 - m.distanceTo(position()) * 0.05 + random.nextDouble() * 0.5;
+                        : (aguerri ? abri ? vue ? 7 : g != null ? 6.5 : 0.5 : vue ? 2 : 0 : (abri ? 3 : 0) + (vue ? 2 : 0)) - Math.abs(m.distanceTo(c.position()) - 18) * 0.05 - m.distanceTo(position()) * 0.05 + random.nextDouble() * 0.5;
                 if (note > essaiNote && (abri || !bond)) {                            // un bond ne finit jamais à découvert : sinon il attend un vrai abri devant lui
                     essaiNote = note;
                     essai = new Vec3(p.x, y, p.z);
                     essaiAbri = abri;
+                    essaiGuet = g;
                 }
             }
         }
         if (essais == 0 && essai != null) {
             aLabri = essaiAbri;
+            abri = essai;
+            guet = essaiGuet;
+            auGuet = false;
             aller(essai, 1.18);
             essai = null;
+            essaiGuet = null;
         }
+    }
+
+    /** À un pas et demi ou deux de l'abri, d'un côté ou de l'autre : la place d'où l'on voit la cible, au milieu d'un bloc (là où le chemin s'arrête) ; null : aucune. */
+    @Nullable
+    private Vec3 posteDeTir(EscouadeServeur e, Vec3 m, Vec3 oeil) {
+        double dx = oeil.x - m.x, dz = oeil.z - m.z, d = Math.sqrt(dx * dx + dz * dz);
+        if (d < 1) return null;
+        double cote = random.nextBoolean() ? 1 : -1;
+        for (int k = 0; k < 4; k++) {
+            double r = (k < 2 ? 1.5 : 2.3) * ((k & 1) == 0 ? cote : -cote);
+            double x = Mth.floor(m.x - dz / d * r) + 0.5, z = Mth.floor(m.z + dx / d * r) + 0.5, y = SolSoldats.sol((ServerLevel) level(), x, m.y, z, 1);
+            if (!Double.isNaN(y) && libre(e, new Vec3(x, y + YEUX, z), oeil)) return new Vec3(x, y, z);
+        }
+        return null;
     }
 
     private double hauteur(EscouadeServeur.Fiche f, Vec3 p) {
@@ -578,7 +638,8 @@ public class SoldatServeur extends Soldat {
     private void avancer(EscouadeServeur e, long t) {
         if (but == null) return;
         double d = place().distanceToSqr(but);
-        if (d < 0.9 || fiche != null && fiche.support == null && getNavigation().isDone() && d < 4) {
+        // vers un poste de tir, au plus juste : à un mètre près, il resterait caché
+        if (d < (auGuet ? 0.1 : 0.9) || fiche != null && fiche.support == null && getNavigation().isDone() && d < 4) {
             arreter();
             coince = false;
             return;
