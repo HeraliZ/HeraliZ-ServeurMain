@@ -50,7 +50,10 @@ public class Opacite {
             if (Math.abs(A) > 1 || Math.abs(B) > 1) continue; double a = al * lire(vieilles[p.im], A * 0.5 + 0.5, 0.5 - B * 0.5)[3]; if (a >= 0.1) reste *= 1 - a;
         }
         double avant = 1 - reste; reste = 1; k = 0;
-        n.dessiner(ex, ey, ez, (float) ax, (float) ay, (float) az, (float) lx, 0f, (float) lz, (float) hx, (float) hy, (float) hz, 0.5f, (x, y, z, r, g, b, al, u, w, bl, ci, ch, us, pe, co, sn) -> sommet(x, y, z, al, u, w, us));
+        List<float[]> v = new ArrayList<>();
+        n.dessiner(ex, ey, ez, (float) ax, (float) ay, (float) az, (float) lx, 0f, (float) lz, (float) hx, (float) hy, (float) hz, 0.5f, (x, y, z, r, g, b, al, u, w, bl, ci, ch, us, pe, co, sn) -> v.add(new float[]{x, y, z, al, u, w, us}));
+        n.plaques((x, y, z, r, g, b, al, u, w, bl, ci, ch, us, pe, co, sn) -> v.add(new float[]{x, y, z, al, u, w, us}));
+        for (float[] p : v) sommet(p[0], p[1], p[2], p[3], p[4], p[5], p[6]);
         return new double[]{avant, 1 - reste};
     }
     public static void main(String[] a) throws Exception {

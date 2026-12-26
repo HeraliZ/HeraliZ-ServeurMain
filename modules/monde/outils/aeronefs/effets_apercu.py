@@ -115,7 +115,8 @@ def peindre(sp, V, tex, img, zb, sol, foyer, amb):
                     img[y, x, 2] = img[y, x, 2] * (1 - A) + cb * A
 
 
-def lire(chemin):
+def lire(chemin, plaques=None):
+    """[(tick, sommets)] ; ``plaques`` : dictionnaire où ranger les fonds pleins des écrans de fumée de chaque tick."""
     b = Path(chemin).read_bytes()
     o, r = 0, []
     while o < len(b):
@@ -123,6 +124,10 @@ def lire(chemin):
         o += 8
         r.append((t, np.frombuffer(b, ">f4", n * 14, o).reshape(n, 14).astype(np.float64)))
         o += n * 56
+        n, = struct.unpack_from(">i", b, o)
+        if plaques is not None:
+            plaques[t] = np.frombuffer(b, ">f4", n * 14, o + 4).reshape(n, 14).astype(np.float64)
+        o += 4 + n * 56
     return r
 
 
@@ -138,7 +143,7 @@ def sommets(V):
     return s
 
 
-def par_la_carte(s, V, tex, soleil, foyer, brume):
+def par_la_carte(s, V, tex, soleil, foyer, brume, plaque=None):
     """Le vrai programme du mod (gl.py), sur l'image et la profondeur déjà là."""
     if not hasattr(par_la_carte, "c") or (par_la_carte.c.L, par_la_carte.c.H) != (s.W2, s.H2):
         c = par_la_carte.c = gl.Contexte(s.W2, s.H2)
@@ -156,6 +161,8 @@ def par_la_carte(s, V, tex, soleil, foyer, brume):
     fo = vue[:3, :3] @ foyer[:3]
     for nom, v in (("ModelViewMat", vue.T), ("ProjMat", pr.T), ("Soleil", soleil), ("Foyer", [*fo, foyer[4]]), ("Braise", [foyer[3]]), ("FogStart", [brume[0]]), ("FogEnd", [brume[1]]), ("FogColor", [0.78, 0.85, 0.92, 1])):
         c.uniforme(c.p, nom, v)
+    if plaque is not None and len(plaque):
+        c.dessiner(sommets(plaque), True)
     c.dessiner(sommets(V))
     return c.lire() / 255.0
 
@@ -182,7 +189,8 @@ def main():
         if q:
             P, UV, N, ps = rendu.monter(rendu.lire(q[0]), {}, {"rotor_blur", "tail_blur"})
             modeles[nom] = (P, UV, N, ps, np.array(Image.open(q[1]).convert("RGBA")), int(q[2]))
-    for t, V in lire(a.sommets):
+    plaques = {}
+    for t, V in lire(a.sommets, plaques):
         s = rendu.Scene(*a.taille, 1, a.focale, position=a.cam, cible=a.cible)
         o = None
         for nom, (P, UV, N, ps, im, quand) in modeles.items():
@@ -207,7 +215,7 @@ def main():
             img = s.img.copy()
             peindre(sp, V, tex, img, s.zb, sv, fo, 1.0)
         else:
-            img = par_la_carte(s, V, tex, sv, fo, a.brume)
+            img = par_la_carte(s, V, tex, sv, fo, a.brume, plaques[t])
         s.img = np.clip(img, 0, 1)
         s.image().save(Path(a.sortie) / f"t{t:03d}.png")
 

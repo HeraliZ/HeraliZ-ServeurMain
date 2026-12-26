@@ -42,7 +42,7 @@ public final class NueeRendu {
     private static ShaderInstance programme;
     private static boolean lissee;
     private static BufferBuilder tampon;
-    private static VertexBuffer envoi;
+    private static VertexBuffer envoi, plaques;
     private static final BlockPos.MutableBlockPos P = new BlockPos.MutableBlockPos();
     private static final Vector3f V = new Vector3f();
 
@@ -179,7 +179,23 @@ public final class NueeRendu {
         if (envoi == null) envoi = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
         envoi.bind();
         envoi.upload(rendu);
+        // écran de fumée et gaz : le fond plein, derrière la première couche
+        tampon.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
+        int m = NUEE.plaques(SORTIE);
+        rendu = tampon.end();
+        if (m == 0) rendu.release();
+        else {
+            if (plaques == null) plaques = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
+            plaques.bind();
+            plaques.upload(rendu);
+        }
         ShaderInstance s = etat(vue, o, e.getPartialTick());
+        if (m > 0) {
+            RenderSystem.depthMask(true);
+            plaques.drawWithShader(vue, e.getProjectionMatrix(), s);
+            RenderSystem.depthMask(false);
+        }
+        envoi.bind();
         envoi.drawWithShader(vue, e.getProjectionMatrix(), s);
         fini();
     }

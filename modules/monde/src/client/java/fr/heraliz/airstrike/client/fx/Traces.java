@@ -5,13 +5,18 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import fr.heraliz.noyau.api.Sols;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -155,10 +160,30 @@ public final class Traces {
     /** Hauteur du sol sous ce point, lue une seule fois par bloc. */
     private static float sol(ClientLevel l, float[] sols, int bx0, int bz0, int lx, int lz, double x, double z) {
         int i = Mth.floor(x) - bx0, j = Mth.floor(z) - bz0;
-        if (i < 0 || j < 0 || i >= lx || j >= lz) return NueeRendu.sol(l, x, z);
+        if (i < 0 || j < 0 || i >= lx || j >= lz) return terrain(l, Mth.floor(x), Mth.floor(z));
         float s = sols[i * lz + j];
-        if (Float.isNaN(s)) sols[i * lz + j] = s = NueeRendu.sol(l, x, z);
+        if (Float.isNaN(s)) sols[i * lz + j] = s = terrain(l, Mth.floor(x), Mth.floor(z));
         return s;
+    }
+
+    private static final BlockPos.MutableBlockPos P = new BlockPos.MutableBlockPos();
+    private static final int CREUSER = 8;
+
+    /**
+     * Le vrai sol sous ce point : on traverse les décors. Leur volume (celui que les joueurs heurtent) est une boîte invisible autour du modèle : posée
+     * dessus, la trace flottait en pans sombres autour d'un avion garé. Sol : bloc plein, couche de l'île, bloc de Minecraft où l'on marche.
+     */
+    private static float terrain(ClientLevel l, int x, int z) {
+        int h = l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        for (int k = 0; k < CREUSER; k++) {
+            BlockState s = l.getBlockState(P.set(x, h - 1 - k, z));
+            if (s.isSolidRender(l, P) || s.is(Sols.COUCHES) || l.getBlockState(P.move(0, 1, 0)).is(Sols.COUCHES)
+                    || s.getRenderShape() != RenderShape.INVISIBLE && !s.hasBlockEntity() && BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace().equals("minecraft")
+                    && !s.getCollisionShape(l, P.set(x, h - 1 - k, z)).isEmpty()) {
+                return (float) Sols.dessus(l, x, h - k, z);
+            }
+        }
+        return -1e6f;
     }
 
     /** Une grande trace couvre-t-elle déjà cet endroit (feu de l'épave sous sa propre trace) ? Une couche de moins à peindre. */

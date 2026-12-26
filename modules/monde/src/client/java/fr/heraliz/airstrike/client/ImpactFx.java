@@ -28,7 +28,31 @@ public final class ImpactFx {
     /** Vitesse du son (blocs par tick) : le bruit et le souffle arrivent après l'éclair. */
     private static final double SON = 17.0;
 
+    /** Derniers impacts dessinés : place et tick du monde. */
+    private static final double[] LIEUX = new double[16 * 3];
+    private static final long[] QUAND = new long[16];
+    private static int suivant;
+
     private ImpactFx() {
+    }
+
+    private static void retenir(ClientLevel level, Vec3 p) {
+        int i = suivant++ & 15;
+        LIEUX[i * 3] = p.x;
+        LIEUX[i * 3 + 1] = p.y;
+        LIEUX[i * 3 + 2] = p.z;
+        QUAND[i] = level.getGameTime() + 1;
+    }
+
+    /** Une de nos frappes vient-elle d'exploser ici ? Son image et son bruit sont déjà lancés : ceux de Minecraft ne s'y ajoutent pas. */
+    public static boolean dessinee(net.minecraft.world.level.Level level, double x, double y, double z) {
+        long t = level.getGameTime() + 1;
+        for (int i = 0; i < 16; i++) {
+            if (QUAND[i] == 0 || Math.abs(t - QUAND[i]) > 10) continue;
+            double dx = LIEUX[i * 3] - x, dy = LIEUX[i * 3 + 1] - y, dz = LIEUX[i * 3 + 2] - z;
+            if (dx * dx + dy * dy + dz * dz < 1.0) return true;
+        }
+        return false;
     }
 
     private static void sound(SoundEvent e, Vec3 p, float volume, float pitch, int delay) {
@@ -52,6 +76,7 @@ public final class ImpactFx {
         } else {
             int avant = NueeRendu.NUEE.nombre(), terre = NueeRendu.terre(level, p.x, p.y, p.z);
             image(level, p, pkt.kind, pkt.power, dist, q, pres, terre);
+            retenir(level, p);
             FxQuality.depense(NueeRendu.NUEE.nombre() - avant);
         }
         switch (pkt.kind) {

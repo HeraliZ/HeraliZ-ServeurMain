@@ -57,6 +57,15 @@ def queue(P):
     return (Q - [0, 2.45, 7.25]) @ RQ.T + TQ
 
 
+# mottes : gazon retourné (0), terre nue (1), petite (2) ; largeur, hauteur, profondeur en blocs
+MOTTE = ((0.90, 0.32, 0.62), (0.70, 0.34, 0.54), (0.30, 0.22, 0.26))
+# x, z, hauteur du centre, sorte, taille, puis lacet, piqué, roulis en degrés
+MOTTES = ((-0.42, -4.46, 0.10, 0, 1.02, 24, 38, -13), (0.44, -4.60, 0.06, 1, 1.00, -37, 24, 16), (1.02, -4.22, 0.09, 0, 0.88, -74, 33, 11), (-1.04, -4.02, 0.05, 1, 0.80, 71, 19, -22),
+          (0.02, -4.30, 0.20, 1, 0.74, 8, -26, 19), (0.72, -4.88, 0.03, 2, 1.45, 17, 31, 12), (-0.10, -5.02, 0.02, 2, 1.15, 58, -14, 27), (-0.92, -4.62, 0.02, 2, 1.30, -21, 24, -34),
+          (1.54, -4.60, 0.00, 2, 0.80, 40, 12, 38), (0.30, -5.52, -0.01, 2, 0.70, 66, 28, 15), (1.08, -3.30, 0.03, 1, 0.70, 62, 31, -14), (1.24, -2.42, 0.02, 2, 1.35, 112, 27, 21),
+          (-1.06, -3.10, 0.02, 0, 0.66, -58, 35, -17), (-1.30, -2.36, 0.00, 2, 1.10, -15, 22, 31), (-1.62, -3.70, -0.01, 2, 0.75, 33, 41, 9))
+
+
 def modele():
     s = H.modele()
     m = Modele()
@@ -228,14 +237,12 @@ def modele():
         for n in s.nappes:
             if n.mat in ("pneu", "jante") and abs(n.G[..., 2].mean() - 0.62) < 0.1:
                 prendre(n, lambda P: (P - c) @ R.T + T, garde=lambda k: k > 0)
-    # ---------------------------------------------------------------- terre poussée par le nez et le flanc
-    for i, (x, z, a, L, l, h) in enumerate(((0.15, -4.35, 90, 1.55, 0.85, 0.42), (1.25, -2.6, 8, 1.9, 0.60, 0.30), (-1.05, -2.9, -12, 1.5, 0.50, 0.24))):
-        u, v = np.meshgrid(np.linspace(-1, 1, 26), np.linspace(-1, 1, 16), indexing="ij")
-        P = np.stack([v * l, u * 0, u * L], -1) @ rot("y", a).T + [x, 0, z]
-        k = np.clip(1 - u ** 2, 0, 1) ** 0.8 * np.clip(1 - v ** 2, 0, 1) ** 0.9
-        P[..., 1] = -0.10 + (h + 0.10) * k * (0.65 + 0.8 * bruit(P, 2.3, 61 + i, 3)) + 0.06 * (bruit(P, 6, 67, 2) - 0.5)
-        q = m.poser("body", P, "terre", dehors=("vec", np.array([0, 1.0, 0])), tol=0.05, tol_loin=0.15, densite=0.55, occulte=False)
-        q.retourne = False
+    # ---------------------------------------------------------------- terre labourée par le nez et les flancs : mottes à arêtes franches, à demi enfoncées
+    for x, z, y, t, k, lacet, pique, roulis in MOTTES:
+        d, R, o = np.array(MOTTE[t]) * k, rot("y", lacet) @ rot("x", pique) @ rot("z", roulis), np.array([x, y, z])
+        for f in "XxYZz":
+            m.boite("body", o, d / 2, "terre", R=R, faces=f, pointe=(1.0, 0.80), axe_pointe=1, motte=(o, d, R, t), image=f"motte_{t}_{f}", loin=t < 2 and k > 1, tol=0.05,
+                    tol_loin=0.15, densite=0.9 if t < 2 else 1.1, occulte=False)
     # ---------------------------------------------------------------- tôles arrachées
     g = np.random.default_rng(7)
     for i, (x, z, l, w, a) in enumerate(((-2.2, -3.2, 0.62, 0.42, 20), (1.9, 3.9, 0.55, 0.40, 70), (-1.7, 3.3, 0.45, 0.30, 130), (2.6, -3.4, 0.36, 0.30, 200), (-2.9, 1.9, 0.30, 0.22, 40))):
@@ -337,10 +344,27 @@ def tolee(c):
 
 
 def terre(c):
-    n, e = bruit(c.P, 3.2, 141, 5, 0.6), bruit(c.P, 16, 143, 3, 0.6)
-    rgb = M.mel(np.broadcast_to(M.coul("#3d3024"), c.P.shape), M.coul("#6a5640"), marche(0.35, 0.72, n)) * (0.65 + 0.7 * e)[..., None]
-    rgb = M.mel(rgb, CHARBON, marche(0.5, 0.75, bruit(c.P, 1.4, 145, 3)) * 0.6)
-    return rgb * (0.4 + 0.6 * c.creux)[..., None], np.full(c.x.shape, 0.04)
+    """Terre grasse coupée net : grain de roche teinté, cailloux, racines, arêtes sèches plus claires ; gazon sur le dessus des mottes retournées."""
+    o, d, R, t = c.p["motte"]
+    q = (c.P - o) @ R                                # repère de la motte, y vers son dessus
+    haut = d[1] / 2 - q[..., 1]
+    gr = np.clip(M.photo(c, "Rock050", 0.55).mean(-1) / 0.27, 0.35, 2.2)
+    n = bruit(q + 7.0 * t, 5.0, 141, 4, 0.6)
+    rgb = M.mel(np.broadcast_to(M.coul("#33251a"), c.P.shape), M.coul("#5a432c"), marche(0.34, 0.70, n)) * (0.42 + 0.58 * gr)[..., None]
+    # lits de terre : une couche plus claire, plus caillouteuse vers le bas
+    rgb = M.mel(rgb, M.coul("#6f5638") * (0.6 + 0.4 * gr)[..., None], 0.45 * marche(0.03, 0.0, np.abs(haut - 0.60 * d[1] + 0.05 * (n - 0.5))))
+    cail = bruit(q + 3.1, 19, 147, 2)
+    rgb = M.mel(rgb, M.coul("#857c6c"), 0.85 * marche(0.74, 0.79, cail)) * (1 - 0.45 * marche(0.67, 0.72, cail) * marche(0.76, 0.72, cail))[..., None]
+    bord = np.minimum(np.minimum(c.s, c.lu - c.s), np.minimum(c.t, c.lv - c.t))
+    rgb = rgb * (1 + 0.16 * marche(0.016, 0.0, bord + 0.014 * (cail - 0.5)))[..., None]
+    rgb = M.mel(rgb, CHARBON, 0.55 * marche(0.52, 0.80, bruit(q + 11.0, 2.6, 145, 3)))
+    if t != 1:                                       # le gazon qu'elle portait : tranche verte, brins qui retombent
+        brin = 0.030 + 0.050 * bruit(q * [1, 0, 1], 42, 151, 2)
+        v = M.mel(np.broadcast_to(M.coul("#41562a"), c.P.shape), M.coul("#6c7f3a"), bruit(q, 30, 153, 3, 0.7)) * (0.72 + 0.40 * bruit(q, 90, 155, 1))[..., None]
+        v = M.mel(v, M.coul("#6b5a34"), 0.75 * marche(0.55, 0.75, bruit(q, 4.0, 157, 3)))
+        g = marche(0.006, -0.006, haut - brin)
+        rgb = M.mel(rgb * (1 - 0.35 * marche(0.03, 0.0, haut - brin) * (1 - g))[..., None], v, g)
+    return rgb * (0.55 + 0.45 * marche(0.0, 0.16, c.y))[..., None], np.full(c.x.shape, 0.04)
 
 
 MATIERES = {k: bruler(f, k in ("coque", "capot", "nacelle")) for k, f in H.MATIERES.items() if k not in ("planche", "ecrans", "console")}

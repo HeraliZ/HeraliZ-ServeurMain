@@ -146,8 +146,8 @@ class Contexte:
             g("glFramebufferTexture2D")(0x8D40, at, 0x0DE1, t[k], 0)
         assert g("glCheckFramebufferStatus")(0x8D40) == 0x8CD5
 
-    def dessiner(self, s):
-        """Quadrilatères (4 sommets chacun), mélange de la nuée : ONE, 1 - alpha ; profondeur lue, pas écrite."""
+    def dessiner(self, s, profond=False):
+        """Quadrilatères (4 sommets chacun), mélange de la nuée : ONE, 1 - alpha ; profondeur lue, écrite seulement si ``profond`` (plaques)."""
         g, n = self.g, len(s) // 4
         vb = (C.c_uint * 2)()
         g("glGenBuffers")(2, vb)
@@ -167,7 +167,7 @@ class Contexte:
         g("glBlendFunc")(1, 0x0303)
         g("glEnable")(0x0B71)
         g("glDepthFunc")(0x0203)
-        g("glDepthMask")(0)
+        g("glDepthMask")(int(profond))
         g("glDrawElements")(4, ix.size, 0x1405, None)
         e = g("glGetError")()
         assert e == 0, f"erreur OpenGL {e:#x}"

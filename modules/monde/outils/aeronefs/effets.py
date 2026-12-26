@@ -244,5 +244,16 @@ def contours(a):
     return L
 
 
+def pleins(a, haut=1.0):
+    """Valeur basse (une sur huit est en dessous) de chaque case (16 points de côté) des huit bouffées (16 x 16 cases) puis des huit flammes (8 x 16), une lettre par case (a : 0, z : ``haut``) : à recopier dans Nuee.PLEIN (opacité)
+    et Nuee.TENUE (résistance à l'usure, comme dans le programme) si l'image change. Rend les lignes Java."""
+    L = []
+    for x0, y0, l in [(256 * (i % 4), 256 * (i // 4), 256) for i in range(8)] + [(128 * i, 512, 128) for i in range(8)]:
+        b = np.pad(a[y0:y0 + 256, x0:x0 + l], 2)
+        m = [[np.percentile(b[y * 16:y * 16 + 20, x * 16:x * 16 + 20], 12) for x in range(l // 16)] for y in range(16)]
+        L.append('            "' + "".join(chr(97 + min(25, int(v / haut * 25 + 1e-6))) for r in m for v in r) + '"')
+    return L
+
+
 if __name__ == "__main__":
     main()

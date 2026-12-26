@@ -22,6 +22,8 @@ final class Nuages {
     private static final RandomSource R = RandomSource.create();
     /** Fumée noire de l'épave ({@code HelicopterWreckServeur.FUMEE}). */
     private static final int NOIRE = 0x1E1B19;
+    /** Fumée de signal d'une frappe de gaz ({@code StrikeType.GAS}). */
+    private static final int VERT_GAZ = 0x9ACD32;
 
     private Nuages() {
     }
@@ -63,7 +65,9 @@ final class Nuages {
                     if (age % 6 == 0 && R.nextFloat() < Math.max(0.6f, q)) Recettes.fumeeDeFeu(NueeRendu.NUEE, x + R.nextGaussian() * 0.35, y + 1.1, z + R.nextGaussian() * 0.35, 2.8f * gros, 0.35f, 150 + R.nextInt(40));
                     return;
                 }
-                l.addParticle(SmokeParticleOptions.of(e.getColor(), 1.2f + R.nextFloat() * 0.8f, 90 + R.nextInt(40), 0.11f, 0.95f * k), x + (R.nextFloat() - 0.5f) * 0.3, y + 0.2,
+                // le vert du gaz sortait fluo en plein soleil
+                int teinte = e.getColor() == VERT_GAZ ? 0x6E8A2C : e.getColor();
+                l.addParticle(SmokeParticleOptions.of(teinte, 1.2f + R.nextFloat() * 0.8f, 90 + R.nextInt(40), 0.11f, 0.95f * k), x + (R.nextFloat() - 0.5f) * 0.3, y + 0.2,
                         z + (R.nextFloat() - 0.5f) * 0.3, 0.012f + (R.nextFloat() - 0.5f) * 0.02f, 0.1f, 0.006f + (R.nextFloat() - 0.5f) * 0.02f);
                 if (age % 5 == 0) l.addParticle(ParticleTypes.FLAME, x, y + 0.1, z, 0, 0.02, 0);
             }

@@ -48,9 +48,22 @@ public class EssaiEffets {
                     o.writeInt(t);
                     o.writeInt(v.size());
                     for (float[] f : v) for (float c : f) o.writeFloat(c);
+                    v.clear();
+                    n.plaques((x, y, z, r, g, w, al, u, uu, bl, ci, ch, us, pe, co, si) -> v.add(new float[]{x, y, z, r, g, w, al, u, uu, ch, us, pe, co, si}));
+                    o.writeInt(v.size());
+                    for (float[] f : v) for (float c : f) o.writeFloat(c);
                 }
             }
         }
+        // temps d'une image, une fois le programme chaud
+        long[] c = new long[600];
+        for (int i = 0; i < c.length; i++) {
+            long q = System.nanoTime();
+            n.dessiner(cx, cy, cz, ax, ay, az, lx, 0f, lz, hx, hy, hz, 0.5f, (x, y, z, r, g, b, al, u, w, bl, ci, ch, us, pe, co, si) -> { });
+            c[i] = System.nanoTime() - q;
+        }
+        java.util.Arrays.sort(c, 300, 600);
+        System.out.printf("tri et sommets : %.0f us par image%n", c[450] / 1000.0);
         System.out.printf("%s : %d particules au plus, %.0f us par tick, %.0f us par image%n", quoi, max, ns / 1000.0 / (fin + 1), nsd / 1000.0 / Math.max(1, images));
     }
 
