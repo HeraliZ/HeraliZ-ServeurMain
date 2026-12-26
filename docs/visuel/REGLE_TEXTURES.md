@@ -30,6 +30,8 @@ Zéro lag : c'est la finesse des images qui augmente, pas le nombre de faces ni 
 
 Choix du propriétaire (26/12, soir) : les 17 murs, sols et meubles du 24/12 montrés sur la planche « niveau 24/12 » (béton banché, tôle larmée, armoire…) restent comme ils sont. Ne pas les refaire ni reposer la question.
 
+Choix du propriétaire (26/12, soir) : la combinaison contre le froid (`arctique_suit`, son « manteau de fourrure ») reste comme elle est. Poncho de pluie, cape en bâche et nouveau manteau de fourrure par-dessus l'armure : refusés, ne pas les reproposer.
+
 ## Méthode obligatoire
 UN ÉCHANTILLON D'ABORD. Avant de refaire quoi que ce soit en entier : un seul morceau, poussé au maximum, montré à côté de l'ancien, en gros plan (deux vues, 1 600 px de large chacune) :
 - cargo : la cabine et un angle de la passerelle ; - convoi : le 4×4, vitres transparentes et intérieur visible ; - avions : l'avant de l'hélicoptère et son poste de pilotage ; - cine : une travée de la voiture du train, dedans, + le flanc dehors ;
