@@ -228,6 +228,7 @@ public final class EscouadeServeur implements Escouade {
 
     /** Un des siens est mort. */
     void mort(SoldatServeur s, @Nullable ServerPlayer par) {
+        if (perteLoin == 0 && par != null && par.distanceToSqr(s) > aPortee() * aPortee()) perteLoin = niveau.getGameTime();
         Fiche f = s.fiche();
         if (f == null || f.mort) return;
         f.mort = true;
@@ -326,6 +327,107 @@ public final class EscouadeServeur implements Escouade {
         return ordres.portee > 0 ? ordres.portee : difficulte.portee();
     }
 
+    /** Jusqu'où ils ripostent : qui les touche de plus loin que leur portée se fait tirer dessus quand même. Au-delà, l'événement s'en va (harcele). */
+    private double riposte() {
+        return Math.max(portee(), ReglagesSoldats.porteeRiposte);
+    }
+
+    /** Jusqu'où tirer sur ce joueur : plus loin s'il les a touchés dans les 15 dernières secondes. */
+    double porteeContre(ServerPlayer p) {
+        Cible c = cibles.get(p.getUUID());
+        return c != null && niveau.getGameTime() - c.contact < 300 ? riposte() : portee();
+    }
+
+    // ------------------------------------------------------------------ attaqués de loin
+    /** Celui qui les attaque de plus loin que leur portée ; null : combat normal. Revu une fois par seconde. */
+    @Nullable
+    private ServerPlayer tireurLoin;
+    /** Ceux qui se rapprochent de lui, d'abri en abri (deux au plus) ; les autres restent à couvert. */
+    private final List<Fiche> eclaireurs = new ArrayList<>(2);
+    /** Heure où l'un d'eux est tombé sous un tir de trop loin, 0 : non. Ils décrochent peu après : sans ça, un tireur d'élite les abattait un par un. */
+    private long perteLoin;
+    /** Ils décrochent : plus personne ne se bat, chacun court à son poste. */
+    private boolean repli;
+
+    /** Au-delà, on les attaque « de loin ». */
+    private double aPortee() {
+        return Math.min(portee() * 1.1, ReglagesSoldats.loinDes);
+    }
+
+    @Nullable
+    ServerPlayer tireurLoin() {
+        return tireurLoin;
+    }
+
+    boolean eclaireur(@Nullable Fiche f) {
+        return tireurLoin != null && eclaireurs.contains(f);
+    }
+
+    boolean enRepli() {
+        return repli;
+    }
+
+    /** Vrai : ils lâchent le combat et courent à leurs postes ; faux : ils se battent de nouveau. */
+    public void replier(boolean oui) {
+        repli = oui;
+        if (oui) {
+            tireurLoin = null;
+            eclaireurs.clear();
+        }
+    }
+
+    /** Une de leurs balles a touché un joueur : ils ne sont pas harcelés sans rien pouvoir faire. */
+    void blesse() {
+        harceleDepuis = 0;
+    }
+
+    private void aDistance(long t) {
+        ServerPlayer pres = null;
+        double mieux = Double.MAX_VALUE;
+        if (combat && !repli) {
+            Vec3 ici = centre();
+            for (Cible c : cibles.values()) {
+                if (t - c.contact > 600) continue;
+                ServerPlayer p = niveau.getServer().getPlayerList().getPlayer(c.id);
+                if (p == null || p.level() != niveau || !visable(p)) continue;
+                double d = p.distanceToSqr(ici);
+                if (d < mieux) {
+                    mieux = d;
+                    pres = p;
+                }
+            }
+        }
+        if (pres == null || mieux <= aPortee() * aPortee()) {
+            tireurLoin = null;
+            eclaireurs.clear();
+            return;
+        }
+        tireurLoin = pres;
+        eclaireurs.removeIf(f -> !mobile(f));
+        int n = 0;
+        for (Fiche f : hommes) if (mobile(f)) n++;
+        int veut = n >= 4 ? 2 : n >= 2 ? 1 : 0;
+        while (eclaireurs.size() < veut) {
+            Fiche choisi = null;
+            double d = Double.MAX_VALUE;
+            for (Fiche f : hommes) {
+                if (!mobile(f) || f.role == Role.PRECISION || f.role == Role.CHEF || eclaireurs.contains(f)) continue;
+                double x = f.entite.distanceToSqr(pres);
+                if (x < d) {
+                    d = x;
+                    choisi = f;
+                }
+            }
+            if (choisi == null) break;
+            eclaireurs.add(choisi);
+        }
+    }
+
+    /** À pied, libre de ses mouvements sur la terre ferme. */
+    private static boolean mobile(Fiche f) {
+        return !f.mort && !f.aBord && !f.fixe && f.support == null && f.role != Role.MINIGUN && f.entite != null && !f.entite.isRemoved();
+    }
+
     // ------------------------------------------------------------------ vol sous leur nez
     /** Blocs : un soldat debout plus près que ça voit qu'on touche à la cargaison ou à un mort. */
     private static final double SURVEILLE = 32;
@@ -335,14 +437,15 @@ public final class EscouadeServeur implements Escouade {
     /**
      * Ce joueur touche à une caisse ou au corps d'un des leurs. Vrai : il peut (personne debout près de lui, ou déjà en combat avec eux). Sinon il est
      * averti la première fois ; s'il recommence dans les 30 s (un clic resté appuyé ne compte pas), c'est une attaque comme un tir, et il est visé.
+     * {@code dire} : l'avertissement s'affiche ici (barre d'action) ; faux : l'appelant s'en charge.
      */
-    public boolean toucher(ServerPlayer p) {
+    public boolean toucher(ServerPlayer p, boolean dire) {
         if (retiree || fini || p.isCreative() || estCible(p) || ordres.engagement == Engagement.A_VUE || !surveille(p)) return true;
         long t = niveau.getGameTime(), avant = avertis.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2);
         avertis.put(p.getUUID(), t);
         if (t - avant < 10) return false;                 // le même clic, resté appuyé : chaque répétition repousse l'attente
         if (t - avant > 600) {
-            p.displayClientMessage(Outils.t("heraliz_evenements.soldat.averti", "Les soldats te surveillent · insiste et ils tirent").withStyle(net.minecraft.ChatFormatting.RED), true);
+            if (dire) p.displayClientMessage(Outils.t("heraliz_evenements.soldat.averti", "Les soldats te surveillent · insiste et ils tirent").withStyle(net.minecraft.ChatFormatting.RED), true);
             return false;
         }
         avertis.remove(p.getUUID());
@@ -391,7 +494,7 @@ public final class EscouadeServeur implements Escouade {
         degats.merge(p.getUUID(), (double) montant, Double::sum);
         alerter(p);
         long t = niveau.getGameTime();
-        boolean loin = p.distanceToSqr(s) > portee() * portee();
+        boolean loin = p.distanceToSqr(s) > aPortee() * aPortee();
         Cible c = cibles.get(p.getUUID());
         if (loin || c != null && t - c.vu > 100) {
             if (harceleDepuis == 0) {
@@ -408,7 +511,7 @@ public final class EscouadeServeur implements Escouade {
         if (c == null) return;
         c.vu = niveau.getGameTime();
         c.ou = p.position();
-        if (p.distanceToSqr(centre()) < portee() * portee()) harceleDepuis = 0;
+        if (p.distanceToSqr(centre()) < aPortee() * aPortee()) harceleDepuis = 0;
     }
 
     /** Milieu des hommes présents (pas de calcul fin : premier vivant). */
@@ -469,8 +572,12 @@ public final class EscouadeServeur implements Escouade {
         lesHommes(t);
         if (retiree || fini) return;
         lesCibles(t);
+        aDistance(t);
         if (horloge % 40 == 0) menace = combat ? null : chercherMenace();
-        if (harceleDepuis > 0 && !harceleDit && t - harceleDepuis >= ReglagesSoldats.harceleS * 20L) {
+        if (tireurLoin == null) perteLoin = 0;                                       // il s'est rapproché : on se bat
+        boolean perte = perteLoin > 0 && t - perteLoin >= ReglagesSoldats.perteS * 20L;
+        if (perte || harceleDepuis > 0 && !harceleDit && t - harceleDepuis >= ReglagesSoldats.harceleS * 20L) {
+            perteLoin = 0;
             harceleDit = true;
             suivi.harcele(this);
         }

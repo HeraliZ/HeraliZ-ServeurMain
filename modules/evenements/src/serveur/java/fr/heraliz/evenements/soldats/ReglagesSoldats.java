@@ -51,8 +51,8 @@ public final class ReglagesSoldats {
     private static final Map<String, Butin> BUTINS = new LinkedHashMap<>();
 
     /** Garde-fous. Durées en secondes, distances en blocs. */
-    static int coinceS = 20, perduS = 90, harceleS = 20, oubliS = 60, corpsMinutes = 8, grenadeS = 20;
-    static double porteeMax = 90, partLoin = 0.25, groupe = 0, laisse = 18, degatsZombies = 9, chuteDegats = 0.5, grenadeDegats = 9, grenadeRayon = 4.5;
+    static int coinceS = 20, perduS = 90, harceleS = 20, perteS = 8, oubliS = 60, corpsMinutes = 8, grenadeS = 20;
+    static double porteeRiposte = 75, porteeMax = 75, partLoin = 0.25, groupe = 0, laisse = 18, bond = 45, loinDes = 45, degatsZombies = 9, chuteDegats = 0.5, grenadeDegats = 9, grenadeRayon = 4.5;
     static boolean teteCompte;
 
     static Difficulte difficulte(String nom) {
@@ -125,12 +125,16 @@ public final class ReglagesSoldats {
         coinceS = (int) reel(g, "coince_s", 20, 2, 600);
         perduS = (int) reel(g, "perdu_s", 90, 5, 3600);
         harceleS = (int) reel(g, "harcele_s", 20, 2, 600);
+        perteS = (int) reel(g, "perte_s", 8, 0, 600);
         oubliS = (int) reel(g, "oubli_s", 60, 5, 3600);
         corpsMinutes = (int) reel(g, "corps_minutes", 8, 1, 120);
         grenadeS = (int) reel(g, "grenade_s", 20, 1, 600);
-        porteeMax = reel(g, "portee_max", 90, 8, 512);
+        porteeRiposte = reel(g, "portee_riposte", 75, 0, 85);
+        porteeMax = reel(g, "portee_max", 75, 8, 512);
         partLoin = reel(g, "part_loin", 0.25, 0, 1);
         groupe = reel(g, "groupe", 0, 0, 200);
+        bond = reel(g, "bond", 45, 8, 120);
+        loinDes = reel(g, "loin_des", 45, 10, 200);
         laisse = reel(g, "laisse", 18, 2, 128);
         degatsZombies = reel(g, "degats_zombies", 9, 0, 1000);
         chuteDegats = reel(g, "degats_de_loin", 0.5, 0, 1);
@@ -228,9 +232,9 @@ public final class ReglagesSoldats {
                 + " rafale, chargeur, imprecision (x celle de la difficulte), vitesse, chauffe_s (minigun : montee en regime avant de tirer), butin. butins :"
                 + " tirages dans les tables de HeraliZ Loot (sortes = _cat de ces tables ; armes, accessoires et explosifs toujours refuses), usure des armures"
                 + " (0.65 = usee a 65 %), herals verses au premier qui fouille. garde_fous : coince_s (ramene a son poste s'il est coince, a l'eau ou hors de sa"
-                + " zone), perdu_s (compte mort au-dela), portee_max et part_loin (au-dela, les balles ne font que cette part des degats), harcele_s (touches sans"
-                + " pouvoir riposter : l'evenement est prevenu), oubli_s (une cible oubliee sans nouveau coup ni regard), groupe (allies du meme clan a moins de tant"
-                + " de blocs du tireur : cibles aussi), laisse (distance a leur poste), degats_de_loin (part des degats a la portee maximale), tete_compte (tir a la"
+                + " zone), perdu_s (compte mort au-dela), portee_riposte (qui les touche se fait tirer dessus jusque-la, meme hors de leur portee), portee_max et part_loin (au-dela, les balles ne font que cette part des degats), harcele_s (attaques de loin"
+                + " sans toucher personne en retour : le convoi repart), perte_s (un des leurs abattu de loin : il repart au bout de ce temps), oubli_s (une cible oubliee sans nouveau coup ni regard), groupe (allies du meme clan a moins de tant"
+                + " de blocs du tireur : cibles aussi), laisse (distance a leur poste), bond (la meme pour ceux qui avancent vers un tireur lointain), loin_des (au-dela, ils se mettent a couvert et finissent par decrocher), degats_de_loin (part des degats a la portee maximale), tete_compte (tir a la"
                 + " tete compte plus : non par defaut), corps_minutes. Relu par /recharger evenements.");
         JsonObject d = new JsonObject();
         d.add("facile", difficulte(0.85, 0.8, 2.3, 0.9, 1.6, 1.6, 3.0, 40, 0));
@@ -256,12 +260,16 @@ public final class ReglagesSoldats {
         JsonObject g = new JsonObject();
         g.addProperty("coince_s", 20);
         g.addProperty("perdu_s", 90);
-        g.addProperty("portee_max", 90);
+        g.addProperty("portee_riposte", 75);
+        g.addProperty("portee_max", 75);
         g.addProperty("part_loin", 0.25);
         g.addProperty("harcele_s", 20);
+        g.addProperty("perte_s", 8);
         g.addProperty("oubli_s", 60);
         g.addProperty("groupe", 0);
         g.addProperty("laisse", 18);
+        g.addProperty("bond", 45);
+        g.addProperty("loin_des", 45);
         g.addProperty("degats_zombies", 9);
         g.addProperty("degats_de_loin", 0.5);
         g.addProperty("tete_compte", false);

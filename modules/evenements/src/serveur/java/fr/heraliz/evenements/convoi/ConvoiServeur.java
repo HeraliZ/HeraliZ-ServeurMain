@@ -323,7 +323,7 @@ public final class ConvoiServeur {
                     changer(etat.allure.vers(t, attaque ? ReglagesConvoi.vitesseAlerte : ReglagesConvoi.vitesse, ACCELERE));
                     return;
                 }
-                if (escouade.enCombat()) {
+                if (escouade.enCombat() && t >= fuite) {
                     if (t < finA) return;
                     HeralizEvenements.LOG.info("[evenements] {} : combat trop long, le convoi se retire", id);
                     escouade.oublier();
@@ -339,7 +339,7 @@ public final class ConvoiServeur {
                 attaque = false;
                 etat.alerte = false;
                 phase = Phase.ROULE;
-                changer(etat.allure.vers(t, ReglagesConvoi.vitesse, ACCELERE));
+                changer(etat.allure.vers(t, t < fuite ? ReglagesConvoi.vitesseAlerte : ReglagesConvoi.vitesse, ACCELERE));
             }
             case VAINCU -> {
                 if (t >= finA) finir("epaves retirees");
@@ -370,6 +370,7 @@ public final class ConvoiServeur {
     }
 
     private void descendre(long t) {
+        escouade.replier(false);
         long quand = t + (attaque ? 6 : 20);
         int k = 0;
         for (int i = 0; i < etat.membres.length; i++) {
@@ -450,6 +451,8 @@ public final class ConvoiServeur {
         }
         if (escouade.vivants() == 0) return;
         phase = Phase.REMONTE;
+        escouade.replier(t < fuite);
+        List<Mouvement> l = new ArrayList<>();
         long quand = t + 70;
         int k = 0;
         for (int i = 0; i < equipages.length; i++) {
@@ -457,9 +460,13 @@ public final class ConvoiServeur {
                 if (f.mort() || f.aBord()) continue;
                 Vec3 p = sol(i, 0.2, ((k & 1) == 0 ? 1 : -1) * (demi(etat.membres[i].type) + 0.6));
                 if (p != null) f.poster(Poste.garde(p, place(i).lacet(), f.role));
-                mouvements.add(new Mouvement(f, i, quand + k++ * 6L));
+                // un éclaireur revient de loin : le temps de courir
+                long course = p == null ? 0 : (long) (f.dansLeMonde().distanceTo(p) / 4.5 * 20) - 60;
+                l.add(new Mouvement(f, i, quand + k++ * 6L + Math.max(0, course)));
             }
         }
+        l.sort(java.util.Comparator.comparingLong(Mouvement::t));                    // lus dans l'ordre
+        mouvements.addAll(l);
     }
 
     // ------------------------------------------------------------------ présence près des joueurs
@@ -620,7 +627,21 @@ public final class ConvoiServeur {
         if (!attaque) alerte(p);
     }
 
+    /** Harcelé de loin : heure jusqu'à laquelle il s'en va sans plus s'arrêter pour des tirs lointains (il redescendait à chaque balle et ne partait jamais). */
+    private long fuite;
+
+    private boolean fuit(ServerPlayer p) {
+        if (niveau.getGameTime() >= fuite) return false;
+        for (int i = 0; i < etat.membres.length; i++) {
+            Trajets.Place q = place(i);
+            if (p.distanceToSqr(q.x, q.y, q.z) < 30 * 30) return false;          // quelqu'un l'attaque de près : il se bat
+        }
+        return true;
+    }
+
     private void alerte(ServerPlayer p) {
+        if (fuit(p)) return;
+        fuite = 0;
         attaque = true;
         etat.alerte = true;
         aEnvoyer = true;
@@ -653,6 +674,7 @@ public final class ConvoiServeur {
                     HeralizEvenements.LOG.info("[evenements] {} : harcele de loin, le convoi repart", id);
                     e.oublier();
                     repartA = niveau.getGameTime();
+                    fuite = repartA + 1800;
                 }
             }
 

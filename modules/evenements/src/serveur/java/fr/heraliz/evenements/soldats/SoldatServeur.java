@@ -94,8 +94,13 @@ public class SoldatServeur extends Soldat {
             setItemSlot(EquipmentSlot.MAINHAND, TirsSoldats.arme(f.arme));
             setDropChance(EquipmentSlot.MAINHAND, 0);
             TirsSoldats.preparer(this);
+            balistique = TirsSoldats.balistique(f.arme);
         }
     }
+
+    /** Vol des balles de son arme ; null : inconnu, tir droit. */
+    @Nullable
+    private double[] balistique;
 
     @Nullable
     EscouadeServeur escouade() {
@@ -160,7 +165,7 @@ public class SoldatServeur extends Soldat {
     }
 
     private void decider(EscouadeServeur e, EscouadeServeur.Fiche f, long t) {
-        LivingEntity c = choisir(e, t);
+        LivingEntity c = e.enRepli() && !f.fixe ? null : choisir(e, t);
         voit = c != null && t - vueFin < 6;
         if (c == null) {
             calme(e, f, t);
@@ -189,8 +194,8 @@ public class SoldatServeur extends Soldat {
     @Nullable
     private LivingEntity choisir(EscouadeServeur e, long t) {
         ServerLevel l = (ServerLevel) level();
-        double portee = e.portee() * 1.1;
         ServerPlayer actuelle = cible == null ? null : l.getServer().getPlayerList().getPlayer(cible);
+        double portee = (actuelle == null ? e.portee() : e.porteeContre(actuelle)) * 1.1;
         if (cible != null && (actuelle == null || !e.estCible(actuelle) || !EscouadeServeur.visable(actuelle) || actuelle.level() != l
                 || actuelle.distanceToSqr(this) > portee * portee * 1.7)) {
             actuelle = null;
@@ -204,7 +209,7 @@ public class SoldatServeur extends Soldat {
             }
             if (t - vueFin < 60) return actuelle;
         }
-        ServerPlayer autre = suivante(e, l, portee, actuelle);
+        ServerPlayer autre = suivante(e, l, actuelle);
         if (autre != null && regarde(e, autre, t)) {
             if (!autre.getUUID().equals(cible)) {
                 cible = autre.getUUID();
@@ -263,13 +268,14 @@ public class SoldatServeur extends Soldat {
 
     /** La cible suivante à essayer : celles de l'escouade, et (à vue) les joueurs de la zone. */
     @Nullable
-    private ServerPlayer suivante(EscouadeServeur e, ServerLevel l, double portee, @Nullable ServerPlayer sauf) {
+    private ServerPlayer suivante(EscouadeServeur e, ServerLevel l, @Nullable ServerPlayer sauf) {
         List<ServerPlayer> joueurs = l.players();
         int n = joueurs.size();
         boolean aVue = e.ordres.engagement == Engagement.A_VUE;
         if (n == 0 || !aVue && e.lesCibles().isEmpty()) return null;
         for (int k = 0; k < n; k++) {
             ServerPlayer p = joueurs.get((regardIndex + k) % n);
+            double portee = e.porteeContre(p) * 1.1;
             if (p == sauf || p.distanceToSqr(this) > portee * portee || !EscouadeServeur.visable(p)) continue;
             if (!e.estCible(p)) {
                 if (!aVue) continue;
@@ -289,7 +295,7 @@ public class SoldatServeur extends Soldat {
 
     /** Vois-je ce corps (une fois la poitrine, une fois la tête) ? */
     private boolean regarde(EscouadeServeur e, LivingEntity c, long t) {
-        double portee = e.portee() * 1.1;
+        double portee = (c instanceof ServerPlayer p ? e.porteeContre(p) : e.portee()) * 1.1;
         if (c.distanceToSqr(this) > portee * portee) return false;
         Vec3 b = new Vec3(c.getX(), c.getY() + c.getBbHeight() * ((t / 5 + getId() & 1) == 0 ? 0.6 : 0.9), c.getZ());
         return libre(e, yeux(), b);
@@ -374,6 +380,7 @@ public class SoldatServeur extends Soldat {
         ReglagesSoldats.Difficulte d = e.difficulte;
         pause = d.pauseMin() + random.nextInt(Math.max(1, d.pauseMax() - d.pauseMin() + 1));
         if (fiche != null && fiche.role == Role.PRECISION) pause += 20;
+        if (e.tireurLoin() != null && !e.eclaireur(fiche)) pause *= 2;             // à couvert : il se montre moins souvent
     }
 
     private void balle(EscouadeServeur e, EscouadeServeur.Fiche f) {
@@ -385,7 +392,9 @@ public class SoldatServeur extends Soldat {
             // là où elle sera au tick suivant : un joueur qui court n'est pas visé derrière lui
             double dx = c.getX() * 2 - c.xOld - o.x, dz = c.getZ() * 2 - c.zOld - o.z, dy = c.getY() + c.getBbHeight() * 0.6 - o.y;
             lacet = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
-            tangage = (float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG);
+            double plat = Math.sqrt(dx * dx + dz * dz);
+            dy += TirsSoldats.chute(balistique, plat);                                  // visé un peu haut : la balle tombe en route
+            tangage = (float) -(Mth.atan2(dy, plat) * Mth.RAD_TO_DEG);
             if (c.isSprinting()) ecart *= 1.45;
         } else {
             ecart *= 1.8;                                                            // tir de couverture vers l'endroit où il était
@@ -407,7 +416,7 @@ public class SoldatServeur extends Soldat {
         if (!f.fixe) {
             Vec3 poste = tournee.isEmpty() ? f.poste.point() : tournee.get(ronde % tournee.size());
             if (but == null && place().distanceToSqr(poste) > (tournee.isEmpty() ? 1.2 : 2.0)) {
-                if (t >= prochainPas) aller(poste, 0.62);
+                if (t >= prochainPas || e.enRepli()) aller(poste, e.enRepli() ? 1.25 : 0.62);
                 if (but == null) prochainPas = t + 40;
             } else if (but == null && !tournee.isEmpty()) {
                 ronde++;
@@ -438,6 +447,17 @@ public class SoldatServeur extends Soldat {
             chercherAbri(e, f, c);
             return;
         }
+        if (e.tireurLoin() != null) {                                                // attaqués de trop loin : à couvert, un ou deux avancent par bonds
+            if (but != null || t < prochainMouvement) return;
+            boolean bond = avance(e, f, c);
+            if (bond || !aLabri || random.nextInt(4) == 0) {
+                essais = 7;
+                essai = null;
+                essaiNote = -1e9;
+            }
+            prochainMouvement = t + (bond ? 45 + random.nextInt(40) : 120 + random.nextInt(160));
+            return;
+        }
         boolean tient = f.role == Role.APPUI || f.role == Role.PRECISION, cache = !voit && t - vueFin > 100;
         if (but != null || t < prochainMouvement && !(cache && !tient && t > prochainMouvement - 100)) return;
         if (!aLabri || !tient) {
@@ -448,24 +468,41 @@ public class SoldatServeur extends Soldat {
         prochainMouvement = t + 100 + random.nextInt(tient ? 300 : 140);
     }
 
-    /** Une place possible autour de lui : à l'abri accroupi, d'où l'on voit debout, sans trop s'éloigner de son poste. */
+    /** Éclaireur encore trop loin de sa cible : il bondit vers elle. */
+    private static boolean avance(EscouadeServeur e, EscouadeServeur.Fiche f, LivingEntity c) {
+        double pres = e.portee() * 0.85;
+        return e.eclaireur(f) && f.entite != null && f.entite.distanceToSqr(c) > pres * pres;
+    }
+
+    /**
+     * Une place possible autour de lui : à l'abri accroupi, d'où l'on voit debout, sans trop s'éloigner de son poste. Attaqués de loin : d'abord les
+     * abris des véhicules ; un éclaireur cherche de 6 à 11 blocs devant lui, vers le tireur.
+     */
     private void chercherAbri(EscouadeServeur e, EscouadeServeur.Fiche f, LivingEntity c) {
         essais--;
         Vec3 ici = place(), p;
-        if (!e.couverts.isEmpty() && random.nextInt(3) > 0) {
+        boolean loin = e.tireurLoin() != null, bond = loin && avance(e, f, c);
+        if (bond) {
+            double a = Math.atan2(c.getZ() - ici.z, c.getX() - ici.x) + (random.nextDouble() - 0.5) * 1.5, r = 6 + random.nextDouble() * 5;
+            p = ici.add(Math.cos(a) * r, 0, Math.sin(a) * r);
+        } else if (!e.couverts.isEmpty() && random.nextInt(loin ? 8 : 3) > 0) {
             p = e.couverts.get(random.nextInt(e.couverts.size()));
         } else {
             double a = random.nextDouble() * Math.PI * 2, r = 2.5 + random.nextDouble() * 7;
             p = ici.add(Math.cos(a) * r, 0, Math.sin(a) * r);
         }
-        double laisse = ReglagesSoldats.laisse;
+        double laisse = loin && e.eclaireur(f) ? ReglagesSoldats.bond : ReglagesSoldats.laisse;
         if (p.distanceToSqr(f.poste.point()) <= laisse * laisse && e.ordres.zone.contient(p.x, p.y, p.z)) {
             double y = hauteur(f, p);
             Vec3 m = Double.isNaN(y) ? null : f.support == null ? new Vec3(p.x, y, p.z) : f.support.versMonde(p.x, y, p.z, level().getGameTime());
             if (m != null && !prise(e, m)) {
                 Vec3 oeil = new Vec3(c.getX(), c.getEyeY(), c.getZ());
-                boolean abri = !libre(e, oeil, m.add(0, 0.75, 0)), vue = libre(e, m.add(0, YEUX, 0), oeil);
-                double note = (abri ? 3 : 0) + (vue ? 2 : 0) - Math.abs(m.distanceTo(c.position()) - 18) * 0.05 - m.distanceTo(position()) * 0.05 + random.nextDouble() * 0.5;
+                boolean abri = !libre(e, oeil, m.add(0, 0.75, 0));
+                if (bond && !abri) return;                                            // jamais à découvert : il attend un vrai abri devant lui
+                boolean vue = libre(e, m.add(0, YEUX, 0), oeil);
+                double note = bond ? (distanceTo(c) - m.distanceTo(c.position())) * 0.25 + random.nextDouble() * 0.5
+                        : loin ? (abri ? 5 : 0) - m.distanceTo(position()) * 0.08 + random.nextDouble() * 0.5
+                        : (abri ? 3 : 0) + (vue ? 2 : 0) - Math.abs(m.distanceTo(c.position()) - 18) * 0.05 - m.distanceTo(position()) * 0.05 + random.nextDouble() * 0.5;
                 if (note > essaiNote) {
                     essaiNote = note;
                     essai = new Vec3(p.x, y, p.z);

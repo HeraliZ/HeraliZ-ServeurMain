@@ -491,6 +491,9 @@ y a de butin ; on fouille les corps, jamais les armes.
   seulement à l'arrêt ; détruit, son tireur se tait et le convoi ne repart plus.
 - **Difficulté visée** (calcul hors jeu avec les vrais réglages, tenue Rare, fusil d'assaut Rare, à 40 blocs derrière un muret) : la patrouille se fait seul en une à deux
   minutes ; le convoi à deux ; le blindé à trois ou quatre, un joueur seul y tient environ 75 s ; avec le minigun, à quatre.
+- **Attaqués de loin** (plus de 45 blocs, `loin_des`) : les soldats se mettent à couvert derrière les véhicules et ripostent peu, un ou deux avancent d'abri en abri. Le convoi repart après
+  20 s sans avoir touché personne (`harcele_s`), ou 8 s après un mort (`perte_s`), et ne redescend plus pour des tirs lointains pendant 90 s : un tireur d'élite en abat un ou deux, jamais
+  tous. Au-delà de 75 blocs, ses balles comptent au quart (`portee_max`, `part_loin`).
 - **Vol** : la cargaison reste fermée tant qu'un soldat est debout. Qui touche à une caisse ou fouille un corps sans s'être battu, avec un soldat debout à moins de 32 blocs, est
   averti une fois ; s'il recommence dans les 30 s, c'est une attaque comme un tir.
 - **Cargaison** : posée derrière le camion à chaque arrêt, fermée tant qu'un soldat est debout (« Caisse verrouillée · 5 soldats encore debout »), reprise s'il

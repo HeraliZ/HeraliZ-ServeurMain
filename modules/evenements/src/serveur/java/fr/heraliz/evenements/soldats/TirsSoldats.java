@@ -3,6 +3,7 @@ package fr.heraliz.evenements.soldats;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.server.AmmoHitBlockEvent;
+import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.builder.GunItemBuilder;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.api.item.gun.FireMode;
@@ -20,6 +21,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.LogicalSide;
+
+import javax.annotation.Nullable;
 
 /**
  * Les armes des soldats (26/12) : de vraies armes TaCZ, qui tirent de vraies balles de TaCZ (bruit, flamme, traçantes, impacts et
@@ -55,6 +58,34 @@ final class TirsSoldats {
             HeralizEvenements.LOG.warn("[evenements] soldats : arme {} impossible ({})", id, e.toString());
             return ItemStack.EMPTY;
         }
+    }
+
+    /** Blocs par tick, chute ajoutée à chaque tick et part de vitesse perdue des balles de cette arme ; null : arme inconnue. */
+    @Nullable
+    static double[] balistique(String id) {
+        ResourceLocation r = ResourceLocation.tryParse(id);
+        if (r == null) return null;
+        try {
+            return TimelessAPI.getCommonGunIndex(r).map(i -> i.getBulletData())
+                    .map(b -> new double[]{Math.max(0.5, Math.min(30, b.getSpeed() / 20.0)), b.getGravity(), b.getFriction()}).orElse(null);
+        } catch (RuntimeException | LinkageError e) {
+            HeralizEvenements.LOG.warn("[evenements] soldats : vol des balles de {} inconnu ({})", id, e.toString());
+            return null;
+        }
+    }
+
+    /** De combien la balle est tombée après {@code blocs} (EntityKineticBullet : elle avance, puis ralentit, puis prend de la chute). */
+    static double chute(@Nullable double[] b, double blocs) {
+        if (b == null) return 0;
+        double v = b[0], vy = 0, x = 0, y = 0;
+        for (int k = 0; k < 40 && x < blocs; k++) {
+            double part = Math.min(1, (blocs - x) / v);
+            x += v * part;
+            y += vy * part;
+            v *= 1 - b[2];
+            vy = vy * (1 - b[2]) + b[1];
+        }
+        return y;
     }
 
     /** L'arme vient d'être mise en main. */
@@ -111,6 +142,7 @@ final class TirsSoldats {
             double loin = Math.min(1, d / Math.max(1, q.portee()));
             e.setBaseAmount((float) (s.degatsBalle() * (1 - (1 - ReglagesSoldats.chuteDegats) * loin * loin)));
             if (!ReglagesSoldats.teteCompte) e.setHeadshotMultiplier(1f);
+            q.blesse();
             return;
         }
         if (v instanceof Enemy && v instanceof LivingEntity) {

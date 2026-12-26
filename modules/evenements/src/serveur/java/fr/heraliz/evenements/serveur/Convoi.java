@@ -196,6 +196,19 @@ final class Convoi implements Evenement {
     }
 
     // ------------------------------------------------------------------ cargaison
+    /** Les places où le sol est au niveau d'un bloc entier, puis les autres. */
+    private static List<Vec3> plates(ConvoiServeur c, List<Vec3> places) {
+        List<Vec3> l = new ArrayList<>(), biais = new ArrayList<>();
+        for (Vec3 v : places) {
+            Vec3 s = c.derriere(v.x, v.z);
+            if (s == null) continue;
+            double reste = s.y - Math.floor(s.y);
+            (reste < 0.07 || reste > 0.98 ? l : biais).add(v);
+        }
+        l.addAll(biais);
+        return l;
+    }
+
     /** Coffre T7 et caisses T6 derrière le camion, fermés tant qu'un soldat est debout. */
     private void poser(ConvoiServeur c) {
         if (serveur == null || caissesPosees > 0) return;
@@ -204,6 +217,9 @@ final class Convoi implements Evenement {
         // d'abord ce qui est derrière le camion, puis de plus en plus loin et sur les côtés
         List<Vec3> places = new ArrayList<>();
         for (double recul = 1.8; recul < 7; recul += 1.3) for (double cote : new double[]{0.9, -0.9, 2.6, -2.6, 4.2, -4.2}) places.add(new Vec3(recul, 0, cote));
+        // Sur une route en pente, la chaussée lissée est à mi-hauteur : la caisse, posée au bloc du dessus, laissait voir un cube de pierre sous elle.
+        // Les places de niveau d'abord ; les autres seulement s'il n'y en a pas.
+        places = plates(c, places);
         List<BlockPos> prises = new ArrayList<>();
         Direction face = Direction.fromYRot(c.cap() + 180);
         String nom = objet();
@@ -256,7 +272,7 @@ final class Convoi implements Evenement {
         if (Etat.recompense(base)) return null;
         if (c != null && base.equals(id)) {
             int n = c.escouade().vivants();
-            if (n > 0 && !c.escouade().toucher(p)) return Outils.t("heraliz_evenements.soldat.averti", "Les soldats te surveillent · insiste et ils tirent").withStyle(ChatFormatting.RED);
+            if (n > 0 && !c.escouade().toucher(p, false)) return Outils.t("heraliz_evenements.soldat.averti", "Les soldats te surveillent · insiste et ils tirent").withStyle(ChatFormatting.RED);
             return (n > 1 ? Outils.t("heraliz_evenements.convoi.caisse_soldats", "Caisse verrouillée · %s soldats encore debout", String.valueOf(n))
                     : Outils.t("heraliz_evenements.convoi.caisse_soldat", "Caisse verrouillée · 1 soldat encore debout")).withStyle(ChatFormatting.GOLD);
         }

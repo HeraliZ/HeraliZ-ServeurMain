@@ -1,5 +1,5 @@
 {
-  "_aide": "Soldats des evenements (convoi, plateforme, cargo). difficultes : vie et degats multiplient ceux du role ; imprecision : ecart des tirs en degres (plus petit = plus adroit) ; reaction_s : temps avant le premier tir ; pause_s : entre deux rafales ; portee : jusqu'ou ils voient et tirent ; grenades : chance par seconde contre un joueur cache. roles : armes TaCZ (au hasard dans la liste, elles ne tombent jamais et ne sont pas sur le corps), pv, degats d'une balle avant l'armure du joueur, cadence en coups par minute (1200 au plus), rafale, chargeur, imprecision (x celle de la difficulte), vitesse, chauffe_s (minigun : montee en regime avant de tirer), butin. butins : tirages dans les tables de HeraliZ Loot (sortes = _cat de ces tables ; armes, accessoires et explosifs toujours refuses), usure des armures (0.65 = usee a 65 %), herals verses au premier qui fouille. garde_fous : coince_s (ramene a son poste s'il est coince, a l'eau ou hors de sa zone), perdu_s (compte mort au-dela), portee_max et part_loin (au-dela, les balles ne font que cette part des degats), harcele_s (touches sans pouvoir riposter : l'evenement est prevenu), oubli_s (une cible oubliee sans nouveau coup ni regard), groupe (allies du meme clan a moins de tant de blocs du tireur : cibles aussi ; 0 : seulement ceux qui tirent), laisse (distance a leur poste), degats_de_loin (part des degats a la portee maximale), tete_compte (tir a la tete compte plus : non par defaut), corps_minutes. Relu par /recharger evenements.",
+  "_aide": "Soldats des evenements (convoi, plateforme, cargo). difficultes : vie et degats multiplient ceux du role ; imprecision : ecart des tirs en degres (plus petit = plus adroit) ; reaction_s : temps avant le premier tir ; pause_s : entre deux rafales ; portee : jusqu'ou ils voient et tirent ; grenades : chance par seconde contre un joueur cache. roles : armes TaCZ (au hasard dans la liste, elles ne tombent jamais et ne sont pas sur le corps), pv, degats d'une balle avant l'armure du joueur, cadence en coups par minute (1200 au plus), rafale, chargeur, imprecision (x celle de la difficulte), vitesse, chauffe_s (minigun : montee en regime avant de tirer), butin. butins : tirages dans les tables de HeraliZ Loot (sortes = _cat de ces tables ; armes, accessoires et explosifs toujours refuses), usure des armures (0.65 = usee a 65 %), herals verses au premier qui fouille. garde_fous : coince_s (ramene a son poste s'il est coince, a l'eau ou hors de sa zone), perdu_s (compte mort au-dela), portee_riposte (qui les touche se fait tirer dessus jusque-la, meme hors de leur portee), portee_max et part_loin (au-dela, les balles ne font que cette part des degats), harcele_s (attaques de loin sans toucher personne en retour : le convoi repart), perte_s (un des leurs abattu de loin : il repart au bout de ce temps), oubli_s (une cible oubliee sans nouveau coup ni regard), groupe (allies du meme clan a moins de tant de blocs du tireur : cibles aussi ; 0 : seulement ceux qui tirent), laisse (distance a leur poste), bond (la meme pour ceux qui avancent vers un tireur lointain), loin_des (au-dela, ils se mettent a couvert et finissent par decrocher), degats_de_loin (part des degats a la portee maximale), tete_compte (tir a la tete compte plus : non par defaut), corps_minutes. Relu par /recharger evenements.",
   "difficultes": {
     "facile": {
       "vie": 0.85,
@@ -310,12 +310,16 @@
   "garde_fous": {
     "coince_s": 20,
     "perdu_s": 90,
-    "portee_max": 90,
+    "portee_riposte": 75,
+    "portee_max": 75,
     "part_loin": 0.25,
     "harcele_s": 20,
+    "perte_s": 8,
     "oubli_s": 60,
     "groupe": 0,
     "laisse": 18,
+    "bond": 45,
+    "loin_des": 45,
     "degats_zombies": 9,
     "degats_de_loin": 0.5,
     "tete_compte": false,
