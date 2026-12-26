@@ -174,7 +174,7 @@
 	#26/12 : en deca de tant de blocs, jamais d'apparition a un endroit qu'un joueur verrait en tournant la tete (son jeu affiche
 	#les zombies jusqu'a 38 blocs : 40 suffit). 0 : comme avant, seulement ce qu'il a devant lui.
 	#Range: 0 ~ 96
-	vue_tour = 0
+	vue_tour = 40
 	#Range: 0.0 ~ 1.0
 	part_hors_vue = 0.8
 	#26/12 : part des essais faits DEVANT un joueur qui marche, la ou il va (40 degres de chaque cote), a devant_min blocs au

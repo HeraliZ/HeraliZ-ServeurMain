@@ -198,7 +198,7 @@ public final class ZombiesConfig {
         VUE_PORTEE = b.comment("Portee du test de vue (blocs).").defineInRange("vue_portee", 44, 16, 256);
         VUE_TOUR = b.comment("26/12 : en deca de tant de blocs, jamais d'apparition a un endroit qu'un joueur verrait en tournant la tete (son jeu affiche",
                         "les zombies jusqu'a 38 blocs : 40 suffit). 0 : comme avant, seulement ce qu'il a devant lui.")
-                .defineInRange("vue_tour", 0, 0, 96);
+                .defineInRange("vue_tour", 40, 0, 96);
         PEUPLEMENT_HORS_VUE = b.comment("Part des essais faits derriere ou sur les cotes du joueur.").defineInRange("part_hors_vue", 0.8, 0.0, 1.0);
         PEUPLEMENT_DEVANT = b.comment("26/12 : part des essais faits DEVANT un joueur qui marche, la ou il va (40 degres de chaque cote), a devant_min",
                         "blocs au moins : son jeu n'affiche un zombie qu'a 38 blocs (spigot.yml 48, entity-broadcast-range-percentage 80 %),",
