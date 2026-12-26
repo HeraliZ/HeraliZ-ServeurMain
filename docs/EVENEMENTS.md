@@ -330,8 +330,8 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   Une bombe passe par l'explosion de Minecraft (dégâts, recul) : son image et son bruit sont sautés chez le joueur (`ExplosionFrappeMixin`), donc envoyer l'impact AVANT l'explosion.
   Écran de fumée et gaz : au-delà d'environ un écran et demi peint, dessinés en demi-taille (`client/gpu/DemiEcran`, `fumee_demi` de `heraliz_affichage-server.toml`), puis reposés
   d'après la profondeur ; prévu pour l'explosion de la cinématique et l'épave, pas branché. Contrôle des bords : `gl.py` (`demi`), essai `ci_fumee_demi.json`.
-  `/appareils carte|fumee|modeles|leurres|demi|anciennes|compte oui|non` (chez un joueur ; sauf `carte`, seulement en créatif ou en spectateur ; `anciennes` : les fumées
-  d'avant le 26/12, `compte` : ce que la nuée envoie, au journal) :
+  `/appareils carte|fumee|modeles|leurres|demi|anciennes|compte|figer oui|non` (chez un joueur ; sauf `carte`, seulement en créatif ou en spectateur ; `anciennes` : les fumées
+  d'avant le 26/12, `compte` : ce que la nuée envoie, au journal ; `figer` : tout s'arrête net, pour comparer deux dessins du même instant, essai `ci_fumee_fige.json`) :
   ancien dessin par le processeur, ou mesure avec et sans ; essais : `ci_helico_1.json`, `ci_helico_2.json`, `ci_frappes_2.json` (photos), `ci_frappes_3.json` (durées), `ci_ecran.json` (fumée et gaz de près), `ci_fumee_ancienne.json`
   (ancienne fumée contre nouvelle, même partie, même machine : seule comparaison sûre).
 - **Carte M** : tous les joueurs de la carte voient l'hélicoptère en direct (pictogramme vu de dessus, tourné dans son

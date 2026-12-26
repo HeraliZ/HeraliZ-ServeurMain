@@ -3,6 +3,7 @@ package fr.heraliz.airstrike.client;
 import fr.heraliz.airstrike.client.fx.FxQuality;
 import fr.heraliz.airstrike.client.fx.NueeRendu;
 import fr.heraliz.airstrike.client.fx.Recettes;
+import fr.heraliz.airstrike.client.fx.Reglage;
 import fr.heraliz.airstrike.client.fx.Traces;
 import fr.heraliz.airstrike.entity.EffectCloudEntity;
 import fr.heraliz.airstrike.particle.SmokeBudget;
@@ -30,7 +31,7 @@ final class Nuages {
 
     static void emettre(EffectCloudEntity e) {
         float k = e.intensity();
-        if (k <= 0.01f || !(e.level() instanceof ClientLevel l)) return;
+        if (k <= 0.01f || !(e.level() instanceof ClientLevel l) || Reglage.fige()) return;
         int genre = e.getKind(), age = e.getAge();
         double x = e.getX(), y = e.getY(), z = e.getZ();
         boolean ecran = genre == EffectCloudEntity.SMOKE || genre == EffectCloudEntity.GAS;
@@ -66,7 +67,7 @@ final class Nuages {
                     return;
                 }
                 // le vert du gaz sortait fluo en plein soleil
-                int teinte = e.getColor() == VERT_GAZ ? 0x52681F : e.getColor();
+                int teinte = e.getColor() == VERT_GAZ ? 0x3F5F22 : e.getColor();
                 l.addParticle(SmokeParticleOptions.of(teinte, 1.2f + R.nextFloat() * 0.8f, 90 + R.nextInt(40), 0.11f, 0.95f * k), x + (R.nextFloat() - 0.5f) * 0.3, y + 0.2,
                         z + (R.nextFloat() - 0.5f) * 0.3, 0.012f + (R.nextFloat() - 0.5f) * 0.02f, 0.1f, 0.006f + (R.nextFloat() - 0.5f) * 0.02f);
                 if (age % 5 == 0) l.addParticle(ParticleTypes.FLAME, x, y + 0.1, z, 0, 0.02, 0);

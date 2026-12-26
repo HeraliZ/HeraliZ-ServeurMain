@@ -456,6 +456,12 @@ public final class Nuee {
     private final float[] fondDe = new float[GX * GY], bouche = new float[GX * GY];
     /** Par ligne : première et dernière colonne où l'on voit encore quelque chose. Le reste n'est plus parcouru. */
     private final int[] ouvreG = new int[GY], ouvreD = new int[GY];
+    /**
+     * Un carreau bouché ne cache que ce qui est PLUS LOIN que ce qui l'a bouché ({@link #bouche}, {@link #voile}) : les bouffées sont prises de la plus
+     * proche à la plus lointaine de l'œil, mais une grande, sur le côté, peut passer devant un mur ou un joueur alors que son centre est loin. La jeter
+     * laissait voir ce mur, en carrés (26/12). Par ligne : la plus grande de ces profondeurs.
+     */
+    private final float[] voile = new float[GX * GY], fondLigne = new float[GY];
     private static final float VU = 0.012f;
     /** Façon de peindre des écrans de fumée, du gaz et des fumées blanches : lumière étale (programme nuee). */
     private static final float DOUX = 0.3f;
@@ -486,6 +492,9 @@ public final class Nuee {
         Arrays.fill(clair, 1f);
         Arrays.fill(fondDe, 0f);
         Arrays.fill(plaque, -1);
+        Arrays.fill(bouche, 0f);
+        Arrays.fill(voile, 0f);
+        Arrays.fill(fondLigne, 0f);
         Arrays.fill(ouvreG, 0);
         Arrays.fill(ouvreD, GX - 1);
         rx_ = ax;
@@ -528,8 +537,10 @@ public final class Nuee {
             float passe = 0f, vue = 0f, seuil = traine[i] == 2 ? VU : 0.03f;
             int vus = 0, tous = (x1 - x0 + 1) * (y1 - y0 + 1);
             for (int b = y0; b <= y1; b++) {
-                for (int c = b * GX + Math.max(x0, ouvreG[b]), f = b * GX + Math.min(x1, ouvreD[b]); c <= f; c++) {
+                boolean devant = d <= fondLigne[b];
+                for (int c = b * GX + (devant ? x0 : Math.max(x0, ouvreG[b])), f = b * GX + (devant ? x1 : Math.min(x1, ouvreD[b])); c <= f; c++) {
                     float v = clair[c];
+                    if (v < 0.20f && d <= (v < BOUCHE ? bouche[c] : voile[c])) v = 1f;      // devant ce qui bouche : on la voit
                     vue += v;
                     if (v > passe) passe = v;
                     if (v >= seuil) vus++;
@@ -567,7 +578,7 @@ public final class Nuee {
             if (image[i] >= I_BOUFFEE + 8) continue;
             // son bas fond au ras du sol, d'un sommet à l'autre : ni découpée, ni comptée comme opaque
             boolean basse = sol[i] > -1e8f && py - t * 0.5f - (float) (sol[i] - cy) < Math.min(t * 0.24f, traine[i] == 1 ? 0.6f : 9f);
-            if (d < LOIN && !basse && tous >= 12 && (tous - vus) * 6 >= tous) decouper(i, x0, x1, y0, y1, seuil, vus);
+            if (d < LOIN && !basse && tous >= 12 && (tous - vus) * 6 >= tous) decouper(i, x0, x1, y0, y1, seuil, vus, d);
             float use = 0f;
             if (u > sortie[i]) {                            // même usure que dans « une »
                 float fin = (u - sortie[i]) / (1f - sortie[i]), bout = traine[i] == 2 ? fin : fin / 0.72f;
@@ -586,17 +597,23 @@ public final class Nuee {
         return de;
     }
 
+    /** Ce carreau ne laisse-t-il plus rien voir à la profondeur d ? */
+    private boolean cache(int c, float seuil, float d) {
+        return clair[c] < seuil && d > bouche[c];
+    }
+
     /** Retient les rectangles de carreaux où cette bouffée se voit encore, si une bonne part est déjà bouchée. */
-    private void decouper(int i, int x0, int x1, int y0, int y1, float seuil, int n) {
+    private void decouper(int i, int x0, int x1, int y0, int y1, float seuil, int n, float d) {
         int debut = nbMorceaux;
         if (morceaux.length < debut + n) morceaux = Arrays.copyOf(morceaux, Math.max(morceaux.length * 2, debut + n));
         int avant = debut;                                  // premier morceau de la ligne précédente
         for (int b = y0; b <= y1; b++) {
             int ligne = nbMorceaux;
-            for (int a = Math.max(x0, ouvreG[b]), f = Math.min(x1, ouvreD[b]); a <= f; a++) {
-                if (clair[b * GX + a] < seuil) continue;
+            boolean devant = d <= fondLigne[b];
+            for (int a = devant ? x0 : Math.max(x0, ouvreG[b]), f = devant ? x1 : Math.min(x1, ouvreD[b]); a <= f; a++) {
+                if (cache(b * GX + a, seuil, d)) continue;
                 int de = a;
-                while (a < f && clair[b * GX + a + 1] >= seuil) a++;
+                while (a < f && !cache(b * GX + a + 1, seuil, d)) a++;
                 // même largeur que juste au-dessous : le morceau s'allonge
                 boolean suite = false;
                 for (int k = avant; k < ligne && !suite; k++) {
@@ -656,6 +673,7 @@ public final class Nuee {
     /** Part gardée par une fumée proche de l'œil : elle s'efface avant de remplir l'écran. */
     private float effacee(int i, float px, float py, float pz, float t) {
         float d = (float) Math.sqrt(px * px + py * py + pz * pz);
+        if (d - t * 0.5f > loinCache) return 0f;            // perdue dans le brouillard du nuage : ni dessinée, ni comptée comme cachant quoi que ce soit
         float pres = traine[i] == 2 ? (d - t * (0.30f + 0.5f * presDeLoeil)) / (t * 0.18f) : (d - t * (0.30f + presDeLoeil)) / (t * 0.75f);
         pres = pres < 0f ? 0f : Math.min(1f, pres);
         // à moins de trois blocs, une bouffée remplit l'écran sans rien montrer : elle fond
@@ -716,8 +734,14 @@ public final class Nuee {
         for (int x = x0; x < x1; x++) {
             int c = y * GX + x;
             clair[c] *= 1f - o * Math.min(Math.min(b[x], b[x + 1]), Math.min(h[x], h[x + 1]));
+            if (clair[c] >= 0.20f) continue;
+            float fond = fondDe[c] * 1.002f + 0.03f;
+            if (voile[c] == 0f) voile[c] = fond;
+            if (bouche[c] == 0f && clair[c] < BOUCHE) {
+                bouche[c] = fond;
+                fondLigne[y] = Math.max(fondLigne[y], fond);
+            }
             if (ecran >= 0 && plaque[c] < 0 && clair[c] < BOUCHE_ECRAN) {
-                bouche[c] = fondDe[c] * 1.002f + 0.03f;
                 plaque[c] = ecran;
                 clair[c] = 0f;
             }
@@ -775,7 +799,7 @@ public final class Nuee {
             int x0 = Math.max(0, (int) ((sx - w + 1f) * 0.5f * GX)), x1 = Math.min(GX - 1, (int) ((sx + w + 1f) * 0.5f * GX));
             int y0 = Math.max(0, (int) ((sy - e + 1f) * 0.5f * GY)), y1 = Math.min(GY - 1, (int) ((sy + e + 1f) * 0.5f * GY));
             float passe = 0f;
-            for (int b = y0; b <= y1 && passe < BOUCHE; b++) for (int a = x0; a <= x1; a++) passe = Math.max(passe, clair[b * GX + a]);
+            for (int b = y0; b <= y1 && passe < BOUCHE; b++) for (int a = x0; a <= x1; a++) passe = Math.max(passe, cache(b * GX + a, BOUCHE, d - r) ? 0f : 1f);
             if (passe < BOUCHE) return true;
         }
         // elle n'est pas tournée vers l'œil : son bout le plus lointain compte
@@ -890,7 +914,6 @@ public final class Nuee {
                 o *= 1f - w * w * w;
             }
             float d = (float) Math.sqrt(px * px + py * py + pz * pz);
-            if (d - t * 0.5f > loinCache) return false;
             if (d > LOIN && (teinte[i] >> 8 & 255) < 0x50) t *= 1f + 0.22f * Math.min(1f, (d - LOIN) / 20f);
             o *= effacee(i, px, py, pz, t);
             if (traine[i] == 2) o = grouper(i, o);

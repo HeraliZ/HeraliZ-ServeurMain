@@ -149,7 +149,7 @@ public final class NueeRendu {
             NUEE.vider();
             return;
         }
-        if (Minecraft.getInstance().isPaused()) return;
+        if (Minecraft.getInstance().isPaused() || Reglage.fige()) return;
         NUEE.tick(DECOR);
         SmokeBudget.vivantes(NUEE.nombre());
     }
@@ -179,7 +179,7 @@ public final class NueeRendu {
         tampon.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
         NUEE.ouvertureX = e.getProjectionMatrix().m00();
         NUEE.ouvertureY = e.getProjectionMatrix().m11();
-        int n = NUEE.dessiner(o.x, o.y, o.z, av.x(), av.y(), av.z(), ga.x(), ga.y(), ga.z(), ha.x(), ha.y(), ha.z(), e.getPartialTick(), SORTIE);
+        int n = NUEE.dessiner(o.x, o.y, o.z, av.x(), av.y(), av.z(), ga.x(), ga.y(), ga.z(), ha.x(), ha.y(), ha.z(), Reglage.fige() ? 0.5f : e.getPartialTick(), SORTIE);
         BufferBuilder.RenderedBuffer rendu = tampon.end();
         if (n == 0) {
             rendu.release();
@@ -203,6 +203,7 @@ public final class NueeRendu {
         ShaderInstance s = etat(vue, o, e.getPartialTick());
         if (m > 0) {
             RenderSystem.depthMask(true);
+            plaques.bind();                                 // la petite image a branché son propre carré entre-temps
             plaques.drawWithShader(vue, e.getProjectionMatrix(), s);
             RenderSystem.depthMask(false);
         }

@@ -30,6 +30,11 @@ public final class CloudFog {
     }
 
     public static void tick() {
+        if (fr.heraliz.airstrike.client.fx.Reglage.fige()) {
+            smokeO = smoke;
+            gasO = gas;
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         smokeO = smoke;
         gasO = gas;
