@@ -504,9 +504,9 @@ y a de butin ; on fouille les corps, jamais les armes.
 - **Difficulté visée** (calcul hors jeu avec les vrais réglages, tenue Rare, fusil d'assaut Rare, à 40 blocs derrière un muret) : la patrouille se fait seul en une à deux
   minutes ; le convoi à deux ; le blindé à trois ou quatre, un joueur seul y tient environ 75 s ; avec le minigun, à quatre.
 - **Convoi moyen** (difficulté `aguerri`) : chaque soldat choisit un abri et, à un pas ou deux, une place d'où il voit la cible ; il sort, tire sa rafale, rentre. Contre qui reste au même
-  endroit, l'écart de ses tirs descend peu à peu jusqu'à une part fixe (`reglage`), la même à toute distance : plus loin reste plus facile ; quatre blocs de côté le remettent à zéro. But :
-  joueur immobile, à découvert, en tenue Rare, à terre en 25 à 30 s (blindé : 16 s ; patrouille : 20 → 8 en 50 s) ; se règle par `pause_s` et `reglage`, jamais par la vie ni les dégâts. Se
-  mesure en jeu (`ci_convoi_4.json`) : `/event convoi info` et la fin de chaque combat donnent balles tirées, balles au but, distance moyenne, part du temps à l'abri et au bout de combien
+  endroit, l'écart de ses tirs descend peu à peu jusqu'à une part fixe (`reglage`), la même à toute distance : plus loin reste plus facile ; quatre blocs de côté le remettent à zéro.
+  Mesuré en jeu, joueur immobile, à découvert, en tenue Rare : à terre en 25 et 37 s à 38 blocs en moyenne des soldats, pas à terre en 46 s à 50 blocs (blindé : 16 s ; patrouille : 20 → 8
+  en 50 s). Réglage validé ; il tient à `pause_s` et `reglage`, jamais à la vie ni aux dégâts. Se mesure en jeu (`ci_convoi_4.json`) : `/event convoi info` et la fin de chaque combat donnent balles tirées, balles au but, distance moyenne, part du temps à l'abri et au bout de combien
   de secondes un joueur est tombé.
 - **Caisses d'événement** : toujours posées par `Caisses.t6` et `Caisses.t7` (convoi, plateforme, épave de l'hélicoptère ; à faire pour tout nouvel événement), jamais directement par HeraliZ
   Loot. La fougère ou l'herbe remplacée est gardée dans `caisses.json` et remise quelques secondes après le départ de la caisse. Après une panne : les caisses pas encore gagnées sont enlevées ;
