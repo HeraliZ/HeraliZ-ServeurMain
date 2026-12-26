@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Film de la nouvelle île (3 sur 4) : chateau, viaduc, clairval, vertigny_passerelle, bellerive_tours, radio_roue, belcourt_ligne.",
+  "Film de la nouvelle île (3 sur 4) : chateau, viaduc, clairval, bellerive_tours, radio_roue, belcourt_ligne.",
   "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
  ],
  "options": {
@@ -79,18 +79,6 @@
    "secondes": 6,
    "heure": "10:30",
    "points": [ [ 235, 78, 474, 180, -3 ], [ 235.5, 78.6, 457, 180, -6 ], [ 234.3, 79.8, 440, 180, -9.7 ] ],
-   "taille": [ 1600, 900 ],
-   "vue": 8,
-   "pose": 240
-  },
-  {
-   "console": "cycle heure 11:00"
-  },
-  {
-   "travelling": "vertigny_passerelle",
-   "secondes": 5,
-   "heure": "11:00",
-   "points": [ [ 429.8, 115.1, 362, 270, 9 ], [ 437, 113.7, 362, 270, 6 ], [ 446, 111.9, 362, 270, 2 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8,
    "pose": 240

@@ -44,10 +44,6 @@ PLANS = [
      "vers": [[-1112, 140, 1209], [-1109, 140, 1213], [-1095, 140, 1216], [-1078, 141, 1217]]},
     {"nom": "viaduc", "titre": "Viaduc", "son": ["ruisseau", "train"], "secondes": 7.5, "heure": "06:20", "train": [-1161, 114, 0.32],
      "points": [[-1245, 66.5, 28], [-1229, 67, 31.5], [-1215, 68, 42.5], [-1206, 69, 45.5]], "vers": [[-1183, 74, 28]]},
-    {"nom": "foret_chenes", "titre": "Forêt", "son": ["feuilles", "oiseaux"], "secondes": 5, "heure": "07:40",
-     "points": [[-615.4, 83.1, 1151.5], [-620.2, 83.8, 1149.9], [-625.2, 84.9, 1149.3], [-630.3, 85.8, 1149.9]], "vers": [[-652.2, 88.7, 1147.6]]},
-    {"nom": "foret_pente", "titre": "Forêt", "son": ["feuilles", "oiseaux"], "secondes": 5, "heure": "07:40",
-     "points": [[-582, 80.9, 1203.3], [-577, 80.1, 1203.9], [-572, 78.7, 1204.3], [-567, 77.6, 1204.7]], "vers": [[-545.1, 77.3, 1206.7]]},
     {"nom": "foret_bouleaux", "titre": "Forêt", "son": ["feuilles", "oiseaux"], "secondes": 5, "heure": "07:40",
      "points": [[1609.3, 73.7, 563.9], [1613.9, 73.4, 561.8], [1618.7, 72.9, 560.4], [1623.7, 72.6, 559.8]], "vers": [[1644.9, 73.5, 553.8]]},
     {"nom": "plateforme", "titre": "Plateforme pétrolière", "son": ["mer", "vent"], "secondes": 6, "heure": "08:30",
@@ -97,6 +93,8 @@ PLANS = [
     {"nom": "couchant", "titre": "", "son": ["mer", "vent"], "secondes": 8, "heure": ["18:08", "18:45"],
      "points": [[1444, 83.7, -949, 90, -1.7], [1420, 88.5, -949, 90, 0], [1395, 97, -949, 90, 3.7]]},
 ]
+# les douze images de la planche : l'ouverture, ces dix plans, la fin
+PLANCHE = ("chateau", "foret_bouleaux", "clairval", "bord_de_route", "vertigny_riviere", "vertigny_passerelle", "bellerive_tours", "labo", "mirage_caravanserail", "belcourt_ligne")
 # ce que le montage lit seulement (le reste part dans le script)
 MONTAGE = ("titre", "nom", "son")
 
@@ -427,9 +425,10 @@ def fluidite(video):
 
 
 def planche(film, instants, sortie):
-    """Douze images du film, trois par ligne."""
+    """Douze images du film, trois par ligne ; instants : [(nom du plan, seconde)]."""
     from PIL import Image
-    choix = [instants[round(i * (len(instants) - 1) / 11)] for i in range(12)]
+    voulus = [s for i, (n, s) in enumerate(instants) if i in (0, len(instants) - 1) or n in PLANCHE]
+    choix = voulus if len(voulus) == 12 else [instants[round(i * (len(instants) - 1) / 11)][1] for i in range(12)]
     l, h = 800, 450
     o = Image.new("RGB", (3 * l, 4 * h))
     for i, s in enumerate(choix):
@@ -494,7 +493,7 @@ def monter(dossier, sortie, mo, carte, son, brouillon, voulus):
         for n in (1, 2):                                             # deux passages : la meilleure image possible pour ce poids
             ffmpeg("-i", maitre, *DROITS, "-c:v", "libx264", "-preset", "slow", "-b:v", debit, "-pass", n, "-passlogfile", d / "passe", "-an",
                    *(["-f", "null", "/dev/null"] if n == 1 else ["-movflags", "+faststart", sortie]))
-        planche(sortie, [min(passe - 1.6, (a + b) / 2) if i < len(instants) - 1 else passe - 2 for i, (a, b, _, _) in enumerate(instants)],
+        planche(sortie, [(n, min(passe - 1.6, (a + b) / 2) if i < len(instants) - 1 else passe - 2) for i, (a, b, _, n) in enumerate(instants)],
                 sortie.with_name(sortie.stem + "_planche.jpg"))
         if bande:
             ffmpeg("-i", sortie, "-i", bande, "-c:v", "copy", "-af", "loudnorm=I=-19:TP=-2:LRA=9", "-ar", 48000, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",

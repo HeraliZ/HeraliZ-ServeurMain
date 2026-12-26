@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Film de la nouvelle île (1 sur 4) : foret_bouleaux, plateforme, vertigny_figuier, labo, arctique, marbois, couchant.",
+  "Film de la nouvelle île (1 sur 4) : plateforme, vertigny_figuier, vertigny_passerelle, labo, arctique, marbois, couchant.",
   "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
  ],
  "options": {
@@ -45,19 +45,6 @@
    "attendre": 40
   },
   {
-   "console": "cycle heure 07:40"
-  },
-  {
-   "travelling": "foret_bouleaux",
-   "secondes": 5,
-   "heure": "07:40",
-   "points": [ [ 1609.3, 73.7, 563.9 ], [ 1613.9, 73.4, 561.8 ], [ 1618.7, 72.9, 560.4 ], [ 1623.7, 72.6, 559.8 ] ],
-   "vers": [ [ 1644.9, 73.5, 553.8 ] ],
-   "taille": [ 1600, 900 ],
-   "vue": 8,
-   "pose": 240
-  },
-  {
    "console": "cycle heure 08:30"
   },
   {
@@ -79,6 +66,18 @@
    "heure": "11:00",
    "points": [ [ 368, 77, 283.6 ], [ 379, 77.6, 284.5 ], [ 390, 78.8, 285.8 ] ],
    "vers": [ [ 425, 90, 290 ], [ 425, 93, 290 ], [ 425, 97, 290 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 11:00"
+  },
+  {
+   "travelling": "vertigny_passerelle",
+   "secondes": 5,
+   "heure": "11:00",
+   "points": [ [ 429.8, 115.1, 362, 270, 9 ], [ 437, 113.7, 362, 270, 6 ], [ 446, 111.9, 362, 270, 2 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8,
    "pose": 240
