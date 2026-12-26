@@ -115,3 +115,5 @@ d'armée réelle. Blocs de commande, barrières, blocs de structure, spawners, b
 Chaque `villes/<lieu>.py` peut donner une liste écrite telle quelle : `VUES = [["place", 128, "+1.7", 432, 250, 2], ["entrepot_dedans", -1400, 67.7, 455, 90, 5]]` : nom, x, hauteur de l'œil au-dessus du sol ("+1.7") ou y exact de l'œil
 (dedans, sur un toit), z, lacet (0 sud, 90 ouest, 180 nord, 270 est), tangage (+ vers le bas). 8 à 14 vues par lieu : c'est ce que le vrai jeu photographie à chaque version de l'île ; je vous renvoie les photos. La machine d'ici est très chargée :
 préférez ces photos aux grandes vues `assembler.py vue` (réservez-les aux contrôles de pose), et jamais plus de 2 aperçus à la fois par équipe.
+
+Salles à carte : `SALLES_RELEVEES` de `niveaux.py` (vertes de 619 à 744 hérals, Mirage et cargo vers 1 667) reste à `False` tant que le propriétaire n'a pas dit oui.
