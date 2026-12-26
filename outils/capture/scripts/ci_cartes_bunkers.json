@@ -434,6 +434,18 @@
    "console": "clear @j"
   },
   {
+   "console": "heralizloot zone \"salles_carte/bellerive\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"salles_carte/bellerive\" retirer"
+  },
+  {
+   "attendre": 6
+  },
+  {
    "console": "heralizloot zone \"salles_carte/bellerive\" info"
   },
   {
@@ -499,6 +511,12 @@
    "capture": "b2b_porte_fermee"
   },
   {
+   "console": "heralizloot zone \"salles_carte/bellerive\" part 100"
+  },
+  {
+   "attendre": 4
+  },
+  {
    "console": "salle recharger bellerive"
   },
   {
@@ -534,7 +552,7 @@
    "attendre": 6
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -313.5 97 178.5 90 3"
+   "console": "execute in minecraft:overworld run tp @j -313.5 97 182.5 90 3"
   },
   {
    "attendre": 280
@@ -879,7 +897,7 @@
    "console": "heralizloot zone \"bunker_bois/t6\" part auto"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 311.5 132 -586.5 90 3"
+   "console": "execute in minecraft:overworld run tp @j 311.5 132 -582.5 90 3"
   },
   {
    "attendre": 280
