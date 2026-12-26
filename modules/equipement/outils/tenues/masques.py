@@ -443,10 +443,10 @@ COQUES = {"black": (Rampe("#121415", "#1f2325", "#303539", "#444a4f", "#5c6369",
           "red": (Rampe("#3a0f0d", "#5a1814", "#80241d", "#9c372c", "#ba5544", base=2), CAOUTCHOUC, VERRE, None),
           "purple": (Rampe("#221733", "#35244e", "#4b356c", "#634986", "#8267a4", base=2), CAOUTCHOUC, VERRE, None),
           "gold": (Rampe("#4e3710", "#7a581b", "#a87d2b", "#c89c44", "#e2bf6e", base=2), CAOUTCHOUC, Rampe("#2a1c0a", "#4a3312", "#7a5820", "#ab8238", "#dcb869", "#fbedbd", base=2), LAITON)}
-BANDES = {"black": Rampe("#101113", "#1b1d20", "#292c30", "#3c4046", "#53585f", base=2), "blue": Rampe("#122a57", "#1b3f80", "#2658ad", "#3f74ca", "#6a97de", base=2),
-          "gray": Rampe("#44484c", "#606569", "#808589", "#9da2a5", "#bcc0c2", base=2), "orange": Rampe("#6e3208", "#9c4a0e", "#cc6618", "#e28638", "#f0a868", base=2),
-          "pink": Rampe("#74294e", "#9e3f6d", "#c75b8f", "#db7fac", "#eba8c7", base=2), "white": Rampe("#8e9190", "#b3b6b4", "#d9dbd8", "#ebecea", "#fafaf8", base=2),
-          "yellow": Rampe("#6f5710", "#a07f1a", "#d0a92a", "#e4c34d", "#f2da83", base=2)}
+BANDES = {"black": Rampe("#101113", "#1b1d20", "#292c30", "#3c4046", "#53585f", base=2), "blue": Rampe("#142d5b", "#1e4385", "#2a5eb4", "#467bd2", "#75a1e7", base=2),
+          "gray": Rampe("#494c50", "#666a6e", "#898c90", "#a7abae", "#c9cacc", base=2), "orange": Rampe("#7a3a08", "#ae570f", "#e37719", "#fc9d3b", "#ffc46e", base=2),
+          "pink": Rampe("#843860", "#b45786", "#e27db0", "#f9afd4", "#ffe7f5", base=2), "white": Rampe("#989b9e", "#c0c3c6", "#e9ebed", "#fcfdff", "#ffffff", base=2),
+          "yellow": Rampe("#7d6615", "#b49523", "#eac638", "#ffe467", "#ffffaf", base=2)}
 IDENT = {"civil": "geometry.gas_mask", "militaire": "geometry.gas_mask_military", "brassard": "geometry.armband"}
 
 
