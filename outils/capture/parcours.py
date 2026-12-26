@@ -581,7 +581,7 @@ def fourres_13():
                    {"champ": 0, "valeur": "HZT"}, {"champ": 1, "valeur": "Essai Auto"}, a(10), {"bouton": "Fonder le clan"}, a(80)] + FERMER
     # trois courses dans les bosquets : un joueur qui court fait 11,2 blocs en 2 s ; moins, il est freiné
     for k, (n, x, h, z, lacet, _) in enumerate(COURSES):
-        l += aller(x + 0.5, h + 0.1, z + 0.5, lacet, 5, 260) + main_vide(0) + [{"position": "course %d depart (%d fourres)" % (k + 1, n)}, photo("j_course_%d_a" % (k + 1)), {"maintenir": "key.sprint", "ticks": 220}, {"maintenir": "key.forward", "ticks": 220}]
+        l += aller(x + 0.5, h + 0.1, z + 0.5, lacet, 5, 260) + main_vide(0) + [{"position": "course %d depart (%d fourres)" % (k + 1, n)}, photo("j_course_%d_a" % (k + 1)), {"maintenir": ["key.sprint", "key.forward"], "ticks": 240}]
         for t in range(1, 6):
             l += [a(40), {"position": "course %d, %d s" % (k + 1, 2 * t)}] + ([photo("j_course_%d_b" % (k + 1))] if t == 3 else [])
         l += [a(40), {"etat": "course %d finie" % (k + 1)}]
