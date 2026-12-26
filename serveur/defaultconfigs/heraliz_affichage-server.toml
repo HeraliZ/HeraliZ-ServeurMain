@@ -39,7 +39,7 @@
 	#Images par seconde dans un écran de fumée ou un nuage de gaz (26/12) : quand ils couvrent beaucoup d'écran, ils sont peints dans une image
 	#deux fois plus petite puis reposés ; même image, ils cachent autant. false = peints en entier, comme avant : à mettre si la fumée clignote, manque
 	#ou bave autour des joueurs. Une carte graphique qui ne sait pas le faire revient seule au dessin normal.
-	fumee_demi = true
+	fumee_demi = false
 	#À bord d'un véhicule : true = notre tableau de bord (24/12) ; false = l'affichage vert d'origine du mod des véhicules.
 	tableau_vehicules = true
 	#Ce qui flotte au-dessus des têtes sur la carte de loot (24/12). Au spawn, au casino, dans les arènes et le tutoriel, rien ne change jamais.
