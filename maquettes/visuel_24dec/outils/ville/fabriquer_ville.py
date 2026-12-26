@@ -10,6 +10,7 @@ Photos : dossier donné par --matieres (une sous-dossier par matière ambientCG,
 """
 import argparse
 import importlib
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -18,6 +19,7 @@ ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 import atelier  # noqa: E402
 
+REFAITS = re.compile(r"/(enduit_(blanc|bleu|sable|ocre)(_use)?|mur_prison(_bas)?)(_\d+m?)?\.(json|png)$")
 FAMILLES = ["rues", "facades", "toits", "interieurs", "industrie"]
 
 
@@ -37,6 +39,7 @@ def main():
             continue
         lot = atelier.Lot()
         importlib.import_module(nom).dessiner(lot)
+        lot.fichiers = {k: v for k, v in lot.fichiers.items() if not REFAITS.search(str(k))}      # repeints le 26/12 par modules/monde/outils/rue2/interieurs.py
         fin = o.vers or ICI.parents[1] / ("ville_" + nom) / "assets"
         seul = not (o.liste or o.verifier or o.vers)                      # dossier de cette famille seulement : refait à côté, puis échangé d'un coup
         racine = fin.with_name("assets.neuf") if seul else fin

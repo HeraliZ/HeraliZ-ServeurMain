@@ -16,19 +16,16 @@
    "y": 180
   },
   "facing=east,half=upper,hinge=left,open=false": {
-   "model": "heraliz_decors:block/porte_arctique_top_left",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,half=upper,hinge=left,open=true": {
-   "model": "heraliz_decors:block/porte_arctique_top_right"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,half=upper,hinge=right,open=false": {
-   "model": "heraliz_decors:block/porte_arctique_top_right",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,half=upper,hinge=right,open=true": {
-   "model": "heraliz_decors:block/porte_arctique_top_left",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,half=lower,hinge=left,open=false": {
    "model": "heraliz_decors:block/porte_arctique_bottom_left",
@@ -47,20 +44,16 @@
    "y": 90
   },
   "facing=north,half=upper,hinge=left,open=false": {
-   "model": "heraliz_decors:block/porte_arctique_top_left",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,half=upper,hinge=left,open=true": {
-   "model": "heraliz_decors:block/porte_arctique_top_right",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,half=upper,hinge=right,open=false": {
-   "model": "heraliz_decors:block/porte_arctique_top_right",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,half=upper,hinge=right,open=true": {
-   "model": "heraliz_decors:block/porte_arctique_top_left",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,half=lower,hinge=left,open=false": {
    "model": "heraliz_decors:block/porte_arctique_bottom_left"
@@ -77,18 +70,16 @@
    "y": 270
   },
   "facing=south,half=upper,hinge=left,open=false": {
-   "model": "heraliz_decors:block/porte_arctique_top_left"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,half=upper,hinge=left,open=true": {
-   "model": "heraliz_decors:block/porte_arctique_top_right",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,half=upper,hinge=right,open=false": {
-   "model": "heraliz_decors:block/porte_arctique_top_right"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,half=upper,hinge=right,open=true": {
-   "model": "heraliz_decors:block/porte_arctique_top_left",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,half=lower,hinge=left,open=false": {
    "model": "heraliz_decors:block/porte_arctique_bottom_left",
@@ -106,19 +97,16 @@
    "model": "heraliz_decors:block/porte_arctique_bottom_left"
   },
   "facing=west,half=upper,hinge=left,open=false": {
-   "model": "heraliz_decors:block/porte_arctique_top_left",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,half=upper,hinge=left,open=true": {
-   "model": "heraliz_decors:block/porte_arctique_top_right",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,half=upper,hinge=right,open=false": {
-   "model": "heraliz_decors:block/porte_arctique_top_right",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,half=upper,hinge=right,open=true": {
-   "model": "heraliz_decors:block/porte_arctique_top_left"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   }
  }
 }

@@ -1,7 +1,8 @@
 """Portes de l'île : dix-sept portes à deux battants de haut (identifiants, états et place d'origine), et les images des portes et trappes de Minecraft posées sur la carte.
 
 Repère : porte fermée vue de devant, battant de 16 x 32 points et 3 d'épaisseur (z de 0 à 3), poignée à gauche, gonds à droite ; t compte depuis le haut.
-Chaque battant est coupé en deux moitiés (un bloc chacune) ; les deux côtés ont la même image, en miroir : la poignée reste au même bord."""
+Le bloc du bas dessine toute la porte, celui du haut est vide : quatre faces pour le battant et trois par poignée, dix en tout, comme avant. Les deux côtés
+ont la même image, en miroir : la poignée reste au même bord. Gonds, pentures et platines sont peints, avec leur ombre."""
 from outils_rue2 import *
 from photos import bois, peinture, tole, fonte, acier, ecailler  # vraies matières (photos.py)  # noqa: E402
 
@@ -62,7 +63,7 @@ def clous(T, xs, ys, r=0.42, coul="#54504a", clair=0.5):
 
 def ecrire(T, txt, x, y, h, coul, force=0.9):
     """Texte à sa place sur la porte entière (écrit seulement sur la moitié qui le porte)."""
-    if -h < y - T.dec < 16 + h: T.texte(txt, x, y - T.dec, h, coul, force=force)
+    if -h < y - T.dec < H_ + h: T.texte(txt, x, y - T.dec, h, coul, force=force)
 
 
 def rosace(T, x, y, w=1.5, h=4.6, coul="#8f9396", r=0.35, cle_=True, vis_=True):
@@ -80,43 +81,65 @@ def carreau(T, x0, y0, x1, y1, g=1, reflet=0.16, teinte="#aebfc0", bord=0.10, d=
 
 
 # ------------------------------------------------------------------------------------------------ battant et ferrures en relief
-class Moitie:
-    """Peintre du battant entier, posé sur une moitié : t repris depuis le haut de la porte."""
-    def __init__(self, p, haut, l=L_): self.p, self.haut, self.l = p, haut, l; self.__name__ = p.__name__ + ("_h" if haut else "_b")
-    def __call__(self, T): T.dec = 0.0 if self.haut else 16.0; T.t = T.t + T.dec; T.h_ = H_; self.p(T)
+class Battant:
+    """Peintre du battant entier (16 x 32), puis des ferrures plates posées dessus (gonds, pentures, platines) : leur image, leur relief et leur ombre."""
+    def __init__(self, p): self.p, self.pieces = p, []; self.__name__ = p.__name__
+    def __call__(self, T):
+        T.dec = 0.0; self.p(T)
+        for x, y, w, h, z, q in sorted(self.pieces, key=lambda k: k[4]):
+            f = Face((0, h, 0), (1, 0, 0), (0, -1, 0), w, h, q, rond=0.16, D=T.f.pw / T.w); f.pw, f.ph = max(1, int(round(w * T.f.pw / T.w))), max(1, int(round(h * T.f.ph / T.h_))); S = Toile(f, T.f.pw / T.w); S.P = S.P + np.array([x, H_ - y - h, 3.0]); q(S); d = T.rect(x, y, x + w, y + h, 0.12); av = T.a.copy(); T.c *= (1 - 0.42 * lisse(0.55, 0.0, T.rect(x + 0.2, y + 0.3, x + w + 0.2, y + h + 0.3, 0.12)) * (d > 0))[..., None]
+            i, j = int(round(x * T.sx)), int(round(y * T.sy)); i1, j1 = min(T.nx, i + S.nx), min(T.ny, j + S.ny); u, v = max(0, -i), max(0, -j); g = (slice(max(0, j), j1), slice(max(0, i), i1)); k = (slice(v, v + j1 - max(0, j)), slice(u, u + i1 - max(0, i))); m = S.a[k] > 0.5; T.c[g] = np.where(m[..., None], S.c[k], T.c[g]); T.h[g] = np.where(m, S.h[k] + 0.22, T.h[g]); T.b[g] = np.where(m, S.b[k], T.b[g]); T.a[g] = np.where(m, 1.0, av[g])
+            T.mettre(np.abs(d) - 0.05, "#0f1011", 0.45)
 
 
-def battant(o, p, chant, D=4, z0=0.0, z1=E_, dessus=True):
-    """Battant de deux moitiés : deux côtés en miroir, chants, dessus et dessous."""
-    for haut in (True, False):
-        y1, y0 = (32.0, 16.0) if haut else (16.0, 0.0); m = Moitie(p, haut); f = Face((0, y1, z1), (1, 0, 0), (0, -1, 0), 16, 16, m, rond=0.12, D=D); o._ajoute(f, ("face", haut)); f = Face((16, y1, z0), (-1, 0, 0), (0, -1, 0), 16, 16, m, rond=0.12, D=D); o._ajoute(f, ("face", haut), True)
-        c = Moitie(chant, haut)
-        f = Face((0, y1, z0), (0, 0, 1), (0, -1, 0), z1 - z0, 16, c, rond=0.12, D=D * 0.75); o._ajoute(f, ("chant", haut)); f = Face((16, y1, z1), (0, 0, -1), (0, -1, 0), z1 - z0, 16, c, rond=0.12, D=D * 0.75); o._ajoute(f, ("chant", haut), True)
-    f = Face((0, 32, z0), (1, 0, 0), (0, 0, 1), 16, z1 - z0, chant, D=2); o._ajoute(f, ("dessus",)); f = Face((0, 0, z1), (1, 0, 0), (0, 0, -1), 16, z1 - z0, chant, D=2); o._ajoute(f, ("dessus",))
+def battant(o, p, chant, D=4, z0=0.0, z1=E_):
+    """Battant d'une seule pièce : deux côtés en miroir et deux chants (le dessus et le dessous touchent l'embrasure, on ne les voit jamais)."""
+    m = o.battant = Battant(p); f = Face((0, 32, z1), (1, 0, 0), (0, -1, 0), 16, 32, m, rond=0.12, D=D); o._ajoute(f, ("face",)); f = Face((16, 32, z0), (-1, 0, 0), (0, -1, 0), 16, 32, m, rond=0.12, D=D); o._ajoute(f, ("face",), True)
+    f = Face((0, 32, z0), (0, 0, 1), (0, -1, 0), z1 - z0, 32, chant, rond=0.12, D=D * 0.5); o._ajoute(f, ("chant",)); f = Face((16, 32, z1), (0, 0, -1), (0, -1, 0), z1 - z0, 32, chant, rond=0.12, D=D * 0.5); o._ajoute(f, ("chant",), True)
+
+
+SAILLIE = 0.95                                                          # ce qui dépasse moins que ça du battant est peint dessus
+
+
+def trier(o, L):
+    """Ferrures d'un côté : les plates vont dans l'image du battant ; celle qu'on empoigne reste en relief, avec trois faces (devant, dessus, bout)."""
+    garde = []
+    for f in L:
+        P = o.coins(f)[0]; z = P[:, 2].max()
+        if getattr(f, "ajouree", False): garde.append(f)
+        elif z >= SAILLIE and P[:, 2].min() < SAILLIE + 0.9 and getattr(f, "tenir", False): garde.append(f)
+        elif f.n[2] > 0.9 and not getattr(f, "tenir", False): lo, hi = P.min(0), P.max(0); o.battant.pieces.append((lo[0], H_ - hi[1], hi[0] - lo[0], hi[1] - lo[1], z, f.peindre))
+    return garde
 
 
 def deux_cotes(o, monter, z0=0.0, z1=E_):
     """Monte la même ferrure des deux côtés (z = 0 : la surface du battant, vers celui qui regarde) ; de l'autre côté, son reflet : même bord de la porte."""
-    n = len(o.faces); monter(); L = o.faces[n:]
+    n = len(o.faces); monter(); L = o.faces[n:] = trier(o, o.faces[n:])
     for f in L:
         g = Face(f.tl, f.eu, f.ev, f.w, f.h, f.peindre, rond=f.rond, aretes=f.aretes, relief=f.relief, nettete=f.nettete, D=f.D, ao=f.ao); P = o.coins(f)[0].copy(); P[:, 2] = z0 - P[:, 2]
         q = o._ajoute(g, None, not f.miroir if f.pts is None else f.miroir, f.double, f.lumiere); q.cle, q.exact, q.n = f.cle, P[[1, 0, 3, 2]], f.n * np.array([1, 1, -1.0]); q.pts = None if f.pts is None else f.pts[[1, 0, 3, 2]]
     for f in L: f.tl = f.tl + np.array([0, 0, z1]); f.exact = None if f.exact is None else f.exact + np.array([0, 0, z1])
 
 
+def tenue(o, n):
+    """Marque la pièce qu'on empoigne : elle reste en relief."""
+    for f in o.faces[n:]: f.tenir = True
+
+
 def bequille(o, x=2.6, y=15.2, p=None, l=3.0, ep=0.62, sortie=1.0):
-    """Poignée à levier : tige et bras d'un seul tenant, quatre faces."""
+    """Poignée à levier : devant, dessus et bout."""
+    n = len(o.faces)
     p = p or avec(acier, "#a3a7a9", 31, "s", 0.45)
-    o.boite((x - 0.35, y - ep / 2, 0), (x + l, y + ep / 2, sortie), p, "ahbd", D=4, cle=("bequille", l, sortie), rond=0.16)
+    o.boite((x - 0.35, y - ep / 2, 0), (x + l, y + ep / 2, sortie), p, "ahd", D=4, cle=("bequille", l, sortie), rond=0.16); tenue(o, n)
 
 
 def tirant(o, x, y0, y1, p, ep=0.6, sortie=1.3):
     """Barre de tirage debout."""
-    o.boite((x - ep / 2, y0, 0.0), (x + ep / 2, y1, sortie), p, "agdh", D=4, cle=("tirant", round(y1 - y0, 1), sortie), rond=0.16)
+    o.boite((x - ep / 2, y0, 0.0), (x + ep / 2, y1, sortie), p, "agd", D=4, cle=("tirant", round(y1 - y0, 1), sortie), rond=0.16); tenue(o, len(o.faces) - 3)
 
 
 def barre_poussoir(o, y, p, x0=1.6, x1=14.4, ep=0.9, sortie=1.4):
-    o.boite((x0, y - ep / 2, 0.0), (x1, y + ep / 2, sortie), p, "ahbgd", D=4, cle=("poussoir", ep, sortie), rond=0.18)
+    o.boite((x0, y - ep / 2, 0.0), (x1, y + ep / 2, sortie), p, "ahg", D=4, cle=("poussoir", ep, sortie), rond=0.18); tenue(o, len(o.faces) - 3)
 
 
 def gonds(o, ys, p, h=2.2):
@@ -259,6 +282,7 @@ def P_grange(T):
     nu = avec(lames, 5, "#8d7d66", "#5f513f", 121, 0.3); lames(T, 5, "#8d7d66", "#5f513f", 121, 0.3); h = T.h.copy(); ro = avec(peinture_bois, "#6f3a30", 122, 0.10)
     q = 0.6 * bruit3(T.P, (1.1, 0.22, 1.1), 123, 4) + 0.4 * bruit3(T.P, 2.2, 124, 3); zone(T, (q - 0.565 + 0.05 * lisse(H_ - 9, H_, T.t)) * 9, ro); T.h = h; l = L_ / 5; k = np.abs((T.s / l + 0.5) % 1 - 0.5) * l; T.mettre(np.where((T.s > l / 2) & (T.s < L_ - l / 2), k, 9) - 0.09, "#140d09", 0.75); crasse_porte(T, 0.35, 125, main=False)
     clous(T, [l * (i + 0.5) for i in range(5)], (4.6, 27.4), 0.22, "#3d3833", 0.2)
+    d = lambda T: T.trait(1.8, 5.0, 14.2, 27.0, 2.6); ombre_sous(T, d, 0.5, 0.6); zone(T, d(T), avec(bois, "#8f8069", "#5e503e", 128, "t", 0, 0.65, 0.5)); T.h += 0.25 * lisse(0, 0.25, -d(T)); T.mettre(np.abs(d(T)) - 0.06, "#140d09", 0.6)      # écharpe en biais
 
 
 @meuble("porte_grange", (1, 2, 1), matiere="bois")
@@ -266,10 +290,7 @@ def porte_grange(o):
     battant(o, P_grange, C_bois("#837159", "#574936", 126)); pl = lambda T: (bois(T, "#8f8069", "#5e503e", 127, "s", 0, 0.65, 0.5), clous(T, (1.0, T.w - 1.0), (T.h_ / 2,), 0.25, "#3d3833", 0.2) if T.w > 4 else None)
     def z():
         for y in (4.4, 27.6): o.boite((0.6, y - 1.1, 0), (15.4, y + 1.1, 0.6), pl, "ahb", D=4, cle="traverse")
-        # écharpe en biais, coupée au milieu (une moitié par bloc)
-        for (xa, ya), (xb, yb), k in (((1.4, 26.5), (8.0, 16.0), 0), ((8.0, 16.0), (14.6, 5.5), 1)):
-            e = 1.45; o.plan([(xa - (0 if k else 0) + e, ya, 0.5), (xb + e, yb, 0.5), (xb - e, yb, 0.5), (xa - e, ya, 0.5)][::1], lambda T: (bois(T, "#8f8069", "#5e503e", 128, "s", 0, 0.65, 0.5), T.ombre_bord(0.25, 0.3)), ("echarpe", k), 4, ao=0.4)
-        o.boite((2.0, 12.6, 0), (2.9, 16.0, 1.1), FER_F, "agdh", D=4, cle="tirant")
+        o.boite((2.0, 12.6, 0), (2.9, 16.0, 1.1), FER_F, "agd", D=4, cle="tirant"); tenue(o, len(o.faces) - 3)
     deux_cotes(o, z)
 
 
@@ -349,7 +370,7 @@ def P_arctique(T):
 @meuble("porte_arctique", (1, 2, 1), matiere="metal")
 def porte_arctique(o):
     no = avec(plastique, "#26292c", 168, 0.25, 0.4); battant(o, P_arctique, avec(plastique, "#b9bfbf", 169, 0.1))
-    deux_cotes(o, lambda: (o.boite((1.7, 13.2, 0), (3.5, 15.8, 0.8), no, "agdh", D=4, cle="palier"), o.boite((2.2, 14.1, 0.8), (6.4, 15.0, 1.5), avec(acier, "#9da2a4", 170), "ahbd", D=4, cle="levier"), gonds(o, (4.8, 27.2), avec(acier, "#8d9395", 171), 3.0)))
+    deux_cotes(o, lambda: (o.boite((1.7, 13.2, 0), (3.5, 15.8, 0.8), no, "agdh", D=4, cle="palier"), o.boite((2.2, 14.1, 0.0), (6.4, 15.0, 1.5), avec(acier, "#9da2a4", 170), "ahd", D=4, cle="levier"), tenue(o, len(o.faces) - 3), gonds(o, (4.8, 27.2), avec(acier, "#8d9395", 171), 3.0)))
 
 
 def P_phare(T):
@@ -371,7 +392,7 @@ def P_froide(T):
 @meuble("porte_chambre_froide", (1, 2, 1), matiere="metal")
 def porte_chambre_froide(o):
     no = avec(plastique, "#24272a", 197, 0.25, 0.4); battant(o, P_froide, avec(acier, "#8f9496", 198, "t"))
-    deux_cotes(o, lambda: (o.boite((1.8, 10.4, 0), (3.6, 15.9, 0.7), no, "agdh", D=4, cle="platine"), o.boite((2.2, 11.0, 0.7), (3.2, 14.8, 1.7), avec(acier, "#b1b5b6", 199, "t"), "agdh", D=4, cle="tirette"), gonds(o, (4.8, 27.2), avec(acier, "#8d9395", 200), 3.2)))
+    deux_cotes(o, lambda: (o.boite((1.8, 10.4, 0), (3.6, 15.9, 0.7), no, "agdh", D=4, cle="platine"), o.boite((2.2, 11.0, 0.0), (3.2, 14.8, 1.7), avec(acier, "#b1b5b6", 199, "t"), "agd", D=4, cle="tirette"), tenue(o, len(o.faces) - 3), gonds(o, (4.8, 27.2), avec(acier, "#8d9395", 200), 3.2)))
 
 
 def P_station(T):
@@ -413,12 +434,12 @@ def chant_fer(coul, g):
 
 @meuble("cellule_door", (1, 2, 1), matiere="metal")
 def cellule_door(o):
-    battant(o, P_barreaux(211, "#596067"), chant_fer("#525960", 214)); s = serrure("#474d53", 215); deux_cotes(o, lambda: (o.boite((0.9, 12.5, 0), (4.9, 16.0, 0.7), s, "agdhb", D=4, cle="serrure"), gonds(o, (4.8, 27.2), avec(fonte, "#474d53", 216), 3.0)))
+    battant(o, P_barreaux(211, "#596067"), chant_fer("#525960", 214)); s = serrure("#474d53", 215); deux_cotes(o, lambda: (o.boite((0.9, 12.5, 0), (4.9, 16.0, 1.0), s, "ahd", D=4, cle="serrure"), tenue(o, len(o.faces) - 3), gonds(o, (4.8, 27.2), avec(fonte, "#474d53", 216), 3.0)))
 
 
 @meuble("porte_grille", (1, 2, 1), matiere="metal")
 def porte_grille(o):
-    battant(o, P_barreaux(221, "#4b4f52", 5, (7.0, 16.0, 25.0), 0.55, 1.6), chant_fer("#45494c", 224)); s = serrure("#3b3f42", 225); deux_cotes(o, lambda: (o.boite((0.9, 12.5, 0), (4.9, 16.0, 0.7), s, "agdhb", D=4, cle="serrure"), gonds(o, (4.8, 27.2), avec(fonte, "#3b3f42", 226), 3.0)))
+    battant(o, P_barreaux(221, "#4b4f52", 5, (7.0, 16.0, 25.0), 0.55, 1.6), chant_fer("#45494c", 224)); s = serrure("#3b3f42", 225); deux_cotes(o, lambda: (o.boite((0.9, 12.5, 0), (4.9, 16.0, 1.0), s, "ahd", D=4, cle="serrure"), tenue(o, len(o.faces) - 3), gonds(o, (4.8, 27.2), avec(fonte, "#3b3f42", 226), 3.0)))
 
 
 PORTES = ("porte_motel", "porte_maison", "porte_chalet_isolee", "porte_cloutee_sombre", "porte_orientale", "porte_orientale_bleue", "porte_orientale_verte", "porte_grange", "porte_sanitaires", "porte_atelier", "porte_douane", "porte_arctique", "porte_phare",

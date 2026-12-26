@@ -8,7 +8,7 @@ for _n in ("objets_1", "portes"):
     if "rue2_" + _n not in _sys.modules: _d = _iu.spec_from_file_location("rue2_" + _n, _Path(__file__).resolve().parent / (_n + ".py")); _m = _iu.module_from_spec(_d); _sys.modules["rue2_" + _n] = _m; _d.loader.exec_module(_m)
     globals().update({k: v for k, v in vars(_sys.modules["rue2_" + _n]).items() if not k.startswith("_") and k != "FACES"})
 from outils_rue2 import *  # noqa: E402,F401,F403
-from photos import bois, peinture, tole, fonte, acier, ecailler, coulures  # vraies matières (photos.py)  # noqa: E402
+from photos import bois, peinture, tole, fonte, acier, ecailler, coulures, boulon  # vraies matières (photos.py)  # noqa: E402
 
 
 def percee(o, coins, p, cle=None, D=5, double=True, ao=0.3, lum=False): return ajouree(o.plan(coins, p, cle, D, double=double, ao=ao, lum=lum))
@@ -222,31 +222,29 @@ def P_nrbc(T): T.fond("#b8922f"); q = bruit3(T.P, (0.45, 0.22, 0.45), 2061, 4); 
 @meuble("combinaison_nrbc", (1, 2, 1), matiere="tissu", sol=False)
 def combinaison_nrbc(o):
     """Combinaison étanche pendue à sa patère : capuche à visière, masque et cartouche, gants et bottes de caoutchouc noir."""
-    p = P_nrbc; no = nomme("caout_n", avec(caoutchouc, "#202325", 2063)); fe = nomme("patere_n", avec(acier, "#83898a", 2064))
-    o.boite((6.6, 27.0, 0), (9.4, 30.6, 0.5), fe, "agdhb", D=3); o.barre((8, 29.6, 0.4), (8, 29.6, 3.4), 0.5, 0.5, fe, "ahrbd", D=3); o.barre((8, 27.2, 3.2), (8, 29.6, 3.2), 0.4, 0.4, fe, "ahrb", haut=(0, 0, 1), D=3)
-    C = 3.6
+    sobre(o, 3, 5, 6, 6, seuil=0.35, mur=True); p = P_nrbc; no = nomme("caout_n", avec(caoutchouc, "#202325", 2063)); fe = nomme("patere_n", avec(acier, "#83898a", 2064)); o.boite((7.4, 27.4, 0), (8.6, 30.4, 3.4), fe, "agdh", D=3); C = 3.6
     def torse(T): p(T); T.mettre(np.abs(T.P[..., 1] - 13.4) - 0.55, "#26292b", 0.95, haut=0.2)
     def devant(T): torse(T); T.mettre(np.abs(T.s - T.w * 0.5) - 0.32, "#8a6a1e", 0.9, haut=0.12); T.mettre(np.abs(T.s - T.w * 0.5) - 0.07, "#3a2c10", 0.9)
-    A_ = [ovale(8, 24.4, C, 1.5, 1.4, 8, carre=0.3), ovale(8, 22.9, C, 3.9, 1.9, 8, carre=0.5), ovale(8, 18.0, C, 3.6, 2.1, 8, carre=0.5), ovale(8, 13.4, C, 3.1, 1.9, 8, carre=0.5), ovale(8, 10.6, C, 3.5, 2.2, 8, carre=0.5)]; n = len(o.faces); o.gaine(A_, torse, "torse", 4, ao=0.7)
+    A_ = [ovale(8, 24.4, C, 1.6, 1.5, 8, carre=0.3), ovale(8, 22.6, C, 3.9, 1.9, 8, carre=0.5), ovale(8, 14.0, C, 3.1, 1.9, 8, carre=0.5), ovale(8, 10.6, C, 3.5, 2.2, 8, carre=0.5)]; n = len(o.faces); o.gaine(A_, torse, "torse", 4, ao=0.7)
     for f in o.faces[n:]:
         if f.n[2] > 0.9: f.peindre = devant
     for s in (-1, 1):
-        J_ = [ovale(8 + s * 1.7, 11.4, C, 1.8, 2.0, 7, carre=0.3), ovale(8 + s * 1.9, 6.0, C + 0.2, 1.55, 1.7, 7, carre=0.2), ovale(8 + s * 2.0, 2.6, C + 0.2, 1.7, 1.8, 7, carre=0.2)]; o.gaine(J_, p, ("jambe", s), 4, ao=0.7)
-        with o.place(8 + s * 2.1, 0, C - 0.2, ry=s * 12): o.coussin((-1.55, 0, -1.6), (1.55, 3.0, 3.0), no, 0.9, "agdr", D=4, cle="botte")
-        B_ = [ovale(8 + s * 3.4, 23.0, C, 1.2, 1.4, 6), ovale(8 + s * 5.0, 17.6, C + 0.3, 1.25, 1.35, 6), ovale(8 + s * 5.5, 12.4, C + 0.8, 1.15, 1.2, 6)]; o.gaine(B_, p, ("bras", s), 4, ao=0.7); o.bouchon(B_[0], p, ("epaule", s), 3)
-        G_ = [ovale(8 + s * 5.5, 12.6, C + 0.8, 1.35, 1.35, 6), ovale(8 + s * 5.6, 10.6, C + 0.9, 1.0, 1.1, 6), ovale(8 + s * 5.6, 8.6, C + 1.0, 0.5, 0.8, 6)]; o.gaine(G_, no, ("gant", s), 4, ao=0.7); o.bouchon(G_[-1][::-1], no, ("doigts", s), 3)
-    # capuche penchée en avant, visière, masque
+        J_ = [ovale(8 + s * 1.7, 11.4, C, 1.8, 2.0, 5, carre=0.3), ovale(8 + s * 1.9, 6.0, C + 0.2, 1.55, 1.7, 5, carre=0.2), ovale(8 + s * 2.0, 2.6, C + 0.2, 1.7, 1.8, 5, carre=0.2)]; o.gaine(J_, p, ("jambe", s), 4, ao=0.7)
+        with o.place(8 + s * 2.1, 0, C - 0.2, ry=s * 12): o.boite((-1.55, 0, -1.6), (1.55, 3.0, 3.0), no, "agdh", D=4, rond=0.4, cle="botte")
+        B_ = [ovale(8 + s * 3.4, 23.0, C, 1.3, 1.5, 4, carre=0.3), ovale(8 + s * 5.0, 17.6, C + 0.3, 1.35, 1.45, 4, carre=0.3), ovale(8 + s * 5.5, 12.0, C + 0.8, 1.2, 1.3, 4, carre=0.3)]; o.gaine(B_, p, ("bras", s), 4, ao=0.7)
+        o.boite((8 + s * 5.5 - 1.2, 8.6, C - 0.2), (8 + s * 5.5 + 1.2, 12.4, C + 2.0), no, "agdb", D=4, rond=0.5, cle="gant")
     with o.place(8, 23.4, C + 0.3, rx=16):
-        H2 = [ovale(0, 5.6, 0, 1.2, 1.2, 8, carre=0.2), ovale(0, 4.7, 0.1, 2.5, 2.4, 8, carre=0.3), ovale(0, 2.2, 0.2, 2.7, 2.7, 8, carre=0.3), ovale(0, 0.0, 0, 2.0, 2.0, 8, carre=0.3)]; o.gaine(H2, p, "capuche", 4, ao=0.7); o.bouchon(H2[0], p, "calotte", 3)
+        H2 = [ovale(0, 5.6, 0, 1.4, 1.4, 6, carre=0.2), ovale(0, 4.4, 0.1, 2.6, 2.5, 6, carre=0.3), ovale(0, 0.0, 0.1, 2.3, 2.3, 6, carre=0.3)]; o.gaine(H2, p, "capuche", 4, ao=0.7); o.bouchon(H2[0], p, "calotte", 3)
         def visiere(T): plastique(T, "#1c2022", 2065, 0.3); d = T.rect(0.35, 0.35, T.w - 0.35, T.h_ - 0.35, 0.5); T.mettre(d, "#38474a", 1, haut=-0.12, rond=0.15); q = (T.s * 0.8 + T.t) / T.h_; T.c = mel(T.c, hexa("#a9c0c0"), 0.6 * T.m(d) * ((np.abs(q - 0.7) < 0.12) | (np.abs(q - 1.0) < 0.04)))
         ca = nomme("cartouche", avec(tole, "#4a5140", 2066, 0.4)); cf = nomme("cartouche_f", lambda T: (tole(T, "#4a5140", 2066, 0.4), T.mettre(T.disque(T.w / 2, T.h_ / 2, 0.5), "#17191a", 1), T.mettre(np.minimum(np.abs(T.s - T.w / 2), np.abs(T.t - T.h_ / 2)) - 0.07, "#6a7060", 0.8)))
-        o.boite((-1.9, 1.8, 2.4), (1.9, 4.2, 3.0), no, "gdhb", D=4, a=(visiere, {"D": 5})); o.cylindre((0, 0.9, 2.4), (0, -0.25, 1), [(0.75, 1.9), (0.95, 1.4), (0.95, 0)], 7, ca, D=5, haut=cf)
+        o.boite((-1.9, 1.8, 2.2), (1.9, 4.2, 3.0), no, "gdhb", D=4, a=(visiere, {"D": 5})); o.cylindre((0, 0.9, 2.2), (0, -0.25, 1), [(0.95, 2.0), (0.95, 0)], 6, ca, D=5, haut=cf)
     o.solide((1, 0, 0, 15, 16, 3))
 
 
 @meuble("armoire_combinaisons", (1, 2, 1), matiere="metal")
 def armoire_combinaisons(o):
     """Armoire de décontamination vitrée : trois combinaisons jaunes pendues, masques sur la tablette, bottes en bas."""
+    sobre(o)
     p = nomme("armoire_c", avec(peinture, "#a7aca8", 2071, 0.18, 0.18)); x0, x1, z0, z1, h = 1.2, 14.8, 1.0, 12.0, 30.0; no = nomme("caout_n", avec(caoutchouc, "#202325", 2063))
     def flanc(T): p(T); persiennes(T, 3.2, 3.0, T.w - 3.2, 6.6, 0.85); persiennes(T, 3.2, T.h_ - 6.0, T.w - 3.2, T.h_ - 2.6, 0.85)
     o.boite((x0, 1.4, z0), (x1, h, z1), p, "", g=(flanc, {"D": 3}), d=(flanc, {"D": 3}), r=(p, {"D": 1.5}), h=(p, {"D": 3})); o.boite((x0 + 0.5, 0, z0 + 0.5), (x1 - 0.5, 1.4, z1 - 0.8), avec(uni("#25282a")), "agdr", D=2)
@@ -256,8 +254,8 @@ def armoire_combinaisons(o):
     def masque(T): plastique(T, "#26292b", 2073, 0.25); [T.mettre(T.disque(T.w / 2 + s * T.w * 0.24, T.h_ * 0.36, T.w * 0.17), "#7f9a9a", 1, haut=-0.1) for s in (-1, 1)]; T.mettre(T.disque(T.w / 2, T.h_ * 0.76, T.w * 0.18), "#5b6252", 1, haut=0.2, rond=0.3)
     for i, x in enumerate((4.2, 8.0, 11.8)):
         with o.place(x, 0, 6.2, ry=(8, -5, 10)[i]):
-            with o.piece("combi"): A_ = [ovale(0, 22.0, 0, 0.5, 0.7, 6), ovale(0, 20.4, 0, 1.6, 2.7, 6, carre=0.4), ovale(0, 12.6, 0, 1.3, 2.4, 6, carre=0.4), ovale(0, 5.4, 0, 1.0, 1.9, 6, carre=0.4)]; o.gaine(A_, P_nrbc, D=3, ao=0.7); o.boite((-0.9, 2.4, -1.6), (0.9, 5.2, 2.2), no, "agdh", D=3)
-        with o.place(x, 24.0, 6.6, ry=(12, -8, 5)[i]): o.coussin((-1.4, 0, -1.4), (1.4, 3.2, 1.4), no, 0.8, "gdra", D=3, cle="masque", a=masque)
+            with o.piece("combi"): A_ = [ovale(0, 22.0, 0, 0.5, 0.7, 4), ovale(0, 20.4, 0, 1.7, 2.8, 4, carre=0.4), ovale(0, 12.6, 0, 1.4, 2.5, 4, carre=0.4), ovale(0, 5.4, 0, 1.1, 2.0, 4, carre=0.4)]; o.gaine(A_, P_nrbc, D=3, ao=0.7); o.boite((-0.9, 2.4, -1.6), (0.9, 5.2, 2.2), no, "agh", D=3)
+        with o.place(x, 24.0, 6.6, ry=(12, -8, 5)[i]): o.boite((-1.4, 0, -1.4), (1.4, 3.2, 1.4), no, "gdh", D=3, rond=0.5, cle="masque", a=masque)
     def porte(T):
         p(T); d = T.rect(1.0, 1.0, T.w - 1.0, T.h_ - 1.0, 0.2); T.mettre(np.abs(d) - 0.16, "#1f2324", 1); carreau(T, 1.1, 1.1, T.w - 1.1, T.h_ - 1.1, 2074, 0.12, "#b4c6c6", 0.10, d + 0.12); m = T.rect(1.0, T.h_ * 0.50, T.w - 1.0, T.h_ * 0.50 + 1.7); T.a = np.where(m < 0, 1.0, T.a); T.c = np.where((m < 0)[..., None], hexa("#c09a2c"), T.c); k = (np.abs(((T.s + T.t) / 1.6) % 1 - 0.5) < 0.25) & (m < 0); T.c = np.where(k[..., None], hexa("#1f2224"), T.c)
     percee(o, mur(x0, 1.4, x1, h, z1), porte, None, 4, False, 0.5); o.boite((12.9, 13.4, z1), (13.6, 17.6, z1 + 0.6), avec(plastique, "#202325", 2075), "agdhb", D=4); o.solide((1, 0, 1, 15, 30, 12.4))
@@ -265,25 +263,25 @@ def armoire_combinaisons(o):
 
 @meuble("sac_mortuaire", (1, 1, 1), matiere="tissu")
 def sac_mortuaire(o):
-    """Housse fermée : la forme d'un corps dessous, fermeture à glissière, poignées de sangle, étiquette."""
+    """Housse fermée : la forme d'un corps dessous, fermeture à glissière, poignées de sangle et étiquette peintes."""
     def toile_(T): T.fond("#2b2e33"); q = bruit3(P3(T.P[..., 0] * 0.5, T.P[..., 1] * 0.7, T.P[..., 2] * 0.32), 1, 2081, 4); T.h += 1.1 * q; T.c *= (0.66 + 0.75 * q)[..., None]; T.grain(0.05, 5, 2082, 2); T.b += 0.18
-    def haut_(T): toile_(T); x = T.P[..., 0]; T.mettre(np.abs(x - 8 - 0.5 * np.sin(T.P[..., 2] * 0.3)) - 0.30, "#141518", 0.95, haut=-0.12); T.mettre(np.where(((T.P[..., 2] * 2.2) % 1) < 0.5, np.abs(x - 8 - 0.5 * np.sin(T.P[..., 2] * 0.3)) - 0.13, 9), "#8f9290", 0.9)
-    S_ = [(17.0, 2.4, 0.9), (15.4, 3.4, 3.0), (11.6, 3.0, 2.2), (6.0, 3.9, 2.6), (0.8, 4.4, 3.7), (-5.0, 4.8, 3.9), (-7.6, 2.8, 2.6), (-10.4, 2.6, 3.5), (-13.0, 1.8, 0.8)]                          # pieds, jambes, ventre, épaules, cou, tête
-    A_ = [[(8 - w, 0.0, z), (8 - w * 0.92, h * 0.55, z), (8 - w * 0.40, h, z), (8 + w * 0.40, h, z), (8 + w * 0.92, h * 0.55, z), (8 + w, 0.0, z)] for z, w, h in S_]
+    def cote(T):
+        toile_(T); z, y = T.P[..., 2], T.P[..., 1]
+        for a in (-3.6, 7.6): d = np.maximum(np.abs(z - a) - 1.7, np.abs(y - 1.5) - 0.85); T.mettre(np.maximum(d, -np.maximum(np.abs(z - a) - 1.15, 0.65 - y + 0.4)), "#8a8468", 1, haut=0.25, rond=0.1); T.mettre(np.maximum(np.abs(z - a) - 1.7, np.abs(y - 2.35) - 0.12), "#5a563f", 0.9)
+    def haut_(T):
+        toile_(T); x, z = T.P[..., 0], T.P[..., 2]; u = x - 8 - 0.5 * np.sin(z * 0.3); T.mettre(np.abs(u) - 0.30, "#141518", 0.95, haut=-0.12); T.mettre(np.where(((z * 2.2) % 1) < 0.5, np.abs(u) - 0.13, 9), "#8f9290", 0.9); e = np.maximum(np.abs(x - 9.7) - 0.75, np.abs(z - 9.4) - 1.15); T.mettre(e, "#d9d2ba", 1, haut=0.1); T.c = np.where(((e < -0.2) & ((z / 0.42) % 1 < 0.4) & (np.abs(x - 9.7) < 0.5))[..., None], hexa("#4a4d52"), T.c)
+    S_ = [(17.0, 2.4, 0.9), (15.2, 3.4, 3.0), (10.0, 3.2, 2.3), (0.8, 4.6, 3.8), (-5.0, 4.9, 3.9), (-7.6, 3.0, 2.8), (-10.4, 2.8, 3.5), (-13.0, 1.8, 0.8)]                          # pieds, jambes, ventre, épaules, cou, tête
+    A_ = [[(8 - w, 0.0, z), (8 - w * 0.62, h, z), (8 + w * 0.62, h, z), (8 + w, 0.0, z)] for z, w, h in S_]
     for i, (a, b) in enumerate(zip(A_[:-1], A_[1:])):
-        for k in range(5): peau(o, [b[k], b[k + 1], a[k + 1], a[k]], haut_ if k == 2 else toile_, ("p", i, k))
-    for A, q in ((A_[0], 1), (A_[-1], -1)): L = A[::q]; o.plan([L[1], L[4], L[5], L[0]], toile_, ("bout", q), 3, ao=0.6); o.plan([L[2], L[3], L[4], L[1]], toile_, ("bouth", q), 3, ao=0.6)
-    sa = avec(tissu, "#8a8468", 2083, 0.1, 0.03, 0.2); an = nomme("poignee_m", lambda T: (sa(T), T.a.__imul__(~(T.rect(0.6, 0.0, T.w - 0.6, T.h_ - 0.55) < 0))))
-    for s in (-1, 1):
-        for z in (-3.6, 7.6): ajouree(o.plan([(8 + s * 4.75, 1.8, z - 1.8 * s), (8 + s * 4.75, 1.8, z + 1.8 * s), (8 + s * 6.2, 0.4, z + 1.2 * s), (8 + s * 6.2, 0.4, z - 1.2 * s)], an, "poignee", 4, double=True, ao=0.3))
-    def eti(T): T.fond("#d9d2ba"); lignes(T, 0.3, 0.3, T.w - 0.3, T.h_ - 0.2, 0.42, "#3a3d42", 0.85, 2084, 0.18, 0); T.mettre(T.disque(0.4, T.h_ / 2, 0.16), "#2a2c2e", 1)
-    with o.place(9.6, 0, 16.6, ry=20): o.plan([(-1.2, 1.7, -0.7), (1.2, 1.7, -0.7), (1.2, 0.6, 0.5), (-1.2, 0.6, 0.5)], eti, D=5, double=True)
+        for k in range(3): peau(o, [b[k], b[k + 1], a[k + 1], a[k]], haut_ if k == 1 else cote, ("p", i, k), 4)
+    for A, q in ((A_[0], 1), (A_[-1], -1)): L = A[::q]; o.plan([L[1], L[2], L[3], L[0]], toile_, ("bout", q), 3, ao=0.6)
     o.solide((3, 0, 0, 13, 4, 16))
 
 
 @meuble("masque_gaz_au_sol", (1, 1, 1), matiere="tissu")
 def masque_gaz_au_sol(o):
     """Masque à gaz abandonné : caoutchouc noir, deux oculaires ronds, cartouche verte, sangles étalées."""
+    sobre(o)
     def no(T): caoutchouc(T, "#25282a", 2091); q = bruit3(T.P, 0.9, 2092, 3); T.h += 0.3 * q; T.c *= (0.8 + 0.4 * q)[..., None]
     with o.place(8, 0, 7.4, ry=14):
         S_ = [(0.0, 3.5, 4.0), (1.5, 3.3, 3.8), (2.7, 2.4, 2.9), (3.3, 1.1, 1.4)]; A_ = [ovale(0, y, 0, a, b, 8, carre=0.15) for y, a, b in S_[::-1]]; o.gaine(A_, no, "calotte", 4, ao=0.7); o.bouchon(A_[0], no, "dessus", 4)
@@ -322,10 +320,10 @@ def radio_militaire(o):
         for i, x in enumerate((1.7, 3.6, 5.5, 7.8)): T.c *= (1 - 0.4 * lisse(1.0, 0.6, np.hypot(T.s - x - 0.15, T.t - 5.35)))[..., None]; T.mettre(T.disque(x, 5.1, 0.68), "#1f2224", 1, haut=0.35, rond=0.3); T.mettre(T.trait(x, 5.1, x + 0.4 * math.cos(i * 1.7), 5.1 + 0.4 * math.sin(i * 1.7), 0.14), "#d9d5c0", 0.9)
         for y in range(4): T.mettre(T.rect(1.0, 6.7 + 0.42 * y, 5.6, 6.9 + 0.42 * y), "#15180f", 0.9)
         voyant(T, 7.0, 7.4, 0.3, "#c23b26"); voyant(T, 8.3, 7.4, 0.3, "#58b060"); [T.vis(x, y, 0.2, "#8f9180") for x in (0.75, T.w - 0.75) for y in (0.75, T.h_ - 0.75)]
-    o.boite((3.0, 0.4, 4.0), (13.0, 9.4, 10.6), ve, "gdhr", D=4, a=(face, {"D": 6}), rond=0.2); o.boite((3.6, 0, 4.6), (12.4, 0.4, 10.0), no, "agdr", D=2)
-    for x in (3.4, 12.0): o.boite((x, 3.0, 10.6), (x + 0.6, 7.0, 11.4), no, "agdhb", D=4, cle="poignee")
-    with o.place(8.6, 9.4, 7.2, ry=-14): o.boite((-3.0, 0.5, -0.55), (3.0, 1.3, 0.55), no, "aghdr", D=4); [o.boite((x, 0, -0.75), (x + 1.4, 1.5, 0.75), no, "agdhr", D=4, cle="ecouteur") for x in (-3.4, 2.0)]
-    fil(o, [(12.0, 9.7, 7.8), (13.6, 8.0, 8.8), (13.4, 4.6, 10.2), (12.6, 2.4, 10.8)], 0.22, no, 4, 3); o.cylindre((4.2, 9.4, 5.2), (0, 1, 0), [(0.4, 1.2), (0.7, 0)], 6, no, D=4, haut=no); tube(o, (4.2, 10.4, 5.2), (4.5, 16.0, 5.2), 0.16, no, 4, 3, "b"); o.solide((3, 0, 4, 13, 9.4, 11.2))
+    o.boite((3.0, 0, 4.0), (13.0, 9.4, 10.6), ve, "gdhr", D=4, a=(face, {"D": 6}), rond=0.2)
+    for x in (3.4, 12.0): o.boite((x, 3.0, 10.6), (x + 0.6, 7.0, 11.4), no, "agdh", D=4, cle="poignee")
+    with o.place(8.6, 9.4, 7.2, ry=-14): o.boite((-3.4, 0, -0.65), (3.4, 1.5, 0.65), nomme("combine", lambda T: (no(T), T.mettre(np.where(np.abs(T.s - T.w / 2) < 1.9, 0.75 - T.t if T.w > 4 and T.h_ < 1.6 and T.n[1] < 0.5 else 9 + 0 * T.t, 9), "#0b0c0d", 0.0), T.mettre(np.abs(np.abs(T.s - T.w / 2) - 2.0) - 0.09, "#0b0c0d", 0.9) if T.w > 4 else None)), "agdhr", D=5)
+    fil(o, [(12.0, 9.7, 7.8), (13.6, 7.4, 9.0), (12.8, 2.6, 10.9)], 0.24, no, 3, 3); tube(o, (4.2, 9.4, 5.2), (4.5, 16.0, 5.2), 0.24, no, 3, 3, "", r1=0.12); o.solide((3, 0, 4, 13, 9.4, 11.2))
 
 
 @meuble("carte_murale_tactique", (1, 1, 1), matiere="bois", sol=False)
@@ -397,8 +395,9 @@ def panneau_danger(o): o.boite((2, 2, 0.2), (14, 14, 0.8), nomme("tranche_p", av
 
 @meuble("panneau_radiation", (1, 1, 1), matiere="metal")
 def panneau_radiation(o):
-    """Le même, sur son poteau planté (le pied descend dans la case du dessous)."""
-    fe = nomme("poteau_r", avec(peinture, "#6d7370", 2143, 0.6, 0.25)); tube(o, (8, -16, 7), (8, 18.8, 7), 0.75, fe, 6, 3, "b"); o.boite((0.6, 4.6, 7.8), (15.4, 19.4, 8.4), nomme("tranche_p", avec(tole, "#8f7430", 2141, 0.5)), "gdhb", D=3, a=(lambda T: plaque_danger(T, 2144, "ZONE"), {"D": 5}), r=(fe, {"D": 2})); [o.boite((6.9, y, 6.0), (9.1, y + 0.9, 7.9), fe, "gdhbr", D=3, cle="collier") for y in (7.4, 15.6)]; o.solide((0, 0, 6, 16, 20, 9))
+    """Le même, sur son poteau planté (le pied descend dans la case du dessous) ; colliers peints au dos."""
+    fe = nomme("poteau_r", avec(peinture, "#6d7370", 2143, 0.6, 0.25)); dos = nomme("dos_r", lambda T: (fe(T), [(T.mettre(np.abs(T.t - y) - 0.45, "#8d9290", 1, haut=0.25, rond=0.1), [boulon(T, T.w / 2 + x, y, 0.24) for x in (-1.6, 1.6)]) for y in (3.4, 11.6)])); tube(o, (8, -16, 7), (8, 18.8, 7), 0.8, fe, 4, 3)
+    o.boite((0.6, 4.6, 7.8), (15.4, 19.4, 8.4), nomme("tranche_p", avec(tole, "#8f7430", 2141, 0.5)), "gdhb", D=3, a=(lambda T: plaque_danger(T, 2144, "ZONE"), {"D": 5}), r=(dos, {"D": 3})); o.solide((0, 0, 6, 16, 20, 9))
 
 
 @meuble("porte_au_sol", (1, 1, 1), matiere="metal")
@@ -414,6 +413,7 @@ def porte_au_sol(o):
 @meuble("fauteuil_renverse", (1, 1, 1), matiere="tissu")
 def fauteuil_renverse(o):
     """Fauteuil de bureau en cuir, tombé sur le dossier : piètement à cinq branches en l'air, roulettes."""
+    sobre(o, 3, 4, 6, 6, seuil=1.0)
     def cu(T): T.fond("#6d4630"); voile(T, 0.2, 2161, 0.3); T.h += 0.5 * bruit3(T.P, 0.45, 2162, 3); T.usure("#8a6a4c", 0.5, 0.35, 2163, 1.0); T.b += 0.14
     no = nomme("noir_fa", avec(plastique, "#25282a", 2164, 0.25, 0.4)); ch = nomme("chrome_fa", avec(acier, "#8f9496", 2165))
     def capiton(T): cu(T); [T.mettre(np.abs(T.t - T.h_ * q) - 0.10, "#1d120c", 0.7, haut=-0.45, rond=0.35) for q in (0.27, 0.52, 0.77)]; [T.mettre(T.disque(T.w * x, T.h_ * y, 0.24), "#20140d", 0.9) for x in (0.3, 0.7) for y in (0.27, 0.52, 0.77)]
@@ -421,16 +421,17 @@ def fauteuil_renverse(o):
         # debout dans son repère : l'assise en y = 0, le dossier vers le haut, l'avant en z, les roulettes en y = -8 ; puis couché
         o.coussin((-5.0, 0, 0.4), (5.0, 2.6, 9.4), cu, 0.8, "agdr", D=4); o.plan([(-5.0, 0, 9.4), (5.0, 0, 9.4), (5.0, 0, 0.4), (-5.0, 0, 0.4)], no, D=2)
         o.boite((-4.6, 1.4, 0.0), (4.6, 12.0, 2.4), None, "", a=(capiton, {"D": 4}), r=(cu, {"D": 3}), g=(cu, {"D": 3}), d=(cu, {"D": 3}), h=(cu, {"D": 3}), rond=0.5)
-        for s in (-1, 1): o.boite((s * 6.3 - 0.8, 5.0, 1.6), (s * 6.3 + 0.8, 6.0, 8.6), no, "agdhbr", D=3.5, cle="accoudoir", rond=0.25); o.boite((s * 6.0 - 0.35, 0.8, 4.4), (s * 6.0 + 0.35, 5.0, 5.8), no, "agdr", D=3, cle="support")
+        for s in (-1, 1): o.boite((s * 6.3 - 0.8, 5.0, 1.6), (s * 6.3 + 0.8, 6.0, 8.6), no, "agdhb", D=3.5, cle="accoudoir", rond=0.25); o.boite((s * 6.0 - 0.35, 0.8, 4.4), (s * 6.0 + 0.35, 5.0, 5.8), no, "gdr", D=3, cle="support")
         tube(o, (0, 0.2, 4.8), (0, -5.0, 4.8), 0.8, ch, 7, 4)
         for k in range(5):
-            a = 2 * math.pi * k / 5 + 0.3; p1 = (5.6 * math.sin(a), -6.2, 4.8 + 5.6 * math.cos(a)); o.barre((0, -5.2, 4.8), p1, 1.0, 0.8, no, "ahrb", D=3.5, cle="branche"); o.boite((p1[0] - 0.55, -7.9, p1[2] - 0.55), (p1[0] + 0.55, -6.3, p1[2] + 0.55), no, "agdrb", D=3.5, cle="roulette")
+            a = 2 * math.pi * k / 5 + 0.3; p1 = (5.6 * math.sin(a), -6.2, 4.8 + 5.6 * math.cos(a)); tube(o, (0, -5.2, 4.8), p1, 0.62, no, 3, 3.5, cle="branche"); o.boite((p1[0] - 0.55, -7.9, p1[2] - 0.55), (p1[0] + 0.55, -6.3, p1[2] + 0.55), no, "agdr", D=3.5, cle="roulette")
     o.solide((1.2, 0, 0, 14.8, 12, 15))
 
 
 @meuble("vanne", (1, 1, 1), matiere="metal")
 def vanne(o):
     """Volant de vanne à plat sur sa tige : jante rouge écaillée, trois rayons, presse-étoupe boulonné."""
+    sobre(o, 3, 4, 6, 8)
     ro = nomme("rouge_v", avec(peinture, "#92322a", 2171, 0.5, 0.2)); fo = nomme("fonte_v", avec(fonte, "#4b5052", 2172, 0.3)); ac = nomme("tige_v", avec(acier, "#8a8f90", 2173, "t"))
     bride(o, (8, 0, 8), (0, 1, 0), 3.4, 1.1, fo, 10, 4, "h", 6); o.cylindre((8, 1.1, 8), (0, 1, 0), [(1.1, 1.4), (1.7, 0.8), (1.7, 0)], 8, fo, D=4, haut=fo); tube(o, (8, 2.4, 8), (8, 5.9, 8), 0.45, ac, 6, 4, "b"); volant(o, (8, 4.5, 8), 5.9, ro, 12, 1.1, 3, (0, 1, 0)); o.solide((1.5, 0, 1.5, 14.5, 6, 14.5))
 
@@ -479,15 +480,15 @@ def poele(o):
 def skis_croises(o):
     """Vieux skis de bois croisés au mur, fixations de cuir, deux bâtons."""
     b = bois_n("#a8814e", "#74522d", 2201, "t", 0.5); cu = nomme("cuir_sk", avec(tissu, "#4a3524", 2202)); fe = nomme("acier_sk", avec(acier, "#8a8f90", 2203))
-    def dessus(T): b(T); T.mettre(np.abs(T.s - T.w / 2) - 0.12, "#5a3c20", 0.5, haut=-0.12); [T.mettre(np.abs(T.t - q) - 0.28, "#8c2f26", 0.85) for q in (3.0, 4.0)]
-    def rondelle(T): cu(T); T.a = np.where(np.abs(np.hypot((T.s - T.w / 2) / 1.0, (T.t - T.h_ / 2) / 0.7) - 0.82) < 0.2, 1.0, 0.0)
+    def dessus(T): b(T); T.mettre(np.abs(T.s - T.w / 2) - 0.12, "#5a3c20", 0.5, haut=-0.12); [T.mettre(np.abs(T.t - q) - 0.28, "#8c2f26", 0.85) for q in (3.0, 4.0)]; d = np.abs(T.t - 7.8) - 1.05; T.mettre(d, "#4a3524", 1, haut=0.3, rond=0.2); [T.mettre(np.abs(T.t - q) - 0.14, "#2a1c10", 0.8) for q in (7.2, 8.4)]; T.mettre(T.rect(T.w / 2 - 0.35, 7.5, T.w / 2 + 0.35, 8.1, 0.1), "#b0a68c", 1, haut=0.2)
+    def baton(T): fe(T); T.mettre(T.t - 2.2, "#4a3524", 1, haut=0.15); T.mettre(np.abs(T.t - T.h_ + 1.4) - 0.22, "#4a3524", 1)
     for i, (a, z) in enumerate(((19, 1.0), (-19, 1.9))):
         with o.place(8, 8, z, rz=a):
-            o.boite((-0.95, -9.4, 0), (0.95, 7.2, 0.45), b, "gd", D=4, a=(dessus, {"D": 4}), b=(b, {"D": 3}), cle="ski"); P = [(7.2, 0.45), (8.6, 0.85), (9.5, 1.6)]
-            for (y0, z0), (y1, z1) in zip(P[:-1], P[1:]): w0, w1 = (0.95, 0.8) if y0 < 8 else (0.8, 0.3); o.plan([(-w1, y1, z1), (w1, y1, z1), (w0, y0, z0), (-w0, y0, z0)], b, ("spatule", y0), 4, double=True)
-            o.boite((-1.05, -1.6, 0.45), (1.05, 0.4, 1.0), cu, "agdhb", D=4, cle="fixation")
+            o.boite((-0.95, -9.4, 0), (0.95, 7.2, 0.45), b, "gd", D=4, a=(dessus, {"D": 5}), cle="ski"); P = [(7.2, 0.45), (8.6, 0.85), (9.5, 1.6)]
+            for (y0, z0), (y1, z1) in zip(P[:-1], P[1:]): w0, w1 = (0.95, 0.8) if y0 < 8 else (0.8, 0.3); o.plan([(-w1, y1, z1), (w1, y1, z1), (w0, y0, z0), (-w0, y0, z0)], b, ("spatule", y0), 4, double=y0 > 8)
     for s in (-1, 1):
-        with o.place(8 + s * 0.4, 8, 0.6, rz=s * 33): tube(o, (0, -8.6, 0), (0, 8.0, 0), 0.24, fe, 4, 3, "b", cle="baton"); o.boite((-0.35, 6.4, -0.35), (0.35, 8.4, 0.35), cu, "agdh", D=4, cle="poignee"); percee(o, [(-1.1, -7.2, -0.5), (1.1, -7.2, -0.5), (1.1, -7.2, 0.9), (-1.1, -7.2, 0.9)], rondelle, "rondelle", 5)
+        with o.place(8 + s * 0.4, 8, 0.6, rz=s * 33): tube(o, (0, -8.6, 0), (0, 8.4, 0), 0.30, baton, 3, 4, cle="baton")
+        with o.place(8 + s * 0.4, 8, 0.6, rz=s * 33): ajouree(o.plan([(-1.1, -6.9, -0.4), (1.1, -6.9, -0.4), (1.1, -7.4, 0.9), (-1.1, -7.4, 0.9)], nomme("rondelle", lambda T: (cu(T), setattr(T, "a", np.where(np.abs(np.hypot((T.s - T.w / 2) / 1.0, (T.t - T.h_ / 2) / 0.62) - 0.82) < 0.2, 1.0, 0.0)))), "rondelle", 5, ao=0.3))
     o.solide((3.4, 0, 0.6, 12.6, 16, 3.6))
 
 
@@ -496,15 +497,15 @@ def barque_buche(o):
     """Pirogue creusée dans un tronc : bords taillés à l'herminette, deux planches pour s'asseoir, une pagaie."""
     def de(T): bois(T, "#7a6244", "#4a3826", 2211, "s", 0, 0.75, 0.5); T.h += 0.5 * bruit3(T.P, (0.7, 0.7, 0.25), 2212, 3); T.crasse(0.3, 2213, 0.4, 0.8, (0.13, 0.12, 0.08))
     def di(T): bois(T, "#a3825a", "#6f5436", 2214, "s", 0, 0.65, 0.3); T.h += 0.5 * bruit3(T.P, (0.9, 0.9, 0.5), 2215, 2); T.crasse(0.2, 2216, 0.5, 0.6)
-    Z = [(-8.0, 1.2, 8.4, 4.2), (-4.0, 4.6, 7.4, 1.2), (3.0, 6.4, 7.0, 0.2), (12.0, 6.6, 7.0, 0.2), (20.0, 5.0, 7.6, 1.0), (27.0, 1.4, 9.2, 4.6)]                                       # z, demi-largeur, bord, fond
-    E_ = lambda z, w, h, b: [(8 - w, h, z), (8 - w * 0.98, h * 0.45 + b * 0.55, z), (8 - w * 0.55, b, z), (8 + w * 0.55, b, z), (8 + w * 0.98, h * 0.45 + b * 0.55, z), (8 + w, h, z)]; I_ = lambda z, w, h, b: [(8 - w * 0.80, h, z), (8 - w * 0.46, b + 1.3, z), (8 + w * 0.46, b + 1.3, z), (8 + w * 0.80, h, z)]
-    for i in range(5):
+    Z = [(-8.0, 1.2, 8.4, 4.2), (-3.0, 5.0, 7.3, 0.9), (8.0, 6.7, 7.0, 0.2), (20.0, 5.0, 7.6, 1.0), (27.0, 1.4, 9.2, 4.6)]                                                       # z, demi-largeur, bord, fond
+    E_ = lambda z, w, h, b, f=0.98: [(8 - w, h, z), (8 - w * f, h * 0.45 + b * 0.55, z), (8 - w * 0.55, b, z), (8 + w * 0.55, b, z), (8 + w * f, h * 0.45 + b * 0.55, z), (8 + w, h, z)]; Z[0], Z[-1] = (*Z[0], 0.7525), (*Z[-1], 0.7525); I_ = lambda z, w, h, b, f=0: [(8 - w * 0.80, h, z), (8 - w * 0.46, b + 1.3, z), (8 + w * 0.46, b + 1.3, z), (8 + w * 0.80, h, z)]
+    for i in range(4):
         a, b = E_(*Z[i]), E_(*Z[i + 1]); [peau(o, [a[k], b[k], b[k + 1], a[k + 1]], de, ("e", i, k), 3) for k in (0, 1)]; [peau(o, [b[k + 1], a[k + 1], a[k], b[k]], de, ("e", i, k), 3) for k in (3, 4)]
         c, d = I_(*Z[i]), I_(*Z[i + 1]); peau(o, [d[0], c[0], c[1], d[1]], di, ("i", i, 0), 3); peau(o, [c[1], c[2], d[2], d[1]], di, ("i", i, 1), 3); peau(o, [c[3], d[3], d[2], c[2]], di, ("i", i, 2), 3)
         peau(o, [a[0], c[0], d[0], b[0]], di, ("bord", i), 3); peau(o, [c[3], a[5], b[5], d[3]], di, ("bord", i, 1), 3)
-    e = E_(*Z[5]); o.plan([e[0], e[5], e[4], e[1]], de, ("bout", 5), 3); o.plan([e[1], e[4], e[3], e[2]], de, ("boutb", 5), 3); e = E_(*Z[0]); o.plan([e[5], e[0], e[1], e[4]], de, ("bout", 0), 3); o.plan([e[4], e[1], e[2], e[3]], de, ("boutb", 0), 3)
-    pl = bois_n("#94754c", "#604729", 2217, "s", 0.5); [o.boite((8 - w, 5.4, z), (8 + w, 6.2, z + 2.6), pl, "arh", D=3.5, cle="banc") for z, w in ((1.0, 5.0), (13.4, 5.2))]
-    with o.place(9.4, 7.4, 9.0, ry=8, rx=-3): tube(o, (0, 0, -9.0), (0, 0, 6.0), 0.4, pl, 4, 3, "a"); o.boite((-1.5, -0.2, 6.0), (1.5, 0.2, 11.6), pl, "aghdb", D=3.5)
+    e = E_(*Z[4]); o.plan([e[0], e[5], e[3], e[2]], de, ("bout", 5), 3); e = E_(*Z[0]); o.plan([e[5], e[0], e[2], e[3]], de, ("bout", 0), 3)
+    pl = bois_n("#94754c", "#604729", 2217, "s", 0.5); [o.boite((8 - w, 5.4, z), (8 + w, 6.2, z + 2.6), pl, "ah", D=3.5, cle="banc") for z, w in ((1.0, 5.2), (13.4, 5.3))]
+    pa = nomme("pagaie", lambda T: (pl(T), setattr(T, "a", np.where(np.minimum(np.abs(T.s - T.w / 2) - 0.42, np.maximum(np.abs(T.s - T.w / 2) - 1.45, T.h_ * 0.68 - T.t)) < 0, 1.0, 0.0)))); percee(o, [(8.2, 7.5, -1.0), (11.2, 7.5, -1.0), (11.2, 7.1, 20.0), (8.2, 7.1, 20.0)], pa, "pagaie", 4)
     o.solide((1, 0, 0, 15, 8, 16))
 
 
@@ -518,7 +519,7 @@ def horloge_gare(o):
         for i in range(60): a = 2 * math.pi * i / 60; g = i % 5 == 0; T.mettre(T.trait(c + R * (0.62 if g else 0.78) * math.sin(a), c - R * (0.62 if g else 0.78) * math.cos(a), c + R * 0.86 * math.sin(a), c - R * 0.86 * math.cos(a), 0.46 if g else 0.14), "#1c1e20", 0.95)
         for a, l, e in ((2 * math.pi * (9.7 / 12), 0.44, 0.56), (2 * math.pi * (42 / 60), 0.72, 0.36)): T.mettre(T.trait(c - 0.9 * math.sin(a), c + 0.9 * math.cos(a), c + R * l * math.sin(a), c - R * l * math.cos(a), e), "#1c1e20", 1, haut=0.08)
         a = 0.7; T.mettre(T.trait(c, c, c + R * 0.55 * math.sin(a), c - R * 0.55 * math.cos(a), 0.12), "#9c2f26", 1); T.mettre(T.disque(c + R * 0.55 * math.sin(a), c - R * 0.55 * math.cos(a), 0.36), "#9c2f26", 1); T.mettre(T.disque(c, c, 0.34), "#1c1e20", 1); T.mettre(-T.disque(c, c, R - 0.45), "#26292c", 1, haut=0.25, rond=0.2)
-    o.cylindre((8, 6.2, 6.2), (0, 0, 1), [(5.2, 3.6), (5.2, 0)], 12, no, D=4, haut=cadran_, bas=cadran_, cle="boite"); tube(o, (8, 11.2, 8), (8, 15.4, 8), 0.55, no, 6, 3); o.cylindre((8, 15.2, 8), (0, 1, 0), [(1.6, 0.8), (1.9, 0)], 8, no, D=3, bas=no); o.solide((2.5, 1, 6, 13.5, 16, 10))
+    o.cylindre((8, 6.2, 6.2), (0, 0, 1), [(5.2, 3.6), (5.2, 0)], 12, no, D=4, haut=cadran_, bas=cadran_, cle="boite"); tube(o, (8, 11.2, 8), (8, 15.4, 8), 0.55, no, 6, 3); o.cylindre((8, 15.2, 8), (0, 1, 0), [(1.6, 0.8), (1.9, 0)], 6, no, D=3, bas=no); o.solide((2.5, 1, 6, 13.5, 16, 10))
 
 
 @meuble("distributeur_billets", (1, 2, 1), matiere="metal")

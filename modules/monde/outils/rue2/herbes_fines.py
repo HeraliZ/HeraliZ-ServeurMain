@@ -73,16 +73,16 @@ def haute(genre, g=41):
 
 
 def fleurs(g=5):
-    """Fleurs des champs sur leur tige, jamais teintées : marguerites, bleuet, coquelicot, bouton d'or."""
+    """Fleurs des champs sur leur tige, jamais teintées, petites et passées : une marguerite, un bleuet, un bouton d'or."""
     d = Dessin(); y = d.y
-    for (fx, fy), (genre, r) in zip([(7.0, 22.5), (22.5, 26.0), (14.6, 19.0), (26.5, 16.5), (11.5, 13.0)], (("marg", 2.5), ("marg", 2.8), ("bleuet", 2.1), ("pavot", 2.4), ("or", 1.7))):
-        bx = 16 + (fx - 16) * 0.4; t = np.clip(y / fy, 0, 1); cx = bx + (fx - bx) * t ** 1.4; u = (d.x - cx) / 0.36; m = (np.abs(u) < 1) & (y < fy); d.pose(m, np.array((92, 124, 56.0)) * np.where(u < 0, 1.12, 0.85)[..., None])
+    for (fx, fy), (genre, r) in zip([(8.0, 21.5), (21.5, 25.0), (15.0, 16.5)], (("marg", 1.5), ("bleuet", 1.25), ("or", 0.95))):
+        bx = 16 + (fx - 16) * 0.4; t = np.clip(y / fy, 0, 1); cx = bx + (fx - bx) * t ** 1.4; u = (d.x - cx) / 0.26; m = (np.abs(u) < 1) & (y < fy); d.pose(m, np.array((92, 124, 56.0)) * np.where(u < 0, 1.12, 0.85)[..., None])
         for h, s in ((0.30, 1), (0.52, -1)): X, Y = (d.x - np.interp(h * fy, [0, fy], [bx, fx])) * s, y - h * fy; q = np.hypot((X - 1.5) / 1.6, (Y - 0.9 - X * 0.5) / 0.42) < 1; d.pose(q, np.array((104, 138, 62.0)) * np.where(Y > 0.9 + X * 0.5, 1.1, 0.85)[..., None])
         X, Y = d.x - fx, (y - fy) * 1.18; a, e = np.arctan2(Y, X), np.hypot(X, Y)
-        if genre == "marg": n = 13; p = np.abs(((a / math.tau * n) % 1) - 0.5); m = (e < r * (1 - 0.10 * (p > 0.3))) & (p < 0.41) & (e > 0.3); d.pose(m, np.array((247, 245, 236.0)) * (0.80 + 0.22 * np.clip(e / r, 0, 1) - 0.10 * (p > 0.25))[..., None]); m = e < 0.85; d.pose(m, np.array((233, 178, 48.0)) * (0.80 + 0.30 * (Y > -0.1))[..., None])
-        elif genre == "bleuet": n = 8; p = np.abs(((a / math.tau * n) % 1) - 0.5); m = e < r * (0.62 + 0.38 * np.cos(p * math.pi) ** 2 * (1 - 0.25 * (p < 0.08))); d.pose(m, np.array((74, 98, 205.0)) * (0.62 + 0.55 * np.clip(e / r, 0, 1))[..., None]); d.pose(e < 0.7, np.array((92, 58, 150.0)))
+        if genre == "marg": n = 13; p = np.abs(((a / math.tau * n) % 1) - 0.5); m = (e < r * (1 - 0.10 * (p > 0.3))) & (p < 0.41) & (e > 0.3); d.pose(m, np.array((222, 217, 200.0)) * (0.80 + 0.22 * np.clip(e / r, 0, 1) - 0.10 * (p > 0.25))[..., None]); m = e < 0.52; d.pose(m, np.array((186, 148, 74.0)) * (0.80 + 0.30 * (Y > -0.1))[..., None])
+        elif genre == "bleuet": n = 8; p = np.abs(((a / math.tau * n) % 1) - 0.5); m = e < r * (0.62 + 0.38 * np.cos(p * math.pi) ** 2 * (1 - 0.25 * (p < 0.08))); d.pose(m, np.array((104, 116, 164.0)) * (0.62 + 0.55 * np.clip(e / r, 0, 1))[..., None]); d.pose(e < 0.4, np.array((84, 70, 116.0)))
         elif genre == "pavot": p = np.cos(2 * a + 0.5); m = e < r * (0.90 + 0.10 * p); d.pose(m, np.array((217, 52, 36.0)) * (0.66 + 0.45 * np.clip(e / r, 0, 1) + 0.10 * p)[..., None]); m = (e < 0.75) | ((e < 1.1) & (np.abs(((a / math.tau * 12) % 1) - 0.5) < 0.14)); d.pose(m, np.array((38, 28, 30.0)))
-        else: p = np.abs(((a / math.tau * 5) % 1) - 0.5); m = e < r * (1.0 - 0.28 * (p > 0.42)); d.pose(m, np.array((244, 200, 44.0)) * (0.78 + 0.28 * np.clip(e / r, 0, 1) - 0.12 * (p > 0.4))[..., None]); d.pose(e < 0.5, np.array((206, 142, 30.0)))
+        else: p = np.abs(((a / math.tau * 5) % 1) - 0.5); m = e < r * (1.0 - 0.28 * (p > 0.42)); d.pose(m, np.array((196, 168, 82.0)) * (0.78 + 0.28 * np.clip(e / r, 0, 1) - 0.12 * (p > 0.4))[..., None]); d.pose(e < 0.3, np.array((158, 122, 56.0)))
     return d
 
 

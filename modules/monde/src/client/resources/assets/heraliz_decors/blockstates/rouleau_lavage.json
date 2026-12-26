@@ -1,34 +1,31 @@
 {
  "variants": {
   "facing=north,partie=bas": {
-   "model": "heraliz_decors:block/rouleau_lavage_bas"
+   "model": "heraliz_decors:block/rouleau_lavage",
+   "y": 180
   },
   "facing=north,partie=haut": {
-   "model": "heraliz_decors:block/rouleau_lavage_haut"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=bas": {
-   "model": "heraliz_decors:block/rouleau_lavage_bas",
-   "y": 90
+   "model": "heraliz_decors:block/rouleau_lavage",
+   "y": 270
   },
   "facing=east,partie=haut": {
-   "model": "heraliz_decors:block/rouleau_lavage_haut",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=bas": {
-   "model": "heraliz_decors:block/rouleau_lavage_bas",
-   "y": 180
+   "model": "heraliz_decors:block/rouleau_lavage"
   },
   "facing=south,partie=haut": {
-   "model": "heraliz_decors:block/rouleau_lavage_haut",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=bas": {
-   "model": "heraliz_decors:block/rouleau_lavage_bas",
-   "y": 270
+   "model": "heraliz_decors:block/rouleau_lavage",
+   "y": 90
   },
   "facing=west,partie=haut": {
-   "model": "heraliz_decors:block/rouleau_lavage_haut",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   }
  }
 }

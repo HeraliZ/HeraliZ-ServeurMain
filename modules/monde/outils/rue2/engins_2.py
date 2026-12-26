@@ -62,63 +62,62 @@ def siege(o, x, y, z, w, l, h, p, cle="siege", rx=-10, D=5):
 # ------------------------------------------------------------------------------------------------ motoneige
 @meuble("motoneige", (1, 1, 1), D=6, matiere="metal")
 def motoneige(o):
-    """Motoneige de patrouille : capot blanc à bande rouge, bulle transparente, selle noire, chenille à barrettes, skis rouges, porte-bagages chargé."""
-    no, al = caout(), alu(); ro = laque("#b8281e", 3311, 0.42, brille=0.35)
+    """Motoneige de patrouille : capot blanc à bande rouge, bulle transparente, selle noire, chenille à barrettes, skis rouges, porte-bagages chargé. Vingt-six sur l'île : autant de faces qu'avant."""
+    sobre(o, 3, 4, 6, 8, seuil=0.35); no, al = caout(), alu(); ro = laque("#b8281e", 3311, 0.42, brille=0.35)
     def coque(T):
         laque_photo(T, "#dcdcd4", 3312, 0.0, large=0.3, brille=0.38, sauf="hbgd"); z, y, x = T.P[..., 2], T.P[..., 1], T.P[..., 0]; u = y - (3.9 + 0.16 * (z - 9)) if abs(T.n[0]) > 0.5 else 9 + 0 * z
         T.mettre(np.abs(u - 1.55) - 0.75, "#b8281e", 1, haut=0.03); T.mettre(np.abs(u - 0.62) - 0.10, "#23262a", 1); T.mettre(np.abs(u - 2.50) - 0.07, "#23262a", 0.9)
         if T.n[1] > 0.4: T.mettre(np.abs(np.abs(x - 8) - 1.25) - 0.45, "#b8281e", 1); T.mettre(np.abs(np.abs(x - 8) - 1.85) - 0.07, "#23262a", 0.9)
         T.c = mel(T.c, hexa("#6a5a42"), 0.45 * lisse(4.6, 3.2, y) * lisse(0.35, 0.7, bruit3(T.P, 1.2, 3313, 3)))
-    # skis : patin de plastique rouge, lisse d'acier, jambe, bras et amortisseur à ressort
     def ski(T): ro(T); T.mettre(np.abs(T.s - T.w / 2) - 0.22, None, 1, haut=0.3, rond=0.15); poussiere_haut(T, 0.25, "#c9cdd0", 3314)
     ressort = nomme("ressort", lambda T: (al(T), T.c.__imul__((0.35 + 0.8 * (np.abs(((T.t + T.s * 0.35) / 0.62) % 1 - 0.5) < 0.27))[..., None])))
     for x, s in ((2.7, -1), (13.3, 1)):
-        P = [(x, 3.5, 31.2), (x, 1.5, 29.4), (x, 0.42, 26.8), (x, 0.36, 12.6)]
-        for i in range(3): o.barre(P[i], P[i + 1], 2.0 if i else 1.7, 0.55, ski, "ahrbgd" if i == 0 else ("ahrd" if i == 2 else "ahrb"), D=5, cle=("ski", i))
-        o.barre((x, 0.6, 20.4), (x - s * 0.5, 5.2, 19.4), 0.9, 1.1, no, "ahrbgd", haut=(0, 0, 1), D=4, cle="jambe"); [tube(o, (x - s * 0.5, y, 19.6), (8 + s * 3.2, y + 0.5, z), 0.32, no, 5, 3, cle="bras_m") for y, z in ((3.0, 17.6), (3.0, 21.4))]; tube(o, (x - s * 0.7, 3.4, 19.6), (8 + s * 3.0, 7.2, 19.0), 0.62, ressort, 6, 6, cle="ressort")
+        P = [(x, 3.4, 31.2), (x, 0.9, 28.6), (x, 0.42, 12.6)]
+        for i in range(2): o.barre(P[i], P[i + 1], 2.0 if i else 1.7, 0.6, ski, "ahrbg" if i == 0 else "ahr", D=5, cle=("ski", i))
+        o.barre((x, 0.6, 20.4), (x - s * 0.5, 5.2, 19.4), 0.9, 1.1, no, "ahr" if s > 0 else "ahr", haut=(0, 0, 1), D=4, cle="jambe"); tube(o, (x - s * 0.7, 3.4, 19.6), (8 + s * 3.0, 7.2, 19.0), 0.62, ressort, 4, 6, cle="ressort")
     # chenille : tapis cranté, galets et longeron
     TR = [(11.6, 5.4), (12.6, 3.7), (8.6, 0.1), (-10.4, 0.1), (-12.6, 2.4), (-11.8, 5.2)]
-    for i in range(6): (z0, y0), (z1, y1) = TR[i], TR[(i + 1) % 6]; dehors(o, [(5.0, y0, z0), (11.0, y0, z0), (11.0, y1, z1), (5.0, y1, z1)], (8, 2.8, 0), bande_train, ("tapis", i), 4.5, 0.5, False) if i not in (5,) else None
+    for i in (0, 1, 3, 4): (z0, y0), (z1, y1) = TR[i], TR[(i + 1) % 6]; dehors(o, [(5.0, y0, z0), (11.0, y0, z0), (11.0, y1, z1), (5.0, y1, z1)], (8, 2.8, 0), bande_train, ("tapis", i), 4.5, 0.5, False)
     def flanc_m(T):
         z, y = T.P[..., 2], T.P[..., 1]; T.fond("#141517"); s, t = T.s, T.t; T.s, T.t = z, -y; b = T.poly([(a, -c) for a, c in TR]); T.mettre(np.abs(b + 0.38) - 0.38, "#35373a", 1, haut=0.5, rond=0.2); T.mettre(T.rect(-9.4, -2.0, 8.0, -1.2, 0.3), "#8f9497", 1, haut=0.3, rond=0.15)
         for a, c, r in ((-10.0, 2.8, 1.9), (-5.0, 1.7, 1.15), (0.0, 1.7, 1.15), (5.0, 1.7, 1.15), (10.0, 3.8, 1.6)): e = np.hypot(z - a, y - c); T.mettre(e - r, "#2b2d30", 1, haut=0.5, rond=0.25); T.mettre(e - r * 0.68, "#c9c6b8", 1, haut=0.15, rond=0.1); T.mettre(e - r * 0.25, "#6d7274", 1, haut=0.25, rond=0.1); [T.mettre(np.hypot(z - a - r * 0.46 * math.cos(w), y - c - r * 0.46 * math.sin(w)) - r * 0.12, "#1a1b1d", 1) for w in np.arange(5) * 1.2566]
         T.s, T.t = s, t; q = bruit3(T.P, 0.7, 3315, 4); T.c = mel(T.c, hexa("#c5cacc"), 0.7 * lisse(0.56, 0.66, q + 0.06 * (3 - y)))
     for x, s in ((5.0, -1), (11.0, 1)): L = [(x, y, z) for z, y in TR]; N = np.cross(np.subtract(L[1], L[0]), np.subtract(L[2], L[1])); o.bouchon(L if -N[0] * s > 0 else L[::-1], flanc_m, "flanc_m", 6, ao=0.5)
-    # tunnel, marchepieds larmés, bavette
+    # tunnel (feu et bavette peints au dos), marchepieds larmés
     def tunnel(T): inox_photo(T, "#a9adaf", 3316); [boulon(T, x, 0.5, 0.17, six=False) for x in np.arange(1.0, T.w, 2.2)]
-    o.boite((4.4, 5.2, -12.6), (11.6, 6.9, 12.0), tunnel, "gdrh", D=5, cle="tunnel"); larme = nomme("larmee_m", lambda T: (matiere(T, "DiamondPlate008D", "#8f9599", 20.0, 1.2, 0.0, 1.5, 0.7), T.mettre(np.minimum(T.s, T.w - T.s) - 0.25, "#b8281e", 1, haut=0.15, rond=0.1)))
-    for x0, x1 in ((1.9, 4.5), (11.5, 14.1)): o.boite((x0, 3.9, -6.0), (x1, 4.4, 13.0), al, "agdrb", D=3, h=(larme, {"D": 5}), cle="marche")
-    percee(o, [(4.6, 5.8, -12.7), (11.4, 5.8, -12.7), (11.4, 1.7, -13.0), (4.6, 1.7, -13.0)], nomme("bavette", lambda T: (gomme(T, "#1f2123", 3317, 0.2), T.mettre(np.abs(T.rect(0.5, 0.5, T.w - 0.5, T.h_ - 0.6, 0.3)) - 0.09, "#b8281e", 0.9), T.texte("07", T.w / 2, T.h_ * 0.45, 1.9, "#d8d4c6", force=0.95))), "bavette", 6)
-    # capot : peau continue, prises d'air, phares, numéro
-    R_ = [bouclier(8, 4.4, 5.6, 9.0, 1.0, 8.6), bouclier(8, 5.5, 4.4, 10.1, 1.3, 13.0), bouclier(8, 5.6, 3.6, 9.4, 1.5, 19.0), bouclier(8, 4.8, 3.3, 7.4, 1.4, 24.4), bouclier(8, 3.1, 3.7, 5.8, 0.9, 27.6)]
+    def dos_t(T): gomme(T, "#1f2123", 3317, 0.2); T.mettre(T.t - 1.5, "#a9adaf", 1, haut=0.1); T.mettre(T.rect(1.6, 0.2, T.w - 1.6, 1.3, 0.15), "#c5281a", 1, haut=0.15, rond=0.1, brillant=0.6); T.mettre(np.abs(T.rect(0.4, 1.9, T.w - 0.4, T.h_ - 0.4, 0.3)) - 0.09, "#b8281e", 0.9); T.texte("07", T.w / 2, T.h_ * 0.62, 1.9, "#d8d4c6", force=0.95)
+    o.boite((4.4, 5.2, -12.6), (11.6, 6.9, 12.0), tunnel, "gd", D=5, cle="tunnel"); o.plan([(11.6, 6.9, -12.8), (4.4, 6.9, -12.8), (4.4, 1.7, -13.0), (11.6, 1.7, -13.0)], dos_t, D=6)
+    larme = nomme("larmee_m", lambda T: (matiere(T, "DiamondPlate008D", "#8f9599", 20.0, 1.2, 0.0, 1.5, 0.7), T.mettre(np.minimum(T.s, T.w - T.s) - 0.25, "#b8281e", 1, haut=0.15, rond=0.1)))
+    for x0, x1, q in ((1.9, 4.5, "g"), (11.5, 14.1, "d")): o.boite((x0, 3.9, -6.0), (x1, 4.4, 13.0), al, q + "r", D=3, h=(larme, {"D": 5}), cle="marche")
+    # capot : peau continue, prises d'air, phares
+    H6 = lambda c, dx, y0, y1, r, z: [(c - dx + r, y1, z), (c + dx - r, y1, z), (c + dx, y1 - r * 1.2, z), (c + dx * 0.86, y0, z), (c - dx * 0.86, y0, z), (c - dx, y1 - r * 1.2, z)]
+    R_ = [H6(8, 4.4, 5.6, 9.0, 1.2, 8.6), H6(8, 5.6, 4.2, 10.1, 1.6, 13.4), H6(8, 5.4, 3.5, 9.1, 1.7, 20.0), H6(8, 3.6, 3.6, 6.0, 1.0, 27.4)]
     def peau_c(i, k):
-        if k == 0 and i == 3: return nomme("phares_m", lambda T: (coque(T), [phare(T, T.w / 2 + q, T.h_ * 0.52, 1.02) for q in (-1.35, 1.35)]))
-        if k == 0 and i == 1: return nomme("ouies", lambda T: (coque(T), [T.mettre(T.rect(T.w / 2 + q - 1.3, 1.6 + 0.8 * j, T.w / 2 + q + 1.3, 1.95 + 0.8 * j, 0.15), "#141516", 1, haut=-0.3, rond=0.1) for q in (-3.6, 3.6) for j in range(4)]))
-        if k in (2, 6) and i == 1: return nomme("numero_m", lambda T: (coque(T), [T.mettre(np.where(True, T.rect(0.9 + 0.75 * j, T.h_ - 2.0, 1.25 + 0.75 * j, T.h_ - 0.7, 0.12), 0), "#141516", 1, haut=-0.25) for j in range(4)]))
+        if k == 0 and i == 2: return nomme("phares_m", lambda T: (coque(T), [phare(T, T.w / 2 + q, T.h_ * 0.80, 1.02) for q in (-1.35, 1.35)]))
+        if k == 0 and i == 1: return nomme("ouies", lambda T: (coque(T), [T.mettre(T.rect(T.w / 2 + q - 1.1, 1.6 + 0.8 * j, T.w / 2 + q + 1.1, 1.95 + 0.8 * j, 0.15), "#141516", 1, haut=-0.3, rond=0.1) for q in (-3.2, 3.2) for j in range(4)]))
         return coque
-    peau_c.par_face = True; fuseau(o, R_, peau_c, "capot_m", 6, bouts=(no, nomme("nez_m", lambda T: (gomme(T, "#1d1f21", 3319, 0.2), T.mettre(np.abs(T.t - T.h_ / 2) - 0.12, "#8f9497", 1)))))
-    o.boite((4.8, 2.7, 25.4), (11.2, 3.6, 28.4), no, "agdhb", D=4, cle="parechoc_m", rond=0.2)
+    peau_c.par_face = True; fuseau(o, R_, peau_c, "capot_m", 6, sauf=(3,), bouts=(None, nomme("nez_m", lambda T: (gomme(T, "#1d1f21", 3319, 0.2), T.mettre(np.abs(T.t - T.h_ / 2) - 0.12, "#8f9497", 1))))); o.boite((4.8, 2.7, 25.4), (11.2, 3.6, 28.4), no, "agdh", D=4, cle="parechoc_m", rond=0.2)
     # bulle, guidon, compteurs
-    vitre_vraie(o, [(4.6, 12.9, 11.4), (11.4, 12.9, 11.4), (12.4, 9.5, 15.6), (3.6, 9.5, 15.6)], double=True); [tube(o, a, b, 0.16, no, 4, 3, cle="joncB") for a, b in (((3.6, 9.5, 15.6), (4.6, 12.9, 11.4)), ((4.6, 12.9, 11.4), (11.4, 12.9, 11.4)), ((11.4, 12.9, 11.4), (12.4, 9.5, 15.6)))]
-    tube(o, (8, 9.0, 11.6), (8, 11.0, 9.2), 0.42, no, 5, 3); tube(o, (5.0, 11.1, 9.0), (11.0, 11.1, 9.0), 0.26, al, 5, 4); [tube(o, (8 + s * 3.0, 11.1, 9.0), (8 + s * 5.0, 10.8, 8.0), 0.36, no, 6, 5, "h", cle="poignee_m") for s in (-1, 1)]
+    vitre_vraie(o, [(4.6, 12.9, 11.4), (11.4, 12.9, 11.4), (12.4, 9.5, 15.6), (3.6, 9.5, 15.6)], double=True); percee(o, [(4.5, 13.0, 11.35), (11.5, 13.0, 11.35), (12.5, 9.5, 15.65), (3.5, 9.5, 15.65)], nomme("jonc_b", lambda T: (no(T), setattr(T, "a", np.where(T.poly([(0.95 + 0.28, 0.28), (T.w - 1.23, 0.28), (T.w - 0.32, T.h_), (0.32, T.h_)]) > 0, 1.0, 0.0)))), "jonc_b", 7)
+    tube(o, (8, 9.0, 11.6), (8, 11.0, 9.2), 0.42, no, 3, 3); [tube(o, (8, 11.2, 9.1), (8 + s * 5.0, 10.8, 8.0), 0.38, nomme("guidon_m", lambda T: (no(T), T.mettre(T.h_ * 0.45 - T.t, "#a4a9ab", 0.0))), 3, 5, "b", cle="poignee_m") for s in (-1, 1)]
     def compteurs(T): plastique(T, "#1c1e20", 3320, 0.3); [cadran(T, x, T.h_ / 2, 0.95, a) for x, a in ((T.w * 0.27, 0.5), (T.w * 0.73, 0.3))]; [voyant(T, T.w / 2, y, 0.16, c) for y, c in ((0.7, "#58d060"), (1.4, "#d8412a"))]
     o.plan([(10.6, 11.0, 11.6), (5.4, 11.0, 11.6), (5.4, 9.2, 10.0), (10.6, 9.2, 10.0)], compteurs, D=9)
-    # selle, dosseret, porte-bagages
+    # selle et dosseret d'un seul tenant, porte-bagages, jerrican, couverture
     cuir = nomme("selle_m", lambda T: (vinyle(T, "#25262a", 3321, 2.4 if T.w > 6 or T.h_ > 6 else None), T.mettre(np.abs(np.minimum(T.s, T.w - T.s) - 0.5) - 0.07, "#b8281e", 0.95, haut=0.15, rond=0.06) if T.n[1] > 0.5 else None))
-    o.coussin((5.0, 6.9, -7.6), (11.0, 9.7, 8.8), cuir, 1.0, "agdr", D=5, cle="selle"); o.coussin((5.4, 9.2, -8.6), (10.6, 12.2, -7.0), cuir, 0.6, "agdr", D=5, cle="dosseret")
+    S6 = lambda y, z, w=3.0: [(8 - w, 6.9, z), (8 - w, y - 0.9, z), (8 - w + 0.9, y, z), (8 + w - 0.9, y, z), (8 + w, y - 0.9, z), (8 + w, 6.9, z)]; fuseau(o, [S6(9.4, 8.8), S6(9.7, -6.8), S6(12.2, -7.4, 2.7), S6(12.0, -8.6, 2.6)], cuir, "selle", 5, ferme=False, bouts=(None, cuir))
     def bat(T): al(T); T.a[:] = np.where(np.minimum(np.minimum(np.minimum(T.s, T.w - T.s), np.minimum(T.t, T.h_ - T.t)) - 0.38, np.abs((T.s / 1.7) % 1 - 0.5) * 1.7 - 0.22) < 0, 1.0, 0.0)
-    percee(o, [(4.4, 7.9, -12.8), (11.6, 7.9, -12.8), (11.6, 7.9, -8.4), (4.4, 7.9, -8.4)], bat, "bat", 6); [tube(o, (x, 6.8, z), (x, 7.9, z), 0.22, no, 4, 3, cle="pied_b") for x in (4.9, 11.1) for z in (-12.2, -9.0)]
-    def jer(T): laque_photo(T, "#a32c1e", 3322, 0.45, large=0.3); (T.mettre(np.minimum(np.abs(T.trait(0.7, 0.8, T.w - 0.7, T.h_ - 0.8) - 0.16), np.abs(T.trait(T.w - 0.7, 0.8, 0.7, T.h_ - 0.8) - 0.16)) - 0.10, None, 1, haut=0.22, rond=0.12), T.mettre(np.abs(T.rect(0.5, 0.5, T.w - 0.5, T.h_ - 0.5, 0.3)) - 0.12, None, 1, haut=0.22, rond=0.12)) if min(T.w, T.h_) > 2.4 else None
-    o.boite((4.8, 8.0, -12.4), (7.0, 12.4, -9.0), jer, "agdhr", D=6, cle="jer_m", rond=0.25); o.boite((5.3, 12.4, -11.6), (6.3, 12.9, -10.4), no, "agdhr", D=4)
+    percee(o, [(4.4, 7.5, -12.8), (11.6, 7.5, -12.8), (11.6, 7.5, -8.4), (4.4, 7.5, -8.4)], bat, "bat", 6)
+    def jer(T): laque_photo(T, "#a32c1e", 3322, 0.45, large=0.3); (T.mettre(np.minimum(np.abs(T.trait(0.7, 0.8, T.w - 0.7, T.h_ - 0.8) - 0.16), np.abs(T.trait(T.w - 0.7, 0.8, 0.7, T.h_ - 0.8) - 0.16)) - 0.10, None, 1, haut=0.22, rond=0.12), T.mettre(np.abs(T.rect(0.5, 0.5, T.w - 0.5, T.h_ - 0.5, 0.3)) - 0.12, None, 1, haut=0.22, rond=0.12)) if T.h_ > 3 and T.w > 2 else T.mettre(T.rect(0.5, 1.2, 1.5, 2.2, 0.2), "#23262a", 1, haut=0.3)
+    o.boite((4.8, 7.6, -12.4), (7.0, 12.0, -9.0), jer, "agdhr", D=6, cle="jer_m", rond=0.25)
     ro_ = lambda T: (tissu(T, "#5a6238", 3323, 0.05, 0.10, 0.2), T.h.__iadd__(0.4 * bruit3(T.P, 0.9, 3324, 3)), T.mettre(np.abs(np.abs(T.P[..., 0] - 9.4) - 1.2) - 0.18, "#3a2a1a", 1, haut=0.2, rond=0.1)); sp = lambda T: (tissu(T, "#4d5530", 3325, 0.05, 0.1, 0.2), T.c.__imul__((0.55 + 0.6 * lisse(0.0, 0.5, np.abs((np.hypot(T.s - T.w / 2, T.t - T.h_ / 2) * 1.8 + np.arctan2(T.t - T.h_ / 2, T.s - T.w / 2) / 6.283) % 1 - 0.5) * 2))[..., None]))
-    o.cylindre((7.3, 9.5, -10.6), (1, 0, 0), [(1.55, 4.4), (1.55, 0)], 8, nomme("couv_m", ro_), D=5, haut=nomme("spir_m", sp), bas=nomme("spir_m", sp), cle="couv"); o.boite((6.0, 5.6, -13.0), (10.0, 6.8, -12.6), nomme("feu_m", lambda T: (T.fond("#c5281a"), T.b.__iadd__(0.6), T.c.__imul__((0.8 + 0.3 * (np.abs((T.s / 0.4) % 1 - 0.5) < 0.3))[..., None]))), "rgdhb", D=5)
-    o.solide((2, 0, -13, 14, 10, 28))
+    o.cylindre((7.3, 9.1, -10.6), (1, 0, 0), [(1.6, 4.4), (1.6, 0)], 6, nomme("couv_m", ro_), D=5, haut=nomme("spir_m", sp), cle="couv"); o.solide((2, 0, -13, 14, 10, 28))
 
 
 # ------------------------------------------------------------------------------------------------ chariot élévateur
 @meuble("chariot_elevateur", (1, 2, 2), D=6, matiere="metal")
 def chariot_elevateur(o):
     """Chariot élévateur d'entrepôt : contrepoids arrondi, bouteille de gaz, poste de conduite, arceau, mât à chaînes et vérin, fourches usées."""
+    sobre(o)
     ja, gr, no, al = laque("#d39a1c", 3331, 0.42, brille=0.30), laque("#3a3f44", 3332, 0.40), caout(), alu()
     R_ = [cadre_arrondi(2.6, 13.4, 3.4, 11.4, 1.8, 0.4), cadre_arrondi(1.3, 14.7, 2.5, 12.8, 1.3, 2.0), cadre_arrondi(1.3, 14.7, 2.5, 12.8, 0.7, 8.4)]
     def arr(T): ja(T); T.texte("2,5 T", T.w / 2, 2.0, 1.8, "#23211c", force=0.92); T.mettre(T.rect(3.0, 4.3, T.w - 3.0, 6.3, 0.3), "#17181a", 1, haut=-0.3, rond=0.1); [T.mettre(np.maximum(np.abs(T.t - y) - 0.10, T.rect(3.1, 4.3, T.w - 3.1, 6.3)), "#7d7a70", 1) for y in (4.8, 5.4, 6.0)]; coulures(T, ((3.4, 6.3), (T.w - 3.4, 6.3)), g=3334, long=1.8)
@@ -227,6 +226,7 @@ def _par(p):
 @meuble("traineau", (1, 1, 1), D=6, matiere="bois")
 def traineau(o):
     """Traîneau de charge : patins de frêne cintrés ferrés, ridelles lacées, bâche sanglée, jerrican, pelle."""
+    sobre(o)
     bo, bf = bois_n("#a97a48", "#74502c", 3421, "s", 0.45), nomme("patin_b", lambda T: (bois(T, "#8d6238", "#5d3e22", 3422, "s", 0, 0.7, 0.45), T.mettre(T.h_ - T.t - 0.26, "#9ba1a4", 1, haut=0.1) if abs(T.n[0]) > 0.7 else None)); fe = nomme("fer_tr", lambda T: matiere(T, "MetalPlates010", "#7f868a", 20.0, 1.1, 0.4, 1.0, 0.5)); cu = nomme("lien", lambda T: (corde_tex(T, "#a88f62", 3423, 0.5)))
     for x in (3.0, 13.0):
         P = [(x, 4.6, 30.0), (x, 2.2, 28.6), (x, 0.7, 26.0), (x, 0.55, 3.0)]
@@ -296,35 +296,39 @@ def rayures_toit(T):
 # ------------------------------------------------------------------------------------------------ auto tamponneuse
 @meuble("auto_tamponneuse", (1, 1, 1), D=6, matiere="metal")
 def auto_tamponneuse(o):
-    """Auto tamponneuse : coque pailletée à flammes, pare-chocs de caoutchouc, banquette deux tons, volant, perche et patin de contact."""
-    no, ch = caout(), alu("#c5c9cb", 3471)
+    """Auto tamponneuse : coque pailletée à flammes, pare-chocs de caoutchouc, banquette deux tons, volant, perche et patin de contact (autant de faces qu'avant)."""
+    sobre(o); no, ch = caout(), alu("#c5c9cb", 3471)
     def pail(T): laque_photo(T, "#c0261c", 3472, 0.0, large=0.3, brille=0.45, sauf="hbgd"); a = bruit3(T.P, 9.0, 3473, 1); T.c = mel(T.c, hexa("#f5b9a0"), 0.55 * (a > 0.86)); T.c = mel(T.c, hexa("#7d100c"), 0.4 * (a < 0.16))
-    def flammes(T):
-        pail(T); z = T.P[..., 2]; y = T.P[..., 1]; u = (z - 1) / 14; e = y - 4.4 - 1.5 * np.abs(((z / 3.6) % 1) - 0.5) * 2 * (0.4 + u) if abs(T.n[0]) > 0.5 else 9 + 0 * z; T.mettre(np.where(y > 3.0, e, 9), "#dfa324", 1, haut=0.03); T.mettre(np.abs(e) - 0.09, "#f3ead0", 0.95)
-    def bump(T): gomme(T, "#232528", 3474, 0.35); [T.mettre(np.abs(T.t - y) - 0.22, None, 1, haut=0.35, rond=0.2) for y in (0.8, 1.7, 2.6)]; T.mettre(np.abs(T.t - 1.7) - 0.13, "#d8d2c0", 0.9); ecailler(T, 0.35, 0.25, nu="Metal022", coul="#4a4b4c")
+    def flammes(T): pail(T); z, y = T.P[..., 2], T.P[..., 1]; e = y - 4.4 - 1.5 * np.abs(((z / 3.6) % 1) - 0.5) * 2 * (0.4 + (z - 1) / 14); T.mettre(np.where(y > 3.0, e, 9), "#dfa324", 1, haut=0.03); T.mettre(np.abs(e) - 0.09, "#f3ead0", 0.95); T.mettre(np.abs(y - 7.9) - 0.16, "#c5c9cb", 1, haut=0.25, rond=0.12, brillant=0.5) if T.w > 9 else None
+    def bump(T): gomme(T, "#232528", 3474, 0.35); [T.mettre(np.abs(T.t - y) - 0.22, None, 1, haut=0.35, rond=0.2) for y in (0.7, 1.7, 2.7)]; T.mettre(np.abs(T.t - 1.7) - 0.13, "#d8d2c0", 0.9)
     O_ = lambda m, c, y: [(m + c, y, m), (16 - m - c, y, m), (16 - m, y, m + c), (16 - m, y, 16 - m - c), (16 - m - c, y, 16 - m), (m + c, y, 16 - m), (m, y, 16 - m - c), (m, y, m + c)]
-    fuseau(o, [O_(-0.4, 3.0, 0.3), O_(-1.0, 3.0, 1.0), O_(-1.0, 3.0, 3.0), O_(-0.4, 3.0, 3.6)], _par(lambda i, k: bump if i == 1 else no), "bump", 5); o.bouchon(O_(-0.4, 3.0, 3.6), no, "dessus_b", 3)
-    C_ = lambda z, w, y1, r=1.4: cadre_arrondi(8 - w, 8 + w, 3.2, y1, r, z)
-    # capot avant, côtés, dossier arrière
+    fuseau(o, [O_(-0.8, 3.0, 3.6), O_(-0.8, 3.0, 0.2)], bump, "bump", 5); o.bouchon(O_(-0.8, 3.0, 3.6), no, "dessus_b", 3)
+    # coque : flancs d'une pièce, capot plongeant, nez, dossier
     def nez(T): pail(T); w = T.w; [phare(T, x, T.h_ * 0.50, 0.95) for x in (1.9, w - 1.9)]; d = T.rect(3.6, 0.7, w - 3.6, T.h_ - 0.6, 0.3); T.mettre(d, "#141516", 1, haut=-0.2); [T.mettre(np.maximum(np.abs(T.s - x) - 0.14, d + 0.1), "#c5c9cb", 1, haut=0.2, rond=0.1) for x in np.arange(4.1, w - 3.7, 0.62)]
-    def dessus_c(T): pail(T); d = T.disque(T.w / 2, T.h_ * 0.52, 1.75); T.mettre(np.abs(T.s - T.w / 2) - 1.0, "#dfa324", 1); T.mettre(d, "#efe8d4", 1, haut=0.05); T.mettre(np.abs(d + 0.22) - 0.11, "#23262a", 1); T.texte("7", T.w / 2, T.h_ * 0.52, 2.2, "#23262a", force=0.95)
-    fuseau(o, [C_(9.4, 7.3, 9.0), C_(13.4, 7.1, 8.0), C_(16.2, 5.6, 5.9, 1.0)], _par(lambda i, k: dessus_c if (k == 0 and i == 0) else (flammes if k in (2, 6) else pail)), "capot_a", 6, sauf=(4,), bouts=(None, nez)); o.plan([(15.2, 8.9, 9.5), (0.8, 8.9, 9.5), (0.8, 3.6, 9.5), (15.2, 3.6, 9.5)], nomme("tab_a", lambda T: (plastique(T, "#23262a", 3475, 0.3), cadran(T, T.w / 2, 1.6, 1.0, 0.4), etiquette(T, 2.0, 1.0, 5.0, 3.0, "#d9b32a", None, g=3476, nb=0.36))), D=6)
-    for a, b in ((0.7, 2.8), (13.2, 15.3)): o.coussin((a, 3.4, 1.6), (b, 8.0, 10.0), flammes, 0.8, "gdr", D=6, cle="cote_a", bas=0.0)
-    o.coussin((0.7, 3.4, -0.4), (15.3, 11.6, 2.6), nomme("dos_a", lambda T: (pail(T), T.mettre(np.abs(T.t - T.h_ * 0.62) - 0.75, "#dfa324", 1) if T.w > 5 else None, T.texte("7", T.w / 2 - 3.4, 2.2, 2.6, "#efe8d4", force=0.95) if T.w > 10 and T.n[2] < -0.5 and T.h_ > 4 else None, [phare(T, x, 1.6, 0.6, "#e04a34") for x in (1.7, T.w - 1.7)] if T.w > 10 and T.n[2] < -0.5 and T.h_ > 4 else None)), 1.0, "agdr", D=6, cle="arriere_a")
-    ve = nomme("skai_a", lambda T: (vinyle(T, "#26282c", 3478, 1.9), T.mettre(np.abs(T.s - T.w / 2) - 2.6, "#d8d0ba", 1) if T.w > 6 else None, T.h.__iadd__(0.0))); o.coussin((2.8, 4.0, 2.4), (13.2, 6.0, 8.0), ve, 0.7, "a", D=5, cle="assise_a"); o.coussin((2.8, 6.0, 2.2), (13.2, 11.0, 3.8), ve, 0.6, "a", D=5, cle="dossier_a")
-    tube(o, (8, 6.6, 9.6), (8, 8.4, 7.6), 0.35, no, 5, 4)
-    with o.place(8, 8.6, 7.4, rx=-46): volant(o, (0, 0, 0), 1.9, no, 10, 0.45, 3, (0, 0, 1))
-    [tube(o, (x, 8.0, 2.6), (x, 8.2, 9.2), 0.22, ch, 5, 4, cle="jonc_a") for x in (1.7, 14.3)]
-    # perche
-    tube(o, (8, 6.0, -0.2), (8, 30.0, -0.2), 0.42, ch, 7, 4, cle="perche"); o.cylindre((8, 11.4, -0.2), (0, 1, 0), [(0.7, 1.4), (0.9, 0)], 7, no, D=4, haut=no); o.cylindre((8, 28.4, -0.2), (0, 1, 0), [(0.7, 1.4), (0.7, 0)], 7, no, D=4, haut=no, bas=no); la = nomme("patin", lambda T: matiere(T, "MetalPlates010", "#a07840", 16.0, 1.0, 0.3, 1.0, 0.5))
-    for a, b in (((8, 30.0, -0.2), (8, 31.4, 1.4)), ((8, 31.4, 1.4), (8, 31.8, 3.4))): o.barre(a, b, 1.8, 0.35, la, "ahrbgd", D=4, cle="patin")
-    o.solide((-1, 0, -1, 17, 8, 17), (7.5, 8, -0.7, 8.5, 32, 0.3))
+    def dessus_c(T): pail(T); d = T.disque(T.w / 2, T.h_ * 0.50, 1.75); T.mettre(np.abs(T.s - T.w / 2) - 1.0, "#dfa324", 1); T.mettre(d, "#efe8d4", 1, haut=0.05); T.mettre(np.abs(d + 0.22) - 0.11, "#23262a", 1); T.texte("7", T.w / 2, T.h_ * 0.50, 2.2, "#23262a", force=0.95)
+    X = lambda s, w: 8 + s * w; P = [(-0.2, 11.4, 7.2), (2.8, 11.4, 7.2), (3.0, 8.2, 7.3), (9.6, 8.6, 7.3), (13.6, 7.6, 7.0), (16.2, 5.6, 5.8)]                       # z, hauteur, demi-largeur
+    for i in range(5):
+        (z0, y0, w0), (z1, y1, w1) = P[i], P[i + 1]
+        if i == 1: continue
+        for s in (-1, 1): dehors(o, [(X(s, w0), y0, z0), (X(s, w1), y1, z1), (X(s, w1), 3.4, z1), (X(s, w0), 3.4, z0)], (8, 5, (z0 + z1) / 2), flammes, ("flanc_a", i), 6)
+        if i in (0, 3, 4): dehors(o, [(X(-1, w0), y0, z0), (X(1, w0), y0, z0), (X(1, w1), y1, z1), (X(-1, w1), y1, z1)], (8, 0, (z0 + z1) / 2), {0: nomme("haut_d", lambda T: (pail(T), T.mettre(np.abs(T.t - T.h_ / 2) - 0.75, "#dfa324", 1))), 3: dessus_c, 4: pail}[i], ("dessus_a", i), 6)
+    dehors(o, [(X(-1, 5.8), 5.6, 16.2), (X(1, 5.8), 5.6, 16.2), (X(1, 5.8), 3.4, 16.2), (X(-1, 5.8), 3.4, 16.2)], (8, 5, 8), nez, "nez_a", 7)
+    def arr(T): pail(T); T.mettre(np.abs(T.t - T.h_ * 0.62) - 0.75, "#dfa324", 1); T.texte("7", T.w / 2 - 3.6, 2.3, 2.6, "#efe8d4", force=0.95); [phare(T, x, 2.0, 0.65, "#e04a34") for x in (1.7, T.w - 1.7)]
+    dehors(o, [(X(-1, 7.2), 11.4, -0.2), (X(1, 7.2), 11.4, -0.2), (X(1, 7.2), 3.4, -0.2), (X(-1, 7.2), 3.4, -0.2)], (8, 5, 8), arr, "arr_a", 6)
+    # habitacle : banquette, flancs intérieurs, tableau de bord
+    ve = nomme("skai_a", lambda T: (vinyle(T, "#26282c", 3478, 1.9), T.mettre(np.abs(T.s - T.w / 2) - 2.6, "#d8d0ba", 1), T.c.__imul__((0.72 + 0.28 * (np.abs((T.s / 1.9) % 1 - 0.5) < 0.42))[..., None]))); no_i = nomme("ded_a", lambda T: (T.fond("#2a2c30"), T.ombre_bord(0.4, 1.5)))
+    o.plan([(0.8, 11.4, 2.8), (15.2, 11.4, 2.8), (14.0, 6.0, 4.2), (2.0, 6.0, 4.2)], ve, "dossier_a", 5); o.plan([(2.0, 6.0, 4.2), (14.0, 6.0, 4.2), (14.0, 5.6, 8.4), (2.0, 5.6, 8.4)], ve, "assise_a", 5)
+    for s in (-1, 1): dehors(o, [(X(s, 7.0), 8.2, 3.0), (X(s, 7.0), 8.6, 9.6), (X(s, 6.2), 4.0, 9.6), (X(s, 6.2), 4.0, 3.0)], (8 + s * 20, 6, 6), no_i, ("int_a", s), 3); o.plan([(X(s, 7.3), 8.2, 3.0), (X(s, 7.3), 8.6, 9.6), (X(s, 7.0), 8.6, 9.6), (X(s, 7.0), 8.2, 3.0)][::-s], ch, ("jonc_a", s), 4)
+    o.plan([(15.2, 8.6, 9.6), (0.8, 8.6, 9.6), (0.8, 4.0, 9.6), (15.2, 4.0, 9.6)], nomme("tab_a", lambda T: (plastique(T, "#23262a", 3475, 0.3), cadran(T, T.w / 2 + 3, 1.6, 1.0, 0.4), etiquette(T, 2.0, 1.0, 5.0, 3.0, "#d9b32a", None, g=3476, nb=0.36))), D=6)
+    with o.place(8, 8.4, 7.6, rx=-46): volant(o, (0, 0, 0), 1.9, no, 10, 0.45, 3, (0, 0, 1))
+    tube(o, (8, 8.6, -0.5), (8, 30.0, -0.5), 0.42, ch, 4, 4, cle="perche"); la = nomme("patin", lambda T: matiere(T, "MetalPlates010", "#a07840", 16.0, 1.0, 0.3, 1.0, 0.5)); o.barre((8, 29.8, -0.6), (8, 31.7, 3.0), 1.8, 0.5, la, "ahrb", D=4, cle="patin"); o.solide((-1, 0, -1, 17, 8, 17), (7.5, 8, -0.7, 8.5, 32, 0.3))
 
 
 # ------------------------------------------------------------------------------------------------ cheval de manège
 @meuble("cheval_carrousel", (1, 1, 1), D=7, matiere="bois")
 def cheval_carrousel(o):
     """Cheval de bois au galop : corps sculpté laqué ivoire, crinière et queue dorées, selle rouge à galons, harnais bleu à cabochons, barre torsadée."""
+    sobre(o, 3, 4, 6, 8, seuil=0.32)
     def ivoire(T): T.fond("#e8dfca"); T.c = mel(T.c, hexa("#c9a893"), 0.35 * lisse(0.45, 0.8, bruit3(T.P, 0.45, 3481, 3))); T.c = mel(T.c, hexa("#9b9187"), 0.35 * lisse(7.4, 5.4, T.P[..., 1])); T.grain(0.05, 5.0, 3482, 3); craq = np.abs(bruit3(T.P, 2.6, 3483, 3) - 0.5); T.c = mel(T.c, hexa("#7a6a55"), 0.45 * lisse(0.018, 0.0, craq)); T.b += 0.35
     def dore(T): T.fond("#cf9c36"); w = T.s + 0.5 * np.sin(T.t * 1.1) + 0.35 * bruit3(T.P, 0.7, 3484, 3); q = np.abs(np.sin(w * 2.6)); T.c *= (0.82 + 0.24 * q)[..., None]; T.h += 0.12 * q; T.b += 0.35
     bleu = nomme("bleu_ch", lambda T: (laque_photo(T, "#234f8f", 3485, 0.2, large=0.25), T.mettre(np.abs(np.minimum(T.s, T.w - T.s) - 0.14) - 0.09, "#d3a638", 0.9))); iv, do = nomme("ivoire", ivoire), nomme("dore", dore)
@@ -342,16 +346,16 @@ def cheval_carrousel(o):
     def face_(T):
         iv(T); P = T.P; z, y = P[..., 2], P[..., 1]; m = lambda c, r, co, k=1.0, h=0.0: T.mettre(np.where(np.abs(T.n[0]) > 0.35, np.hypot(z - c[1], y - c[0]) - r, 9), co, k, haut=h, rond=0.1); m((14.6, 17.9), 0.46, "#6d4a35", 0.8, -0.2); m((14.6, 17.9), 0.32, "#17120f", 1, 0.2); m((14.72, 18.0), 0.09, "#ffffff", 1); m((12.6, 21.0), 0.26, "#8c4a40", 0.95, -0.2)
         d = lambda a, b: np.abs((z - a) * 0.80 + (y - b) * -0.60) - 0.20; [T.mettre(d(a, b), "#234f8f", 1, haut=0.12, rond=0.08) for a, b in ((19.9, 13.0), (17.2, 14.6))]; T.c = mel(T.c, hexa("#c98f80"), 0.5 * lisse(20.6, 21.6, z))
-    tete = [A_((8, 14.8, 16.6), (0, -0.35, 1), 1.0, 1.3), A_((8, 14.4, 18.0), (0, -0.55, 0.85), 1.05, 1.35), A_((8, 13.2, 19.9), (0, -0.6, 0.8), 0.78, 0.95), A_((8, 12.2, 21.4), (0, -0.6, 0.8), 0.72, 0.80)]; fuseau(o, tete, face_, "tete_ch", 7, bouts=(iv, face_))
+    tete = [A_((8, 14.8, 16.6), (0, -0.35, 1), 1.0, 1.3), A_((8, 14.4, 18.0), (0, -0.55, 0.85), 1.05, 1.35), A_((8, 13.2, 19.9), (0, -0.6, 0.8), 0.78, 0.95), A_((8, 12.2, 21.4), (0, -0.6, 0.8), 0.72, 0.80)]; fuseau(o, tete, face_, "tete_ch", 7, bouts=(None, face_))
     for s in (-1, 1): a = np.array([8 + s * 0.6, 15.6, 16.8]); q = [a + [0, 1.5, -0.2]] * 2 + [a + [s * 0.35, 0, 0.35], a + [-s * 0.25, 0, -0.35]]; dehors(o, [a + [0.05, 1.5, -0.2], a + [-0.05, 1.5, -0.2], a + [-s * 0.3 * s, 0, 0.35], a + [s * 0.3 * s, 0, 0.35]], a + [0, 0.5, -2], iv, ("oreille", s), 6, double=True)
-    cr = [_anneau((8, y, z), (0, 0.75, 0.55), a, b, 6, (0, 1, -1)) for y, z, a, b in ((15.9, 15.6, 0.35, 0.5), (15.0, 15.0, 0.75, 1.1), (13.0, 13.2, 0.8, 1.2), (11.6, 11.6, 0.4, 0.6))]; fuseau(o, cr, do, "criniere", 6, bouts=(do, do))
+    cr = [_anneau((8, y, z), (0, 0.75, 0.55), a, b, 4, (0, 1, -1)) for y, z, a, b in ((15.9, 15.6, 0.35, 0.5), (15.0, 15.0, 0.75, 1.1), (13.0, 13.2, 0.8, 1.2), (11.6, 11.6, 0.4, 0.6))]; fuseau(o, cr, do, "criniere", 6, bouts=(do, do))
     for s in (-1, 1): percee(o, [(8 + s * 1.35, 14.8, 14.4), (8 + s * 1.35, 13.8, 17.4), (8 + s * 1.95, 10.6, 15.8), (8 + s * 1.95, 11.2, 12.8)][::s], nomme("meches%d" % s, lambda T: (dore(T), T.a.__imul__((T.t < T.h_ * (0.72 + 0.28 * np.abs(np.sin(T.s * 2.3 + 0.6)))) & (T.t > 0.0)))), ("meches", s), 7)
     # queue
-    qu = [_anneau(c, d, r, r, 6, (0, 1, 0.01)) for c, d, r in (((8, 10.0, 0.6), (0, 0.4, -1), 0.5), ((8, 9.6, -0.6), (0, -0.7, -0.7), 0.95), ((8, 7.4, -1.0), (0, -1, 0.05), 0.9), ((8, 5.2, -0.4), (0, -1, 0.3), 0.25))]; fuseau(o, qu, do, "queue_ch", 6, bouts=(None, do))
+    qu = [_anneau(c, d, r, r, 4, (0, 1, 0.01)) for c, d, r in (((8, 10.0, 0.6), (0, 0.4, -1), 0.5), ((8, 9.6, -0.6), (0, -0.7, -0.7), 0.95), ((8, 7.4, -1.0), (0, -1, 0.05), 0.9), ((8, 5.2, -0.4), (0, -1, 0.3), 0.25))]; fuseau(o, qu, do, "queue_ch", 6, bouts=(None, do))
     # jambes au galop
     sab = nomme("sabot", lambda T: (T.fond("#8c6a2a"), T.c.__imul__((0.7 + 0.5 * bruit3(T.P, 1.2, 3488, 3))[..., None]), T.b.__iadd__(0.4)))
     for s, L in ((-1, [((6.9, 7.6, 12.6), 1.15), ((6.4, 5.2, 15.8), 0.72), ((6.2, 2.6, 14.6), 0.55), ((6.2, 1.9, 13.6), 0.72)]), (1, [((9.1, 7.6, 12.6), 1.15), ((9.6, 4.4, 14.6), 0.72), ((9.8, 2.6, 17.2), 0.55), ((9.8, 2.2, 18.2), 0.72)]), (-1, [((6.8, 7.8, 3.0), 1.35), ((6.3, 4.8, 1.6), 0.80), ((6.2, 3.4, -0.6), 0.58), ((6.2, 2.6, -1.0), 0.72)]), (1, [((9.2, 7.8, 3.0), 1.35), ((9.7, 4.6, 4.0), 0.80), ((9.8, 2.6, 1.6), 0.58), ((9.8, 1.8, 1.4), 0.72)])):
-        P = [np.array(c, float) for c, _ in L]; R = [_anneau(P[i], P[min(i + 1, 3)] - P[max(i - 1, 0)], r, r, 6, (0, 0, 1) if i else (0, 0, 1)) for i, (_, r) in enumerate(L)]; fuseau(o, R[:3], iv, ("jambe", s, L[0][0][2]), 5); d = P[3] - P[2]; fuseau(o, [R[2], R[3], _anneau(P[3] + d / np.linalg.norm(d) * 0.7, d, 0.85, 0.85, 6, (0, 0, 1))], sab, "sabot_ch", 6, bouts=(None, sab))
+        P = [np.array(c, float) for c, _ in L]; R = [_anneau(P[i], P[min(i + 1, 3)] - P[max(i - 1, 0)], r * 1.12, r * 1.12, 4, (0, 0, 1)) for i, (_, r) in enumerate(L)]; fuseau(o, R[:3], iv, ("jambe", s, L[0][0][2]), 5); d = P[3] - P[2]; fuseau(o, [R[2], _anneau(P[3] + d / np.linalg.norm(d) * 0.7, d, 0.95, 0.95, 4, (0, 0, 1))], sab, "sabot_ch", 6, bouts=(None, sab))
     def torsade(T): T.fond("#c99f48"); q = (T.t * 0.5 + np.arctan2(T.P[..., 2] - 8, T.P[..., 0] - 8) / (2 * math.pi)) % 1; T.c *= (0.55 + 0.65 * np.abs(np.sin(q * math.pi)) ** 0.7)[..., None]; T.c = mel(T.c, hexa("#f3dc9a"), 0.55 * lisse(0.12, 0.0, np.abs(q - 0.4))); T.b += 0.4
     tube(o, (8, 0, 8), (8, 16, 8), 0.62, torsade, 8, 5, cle="barre_ch"); o.solide((5, 5, 0, 11, 12, 15), (7, 0, 7, 9, 16, 9), (7, 11, 13, 9, 16, 21))
 
@@ -368,6 +372,7 @@ def _anneau(c, d, a, b, n, up):
 @meuble("groupe_electrogene_polaire", (1, 1, 1), D=6, matiere="metal")
 def groupe_electrogene(o):
     """Groupe électrogène capoté : tôle jaune à persiennes, pupitre sous volet, prises et câble, berceau d'acier à passages de fourches, échappement à clapet, givre au pied."""
+    sobre(o)
     ja, gr, no, al = laque("#cf9a20", 3491, 0.42), laque("#3a3f44", 3492, 0.42), caout(), alu()
     def ber(T): gr(T); [T.mettre(T.rect(x - 1.4, 0.45, x + 1.4, 1.35, 0.15), "#0f1011", 1, haut=-0.4) for x in (T.w * 0.25, T.w * 0.75)] if T.w > 8 else None; T.c = mel(T.c, hexa("#dfe6ea"), 0.7 * lisse(1.2, 0.2, T.h_ - T.t + 1.2 * (bruit3(T.P, 0.9, 3493, 3) - 0.6)))
     o.boite((1.0, 0, 2.0), (15.0, 1.9, 14.0), ber, "agdrh", D=5, rond=0.2, cle="berceau_g")

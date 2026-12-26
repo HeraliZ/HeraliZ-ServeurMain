@@ -1,7 +1,7 @@
 """Objets d'avant le 23/12 refaits, premier lot : chaises et tables, voie de mine, balustrade, lampes, projecteurs, toits. Identifiants, états, place et
 collisions d'origine (fabriquer_objets.py écrit les modèles). Même repère que les autres : x à droite, y en haut, avant vers celui qui regarde (z)."""
 from outils_rue2 import *
-from photos import bois, peinture, tole, fonte, acier, ecailler  # vraies matières (photos.py)  # noqa: E402
+from photos import bois, peinture, tole, fonte, acier, ecailler, coulures, boulon  # vraies matières (photos.py)  # noqa: E402
 
 
 def bois_n(clair, fonce, g, sens="s", use=0.35, planches=0, sale=0.0):
@@ -213,15 +213,12 @@ def barriere_cote(o):
 # ------------------------------------------------------------------------------------------------ lampes
 @meuble("lampe_urgence", (1, 1, 1), matiere="metal", lumiere=11)
 def lampe_urgence(o):
-    """Hublot de secours au plafond : embase d'acier, verre rouge allumé, panier de protection."""
+    """Hublot de secours au plafond : embase d'acier, verre rouge allumé derrière son panier (peint sur le verre : autant de faces qu'avant)."""
     e = nomme("embase", avec(fonte, "#4a4f52", 1391, 0.25))
-    def rouge(T): T.c = mel(hexa("#ff7a5c"), hexa("#b81c12"), lisse(0.0, 1.0, np.abs(T.t / T.h_ - 0.45) * 1.7)); T.g[:] = 1
-    def fond_(T): d = np.hypot(T.s - T.w / 2, T.t - T.h_ / 2) / (T.w / 2); T.c = mel(hexa("#ff9a78"), hexa("#c22116"), lisse(0.1, 1.0, d)); T.g[:] = 1
-    o.boite((4.2, 14.6, 4.2), (11.8, 16.0, 11.8), e, "agdrb", D=4, rond=0.25); o.cylindre((8, 11.4, 8), (0, 1, 0), [(2.7, 3.2), (2.7, 0.9), (1.7, 0)], 8, rouge, D=4, bas=fond_, lum=True, cle="verre")
-    def panier(T): e(T); x = np.abs((T.s / T.w) - 0.5) * T.w; d = np.minimum(np.minimum(np.abs(T.t - 1.5), np.abs(T.t - T.h_ + 0.28)) - 0.24, T.w / 2 - x - 0.24); T.a = np.where(d < 0, 1.0, 0.0)
-    n = len(o.faces); o.cylindre((8, 10.8, 8), (0, 1, 0), [(3.35, 3.8), (3.35, 0)], 6, panier, D=5, double=True, cle="panier"); [ajouree(f) for f in o.faces[n:]]
-    def croix(T): e(T); u, v = T.s - T.w / 2, T.t - T.h_ / 2; r = np.hypot(u, v); d = np.minimum(np.minimum(np.abs(u), np.abs(v)) - 0.24, np.abs(r - 3.1) - 0.24); T.a = np.where((d < 0) & (r < 3.35), 1.0, 0.0)
-    ajouree(o.plan([(4.65, 10.8, 11.35), (11.35, 10.8, 11.35), (11.35, 10.8, 4.65), (4.65, 10.8, 4.65)], croix, D=5, double=True)); o.solide((4, 10.5, 4, 12, 16, 12))
+    def barreaux(T, d): av, g = T.c.copy(), T.g.copy(); e(T); k = d < 0; om = np.clip(1 - np.maximum(d, 0) / 0.35, 0, 1); T.c = np.where(k[..., None], T.c * 1.1, av * (1 - 0.35 * om)[..., None]); T.g = np.where(k, 0.0, g); T.h += 0.3 * k
+    def rouge(T): T.c = mel(hexa("#ff7a5c"), hexa("#b81c12"), lisse(0.0, 1.0, np.abs(T.t / T.h_ - 0.45) * 1.7)); T.g[:] = 1; barreaux(T, np.minimum(np.minimum(np.minimum(T.s, T.w - T.s) - 0.20, np.abs(T.t - 0.22) - 0.22), np.abs(T.t - T.h_ + 0.25) - 0.25))
+    def fond_(T): u, v = T.s - T.w / 2, T.t - T.h_ / 2; r = np.hypot(u, v); T.c = mel(hexa("#ff9a78"), hexa("#c22116"), lisse(0.1, 1.0, r / (T.w / 2))); T.g[:] = 1; barreaux(T, np.minimum(np.minimum(np.abs(u), np.abs(v)) - 0.22, np.minimum(np.abs(r - 1.5) - 0.2, T.w / 2 * 0.90 - r)))
+    o.boite((4.2, 14.6, 4.2), (11.8, 16.0, 11.8), e, "agdrb", D=4, rond=0.25); o.cylindre((8, 10.8, 8), (0, 1, 0), [(3.3, 3.8), (3.0, 0)], 6, rouge, D=5, bas=fond_, lum=True, cle="verre"); o.solide((4, 10.5, 4, 12, 16, 12))
 
 
 def lampe_mineur(o, y):
@@ -344,6 +341,7 @@ def ailettes_clim(p, m=1.2, pas=0.62):
 @meuble("grand_groupe_ventilation", (2, 1, 2), matiere="metal")
 def grand_groupe(o):
     """Gros climatiseur de toit : deux échangeurs, grand ventilateur, trappe de service, tuyaux et boîtier électrique."""
+    sobre(o)
     t = tole_clim("#8f9590", 1421); so = nomme("socle_c", avec(fonte, "#54585a", 1422, 0.4)); x0, x1, z0, z1 = 1.2, 30.8, 1.2, 30.8
     for z in (2.6, 27.0): o.boite((0.6, 0, z), (31.4, 1.2, z + 2.4), so, "agdhr", D=2.5, cle="longeron")
     def avant(T): t(T); T.mettre(np.abs(T.s - T.w * 0.62) - 0.08, "#2d3233", 0.7); ailettes = T.rect(1.3, 1.4, T.w * 0.58, T.h_ - 1.4, 0.2); q = np.abs((T.s / 0.62) % 1 - 0.5); T.c = mel(T.c, hexa("#24282a") * (1 + 1.5 * (q < 0.22))[..., None], T.m(ailettes)); T.h -= 0.35 * lisse(0, 0.3, -ailettes); T.mettre(np.abs(ailettes) - 0.09, "#101213", 0.7); plaque(T, T.w * 0.68, 2.2, T.w * 0.84, 4.8, 1423); danger(T, T.w * 0.91, 3.6, 2.2); persiennes(T, T.w * 0.68, 7.4, T.w * 0.92, T.h_ - 1.4, 0.8)
@@ -357,7 +355,7 @@ def grand_groupe(o):
 
 @meuble("groupe_ventilation", (1, 1, 1), matiere="metal")
 def groupe_ventilation(o):
-    t = tole_clim("#8f9590", 1421); so = nomme("socle_c", avec(fonte, "#54585a", 1422, 0.4)); [o.boite((0.8, 0, z), (15.2, 1.0, z + 1.8), so, "agdhr", D=2.5, cle="longeron") for z in (1.8, 12.4)]
+    t = tole_clim("#8f9590", 1421); so = nomme("socle_c", avec(fonte, "#54585a", 1422, 0.4)); o.boite((0.8, 0, 1.8), (15.2, 1.0, 3.6), so, "agd", D=2.5, cle="longeron"); o.boite((0.8, 0, 12.4), (15.2, 1.0, 14.2), so, "agd", D=2.5, cle="longeron")
     a = ailettes_clim(t, 1.0); o.boite((1.0, 1.0, 1.0), (15.0, 12.4, 15.0), a, "agdr", D=3.5, cle="corps")
     def toit(T): t(T); ventilo(T, T.w / 2, T.h_ / 2, 5.6, 5)
     o.boite((0.7, 12.4, 0.7), (15.3, 13.2, 15.3), t, "agdr", D=3.5, h=(toit, {"D": 4}), cle="toit"); o.solide((1, 0, 1, 15, 13, 15))
@@ -392,26 +390,24 @@ def antenne_parabolique(o):
 # ------------------------------------------------------------------------------------------------ défense et échafaudage
 @meuble("herisson", (1, 1, 1), matiere="metal")
 def herisson(o):
-    """Hérisson tchèque : trois profilés en I croisés, goussets boulonnés, bouts sciés."""
-    ac = nomme("profile", lambda T: (fonte(T, "#54524e", 1451, 0.45), T.usure("#8a5a38", 0.7, 0.30, 1452, 1.2)))
-    def ame(T): ac(T); T.c *= 0.72; [T.mettre(T.disque(x, T.h_ / 2, 0.28), "#1a1a1a", 0.9) for x in (3.0, T.w - 3.0)]; T.c = mel(T.c, hexa("#26282a"), 0.35 * np.exp(-np.minimum(T.t, T.h_ - T.t) / 0.3))
-    def bout(T): ac(T); d = np.minimum(np.minimum(T.t, T.h_ - T.t) - 0.42, np.abs(T.s - T.w / 2) - 0.25); T.a = np.where(d < 0, 1.0, 0.0); T.c = mel(T.c, hexa("#8b8880"), 0.4)
-    L = 11.6; s = 1.15
+    """Hérisson tchèque : trois profilés en I croisés, goussets boulonnés, bouts sciés ; l'âme creuse est peinte (six faces par profilé, comme avant)."""
+    ac = nomme("profile", lambda T: (fonte(T, "#5e5a54", 1451, 0.45), T.usure("#8a5a38", 0.7, 0.30, 1452, 1.2)))
+    def ame(T): ac(T); e = np.minimum(T.t, T.h_ - T.t) - 0.50; k = lisse(-0.02, 0.06, e); T.c *= (1 - 0.48 * k)[..., None]; T.c *= (1 - 0.45 * np.exp(-np.maximum(T.t - 0.5, 0) / 0.35) * k)[..., None]; T.mettre(np.abs(e) - 0.07, "#a39a8c", 0.45, haut=0.1); T.h -= 0.6 * k; [T.mettre(T.disque(x, T.h_ / 2, 0.30), "#121212", 0.95) for x in (2.2, T.w - 2.2)]; T.mettre(T.rect(T.w / 2 - 2.2, 0.5, T.w / 2 + 2.2, T.h_ - 0.5), "#4a4641", 0.8, haut=0.3); [boulon(T, T.w / 2 + x, T.h_ / 2, 0.26) for x in (-1.5, 1.5)]
+    def bout(T): ac(T); d = np.minimum(np.minimum(T.t, T.h_ - T.t) - 0.42, np.abs(T.s - T.w / 2) - 0.25); T.c = np.where((d < 0)[..., None], hexa("#8b8880") * 0.95, hexa("#141414"))
+    L = 11.6
     for i, u in enumerate(((1, 1, 1), (-1, 1, 1), (1, 1, -1))):
-        u = np.array(u, float) / math.sqrt(3); a = np.array([8, 7.4, 8]) + (np.array([1.3, 0, 0]), np.array([-0.6, 0, -1.2]), np.array([-0.6, 0, 1.2]))[i]; v = np.cross(u, [0, 1, 0]); v /= np.linalg.norm(v); w = np.cross(u, v); p0, p1 = a - u * L, a + u * L
-        with o.piece("profile"):
-            for q in (-1, 1): c = w * q * s; o.barre(p0 + c, p1 + c, 2 * s, 0.42, ac, "ahrb", haut=w * q, D=3.5, cle=("aile", q))
-            o.barre(p0, p1, 0.45, 2 * s - 0.4, ame, "ar", haut=w, D=3.5, cle="ame"); [o.plan([p + (-v * e - w) * s, p + (v * e - w) * s, p + (v * e + w) * s, p + (-v * e + w) * s], bout, ("bout", e), 4, double=False) for p, e in ((p0, 1), (p1, -1))]
+        u = np.array(u, float) / math.sqrt(3); a = np.array([8, 7.4, 8]) + (np.array([1.3, 0, 0]), np.array([-0.6, 0, -1.2]), np.array([-0.6, 0, 1.2]))[i]; v = np.cross(u, [0, 1, 0]); v /= np.linalg.norm(v); w = np.cross(u, v)
+        with o.piece("profile"): o.barre(a - u * L, a + u * L, 2.3, 2.7, ame, "ar", haut=w, D=4, cle="ame"); o.barre(a - u * L, a + u * L, 2.3, 2.7, ac, "hb", haut=w, D=4, cle="aile"); o.barre(a - u * L, a + u * L, 2.3, 2.7, bout, "gd", haut=w, D=5, cle="bout")
     o.solide((2, 0, 2, 14, 14, 14))
 
 
 @meuble("echaf_croix", (1, 1, 1), matiere="bois", sol=False)
 def echaf_croix(o):
     """Croix de deux chevrons, boulonnés au milieu (contre le devant de la case)."""
-    b = bois_n("#8a7350", "#5f4d33", 1461, "s", 0.5, 0, 0.2)
+    b = bois_n("#8a7350", "#5f4d33", 1461, "s", 0.5, 0, 0.2); av = nomme("chevron_a", lambda T: (b(T), boulon(T, T.w / 2, T.h_ / 2, 0.55), [T.mettre(T.disque(x, T.h_ / 2, 0.16), "#2a2622", 0.9) for x in (1.2, T.w - 1.2)]))
     for i, (a, z) in enumerate(((45, 14.0), (-45, 15.0))):
-        with o.place(8, 8, 0, rz=a): o.boite((-11.6, -0.95, z - 0.5), (11.6, 0.95, z + 0.5), b, "ahrbgd", D=3.5, cle="chevron")
-    o.cylindre((8, 8, 15.5), (0, 0, 1), [(0.7, 0.35), (0.7, 0)], 6, avec(fonte, "#5f6263", 1462, 0.3), D=5, haut=nomme("boulon", lambda T: (fonte(T, "#5f6263", 1462, 0.3), T.mettre(T.disque(T.w / 2, T.h_ / 2, 0.35), "#8b8e8d", 1, haut=0.1)))); o.solide((0, 0, 13.5, 16, 16, 15.5))
+        with o.place(8, 8, 0, rz=a): o.boite((-11.6, -0.95, z - 0.5), (11.6, 0.95, z + 0.5), b, "hbgd", D=3.5, cle="chevron", a=(av, {"D": 4, "cle": "chevron_f"}), r=(av, {"D": 4, "cle": "chevron_f"}))
+    o.solide((0, 0, 13.5, 16, 16, 15.5))
 
 
 # ------------------------------------------------------------------------------------------------ fût gelé, extincteur

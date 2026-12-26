@@ -45,12 +45,19 @@ def papier(T, base, g):
     T.fond(base); T.c *= (0.955 + 0.09 * per(T, g, 2, 3))[..., None]; T.c = mel(T.c, hexa("#b39a68"), 0.10 * lisse(0.45, 0.8, per(T, g + 1, 3, 3))); u, v = (T.s / 0.25) % 1, (T.t / 0.25) % 1; T.c *= (0.985 + 0.018 * np.sin(u * 2 * math.pi) + 0.012 * np.sin(v * 2 * math.pi))[..., None]; T.c *= (0.98 + 0.04 * per(T, g + 2, 32, 1))[..., None]
 
 
+# lés décollés : un contour par papier (points de la case), et le lambeau qui pend au bout
+LAMBEAUX = {6001: ([(6.9, 3.4), (8.0, 2.8), (9.1, 5.0), (8.7, 7.8), (9.6, 10.6), (8.0, 12.4), (7.0, 9.4), (5.9, 6.2)], [(7.6, 11.4), (9.8, 10.2), (10.6, 12.6), (9.7, 14.4), (8.3, 13.7)]),        # longue bande tirée vers le bas
+            6011: ([(3.4, 3.2), (12.6, 2.4), (11.0, 4.6), (9.4, 5.2), (7.9, 8.2), (6.8, 6.4), (5.2, 5.8)], [(6.6, 7.0), (8.6, 7.4), (8.3, 10.2), (7.3, 11.6), (6.4, 9.4)]),                                  # coin levé en large, finit en pointe
+            6021: ([(2.2, 9.2), (5.8, 7.6), (9.6, 8.6), (13.4, 7.2), (12.2, 9.8), (8.6, 10.8), (4.6, 11.4)], [(11.2, 9.4), (13.8, 7.8), (14.4, 9.8), (12.4, 11.6)]),                                      # griffure de travers
+            6031: ([(9.8, 2.0), (13.2, 3.4), (12.4, 8.0), (13.6, 12.6), (10.6, 13.8), (11.2, 9.6), (10.2, 6.2)], [(10.4, 12.8), (13.4, 12.2), (12.8, 14.7), (10.9, 14.9)])}                              # bord de lé décollé
+
+
 def dechirure(T, var, g):
-    """Variante rare : lambeau décollé qui pend, colle et plâtre dessous, ombre du papier roulé."""
+    """Variante rare : lé arraché, bord effrangé (fibres blanches), colle et plâtre dessous, lambeau qui pend ; une forme par papier."""
     if var == 1: T.c = mel(T.c, hexa("#a58a58"), 0.07 * lisse(0.50, 0.75, per(T, g + 30, 3, 3)) * coeur(T))
     if var != 2: return
-    x, y = T.s - 8.4, T.t - 8.0; q = per(T, g + 40, 6, 4) - 0.5; e = np.hypot(x / 1.9, (y + 0.7) / 3.0) + q * 0.75; e = np.minimum(e, np.hypot((x - 0.9) / 0.9, (y - 2.6) / 1.8) + q * 0.6); c = T.c.copy(); T.fond("#d3c8b0"); grain_per(T, "Concrete044D", 16.0, 0.5); T.c = mel(T.c, hexa("#b39f7a"), 0.35 * lisse(0.45, 0.7, per(T, g + 41, 8, 3))); k = lisse(1.0, 0.965, e)
-    T.c *= (1 - 0.22 * lisse(0.78, 0.99, e) * (y < 0.4) - 0.06 * lisse(0.85, 0.99, e))[..., None]; T.c = mel(c, T.c, k); T.c = mel(T.c, hexa("#efe7d2"), 0.9 * lisse(1.12 + q * 0.3, 1.09 + q * 0.3, e) * (1 - k)); T.h += 0.10 * lisse(1.12, 1.0, e) * (1 - k); f = T.poly([(7.2, 11.2), (9.6, 10.6), (9.9, 13.0), (8.9, 13.5), (7.6, 12.6)]); T.c *= (1 - 0.20 * lisse(0.7, 0.0, T.poly([(7.5, 11.6), (9.9, 11.0), (10.2, 13.4), (9.2, 13.9), (7.9, 13.0)])))[..., None]; T.mettre(f, "#e9e0c9", 1, haut=0.15, rond=0.3)
+    A, B = LAMBEAUX[g]; q, f = per(T, g + 40, 7, 4) - 0.5, per(T, g + 42, 26, 2) - 0.5; d = T.poly(A) + 3.0 * q + 0.55 * f; d = np.where(coeur(T, 1.4) > 0.3, d, 9); c = T.c.copy(); T.fond("#d3c8b0"); grain_per(T, "Concrete044D", 16.0, 0.5); T.c = mel(T.c, hexa("#b39f7a"), 0.45 * lisse(0.45, 0.65, per(T, g + 41, 9, 3))); T.c = mel(T.c, c, 0.55 * lisse(0.62, 0.66, per(T, g + 43, 10, 3)))
+    k = lisse(0.05, -0.05, d); T.c *= (1 - 0.18 * lisse(-0.45, 0.0, d))[..., None]; T.c = mel(c, T.c, k); fr = 0.34 + 0.9 * (f + 0.5) * (q + 0.5); T.c = mel(T.c, hexa("#efe8d6"), 0.85 * lisse(fr, fr - 0.10, d) * (1 - k)); e = T.poly(B) + 1.4 * q + 0.35 * f; e2 = np.roll(np.roll(e, int(0.35 * T.sy), 0), int(0.22 * T.sx), 1); T.c *= (1 - 0.30 * lisse(0.35, -0.2, e2) * (e > 0))[..., None]; T.mettre(e, "#e8dfc9", 1, haut=0.05, rond=0.4); T.c *= (1 - 0.10 * T.m(e) * lisse(0.4, 0.9, (T.s * 0.8 + T.t * 0.3) % 1.7))[..., None]
 
 
 def feuille(T, x, y, a, l, w, c, g=0.7):
@@ -187,12 +194,33 @@ def cabochons(T, var):
 
 
 # ------------------------------------------------------------------------------------------------ enduits et murs peints
+def fis_longue(T, g): fissure_(T, 3.2 + g % 5 * 0.5, 3.0, 0.75, 11.0, g + 5, 0.24, 0.05)
+
+
+def fis_marches(T, g):
+    """Suit les joints du mur dessous : une marche, une montée, une marche."""
+    x, y = 3.4, 11.6 - g % 4; s = 1 if g % 2 else -1
+    for l, a in ((2.6, 0.0), (1.8, -1.45), (3.2, 0.08), (1.6, -1.5), (2.0, 0.0)): a = a if s > 0 else -a; trait_(T, x, y, a, l, g); x += l * math.cos(a); y += l * math.sin(a)
+
+
+def trait_(T, x, y, a, l, g):
+    R = np.random.default_rng(int(g * 31 + x * 17 + y * 7)); d = np.full(T.s.shape, 9.0); n = max(3, int(l / 0.4)); P = [(x + l * math.cos(a) * i / n + (R.normal(0, 0.07) if 0 < i < n else 0), y + l * math.sin(a) * i / n + (R.normal(0, 0.07) if 0 < i < n else 0)) for i in range(n + 1)]
+    for (u, v), (w, z) in zip(P[:-1], P[1:]): d = np.minimum(d, T.trait(u, v, w, z))
+    T.c = mel(T.c, T.c * 0.45, 0.30 * lisse(0.11, 0.01, d)); T.h -= 0.04 * lisse(0.14, 0, d)
+
+
+def fis_cheveux(T, g): fissure_(T, 3.0, 5.0 + g % 3, 0.25, 3.4, g + 5, 0.2, 0.04); fissure_(T, 9.0, 9.6 - g % 3, 1.25, 3.8, g + 6, 0.2, 0.04)
+
+
+FISSURES = (fis_longue, fis_marches, fis_cheveux)
+
+
 def enduit(coul, g, grain=0.45, relief=0.5, taloche=1.0):
     """Enduit taloché : grain de sable, passes de taloche en arcs, teinte qui varie doucement ; fine fissure dans la variante rare."""
     def f(T, var):
         T.fond(coul); T.c *= (0.94 + 0.12 * per(T, g, 2, 3))[..., None]; grain_per(T, "Concrete044D", 20.0, grain); q = per(T, g + 1, 3, 3); T.h += relief * 0.10 * per(T, g + 2, 6, 4); a = np.sin((T.s * 0.6 + T.t * 0.35 + 5.0 * q) * 2 * math.pi / 1.6); T.c *= (1 + 0.030 * taloche * a * per(T, g + 3, 4, 2))[..., None]; T.h += 0.004 * taloche * a
         if var == 1: T.c = mel(T.c, T.c * 0.90, 0.6 * lisse(0.5, 0.75, per(T, g + 8, 4, 3)) * coeur(T))
-        if var == 2: fissure_(T, 5.0, 4.0, 1.05, 7.5, g + 5); fissure_(T, 7.6, 7.6, 0.2, 2.6, g + 6, 0.35)
+        if var == 2: FISSURES[g % 3](T, g)
     return f
 
 
@@ -217,7 +245,7 @@ def briques(T):
 BL, SA, BU, OC = enduit("#e4dfd0", 6151, 0.30, 0.35), enduit("#d3b884", 6161, 0.55, 0.5), enduit("#5580b0", 6171, 0.40, 0.45), enduit("#bd6f45", 6181, 0.45, 0.5)
 image("enduit_gris", 6)(enduit("#c4bcac", 6191, 0.55, 0.9)); image("enduit_terre", 6)(enduit("#a08a70", 6195, 0.60, 0.9))
 for _n, _p in (("enduit_blanc", BL), ("enduit_sable", SA), ("enduit_bleu", BU), ("enduit_ocre", OC)): image(_n, 6, 3, "")(_p)
-image("enduit_blanc_use", 6, 4, "")(use(BL, briques, 6210, "#cdc5b0")); image("enduit_sable_use", 6, 4, "")(use(SA, torchis, 6220, "#e0c998")); image("enduit_bleu_use", 6, 4, "")(use(BU, torchis, 6230, "#7fa3c8"))
+image("enduit_blanc_use", 6, 4, "")(use(BL, briques, 6210, "#cdc5b0")); image("enduit_sable_use", 6, 4, "")(use(SA, torchis, 6220, "#e0c998")); image("enduit_bleu_use", 6, 4, "")(use(BU, torchis, 6230, "#7fa3c8")); image("enduit_ocre_use", 6, 4, "")(use(OC, torchis, 6240, "#d79468"))
 
 
 @image("mur_prison", 6, 3, "")
@@ -235,8 +263,8 @@ def mur_prison_bas(T, var):
 
 
 # teinte moyenne d'avant : chaque image y est ramenée (la vue de loin et l'ambiance des pièces ne changent pas)
-TEINTES = {"lambris_blanc": "#cdcac1", "plafond_dalles": "#d3d2cc", "parquet_clair": "#a98860", "parquet_sombre": "#5f4431", "linoleum_gris": "#959797", "linoleum_vert": "#718771", "moquette_grise": "#5c616a", "carrelage_blanc": "#c9cbc6", "carrelage_damier": "#b4a793", "carrelage_vert": "#a1baae", "enduit_gris": "#cac4b9", "enduit_terre": "#a5937f", "enduit_blanc": "#e8e3d7", "enduit_sable": "#d4ba8e", "enduit_bleu": "#5882b6", "enduit_ocre": "#bf774e", "mur_prison": "#bab4a4", "mur_prison_bas": "#385343", "enduit_blanc_use": "#e8e3d7", "enduit_sable_use": "#d4ba8e", "enduit_bleu_use": "#5882b6"}
-POIDS = {"enduit_blanc": (6, 5, 1), "enduit_sable": (6, 5, 1), "enduit_bleu": (6, 5, 1), "enduit_ocre": (6, 5, 1), "enduit_blanc_use": (1, 1, 2, 2), "enduit_sable_use": (1, 1, 2, 2), "enduit_bleu_use": (1, 1, 2, 2), "mur_prison": (5, 2, 1), "mur_prison_bas": (5, 2, 1)}
+TEINTES = {"lambris_blanc": "#cdcac1", "plafond_dalles": "#d3d2cc", "parquet_clair": "#a98860", "parquet_sombre": "#5f4431", "linoleum_gris": "#959797", "linoleum_vert": "#718771", "moquette_grise": "#5c616a", "carrelage_blanc": "#c9cbc6", "carrelage_damier": "#b4a793", "carrelage_vert": "#a1baae", "enduit_gris": "#cac4b9", "enduit_terre": "#a5937f", "enduit_blanc": "#e8e3d7", "enduit_sable": "#d4ba8e", "enduit_bleu": "#5882b6", "enduit_ocre": "#bf774e", "mur_prison": "#bab4a4", "mur_prison_bas": "#385343", "enduit_blanc_use": "#e8e3d7", "enduit_ocre_use": "#bf754a", "enduit_sable_use": "#d4ba8e", "enduit_bleu_use": "#5882b6"}
+POIDS = {"enduit_blanc": (12, 12, 1), "enduit_sable": (12, 12, 1), "enduit_bleu": (12, 12, 1), "enduit_ocre": (12, 12, 1), "enduit_blanc_use": (1, 1, 2, 2), "enduit_sable_use": (1, 1, 2, 2), "enduit_bleu_use": (1, 1, 2, 2), "enduit_ocre_use": (1, 1, 2, 2), "mur_prison": (5, 2, 1), "mur_prison_bas": (5, 2, 1)}
 
 
 def main():

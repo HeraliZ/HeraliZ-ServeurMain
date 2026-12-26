@@ -6,7 +6,7 @@
  "shade_quads": true,
  "emissive_ambient": true,
  "ambientocclusion": false,
- "render_type": "minecraft:cutout_mipped",
+ "render_type": "minecraft:solid",
  "textures": {
   "particle": "minecraft:block/iron_block"
  },
@@ -18,8 +18,8 @@
     0
    ],
    "translation": [
-    -0.776,
-    0.768,
+    -0.777,
+    0.769,
     0.291
    ],
    "scale": [
@@ -69,7 +69,7 @@
     0
    ],
    "translation": [
-    -0.394,
+    -0.395,
     2.348,
     0.149
    ],
@@ -86,7 +86,7 @@
     0
    ],
    "translation": [
-    -0.394,
+    -0.395,
     2.348,
     0.149
    ],

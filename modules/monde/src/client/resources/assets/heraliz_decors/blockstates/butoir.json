@@ -1,19 +1,19 @@
 {
  "variants": {
   "facing=north": {
-   "model": "heraliz_decors:block/butoir"
-  },
-  "facing=east": {
-   "model": "heraliz_decors:block/butoir",
-   "y": 90
-  },
-  "facing=south": {
    "model": "heraliz_decors:block/butoir",
    "y": 180
   },
-  "facing=west": {
+  "facing=east": {
    "model": "heraliz_decors:block/butoir",
    "y": 270
+  },
+  "facing=south": {
+   "model": "heraliz_decors:block/butoir"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/butoir",
+   "y": 90
   }
  }
 }

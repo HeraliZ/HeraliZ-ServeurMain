@@ -1,0 +1,1409 @@
+{
+ "_lisez_moi": [
+  "Fluidité de tous les lots d'objets et de matières du 26/12 : images et modèles d'avant (c9cb9536d, paquet outils/capture/packs/avant_objets26) et d'aujourd'hui, alternés trois fois dans la même partie, à huit endroits (deux prairies, deux rues de portes, deux rues de balustrades, un café, un laboratoire). Le tableau d'alternance donne l'écart avec « avant » ; ses trois passages servent de témoin. Écrit par un programme de l'atelier."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "vue": 8,
+  "largeur": 1920,
+  "packs": [
+   "outils/capture/packs/avant_objets26"
+  ]
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "packs": []
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 367 140 372 180 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 367 0 372 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 180 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    180,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie__apres_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_prairie_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -350 140 -208 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -350 0 -208 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie_2__apres_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_prairie_2_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1104 140 1360 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1104 0 1360 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes__apres_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_portes_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368 140 240 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 368 0 240 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes_2__apres_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_portes_2_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1035 140 159 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1035 0 159 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades__apres_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_balustrades_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1075 140 162 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1075 0 162 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades_2__apres_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_balustrades_2_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 421.5 71 263.5 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "cafe__apres_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_cafe_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 295.5 124 -575.5 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "labo__apres_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_labo_apres"
+  },
+  {
+   "packs": [
+    "file/avant_objets26"
+   ]
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 367 140 372 180 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 367 0 372 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 180 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    180,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie__avant_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_prairie_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -350 140 -208 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -350 0 -208 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie_2__avant_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_prairie_2_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1104 140 1360 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1104 0 1360 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes__avant_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_portes_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368 140 240 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 368 0 240 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes_2__avant_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_portes_2_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1035 140 159 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1035 0 159 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades__avant_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_balustrades_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1075 140 162 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1075 0 162 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades_2__avant_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_balustrades_2_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 421.5 71 263.5 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "cafe__avant_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_cafe_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 295.5 124 -575.5 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "labo__avant_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_labo_avant"
+  },
+  {
+   "packs": []
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 367 140 372 180 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 367 0 372 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 180 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    180,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie__apres_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -350 140 -208 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -350 0 -208 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie_2__apres_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1104 140 1360 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1104 0 1360 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes__apres_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368 140 240 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 368 0 240 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes_2__apres_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1035 140 159 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1035 0 159 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades__apres_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1075 140 162 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1075 0 162 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades_2__apres_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 421.5 71 263.5 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "cafe__apres_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 295.5 124 -575.5 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "labo__apres_2",
+   "secondes": 8
+  },
+  {
+   "packs": [
+    "file/avant_objets26"
+   ]
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 367 140 372 180 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 367 0 372 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 180 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    180,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie__avant_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -350 140 -208 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -350 0 -208 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie_2__avant_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1104 140 1360 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1104 0 1360 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes__avant_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368 140 240 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 368 0 240 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes_2__avant_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1035 140 159 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1035 0 159 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades__avant_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1075 140 162 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1075 0 162 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades_2__avant_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 421.5 71 263.5 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "cafe__avant_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 295.5 124 -575.5 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "labo__avant_2",
+   "secondes": 8
+  },
+  {
+   "packs": []
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 367 140 372 180 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 367 0 372 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 180 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    180,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie__apres_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -350 140 -208 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -350 0 -208 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie_2__apres_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1104 140 1360 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1104 0 1360 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes__apres_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368 140 240 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 368 0 240 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes_2__apres_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1035 140 159 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1035 0 159 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades__apres_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1075 140 162 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1075 0 162 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades_2__apres_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 421.5 71 263.5 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "cafe__apres_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 295.5 124 -575.5 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "labo__apres_3",
+   "secondes": 8
+  },
+  {
+   "packs": [
+    "file/avant_objets26"
+   ]
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 367 140 372 180 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 367 0 372 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 180 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    180,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie__avant_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -350 140 -208 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -350 0 -208 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie_2__avant_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1104 140 1360 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1104 0 1360 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes__avant_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368 140 240 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 368 0 240 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "portes_2__avant_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1035 140 159 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1035 0 159 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades__avant_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1075 140 162 90 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1075 0 162 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "balustrades_2__avant_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 421.5 71 263.5 0 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "cafe__avant_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 295.5 124 -575.5 90 0"
+  },
+  {
+   "attendre": 240
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "labo__avant_3",
+   "secondes": 8
+  }
+ ]
+}

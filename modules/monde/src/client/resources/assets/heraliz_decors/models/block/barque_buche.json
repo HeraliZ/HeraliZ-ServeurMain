@@ -6,7 +6,7 @@
  "shade_quads": true,
  "emissive_ambient": true,
  "ambientocclusion": false,
- "render_type": "minecraft:solid",
+ "render_type": "minecraft:cutout_mipped",
  "textures": {
   "particle": "minecraft:block/oak_planks"
  },
@@ -18,14 +18,14 @@
     0
    ],
    "translation": [
-    -0.348,
-    1.742,
-    0.126
+    -0.418,
+    1.757,
+    0.127
    ],
    "scale": [
-    0.699,
-    0.699,
-    0.699
+    0.705,
+    0.705,
+    0.705
    ]
   },
   "ground": {
@@ -36,13 +36,13 @@
    ],
    "translation": [
     0.0,
-    2.8,
-    -0.818
+    2.773,
+    -0.806
    ],
    "scale": [
-    0.545,
-    0.545,
-    0.545
+    0.537,
+    0.537,
+    0.537
    ]
   },
   "fixed": {
@@ -53,13 +53,13 @@
    ],
    "translation": [
     0.0,
-    3.6,
-    1.636
+    3.546,
+    1.612
    ],
    "scale": [
-    1.091,
-    1.091,
-    1.091
+    1.075,
+    1.075,
+    1.075
    ]
   },
   "thirdperson_righthand": {

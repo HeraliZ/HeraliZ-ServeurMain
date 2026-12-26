@@ -44,6 +44,7 @@ ROUGE_P, CREME = "#c0301f", "#ded8c6"
 @meuble("pompe_essence", (1, 2, 1), D=8, matiere="metal")
 def pompe_essence(o):
     """Distributeur à deux faces : bandeau rouge, afficheur à cristaux liquides sous sa casquette, consignes, deux pistolets dans leurs étuis, tuyaux, îlot de béton zébré."""
+    sobre(o, 3, 4, 6, 8)
     creme = nomme("creme_p", lambda T: laque_photo(T, CREME, 3201, 0.42, 0.0, large=0.35)); rouge = nomme("rouge_p", lambda T: laque_photo(T, ROUGE_P, 3202, 0.42, 0.0, large=0.35, brille=0.30)); noir = nomme("noir_p", lambda T: (gomme(T, "#25272a", 3203, 0.18)))
     # îlot
     def beton(T):

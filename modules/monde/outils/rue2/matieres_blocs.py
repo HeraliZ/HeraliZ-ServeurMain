@@ -143,7 +143,7 @@ def treillis(coul, g):
     return f
 
 
-image("construction/treillis_acier", 4)(treillis("#8b969d", 5121)); image("construction/treillis_rouge", 4)(treillis("#a83c2c", 5131))
+image("construction/treillis_acier", 4)(treillis("#8b969d", 5121)); image("construction/treillis_rouge", 4)(treillis("#863328", 5131))
 
 
 @image("cables", 4)
@@ -159,28 +159,30 @@ def cables(T):
 FLAQUES = ((8.6, 7.4, 0.10, 1.0, 5141), (7.4, 8.8, 0.15, 2.4, 5151), (9.0, 7.0, 0.12, 4.1, 5161))        # rayons (ils débordent sur les voisines : elles se rejoignent), découpe du bord
 
 
-def flaque(n):
-    """Flaque d'effluent, trois formes : vert acide au cœur, bord mouillé plus sombre, bulles, reflet, éclaboussures détachées."""
+def flaque(n, bord=False):
+    """Flaque d'effluent, trois formes : jaune-vert sale, nappes plus sombres, quelques bulles. bord : la même, un peu plus grande et brune, posée dessous. Toutes les bordures
+    passent sous toutes les nappes : là où les flaques se touchent on n'en voit aucune, il ne reste qu'un seul bord autour de la mare."""
     def f(T):
-        rx, ry, bo, ph, g = FLAQUES[n]; x, y = (T.s - 15) / rx, (T.t - 15) / ry; an = np.arctan2(y, x); r = np.hypot(x, y); q = per(T, g, 5, 3); b = r + bo * np.sin(an * 3 + ph) + 0.08 * np.sin(an * 5 + ph * 2) + 0.05 * np.sin(an * 8 + ph) + 0.30 * (q - 0.5) - 1.18; a = np.random.default_rng(g)
-        for _ in range(7): w, d, l = a.uniform(0, 6.28), a.uniform(1.25, 1.42), a.uniform(0.3, 0.8); b = np.minimum(b, (T.disque(15 + rx * d * math.cos(w), 15 + ry * d * math.sin(w), l)) / 6)
-        z = per(T, g + 1, 5, 4); T.c = mel(hexa("#8fb52a"), hexa("#4c761d"), np.clip(z * 1.4 - 0.15, 0, 1)); T.c = mel(T.c, hexa("#3f5a1a"), 0.45 * lisse(-0.12, -0.02, b)); T.c = mel(T.c, hexa("#c6e25c"), 0.25 * lisse(0.05, 0.0, np.abs(b + 0.13)) * lisse(0.45, 0.6, z)); T.h += 0.05 * lisse(0, -0.12, b); T.g[:] = 0.30 * lisse(-0.1, -0.5, b); T.b += 0.4
-        for _ in range(15):
-            u, v, l = a.uniform(8, 22), a.uniform(9, 21), a.uniform(0.16, 0.5); d = T.disque(u, v, l); T.mettre(np.where(b < -0.1, np.abs(d) - 0.06, 9), "#d3e97a", 0.75); T.mettre(np.where(b < -0.1, T.disque(u - l * 0.35, v - l * 0.35, l * 0.22), 9), "#f4ffd0", 0.9)
+        rx, ry, bo, ph, g = FLAQUES[n]; e = 1.09 if bord else 1.0; x, y = (T.s - 15) / (rx * e), (T.t - 15) / (ry * e); an = np.arctan2(y, x); r = np.hypot(x, y); q = per(T, g, 5, 3); b = r + bo * np.sin(an * 3 + ph) + 0.08 * np.sin(an * 5 + ph * 2) + 0.05 * np.sin(an * 8 + ph) + 0.30 * (q - 0.5) - 1.18; a = np.random.default_rng(g)
+        for _ in range(6): w, d, l = a.uniform(0, 6.28), a.uniform(1.25, 1.42), a.uniform(0.3, 0.8); b = np.minimum(b, (T.disque(15 + rx * d * math.cos(w), 15 + ry * d * math.sin(w), l * (1.35 if bord else 1))) / 6)
         T.a = np.where(b < 0, 1.0, 0.0)
+        if bord: T.fond("#3d3a1c"); T.c *= (0.85 + 0.3 * per(T, g + 5, 8, 3))[..., None]; return
+        T.fond("#7d8233"); T.c = mel(T.c, hexa("#5d6428"), 0.22 * lisse(0.45, 0.75, per(T, 5170, 4, 3))); T.c = mel(T.c, hexa("#8f7f3a"), 0.18 * lisse(0.5, 0.8, per(T, 5171, 6, 3))); T.b += 0.35
+        for _ in range(9): u, v, l = a.uniform(9, 21), a.uniform(10, 20), a.uniform(0.18, 0.45); T.mettre(np.where(b < -0.15, np.abs(T.disque(u, v, l)) - 0.06, 9), "#a9a95c", 0.6)
     return f
 
 
-for _n in range(3): image("flaque_toxique" + ("", "_2", "_3")[_n], 128 / 30, 30)(flaque(_n))
+for _n in range(3):
+    image("flaque_toxique" + ("", "_2", "_3")[_n], 128 / 30, 30)(flaque(_n)); image("flaque_toxique_bord" + ("", "_2", "_3")[_n], 64 / 30, 30)(flaque(_n, True))
 
 
 def modeles_flaque():
-    """Trois formes, quatre sens, chacune à sa hauteur (elles se recouvrent sans scintiller) ; une seule face, le dessous ne se voit jamais."""
+    """Trois formes, quatre sens ; bordures en bas, nappes au-dessus, chacune à sa hauteur (elles se recouvrent sans scintiller). Deux faces, comme avant ; plus de lumière propre."""
     A = DECORS.parents[1]; L = []
     for n in range(3):
         for k in range(4):
-            nom = "flaque_toxique" + ("" if n + k == 0 else f"_{n * 4 + k + 1}"); y = round(0.10 + 0.05 * (n * 4 + (k * 2 + n) % 4), 2); im = "heraliz_decors:block/flaque_toxique" + ("", "_2", "_3")[n]
-            (A / f"models/block/{nom}.json").write_text(json.dumps({"textures": {"f": im, "particle": im}, "render_type": "minecraft:cutout_mipped", "ambientocclusion": False, "elements": [{"from": [-7, y, -7], "to": [23, y, 23], "shade": False, "faces": {"up": {"texture": "#f", "uv": [0, 0, 16, 16], "forge_data": {"block_light": 10, "sky_light": 10, "ambient_occlusion": False}}}}]}, indent=1) + "\n", encoding="utf-8", newline="\n"); L.append({"model": f"heraliz_decors:block/{nom}", **({"y": 90 * k} if k else {})})
+            nom = "flaque_toxique" + ("" if n + k == 0 else f"_{n * 4 + k + 1}"); i = n * 4 + (k * 2 + n) % 4; im = "heraliz_decors:block/flaque_toxique"; s = ("", "_2", "_3")[n]; pl = lambda y, t: {"from": [-7, y, -7], "to": [23, y, 23], "shade": False, "faces": {"up": {"texture": t, "uv": [0, 0, 16, 16]}}}
+            (A / f"models/block/{nom}.json").write_text(json.dumps({"textures": {"f": im + s, "b": im + "_bord" + s, "particle": im}, "render_type": "minecraft:cutout_mipped", "ambientocclusion": False, "elements": [pl(round(0.08 + 0.03 * i, 2), "#b"), pl(round(0.50 + 0.03 * i, 2), "#f")]}, indent=1) + "\n", encoding="utf-8", newline="\n"); L.append({"model": f"heraliz_decors:block/{nom}", **({"y": 90 * k} if k else {})})
     (A / "blockstates/flaque_toxique.json").write_text(json.dumps({"variants": {"": L}}, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -208,7 +210,7 @@ def panneau_polaire(coul, g):
     return f
 
 
-image("panneau_polaire_rouge", 4)(panneau_polaire("#a9332a", 5161)); image("panneau_polaire_orange", 4)(panneau_polaire("#c26a2e", 5171))
+image("panneau_polaire_rouge", 4)(panneau_polaire("#a9332a", 5161)); image("panneau_polaire_orange", 4)(panneau_polaire("#80492c", 5171))
 
 
 def toile(bandes, g):
@@ -251,6 +253,10 @@ def main():
         if n not in PARTIELLES:
             a[..., 3] = np.where(a[..., 3] > 114, 255, 0); v = a[..., 3] == 0
             if v.any() and not v.all(): a[v, :3] = a[~v][:, :3].mean(0).astype(np.uint8)                 # couleur du plein dans le vide : pas de liseré de loin
+        if n.startswith("flaque_toxique") and "bord" not in n:                 # nappe : rien ne doit marquer le contour, les morceaux se fondent
+            m = a[..., 3] > 0; e = m.copy()
+            for _ in range(5): e = e & np.roll(e, 1, 0) & np.roll(e, -1, 0) & np.roll(e, 1, 1) & np.roll(e, -1, 1)
+            a[m & ~e, :3] = np.median(a[e][:, :3], 0).astype(np.uint8)
         dos.mkdir(parents=True, exist_ok=True); Image.fromarray(a, "RGBA").save(dos / f"{n}.png", optimize=True); print("[matières]", n, a.shape[1], "points", "percée à %.0f %%" % (100 * (a[..., 3] < 128).mean()) if (a[..., 3] < 250).any() else "")
     modeles_flaque(); f = RES / "assets/heraliz_decors/models/block/hublot.json"; d = json.loads(f.read_text(encoding="utf-8")); d["render_type"] = "minecraft:cutout_mipped"; f.write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8")
 

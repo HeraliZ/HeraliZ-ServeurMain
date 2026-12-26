@@ -20,6 +20,8 @@ CE serveur d'essai (comparer avant / après) ; {"carte": "carte-ile"} nouvelle c
 {"lot": "ile_24dec"} serveur/commandes/<lot>.txt joué dans la console avant l'arrivée du joueur, comme le jour de la bascule (protection de la carte,
 salles à carte, extractions, arrivées, territoires, zones de zombies) ; {"monde": "plat", "carte_locale":
 "outils/capture/parcelles/foret.zip"} petit monde d'essai du dépôt, monde plat autour ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
+{"packs": ["outils/capture/packs/avant_objets26"]} paquets d'images du dépôt copiés dans resourcepacks/ du joueur ; l'étape {"packs": ["file/avant_objets26"]} les met,
+{"packs": []} les retire, dans la même partie (mesures « endroit__avant_1 », « endroit__apres_1 »… : tableau d'alternance) ;
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
 mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) pareil pour plusieurs mods, un sous-dossier par mod ;
 {"configs": {"heraliz_loot-client.toml": "[rendu]\\n..."}} réglages du joueur, écrits dans config/ de son jeu ;
@@ -262,6 +264,9 @@ def dossier_de_jeu(jeu, script, serveur, vue=None, mdp=None, retour=False):
     modeles = script.get("options", {}).get("modeles") or []       # modèles de plusieurs mods : un dossier « assets » du dépôt (ou une
     for dossier in [modeles] if isinstance(modeles, str) else modeles:      # liste), un sous-dossier par mod
         assets_dans_jars(mods, RACINE / dossier)
+    shutil.rmtree(jeu / "resourcepacks", ignore_errors=True)
+    for dossier in script.get("options", {}).get("packs", []):     # paquets d'images posés à côté du jeu : l'étape « packs » les met et les retire en cours de partie
+        shutil.copytree(RACINE / dossier, jeu / "resourcepacks" / Path(dossier).name)
     for nom, texte in script.get("options", {}).get("configs", {}).items():      # réglages du joueur : {"mod-client.toml": "texte"}
         (jeu / "config").mkdir(exist_ok=True)
         (jeu / "config" / Path(nom).name).write_text(texte, encoding="utf-8")
