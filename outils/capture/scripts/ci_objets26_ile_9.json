@@ -1,0 +1,422 @@
+{
+ "_lisez_moi": [
+  "Lot 9 en place sur l'île : objets d'avion, de navire, de sous-marin, de phare, de grotte et couchette de prison. Vraie île, objets déjà posés, places trouvées par le recensement ; écrit par un programme de l'atelier du 26/12."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "vue": 8,
+  "largeur": 1920
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1657.95 82.00 50.87 79.9 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    79.9,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_siege_avion"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1656.24 82.00 54.02 115.0 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    115.0,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_siege_double"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -334.24 85.00 209.98 65.0 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    65.0,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_chariot_repas"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1627.13 83.00 45.05 -169.9 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -169.9,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_galley"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -33.76 102.00 -885.02 -65.0 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -65.0,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_navigation"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -33.76 102.00 -888.02 -65.0 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -65.0,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_sonar"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -926.98 63.00 1644.76 155.0 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    155.0,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_poste_sous_marin"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -930.98 73.00 1646.76 155.0 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    155.0,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_radar"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1369.13 64.00 484.95 -10.1 14.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -10.1,
+    14.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_barre"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -930.02 73.00 1646.76 -155.0 12.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    12.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_transmetteur"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -928.55 73.00 1645.44 55.1 12.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    55.1,
+    12.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_table_cartes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -930.51 73.00 1651.43 115.0 29.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    115.0,
+    29.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_coffre"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -925.98 69.00 1638.24 25.0 1.9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    25.0,
+    1.9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_bouee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1863.98 29.00 1736.24 -25.0 17.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -25.0,
+    17.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_rack"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1873.02 29.00 1757.24 25.0 9.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    25.0,
+    9.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_scaphandre"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -940.67 63.00 1635.56 -65.1 -40.2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -65.1,
+    -40.2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_echelle_corde"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 272.76 132.00 -571.98 115.0 11.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    115.0,
+    11.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_carottier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1557.36 85.00 -1105.3 -49.9 18.2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -49.9,
+    18.2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_couchette"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1014.09 75.00 123.71 -125.0 -33.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -125.0,
+    -33.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_stalactite"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1007.81 74.00 119.74 -39.9 -47.2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -39.9,
+    -47.2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_cristal"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1023.5 74.00 141.9 -0.0 18.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -0.0,
+    18.7
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile9_cristaux"
+  }
+ ]
+}
