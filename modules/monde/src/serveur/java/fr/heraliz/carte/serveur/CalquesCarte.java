@@ -121,7 +121,7 @@ final class CalquesCarte {
         List<CarteNet.Point> extractions = new ArrayList<>();
         for (ExtractionZones.Zone z : zones.all()) {
             if (!z.dimension().equals(Level.OVERWORLD.location())) continue;
-            extractions.add(new CarteNet.Point(zones.nomPublic(z).getString(), (int) Math.floor(z.pos().x), (int) Math.floor(z.pos().z)));
+            extractions.add(new CarteNet.Point(String.valueOf(zones.numero(z)), (int) Math.floor(z.pos().x), (int) Math.floor(z.pos().z)));
         }
         Masque k = masque;
         boolean bunkers = BonusLootConfig.montrerBunkers();

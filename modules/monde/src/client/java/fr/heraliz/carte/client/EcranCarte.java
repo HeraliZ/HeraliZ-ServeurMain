@@ -12,6 +12,7 @@ import fr.heraliz.ping.net.PingNet;
 import fr.heralisz.utils.client.kit.SonsUi;
 import fr.heralisz.utils.client.kit.Ui;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
@@ -150,6 +151,22 @@ public final class EcranCarte extends Screen {
 
     public EcranCarte() {
         super(Component.translatable("heraliz_carte.titre"));
+    }
+
+    // =================================================================== le monde, derrière
+    /** Entre deux dessins du monde caché derrière la carte. */
+    private static final long MONDE_MS = 200;
+    private static long mondeDessine;
+
+    /** Vrai si la carte couvre l'écran et que le monde derrière elle n'a pas besoin d'être redessiné à cette image ({@code MondeSousLaCarteMixin}). */
+    public static boolean cacheLeMonde() {
+        if (!(Minecraft.getInstance().screen instanceof EcranCarte)) return false;
+        long t = Util.getMillis();
+        if (t - mondeDessine >= MONDE_MS) {
+            mondeDessine = t;
+            return false;
+        }
+        return true;
     }
 
     // =================================================================== ouverture, fermeture
@@ -434,8 +451,8 @@ public final class EcranCarte extends Screen {
         legende();
         fiche(mx, my);
         zoomEtEchelle(mx, my);
-        Pixels.fin();
         coordonnees(mx, my);
+        Pixels.fin();
         if (!fondIci) {
             String t = I18n.get(fond == null ? "heraliz_carte.fond.absent.titre" : "heraliz_carte.fond.autre_monde.titre");
             mot(t, (int) ox, 30, BLANC, 0, BORD);
@@ -664,7 +681,8 @@ public final class EcranCarte extends Screen {
         if (montre(Calque.EXTRACTIONS) && tous) {
             for (Sources.Extraction x : ouvertes) {
                 int s = x.secondesRestantes(heureDeJeu);
-                etiquette(s < 0 ? x.nom() : x.nom() + " " + duree(s * 1000L), Math.round(sx(x.x())), Math.round(sy(x.z())) + 8, VERT);
+                String n = I18n.get("heraliz_carte.extraction", x.nom());
+                etiquette(s < 0 ? n : n + " · " + duree(s * 1000L), Math.round(sx(x.x())), Math.round(sy(x.z())) + 8, VERT);
             }
         }
         if (montre(Calque.LIEUX)) {
@@ -682,7 +700,7 @@ public final class EcranCarte extends Screen {
         }
         if (!tous) return;
         if (montre(Calque.GARES)) for (Lieu l : lieuxIci) if (l.type() == Lieu.Type.GARE) etiquette(nom(l), Math.round(sx(l.x() + 0.5)), Math.round(sy(l.z() + 0.5)) + 8, BLANC);
-        if (montre(Calque.EXTRACTIONS)) for (CarteNet.Point q : fermees) etiquette(q.nom(), Math.round(sx(q.x() + 0.5)), Math.round(sy(q.z() + 0.5)) + 8, VERT_ETEINT);
+        if (montre(Calque.EXTRACTIONS)) for (CarteNet.Point q : fermees) etiquette(I18n.get("heraliz_carte.extraction", q.nom()), Math.round(sx(q.x() + 0.5)), Math.round(sy(q.z() + 0.5)) + 8, VERT_ETEINT);
     }
 
     /** Lieu loin de tout et entouré d'un contour (plateforme, labo) : son nom dit pourquoi, même de loin. */
@@ -903,7 +921,7 @@ public final class EcranCarte extends Screen {
         if (construction == null || !montre(Calque.CONSTRUCTION)) return;
         String non = I18n.get("heraliz_carte.legende.interdite"), oui = I18n.get("heraliz_carte.legende.libre");
         int ln = Mots.largeur(font, non), lo = Mots.largeur(font, oui), l = 7 + 12 + ln + 12 + 12 + lo + 7;
-        int x = Math.max(gauche() + 4, Math.min(width - 90 - l, Math.round(ox) - l / 2)), y = height - 22;
+        int x = Math.max(gauche() + 4, Math.min(width - 104 - l, Math.round(ox) - l / 2)), y = height - 22;
         Pixels.cadre(x, y, x + l, y + 17);
         Pixels.rect(x + 7, y + 5, x + 15, y + 12, 0xFFE84A34);
         Pixels.rect(x + 8, y + 6, x + 14, y + 11, 0xFF4A2C26);
@@ -921,7 +939,8 @@ public final class EcranCarte extends Screen {
         if (montre(Calque.GRILLE) && lim != null && dansCarte(wx, wz)) {
             t = colonne((int) Math.floor((wx - grilleX0()) / GRILLE)) + (int) (Math.floor((wz - grilleZ0()) / GRILLE) + 1) + "   " + t;
         }
-        mot(t, width - 8, 7, BLANC, 1, BORD);
+        Pixels.cadre(width - MARGE - Mots.largeur(font, t) - 14, MARGE, width - MARGE, MARGE + 17);
+        mot(t, width - MARGE - 7, MARGE + 5, BLANC, 1, 0);
     }
 
     /** Boutons + et −, puis l'échelle : la plus grande longueur ronde qui tient dans 48 pixels. */
@@ -941,17 +960,17 @@ public final class EcranCarte extends Screen {
         float m = ECHELLES[0];
         for (float q : ECHELLES) if (q * k <= 48) m = q;
         String t = m >= 1000 ? I18n.get("heraliz_carte.kilometres", Ui.nombre((long) (m / 1000))) : metres(m);
-        int xt = width - 8 - Mots.largeur(font, t), x1 = xt - 5, x0 = x1 - Math.round(m * k), yb = height - 10;
-        Pixels.rect(x0 - 1, yb - 4, x1 + 1, yb + 2, 0x90000000);
+        int xt = width - MARGE - 7 - Mots.largeur(font, t), x1 = xt - 5, x0 = x1 - Math.round(m * k), yb = height - 12;
+        Pixels.cadre(x0 - 7, height - 22, width - MARGE, height - 5);
         Pixels.rect(x0, yb, x1, yb + 1, BLANC);
         Pixels.rect(x0, yb - 3, x0 + 1, yb, BLANC);
         Pixels.rect(x1 - 1, yb - 3, x1, yb, BLANC);
-        ecrits.add(new Ecrit(t, xt, height - 14, BLANC, BORD));
+        mot(t, xt, height - 17, BLANC, -1, 0);
     }
 
     // =================================================================== fiche d'un territoire
     private int ficheY() {
-        return 20;
+        return MARGE + 20;
     }
 
     private void fiche(int mx, int my) {

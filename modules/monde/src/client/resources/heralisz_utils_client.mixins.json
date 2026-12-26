@@ -10,6 +10,7 @@
     "JaugesABordMixin",
     "LivingEntityTrainMixin",
     "LocalPlayerTrainMixin",
+    "MondeSousLaCarteMixin",
     "TaczAjustementTrainMixin",
     "TaczAnimationTrainMixin"
   ],
