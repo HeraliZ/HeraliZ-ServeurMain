@@ -55,6 +55,9 @@ final class SallesServeur implements SallesPont.Regles {
    @Override
    public Component refus(Level level, BlockPos lecteur, AccessLevel niveau) {
       if (!(level instanceof ServerLevel sl)) return null;
+      for (DoorBlockEntity d : KeycardDoors.portesDuLecteur(sl, lecteur, niveau)) {
+         if (d.estBunker()) return refusBunker(sl, d);
+      }
       SallesMonde m = SallesMonde.get(sl);
       if (m.salles.isEmpty()) return null;
       long now = sl.getGameTime(), reste = 0L;
@@ -71,6 +74,32 @@ final class SallesServeur implements SallesPont.Regles {
       if (reste <= 0L) return null;
       return Component.translatableWithFallback("heralisz_bunker.salle.fouillee", "Salle déjà fouillée, retour dans %s min. Tu gardes ta carte.",
          String.valueOf((reste + 1199L) / 1200L)).withStyle(ChatFormatting.YELLOW);
+   }
+
+   /**
+    * Bunker rempli par une carte il y a moins de « remplirMinutes » et déjà fouillé : minutes restantes, carte gardée. Elle
+    * passe si la porte est ouverte (ou bouge), si quelqu'un est dedans (il doit pouvoir ressortir) ou s'il reste au moins la
+    * moitié des conteneurs pleins.
+    */
+   @Nullable
+   private static Component refusBunker(ServerLevel l, DoorBlockEntity porte) {
+      int delai = KeycardConfig.SPEC.isLoaded() ? KeycardConfig.BUNKER_REMPLIR.get() : 240;
+      if (delai <= 0 || porte.getState() != 0) return null;
+      int[] e = LootSalles.etatBunker(l, porte.getBlockPos());
+      long reste = e == null || e[2] < 0 ? 0L : 60L * delai - e[2];
+      if (reste <= 0L || e[1] * 2 >= e[0]) return null;
+      // dedans : dans l'étendue de ses conteneurs (4 blocs de marge), du même côté de la porte que leur milieu
+      BlockPos p = porte.getBlockPos();
+      boolean enX = porte.getFacing().getAxis() == net.minecraft.core.Direction.Axis.X;
+      double cote = enX ? e[9] - p.getX() : e[10] - p.getZ();
+      net.minecraft.world.phys.AABB b = new net.minecraft.world.phys.AABB(e[3] - 4, e[4] - 4, e[5] - 4, e[6] + 5, e[7] + 6, e[8] + 5);
+      for (ServerPlayer j : l.players()) {
+         if (!SallesMonde.compte(j) || !b.contains(j.getX(), j.getY(), j.getZ())) continue;
+         double d = enX ? j.getX() - (p.getX() + 0.5) : j.getZ() - (p.getZ() + 0.5);
+         if (d * cote > 0) return null;
+      }
+      return Component.translatableWithFallback("heralisz_bunker.bunker.fouille", "Bunker déjà fouillé, retour dans %s min. Tu gardes ta carte.",
+         String.valueOf((reste + 59L) / 60L)).withStyle(ChatFormatting.YELLOW);
    }
 
    @Override

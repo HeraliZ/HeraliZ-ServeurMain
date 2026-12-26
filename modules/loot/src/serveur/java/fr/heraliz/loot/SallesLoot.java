@@ -52,6 +52,15 @@ public final class SallesLoot {
         return RotationLoot.get(l).remplirLieu(l, prefixe, pres, rayon, 60_000L * delaiMinutes, 60_000L * gelMinutes);
     }
 
+    /**
+     * Lieu que {@link #remplirLieu} remplirait : {conteneurs, pleins, secondes depuis son dernier remplissage (-1 : jamais),
+     * minX, minY, minZ, maxX, maxY, maxZ, milieuX, milieuZ} ; null : aucun à moins de {@code rayon} blocs.
+     */
+    @Nullable
+    public static int[] etatLieu(ServerLevel l, String prefixe, BlockPos pres, int rayon) {
+        return RotationLoot.get(l).etatLieu(l, prefixe, pres, rayon);
+    }
+
     /** {conteneurs, conteneurs remplis, remplis déjà ouverts} de la salle id ; null si Loot ne la connaît pas. */
     @Nullable
     public static int[] etat(ServerLevel l, String id) {

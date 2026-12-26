@@ -25,7 +25,7 @@ final class LootSalles {
    private static Method declarerCouleur;
    /** Remplissage d'un bunker (Loot du 26/12) ; null avec un Loot plus ancien : butin ordinaire. */
    @Nullable
-   private static Method remplirLieu;
+   private static Method remplirLieu, etatLieu;
 
    private LootSalles() {}
 
@@ -42,8 +42,9 @@ final class LootSalles {
          }
          try {
             remplirLieu = c.getMethod("remplirLieu", ServerLevel.class, String.class, BlockPos.class, int.class, int.class, int.class);
+            etatLieu = c.getMethod("etatLieu", ServerLevel.class, String.class, BlockPos.class, int.class);
          } catch (NoSuchMethodException ancien) {
-            remplirLieu = null;
+            remplirLieu = etatLieu = null;
          }
          retirer = c.getMethod("retirer", ServerLevel.class, String.class);
          recharger = c.getMethod("recharger", ServerLevel.class, String.class);
@@ -53,7 +54,7 @@ final class LootSalles {
          LOG.info("[salles] HeraliZ Loot absent : le loot des salles à carte n'est pas géré");
       } catch (ReflectiveOperationException | LinkageError ex) {
          LOG.warn("[salles] API des salles de HeraliZ Loot illisible ({}) : loot des salles non géré", API, ex);
-         declarer = retirer = recharger = etat = declarerCouleur = remplirLieu = null;
+         declarer = retirer = recharger = etat = declarerCouleur = remplirLieu = etatLieu = null;
       }
    }
 
@@ -115,6 +116,12 @@ final class LootSalles {
     */
    static int remplirBunker(ServerLevel l, BlockPos porte, int delaiMinutes, int ouverteMinutes) {
       return appeler(remplirLieu, l, "bunker_", porte, 120, delaiMinutes, ouverteMinutes) instanceof Integer n ? n : -1;
+   }
+
+   /** État du bunker de cette porte ({@code SallesLoot.etatLieu}) ; null : pas de bunker ici, ou Loot absent ou plus ancien. */
+   @Nullable
+   static int[] etatBunker(ServerLevel l, BlockPos porte) {
+      return appeler(etatLieu, l, "bunker_", porte, 120) instanceof int[] e && e.length >= 11 ? e : null;
    }
 
    /** {conteneurs, remplis, remplis déjà ouverts}, null sans Loot ou salle inconnue de Loot. */

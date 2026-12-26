@@ -1,5 +1,5 @@
 {
- "_aide": "Cartes (26/12) : B, salle verte vidée puis carte refusée sans être usée, et acceptée après la recharge ; A, un bunker se remplit une fois quand sa porte s'ouvre (zones T4 à T6 lues avant et après), et pas une seconde fois avec une deuxième carte. Le journal du serveur dit « rempli en entier ».",
+ "_aide": "Cartes (26/12). B : salle verte vidée puis carte refusée sans être usée, et acceptée après la recharge. A : un bunker se remplit une fois quand sa porte s'ouvre (zones T1 à T6 lues avant et après), pas une seconde fois avec une deuxième carte. C : bunker fouillé et refermé, carte refusée et gardée. Le journal du serveur dit « rempli en entier ».",
  "options": {
   "carte": "carte-ile",
   "lot": "ile_24dec",
@@ -534,14 +534,14 @@
    "attendre": 6
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -317.5 97 182.5 -90 3"
+   "console": "execute in minecraft:overworld run tp @j -313.5 97 178.5 90 3"
   },
   {
    "attendre": 280
   },
   {
    "regard": [
-    -90,
+    90,
     3
    ]
   },
@@ -549,22 +549,43 @@
    "attendre": 6
   },
   {
+   "capture": "a0_bois_dehors"
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t1\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t2\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t3\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
    "console": "heralizloot zone \"bunker_bois/t4\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_bois/t5\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_bois/t6\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "item replace entity @j hotbar.0 with heralisz_bunker:keycard_bunker_bois"
@@ -590,28 +611,53 @@
    "ticks": 2
   },
   {
-   "attendre": 120
+   "attendre": 140
   },
   {
    "capture": "a1_bois_ouvert"
   },
   {
+   "lire": [
+    -316,
+    97,
+    179
+   ]
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t1\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t2\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t3\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
    "console": "heralizloot zone \"bunker_bois/t4\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_bois/t5\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_bois/t6\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "data get entity @j Inventory[{Slot:0b}]"
@@ -643,38 +689,204 @@
    "ticks": 2
   },
   {
-   "attendre": 120
+   "attendre": 140
   },
   {
-   "capture": "a2_bois_deuxieme_carte"
+   "console": "heralizloot zone \"bunker_bois/t1\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t2\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t3\" info"
+  },
+  {
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_bois/t4\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_bois/t5\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_bois/t6\" info"
   },
   {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t1\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t1\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t2\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t2\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t3\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t3\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t4\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t4\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t5\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t5\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t6\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t6\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "execute in minecraft:overworld run data modify block -316 97 179 bunkerJusqua set value 1L"
+  },
+  {
+   "console": "execute in minecraft:overworld run data modify block -316 97 180 bunkerJusqua set value 1L"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "lire": [
+    -316,
+    97,
+    179
+   ]
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_bunker:keycard_bunker_bois"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heralisz_bunker:card_reader",
+   "rayon": 5
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "c1_bois_deja_fouille"
+  },
+  {
+   "console": "data get entity @j Inventory[{Slot:0b}]"
+  },
+  {
    "attendre": 6
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 307.5 132 -582.5 -90 3"
+   "attendre": 60
+  },
+  {
+   "lire": [
+    -316,
+    97,
+    179
+   ]
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t1\" part auto"
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t2\" part auto"
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t3\" part auto"
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t4\" part auto"
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t5\" part auto"
+  },
+  {
+   "console": "heralizloot zone \"bunker_bois/t6\" part auto"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 311.5 132 -586.5 90 3"
   },
   {
    "attendre": 280
   },
   {
    "regard": [
-    -90,
+    90,
     3
    ]
   },
@@ -682,22 +894,43 @@
    "attendre": 6
   },
   {
+   "capture": "a0_pic_dehors"
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t1\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t2\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t3\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
    "console": "heralizloot zone \"bunker_pic/t4\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_pic/t5\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_pic/t6\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "item replace entity @j hotbar.0 with heralisz_bunker:keycard_bunker_pic"
@@ -723,28 +956,53 @@
    "ticks": 2
   },
   {
-   "attendre": 120
+   "attendre": 140
   },
   {
    "capture": "a1_pic_ouvert"
   },
   {
+   "lire": [
+    309,
+    132,
+    -586
+   ]
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t1\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t2\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t3\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
    "console": "heralizloot zone \"bunker_pic/t4\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_pic/t5\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_pic/t6\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "data get entity @j Inventory[{Slot:0b}]"
@@ -776,28 +1034,194 @@
    "ticks": 2
   },
   {
-   "attendre": 120
+   "attendre": 140
   },
   {
-   "capture": "a2_pic_deuxieme_carte"
+   "console": "heralizloot zone \"bunker_pic/t1\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t2\" info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t3\" info"
+  },
+  {
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_pic/t4\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_pic/t5\" info"
   },
   {
-   "attendre": 6
+   "attendre": 5
   },
   {
    "console": "heralizloot zone \"bunker_pic/t6\" info"
   },
   {
+   "attendre": 5
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t1\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t1\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t2\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t2\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t3\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t3\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t4\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t4\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t5\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t5\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t6\" part 5"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t6\" retirer"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "execute in minecraft:overworld run data modify block 309 132 -586 bunkerJusqua set value 1L"
+  },
+  {
+   "console": "execute in minecraft:overworld run data modify block 309 132 -585 bunkerJusqua set value 1L"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "lire": [
+    309,
+    132,
+    -586
+   ]
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_bunker:keycard_bunker_pic"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "viser_bloc": "heralisz_bunker:card_reader",
+   "rayon": 5
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "appui": "key.use",
+   "ticks": 2
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "c1_pic_deja_fouille"
+  },
+  {
+   "console": "data get entity @j Inventory[{Slot:0b}]"
+  },
+  {
    "attendre": 6
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "lire": [
+    309,
+    132,
+    -586
+   ]
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t1\" part auto"
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t2\" part auto"
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t3\" part auto"
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t4\" part auto"
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t5\" part auto"
+  },
+  {
+   "console": "heralizloot zone \"bunker_pic/t6\" part auto"
   }
  ]
 }

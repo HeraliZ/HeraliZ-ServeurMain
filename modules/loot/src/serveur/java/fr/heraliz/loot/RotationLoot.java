@@ -545,19 +545,12 @@ public final class RotationLoot extends SavedData {
         return i <= 0 ? null : lieux.get(zone.substring(0, i));
     }
 
-    /**
-     * Remplit une fois tous les conteneurs du lieu dont une zone commence par {@code prefixe} et passe le plus près de
-     * {@code pres} (à {@code rayon} blocs au plus, à plat) : un bunker, quand sa grande porte s'ouvre avec une carte.
-     * Les conteneurs déjà pleins gardent leur contenu. Rien si le lieu a déjà été rempli ainsi il y a moins de
-     * {@code delaiMs} : deux cartes passées ensemble, une porte rouverte ou un redémarrage ne remplissent pas deux fois.
-     * Jusqu'à {@code gelMs} d'ici, rien n'y réapparaît. -> conteneurs remplis, 0 : trop tôt, -1 : aucun lieu ici.
-     */
-    int remplirLieu(ServerLevel l, String prefixe, BlockPos pres, int rayon, long delaiMs, long gelMs) {
-        aJour(l);
+    /** Dossier des zones (« bunker_bois ») commençant par {@code prefixe} dont un conteneur est le plus près de {@code pres}, à plat ; null : aucun. */
+    @Nullable
+    private String lieuPres(ServerLevel l, String prefixe, BlockPos pres, int rayon) {
         String lieu = null;
         double mieux = (double) rayon * rayon;
-        Map<String, ZonesLoot.Zone> zones = ZonesLoot.zones(l.dimension());
-        for (ZonesLoot.Zone z : zones.values()) {
+        for (ZonesLoot.Zone z : ZonesLoot.zones(l.dimension()).values()) {
             int i = z.id.indexOf('/');
             if (i <= 0 || estSalle(z.id) || !z.id.startsWith(prefixe)) continue;
             for (int k = 0; k < z.taille(); k++) {
@@ -569,7 +562,54 @@ public final class RotationLoot extends SavedData {
                 }
             }
         }
+        return lieu;
+    }
+
+    /**
+     * État du lieu le plus près ({@link #remplirLieu}) : {conteneurs, pleins, secondes depuis son dernier remplissage (-1 :
+     * jamais), x, y, z au plus bas, x, y, z au plus haut de ses conteneurs, x, z du milieu}. Null : aucun lieu ici.
+     */
+    @Nullable
+    int[] etatLieu(ServerLevel l, String prefixe, BlockPos pres, int rayon) {
+        aJour(l);
+        String lieu = lieuPres(l, prefixe, pres, rayon);
+        if (lieu == null) return null;
+        int n = 0, pleins = 0, big = Integer.MAX_VALUE;
+        int[] b = {big, big, big, -big, -big, -big};
+        long sx = 0, sz = 0;
+        for (ZonesLoot.Zone z : ZonesLoot.zones(l.dimension()).values()) {
+            if (estSalle(z.id) || !z.id.startsWith(lieu + "/")) continue;
+            for (int k = 0; k < z.taille(); k++) {
+                long p = z.position(k);
+                int[] q = {BlockPos.getX(p), BlockPos.getY(p), BlockPos.getZ(p)};
+                for (int c = 0; c < 3; c++) {
+                    b[c] = Math.min(b[c], q[c]);
+                    b[c + 3] = Math.max(b[c + 3], q[c]);
+                }
+                sx += q[0];
+                sz += q[2];
+                n++;
+                if (actifs.containsKey(p)) pleins++;
+            }
+        }
+        if (n == 0) return null;
+        Lieu i = lieux.get(lieu);
+        long depuis = i == null ? -1L : (System.currentTimeMillis() - i.rempli()) / 1000L;
+        return new int[]{n, pleins, depuis < 0 ? -1 : (int) Math.min(Integer.MAX_VALUE, depuis), b[0], b[1], b[2], b[3], b[4], b[5], (int) (sx / n), (int) (sz / n)};
+    }
+
+    /**
+     * Remplit une fois tous les conteneurs du lieu dont une zone commence par {@code prefixe} et passe le plus près de
+     * {@code pres} (à {@code rayon} blocs au plus, à plat) : un bunker, quand sa grande porte s'ouvre avec une carte.
+     * Les conteneurs déjà pleins gardent leur contenu. Rien si le lieu a déjà été rempli ainsi il y a moins de
+     * {@code delaiMs} : deux cartes passées ensemble, une porte rouverte ou un redémarrage ne remplissent pas deux fois.
+     * Jusqu'à {@code gelMs} d'ici, rien n'y réapparaît. -> conteneurs remplis, 0 : trop tôt, -1 : aucun lieu ici.
+     */
+    int remplirLieu(ServerLevel l, String prefixe, BlockPos pres, int rayon, long delaiMs, long gelMs) {
+        aJour(l);
+        String lieu = lieuPres(l, prefixe, pres, rayon);
         if (lieu == null) return -1;
+        Map<String, ZonesLoot.Zone> zones = ZonesLoot.zones(l.dimension());
         long now = System.currentTimeMillis();
         Lieu avant = lieux.get(lieu);
         if (avant != null && now >= avant.rempli() && now - avant.rempli() < delaiMs) return 0;

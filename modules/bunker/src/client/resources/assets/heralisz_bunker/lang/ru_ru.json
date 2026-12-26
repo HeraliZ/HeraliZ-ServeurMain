@@ -152,5 +152,6 @@
   "heralisz_bunker.salle.retiree": "Комната %s удалена: её контейнеры возвращаются в обычную ротацию лута",
   "heralisz_bunker.bunker.porte.absente": "Нет двери в точке %s",
   "message.heralisz_bunker.barricade_trou": "Здесь слишком неровно: под баррикадой яма или ступенька",
-  "heralisz_bunker.salle.fouillee": "Комната уже обыскана, лут вернётся через %s мин. Карта остаётся у тебя."
+  "heralisz_bunker.salle.fouillee": "Комната уже обыскана, лут вернётся через %s мин. Карта остаётся у тебя.",
+  "heralisz_bunker.bunker.fouille": "Бункер уже обыскан, лут вернётся через %s мин. Карта остаётся у тебя."
 }
