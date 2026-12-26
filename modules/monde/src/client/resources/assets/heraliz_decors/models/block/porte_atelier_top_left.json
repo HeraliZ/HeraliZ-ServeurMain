@@ -1,9 +1,13 @@
 {
- "parent": "minecraft:block/door_top_left",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/portes/porte_atelier_top_left.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
  "textures": {
-  "bottom": "heraliz_decors:block/porte_atelier_bas",
-  "top": "heraliz_decors:block/porte_atelier_haut",
-  "particle": "heraliz_decors:block/porte_atelier_bas"
- },
- "render_type": "minecraft:translucent"
+  "particle": "minecraft:block/iron_block"
+ }
 }

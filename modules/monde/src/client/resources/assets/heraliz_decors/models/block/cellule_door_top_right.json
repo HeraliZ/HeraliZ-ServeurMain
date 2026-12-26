@@ -1,9 +1,13 @@
 {
- "parent": "minecraft:block/door_top_right",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/portes/cellule_door_top_right.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
  "textures": {
-  "bottom": "heraliz_decors:block/cellule_door_bas",
-  "top": "heraliz_decors:block/cellule_door_haut",
-  "particle": "heraliz_decors:block/cellule_door_bas"
- },
- "render_type": "minecraft:cutout"
+  "particle": "minecraft:block/iron_block"
+ }
 }

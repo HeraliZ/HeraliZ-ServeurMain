@@ -1,8 +1,13 @@
 {
- "parent": "minecraft:block/door_bottom_left",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/portes/porte_orientale_bleue_bottom_left.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
  "textures": {
-  "bottom": "heraliz_decors:block/porte_orientale_bleue_bas",
-  "top": "heraliz_decors:block/porte_orientale_bleue_haut",
-  "particle": "heraliz_decors:block/porte_orientale_bleue_bas"
+  "particle": "minecraft:block/oak_planks"
  }
 }

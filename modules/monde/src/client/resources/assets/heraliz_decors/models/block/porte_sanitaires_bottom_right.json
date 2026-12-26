@@ -1,8 +1,13 @@
 {
- "parent": "minecraft:block/door_bottom_right",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/portes/porte_sanitaires_bottom_right.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
  "textures": {
-  "bottom": "heraliz_decors:block/porte_sanitaires_bas",
-  "top": "heraliz_decors:block/porte_sanitaires_haut",
-  "particle": "heraliz_decors:block/porte_sanitaires_bas"
+  "particle": "minecraft:block/iron_block"
  }
 }

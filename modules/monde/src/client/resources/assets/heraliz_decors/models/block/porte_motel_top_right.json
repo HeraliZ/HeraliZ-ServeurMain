@@ -1,8 +1,13 @@
 {
- "parent": "minecraft:block/door_top_right",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/portes/porte_motel_top_right.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
  "textures": {
-  "bottom": "heraliz_decors:block/porte_motel_bas",
-  "top": "heraliz_decors:block/porte_motel_haut",
-  "particle": "heraliz_decors:block/porte_motel_bas"
+  "particle": "minecraft:block/oak_planks"
  }
 }

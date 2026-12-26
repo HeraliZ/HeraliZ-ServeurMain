@@ -1,8 +1,0 @@
-{
- "parent": "minecraft:block/door_bottom_left_open",
- "textures": {
-  "bottom": "heraliz_decors:block/porte_orientale_bas",
-  "top": "heraliz_decors:block/porte_orientale_haut",
-  "particle": "heraliz_decors:block/porte_orientale_bas"
- }
-}
