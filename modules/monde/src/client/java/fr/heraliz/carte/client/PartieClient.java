@@ -12,6 +12,7 @@ import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import org.lwjgl.glfw.GLFW;
 
@@ -36,6 +37,9 @@ public final class PartieClient implements Partie {
             else if (m instanceof CarteNet.CalquesS2C c) CalquesClient.recevoir(c);
         });
         MinecraftForge.EVENT_BUS.addListener(PartieClient::tick);
+        MinecraftForge.EVENT_BUS.addListener((ChunkEvent.Load e) -> {
+            if (e.getLevel().isClientSide()) EcranCarte.dessinerPlein();
+        });
         MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             LieuxClient.vider();
             BaseClient.vider();

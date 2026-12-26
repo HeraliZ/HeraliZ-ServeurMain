@@ -10,12 +10,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Carte du monde ouverte (26/12) : elle couvre tout l'écran, le monde derrière elle était dessiné en entier pour rien à chaque image. Il ne l'est plus que
- * cinq fois par seconde ({@link EcranCarte#cacheLeMonde}) : la caméra suit (sons, voix) et les morceaux de carte continuent de se construire en marchant.
+ * cinq fois par seconde ({@link EcranCarte#cacheLeMonde}), pour que la caméra suive (sons, voix) ; à chaque image tant que des morceaux de carte se construisent.
  */
 @Mixin(GameRenderer.class)
 public abstract class MondeSousLaCarteMixin {
     @Inject(method = "renderLevel", at = @At("HEAD"), cancellable = true)
     private void heraliz$sousLaCarte(float partiel, long limite, PoseStack pose, CallbackInfo ci) {
         if (EcranCarte.cacheLeMonde()) ci.cancel();
+    }
+
+    @Inject(method = "renderLevel", at = @At("TAIL"))
+    private void heraliz$mondeDessine(float partiel, long limite, PoseStack pose, CallbackInfo ci) {
+        EcranCarte.mondeDessine();
     }
 }

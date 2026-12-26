@@ -154,19 +154,34 @@ public final class EcranCarte extends Screen {
     }
 
     // =================================================================== le monde, derrière
-    /** Entre deux dessins du monde caché derrière la carte. */
-    private static final long MONDE_MS = 200;
-    private static long mondeDessine;
+    /** Entre deux dessins du monde caché derrière la carte ; temps à plein après le dernier morceau de carte reçu ou en construction. */
+    private static final long MONDE_MS = 200, PLEIN_MS = 1500;
+    private static long mondeDessine, pleinJusqua;
 
-    /** Vrai si la carte couvre l'écran et que le monde derrière elle n'a pas besoin d'être redessiné à cette image ({@code MondeSousLaCarteMixin}). */
+    /**
+     * Vrai si la carte couvre l'écran et que le monde derrière elle n'a pas besoin d'être redessiné à cette image ({@code MondeSousLaCarteMixin}). Tant que des
+     * morceaux de carte arrivent ou se construisent, il est dessiné à chaque image comme carte fermée : le jeu ne les construit qu'en dessinant (26/12 : après une
+     * téléportation carte ouverte, le monde était presque vide à la fermeture).
+     */
     public static boolean cacheLeMonde() {
         if (!(Minecraft.getInstance().screen instanceof EcranCarte)) return false;
         long t = Util.getMillis();
-        if (t - mondeDessine >= MONDE_MS) {
+        if (t < pleinJusqua || t - mondeDessine >= MONDE_MS) {
             mondeDessine = t;
             return false;
         }
         return true;
+    }
+
+    /** Le monde vient d'être dessiné : reste-t-il des morceaux à construire ? */
+    public static void mondeDessine() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof EcranCarte && !mc.levelRenderer.hasRenderedAllChunks()) dessinerPlein();
+    }
+
+    /** Un morceau de carte vient d'arriver du serveur, ou attend d'être construit. */
+    static void dessinerPlein() {
+        pleinJusqua = Util.getMillis() + PLEIN_MS;
     }
 
     // =================================================================== ouverture, fermeture
@@ -664,7 +679,12 @@ public final class EcranCarte extends Screen {
                 }
             }
         }
-        if (baseIci != null) etiquette(I18n.get("heraliz_carte.base"), Math.round(sx(baseIci.x() + 0.5)), Math.round(sy(baseIci.z() + 0.5)) + 8, BLANC);
+        if (baseIci != null) {
+            // sous la maison, sinon au-dessus (un ping ou le joueur tout près)
+            String s = I18n.get("heraliz_carte.base");
+            int X = Math.round(sx(baseIci.x() + 0.5)), Y = Math.round(sy(baseIci.z() + 0.5));
+            if (!etiquette(s, X, Y + 8, BLANC) && !etiquette(s, X, Y - 15, BLANC)) etiquette(s, X, Y + 14, BLANC);
+        }
         if (montre(Calque.LIEUX)) {
             for (Lieu l : lieuxIci) {
                 if (l.type() == Lieu.Type.VILLE && !nommes.contains(l.nom().toLowerCase(Locale.ROOT))) ville(l.nom(), Math.round(sx(l.x() + 0.5)), Math.round(sy(l.z() + 0.5)));

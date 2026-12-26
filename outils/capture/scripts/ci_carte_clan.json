@@ -2,7 +2,8 @@
  "_lisez_moi": [
   "Carte du monde en clan (26/12) : clan fondé, armoire posée, deux robots membres (HeraliZ Banc), ping en jeu et marque au clic droit sur la carte, puis survol de la base, des extractions et des cases du panneau replié. À regarder à l'oeil.",
   "Le début (clan, fondation, armoire) vient de ci_vie_4_base.json. Survol : la souris est placée dans le jeu lui-même (SourisAcces), les machines de GitHub n'ont pas de fenêtre active.",
-  "« retour_40_… » et « retour_160_… » : arrivée à 2,3 km de là, carte ouverte ou fermée, puis photo et mesure 2 ou 8 secondes après ; quatre passages chacun, dans les deux ordres. Rien ne doit manquer au loin carte ouverte de plus que carte fermée : comparer les photos et « C: … morceaux »."
+  "« retour_40_… » et « retour_160_… » : arrivée à 2,3 km de là, carte ouverte ou fermée, puis photo et mesure 2 ou 8 secondes après ; quatre passages chacun, dans les deux ordres. Rien ne doit manquer au loin carte ouverte de plus que carte fermée : comparer les photos et « C: … morceaux ».",
+  "« repos__ouverte » contre « repos__fermee » : une fois tous les morceaux construits, la carte ouverte doit rester plus légère que fermée."
  ],
  "options": {"carte": "carte-ile", "lot": "ile_24dec", "vue": 6, "largeur": 1600, "banc": true},
  "depart": 120,
@@ -224,6 +225,25 @@
   {"attendre": 1},
   {"capture": "retour_160_ouverte_2"},
   {"mesurer": "retour_160_ouverte_2", "secondes": 1},
+  {"attendre": 200},
+  {"mesurer": "repos__fermee_1", "secondes": 8},
+  {"touche": "key.heraliz_carte.ouvrir"},
+  {"attendre": 60},
+  {"mesurer": "repos__ouverte_1", "secondes": 8},
+  {"fermer": true},
+  {"attendre": 30},
+  {"mesurer": "repos__fermee_2", "secondes": 8},
+  {"touche": "key.heraliz_carte.ouvrir"},
+  {"attendre": 60},
+  {"mesurer": "repos__ouverte_2", "secondes": 8},
+  {"fermer": true},
+  {"attendre": 30},
+  {"mesurer": "repos__fermee_3", "secondes": 8},
+  {"touche": "key.heraliz_carte.ouvrir"},
+  {"attendre": 60},
+  {"mesurer": "repos__ouverte_3", "secondes": 8},
+  {"fermer": true},
+  {"attendre": 30},
   {"fin": true}
  ]
 }
