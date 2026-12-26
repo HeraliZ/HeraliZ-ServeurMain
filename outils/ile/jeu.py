@@ -234,7 +234,7 @@ def zones_de_loot(I, reglages):
             avis("deux conteneurs à la même place %s : %s et %s (%s)" % ((x, y, z), vus[x, y, z], n, p["nom"]))
             continue
         vus[x, y, z] = n
-        q = I.lieu(x, z)
+        q = (I.par.get(p["nom"]) if p["nom"].startswith("bunker_") else None) or I.lieu(x, z)      # un bunker garde tous ses conteneurs : il dépasse de son cercle (26/12, la moitié allait à la campagne)
         if q is None:                                               # campagne : neuf secteurs, la plage à part
             i, j = I.i(x, z)
             plage = I.mer[max(0, i - 22):i + 23, max(0, j - 22):j + 23].any() and I.s[i, j] < 68
