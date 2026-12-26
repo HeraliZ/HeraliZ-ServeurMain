@@ -8,6 +8,7 @@
     "BandeauMixin",
     "EnvoiMixin",
     "NomDessineMixin",
+    "SourisAcces",
     "TempsMixin",
     "TypeDeRenduMixin"
   ],

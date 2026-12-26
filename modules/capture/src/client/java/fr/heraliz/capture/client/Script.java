@@ -208,14 +208,15 @@ public final class Script {
             if (k != null) KeyMapping.click(k.getKey());
             else journal(mc, "touche inconnue : " + o.get("touche").getAsString());
         } else if (o.has("clic")) {
-            // clic gauche dans l'écran ouvert, en pixels de la fenêtre (comme sur les captures)
+            // clic dans l'écran ouvert, en pixels de la fenêtre (comme sur les captures) ; troisième nombre : bouton (1 = droit)
             JsonArray a = o.getAsJsonArray("clic");
             if (mc.screen != null) {
                 double k = (double) mc.getWindow().getGuiScaledWidth() / mc.getWindow().getWidth();
                 double x = a.get(0).getAsDouble() * k, y = a.get(1).getAsDouble() * k;
                 mc.screen.mouseMoved(x, y);
-                mc.screen.mouseClicked(x, y, 0);
-                mc.screen.mouseReleased(x, y, 0);
+                int bouton = a.size() > 2 ? a.get(2).getAsInt() : 0;
+                mc.screen.mouseClicked(x, y, bouton);
+                if (mc.screen != null) mc.screen.mouseReleased(x, y, bouton);
             }
         } else if (o.has("texte")) {
             if (mc.screen != null) for (char c : o.get("texte").getAsString().toCharArray()) mc.screen.charTyped(c, 0);
@@ -227,6 +228,10 @@ public final class Script {
             JsonArray a = o.getAsJsonArray("souris");
             double k = (double) mc.getWindow().getGuiScaledWidth() / mc.getWindow().getWidth();
             org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), a.get(0).getAsDouble(), a.get(1).getAsDouble());
+            if ((Object) mc.mouseHandler instanceof fr.heraliz.capture.client.mixin.SourisAcces m) {
+                m.heraliz$x(a.get(0).getAsDouble() * mc.getWindow().getScreenWidth() / mc.getWindow().getWidth());
+                m.heraliz$y(a.get(1).getAsDouble() * mc.getWindow().getScreenHeight() / mc.getWindow().getHeight());
+            }
             if (mc.screen != null) mc.screen.mouseMoved(a.get(0).getAsDouble() * k, a.get(1).getAsDouble() * k);
         } else if (o.has("reapparaitre")) {
             mc.player.respawn();

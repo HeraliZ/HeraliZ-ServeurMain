@@ -119,6 +119,7 @@ onglet Actions). Un seul script : « Run workflow » avec son nom.
 | `ci_tableau_bord_retour` | retour à l'affichage d'origine par les réglages du serveur |
 | `ci_coeurs` | cœurs, nourriture et barre d'objets : tous les états, tailles et lieux |
 | `ci_carte_m` | carte du monde (touche M) : calques, vues, tailles, langues ; durée d'une image et mémoire, carte ouverte et fermée |
+| `ci_carte_clan` | carte du monde en clan : membres, base, pings, marque au clic droit, infobulles au survol |
 | `ci_clics` | plus de 10 000 gestes au hasard (clics, molette, saisie) dans une quarantaine d'écrans |
 
 Pour `ci_clics`, lire dans le journal une ligne « clics … » par écran et les lignes « ERREUR CLIC » (aucune attendue). Un écran
