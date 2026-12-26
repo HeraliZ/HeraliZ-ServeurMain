@@ -35,6 +35,8 @@ import java.util.Set;
 public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
     private static final int BONES = Bone.values().length;
     private static final int GROUPS = BoxSpec.Group.VALUES.length;
+    /** Place à part, la dernière : la coque des cheveux, seule partie du corps à demi transparente (HairPainter), sur la tête. */
+    private static final int COQUE = BONES * GROUPS;
     /** Les boîtes déjà construites : elles ne changent jamais et servent à toutes les apparences. */
     private static final Map<BoxSpec, ModelPart.Cube> CUBES = new IdentityHashMap<>();
 
@@ -74,12 +76,12 @@ public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
     private static ModelPart[] build(Appearance appearance) {
         List<List<ModelPart.Cube>> cubes = new ArrayList<>();
         List<Map<String, ModelPart>> turned = new ArrayList<>();
-        for (int i = 0; i < BONES * GROUPS; i++) {
+        for (int i = 0; i <= COQUE; i++) {
             cubes.add(new ArrayList<>());
             turned.add(new HashMap<>());
         }
         for (BoxSpec box : CharacterModelSpec.visible(appearance)) {
-            int at = box.bone().ordinal() * GROUPS + box.group().ordinal();
+            int at = box.name().startsWith("hair_shell") ? COQUE : box.bone().ordinal() * GROUPS + box.group().ordinal();
             ModelPart.Cube cube = CUBES.computeIfAbsent(box, DetailModel::cube);
             if (box.isRotated()) {
                 ModelPart part = new ModelPart(List.of(cube), Map.of());
@@ -91,7 +93,7 @@ public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
                 cubes.get(at).add(cube);
             }
         }
-        ModelPart[] parts = new ModelPart[BONES * GROUPS];
+        ModelPart[] parts = new ModelPart[COQUE + 1];
         for (int i = 0; i < parts.length; i++) {
             if (!cubes.get(i).isEmpty() || !turned.get(i).isEmpty()) {
                 parts[i] = new ModelPart(cubes.get(i), turned.get(i));
@@ -159,6 +161,11 @@ public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
         }
     }
 
+    /** La coque des cheveux de ce personnage sera dessinée (après {@link #showFor}). */
+    boolean coque() {
+        return shown != null && shown[COQUE] != null && (hidden & 1 << BoxSpec.Group.HAIR_HEAD.ordinal()) == 0 && head.visible;
+    }
+
     @Override
     public void renderToBuffer(PoseStack pose, VertexConsumer buffer, int light, int overlay, float r, float g, float b, float a) {
         if (shown == null) {
@@ -177,6 +184,12 @@ public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
                     part.render(pose, buffer, light, overlay, r, g, b, a);
                 }
             }
+            pose.popPose();
+        }
+        if (coque()) {
+            pose.pushPose();
+            head.translateAndRotate(pose);
+            shown[COQUE].render(pose, buffer, light, overlay, r, g, b, a);
             pose.popPose();
         }
     }

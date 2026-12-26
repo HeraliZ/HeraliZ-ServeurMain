@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Draws the 3D body of a player with its own texture, posed like the
@@ -18,6 +19,9 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
  * {@link CaraCreaClient}). Armour and other layers render around it as usual.
  */
 public class DetailLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+    /** Faux : les faces de chaque corps triées à chaque image, comme avant le 26/12 (HeraliZ Capture mesure la différence). */
+    public static boolean sansTri = true;
+
     private final DetailModel model;
 
     public DetailLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, DetailModel model) {
@@ -41,7 +45,8 @@ public class DetailLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
         }
         getParentModel().copyPropertiesTo(model);
         model.showFor(ClientAppearances.resolve(player.getUUID()), player);
-        VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(CompositeSkins.detailFor(player.getUUID())));
+        ResourceLocation texture = CompositeSkins.detailFor(player.getUUID());
+        VertexConsumer buffer = buffers.getBuffer(alpha < 1 || !sansTri ? RenderType.entityTranslucent(texture) : CorpsRendu.corps(texture, model.coque()));
         model.renderToBuffer(poseStack, buffer, light, LivingEntityRenderer.getOverlayCoords(player, 0), 1, 1, 1, alpha);
     }
 }

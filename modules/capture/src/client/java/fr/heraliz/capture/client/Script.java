@@ -70,7 +70,8 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"decouper": "nom", "images": 15}} : ce que peint et coûte chaque morceau d'une image, interface comprise ({@link Decoupe}) ;
  *     {@code {"comparer": "nom", "avant": ["ordre"]}} : la même image dessinée des deux façons, comparées point par point ({@link Comparer}) ;
  *     {@code {"peindre": false}} : plus rien n'est peint, il reste le travail du fil de rendu ({@link SansPeinture}) ; {@code {"acoups": "nom", "secondes": 60}} : les
- *     images trop longues et leur cause ({@link Acoups}) ;
+ *     images trop longues et leur cause ({@link Acoups}) ; {@code {"creations": "nom", "secondes": 15}} : qui crée de la mémoire ({@link Creations}) ;
+ *     {@code {"illimite": true}} : sans la limite d'images par seconde du profil graphique ;
  *     {@code {"envois": "nom"}} : ce qu'une image envoie à la carte graphique, et pour quoi ({@link Envois}) ; {@code {"fenetre": [960, 540]}} : taille de la
  *     fenêtre ; {@code {"legers": "nom"}} : quels objets font les faces autour du joueur, par version (noyau) ;
  *     {@code {"embarquer": true}} : trois passants de la foule dans le véhicule le plus proche ; {@code "balles": 30} avec « comparer » : balles traçantes des
@@ -364,7 +365,13 @@ public final class Script {
             journal(mc, "noms : " + Foule.constat);
             Foule.constat = null;
         } else if (o.has("peindre")) {
-            SansPeinture.actif = !o.get("peindre").getAsBoolean();
+            SansPeinture.regler(mc, !o.get("peindre").getAsBoolean());
+        } else if (o.has("illimite")) {
+            // sans la limite d'images par seconde du profil graphique, puis avec
+            mc.getWindow().setFramerateLimit(o.get("illimite").getAsBoolean() ? 260 : mc.options.framerateLimit().get());
+        } else if (o.has("creations")) {
+            // le script continue pendant la mesure (faire suivre d'une attente)
+            Creations.lancer(mc, o.get("creations").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 15, s -> journal(mc, s));
         } else if (o.has("acoups")) {
             // le script continue pendant la mesure (faire suivre d'une course, puis d'une attente)
             Acoups.lancer(mc, o.get("acoups").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 30, s -> journal(mc, s));

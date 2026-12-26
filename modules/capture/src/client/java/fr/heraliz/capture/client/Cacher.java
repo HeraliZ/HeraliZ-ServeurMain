@@ -38,7 +38,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * « tous_entiers » : dans une foule, tenues entières jusqu'à 24 blocs, comme avant ; « un_palier »,
  * « deux_paliers » : les tenues des joueurs les plus proches partent d'abord ; « tableau » : à bord d'un véhicule, l'affichage d'origine de son mod
  * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant ; « pleines » : faces sans trou des arbres et des meubles laissées avec
- * les images trouées, comme avant le 26/12 (même image ; seulement avec « cacher », qui refait la carte).
+ * les images trouées, comme avant le 26/12 (même image ; seulement avec « cacher », qui refait la carte) ;
+ * « tri_corps » : faces de chaque corps triées à chaque image, comme avant le 26/12.
  * « train » : la rame n'est plus dessinée (la voie reste).
  */
 final class Cacher {
@@ -74,6 +75,7 @@ final class Cacher {
         ordre("fr.heralisz.utils.train.RameRendu", "visible", !noms.contains("train"));
         ordre("fr.heraliz.interfaces.client.VignetteUtile", "active", !noms.contains("interface"));
         ordre("fr.heralisz.utils.ambiance.FacesPleines", "actif", !noms.contains("pleines"));
+        ordre("com.caracrea.client.DetailLayer", "sansTri", !noms.contains("tri_corps"));
         ordre("fr.heraliz.noyau.client.ContoursUtiles", "actifs", !noms.contains("contours"));
         ordre("fr.heraliz.noyau.client.EnvoisGroupes", "actifs", !noms.contains("foule"));
         ordre("fr.heraliz.armory.client.SetArmorLayer", "seule", !noms.contains("foule"));

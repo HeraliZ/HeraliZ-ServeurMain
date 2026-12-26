@@ -24,7 +24,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 /**
  * Étape « acoups » (26/12) : {@code {"acoups": "ville_en_courant", "secondes": 60}} : les images bien plus longues que les autres, et pourquoi. Un fil à part relève ce que
  * fait le fil de rendu toutes les deux millisecondes ; quand une image dure deux fois la durée médiane (et 8 ms de plus), ses relevés sont gardés, avec le temps passé par
- * le ramasse-miettes pendant elle. Résumé dans le journal (lignes « acoups »), détail dans {@code capture/acoups-<nom>.txt} ; le script continue pendant la mesure.
+ * le ramasse-miettes pendant elle. Résumé dans le journal (lignes « acoups »), détail dans {@code capture/profil-acoups-<nom>.txt} ; le script continue pendant la mesure.
  */
 final class Acoups extends Thread {
     private static final long PAS_NS = 2_000_000L;
@@ -55,7 +55,7 @@ final class Acoups extends Thread {
         setDaemon(true);
         setPriority(MAX_PRIORITY);
         this.nom = nom.replaceAll("[^a-zA-Z0-9_-]", "_");
-        this.sortie = mc.gameDirectory.toPath().resolve("capture").resolve("acoups-" + this.nom + ".txt");
+        this.sortie = mc.gameDirectory.toPath().resolve("capture").resolve("profil-acoups-" + this.nom + ".txt");
         this.journal = journal;
         this.fin = debut + secondes * 1_000_000_000L;
     }

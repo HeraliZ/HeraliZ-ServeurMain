@@ -238,7 +238,7 @@ public final class EnvoisGroupes {
             if (LOTS.size() >= 1024) ranger(0);
             String nom = ((EtatNomAcces) type).heraliz$nom();
             // corps modelé d'un joueur ; losange de clan au-dessus d'une tête (IconeClan, module clans) : avec les noms
-            LOTS.put(type, l = new Lot(type, nom.equals("entity_translucent") && type.toString().contains(IMAGE_CORPS) ? CORPS : nom.equals("debug_quads") ? NOM : -1));
+            LOTS.put(type, l = new Lot(type, (nom.equals("entity_translucent") || nom.equals("entity_cutout_no_cull")) && type.toString().contains(IMAGE_CORPS) ? CORPS : nom.equals("debug_quads") ? NOM : -1));
         }
         return l;
     }
