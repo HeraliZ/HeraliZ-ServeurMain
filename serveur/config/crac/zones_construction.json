@@ -19,15 +19,15 @@
       ],
       [
        -526,
+       186
+      ],
+      [
+       -526,
        194
       ],
       [
        -526,
        190
-      ],
-      [
-       -526,
-       186
       ]
      ]
     }
@@ -8217,6 +8217,14 @@
    "marge": 80
   },
   {
+   "nom": "barrage",
+   "genre": "petit",
+   "x": 444,
+   "z": -76,
+   "rayon": 120,
+   "marge": 40
+  },
+  {
    "nom": "base_sentinelle",
    "genre": "grande",
    "x": 1041,
@@ -8379,13 +8387,21 @@
   {
    "nom": "campagne_15",
    "genre": "maison",
+   "x": 750,
+   "z": 638,
+   "rayon": 32,
+   "marge": 25
+  },
+  {
+   "nom": "campagne_16",
+   "genre": "maison",
    "x": 212,
    "z": 228,
    "rayon": 32,
    "marge": 25
   },
   {
-   "nom": "campagne_16",
+   "nom": "campagne_17",
    "genre": "maison",
    "x": -1540,
    "z": 4,
@@ -8393,7 +8409,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_17",
+   "nom": "campagne_18",
    "genre": "maison",
    "x": 208,
    "z": 866,
@@ -8401,7 +8417,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_18",
+   "nom": "campagne_19",
    "genre": "maison",
    "x": -1822,
    "z": 1184,
@@ -8409,7 +8425,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_19",
+   "nom": "campagne_20",
    "genre": "maison",
    "x": -1524,
    "z": -358,
@@ -8417,7 +8433,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_20",
+   "nom": "campagne_21",
    "genre": "maison",
    "x": 1628,
    "z": 480,
@@ -8425,7 +8441,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_21",
+   "nom": "campagne_22",
    "genre": "maison",
    "x": 160,
    "z": 1510,
@@ -8433,7 +8449,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_22",
+   "nom": "campagne_23",
    "genre": "maison",
    "x": 1376,
    "z": 898,
@@ -8441,7 +8457,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_23",
+   "nom": "campagne_24",
    "genre": "maison",
    "x": 1696,
    "z": -360,
@@ -8449,7 +8465,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_24",
+   "nom": "campagne_25",
    "genre": "maison",
    "x": -1910,
    "z": 1368,
@@ -8457,7 +8473,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_25",
+   "nom": "campagne_26",
    "genre": "maison",
    "x": 796,
    "z": -1074,
@@ -8465,7 +8481,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_26",
+   "nom": "campagne_27",
    "genre": "maison",
    "x": 1044,
    "z": -1044,
@@ -8473,7 +8489,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_27",
+   "nom": "campagne_28",
    "genre": "maison",
    "x": -1370,
    "z": 1154,
@@ -8481,7 +8497,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_28",
+   "nom": "campagne_29",
    "genre": "maison",
    "x": 918,
    "z": 1740,
@@ -8489,7 +8505,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_29",
+   "nom": "campagne_30",
    "genre": "maison",
    "x": -1204,
    "z": -956,
@@ -8497,7 +8513,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_30",
+   "nom": "campagne_31",
    "genre": "maison",
    "x": -1213,
    "z": -1416,
@@ -8505,7 +8521,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_31",
+   "nom": "campagne_32",
    "genre": "maison",
    "x": 26,
    "z": -1420,
@@ -8513,7 +8529,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_32",
+   "nom": "campagne_33",
    "genre": "maison",
    "x": -996,
    "z": -1700,
@@ -8521,7 +8537,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_33",
+   "nom": "campagne_34",
    "genre": "maison",
    "x": -346,
    "z": -1792,
@@ -8529,7 +8545,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_34",
+   "nom": "campagne_35",
    "genre": "maison",
    "x": 1218,
    "z": 795,
@@ -8537,7 +8553,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_35",
+   "nom": "campagne_36",
    "genre": "maison",
    "x": 1498,
    "z": -294,
@@ -8545,7 +8561,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_36",
+   "nom": "campagne_37",
    "genre": "maison",
    "x": 1000,
    "z": -812,
@@ -8553,7 +8569,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_37",
+   "nom": "campagne_38",
    "genre": "maison",
    "x": 1732,
    "z": -1257,
@@ -8561,7 +8577,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_38",
+   "nom": "campagne_39",
    "genre": "maison",
    "x": -1341,
    "z": 950,
@@ -8569,7 +8585,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_39",
+   "nom": "campagne_40",
    "genre": "maison",
    "x": -1218,
    "z": -520,
@@ -8577,7 +8593,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_40",
+   "nom": "campagne_41",
    "genre": "maison",
    "x": -279,
    "z": 73,
@@ -8585,7 +8601,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_41",
+   "nom": "campagne_42",
    "genre": "maison",
    "x": -777,
    "z": 1498,
@@ -8593,7 +8609,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_42",
+   "nom": "campagne_43",
    "genre": "maison",
    "x": 577,
    "z": -847,
@@ -8601,7 +8617,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_43",
+   "nom": "campagne_44",
    "genre": "maison",
    "x": 86,
    "z": 958,
@@ -8609,7 +8625,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_44",
+   "nom": "campagne_45",
    "genre": "maison",
    "x": 1,
    "z": 1249,
@@ -8617,7 +8633,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_45",
+   "nom": "campagne_46",
    "genre": "maison",
    "x": -37,
    "z": -31,
@@ -8625,7 +8641,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_46",
+   "nom": "campagne_47",
    "genre": "maison",
    "x": -502,
    "z": -852,
@@ -8633,7 +8649,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_47",
+   "nom": "campagne_48",
    "genre": "maison",
    "x": -240,
    "z": 837,
@@ -8641,7 +8657,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_48",
+   "nom": "campagne_49",
    "genre": "maison",
    "x": -808,
    "z": 1618,
@@ -8649,7 +8665,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_49",
+   "nom": "campagne_50",
    "genre": "maison",
    "x": 657,
    "z": -586,
@@ -8657,7 +8673,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_50",
+   "nom": "campagne_51",
    "genre": "maison",
    "x": -948,
    "z": 1080,
@@ -8665,7 +8681,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_51",
+   "nom": "campagne_52",
    "genre": "maison",
    "x": 420,
    "z": 52,
@@ -8673,7 +8689,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_52",
+   "nom": "campagne_53",
    "genre": "maison",
    "x": -830,
    "z": 1112,
@@ -8681,7 +8697,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_53",
+   "nom": "campagne_54",
    "genre": "maison",
    "x": -584,
    "z": -242,
@@ -8689,7 +8705,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_54",
+   "nom": "campagne_55",
    "genre": "maison",
    "x": 760,
    "z": -1772,
@@ -8697,7 +8713,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_55",
+   "nom": "campagne_56",
    "genre": "maison",
    "x": 1054,
    "z": -1295,
@@ -8705,7 +8721,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_56",
+   "nom": "campagne_57",
    "genre": "maison",
    "x": -1770,
    "z": -982,
@@ -8713,7 +8729,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_57",
+   "nom": "campagne_58",
    "genre": "maison",
    "x": -744,
    "z": -520,
@@ -8721,7 +8737,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_58",
+   "nom": "campagne_59",
    "genre": "maison",
    "x": 294,
    "z": -160,
@@ -8729,7 +8745,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_59",
+   "nom": "campagne_60",
    "genre": "maison",
    "x": 518,
    "z": -713,
@@ -8737,7 +8753,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_60",
+   "nom": "campagne_61",
    "genre": "maison",
    "x": -1734,
    "z": 8,
@@ -8745,7 +8761,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_61",
+   "nom": "campagne_62",
    "genre": "maison",
    "x": -1013,
    "z": 1567,
@@ -8753,7 +8769,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_62",
+   "nom": "campagne_63",
    "genre": "maison",
    "x": -1058,
    "z": -202,
@@ -8761,7 +8777,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_63",
+   "nom": "campagne_64",
    "genre": "maison",
    "x": -166,
    "z": 726,
@@ -8769,7 +8785,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_64",
+   "nom": "campagne_65",
    "genre": "maison",
    "x": 630,
    "z": -652,
@@ -8777,7 +8793,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_65",
+   "nom": "campagne_66",
    "genre": "maison",
    "x": 578,
    "z": -1532,
@@ -8785,7 +8801,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_66",
+   "nom": "campagne_67",
    "genre": "maison",
    "x": 168,
    "z": -1962,
@@ -8793,7 +8809,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_67",
+   "nom": "campagne_68",
    "genre": "maison",
    "x": 830,
    "z": 787,
@@ -8801,7 +8817,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_68",
+   "nom": "campagne_69",
    "genre": "maison",
    "x": -233,
    "z": 438,
@@ -8809,7 +8825,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_69",
+   "nom": "campagne_70",
    "genre": "maison",
    "x": 1152,
    "z": -954,
@@ -8817,7 +8833,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_70",
+   "nom": "campagne_71",
    "genre": "maison",
    "x": -1126,
    "z": -29,
@@ -8825,7 +8841,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_71",
+   "nom": "campagne_72",
    "genre": "maison",
    "x": 290,
    "z": 153,
@@ -8833,7 +8849,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_72",
+   "nom": "campagne_73",
    "genre": "maison",
    "x": 210,
    "z": 1078,
@@ -8841,7 +8857,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_73",
+   "nom": "campagne_74",
    "genre": "maison",
    "x": -634,
    "z": 386,
@@ -8849,7 +8865,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_74",
+   "nom": "campagne_75",
    "genre": "maison",
    "x": 63,
    "z": 225,
@@ -8857,7 +8873,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_75",
+   "nom": "campagne_76",
    "genre": "maison",
    "x": -536,
    "z": -95,
@@ -8865,7 +8881,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_76",
+   "nom": "campagne_77",
    "genre": "maison",
    "x": 226,
    "z": -587,
@@ -8873,7 +8889,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_77",
+   "nom": "campagne_78",
    "genre": "maison",
    "x": 652,
    "z": 164,
@@ -8881,7 +8897,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_78",
+   "nom": "campagne_79",
    "genre": "maison",
    "x": -706,
    "z": 1625,
@@ -8889,7 +8905,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_79",
+   "nom": "campagne_80",
    "genre": "maison",
    "x": -1185,
    "z": 966,
@@ -8897,7 +8913,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_80",
+   "nom": "campagne_81",
    "genre": "maison",
    "x": 182,
    "z": -220,
@@ -8905,7 +8921,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_81",
+   "nom": "campagne_82",
    "genre": "maison",
    "x": -1780,
    "z": -826,
@@ -8913,7 +8929,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_82",
+   "nom": "campagne_83",
    "genre": "maison",
    "x": 1111,
    "z": -1553,
@@ -8921,7 +8937,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_83",
+   "nom": "campagne_84",
    "genre": "maison",
    "x": -193,
    "z": -608,
@@ -8929,7 +8945,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_84",
+   "nom": "campagne_85",
    "genre": "maison",
    "x": 1818,
    "z": 1072,
@@ -8937,7 +8953,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_85",
+   "nom": "campagne_86",
    "genre": "maison",
    "x": 904,
    "z": -1010,
@@ -8945,7 +8961,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_86",
+   "nom": "campagne_87",
    "genre": "maison",
    "x": -480,
    "z": 1098,
@@ -8953,7 +8969,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_87",
+   "nom": "campagne_88",
    "genre": "maison",
    "x": -278,
    "z": -50,
@@ -8961,7 +8977,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_88",
+   "nom": "campagne_89",
    "genre": "maison",
    "x": -965,
    "z": -149,
@@ -8969,7 +8985,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_89",
+   "nom": "campagne_90",
    "genre": "maison",
    "x": -1004,
    "z": 598,
@@ -8977,7 +8993,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_90",
+   "nom": "campagne_91",
    "genre": "maison",
    "x": 1678,
    "z": -228,
@@ -8985,7 +9001,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_91",
+   "nom": "campagne_92",
    "genre": "maison",
    "x": 402,
    "z": 1686,
@@ -8993,7 +9009,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_92",
+   "nom": "campagne_93",
    "genre": "maison",
    "x": -816,
    "z": 98,
@@ -9001,7 +9017,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_93",
+   "nom": "campagne_94",
    "genre": "maison",
    "x": 383,
    "z": 1093,
@@ -9009,7 +9025,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_94",
+   "nom": "campagne_95",
    "genre": "maison",
    "x": -1280,
    "z": 1550,
@@ -9017,7 +9033,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_95",
+   "nom": "campagne_96",
    "genre": "maison",
    "x": -497,
    "z": 388,
@@ -9025,7 +9041,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_96",
+   "nom": "campagne_97",
    "genre": "maison",
    "x": -698,
    "z": -222,
@@ -9033,7 +9049,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_97",
+   "nom": "campagne_98",
    "genre": "maison",
    "x": -461,
    "z": -1258,
@@ -9041,7 +9057,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_98",
+   "nom": "campagne_99",
    "genre": "maison",
    "x": 737,
    "z": -1302,
@@ -9049,7 +9065,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_99",
+   "nom": "campagne_100",
    "genre": "maison",
    "x": 1056,
    "z": 1834,
@@ -9057,7 +9073,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_100",
+   "nom": "campagne_101",
    "genre": "maison",
    "x": -1583,
    "z": -700,
@@ -9065,7 +9081,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_101",
+   "nom": "campagne_102",
    "genre": "maison",
    "x": -24,
    "z": -189,
@@ -9073,7 +9089,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_102",
+   "nom": "campagne_103",
    "genre": "maison",
    "x": -34,
    "z": 693,
@@ -9081,7 +9097,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_103",
+   "nom": "campagne_104",
    "genre": "maison",
    "x": -742,
    "z": 493,
@@ -9089,7 +9105,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_104",
+   "nom": "campagne_105",
    "genre": "maison",
    "x": 426,
    "z": 1044,
@@ -9097,7 +9113,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_105",
+   "nom": "campagne_106",
    "genre": "maison",
    "x": 675,
    "z": -702,
@@ -9105,7 +9121,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_106",
+   "nom": "campagne_107",
    "genre": "maison",
    "x": 975,
    "z": 393,
@@ -9113,7 +9129,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_107",
+   "nom": "campagne_108",
    "genre": "maison",
    "x": -855,
    "z": 305,
@@ -9121,7 +9137,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_108",
+   "nom": "campagne_109",
    "genre": "maison",
    "x": 427,
    "z": -543,
@@ -9129,7 +9145,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_109",
+   "nom": "campagne_110",
    "genre": "maison",
    "x": 1717,
    "z": 744,
@@ -9137,7 +9153,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_110",
+   "nom": "campagne_111",
    "genre": "maison",
    "x": -1669,
    "z": 1002,
@@ -9145,7 +9161,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_111",
+   "nom": "campagne_112",
    "genre": "maison",
    "x": 900,
    "z": 1160,
@@ -9153,7 +9169,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_112",
+   "nom": "campagne_113",
    "genre": "maison",
    "x": 1556,
    "z": 1240,
@@ -9161,7 +9177,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_113",
+   "nom": "campagne_114",
    "genre": "maison",
    "x": 705,
    "z": -177,
@@ -9169,7 +9185,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_114",
+   "nom": "campagne_115",
    "genre": "maison",
    "x": -1484,
    "z": 262,
@@ -9177,7 +9193,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_115",
+   "nom": "campagne_116",
    "genre": "maison",
    "x": -1494,
    "z": 1072,
@@ -9185,7 +9201,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_116",
+   "nom": "campagne_117",
    "genre": "maison",
    "x": 278,
    "z": 1466,
@@ -9193,7 +9209,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_117",
+   "nom": "campagne_118",
    "genre": "maison",
    "x": 961,
    "z": 497,
@@ -9201,7 +9217,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_118",
+   "nom": "campagne_119",
    "genre": "maison",
    "x": 825,
    "z": -416,
@@ -9209,7 +9225,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_119",
+   "nom": "campagne_120",
    "genre": "maison",
    "x": -968,
    "z": 33,
@@ -9217,7 +9233,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_120",
+   "nom": "campagne_121",
    "genre": "maison",
    "x": 684,
    "z": 1060,
@@ -9225,7 +9241,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_121",
+   "nom": "campagne_122",
    "genre": "maison",
    "x": -1322,
    "z": 1324,
@@ -9233,7 +9249,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_122",
+   "nom": "campagne_123",
    "genre": "maison",
    "x": 669,
    "z": 4,
@@ -9241,7 +9257,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_123",
+   "nom": "campagne_124",
    "genre": "maison",
    "x": 997,
    "z": -45,
@@ -9249,7 +9265,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_124",
+   "nom": "campagne_125",
    "genre": "maison",
    "x": 368,
    "z": 738,
@@ -9257,7 +9273,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_125",
+   "nom": "campagne_126",
    "genre": "maison",
    "x": -1644,
    "z": 181,
@@ -9265,7 +9281,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_126",
+   "nom": "campagne_127",
    "genre": "maison",
    "x": -1080,
    "z": 815,
@@ -9273,7 +9289,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_127",
+   "nom": "campagne_128",
    "genre": "maison",
    "x": 1747,
    "z": 522,
@@ -9281,7 +9297,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_128",
+   "nom": "campagne_129",
    "genre": "maison",
    "x": -1793,
    "z": 1303,
@@ -9289,7 +9305,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_129",
+   "nom": "campagne_130",
    "genre": "maison",
    "x": 527,
    "z": 788,
@@ -9297,7 +9313,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_130",
+   "nom": "campagne_131",
    "genre": "maison",
    "x": -723,
    "z": -724,
@@ -9305,7 +9321,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_131",
+   "nom": "campagne_132",
    "genre": "maison",
    "x": 731,
    "z": -785,
@@ -9313,7 +9329,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_132",
+   "nom": "campagne_133",
    "genre": "maison",
    "x": 1723,
    "z": 1044,
@@ -9321,7 +9337,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_133",
+   "nom": "campagne_134",
    "genre": "maison",
    "x": 1796,
    "z": -975,
@@ -9329,7 +9345,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_134",
+   "nom": "campagne_135",
    "genre": "maison",
    "x": -1408,
    "z": 74,
@@ -9337,7 +9353,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_135",
+   "nom": "campagne_136",
    "genre": "maison",
    "x": 1440,
    "z": -1262,
@@ -9345,7 +9361,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_136",
+   "nom": "campagne_137",
    "genre": "maison",
    "x": 1404,
    "z": 766,
@@ -9353,7 +9369,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_137",
+   "nom": "campagne_138",
    "genre": "maison",
    "x": 1060,
    "z": 1653,
@@ -9361,7 +9377,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_138",
+   "nom": "campagne_139",
    "genre": "maison",
    "x": -370,
    "z": 512,
@@ -9369,7 +9385,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_139",
+   "nom": "campagne_140",
    "genre": "maison",
    "x": 1448,
    "z": -626,
@@ -9377,7 +9393,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_140",
+   "nom": "campagne_141",
    "genre": "maison",
    "x": -174,
    "z": -104,
@@ -9385,7 +9401,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_141",
+   "nom": "campagne_142",
    "genre": "maison",
    "x": 861,
    "z": 1418,
@@ -9393,7 +9409,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_142",
+   "nom": "campagne_143",
    "genre": "maison",
    "x": 1595,
    "z": -450,
@@ -9401,7 +9417,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_143",
+   "nom": "campagne_144",
    "genre": "maison",
    "x": 1884,
    "z": 951,
@@ -9409,7 +9425,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_144",
+   "nom": "campagne_145",
    "genre": "maison",
    "x": -1632,
    "z": 777,
@@ -9417,7 +9433,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_145",
+   "nom": "campagne_146",
    "genre": "maison",
    "x": 58,
    "z": 1392,
@@ -9425,7 +9441,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_146",
+   "nom": "campagne_147",
    "genre": "maison",
    "x": 1380,
    "z": 1028,
@@ -9433,7 +9449,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_147",
+   "nom": "campagne_148",
    "genre": "maison",
    "x": -1200,
    "z": 200,
@@ -9441,7 +9457,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_148",
+   "nom": "campagne_149",
    "genre": "maison",
    "x": -680,
    "z": 1238,
@@ -9449,7 +9465,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_149",
+   "nom": "campagne_150",
    "genre": "maison",
    "x": -520,
    "z": 192,
@@ -9457,7 +9473,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_150",
+   "nom": "campagne_151",
    "genre": "maison",
    "x": -202,
    "z": 194,
@@ -9465,7 +9481,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_151",
+   "nom": "campagne_152",
    "genre": "maison",
    "x": -1422,
    "z": -601,
@@ -9473,7 +9489,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_152",
+   "nom": "campagne_153",
    "genre": "maison",
    "x": -1105,
    "z": -777,
@@ -9481,7 +9497,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_153",
+   "nom": "campagne_154",
    "genre": "maison",
    "x": 781,
    "z": 520,
@@ -9489,7 +9505,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_154",
+   "nom": "campagne_155",
    "genre": "maison",
    "x": -326,
    "z": 674,
@@ -9497,7 +9513,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_155",
+   "nom": "campagne_156",
    "genre": "maison",
    "x": 216,
    "z": 1655,
@@ -9505,7 +9521,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_156",
+   "nom": "campagne_157",
    "genre": "maison",
    "x": 1561,
    "z": 784,
@@ -9513,7 +9529,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_157",
+   "nom": "campagne_158",
    "genre": "maison",
    "x": 1357,
    "z": -824,
@@ -9521,7 +9537,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_158",
+   "nom": "campagne_159",
    "genre": "maison",
    "x": 819,
    "z": 1598,
@@ -9529,7 +9545,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_159",
+   "nom": "campagne_160",
    "genre": "maison",
    "x": -1642,
    "z": -247,
@@ -9537,7 +9553,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_160",
+   "nom": "campagne_161",
    "genre": "maison",
    "x": -78,
    "z": 94,
@@ -9545,7 +9561,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_161",
+   "nom": "campagne_162",
    "genre": "maison",
    "x": 981,
    "z": -304,
@@ -9553,7 +9569,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_162",
+   "nom": "campagne_163",
    "genre": "maison",
    "x": 795,
    "z": 116,
@@ -9561,7 +9577,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_163",
+   "nom": "campagne_164",
    "genre": "maison",
    "x": -1197,
    "z": 1528,
@@ -9569,7 +9585,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_164",
+   "nom": "campagne_165",
    "genre": "maison",
    "x": 652,
    "z": -308,
@@ -9577,7 +9593,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_165",
+   "nom": "campagne_166",
    "genre": "maison",
    "x": -856,
    "z": -707,
@@ -9585,7 +9601,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_166",
+   "nom": "campagne_167",
    "genre": "maison",
    "x": -170,
    "z": 342,
@@ -9593,7 +9609,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_167",
+   "nom": "campagne_168",
    "genre": "maison",
    "x": -1436,
    "z": -431,
@@ -9601,7 +9617,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_168",
+   "nom": "campagne_169",
    "genre": "maison",
    "x": 174,
    "z": -404,
@@ -9609,7 +9625,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_169",
+   "nom": "campagne_170",
    "genre": "maison",
    "x": 532,
    "z": 1024,
@@ -9617,7 +9633,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_170",
+   "nom": "campagne_171",
    "genre": "maison",
    "x": -568,
    "z": 552,
@@ -9625,7 +9641,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_171",
+   "nom": "campagne_172",
    "genre": "maison",
    "x": -958,
    "z": -354,
@@ -9633,7 +9649,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_172",
+   "nom": "campagne_173",
    "genre": "maison",
    "x": -945,
    "z": 1330,
@@ -9641,7 +9657,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_173",
+   "nom": "campagne_174",
    "genre": "maison",
    "x": -992,
    "z": -612,
@@ -9649,7 +9665,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_174",
+   "nom": "campagne_175",
    "genre": "maison",
    "x": 488,
    "z": -290,
@@ -9657,7 +9673,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_175",
+   "nom": "campagne_176",
    "genre": "maison",
    "x": -316,
    "z": 326,
@@ -9665,7 +9681,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_176",
+   "nom": "campagne_177",
    "genre": "maison",
    "x": 407,
    "z": 524,
@@ -9673,7 +9689,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_177",
+   "nom": "campagne_178",
    "genre": "maison",
    "x": -699,
    "z": -40,
@@ -9681,7 +9697,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_178",
+   "nom": "campagne_179",
    "genre": "maison",
    "x": 640,
    "z": 443,
@@ -9689,7 +9705,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_179",
+   "nom": "campagne_180",
    "genre": "maison",
    "x": 838,
    "z": -76,
@@ -9697,7 +9713,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_180",
+   "nom": "campagne_181",
    "genre": "maison",
    "x": 1048,
    "z": 959,
@@ -9705,7 +9721,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_181",
+   "nom": "campagne_182",
    "genre": "maison",
    "x": 1217,
    "z": -153,
@@ -9713,7 +9729,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_182",
+   "nom": "campagne_183",
    "genre": "maison",
    "x": 703,
    "z": 310,
@@ -9721,7 +9737,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_183",
+   "nom": "campagne_184",
    "genre": "maison",
    "x": 1338,
    "z": -393,
@@ -9729,7 +9745,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_184",
+   "nom": "campagne_185",
    "genre": "maison",
    "x": 954,
    "z": 316,
@@ -9737,7 +9753,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_185",
+   "nom": "campagne_186",
    "genre": "maison",
    "x": 962,
    "z": 166,
@@ -9745,7 +9761,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_186",
+   "nom": "campagne_187",
    "genre": "maison",
    "x": 1109,
    "z": 616,
@@ -9753,7 +9769,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_187",
+   "nom": "campagne_188",
    "genre": "maison",
    "x": 896,
    "z": 640,
@@ -9761,7 +9777,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_188",
+   "nom": "campagne_189",
    "genre": "maison",
    "x": -440,
    "z": 732,
@@ -9769,7 +9785,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_189",
+   "nom": "campagne_190",
    "genre": "maison",
    "x": -517,
    "z": 352,
@@ -9777,7 +9793,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_190",
+   "nom": "campagne_191",
    "genre": "maison",
    "x": -207,
    "z": 276,
@@ -9785,7 +9801,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_191",
+   "nom": "campagne_192",
    "genre": "maison",
    "x": 462,
    "z": 734,
@@ -9793,7 +9809,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_192",
+   "nom": "campagne_193",
    "genre": "maison",
    "x": 982,
    "z": 903,
@@ -9801,7 +9817,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_193",
+   "nom": "campagne_194",
    "genre": "maison",
    "x": 674,
    "z": -344,
@@ -9809,7 +9825,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_194",
+   "nom": "campagne_195",
    "genre": "maison",
    "x": 724,
    "z": -360,
@@ -9817,7 +9833,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_195",
+   "nom": "campagne_196",
    "genre": "maison",
    "x": -128,
    "z": 266,
@@ -9825,7 +9841,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_196",
+   "nom": "campagne_197",
    "genre": "maison",
    "x": 95,
    "z": 898,
@@ -9833,7 +9849,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_197",
+   "nom": "campagne_198",
    "genre": "maison",
    "x": -1038,
    "z": 1216,
@@ -9841,7 +9857,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_198",
+   "nom": "campagne_199",
    "genre": "maison",
    "x": -1587,
    "z": -12,
@@ -9849,7 +9865,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_199",
+   "nom": "campagne_200",
    "genre": "maison",
    "x": -551,
    "z": 1099,
@@ -9857,7 +9873,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_200",
+   "nom": "campagne_201",
    "genre": "maison",
    "x": -143,
    "z": 618,
@@ -9865,7 +9881,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_201",
+   "nom": "campagne_202",
    "genre": "maison",
    "x": -1378,
    "z": 59,
@@ -9873,7 +9889,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_202",
+   "nom": "campagne_203",
    "genre": "maison",
    "x": 8,
    "z": 248,
@@ -9881,7 +9897,7 @@
    "marge": 25
   },
   {
-   "nom": "campagne_203",
+   "nom": "campagne_204",
    "genre": "maison",
    "x": -958,
    "z": -694,
@@ -9889,19 +9905,11 @@
    "marge": 25
   },
   {
-   "nom": "campagne_204",
+   "nom": "campagne_205",
    "genre": "maison",
    "x": -963,
    "z": -746,
    "rayon": 37,
-   "marge": 25
-  },
-  {
-   "nom": "campagne_205",
-   "genre": "maison",
-   "x": 444,
-   "z": -76,
-   "rayon": 105,
    "marge": 25
   },
   {
@@ -9971,24 +9979,64 @@
   {
    "nom": "campagne_214",
    "genre": "maison",
-   "x": -413,
-   "z": -563,
-   "rayon": 25,
+   "x": 512,
+   "z": 632,
+   "rayon": 33,
    "marge": 25
   },
   {
    "nom": "campagne_215",
    "genre": "maison",
    "x": 510,
-   "z": 631,
-   "rayon": 35,
+   "z": 605,
+   "rayon": 34,
    "marge": 25
   },
   {
    "nom": "campagne_216",
    "genre": "maison",
+   "x": -413,
+   "z": -563,
+   "rayon": 25,
+   "marge": 25
+  },
+  {
+   "nom": "campagne_217",
+   "genre": "maison",
+   "x": 489,
+   "z": -95,
+   "rayon": 25,
+   "marge": 25
+  },
+  {
+   "nom": "campagne_218",
+   "genre": "maison",
+   "x": 436,
+   "z": -68,
+   "rayon": 53,
+   "marge": 25
+  },
+  {
+   "nom": "campagne_219",
+   "genre": "maison",
+   "x": 662,
+   "z": 520,
+   "rayon": 25,
+   "marge": 25
+  },
+  {
+   "nom": "campagne_220",
+   "genre": "maison",
    "x": -404,
    "z": -628,
+   "rayon": 25,
+   "marge": 25
+  },
+  {
+   "nom": "campagne_221",
+   "genre": "maison",
+   "x": 444,
+   "z": -41,
    "rayon": 25,
    "marge": 25
   },
@@ -10003,9 +10051,9 @@
   {
    "nom": "carriere",
    "genre": "petit",
-   "x": 607,
-   "z": 627,
-   "rayon": 189,
+   "x": 585,
+   "z": 609,
+   "rayon": 149,
    "marge": 40
   },
   {
@@ -17251,9 +17299,9 @@
   {
    "nom": "montoire",
    "genre": "village",
-   "x": 686,
-   "z": 758,
-   "rayon": 151,
+   "x": 676,
+   "z": 733,
+   "rayon": 156,
    "marge": 40
   },
   {
@@ -18305,112 +18353,108 @@
    -1018
   ],
   [
-   572,
-   -886
+   1340,
+   -712
   ],
   [
-   -1102,
-   -808
+   -754,
+   -682
   ],
   [
-   1394,
-   -616
+   518,
+   -676
   ],
   [
-   -352,
+   -1528,
    -604
   ],
   [
-   758,
-   -358
+   -352,
+   -592
   ],
   [
-   2,
+   1616,
+   -364
+  ],
+  [
+   1142,
    -250
   ],
   [
-   1628,
-   -166
+   -238,
+   -124
   ],
   [
-   -346,
-   -154
+   194,
+   -124
   ],
   [
-   1148,
-   -136
+   764,
+   -4
   ],
   [
    -838,
    14
   ],
   [
-   -1534,
-   128
+   -1528,
+   134
   ],
   [
-   -82,
-   146
+   -454,
+   350
   ],
   [
-   824,
-   356
+   734,
+   476
   ],
   [
-   -934,
-   440
+   1718,
+   524
   ],
   [
-   -466,
-   530
+   -898,
+   596
   ],
   [
-   386,
-   710
+   1160,
+   746
   ],
   [
-   1226,
-   740
+   -178,
+   782
   ],
   [
-   1724,
-   794
-  ],
-  [
-   -286,
+   -1636,
    902
   ],
   [
-   -1648,
-   1028
+   530,
+   980
   ],
   [
-   -64,
-   1052
+   -1234,
+   1064
   ],
   [
-   -1024,
-   1112
-  ],
-  [
-   896,
-   1124
-  ],
-  [
-   206,
-   1148
+   -4,
+   1184
   ],
   [
    1598,
    1196
   ],
   [
+   -730,
+   1262
+  ],
+  [
    788,
    1496
   ],
   [
-   -874,
-   1640
+   -1234,
+   1586
   ],
   [
    1058,
