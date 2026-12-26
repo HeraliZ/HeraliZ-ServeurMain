@@ -3,9 +3,8 @@
 
     python outils/capture/fourres.py
 
-ci_foret_fourres.json : la forêt de ci_foret.json (640 arbres, en blocs puis modelés), et la même, modelée, avec des bosquets de fourrés ; mêmes points de vue, même partie. À la fin, les
-dix-sept formes en rangées.
-ci_fourres_balles.json : un vrai joueur traverse un fourré et tire à travers sur la cible du banc (à relire dans le journal : « tir … », « marche … »).
+ci_foret_fourres.json : la forêt de ci_foret.json (640 arbres, en blocs puis modelés), et la même, modelée, avec des bosquets de fourrés ; mêmes points de vue, même partie.
+ci_fourres_balles.json : les dix-sept formes en rangées, puis un vrai joueur traverse un fourré et tire à travers sur la cible du banc (à relire dans le journal : « tir … », « marche … »).
 ci_fourres.json : la nouvelle île (option carte-ile) ; quatre forêts photographiées telles quelles, puis avec des bosquets posés par commandes, au même endroit, le temps de la partie.
 
 Les cases viennent de FormesArbres.java : rien à changer ici quand un dessin change."""
@@ -119,14 +118,8 @@ def script_cout():
                 q["console"] = " ".join(m)
             bloc.append(q)
     o += bloc
-    tp = R.tp
-    o += [{"fov": 70}, {"console": "cycle heure 12:00"}]
-    for r in range(3):                                                   # les formes, rangée par rangée, de près puis de loin
-        x, z = rangee(r * 6)
-        o += [tp(x + 17.5, SOL, z - 8.5, 0, 4), {"attendre": 100 if r == 0 else 30}, {"regard": [0, 4]}, {"attendre": 12}, {"capture": "formes_%d" % (r + 1)}]
-    o += [tp(245, SOL + 3, 400, 0, 5), {"attendre": 40}, {"regard": [0, 5]}, {"attendre": 12}, {"capture": "formes_45_blocs"}, tp(245, SOL + 3, 362, 0, 3), {"attendre": 60}, {"regard": [0, 3]}, {"attendre": 12}, {"capture": "formes_85_blocs"}]
     s["etapes"] = o
-    s["_lisez_moi"] = ["Forêt en blocs, forêt modelée, et la même avec des bosquets de fourrés (150 par hectare) : durée des images dans la même partie ; puis les dix-sept formes. "
+    s["_lisez_moi"] = ["Forêt en blocs, forêt modelée, et la même avec des bosquets de fourrés (150 par hectare) : durée des images dans la même partie. "
                        "Écrit par outils/capture/fourres.py."]
     s["options"]["carte_locale"] = "outils/capture/parcelles/foret_fourres.zip"
     (ICI / "scripts/ci_foret_fourres.json").write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -136,7 +129,11 @@ def script_cout():
 def script_balles():
     tp = R.tp
     o = [{"attendre": 60}, {"fermer": True}, {"attendre": 10}, {"console": "difficulty peaceful"}, {"console": "gamerule doMobSpawning false"}, {"console": "cycle pause"}, {"console": "cycle heure 10:30"}, {"console": "weather clear 100000"},
-         {"console": "gamemode spectator @j"}, {"cacher_hud": True}, {"fov": 70}, tp(240, SOL + 2, 345), {"attendre": 260}]
+         {"console": "gamemode spectator @j"}, {"cacher_hud": True}, {"fov": 70}, tp(240, SOL + 2, 420), {"attendre": 260}]
+    for r in range(3):                                                   # les formes, rangée par rangée, de près puis de loin
+        x, z = rangee(r * 6)
+        o += [tp(x + 17.5, SOL, z - 8.5, 0, 4), {"attendre": 100 if r == 0 else 30}, {"regard": [0, 4]}, {"attendre": 12}, {"capture": "formes_%d" % (r + 1)}]
+    o += [tp(245, SOL + 3, 400, 0, 5), {"attendre": 40}, {"regard": [0, 5]}, {"attendre": 12}, {"capture": "formes_45_blocs"}, tp(245, SOL + 3, 362, 0, 3), {"attendre": 60}, {"regard": [0, 3]}, {"attendre": 12}, {"capture": "formes_85_blocs"}]
     o += [{"console": "gamemode survival @j"}, {"console": "clear @j"}, {"console": "effect give @j minecraft:resistance infinite 4 true"}, {"console": "effect give @j minecraft:saturation infinite 4 true"}]
     for n, x in ESSAIS:      # on passe à travers : il doit arriver huit blocs plus loin
         o += [tp(x + 0.5, SOL, 334.5), {"attendre": 40}, {"regard": [180, 6]}, {"attendre": 2}, {"maintenir": ["key.forward"], "ticks": 45}, {"attendre": 57}, {"position": "marche " + n}]
@@ -146,7 +143,7 @@ def script_balles():
     for k, (n, x) in enumerate((("temoin", 290), *ESSAIS)):
         t = R.tir(n, (x + 0.5, R.OEIL, 336.0), (x + 0.5, 1.1, 326.5))
         o += t if k else t[:3] + [{"attendre": 140}] + t[4:]
-    s = {"_lisez_moi": ["Un vrai joueur traverse trois fourrés, regarde dehors depuis le milieu, puis tire à travers sur la cible du banc (témoin : rien devant). Écrit par outils/capture/fourres.py."],
+    s = {"_lisez_moi": ["Les dix-sept formes, de près et de loin ; puis un vrai joueur traverse trois fourrés, regarde dehors depuis le milieu, puis tire à travers sur la cible du banc (témoin : rien devant). Écrit par outils/capture/fourres.py."],
          "options": {"monde": "plat", "banc": True, "reseau": True, "carte_locale": "outils/capture/parcelles/foret_fourres.zip", "vue": 10, "largeur": 1280}, "depart": 200, "etapes": o}
     (ICI / "scripts/ci_fourres_balles.json").write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("ci_fourres_balles.json : %d étapes" % len(o))
@@ -175,7 +172,7 @@ def script_photos(F, arbres):
                 poses.append((f, xx, zz, q))
         for f, xx, zz, q in poses:
             for c, s in cases(F, f, q):
-                e.append({"console": "execute in minecraft:overworld positioned %d.5 0 %d.5 positioned over motion_blocking_no_leaves run setblock ~%d ~%d ~%d %s" % (xx, zz, *c, s)})
+                e.append({"console": "execute in minecraft:overworld positioned %d.5 0 %d.5 positioned over motion_blocking_no_leaves unless block ~ ~-1 ~ #heraliz_decors:arbres run setblock ~%d ~%d ~%d %s" % (xx, zz, *c, s)})
         total += len(poses)
         e += [{"attendre": 80}] + vue + [{"capture": "apres_" + nom}]
     s = {"_lisez_moi": ["Quatre forêts de la nouvelle île, telles quelles puis avec des bosquets de fourrés posés par commandes, le temps de la partie. Écrit par outils/capture/fourres.py."],

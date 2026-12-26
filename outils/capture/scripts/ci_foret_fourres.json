@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Forêt en blocs, forêt modelée, et la même avec des bosquets de fourrés (150 par hectare) : durée des images dans la même partie ; puis les dix-sept formes. Écrit par outils/capture/fourres.py."
+  "Forêt en blocs, forêt modelée, et la même avec des bosquets de fourrés (150 par hectare) : durée des images dans la même partie. Écrit par outils/capture/fourres.py."
  ],
  "options": {
   "monde": "plat",
@@ -694,102 +694,6 @@
   },
   {
    "fin": true
-  },
-  {
-   "fov": 70
-  },
-  {
-   "console": "cycle heure 12:00"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 245.50 -60.00 431.50 0 4"
-  },
-  {
-   "attendre": 100
-  },
-  {
-   "regard": [
-    0,
-    4
-   ]
-  },
-  {
-   "attendre": 12
-  },
-  {
-   "capture": "formes_1"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 245.50 -60.00 440.50 0 4"
-  },
-  {
-   "attendre": 30
-  },
-  {
-   "regard": [
-    0,
-    4
-   ]
-  },
-  {
-   "attendre": 12
-  },
-  {
-   "capture": "formes_2"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 245.50 -60.00 449.50 0 4"
-  },
-  {
-   "attendre": 30
-  },
-  {
-   "regard": [
-    0,
-    4
-   ]
-  },
-  {
-   "attendre": 12
-  },
-  {
-   "capture": "formes_3"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 245.00 -57.00 400.00 0 5"
-  },
-  {
-   "attendre": 40
-  },
-  {
-   "regard": [
-    0,
-    5
-   ]
-  },
-  {
-   "attendre": 12
-  },
-  {
-   "capture": "formes_45_blocs"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 245.00 -57.00 362.00 0 3"
-  },
-  {
-   "attendre": 60
-  },
-  {
-   "regard": [
-    0,
-    3
-   ]
-  },
-  {
-   "attendre": 12
-  },
-  {
-   "capture": "formes_85_blocs"
   }
  ]
 }

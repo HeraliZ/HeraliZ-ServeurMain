@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Un vrai joueur traverse trois fourrés, regarde dehors depuis le milieu, puis tire à travers sur la cible du banc (témoin : rien devant). Écrit par outils/capture/fourres.py."
+  "Les dix-sept formes, de près et de loin ; puis un vrai joueur traverse trois fourrés, regarde dehors depuis le milieu, puis tire à travers sur la cible du banc (témoin : rien devant). Écrit par outils/capture/fourres.py."
  ],
  "options": {
   "monde": "plat",
@@ -46,10 +46,100 @@
    "fov": 70
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 240.00 -58.00 345.00 180 0"
+   "console": "execute in minecraft:overworld run tp @j 240.00 -58.00 420.00 180 0"
   },
   {
    "attendre": 260
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 245.50 -60.00 431.50 0 4"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "formes_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 245.50 -60.00 440.50 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "formes_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 245.50 -60.00 449.50 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "formes_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 245.00 -57.00 400.00 0 5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "formes_45_blocs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 245.00 -57.00 362.00 0 3"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    0,
+    3
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "formes_85_blocs"
   },
   {
    "console": "gamemode survival @j"
