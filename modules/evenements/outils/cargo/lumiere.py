@@ -282,4 +282,6 @@ def coder(im):
     f = np.clip(b ** 1.15 / 1.35, 0, 1)
     nb_ = 4 * f / (1 + 3 * f)
     s = np.clip(s / .46, 0, 1) ** .62
-    return (np.clip(np.stack([nb_, s, np.clip(im[..., 2], 0, 1) ** .8, np.clip(im[..., 3], 0, 1)], -1), 0, 1) * 255 + .5).astype(np.uint8)
+    # contact et chaleur : leur effet final, rien à recalculer par point dans le jeu
+    contact, chaud = .40 + .60 * np.clip(im[..., 2], 0, 1) ** .8, np.clip(im[..., 3], 0, 1) * np.minimum(1, nb_ * 1.6)
+    return (np.clip(np.stack([nb_, s, contact, chaud], -1), 0, 1) * 255 + .5).astype(np.uint8)

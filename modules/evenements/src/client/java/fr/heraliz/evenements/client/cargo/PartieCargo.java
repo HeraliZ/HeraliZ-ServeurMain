@@ -31,8 +31,9 @@ public final class PartieCargo implements Partie {
     private static void programmes(RegisterShadersEvent e) {
         try {
             e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(HeralizEvenements.MODID, "cargo"), DefaultVertexFormat.BLOCK), s -> CargoRendu.programme = s);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(HeralizEvenements.MODID, "cargo_voile"), DefaultVertexFormat.BLOCK), s -> CargoRendu.programmeVoile = s);
         } catch (Exception ex) {
-            CargoRendu.programme = null;
+            CargoRendu.programme = CargoRendu.programmeVoile = null;
             HeralizEvenements.LOG.error("[cargo] programme de dessin illisible : le cargo ne sera pas dessine", ex);
         }
     }
@@ -46,11 +47,13 @@ public final class PartieCargo implements Partie {
         ModeleCargo m = CargoClient.modele();
         if (m == null) return;
         try {
-            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
                 m.avancer();
-                CargoRendu.dessiner(e.getPoseStack(), e.getProjectionMatrix(), e.getCamera(), e.getFrustum(), e.getPartialTick(), false);
+                CargoRendu.plein(e.getPoseStack(), e.getProjectionMatrix(), e.getCamera(), e.getFrustum(), e.getPartialTick());
+            } else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+                CargoRendu.trous(e.getPoseStack(), e.getProjectionMatrix());
             } else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
-                CargoRendu.dessiner(e.getPoseStack(), e.getProjectionMatrix(), e.getCamera(), e.getFrustum(), e.getPartialTick(), true);
+                CargoRendu.vitres(e.getPoseStack(), e.getProjectionMatrix());
                 Trajet t = CargoClient.trajet();
                 if (t != null && CargoClient.visible() && m.pret()) Sillage.dessiner(e.getPoseStack(), e.getCamera(), t, CargoClient.temps(e.getPartialTick()), CargoRendu.distance);
             }

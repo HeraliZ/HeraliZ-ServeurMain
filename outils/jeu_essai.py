@@ -578,6 +578,7 @@ def jouer(a):
 
         en_relance = False
         preuves = []
+        preuve_impossible = False                  # l'outil n'a pas pu lire : rien ne sera prouvé, la partie s'arrête là
 
         def preuve(self, nom):
             """Option « preuve » : les fichiers du monde, tels qu'ils sont sur le disque à cet instant, comparés à la carte livrée."""
@@ -590,8 +591,11 @@ def jouer(a):
                     break
                 except Exception as e:             # noqa: BLE001
                     a, b, c, detail = -1, 0, 0, ["relecture impossible : %r" % e]
+                    dire("[preuve] %s : %s" % (nom, detail[0]))
                     time.sleep(3)
             self.preuves.append((nom, a, b, c))
+            if a < 0:
+                ServeurJeu.preuve_impossible = True
             dire("[preuve] %s : %s · %d case(s) du navire différente(s), %d ailleurs, %d tronçon(s) absent(s)" % (nom, "RÉUSSI" if a == 0 else "RATÉ", a, b, c))
 
         def vivant(self):
@@ -644,6 +648,17 @@ def jouer(a):
             jouer_lot(s, RACINE / "serveur" / "commandes" / (Path(options["lot"]).stem + ".txt"))
         return True
 
+    if options.get("preuve"):                       # l'outil d'abord, sur la carte intacte : s'il ne marche pas, on le sait en une minute, pas après toute la partie
+        try:
+            import preuve_carte
+            a_, b_, c_, _ = preuve_carte.comparer(d / monde, carte, dire=dire)
+        except Exception as e:                      # noqa: BLE001 (numpy absent, carte illisible...)
+            dire("ÉCHEC : l'outil de preuve ne marche pas ici (%r) : partie pas lancée" % e)
+            return 1
+        if a_ or b_ or c_:
+            dire("ÉCHEC : la carte n'est déjà plus celle livrée avant le premier démarrage (%d case(s) au navire, %d ailleurs, %d tronçon(s) absent(s)) : partie pas lancée" % (a_, b_, c_))
+            return 1
+        dire("[preuve] outil essayé sur la carte intacte : RÉUSSI")
     serveur = lancer("serveur.log")
     client = suivi = None
     code, lignes = 1, []
@@ -697,9 +712,11 @@ def jouer(a):
                 dire("ÉCHEC : le client n'est jamais entré (client encore ouvert : %s)" % (client.poll() is None))
                 return 1
             limite = time.time() + a.duree * 60
-            while time.time() < limite and client.poll() is None and not suivi.fini.is_set() and serveur.vivant():
+            while time.time() < limite and client.poll() is None and not suivi.fini.is_set() and serveur.vivant() and not serveur.preuve_impossible:
                 time.sleep(1)
-            if suivi.dehors:
+            if serveur.preuve_impossible:
+                dire("ÉCHEC : la preuve ne peut pas être faite (voir plus haut) : partie arrêtée")
+            elif suivi.dehors:
                 dire("ÉCHEC : joueur mis dehors par le serveur : %s" % suivi.dehors)
             elif suivi.fini.is_set():
                 dire("script fini en %d s" % (time.time() - debut))

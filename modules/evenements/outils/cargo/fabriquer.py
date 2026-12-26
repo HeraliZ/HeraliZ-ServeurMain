@@ -1,6 +1,7 @@
 """Fabrique le dessin du cargo pour le jeu (assets/heraliz_evenements/cargo/) : images compressées pour la carte graphique, éclairage calculé, sommets.
-  python fabriquer.py <photos> <objets cuits> <dossier de travail> <sortie> [images|lumiere|tout] [aperçus…]
-Étapes gardées dans le dossier de travail : images.npz (carreaux dessinés et objets cuits, rangés), navire.npz (faces et éclairage)."""
+  python fabriquer.py <photos> <objets cuits> <dossier de travail> <sortie> [images|lumiere|paquets|tout]
+Étapes gardées dans le dossier de travail : images.pkl (carreaux dessinés et objets cuits, rangés), navire.pkl (faces et éclairage).
+Ensuite : grille.py (le corps solide), puis vues.py (ce qu'on voit de chaque endroit du bord)."""
 import gzip
 import hashlib
 import inspect
@@ -28,10 +29,10 @@ CUITS = (("mur", "mur", 2, 3.1), ("lino", "sol", 2, 2), ("lino_marine", "sol_mar
 REMPLACES = {"mur_0", "mur_1", "lino", "plafond"}
 VOILE = ("coulure_", "nom", "tirants", "flaque_", "verre")            # transparences : une petite image à part
 # distance où une partie se dessine (blocs, de l'oeil à sa boîte) : au moins, au plus
-LOIN, DETAILS = 120, 40                                                # au-delà de LOIN : la version simple, seule
+LOIN, DETAILS = 120, 64                                                # au-delà de LOIN : la version simple, seule
 # un intérieur se dessine quand l'oeil est dedans ou à moins de tant de blocs ; au-delà, ses ouvertures sont bouchées
 DEDANS = {"cale1": 9, "cale2": 9, "passerelle": 7}
-SECTIONS = ((-60, -42), (-42, -22), (-22, 9), (9, 36), (36, 60))       # le dehors est coupé en cinq : seulement ce qui est dans le champ
+TROUE = 4                                                              # genre des images trouées, à côté de ceux de forme.py
 # finesse des images : 1 = 128 points par bloc ; ce qu'on voit de près garde tout
 FINESSE = {"ocre": .7, "noir": .5, "gris": .7, "rouille": .5, "rouille_d": .5, "carrelage": .7, "bache": .7, "carene_": .5, "cont_sol": .7, "cont_dedans": .7, "canot": .5, "bois": .7, "bois_clair": .6,
            "uni": .5, "uni_d": .7, "cale_sol": .8, "strie": .8, "moteur": .8, "inox": .7, "skai": .6, "gris_d": .7, "noir_d": .5, "coque_": .8, "blanc_": .85}
@@ -160,60 +161,93 @@ def eclairer(F, T, J, couleur):
             ims.append(im)
             y += im.shape[0]
             print("éclairage : %d points, %.0f s" % (n, time.time() - t), flush=True)
+    ims = lumiere.coder(np.concatenate(ims))
+    LU[T["G"] == LUMIERE] = 2, len(ims) + 2                            # ce qui éclaire : toujours en pleine lumière
     T["LU"] = LU
-    return lumiere.coder(np.concatenate(ims))
+    return np.concatenate([ims, np.full((4, *ims.shape[1:]), (255, 255, 255, 0), np.uint8)])
 
 
-# coque, ponts et murs : jamais rangés avec les détails, même en petits morceaux (sinon des trous à plus de 40 blocs)
+# coque, ponts et murs : jamais rangés avec les détails, même en petits morceaux (sinon des trous à plus de 64 blocs)
 STRUCTURE = ("coque", "carene", "filet", "pont", "blanc", "cont", "verre", "fenetre")
 
 
-def parties(T):
+def trouees(T, couleur):
+    """Faces dont l'image a des points vides (grilles, échelles, objets détourés) : dessinées à part, après tout ce qui est plein."""
+    h, l = couleur.shape[:2]
+    S = np.zeros((h + 1, l + 1), np.int64)
+    S[1:, 1:] = (couleur[..., 3] < .5).cumsum(0).cumsum(1)
+    a, b = T["UV"].min(1) * (l, h) + .75, T["UV"].max(1) * (l, h) - .75
+    m = (a + b) / 2
+    x0, y0 = np.floor(np.minimum(a, m)).astype(int).clip(0).T
+    x1, y1 = np.ceil(np.maximum(b, m)).astype(int).T
+    x1, y1 = np.maximum(x1, x0 + 1).clip(None, l), np.maximum(y1, y0 + 1).clip(None, h)
+    return (S[y1, x1] - S[y0, x1] - S[y1, x0] + S[y0, x0] > 0) & ~T["voile"]
+
+
+def blocs(P, k, n=24):
+    """Faces k coupées en petits paquets de voisines (n au plus)."""
+    if len(k) <= n:
+        return [k]
+    c = P[k].mean(1)
+    a = np.argmax(c.max(0) - c.min(0))
+    o = k[np.argsort(c[:, a], kind="stable")]
+    m = len(o) // 2
+    return blocs(P, o[:m], n) + blocs(P, o[m:], n)
+
+
+def parties(T, couleur):
     """Rangement en morceaux : (partie, genre, faces, distance au moins, au plus, boîte qui sert à la distance)."""
     aire = np.linalg.norm(np.cross(T["P"][:, 2] - T["P"][:, 0], T["P"][:, 3] - T["P"][:, 1]), axis=1) / 2
-    noms, x = np.array(T["zones"], object)[T["Z"]], T["P"][..., 0].mean(1)
-    dehors = noms == "dehors"
+    noms = np.array(T["zones"], object)[T["Z"]]
     menu = (aire < .45) & ~np.array([str(n).split("_")[0] in STRUCTURE for n in T["images"]])[T["M"]]
-    for k, (a, b) in enumerate(SECTIONS):
-        noms[dehors & (x >= a) & (x < b)] = "dehors_%d" % k
-        noms[dehors & (x >= a) & (x < b) & menu] = "details_%d" % k
+    noms[(noms == "dehors") & menu] = "details"
+    troue = trouees(T, couleur)
+    genre = np.select([T["G"] == DECALQUE, T["G"] == VERRE, troue], [DECALQUE, VERRE, TROUE], OPAQUE)
     R = []
     for n in sorted(set(noms), key=lambda n: (not n.startswith("dehors"), n)):
         q = T["P"][noms == (n[7:] if n.startswith("volets_") else n)].reshape(-1, 3)
         d = q.min(0), q.max(0)
-        # « loin » ou tout le reste, jamais les deux (CargoRendu.passe) ; le reste se borne ici
-        p = (LOIN, 1e9) if n == "loin" else (0, 1e9) if n.startswith("dehors") else (0, DETAILS) if n.startswith("details") else (DEDANS.get(n[7:], 4), 1e9) if n.startswith("volets") else (0, DEDANS.get(n, 4))
-        for g in (OPAQUE, LUMIERE, DECALQUE, VERRE):
-            k = np.where((noms == n) & (T["G"] == g))[0]
+        # « loin » ou tout le reste, jamais les deux ; le reste se borne ici
+        p = (LOIN, 1e9) if n == "loin" else (0, 1e9) if n == "dehors" else (0, DETAILS) if n == "details" else (DEDANS.get(n[7:], 4), 1e9) if n.startswith("volets") else (0, DEDANS.get(n, 4))
+        for g in (OPAQUE, TROUE, DECALQUE, VERRE):
+            k = np.where((noms == n) & (genre == g))[0]
             if len(k):
                 R.append((n, g, k, *p, d))
     return R
 
 
-def ecrire_navire(T, sortie):
-    R = parties(T)
-    b = [struct.pack("<II", 0x314E5A48, len(R))]
+def ecrire_navire(T, couleur, sortie):
+    """« HZN2 » : les parties (nom, distances, boîte), les paquets (partie, genre, première face, nombre, boîte), puis quatre sommets de 32 octets par face, rangés comme ceux des blocs du jeu."""
+    R = parties(T, couleur)
+    noms = list(dict.fromkeys(q[0] for q in R))
+    B, ordre = [], []
+    for n, g, k, a, z, boite in R:
+        for q in blocs(T["P"], k):
+            p = T["P"][q].reshape(-1, 3)
+            B.append(struct.pack("<BBHI6f", noms.index(n), g, len(q), len(ordre), *p.min(0), *p.max(0)))
+            ordre.extend(q)
+    k = np.array(ordre)
     d = np.dtype([("p", "<f4", 3), ("c", "u1", 4), ("uv", "<f4", 2), ("l", "<i2", 2), ("n", "i1", 3), ("_", "u1")])
     assert d.itemsize == 32
-    for n, g, k, a, z, boite in R:
-        P = T["P"][k].reshape(-1, 3)
-        v = np.zeros(len(P), d)
-        v["p"], v["uv"] = P, T["UV"][k].reshape(-1, 2)
-        v["c"][:, :3], v["c"][:, 3] = np.repeat(np.clip(T["C"][k] / 1.35 * 255 + .5, 0, 255), 4, 0), 255
-        v["l"] = np.round(T["LU"][k].reshape(-1, 2) * 2)
-        v["n"] = np.round(np.clip(T["N"][k].reshape(-1, 3), -1, 1) * 127)
-        b.append(bytes([len(n)]) + n.encode() + bytes([g]) + struct.pack("<8fI", a, z, *boite[0], *boite[1], len(P)) + v.tobytes())
-    b = b"".join(b)
+    v = np.zeros(len(k) * 4, d)
+    v["p"], v["uv"] = T["P"][k].reshape(-1, 3), T["UV"][k].reshape(-1, 2)
+    v["c"][:, :3], v["c"][:, 3] = np.repeat(np.clip(T["C"][k] / 1.35 * 255 + .5, 0, 255), 4, 0), 255
+    v["l"] = np.round(T["LU"][k].reshape(-1, 2) * 2)
+    v["n"] = np.round(np.clip(T["N"][k].reshape(-1, 3), -1, 1) * 127)
+    b = [struct.pack("<4I", 0x324E5A48, len(noms), len(B), len(k))]
+    for n in noms:
+        a, z, boite = next(q[3:] for q in R if q[0] == n)
+        b.append(bytes([len(n)]) + n.encode() + struct.pack("<8f", a, z, *boite[0], *boite[1]))
+    b = b"".join(b + B) + v.tobytes()
     (sortie / "navire.bin").write_bytes(gzip.compress(b, 9, mtime=0))
-    compte = {}
-    for n, g, k, *_ in R:
-        compte[n] = compte.get(n, 0) + len(k)
-    print("%d faces, %d morceaux, %.1f Mo à la carte graphique" % (len(T["P"]), len(R), len(b) / 1e6))
+    compte, genres = {}, {}
+    for n, g, q, *_ in R:
+        compte[n] = compte.get(n, 0) + len(q)
+        genres[g] = genres.get(g, 0) + len(q)
+    print("%d faces en %d paquets, %.1f Mo à la carte graphique ; pleines %d, trouées %d, inscriptions %d, vitres %d" % (len(k), len(B), v.nbytes / 1e6, *[genres.get(g, 0) for g in (OPAQUE, TROUE, DECALQUE, VERRE)]))
     print("faces par partie :", ", ".join("%s %d" % q for q in compte.items()))
-    print("dehors %d (dont détails %d) ; de loin %d ; intérieurs %d ; tout à la fois au plus, à bord %d" % (
-        sum(v for n, v in compte.items() if n[:3] in ("deh", "det")), sum(v for n, v in compte.items() if n.startswith("details")), compte.get("loin", 0),
-        sum(v for n, v in compte.items() if n[:3] not in ("deh", "det", "loi", "vol")), sum(v for n, v in compte.items() if n != "loin")))
-    return len(b)
+    print("dehors %d (dont détails %d) ; de loin %d ; intérieurs %d" % (compte["dehors"] + compte["details"], compte["details"], compte.get("loin", 0), sum(v for n, v in compte.items() if n[:3] not in ("deh", "det", "loi", "vol"))))
+    return v.nbytes
 
 
 # ====================================================================== images compressées (DXT)
@@ -387,11 +421,16 @@ def ecrire_image(im, f, sorte, n):
     return octets
 
 
-def matiere_jeu(r):
-    """Rugosité, relief y, métal, relief x (le relief x dans la transparence, mieux gardée) ; moitié moins fine que la couleur."""
-    h, l = r.shape[0] // 2 * 2, r.shape[1] // 2 * 2
-    q = (r[0:h:2, 0:l:2] + r[1:h:2, 0:l:2] + r[0:h:2, 1:l:2] + r[1:h:2, 1:l:2]) / 4
-    return np.stack([q[..., 2], q[..., 1], q[..., 3], q[..., 0]], -1)
+def cuire_matiere(c, r):
+    """Relief et brillance fondus dans la couleur : le jeu ne lit qu'une image de matière par point. Même calcul que l'ancien programme du navire, l'oeil face à la tôle.
+    r : relief x, relief y, rugosité, métal."""
+    x, y, brillant, metal = r[..., 0] * 2 - 1, r[..., 1] * 2 - 1, 1 - r[..., 2], r[..., 3]
+    n = 1 / np.sqrt(1 + x * x + y * y)
+    h = np.clip(2 * n * n * y * (.55 + .9 * brillant) + .42 - .12 * brillant, 0, 1)
+    h = h * h * (3 - 2 * h)
+    k = 1 - .55 * metal + metal * (.25 + 1.55 * h)
+    s = .04 * h * (.55 + .85 * brillant) * (1 - metal)
+    return np.concatenate([np.clip(c[..., :3] * k[..., None] + s[..., None], 0, 1), c[..., 3:]], 2).astype(np.float32)
 
 
 def main():
@@ -402,16 +441,18 @@ def main():
     if quoi in ("images", "tout"):
         images(photos, objets, travail)
         J, c, r, c2, _, _ = pickle.load(open(travail / "images.pkl", "rb"))
-        n = ecrire_image(c, sortie / "couleur.bin", 1, 5) + ecrire_image(matiere_jeu(r), sortie / "matiere.bin", 2, 4) + ecrire_image(c2, sortie / "voile.bin", 2, 4)
+        n = ecrire_image(cuire_matiere(c, r), sortie / "couleur.bin", 1, 5) + ecrire_image(c2, sortie / "voile.bin", 2, 4)
         print("images : %.1f Mo" % (n / 1e6))
     if quoi in ("lumiere", "tout"):
         J, c, r, c2, r2, O = pickle.load(open(travail / "images.pkl", "rb"))
         F = construire(J, O)
         T = tableaux(F, J)
         lum = eclairer(F, T, J, c)
-        n = ecrire_navire(T, sortie) + ecrire_image(lum.astype(np.float32) / 255, sortie / "eclairage.bin", 0, 1)
+        n = ecrire_navire(T, c, sortie) + ecrire_image(lum.astype(np.float32) / 255, sortie / "eclairage.bin", 0, 1)
         print("navire et éclairage : %.1f Mo" % (n / 1e6))
         pickle.dump((T, lum), open(travail / "navire.pkl", "wb"), 4)
+    if quoi == "paquets":                                              # seulement le rangement des faces (distances, paquets) : ni image ni lumière refaites
+        ecrire_navire(pickle.load(open(travail / "navire.pkl", "rb"))[0], pickle.load(open(travail / "images.pkl", "rb"))[1], sortie)
 
 
 if __name__ == "__main__":

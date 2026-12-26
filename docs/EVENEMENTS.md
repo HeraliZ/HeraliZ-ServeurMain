@@ -468,10 +468,14 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   (`fonds_marins.py` d'abord), puis `python outils/preuve_carte.py` pour vérifier que chaque place est de la mer nue.
 - **Dessin** : `modules/evenements/outils/cargo/` (`plan.py` le navire, `matieres.py` les tôles, `objets.py` les meubles, `lumiere.py` les lampes et les ombres) puis `fabriquer.py` ; après un
   changement du plan, refaire aussi `grille.py` (le corps solide) et `reperes.py` (caisses et gardes bien posés). Chargé à l'annonce, oublié au départ.
-  **Budget à tenir** (demande du propriétaire : un navire qui ne fait pas laguer) : 6 000 faces dehors, 12 000 dessinées à la fois à bord, 1 500 de loin, 24 Mo d'images. Aujourd'hui : 5 841,
-  11 905 au pire endroit, 350, 19,3 Mo. Le navire est découpé en tronçons (dehors, détails à moins de 40 blocs, une partie par pièce) ; à plus de 120 blocs, seule sa version simple est dessinée.
-  Formes simples et franches, belles matières : un objet neuf passe par `objets.py` (`LEGERS`). `vrai_dessin.py` dessine les fichiers livrés avec le vrai programme du jeu et compte les faces.
-  Mesures dans le vrai jeu : `ci_cargo_mesure.json` (avec et sans, même partie), `ci_cargo_charge.json` (serveur, vingt bots à bord), `ci_cargo_visite.json` (images).
+  **Budget à tenir** (demande du propriétaire : un navire qui ne fait pas laguer) : 6 000 faces dehors, 12 000 à la fois à bord, 1 500 de loin, 24 Mo d'images, et jamais plus cher que la grande
+  ville. Aujourd'hui : 5 841, 6 400 au pire endroit, 350, 15 Mo. Formes simples et franches, belles matières : un objet neuf passe par `objets.py` (`LEGERS`).
+  **Ce qui coûte est la peinture, pas le nombre de faces** (première version : 240 ms par image en cabine). Règles à garder :
+  le navire se dessine **avant le terrain**, du plus proche au plus loin, sans les faces qui tournent le dos (`ModeleCargo.choisir`) : l'écran n'est peint qu'une fois ; rien derrière une cloison :
+  `vues.bin` dit, pour chaque case de 2 blocs du bord, ce qu'on en voit (`vues.py`, et son contrôle : des milliers de regards comparés point par point) ; une seule image de matière par point, sans
+  filtre anisotrope (il doublait le coût à lui seul), relief et brillance fondus dans la couleur ; grilles, inscriptions et vitres à part, à la fin (`cargo_voile`).
+  Après un changement du plan : `fabriquer.py`, `grille.py`, `reperes.py`, `marche.py`, puis `vues.py`. `vrai_dessin.py` dessine les fichiers livrés avec les vrais programmes du jeu, compte les
+  écrans peints et mesure. Dans le vrai jeu : `ci_cargo_mesure.json` (avec et sans, même partie), `ci_cargo_decoupe.json` (qui coûte), `ci_cargo_charge.json` (serveur), `ci_cargo_visite.json`.
 - **Commandes** : `/event cargo info`, `lancer [mouillage] [avec_points]`, `mouiller` (il jette l'ancre tout de suite), `partir` (dans 15 s), `verifier` (chaque mouillage est-il de la mer nue ?).
 - **Réglages** : `serveur/config/heraliz_evenements/cargo.json`. **Tests** : `docs/TESTS_EN_JEU_26DEC_cargo.md`.
 
