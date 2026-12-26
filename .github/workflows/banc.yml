@@ -39,9 +39,9 @@ on:
         type: string
         default: ""
       scenario:
-        description: "Scénario : normal ; connexions (coût d'une connexion, une toutes les 10 s) ; teleportations (pics : extraction de groupe, 10 /spawn, groupe à la borne)"
+        description: "Scénario : normal ; connexions (coût d'une connexion, une toutes les 10 s) ; teleportations (pics : extraction de groupe, 10 /spawn, groupe à la borne) ; arrivees (50 joueurs arrivent sur l'île ensemble)"
         type: choice
-        options: [normal, connexions, teleportations]
+        options: [normal, connexions, teleportations, arrivees]
         default: normal
       regles:
         description: "Essai A/B : règles de jeu changées dans TOUS les mondes, séparées par ; (ex. randomTickSpeed 0). Vide : aucune"
@@ -155,7 +155,7 @@ jobs:
           # une seule ligne de console par commande (les ; séparent les commandes)
           D=$(printf '%s' "$DIAG" | tr -d '\r\n')
           P=""; [ "$MONDE" = "plat" ] && P="--plat"
-          case "$SCENARIO" in normal|connexions|teleportations) S="$SCENARIO" ;; *) S=normal ;; esac
+          case "$SCENARIO" in normal|connexions|teleportations|arrivees) S="$SCENARIO" ;; *) S=normal ;; esac
           # règles de jeu : lettres, chiffres, espaces, ; . _ - seulement ; A/B seulement s'il y en a
           R=$(printf '%s' "$REGLES" | tr -cd 'A-Za-z0-9_ ;.-')
           A=""; [ "$AB" = "oui" ] && [ -n "$(printf '%s' "$R" | tr -d ' ;')" ] && A="--ab"

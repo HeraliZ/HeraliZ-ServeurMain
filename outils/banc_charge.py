@@ -4,7 +4,7 @@ une mesure, un rapport. Rien ne touche au Ptero ni au site. Sert au workflow « 
 
     python outils/banc_charge.py preparer <dossier> [--plat] [--graine N] [--vue 6] [--simulation 4]
     python outils/banc_charge.py lancer <dossier> [--bots 100] [--chauffe 4] [--minutes 5] [--diag "..."]
-                                        [--scenario normal|connexions|teleportations] [--rythmes 8/0.85/4/25|off]
+                                        [--scenario normal|connexions|teleportations|arrivees] [--rythmes 8/0.85/4/25|off]
                                         [--regles "randomTickSpeed 0; ..."] [--ab] [--memoire auto|<Mo>]
                                         [--java <java 17>] [--rapport <dossier>] [--duree-max 50]
 
@@ -544,6 +544,11 @@ def mesurer(a, serveur, d, secondes, etiquette, res, c):
             c("bots pic spawn 10")
             c("bots pic borne 6")
         pics = tours * 3
+    elif a.scenario == "arrivees":
+        # 26/12, le cas cité par le propriétaire : cinquante joueurs partent de la borne en même temps et arrivent sur l'île ; une minute suivie à chaque fois
+        pics = max(1, secondes // 75)
+        for _ in range(pics):
+            c("bots pic borne 50")
     quoi = "mesure" if etiquette == "mesure" else "mesure " + etiquette
     res["etapes"].append("%s lancée pour %d s (%.0f s)" % (quoi, secondes, time.time() - res["t0"]))
     dire("%s lancée pour %d s" % (quoi, secondes))
@@ -1133,7 +1138,7 @@ def finir(a, d, rapport, res, serveur, gc_log):
             o.append("")
     # ---- pics (scénarios connexions et téléportations), par mesure
     noms_pics = {"extraction": "extraction de groupe (vrai chemin de HeraliZ Extraction)", "spawn": "/spawn de joueurs de partout",
-                 "borne": "groupe qui part de la borne (fenêtre de 15 s)", "connexion": "une connexion"}
+                 "borne": "joueurs qui partent de la borne ensemble (fenêtre de 15 s, une minute à partir de vingt)", "connexion": "une connexion"}
     for mm in res.get("mesures") or []:
         pics = mm.get("pics") or []
         if not pics:
@@ -1151,6 +1156,11 @@ def finir(a, d, rapport, res, serveur, gc_log):
                 max(p.get("pire_ms", 0) for p in l), sum(p.get("avant_ms", 0) for p in l) / len(l)))
         o += ["", "Chaque pic : 20 ticks de référence, le déclenchement dans un tick (comme de vrais joueurs), puis 5 s (15 s "
               "pour la borne : compte à rebours, point cherché, arrivées ; « faits→arrivés ») mesurées tick par tick.", ""]
+        gros = [p for p in pics if p.get("n", 0) >= 20 and "chemins_ms_par_tick" in p]
+        if gros:
+            o += ["| arrivée en masse | arrivés | moyenne, ms | pire tick, ms (après le clic) | ticks de plus de 50 ms | chemins des zombies, ms par tick | chemins calculés | zombies à la fin |", "|---|---|---|---|---|---|---|---|"]
+            o += ["| %d | %s sur %s | %.1f | %.1f (%.1f s) | %d | %.2f | %d | %d |" % (k + 1, p.get("arrives", "?"), p["n"], p["moyenne_ms"], p["pire_ms"], p["pire_apres_ticks"] / 20, p["ticks_plus_de_50"], p["chemins_ms_par_tick"],
+                                                                                 p["chemins_calcules"], p["zombies_fin"]) for k, p in enumerate(gros)] + [""]
     if res.get("chauffe"):
         o += ["### Chauffe (une ligne par minute)", "", "| ms moyenne | 95 % | pire | zombies | tronçons | créés | bots |", "|---|---|---|---|---|---|---|"]
         for t in res["chauffe"]:
@@ -1251,7 +1261,7 @@ def main():
     la.add_argument("--commandes", type=int, default=120, help="secondes entre deux commandes d'un bot (0 : aucune)")
     la.add_argument("--rythmes", default=RYTHMES_DEFAUT,
                     help="morts/connexions/voyages par minute pour 150 joueurs, puis %% du temps en combat ; off : comme avant")
-    la.add_argument("--scenario", choices=("normal", "connexions", "teleportations"), default="normal")
+    la.add_argument("--scenario", choices=("normal", "connexions", "teleportations", "arrivees"), default="normal")
     la.add_argument("--regles", default="", help="règles de jeu changées dans tous les mondes, séparées par ; (ex. « randomTickSpeed 0 »)")
     la.add_argument("--ab", action="store_true", help="avec --regles : une mesure sans, puis une mesure avec")
     la.add_argument("--chauffe", type=float, default=4, help="minutes de chauffe au moins")
