@@ -15,6 +15,8 @@ from numba import njit, prange
 from PIL import Image
 from scipy import ndimage
 
+from matieres import DENS as M_DENS, PER as M_PER
+
 DT = np.dtype([('p', '<f4', 3), ('uv', '<f4', 2), ('c', 'u1', 4), ('n', 'i1', 3), ('x', 'i1')])
 OPAQUE, VERRE, INTERIEUR, LUMIERE, FAISCEAU = 0, 1, 2, 3, 4
 
@@ -228,18 +230,19 @@ def _remplir(uv, P, N, PP, NN, ID, k0):
 
 
 class Atelier:
-    def __init__(s, tex, W, H, dens=64, sol=-0.32):
+    def __init__(s, tex, W, H, dens=64, sol=-0.32, finesse=1.0):
         s.tex, s.W, s.H, s.dens, s.sol = tex, W, H, dens, sol
         s.ilots, s.nuances, s.modeles, s.cles = [], {}, [], {}
         s.courant = None                                               # modèle en cours : ses lampes et ses ombres éclairent ses îlots
         s.rng = np.random.default_rng(7)
         s.marge = 3
+        s.varie = False; s.finesse = finesse                           # finesse : règle toutes les densités d'un coup (mémoire)
 
     def ilot(s, larg, haut, mat, genre='dehors', dens=None, cle=None, instance=False, tout=False, **par):
         """cle : îlot partagé (rendu une fois). instance : pièce répétée ; l'image garde l'ombre de la pièce seule (genre « objet ») et
         la lumière de chaque endroit va dans la couleur des sommets. tout : l'ombre des affaires posées compte (sinon la voiture vide)."""
         if cle is not None and cle in s.cles: return s.cles[cle]
-        i = Ilot(larg, haut, mat, dens or s.dens, 'objet' if instance else genre, par, instance)
+        i = Ilot(larg, haut, mat, (dens or s.dens) * s.finesse, 'objet' if instance else genre, par, instance)
         i.cle, i.tout, i.mod = cle, tout, s.courant
         s.ilots.append(i)
         if cle is not None: s.cles[cle] = i
@@ -299,8 +302,8 @@ class Atelier:
             NN /= np.linalg.norm(NN, axis=2, keepdims=True) + 1e-9
             L = s._lumiere_ilot(i, PP, NN, ok)
             yy, xx = np.mgrid[0:i.h, 0:i.w]
-            X = dict(P=PP, N=NN, s=(xx + 0.5) / i.w * i.larg, t=(yy + 0.5) / i.h * i.haut, larg=i.larg, haut=i.haut, L=L, id=IDD, dens=i.dens, **i.par)
-            c = i.mat(X)
+            X = dict(P=PP, N=NN, s=(xx + 0.5) / i.w * i.larg, t=(yy + 0.5) / i.h * i.haut, larg=i.larg, haut=i.haut, L=L, id=IDD, dens=i.dens, **{k: v for k, v in i.par.items() if k != 'periode'})
+            M_DENS[0] = i.dens; M_PER[0] = i.par.get('periode'); c = i.mat(X); M_PER[0] = None
             if c.shape[2] == 3: c = np.concatenate([c, np.ones(c.shape[:2] + (1,))], 2)
             c[..., :3] *= L
             img[i.y:i.y + i.h, i.x:i.x + i.w] = c; plein[i.y:i.y + i.h, i.x:i.x + i.w] = True
@@ -309,7 +312,7 @@ class Atelier:
             S, T = (xx + 0.5) / z.dens, (yy + 0.5) / z.dens
             X = dict(P=np.stack([S, T, S * 0], 2), N=np.zeros((z.h, z.w, 3)) + [0, 0, 1], s=S, t=T, larg=z.w / z.dens, haut=z.h / z.dens,
                      L=np.ones((z.h, z.w, 3)), id=np.zeros((z.h, z.w), int), dens=z.dens, bande=z.bande, **z.par)
-            c = z.mat(X)
+            M_DENS[0] = z.dens; c = z.mat(X)
             if c.shape[2] == 3: c = np.concatenate([c, np.ones(c.shape[:2] + (1,))], 2)
             if z.bande == 'bords':
                 e = np.minimum(yy, z.h - 1 - yy)
@@ -492,6 +495,16 @@ class Modele:
             for k in (0.12, 0.40):                                       # deux points par coin : un coin caché par une barre ne noircit pas tout
                 C[idx, :, :3] += f((Pc + (mi - Pc) * k).reshape(-1, 3), Ns[idx].reshape(-1, 3)).reshape(len(idx), 4, 3) / 2
             C[idx, :, :3] -= 1
+        if at.varie:                                                     # images répétées sous une lumière qui change : rapport à la première place
+            idx, jum = [], []
+            for i, q in enumerate(Q):
+                il = q[2]
+                if il is None or il.instance or not getattr(il, 'fini', False) or q[9] != 'dedans' or not il.quads: continue
+                ms = q[3].mean(0); k = min(range(len(il.quads)), key=lambda j: np.abs(il.quads[j][0].mean(0) - ms).sum()); w = il.quads[k]
+                o = [int(np.abs(w[0] - t).sum(1).argmin()) for t in q[3]]; idx.append(i); jum.append((w[1][o], w[2][o]))
+            if idx:
+                f = s.ecl_vide['dedans']; lum = lambda A, N: sum(f((A + (A.mean(1, keepdims=True) - A) * k).reshape(-1, 3), N.reshape(-1, 3)).reshape(len(A), 4, 3) for k in (0.15, 0.45)) / 2
+                a, b = lum(P[idx], Ns[idx]), lum(np.array([j[0] for j in jum]), np.array([j[1] for j in jum])); C[idx, :, :3] *= np.clip(a / np.maximum(b, 0.05), 0.50, 1.0)
         uv = np.zeros((n, 4, 2))
         for i, q in enumerate(Q):
             if q[2] is not None:

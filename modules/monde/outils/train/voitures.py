@@ -10,14 +10,14 @@ COTES = json.load(open(os.path.join(ICI, '../../src/commun/resources/assets/hera
 GARES = [g['nom'] for g in json.load(open(os.path.join(ICI, '../../src/commun/resources/assets/heralisz_utils/train/reseau_v4.json')))['gares']]
 MORTS, APP_MORTES = (-4.0,), ((3, 1), (-5, -1))
 # état des vitres : (côté, baie) -> 1 étoilée, 2 balles, 3 brisée
-VITRES = {'voiture_a': {(1, 1): 1, (-1, 4): 2, (1, 5): 2}, 'voiture_b': {(-1, 1): 1, (1, 6): 2}, 'voiture_c': {(1, 2): 1, (-1, 5): 3, (-1, 0): 2}, 'fourgon': {(1, 0): 2, (-1, 3): 1}}
+VITRES = {'voiture_a': {(1, 1): 1, (-1, 4): 2, (1, 5): 2}, 'voiture_b': {(-1, 1): 1, (1, 6): 2, (-1, 5): 3, (1, 0): 1}, 'voiture_c': {(1, 2): 1, (-1, 5): 3, (-1, 0): 2}, 'fourgon': {(1, 0): 2, (-1, 3): 1}}
 CONDAMNEES = {'voiture_a': [(-1, 2)], 'voiture_b': [], 'voiture_c': [(-1, 5), (1, 6)], 'fourgon': [(1, 4), (-1, 6), (-1, 1)]}
 
 
 def nuances(at):
     C.nuances(at); I.nuances(at)
     n = at.nuance
-    n('planche', M.bois('Planks005', 1.0, (0.92, 0.84, 0.74)), 192, 40, bande='bords')
+    n('planche', M.bois('Planks005', 0.9, (1.12, 0.96, 0.80)), 256, 32, 128, bande='bords')
     n('flamme', M.uni(M.col(255, 190, 90), 0.05), 16, 16)
     n('poche', M.uni(M.col(206, 200, 182), 0.15), 48, 48)
     n('toile', M.uni(M.col(150, 132, 98), 0.25, 'Fabric066', 0.4, 0.5), 96, 96)
@@ -28,7 +28,7 @@ def vitres(m, at, nom):
     for c in (1, -1):
         for i, f in enumerate(C.FEN):
             e = VITRES[nom].get((c, i), 0); g = (i * 2 + (c > 0)) % 3 if e == 0 else 3 + e
-            iv = at.ilot(1.4, 1.3, M.verre, 'sans', cle='verre_%d' % g, graine=g, etat=e, dens=64)
+            iv = at.ilot(1.4, 1.3, M.verre, 'sans', cle='verre_%d' % g, graine=g, etat=e, dens=96)
             q = [(f - .7, C.FY0), (f + .7, C.FY0), (f + .7, C.FY1), (f - .7, C.FY1)]
             m.quad([(x, y, 2.12 * c) for x, y in q], il=iv, st=[(x - f + .7, C.FY1 - y) for x, y in q])
 
@@ -36,7 +36,7 @@ def vitres(m, at, nom):
 def enseignes(m, at):
     """Plaques émaillées, plan de la ligne."""
     def pl(cle, L, H, mat, x, y, z, sens, axe='x'):
-        il = at.ilot(L, H, mat, 'dedans', cle=cle, dens=120)
+        il = at.ilot(L, H, mat, 'dedans', cle=cle, dens=176 if L < 0.7 else 144)
         if axe == 'x':                                                           # sur une paroi en travers, face vers sens·x
             q = [(x, y, z + L / 2 * sens), (x, y, z - L / 2 * sens), (x, y + H, z - L / 2 * sens), (x, y + H, z + L / 2 * sens)]
         else: q = [(x - L / 2 * sens, y, z), (x + L / 2 * sens, y, z), (x + L / 2 * sens, y + H, z), (x - L / 2 * sens, y + H, z)]
@@ -44,7 +44,9 @@ def enseignes(m, at):
     creme, rouge, vert = M.col(232, 226, 206), M.col(150, 26, 26), M.col(28, 92, 58)
     for s in (1, -1):
         pl('plan_ligne', 1.02, 0.66, M.affiche_plan(GARES), s * (7.33 + 0.006), 2.42, 1.38, s)
-        pl('defense_fumer', 0.52, 0.13, M.plaque(creme, rouge, [('DÉFENSE DE FUMER', 0.5, 0.5, 0.44)], rouge), s * (7.27 - 0.006), 2.55, 1.35, -s)
+        for z, v, sl, ge in ((1.42, 'VALMONT', 'SON LAC, SES SOURCES, SON AIR PUR', 'lac'), (-1.42, 'PORT-MARGOT', 'LA MER AU BOUT DE LA LIGNE', 'mer')):
+            pl('affiche_' + ge, 0.58, 0.84, M.affiche(v, sl, ge), s * (7.27 - 0.007), 2.16, z, -s)
+        pl('defense_fumer', 0.52, 0.13, M.plaque(creme, rouge, [('DÉFENSE DE FUMER', 0.5, 0.5, 0.44)], rouge), s * (7.27 - 0.006), 3.22, 1.42, -s)
         pl('sortie', 0.62, 0.15, M.plaque(vert, creme, [('SORTIE DE SECOURS', 0.5, 0.5, 0.42)], creme), s * (7.27 - 0.006), 3.99, 0.0, -s)
         pl('pencher', 0.62, 0.10, M.plaque(creme, M.col(40, 36, 34), [('NE PAS SE PENCHER AU DEHORS', 0.5, 0.5, 0.42)], None, 0.15), s * 0.0 + (2 if s > 0 else -4), 3.44, s * 2.062, -s, 'z')
 
@@ -62,8 +64,8 @@ def coquille(at, nom):
     C.flancs(m, at); C.toiture(m, at); C.bouts(m, at); C.dessous(m, at)
     vitres(m, at, nom)
     m.groupe('interieur', INTERIEUR)
-    I.murs(m, at, cle='paroi_f' if nom == 'fourgon' else 'paroi'); I.plafond(m, at, -7.27, 7.27, 'plafond')
-    I.cloison(m, at, 7.27, -1, 'cloison', dec=0.33); I.cloison(m, at, -7.27, 1, 'cloison', dec=0.33)
+    I.murs(m, at, cle='paroi', morts=APP_MORTES); I.plafond(m, at, -7.27, 7.27, 'plafond', MORTS)
+    I.cloison(m, at, 7.27, -1, 'cloison'); I.cloison(m, at, -7.27, 1, 'cloison')
     for s in (1, -1): I.vestibule(m, at, s)
     I.poele(m); enseignes(m, at)
     I.lampes(m, MORTS, APP_MORTES)
@@ -91,7 +93,10 @@ def affaires(m, at, nom):
         A.valise(m, at, 4.55, P + 0.465, 1.62, 'bordeaux', 86); A.papiers(m, at, 0.6, -0.1, 14, 0.9, graine=1); A.papiers(m, at, -4.8, 0.2, 8, 0.6, graine=2); A.papiers(m, at, 5.2, 0.0, 9, 0.7, graine=5)
         A.couverture(m, at, -1, -1, -1, M.col(112, 40, 38), cle='couv_rouge'); A.valise(m, at, 6.5, P + 0.02, -0.86, 'noir', 80, debout=True)
     elif nom == 'voiture_b':
-        A.papiers(m, at, -2.4, 0.1, 7, 0.6, graine=3); A.papiers(m, at, 4.4, -0.2, 6, 0.5, graine=4)
+        A.papiers(m, at, -2.4, 0.1, 9, 0.7, graine=3); A.papiers(m, at, 4.4, -0.2, 8, 0.6, graine=4); A.valise_ouverte(m, at, -0.62, P + 0.01, 0.84, 'brun', 160)
+        for cle, L, H, x, z, lac, g, fo in (('sang_b1', 0.95, 0.62, 5.6, -0.50, 20, 12, None), ('sang_b2', 1.9, 0.34, 6.4, 0.05, -8, 13, 'trainee')):
+            il = at.ilot(L, H, M.sang, 'dedans', cle=cle, dens=112, graine=g, forme=fo); A.pose(m, x, P + 0.012, z, lac); m.quad([(-L / 2, 0, H / 2), (L / 2, 0, H / 2), (L / 2, 0, -H / 2), (-L / 2, 0, -H / 2)], il=il, st=[(0, H), (L, H), (L, 0), (0, 0)], ombre=False); m.oter()
+        il = at.ilot(0.42, 0.55, M.mains, 'dedans', cle='mains_b', dens=144, graine=6); m.quad([(7.262, 2.05, 1.02), (7.262, 2.05, 1.44), (7.262, 2.60, 1.44), (7.262, 2.60, 1.02)][::1], il=il, st=[(0, .55), (.42, .55), (.42, 0), (0, 0)], ombre=False)
         A.couverture(m, at, 5, 1, -1, M.col(74, 88, 104), cle='couv_bleue'); A.valise(m, at, -5.55, P + 0.465, -1.62, 'bordeaux', 92)
         A.valise(m, at, 3.4, P + 0.02, -0.88, 'brun', 8, debout=True); A.lanterne(m, -4.0, 1.91, 1.78)
     elif nom == 'voiture_c':
@@ -140,12 +145,12 @@ def eclairer(m, lampes, **k):
 
 
 def construire(quoi=('voiture_a', 'voiture_b', 'voiture_c', 'fourgon')):
-    at = Atelier('voiture', 2048, 2048, 64)
+    at = Atelier('voiture', 2048, 1536, 64, finesse=0.93)
     nuances(at)
     ms = {}
     for nom in quoi:
         m = coquille(at, nom); ms[nom] = m
-        I.plancher(m, at, -7.27, 7.27, 'sol_' + nom[-1], tapis=nom != 'fourgon')
+        I.plancher(m, at, -7.27, 7.27, 'sol' if nom != 'fourgon' else 'sol_n', tapis=nom != 'fourgon', dens=112 if nom != 'fourgon' else 64)
         if nom != 'fourgon':
             sieges(m, at); I.filets(m, -6.98, 6.98)
             for c in (1, -1):

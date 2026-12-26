@@ -29,7 +29,7 @@ def paves(m, lx, ly, lz, faces, sans='', y0=0.0):
 
 
 def valise(m, at, x, y, z, coul='brun', lacet=0, t=(0.62, 0.20, 0.42), debout=False, poignee=True):
-    il = {k: at.ilot(*d, M.valise, cle='valise_%s_%s' % (coul, k), instance=True, dens=72, teinte=CUIRS[coul], tranche=k == 'f')
+    il = {k: at.ilot(*d, M.valise, cle='valise_%s_%s' % (coul, k), instance=True, dens=96, teinte=CUIRS[coul], tranche=k == 'f')
           for k, d in (('d', (0.62, 0.42)), ('f', (0.62, 0.20)), ('c', (0.42, 0.20)))}
     lx, ly, lz = t
     if debout:
@@ -41,7 +41,7 @@ def valise(m, at, x, y, z, coul='brun', lacet=0, t=(0.62, 0.20, 0.42), debout=Fa
 
 
 def valise_ouverte(m, at, x, y, z, coul='sable', lacet=0):
-    il = {k: at.ilot(*d, M.valise, cle='valise_%s_%s' % (coul, k), instance=True, dens=72, teinte=CUIRS[coul], tranche=k == 'f')
+    il = {k: at.ilot(*d, M.valise, cle='valise_%s_%s' % (coul, k), instance=True, dens=96, teinte=CUIRS[coul], tranche=k == 'f')
           for k, d in (('d', (0.62, 0.42)), ('f', (0.62, 0.20)), ('c', (0.42, 0.20)))}
     lin = at.ilot(0.6, 0.4, M.drap, cle='linge', instance=True, dens=72); lin2 = at.ilot(0.6, 0.4, M.drap, cle='linge_b', instance=True, dens=72, teinte=M.col(94, 110, 124))
     pose(m, x, y, z, lacet)

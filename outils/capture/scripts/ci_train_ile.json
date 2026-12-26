@@ -1,10 +1,10 @@
 {
- "_aide": "Le train neuf sur l'île : à quai (gare 9), porte, intérieur de jour et de nuit, en route, puis le viaduc filmé (26/12).",
+ "_aide": "Le train neuf sur l'île : à quai (gare 9), porte, salle à banquettes de près, de jour et de nuit, en route, puis le viaduc filmé (26/12).",
  "options": {
   "carte": "carte-ile",
   "lot": "ile_24dec",
   "vue": 6,
-  "largeur": 1280
+  "largeur": 1600
  },
  "etapes": [
   {
@@ -35,7 +35,7 @@
    "console": "cycle heure 15:00"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 94.5 78 906.5 0 5"
+   "console": "execute in minecraft:overworld run tp @j 101.5 78.6 907.0 -20 8"
   },
   {
    "attendre": 300
@@ -45,42 +45,6 @@
   },
   {
    "attendre": 40
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 94.5 78.6 906.5 0 5"
-  },
-  {
-   "attendre": 40
-  },
-  {
-   "regard": [
-    0,
-    5
-   ]
-  },
-  {
-   "attendre": 6
-  },
-  {
-   "capture": "a1_quai"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 84.5 79.5 903.5 -35 8"
-  },
-  {
-   "attendre": 40
-  },
-  {
-   "regard": [
-    -35,
-    8
-   ]
-  },
-  {
-   "attendre": 6
-  },
-  {
-   "capture": "a2_quai_loin"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 101.5 78.6 907.0 -20 8"
@@ -98,7 +62,43 @@
    "attendre": 6
   },
   {
-   "capture": "a3_quai_pres"
+   "capture": "a1_quai"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 105.6 78.4 907.6 -12 10"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    -12,
+    10
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a2_quai_pres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 112.5 77.6 907.2 0 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    30
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a3_roue"
   },
   {
    "console": "train gare 9 4"
@@ -110,7 +110,7 @@
    "console": "gamemode survival @j"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 103.4 77 907.5 0 5"
+   "console": "execute in minecraft:overworld run tp @j 107.8 77 907.5 0 5"
   },
   {
    "attendre": 20
@@ -132,88 +132,117 @@
    "ticks": 22
   },
   {
-   "attendre": 50
+   "attendre": 20
   },
   {
    "position": "monté dans le train ?"
   },
   {
-   "capture": "b2_dedans"
+   "regard": [
+    270,
+    4
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "b2_vestibule"
+  },
+  {
+   "maintenir": "key.forward",
+   "ticks": 26
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "position": "dans la salle ?"
+  },
+  {
+   "capture": "b3_salle"
+  },
+  {
+   "maintenir": "key.forward",
+   "ticks": 20
+  },
+  {
+   "attendre": 10
   },
   {
    "regard": [
-    0,
-    5
+    225,
+    12
    ]
   },
   {
    "attendre": 10
   },
   {
-   "capture": "b3_dedans_0"
+   "capture": "b4_gauche"
   },
   {
    "regard": [
-    90,
-    8
+    315,
+    12
    ]
   },
   {
    "attendre": 10
   },
   {
-   "capture": "b3_dedans_90"
-  },
-  {
-   "regard": [
-    180,
-    8
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "b3_dedans_180"
+   "capture": "b5_droite"
   },
   {
    "regard": [
     270,
-    8
+    40
    ]
   },
   {
    "attendre": 10
   },
   {
-   "capture": "b3_dedans_270"
+   "capture": "b6_sol"
+  },
+  {
+   "regard": [
+    90,
+    4
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "b7_arriere"
   },
   {
    "attendre": 500
   },
   {
    "regard": [
-    90,
-    6
+    315,
+    4
    ]
   },
   {
    "attendre": 8
   },
   {
-   "capture": "c1_en_route_90"
+   "capture": "c1_en_route"
   },
   {
    "regard": [
     270,
-    6
+    4
    ]
   },
   {
    "attendre": 8
   },
   {
-   "capture": "c2_en_route_270"
+   "capture": "c2_en_route"
   },
   {
    "console": "cycle heure 22:30"
@@ -222,19 +251,19 @@
    "attendre": 60
   },
   {
-   "capture": "c3_nuit_270"
+   "capture": "c3_nuit"
   },
   {
    "regard": [
-    90,
-    6
+    315,
+    4
    ]
   },
   {
    "attendre": 8
   },
   {
-   "capture": "c4_nuit_90"
+   "capture": "c4_nuit"
   },
   {
    "console": "gamemode spectator @j"

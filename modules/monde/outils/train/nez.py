@@ -17,7 +17,7 @@ def forme(nez):
 
 def face(m, at, nez, s=1, cle='face', at_glace=None, interieur=True):
     """L'avant : la livrée est peinte à plat (vue de face) ; s : sens (+1 vers l'avant)."""
-    f = forme(nez); il = at.ilot(4.3, 4.3, M.face_avant, cle=cle, dens=72)
+    f = forme(nez); il = at.ilot(4.3, 4.3, M.face_avant, cle=cle, dens=104)
     st = lambda z, y: (z * s + 2.15, 5.02 - y)
     zs = [0.0, ZG0, 0.6, 1.2, ZG1, 1.93, 2.06, 2.15]; ys = [Y0, 1.12, 1.93, YG0, YG1]
     zt, yt = [p[0] for p in TOIT][::-1], [p[1] for p in TOIT][::-1]
@@ -62,9 +62,9 @@ def face(m, at, nez, s=1, cle='face', at_glace=None, interieur=True):
     return f
 
 
-def glaces(m, at, f, s=1, etats=(1, 0), dens=64):
+def glaces(m, at, f, s=1, etats=(1, 0), dens=112):
     for c, e in zip((1, -1), etats):
-        il = at.ilot(1.65, 1.34, M.verre, 'sans', cle='pare_brise_%d' % e, graine=1 + e, etat=e, dens=dens)
+        il = at.ilot(1.65, 1.34, M.verre, 'sans', cle='pare_brise_%d' % e, graine=1 + e, etat=e, dens=dens, essuie=(0.88, 1.40, 0.24, 1.17))
         for i in range(3):
             a, b = ZG0 + (ZG1 - ZG0) * i / 3, ZG0 + (ZG1 - ZG0) * (i + 1) / 3
             m.quad([(f(z, y) * s - 0.03 * s, y, z * c) for z, y in ((a, YG0), (b, YG0), (b, YG1), (a, YG1))], il=il, st=[(z - ZG0, YG1 - y) for z, y in ((a, YG0), (b, YG0), (b, YG1), (a, YG1))])
@@ -116,22 +116,18 @@ def faisceaux(m, at, f, s=1, long=30.0):
             m.quad([(x0, 1.55 - a * ay, z - a * az), (x1, 1.05 - b * ay, z * 1.6 - b * az), (x1, 1.05 + b * ay, z * 1.6 + b * az), (x0, 1.55 + a * ay, z + a * az)], il=il, st=[(0, .5), (1, .5), (1, 0), (0, 0)], n=(0, 1, 0))
 
 
-def cotes(m, at, f, xa, s=1, cle='flanc', toit='toit'):
-    """Raccord des flancs et du toit jusqu'à l'avant (depuis x = xa)."""
+def cotes(m, at, f, xa, s=1, cle='flanc_nez', x0=7.0, toit=None):
+    """Raccord des flancs et du toit jusqu'à l'avant (depuis x = xa) ; toit : (îlot, x de son bord)."""
+    il = at.cles.get(cle); tz, tx = toit or (None, 0)
     for c in (1, -1):
-        il = at.cles[cle + ('_d' if c > 0 else '_g')]; z = VW * c
-        ys = [Y0, 1.12, 1.93, YG0, YG1, YG]
+        z = VW * c; ys = [Y0, 1.12, 1.93, YG0, YG1, YG] if il else []
         for y, w in zip(ys[:-1], ys[1:]):
-            k = [(xa, y), (f(2.15, y), y), (f(2.15, w), w), (xa, w)]
-            k = [(a * s, b) for a, b in k]
-            q = k if (c > 0) == (s > 0) else k[::-1]
-            L = il.larg / 2
-            m.quad([(a, b, z) for a, b in q], il=il, st=[(min(max(a + L, 0), 2 * L), YG - b) for a, b in q])
-        tz = at.cles[toit]; t = 0.0
-        for (z0, y0), (z1, y1) in zip(TOIT[:-1], TOIT[1:]):
-            d = np.hypot(z1 - z0, y1 - y0); L = tz.larg / 2
-            k = [(xa * s, y0, z0 * c), (f(z0, y0) * s, y0, z0 * c), (f(z1, y1) * s, y1, z1 * c), (xa * s, y1, z1 * c)]
-            stt = [(min(max(p[0] + L, 0), 2 * L), t + (0 if i < 2 else d)) for i, p in enumerate(k)]
-            if (c > 0) != (s > 0): k, stt = k[::-1], stt[::-1]
-            m.quad(k, il=tz, st=stt); t += d
-        m.profil([(xa * s, YG - 0.045, 2.15 * c), (xa * s, YG - 0.045, 2.20 * c), (xa * s, YG + 0.03, 2.205 * c), (xa * s, YG + 0.03, 2.14 * c)], (s, 0, 0), f(2.15, YG) - xa, sw='alu_b', inverse=(c > 0) == (s > 0))
+            k = [(xa * s, y), (f(2.15, y) * s, y), (f(2.15, w) * s, w), (xa * s, w)]; q = k if (c > 0) == (s > 0) else k[::-1]
+            m.quad([(a, b, z) for a, b in q], il=il, st=[(min(abs(a) - x0, il.larg), YG - b) for a, b in q])
+        t = 0.0
+        for (z0, y0), (z1, y1) in zip(TOIT[:-1], TOIT[1:]) if tz else ():
+            d = np.hypot(z1 - z0, y1 - y0); k = [(xa * s, y0, z0 * c), (f(z0, y0) * s, y0, z0 * c), (f(z1, y1) * s, y1, z1 * c), (xa * s, y1, z1 * c)]
+            st = [(min(max(abs(p[0]) - tx, 0), tz.larg), t + (0 if i < 2 else d)) for i, p in enumerate(k)]
+            if (c > 0) != (s > 0): k, st = k[::-1], st[::-1]
+            m.quad(k, il=tz, st=st); t += d
+        if il: m.profil([(xa * s, YG - 0.045, 2.15 * c), (xa * s, YG - 0.045, 2.20 * c), (xa * s, YG + 0.03, 2.205 * c), (xa * s, YG + 0.03, 2.14 * c)], (s, 0, 0), f(2.15, YG) - xa, sw='alu_b', inverse=(c > 0) == (s > 0))

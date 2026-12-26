@@ -13,22 +13,23 @@ PLAFOND = [(2.07, 4.20), (2.02, 4.38), (1.88, 4.50), (1.62, 4.62), (1.29, 4.71),
 
 def nuances(at):
     """Petites matières partagées d'une image."""
-    n = at.nuance
-    n('noir', M.metal(M.col(40, 40, 41), force=0.8, rouil=0.70))
-    n('acier', M.metal(M.col(126, 126, 124), 'Metal009', 0.8, 0.74))
-    n('gris', M.metal(M.col(92, 94, 93), 'Metal024', 0.7, 0.72))
-    n('bordeaux', M.metal(M.BORDEAUX, 'Metal009', 0.4, 0.74, 0.15))
-    n('creme', M.metal(M.CREME, 'Metal009', 0.4, 0.78, 0.12))
-    n('chrome', M.lisse_metal(M.col(196, 200, 202)), 192, 20, bande='travers')
-    n('laiton', M.lisse_metal(M.col(206, 158, 78)), 192, 20, bande='travers')
-    n('alu', M.metal(M.col(150, 152, 151), 'Metal009', 0.6, 0.95), 64, 64)
-    n('alu_b', M.metal(M.col(160, 162, 160), 'Metal009', 0.6, 0.9), 192, 20, bande='bords')
-    n('noir_b', M.metal(M.col(44, 44, 45), force=0.8, rouil=0.74), 192, 20, bande='bords')
-    n('caoutchouc', M.uni(M.col(30, 30, 31), 0.2), 64, 64)
+    n = at.nuance; D = 128
+    n('noir', M.metal(M.col(58, 54, 54), rouil=0.74), 160, 160, D)
+    n('acier', M.metal(M.col(150, 146, 138), 'Metal024', rouil=0.70), 128, 128, D)
+    n('gris', M.metal(M.col(110, 114, 112), 'Metal024', rouil=0.72), 128, 128, D)
+    n('strie', M.strie, 192, 96, D)
+    n('bordeaux', M.metal(M.BORDEAUX, 'Metal009', 0.4, 0.80, 0.15))
+    n('creme', M.metal(M.CREME, 'Metal009', 0.4, 0.82, 0.12))
+    n('chrome', M.lisse_metal(M.col(214, 220, 224)), 224, 24, D, bande='travers')
+    n('laiton', M.lisse_metal(M.col(228, 166, 66)), 224, 24, D, bande='travers')
+    n('alu', M.cadre_alu, 128, 24, D)
+    n('alu_b', M.metal(M.col(178, 182, 182), 'Metal009', 0.6, 0.95), 224, 20, D, bande='bords')
+    n('noir_b', M.metal(M.col(60, 57, 56), rouil=0.76), 224, 24, D, bande='bords')
+    n('caoutchouc', M.uni(M.col(38, 37, 39), 0.25, 'Rubber004', 0.4, 0.8), 64, 64)
     n('blanc', M.uni(M.col(255, 236, 196), 0.03), 16, 16)
     n('rouge_feu', M.uni(M.col(236, 34, 24), 0.05), 16, 16)
     n('opale', M.uni(M.col(255, 238, 204), 0.04), 32, 32)
-    n('opale_morte', M.uni(M.col(168, 160, 140), 0.10), 32, 32)
+    n('opale_morte', M.uni(M.col(182, 170, 142), 0.12), 32, 32)
 
 
 def anneau(m, cx, cy, dx, dy, z, rint, larg, sw, sens=1, prof=None, axe='z', r2=None, **k):
@@ -46,10 +47,11 @@ def anneau(m, cx, cy, dx, dy, z, rint, larg, sw, sens=1, prof=None, axe='z', r2=
     for i in range(n):
         j = (i + 1) % n
         q = [P(pi[i], z), P(pe[i], z), P(pe[j], z), P(pi[j], z)]
-        m.quad(q if direct else q[::-1], sw=sw, **k)
+        uv = [[(i % 4) / 4, 1], [(i % 4) / 4, 0], [(i % 4) / 4 + 0.25, 0], [(i % 4) / 4 + 0.25, 1]]
+        m.quad(q if direct else q[::-1], sw=sw, uv=uv if direct else uv[::-1], **k)
         if prof is not None:
             q = [P(pi[i], z), P(pi[j], z), P(pi[j], prof), P(pi[i], prof)]
-            m.quad(q if direct else q[::-1], sw=sw, **k)
+            m.quad(q if direct else q[::-1], sw=sw, ton=(0.72, 0.72, 0.72), **k)
 
 
 def trou(m, il, x0, y0, x1, y1, a0, b0, a1, b1, z, st, sens=1, axe='z', **k):
@@ -64,62 +66,52 @@ def trou(m, il, x0, y0, x1, y1, a0, b0, a1, b1, z, st, sens=1, axe='z', **k):
         m.quad([P(p) for p in c], il=il, st=[st(*p) for p in c], **k)
 
 
-def flancs(m, at, x1=VL, portes=((8.7, 10.5), (-10.5, -8.7)), fenetres=FEN, mat=None, cle='flanc', x0=-VL, demi=VL, dens=None):
-    """Les deux flancs avec les trous des fenêtres (milieu, ou milieu et demi-largeur) et des portes."""
-    ils = {c: at.ilot(2 * demi, YG - Y0, mat or M.flanc, dens=dens, cle=cle + ('_d' if c > 0 else '_g'), cote=c) for c in (1, -1)}
-    st = lambda x, y: (x + demi, YG - y)
-    fenetres = [f if isinstance(f, tuple) else (f, FD) for f in fenetres]
-    xs = sorted({x0, x1, *[f - d for f, d in fenetres], *[f + d for f, d in fenetres], *[p for q in portes for p in q]})
-    ys = [Y0, PLANCHER, FY0, FY1, PORTE_H, YG]
+def flancs(m, at, x1=VL, avant=None, at_nez=None):
+    """Les deux flancs : sept travées (deux images) et les bouts. avant : (portes, baies) du bout avant de la motrice."""
+    ys = (Y0, YG); H = YG - Y0
     for c in (1, -1):
-        z = VW * c; il = ils[c]
-        for i in range(len(xs) - 1):
-            a, b = xs[i], xs[i + 1]; mi = (a + b) / 2
-            fen, por = any(abs(mi - f) < d for f, d in fenetres), any(p < mi < q for p, q in portes)
-            if fen: rs = [(Y0, FY0), (FY1, YG)]
-            elif por: rs = [(Y0, PLANCHER), (PORTE_H, YG)]
-            else: rs = [(Y0, FY0), (FY0, FY1), (FY1, YG)]
-            for y, w in rs:
-                q = [(a, y), (b, y), (b, w), (a, w)]
-                if c < 0: q = q[::-1]
-                m.quad([(p[0], p[1], z) for p in q], il=il, st=[st(*p) for p in q])
-        for f, d in fenetres:                                                    # cadre d'aluminium, joint, barre du vasistas
-            anneau(m, f, (FY0 + FY1) / 2, d - 0.02, 0.63, z + 0.022 * c, 0.13, 0.05, 'alu', c, prof=2.10 * c)
-            if d == FD: m.boite(f - 0.69, 2.955, min(2.13 * c, 2.165 * c), f + 0.69, 2.995, max(2.13 * c, 2.165 * c), 'alu_b', sans='xX' + ('z' if c > 0 else 'Z'))
-        for p, q in portes:                                                      # encadrement et tranche de la porte
-            for a, s in ((p, 1), (q, -1)):
-                m.quad([(a, PLANCHER, 2.15 * c), (a, PLANCHER, 2.07 * c), (a, PORTE_H, 2.07 * c), (a, PORTE_H, 2.15 * c)][::s * c], sw='gris')
-            m.quad([(p, PORTE_H, 2.07 * c), (q, PORTE_H, 2.07 * c), (q, PORTE_H, 2.15 * c), (p, PORTE_H, 2.15 * c)][::c], sw='gris')
-            m.boite(p - 0.03, PORTE_H + 0.03, min(2.15 * c, 2.20 * c), q + 0.03, PORTE_H + 0.075, max(2.15 * c, 2.20 * c), 'alu_b', sans='z' if c > 0 else 'Z')
-            # marchepied à deux planches
-            if q - p > 1:
-                m.boite(p - 0.02, 0.60, min(1.98 * c, 2.30 * c), q + 0.02, 0.635, max(1.98 * c, 2.30 * c), 'noir')
-                m.boite(p + 0.05, 0.86, min(2.05 * c, 2.24 * c), q - 0.05, 0.89, max(2.05 * c, 2.24 * c), 'noir')
-                for x in (p + 0.05, q - 0.10): m.boite(x, 0.63, min(2.02 * c, 2.08 * c), x + 0.05, 0.90, max(2.02 * c, 2.08 * c), 'noir')
-            # main courante
-            x = q + 0.11 if p > 0 else p - 0.11
-            m.tube([(x, 1.42, 2.15 * c), (x, 1.46, 2.225 * c), (x, 3.28, 2.225 * c), (x, 3.32, 2.15 * c)], 0.017, 'chrome', 5)
-        # gouttière et jupe basse
-        m.profil([(x0, YG - 0.045, 2.15 * c), (x0, YG - 0.045, 2.20 * c), (x0, YG + 0.03, 2.205 * c), (x0, YG + 0.03, 2.14 * c)], (1, 0, 0), x1 - x0, sw='alu_b', coupes=3, inverse=c > 0)
-        m.quad([(x0, Y0, 2.02 * c), (x1, Y0, 2.02 * c), (x1, Y0, VW * c), (x0, Y0, VW * c)][::c], sw='noir')
+        z = VW * c
+        for i, f in enumerate(FEN):
+            roues = tuple(r - f for r in (-8.0, 8.0) if abs(r - f) < 2.6); cle = 'flanc_%s' % ('r' if roues and f > 0 else 'l' if roues else 'a')
+            il = at.ilot(2.0, H, M.flanc_travee, cle=cle, dens=128, cx=f, roues=roues, g=3 + 7 * (i % 2))
+            grille_pan(m, il, c, z, f - 1, f + 1, ys, [(f - FD, f + FD, FY0, FY1)], lambda x, y: (x - f + 1, YG - y)); il.fini = True
+            baie_dehors(m, f, FD, c)
+        for s in (1, -1):
+            por, baies, long, cle = [(PX0, PX1)], [], VL - 7, 'flanc_bout'
+            if s > 0 and avant: por, baies, long, cle = avant[0], avant[1], 4.2, 'flanc_nez'
+            p = por[0]; nez = s > 0 and avant
+            if nez: m.groupe('caisse_av', genre='dehors')
+            il = (at_nez if nez else at).ilot(long, H, M.flanc_bout, cle=cle, dens=112, porte=(p[0] - 7, p[1] - 7), coutures=(0.0, 1.35, 3.80) if s < 0 or not avant else (0.0, 1.35, 3.30), fen=[(a - d - 7, a + d - 7, FY0, FY1) for a, d in baies])
+            tr = [(*q, PLANCHER, PORTE_H) for q in por] + [(a - d, a + d, FY0, FY1) for a, d in baies]; b = x1 if s > 0 else VL
+            tr = [(t[0] * s, t[1] * s, t[2], t[3]) if s > 0 else (-t[1], -t[0], t[2], t[3]) for t in tr]
+            grille_pan(m, il, c, z, min(7 * s, b * s), max(7 * s, b * s), ys, tr, lambda x, y: (abs(x) - 7, YG - y)); il.fini = True
+            for q in por: porte_dehors(m, *sorted((q[0] * s, q[1] * s)), c)
+            for a, d in baies: baie_dehors(m, a * s, d, c)
+            if nez: m.groupe('caisse')
+        m.profil([(-VL, YG - 0.045, 2.15 * c), (-VL, YG - 0.045, 2.20 * c), (-VL, YG + 0.03, 2.205 * c), (-VL, YG + 0.03, 2.14 * c)], (1, 0, 0), x1 + VL, sw='alu_b', coupes=3, inverse=c > 0)
+        m.quad([(-VL, Y0, 2.02 * c), (x1, Y0, 2.02 * c), (x1, Y0, VW * c), (-VL, Y0, VW * c)][::c], sw='noir')
+        enseigne(m, at, c, [('HERALI TRAIN', 0.0, 1.50, 0.34, 3.2, 0.44)])
+        for x, y in ((-7.35, 2.75), (7.35, 2.75)): decal(m, at, 'classe', 0.34, 0.46, x, y, c, [('2', 0.17, 0.23, 0.36, 'etroit', 0)], M.BORDEAUX, False)
+        decal(m, at, 'matricule', 0.62, 0.17, -6.0 * c, 1.22, c, [('HT 2047', 0.31, 0.085, 0.105, 'etroit', 0.06)], M.FILET, False)
+        decal(m, at, 'places', 0.72, 0.17, 6.0 * c, 1.22, c, [('42 PLACES', 0.36, 0.085, 0.085, 'etroit', 0.06)], M.FILET, False)
 
 
-def toiture(m, at, x1=VL, cle='toit', x0=-VL, demi=VL, dens=52, aerateurs=(-9.6, -6.6, -3.9, -1.3, 1.3, 3.9, 6.6, 9.6)):
-    p = [np.array([0, y, z]) for z, y in TOIT]
-    L = sum(np.linalg.norm(p[i + 1] - p[i]) for i in range(len(p) - 1))
-    il = at.ilot(2 * demi, L, M.toit, cle=cle, dens=dens)
-    for c in (1, -1):
-        pts = [(x0, y, z * c) for z, y in TOIT]
-        m.profil(pts, (1, 0, 0), x1 - x0, il=il, st0=(x0 + demi, 0), lisse=True, coupes=4, inverse=c > 0)
-    for x in aerateurs:                                                          # aspirateurs torpille
+def toiture(m, at, x1=VL, x0=-VL, aerateurs=(-9.6, -6.6, -3.9, -1.3, 1.3, 3.9, 6.6, 9.6)):
+    """Toit par travées de 1,85 bloc (trois images), aspirateurs, conduites."""
+    p = [np.array([0, y, z]) for z, y in TOIT]; L = sum(np.linalg.norm(p[i + 1] - p[i]) for i in range(len(p) - 1)); pas_t = 1.85
+    n = int(np.ceil((x1 - x0) / pas_t - 1e-6))
+    for i in range(n):
+        a, b = x0 + i * pas_t, min(x0 + (i + 1) * pas_t, x1)
+        il = at.ilot(pas_t, L, M.toit, cle='toit_%d' % (i % 3), dens=72, cx=a + pas_t / 2, joints=(-0.925, 0.0))
+        for c in (1, -1): m.profil([(a, y, z * c) for z, y in TOIT], (1, 0, 0), b - a, il=il, lisse=True, inverse=c > 0)
+        il.fini = True
+    for x in aerateurs:
         if x > x1 - 0.6: continue
         pr = [(-0.30, 4.96), (-0.26, 5.12), (-0.12, 5.19), (0.12, 5.19), (0.26, 5.12), (0.30, 4.96)]
         m.profil([(x - 0.32, y, z) for z, y in pr], (1, 0, 0), 0.64, sw='gris', lisse=True)
         for s, xx in ((-1, x - 0.32), (1, x + 0.32)):
-            pp = [(xx, y, z) for z, y in pr]
-            m.disque_pts(pp[::-1] if s < 0 else pp, 'noir')
-    for z in (-1.15, 1.15):                                                      # conduites de toit
-        m.boite(x0 + 0.4, 4.90, z - 0.03, x1 - 0.4, 4.955, z + 0.03, 'gris', sans='yxX')
+            pp = [(xx, y, z) for z, y in pr]; m.disque_pts(pp[::-1] if s < 0 else pp, 'noir')
+    for z in (-1.15, 1.15): m.boite(x0 + 0.4, 4.90, z - 0.03, x1 - 0.4, 4.955, z + 0.03, 'gris', sans='yxX')
 
 
 def _haut(z, prof):
@@ -154,8 +146,8 @@ def bouts(m, at, avant=True, arriere=True):
         m.boite(min(x, x + 0.22 * s), 0.78, -1.80, max(x, x + 0.22 * s), 1.17, 1.80, 'noir', sans='x' if s > 0 else 'X')
         for z in (-1.14, 1.14):
             m.tour((x + 0.22 * s, 0.98, z), (s, 0, 0), [(0.13, 0), (0.13, 0.10), (0.085, 0.11), (0.085, 0.19), (0.235, 0.195), (0.235, 0.235), (0.0, 0.265)], 'acier', 10)
-        m.boite(min(x + 0.20 * s, x + 0.48 * s), 0.92, -0.09, max(x + 0.20 * s, x + 0.48 * s), 1.06, 0.09, 'noir')
-        m.boite(min(x + 0.40 * s, x + 0.52 * s), 0.98, -0.13, max(x + 0.40 * s, x + 0.52 * s), 1.14, 0.13, 'acier')
+        m.boite(min(x + 0.20 * s, x + 0.48 * s), 0.84, -0.09, max(x + 0.20 * s, x + 0.48 * s), 0.97, 0.09, 'noir')
+        m.boite(min(x + 0.40 * s, x + 0.52 * s), 0.86, -0.13, max(x + 0.40 * s, x + 0.52 * s), 1.02, 0.13, 'acier')
         for z in (-0.52, 0.46):
             m.tube([(x + 0.2 * s, 0.90, z), (x + 0.34 * s, 0.84, z), (x + 0.38 * s, 0.62, z * 0.9), (x + 0.30 * s, 0.50, z * 0.7)], 0.035, 'caoutchouc', 5)
         # échelle, marchepieds d'attelage, prise
@@ -263,3 +255,46 @@ def feux_arriere(m):
     m.groupe('feux', LUMIERE)
     for z in (-1.60, 1.35):
         m.tour((-VL - 0.05, 2.02, z), (-1, 0, 0), [(0.085, 0), (0.075, 0.03), (0.0, 0.045)], 'rouge_feu', 8)
+
+
+def grille_pan(m, il, c, z, xa, xb, ys, trous, st, dehors=True, **k):
+    """Panneau vertical (plan z) percé de rectangles : trous = [(x0, x1, y0, y1)] ; st(x, y) : place dans l'îlot."""
+    xs = sorted({xa, xb, *[q for t in trous for q in t[:2] if xa < q < xb]})
+    for a, b in zip(xs[:-1], xs[1:]):
+        mi = (a + b) / 2; t = [q for q in trous if q[0] < mi < q[1]]
+        yy = sorted({ys[0], ys[-1], *[q for r in t for q in r[2:]]})
+        for y, w in zip(yy[:-1], yy[1:]):
+            if any(r[2] < (y + w) / 2 < r[3] for r in t): continue
+            q = [(a, y), (b, y), (b, w), (a, w)]
+            if (c > 0) != dehors: q = q[::-1]
+            m.quad([(p[0], p[1], z) for p in q], il=il, st=[st(*p) for p in q], **k)
+
+
+def baie_dehors(m, f, d, c, z=VW):
+    """Cadre d'aluminium à coins ronds, joint, barre du vasistas."""
+    anneau(m, f, (FY0 + FY1) / 2, d - 0.02, 0.63, (z + 0.022) * c, 0.13, 0.05, 'alu', c, prof=2.10 * c)
+    if d == FD: m.boite(f - 0.69, 2.955, min(2.13 * c, 2.165 * c), f + 0.69, 2.995, max(2.13 * c, 2.165 * c), 'alu_b', sans='xX' + ('z' if c > 0 else 'Z'))
+
+
+def porte_dehors(m, p, q, c):
+    """Tranche, larmier, marchepied et main courante d'une porte latérale de p à q."""
+    for a, s in ((p, 1), (q, -1)):
+        m.quad([(a, PLANCHER, 2.15 * c), (a, PLANCHER, 2.07 * c), (a, PORTE_H, 2.07 * c), (a, PORTE_H, 2.15 * c)][::s * c], sw='gris')
+    m.quad([(p, PORTE_H, 2.07 * c), (q, PORTE_H, 2.07 * c), (q, PORTE_H, 2.15 * c), (p, PORTE_H, 2.15 * c)][::c], sw='gris')
+    m.boite(p - 0.03, PORTE_H + 0.03, min(2.15 * c, 2.20 * c), q + 0.03, PORTE_H + 0.075, max(2.15 * c, 2.20 * c), 'alu_b', sans='z' if c > 0 else 'Z')
+    if q - p > 1:
+        m.boite(p - 0.02, 0.60, min(1.98 * c, 2.30 * c), q + 0.02, 0.635, max(1.98 * c, 2.30 * c), 'strie')
+        m.boite(p + 0.05, 0.86, min(2.05 * c, 2.24 * c), q - 0.05, 0.89, max(2.05 * c, 2.24 * c), 'strie')
+        for x in (p + 0.05, q - 0.10): m.boite(x, 0.63, min(2.02 * c, 2.08 * c), x + 0.05, 0.90, max(2.02 * c, 2.08 * c), 'noir')
+    x = q + 0.11 if p > 0 else p - 0.11
+    m.tube([(x, 1.42, 2.15 * c), (x, 1.46, 2.225 * c), (x, 3.28, 2.225 * c), (x, 3.32, 2.15 * c)], 0.017, 'chrome', 6)
+
+
+def decal(m, at, cle, L, H, x, y, c, mots, coul, ombre, dens=176, z=VW + 0.0115):
+    il = at.ilot(L, H, M.lettrage(mots, coul, ombre), cle='lettres_' + cle, dens=dens)
+    q = [(x - L / 2 * c, y - H / 2), (x + L / 2 * c, y - H / 2), (x + L / 2 * c, y + H / 2), (x - L / 2 * c, y + H / 2)]
+    m.quad([(a, b, z * c) for a, b in q], il=il, st=[(0, H), (L, H), (L, 0), (0, 0)], ombre=False); il.fini = True
+
+
+def enseigne(m, at, c, noms, z=VW + 0.0115):
+    for mot, x, y, h, L, H in noms: decal(m, at, mot, L, H, x, y, c, [(mot, L / 2, H / 2, h, 'etroit', 0.10)], M.FILET, True, 144, z)

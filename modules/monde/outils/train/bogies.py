@@ -8,32 +8,32 @@ R = 0.46
 
 def nuances(at):
     n = at.nuance
-    n('fonte', M.metal(M.col(74, 72, 69), 'Metal024', 0.8, 0.74), 128, 128)
-    n('fonte_b', M.metal(M.col(82, 79, 75), 'Metal024', 0.8, 0.76), 192, 24, bande='bords')
+    n('fonte', M.metal(M.col(104, 92, 82), rouil=0.66), 192, 160, 128)
+    n('fonte_b', M.metal(M.col(116, 104, 92), rouil=0.68), 224, 24, 128, bande='bords')
     n('poli', M.lisse_metal(M.col(206, 204, 198), 0.25), 96, 24, bande='travers')
-    n('roue', M.metal(M.col(98, 90, 82), 'Metal024', 0.8, 0.74), 128, 96)
-    n('huile', M.metal(M.col(46, 43, 40), 'Metal024', 0.6, 0.9), 96, 96)
+    n('huile', M.metal(M.col(56, 48, 42), rouil=0.9), 96, 96, 128)
     n('jaune', M.metal(M.col(206, 164, 52), 'Metal009', 0.4, 0.70), 48, 48)
-    n('ressort', M.ressort, 48, 96)
+    n('ressort', M.ressort, 48, 96, 128)
 
 
 def essieu(at):
-    m = Modele(at, 'essieu'); m.groupe('roues', genre='roue')
+    """Deux roues à boudin et leur axe ; la face de roue est une image à elle, partagée."""
+    m = Modele(at, 'essieu'); m.groupe('roues', genre='roue'); n = 18
+    il = at.ilot(1.0, 1.0, M.roue, 'sans', dens=224, cle='roue')
+    A = np.arange(n + 1) * 2 * np.pi / n; C, S = np.cos(A), np.sin(A)
     for c in (1, -1):
-        o = lambda h: (0, 0, h * c)
-        prof = [(0.0, 1.21), (0.095, 1.21), (0.105, 1.10), (0.135, 1.075), (0.36, 1.035), (0.385, 1.075), (R - 0.012, 1.08)]
-        m.tour((0, 0, 0), (0, 0, c), prof[1:][::-1], 'roue', 16)
-        m.tour((0, 0, 0), (0, 0, c), [(R, 0.955), (R - 0.012, 1.08)], 'poli', 16)
-        m.tour((0, 0, 0), (0, 0, c), [(0.485, 0.905), (0.495, 0.935), (R, 0.955)], 'roue', 16)
-        k = [(0.485 * np.cos(a), 0.485 * np.sin(a), 0.905 * c) for a in np.arange(16) * np.pi / 8]
-        m.disque_pts(k if c < 0 else k[::-1], 'roue')
-        k = [(0.095 * np.cos(a), 0.095 * np.sin(a), 1.21 * c) for a in np.arange(8) * np.pi / 4]
-        m.disque_pts(k if c > 0 else k[::-1], 'huile')
-        for i in range(3):                                                       # trous de la toile : lisent la rotation
-            a = i * 2.0944
-            k = [(0.245 * np.cos(a) + 0.055 * np.cos(b), 0.245 * np.sin(a) + 0.055 * np.sin(b), 1.0615 * c) for b in np.arange(6) * np.pi / 3]
-            m.disque_pts(k if c > 0 else k[::-1], 'huile', ton=(0.55, 0.55, 0.55), ombre=False, lum=(1, 1, 1))
-    m.tour((0, 0, 0), (0, 0, 1), [(0.075, -0.905), (0.075, 0.905)], 'huile', 7)
+        def couronne(prof, sens, face=True, **k):
+            for (r0, h0), (r1, h1) in zip(prof[:-1], prof[1:]):
+                for j in range(n):
+                    p = [(r0 * C[j], r0 * S[j], h0 * c), (r0 * C[j + 1], r0 * S[j + 1], h0 * c), (r1 * C[j + 1], r1 * S[j + 1], h1 * c), (r1 * C[j], r1 * S[j], h1 * c)]
+                    st = [(0.5 + x, 0.5 - y) for x, y, _ in p]
+                    if (c > 0) != (sens > 0): p, st = p[::-1], st[::-1]
+                    m.quad(p, il=il if face else None, st=st if face else None, sw=None if face else 'poli', **k)
+        couronne([(R, 1.078), (0.392, 1.080), (0.372, 1.045), (0.135, 1.070), (0.115, 1.105), (0.100, 1.205), (0.0, 1.21)], 1)
+        couronne([(R, 0.955), (R, 1.078)], 1, False); couronne([(0.495, 0.930), (R, 0.955)], 1, False)
+        couronne([(0.0, 0.915), (0.300, 0.935), (0.485, 0.905), (0.495, 0.930)], 1)
+    il.fini = True
+    m.tour((0, 0, 0), (0, 0, 1), [(0.080, -0.92), (0.068, -0.5), (0.068, 0.5), (0.080, 0.92)], 'huile', 8)
     return m
 
 
@@ -85,7 +85,7 @@ def cadre(at, nom, xs, demi):
 
 
 def construire():
-    at = Atelier('bogie', 512, 512, 96); nuances(at)
+    at = Atelier('bogie', 512, 512, 128); nuances(at)
     ms = {'essieu': essieu(at), 'bogie_voiture': cadre(at, 'bogie_voiture', (-1.25, 1.25), 1.98), 'bogie_loco': cadre(at, 'bogie_loco', (-1.9, 0.0, 1.9), 2.62)}
     for m in ms.values():
         sc = Scene(m.ombres())
