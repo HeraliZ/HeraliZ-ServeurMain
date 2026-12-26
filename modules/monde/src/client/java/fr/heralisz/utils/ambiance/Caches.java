@@ -453,6 +453,7 @@ public final class Caches {
         if (murs.calculer(v.x + 0.5 - v.bx * 16, v.y + 0.5 - FOND * 16, v.z + 0.5 - v.bz * 16)) {
             for (int my = 0; my < Murs.HAUT; my++) {
                 for (int mz = 0; mz < Murs.LARGE; mz++) {
+                    murs.souffler();
                     for (int mx = 0; mx < Murs.LARGE; mx++) {
                         if (!murs.morceauCache(mx, my, mz)) continue;
                         int i = Murs.place(mx, my, mz);

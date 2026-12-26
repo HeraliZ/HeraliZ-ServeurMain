@@ -1,6 +1,7 @@
 package fr.heralisz.utils.ambiance;
 
 import java.util.Arrays;
+import java.util.concurrent.locks.LockSupport;
 
 /**
  * Ce que des murs pleins cachent à coup sûr (26/12, images par seconde). En ville, trois quarts de ce qui part à la carte graphique est derrière des immeubles. Le calcul,
@@ -17,6 +18,8 @@ public final class Murs {
     static final int CASES = 48;
     /** Écart permis entre l'œil et le point du calcul, en blocs, sur chaque axe. */
     public static final double MARGE = 0.6;
+    /** Le calcul s'arrête un instant après chaque milliseconde de travail (nanosecondes) : sur un PC à deux cœurs, le fil qui dessine n'attend jamais plus que cela. */
+    private static final long ELAN = 1_000_000L, PAUSE = 300_000L;
     /** Distance la plus courte entre l'œil et un cube plein pour croire le calcul. */
     static final double RECUL = 0.16;
     /** Murs cherchés jusqu'à cette distance ; cônes plus larges que cela : jamais bouchés. */
@@ -105,6 +108,15 @@ public final class Murs {
         return true;
     }
 
+    private long reprise;
+
+    /** Rend le cœur aux autres fils quand le calcul l'occupe depuis trop longtemps. */
+    void souffler() {
+        if (System.nanoTime() - reprise < ELAN) return;
+        LockSupport.parkNanos(PAUSE);
+        reprise = System.nanoTime();
+    }
+
     /** Calcule les cônes vus d'un œil placé là (coordonnées dans la zone). Faux : l'œil est dans un cube plein, rien ne peut se dire. */
     public boolean calculer(double x, double y, double z) {
         ox = x;
@@ -113,9 +125,11 @@ public final class Murs {
         if (plein(bas(x), bas(y), bas(z))) return false;
         Arrays.fill(bouchons, Float.POSITIVE_INFINITY);
         double pas = 2.0 / CASES;
+        reprise = System.nanoTime();
         for (int f = 0; f < 6; f++) {
             int a = f >> 1, b = (a + 1) % 3, c = (a + 2) % 3;
             for (int i = 0; i < CASES; i++) {
+                souffler();
                 for (int j = 0; j < CASES; j++) {
                     double u0 = -1 + i * pas, w0 = -1 + j * pas;
                     bouchons[(f * CASES + i) * CASES + j] = (float) (cone(a, (f & 1) == 0 ? 1 : -1, b, c, u0, u0 + pas, w0, w0 + pas) + 1e-3);

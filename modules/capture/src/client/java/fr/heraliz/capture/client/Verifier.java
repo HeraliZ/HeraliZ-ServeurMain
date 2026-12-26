@@ -6,6 +6,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
@@ -28,19 +29,22 @@ import org.joml.Matrix4f;
  * au même instant, avec ces interrupteurs de {@link Cacher} et sans, tantôt l'une d'abord, tantôt l'autre, et comparée point par point. « tourner » : dans une direction au
  * hasard à chaque image. Le script continue : on peut faire courir le joueur, casser un mur, ouvrir une porte.
  * <p>
- * Deux dessins ne se comparent que si rien d'autre n'a changé entre eux : même caméra (le deuxième reprend celle du premier : des mods la font avancer au temps réel, même
- * à l'arrêt), même carte (un morceau redessiné entre les deux : « carte en mouvement »), et une scène qui se redessine à l'identique une troisième fois (sinon « scène en
- * mouvement »). Ces images-là sont comptées à part : elles ne prouvent rien, dans un sens ni dans l'autre.
+ * Deux dessins ne se comparent que si rien d'autre n'a changé entre eux : même caméra (le deuxième reprend celle du premier : des mods la font avancer au temps réel), même
+ * carte (aucun morceau redessiné n'est reçu pendant le deuxième, {@link #figee} ; sinon « carte en mouvement »), et une scène qui se redessine à l'identique une troisième
+ * fois (sinon « scène en mouvement »). Ces images-là sont comptées à part : elles ne prouvent rien, dans un sens ni dans l'autre.
+ * <p>
+ * « premieres images d'un trou » : le dessin d'aujourd'hui est passé d'abord et c'est lui qui a reçu un morceau de carte avec un cube plein de moins. C'est l'instant où un
+ * mur vient de tomber : ce qui est derrière doit déjà se voir. {@code "neuf_dabord": true} : toujours dans cet ordre.
  */
 public final class Verifier {
     private static final int GARDEES = 4;
 
     private static String nom;
     private static List<String> avant;
-    private static boolean tourner, branche;
+    private static boolean tourner, toujoursNeuf, branche;
     private static Consumer<String> journal;
     private static long fin;
-    private static int images, utiles, apres, differentes, points, pire, scene, carte, ecartes, plus;
+    private static int images, utiles, apres, differentes, points, pire, scene, carte, ecartes, plus, trous;
     private static final Random HASARD = new Random(26);
 
     /** Dessin en cours : 0 aucun, 1 la caméra est notée, 2 la caméra notée est imposée. */
@@ -53,14 +57,15 @@ public final class Verifier {
 
     private Verifier() {}
 
-    static void lancer(String leNom, List<String> interrupteurs, int secondes, boolean auHasard, Consumer<String> leJournal) {
+    static void lancer(String leNom, List<String> interrupteurs, int secondes, boolean auHasard, boolean neufDabord, Consumer<String> leJournal) {
         if (nom != null) dire();
         nom = leNom;
         avant = interrupteurs;
         tourner = auHasard;
+        toujoursNeuf = neufDabord;
         journal = leJournal;
         fin = System.nanoTime() + secondes * 1_000_000_000L;
-        images = utiles = apres = differentes = points = pire = scene = carte = ecartes = plus = 0;
+        images = utiles = apres = differentes = points = pire = scene = carte = ecartes = plus = trous = 0;
         derive = deriveApres = 0;
         if (!branche) {
             branche = true;
@@ -72,8 +77,8 @@ public final class Verifier {
     }
 
     private static void dire() {
-        journal.accept(String.format(Locale.ROOT, "verification %s : %d images comparees, dont %d avec des morceaux caches (%.1f en moyenne, %d au plus), %d ou la carte venait de changer ; DIFFERENTES %d, points %d, ecart %d ; "
-                + "sans valeur : %d scene en mouvement, %d carte en mouvement ; camera imposee de %.4f, reste %.6f", nom, images, utiles, utiles == 0 ? 0.0 : (double) ecartes / utiles, plus, apres, differentes, points, pire,
+        journal.accept(String.format(Locale.ROOT, "verification %s : %d images comparees, dont %d avec des morceaux caches (%.1f en moyenne, %d au plus), %d ou la carte venait de changer, %d premieres images d'un trou ; DIFFERENTES %d, points %d, ecart %d ; "
+                + "sans valeur : %d scene en mouvement, %d carte en mouvement ; camera imposee de %.4f, reste %.6f", nom, images, utiles, utiles == 0 ? 0.0 : (double) ecartes / utiles, plus, apres, trous, differentes, points, pire,
                 scene, carte, derive, deriveApres));
         nom = null;
     }
@@ -124,6 +129,22 @@ public final class Verifier {
 
     // --------------------------------------------------------------------------------------------------------------- dessins
 
+    /** Deuxième ou troisième dessin d'une même image : la carte ne reçoit plus rien ({@link fr.heraliz.capture.client.mixin.CarteFigeeMixin}). */
+    public static boolean figee() {
+        return dessin == 2;
+    }
+
+    /** Fois où un cube plein a disparu de la carte dessinée, depuis le début. */
+    private static int pertes() {
+        try {
+            Field f = Class.forName("fr.heralisz.utils.ambiance.Caches").getDeclaredField("pertes");
+            f.setAccessible(true);
+            return f.getInt(null);
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            return 0;
+        }
+    }
+
     private static NativeImage dessiner(Minecraft mc, float partiel, List<String> interrupteurs, int etape) {
         Cacher.bascules(interrupteurs);
         mc.getMainRenderTarget().bindWrite(true);
@@ -166,12 +187,13 @@ public final class Verifier {
         Comparer.arreter(Blaze3D.getTime());
         Util.timeSource = () -> maintenant;
         // une fois sur deux, l'image d'aujourd'hui d'abord : un morceau de carte qui vient de changer arrive dans le premier dessin, c'est là qu'un mur cassé doit déjà laisser voir
-        boolean neufDabord = HASARD.nextBoolean();
+        boolean neufDabord = toujoursNeuf || HASARD.nextBoolean();
         List<String> un = neufDabord ? List.of() : avant, deux = neufDabord ? avant : List.of();
         try {
-            int c0 = caches("changements");
+            int c0 = caches("changements"), p0 = pertes();
             try (NativeImage a = dessiner(mc, e.renderTickTime, un, 1)) {
                 int c1 = caches("changements"), n = neufDabord ? caches("ecartes") : 0;
+                boolean trou = neufDabord && pertes() != p0;
                 try (NativeImage b = dessiner(mc, e.renderTickTime, deux, 2)) {
                     if (!neufDabord) n = caches("ecartes");
                     if (caches("changements") != c1) {
@@ -198,6 +220,7 @@ public final class Verifier {
                     }
                     images++;
                     if (c1 != c0) apres++;
+                    if (trou) trous++;
                     if (n > 0) utiles++;
                     ecartes += n;
                     plus = Math.max(plus, n);

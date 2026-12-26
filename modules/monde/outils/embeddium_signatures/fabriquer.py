@@ -52,7 +52,7 @@ C = {
     "render.chunk.compile.ChunkBuildOutput": "public class ChunkBuildOutput { public final BuiltSectionInfo info = null; }",
     "render.chunk.compile.tasks.ChunkBuilderMeshingTask": "public class ChunkBuilderMeshingTask { public ChunkBuildOutput execute(ChunkBuildContext c, CancellationToken t) { return null; } }",
     "render.chunk.RenderSectionManager": "public class RenderSectionManager { public RenderSectionManager(net.minecraft.client.multiplayer.ClientLevel world, int renderDistance, CommandList commandList) {} "
-        "private void updateSectionInfo(RenderSection render, BuiltSectionInfo info) {} }",
+        "private void updateSectionInfo(RenderSection render, BuiltSectionInfo info) {} public void updateChunks(boolean updateImmediately) {} public void uploadChunks() {} }",
     "render.chunk.lists.VisibleChunkCollector": "public class VisibleChunkCollector { public VisibleChunkCollector(int frame) {} public void visit(RenderSection section, boolean visible) { section.getFlags(); } }",
     "render.SodiumWorldRenderer": "public class SodiumWorldRenderer { public void scheduleTerrainUpdate() {} public void setupTerrain(net.minecraft.client.Camera camera, Viewport viewport, int frame, "
         "boolean spectator, boolean updateChunksImmediately) {} }",
