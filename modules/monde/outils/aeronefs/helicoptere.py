@@ -17,12 +17,14 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cuire import Atlas, bruit, marche                                          # noqa: E402
-from ecrire import geo, nombre                                                  # noqa: E402
+from ecrire import budget, geo, nombre                                                  # noqa: E402
 from maille import Modele, Nappe, nrm, rot                                                  # noqa: E402
+import pilote                                                                    # noqa: E402
 import matieres as M                                                            # noqa: E402
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/client/resources/assets/airstrike"
-LARGEUR, HAUTEUR = 2048, 1024                        # 8 Mo dans la carte graphique, 10,7 avec ses réductions
+LARGEUR, HAUTEUR = 2048, 1024
+FACES = (2450, 580)                                  # au plus, de près et de loin (règle du propriétaire : aucun lag)                        # 8 Mo dans la carte graphique, 10,7 avec ses réductions
 
 # (z, haut, bas, demi-largeur, hauteur du plus large, exposant haut, exposant bas)
 COQUE = [(-4.72, 1.203, 1.197, 0.003, 1.20, 2.0, 2.0), (-4.70, 1.27, 1.13, 0.07, 1.20, 2.0, 2.0), (-4.62, 1.42, 0.98, 0.25, 1.20, 2.0, 2.0), (-4.42, 1.58, 0.83, 0.42, 1.20, 2.1, 2.1),
@@ -187,12 +189,12 @@ def modele():
     for w in (0.12,):
         c = (w, 0.20, -3.02)
         roue(m, c, 0.20, 0.055, True)
-    m.tube("body", [(0, 0.70, -2.92), (0, 0.34, -3.00), (0, 0.20, -3.02)], 0.036, "metal_clair", na=4, tol=0.02, lisse=False)
-    m.tube("body", [(-0.16, 0.20, -3.02), (0.16, 0.20, -3.02)], 0.026, "metal_fonce", na=3, tol=0.02, lisse=False, loin=False)
+    m.tube("body", [(0, 0.70, -2.92), (0, 0.34, -3.00), (0, 0.20, -3.02)], 0.036, "metal_clair", jambe=True, na=4, tol=0.02, lisse=False)
+    m.tube("body", [(-0.16, 0.20, -3.02), (0.16, 0.20, -3.02)], 0.026, "metal_fonce", jambe=True, na=3, tol=0.02, lisse=False, loin=False)
     c = (1.40, 0.32, 0.62)
     roue(m, c, 0.32, 0.095, True)
-    m.tube("body", [(0.86, 0.98, 0.30), (1.24, 0.52, 0.55), (1.31, 0.33, 0.62)], 0.055, "metal_clair", na=5, tol=0.015, tol_loin=0.05, lisse=False, miroir=True)
-    m.tube("body", [(0.72, 0.62, 0.92), (1.24, 0.40, 0.66)], 0.034, "metal_fonce", na=4, tol=0.02, lisse=False, miroir=True, loin=False)
+    m.tube("body", [(0.86, 0.98, 0.30), (1.24, 0.52, 0.55), (1.31, 0.33, 0.62)], 0.055, "metal_clair", jambe=True, na=5, tol=0.015, tol_loin=0.05, lisse=False, miroir=True)
+    m.tube("body", [(0.72, 0.62, 0.92), (1.24, 0.40, 0.66)], 0.034, "metal_fonce", jambe=True, na=4, tol=0.02, lisse=False, miroir=True, loin=False)
     # ---------------------------------------------------------------- queue
     m.aile("body", ((0, 2.42, 7.18), (0, 2.42, 8.36)), ((0, 4.42, 8.34), (0, 4.42, 8.92)), "derive", tole=1, ep=(0.24, 0.12), ne=24, tol=0.012, tol_loin=0.05, faces="hb")
     m.aile("body", ((0.10, 2.38, 6.72), (0.10, 2.38, 7.56)), ((1.78, 2.42, 7.00), (1.78, 2.42, 7.50)), "stab", tole=1, ep=(0.10, 0.06), miroir=True, tol=0.012, tol_loin=0.05)
@@ -298,7 +300,7 @@ def poste(m):
     m.boite("body", (0, 2.10, -1.66), (0.55, 0.74, 0.02), "cloison", faces="z", densite=1.3, loin=True)
     m.boite("body", (0, 1.32, Z_POSTE[0] + 0.01), (0.30, 0.31, 0.01), "cloison", faces="Z", densite=0.8, loin=True)
     for (zt, yt, av), (zp, yp, _) in zip(((-3.14, 2.11, 1), (-2.02, 2.67, 0)), PLANCHES):
-        equipier(m, zt, yt, av)
+        pilote.pilote(m, zt, yt)
         # planche de bord et sa casquette, console de chaque côté, manche, palonnier
         R = rot("x", 14)
         m.boite("body", (0, yp, zp), (0.235, 0.135, 0.02), "planche", R=R, faces="Z", av=av, densite=7.0, loin=False)
@@ -315,68 +317,6 @@ def poste(m):
     m.boite("body", (0.0, 1.905, -3.70), (0.055, 0.05, 0.075), "noir", faces="XxYzZ", loin=False, pointe=(0.8, 1.0))
     m.boite("glass", (0.0, 2.005, -3.72), (0.06, 0.05, 0.003), "lentille", R=rot("x", 30), faces="Z", loin=False, occulte=False, creux=False, double=True)
     m.tube("body", [(0.14, 1.69, -4.13), (0.13, 1.98, -3.97), (0.12, 2.12, -3.86)], 0.007, "noir", na=2, tol=0.012, loin=False, occulte=False)
-
-
-def equipier(m, z, y, av):
-    """Un homme assis : casque et visière, buste avec gilet et harnais, bras aux commandes, jambes ; son siège blindé. (z, y) : centre du casque."""
-    k = dict(loin=False)
-    T = np.array([0, y, z])
-    # casque : coque, carter de visière vissé, visière fumée, écouteurs ; masque à oxygène et son tuyau annelé
-    m.revolution("body", [(-0.128, 0.098), (-0.10, 0.118), (-0.03, 0.137), (0.045, 0.136), (0.098, 0.108), (0.130, 0.060), (0.140, 0.001)], "casque", centre=T, axe=(0, 1, 0), haut=(0, 0, -1),
-                 na=13, fin=26, tol=0.0055, tol_loin=0.05, tete=(0, y, z), densite=2.4)
-    m.revolution("body", [(-0.040, 0.139), (-0.005, 0.149), (0.030, 0.148)], "visiere", centre=T, axe=(0, 1, 0), haut=(0, 0, -1), a0=-66, a1=66, na=10, fin=8, tol=0.005, densite=2.0, tete=(0, y, z), **k)
-    m.revolution("body", [(0.026, 0.1515), (0.060, 0.146), (0.098, 0.120)], "carter", centre=T, axe=(0, 1, 0), haut=(0, 0, -1), a0=-72, a1=72, na=10, fin=9, tol=0.005, densite=2.0, tete=(0, y, z), dur=(1, 1, 1, 1), **k)
-    for c in (1, -1):
-        m.revolution("body", [(0.0, 0.050), (0.020, 0.047), (0.026, 0.030), (0.027, 0.001)], "ecouteur", centre=T + [0.121 * c, -0.045, 0.012], axe=(c, 0, 0), na=8, fin=10, tol=0.006, densite=1.6, **k)
-    ax = nrm(np.array([0, -0.30, -1.0]))
-    m.revolution("body", [(-0.030, 0.064), (0.012, 0.060), (0.038, 0.046), (0.052, 0.030), (0.054, 0.001)], "masque", centre=T + [0, -0.082, -0.098], axe=ax, na=9, fin=14, tol=0.005, densite=2.2,
-                 masque=T + [0, -0.082, -0.098] + ax * 0.05, **k)
-    m.tube("body", [T + [0, -0.105, -0.142], T + [0.03, -0.19, -0.175], T + [0.10, -0.29, -0.165], T + [0.15, -0.40, -0.115]], 0.0165, "tuyau", na=6, tol=0.008, densite=1.6, **k)
-    m.tube("body", [(0, y - 0.20, z + 0.020), (0, y - 0.11, z + 0.01)], 0.056, "peau", na=6, tol=0.010, **k)
-    # buste : taille marquée, dos droit, épaules carrées
-    hs = np.array([-0.64, -0.52, -0.40, -0.30, -0.235, -0.195, -0.170])
-    lx, lz = np.array([0.150, 0.150, 0.178, 0.202, 0.205, 0.160, 0.075]), np.array([0.112, 0.114, 0.128, 0.130, 0.112, 0.085, 0.058])
-    th = np.linspace(0, math.tau, 41)
-    t = np.linspace(hs[0], hs[-1], 26)
-    X, Z = np.interp(t, hs, lx), np.interp(t, hs, lz)
-    ca, sa = np.cos(th), np.sin(th)
-    e = 2 / 2.7                                         # section presque rectangulaire : poitrine plate
-    P = np.stack([X[:, None] * np.sign(sa) * np.abs(sa) ** e, np.repeat((y + t)[:, None], 41, 1), z + 0.02 - 0.03 * (t[:, None] + 0.2) - Z[:, None] * np.sign(ca) * np.abs(ca) ** e], -1)
-    D = P - np.array([0, 0, z + 0.02])
-    D[..., 1] = 0.05
-    m.poser("body", P, "gilet", dehors=("vec", D), boucle=True, tol=0.007, densite=2.1, buste=(0, y, z), **k)
-    for c in (1, -1):
-        # épaule, bras plié au coude, gant fermé sur la commande
-        m.revolution("body", [(-0.062, 0.001), (-0.045, 0.046), (0.0, 0.066), (0.040, 0.052), (0.058, 0.001)], "manche_tenue", centre=(0.196 * c, y - 0.262, z + 0.018), axe=nrm(np.array([0.75 * c, 0.7, 0])), na=8,
-                     fin=12, tol=0.008, densite=1.6, **k)
-        main = np.array([0.055, y - 0.55, z - 0.335] if c > 0 else [-0.285, y - 0.52, z - 0.30])
-        coude = np.array([0.222 * c, y - 0.475, z - 0.005])
-        for a, b, r in (((0.205 * c, y - 0.27, z + 0.018), coude, (0.058, 0.066, 0.056, 0.050)), (coude, main + [0, 0, 0.055], (0.053, 0.056, 0.046, 0.036))):
-            a, b = np.asarray(a, float), np.asarray(b, float)
-            pts = np.stack([a + (b - a) * q for q in np.linspace(0, 1, 16)])
-            m.tube("body", pts, np.interp(np.linspace(0, 1, 16), [0, 0.35, 0.8, 1], r), "manche_tenue", na=7, lisse=False, tol=0.007, densite=1.8, coude=coude, **k)
-        R = rot("y", -14 * c) @ rot("x", 14)
-        m.boite("body", main + R @ np.array([0, 0.004, 0.022]), (0.034, 0.030, 0.032), "gant", R=R, pointe=(1.0, 0.82), densite=1.8, coude=main, **k)
-        for i in range(4):                              # doigts repliés
-            m.boite("body", main + R @ np.array([-0.030 * c + 0.004 * c, 0.026 - i * 0.0175, -0.020]), (0.020, 0.0078, 0.026), "gant", R=R @ rot("y", 38 * c), faces="XxYyz", densite=1.5, **k)
-        m.boite("body", main + R @ np.array([0.022 * c, 0.036, -0.012]), (0.009, 0.010, 0.030), "gant", R=R @ rot("y", 20 * c), faces="XxYz", densite=1.5, **k)
-        genou = np.array([0.128 * c, y - 0.560, z - 0.335])
-        cuisse = np.array([0.088 * c, y - 0.625, z + 0.02])
-        pied = np.array([0.112 * c, y - 0.94, z - 0.50])
-        for a, b, r in ((cuisse, genou, (0.088, 0.086, 0.070, 0.066)), (genou, pied, (0.067, 0.066, 0.054, 0.050))):
-            pts = np.stack([a + (b - a) * q for q in np.linspace(0, 1, 16)])
-            m.tube("body", pts, np.interp(np.linspace(0, 1, 16), [0, 0.35, 0.8, 1], r), "manche_tenue", na=7, lisse=False, tol=0.007, densite=1.7, coude=genou, **k)
-        m.boite("body", pied + [0, -0.035, -0.045], (0.045, 0.040, 0.105), "gant", R=rot("x", 12), densite=1.0, **k)
-        # porte-carte sur la cuisse gauche
-        if c < 0:
-            m.boite("body", (cuisse + genou) / 2 + [0, 0.084, -0.02], (0.052, 0.005, 0.080), "carte", R=rot("x", -8), faces="XxYzZ", densite=2.4, **k)
-    # siège : dossier, coussins, appui-tête, flancs blindés
-    m.boite("body", (0, y - 0.36, z + 0.165), (0.215, 0.40, 0.035), "siege", densite=1.4, **k)
-    m.boite("body", (0, y - 0.70, z - 0.06), (0.205, 0.055, 0.22), "siege", densite=1.1, faces="XxYz", **k)
-    m.boite("body", (0, y + 0.02, z + 0.175), (0.105, 0.085, 0.030), "siege", densite=1.3, **k)
-    for c in (1, -1):
-        m.boite("body", (0.283 * c, y - 0.42, z + 0.07), (0.012, 0.24, 0.17), "blindage", densite=1.0, faces="XxYzZ", **k)
-        m.boite("body", (0.10 * c, y + 0.10, z + 0.20), (0.012, 0.16, 0.012), "noir", faces="XxYzZ", **k)
 
 
 def debris(m):
@@ -881,170 +821,6 @@ def tissu(c, couleur, pas=0.003, force=0.22):
     return couleur * (1 + force * f * 0.5 + 0.55 * (n - 0.5))[..., None]
 
 
-def gilet(c):
-    """Combinaison sable, gilet kaki à poches, sangles du harnais et boucle."""
-    x0, y0, z0 = c.p["buste"]
-    x, y, z = c.x - x0, c.y - y0, c.z - z0
-    dev = z < 0.02
-    rgb = tissu(c, M.coul("#857e4b"))
-    g = marche(-0.190, -0.205, y) * marche(-0.60, -0.58, y) * marche(0.180, 0.168, np.abs(x))
-    rgb = M.mel(rgb, tissu(c, M.coul("#4b5230")), g)
-    h = 0.006 * g
-    for cx in (-0.10, 0.0, 0.10):                                # poches
-        for cy, e in ((-0.50, 0.075), (-0.385, 0.06)):
-            k = np.maximum(np.abs(x - cx) - 0.040, np.abs(y - cy) - e / 2 * 0.9)
-            m = marche(0.004, -0.004, k) * dev
-            h = h + 0.010 * m - 0.004 * np.exp(-((y - cy - e * 0.18) / 0.004) ** 2) * m
-            rgb = M.mel(rgb, tissu(c, M.coul("#5d6437")), m)
-    for s in (1, -1):                                             # sangles des épaules vers la boucle
-        t = np.clip((-0.18 - y) / 0.30, 0, 1)
-        k = np.abs(x - s * (0.105 * (1 - t) + 0.012 * t))
-        m = marche(0.023, 0.019, k) * (y > -0.49) * dev
-        rgb = M.mel(rgb, M.coul("#2f3a5e") * (1 + 0.3 * np.sin(y * 900))[..., None], m)
-        h = h + 0.005 * m
-    k = np.hypot(x, y + 0.475)
-    rgb = M.mel(rgb, M.coul("#b8b4a6"), marche(0.030, 0.026, k) * dev)
-    h = h + 0.008 * marche(0.030, 0.024, k) * dev
-    p = plis(c)
-    rgb = rgb * np.clip(1 + 40 * (p - p.mean()), 0.68, 1.18)[..., None]
-    rgb = M.relief(c, rgb, h + p, 0.9)
-    return M.ombre(c, rgb, 0.85, 0.45), np.where((k < 0.028) & dev, 0.6, 0.06)
-
-
-def plis(c):
-    """Plis de toile (mètres) : arêtes vives et creux, serrés autour des articulations."""
-    P = c.P
-    k = np.exp(-np.linalg.norm(P - np.asarray(c.p["coude"]), axis=-1) / 0.10) if "coude" in c.p else 0.4 * np.ones(c.x.shape)
-    w = P + 0.05 * (bruit(P, 9, 571, 2)[..., None] - 0.5)
-    a = np.abs(2 * bruit(w, 15, 573, 2, 0.5, etire=(1, 1.9, 1.3)) - 1)
-    b = np.abs(2 * bruit(w, 34, 575, 2, 0.5, etire=(1, 1.7, 1.2)) - 1)
-    return 0.010 * (0.45 + 0.9 * k) * np.clip(a, 0, 0.6) + 0.0035 * (0.4 + k) * np.clip(b, 0, 0.6)
-
-
-def manche_tenue(c):
-    h = plis(c)
-    rgb = tissu(c, M.coul("#857e4b"))
-    f = h - h.mean()
-    rgb = rgb * np.clip(1 + 55 * f, 0.62, 1.22)[..., None]            # plis cuits : fond sombre, crête claire
-    rgb = M.relief(c, rgb, h, 1.0)
-    return M.ombre(c, M.salete(c, rgb, 0.0, 0.0), 0.85, 0.5), np.full(c.x.shape, 0.05)
-
-
-def gant(c):
-    """Cuir noir usé, coutures claires."""
-    n = bruit(c.P, 34, 541, 3)
-    rgb = M.coul("#2f2923") * (0.72 + 0.6 * n)[..., None]
-    k = np.clip(1.2 - c.bord / 0.006, 0, 1)
-    rgb = M.mel(rgb, M.coul("#7c6a55"), k * 0.55 * marche(0.35, 0.65, n))
-    return M.ombre(c, rgb, 0.85, 0.3), np.clip(0.22 + 0.25 * n, 0, 1)
-
-
-def carte(c):
-    """Carte pliée sous plastique : terrain, routes, un trait au crayon rouge."""
-    from PIL import ImageDraw
-    im = Image.new("RGB", (320, 500), (206, 198, 160))
-    d = ImageDraw.Draw(im)
-    g = np.random.default_rng(5)
-    for i in range(9):
-        x, y, r = g.uniform(0, 320), g.uniform(0, 500), g.uniform(40, 110)
-        d.ellipse((x - r, y - r * .7, x + r, y + r * .7), fill=(158, 176, 118) if i % 3 else (120, 160, 178))
-    for i in range(5):
-        p = [(g.uniform(0, 320), y) for y in range(0, 560, 80)]
-        d.line(p, fill=(150, 92, 60), width=5)
-    for q in range(0, 500, 62):
-        d.line((0, q, 320, q), fill=(140, 134, 104), width=2)
-    for q in range(0, 320, 62):
-        d.line((q, 0, q, 500), fill=(140, 134, 104), width=2)
-    d.line([(40, 440), (120, 300), (210, 250), (260, 90)], fill=(196, 40, 34), width=9)
-    d.ellipse((240, 66, 284, 110), outline=(196, 40, 34), width=8)
-    d.line((160, 0, 160, 500), fill=(120, 114, 90), width=4)
-    h = c.N[..., 1] > 0.7
-    P = c.P
-    o = np.array([P[..., 0].min(), 0, P[..., 2].max()])
-    rgb, br = M.coller(c, np.full(P.shape, 0.12), np.full(c.x.shape, 0.55), im, o, (1, 0, 0), (0, 0, -1), max(0.02, np.ptp(P[..., 0])), max(0.02, np.ptp(P[..., 2])))
-    return np.where(h[..., None], rgb, M.NOIR * 1.5), br
-
-
-def peau(c):
-    return M.ombre(c, M.coul("#a9775a") * (0.9 + 0.2 * bruit(c.P, 20, 543, 2))[..., None], 0.7, 0.3), np.full(c.x.shape, 0.12)
-
-
-def casque(c):
-    """Coque de casque de vol : vert olive mat, bourrelet autour du visage, bande jaune, éraflures ; sous le bord, la doublure et la peau."""
-    t = c.P - np.array(c.p["tete"])
-    x, y, z = t[..., 0], t[..., 1], t[..., 2]
-    rgb = M.coul("#59603a") * (0.90 + 0.2 * bruit(c.P, 9, 35, 4))[..., None] * M.grain(c, "Metal041B", 0.5, 0.35)[..., None]
-    # ouverture du visage : du front au menton, bord caoutchouc
-    f = np.maximum(np.abs(x) - 0.088 - 0.10 * np.clip(-0.02 - y, 0, 0.06), np.maximum(y - 0.030, z + 0.030))
-    ouvert = marche(0.002, -0.003, f)
-    h = 0.006 * np.exp(-((f - 0.010) / 0.007) ** 2)
-    rgb = M.mel(rgb, M.coul("#1d1e1b"), np.exp(-((f - 0.008) / 0.007) ** 2) * 0.9)
-    pe = M.coul("#a9775a") * (0.75 + 0.3 * bruit(c.P, 30, 37, 2))[..., None]
-    rgb = M.mel(rgb, pe, ouvert)
-    bande = marche(0.0125, 0.0105, np.abs(x - 0.040)) * (y > 0.03) * (1 - ouvert)
-    rgb = M.mel(rgb, M.coul("#c79a34"), bande * marche(0.72, 0.62, bruit(c.P, 22, 39, 3)))
-    bande = marche(0.0050, 0.0035, np.abs(x - 0.062)) * (y > 0.03) * (1 - ouvert)
-    rgb = M.mel(rgb, M.coul("#c79a34"), bande)
-    n = bruit(c.P, 26, 43, 4, 0.65)
-    u = marche(0.70, 0.76, n) * (1 - ouvert)
-    rgb = M.mel(rgb, M.coul("#a8a48c"), u * 0.6)
-    rgb = M.relief(c, rgb, h - 0.0008 * u, 1.0)
-    return M.ombre(c, rgb, 0.75, 0.3), np.where(ouvert > 0.5, 0.1, 0.34)
-
-
-def visiere(c):
-    """Visière fumée : reflet du ciel en haut, de l'horizon en biais."""
-    t = c.P - np.array(c.p["tete"])
-    x, y = t[..., 0], t[..., 1]
-    v = marche(-0.04, 0.03, y)
-    rgb = M.mel(np.broadcast_to(M.coul("#0e141b"), c.P.shape), M.coul("#38566b"), v * 0.8)
-    ref = 0.75 * np.exp(-((y - 0.010 + x * 0.22) / 0.006) ** 2) + 0.35 * np.exp(-((y + 0.012 + x * 0.22) / 0.003) ** 2)
-    rgb = M.mel(rgb, M.coul("#cfe2ea"), ref * marche(0.10, 0.02, np.abs(x + 0.03)))
-    return rgb, np.full(c.x.shape, 0.95)
-
-
-def carter(c):
-    """Carter de visière : coque lisse plus sombre, molettes et vis."""
-    t = c.P - np.array(c.p["tete"])
-    rgb = M.coul("#474d2f") * (0.9 + 0.2 * bruit(c.P, 12, 581, 3))[..., None]
-    an = np.arctan2(t[..., 0], -t[..., 2])
-    h = 0 * an
-    for a in (-1.05, -0.35, 0.35, 1.05):
-        k = np.hypot((an - a) * 0.145, t[..., 1] - 0.040)
-        h = h + 0.003 * M.bosse(k, 0.007)
-        rgb = M.mel(rgb, M.coul("#9b9a90"), marche(0.007, 0.005, k) * 0.7)
-    k = np.hypot(an * 0.145, t[..., 1] - 0.070)
-    rgb = M.mel(rgb, M.coul("#1b1c1a"), marche(0.014, 0.012, k))
-    rgb, u = M.usure(c, rgb, 1.0, 0.007, M.coul("#a8a48c"))
-    return M.ombre(c, M.relief(c, rgb, h, 1.0), 0.7, 0.3), np.full(c.x.shape, 0.36)
-
-
-def ecouteur(c):
-    rgb = M.coul("#2c2e27") * (0.8 + 0.5 * bruit(c.P, 26, 585, 3))[..., None]
-    k = np.clip(1 - np.abs(c.u - 0.55) / 0.08, 0, 1)
-    return M.ombre(c, rgb * (1 + 0.6 * k)[..., None], 0.6, 0.2), np.full(c.x.shape, 0.3)
-
-
-def masque(c):
-    """Masque à oxygène : caoutchouc gris-vert, soupape devant, armature métallique."""
-    b = np.asarray(c.p["masque"])
-    d = np.linalg.norm(c.P - b, axis=-1)
-    rgb = M.coul("#3d4238") * (0.85 + 0.35 * bruit(c.P, 26, 587, 3))[..., None]
-    h = 0.004 * np.exp(-((d - 0.034) / 0.004) ** 2)
-    rgb = M.mel(rgb, M.coul("#15161a"), marche(0.024, 0.020, d))
-    rgb = M.mel(rgb, M.coul("#8e8f86"), np.exp(-((d - 0.026) / 0.003) ** 2) * 0.8)
-    t = np.abs(c.x)
-    rgb = M.mel(rgb, M.coul("#23251f"), marche(0.052, 0.057, t) * 0.7)
-    return M.ombre(c, M.relief(c, rgb, h, 1.0), 0.8, 0.3), np.full(c.x.shape, 0.3)
-
-
-def tuyau(c):
-    """Tuyau annelé du masque."""
-    a = 0.5 + 0.5 * np.sin(c.s / 0.011 * math.tau)
-    rgb = M.coul("#4a4e42") * (0.38 + 0.75 * a)[..., None]
-    return M.ombre(c, rgb, 0.7, 0.3), np.full(c.x.shape, 0.2)
-
-
 def siege(c):
     """Cuir fauve cousu, usé au milieu, sur armature noire."""
     n = bruit(c.P, 16, 551, 4, 0.6)
@@ -1243,11 +1019,11 @@ def flou(c, r_bout=0.42, n=PALES, force=1.0):
 
 
 MATIERES = {
-    "etiquette": etiquette, "montant": montant, "paroi": paroi, "plancher": plancher, "cloison": cloison, "gilet": gilet, "manche_tenue": manche_tenue, "gant": gant, "peau": peau, "carte": carte, "visiere": visiere, "carter": carter, "ecouteur": ecouteur, "masque": masque, "tuyau": tuyau,
+    "etiquette": etiquette, "montant": montant, "paroi": paroi, "plancher": plancher, "cloison": cloison, **pilote.MATIERES,
     "siege": siege, "blindage": blindage, "noir": noir, "planche": planche, "console": console, "lentille": lentille, "bouton": M.sombre("#c23020", 0.4), "coque": coque, "capot": capot, "peint": peint, "nacelle": nacelle, "aile": aile, "derive": derive, "stab": stab, "panier": panier, "alveoles": alveoles,
     "tube_missile": tube_missile, "bout_missile": bout_missile, "arme": arme, "canon": canon, "bouche": bouche, "optique": optique, "filtre": filtre, "entree": entree,
     "tuyere": tuyere, "tuyere_dedans": M.sombre("#1c1712"), "tuyere_fond": M.sombre("#090706"), "verriere": verriere,
-    "ecrans": ecrans, "casque": casque, "metal_fonce": M.metal("#34363a", 0.42, 0.18, tache=0.4),
+    "ecrans": ecrans, "metal_fonce": M.metal("#34363a", 0.42, 0.18, tache=0.4),
     "metal_clair": M.metal("#85877f", 0.55, 0.14, tache=0.5), "sombre": M.sombre(), "leurres": M.metal("#3b3d38", 0.3, 0.2), "pneu": M.pneu,
     "jante": M.metal("#6d6f66", 0.35, 0.2, tache=0.5), "pale": pale_m, "pale_queue": pale_m, "flou": flou, "flou_queue": lambda c: flou(c, 0.24, 3, 1.1),
     "rouge": M.lumiere("#ff3a22"), "vert": M.lumiere("#35ff6a"), "blanc": M.lumiere("#fff2d8"),
@@ -1263,6 +1039,7 @@ def main():
     img = a.cuire(MATIERES, rayons=20 if "--vite" in sys.argv else 72)
     Image.fromarray(img, "RGBA").save(sortie / "textures/entity/helicopter.png", optimize=True)
     for loin, nom in ((False, "helicopter"), (True, "helicopter_loin")):
+        print(f"écart x {budget(m, FACES[loin], loin):.2f}")
         t = geo(m, LARGEUR, HAUTEUR, "Hélicoptère de combat (écrit par modules/monde/outils/aeronefs/helicoptere.py : ne pas retoucher à la main)", loin)
         (sortie / "geo" / (nom + ".geo")).write_text(t, encoding="utf-8", newline="\r\n")
         d = nombre(m, loin)

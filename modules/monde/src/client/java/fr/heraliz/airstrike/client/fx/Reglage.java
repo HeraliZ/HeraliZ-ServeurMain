@@ -17,7 +17,7 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 public final class Reglage {
     /** Appareils dessinés par la carte graphique (sinon : par le processeur, comme avant). */
     public static boolean carte = true;
-    private static boolean fumee = true, modeles = true;
+    private static boolean fumee = true, modeles = true, leurres = true;
 
     private Reglage() {
     }
@@ -25,6 +25,11 @@ public final class Reglage {
     /** Fumées, feux, explosions et traces au sol dessinés (toujours vrai pour qui joue). */
     public static boolean fumee() {
         return fumee || !essai();
+    }
+
+    /** Leurres que l'avion lâche en partant (toujours vrai pour qui joue). */
+    public static boolean leurres() {
+        return leurres || !essai();
     }
 
     /** Appareils et épaves dessinés (toujours vrai pour qui joue). */
@@ -39,13 +44,14 @@ public final class Reglage {
 
     public static void commandes(RegisterClientCommandsEvent e) {
         LiteralArgumentBuilder<CommandSourceStack> c = Commands.literal("appareils").executes(x -> dire(x.getSource()));
-        for (String quoi : new String[]{"carte", "fumee", "modeles"}) {
+        for (String quoi : new String[]{"carte", "fumee", "modeles", "leurres"}) {
             LiteralArgumentBuilder<CommandSourceStack> q = Commands.literal(quoi).requires(x -> quoi.equals("carte") || essai());
             for (boolean oui : new boolean[]{true, false}) {
                 q.then(Commands.literal(oui ? "oui" : "non").executes(x -> {
                     if (quoi.equals("carte")) carte = oui;
                     else if (quoi.equals("fumee")) fumee = oui;
-                    else modeles = oui;
+                    else if (quoi.equals("modeles")) modeles = oui;
+                    else leurres = oui;
                     return dire(x.getSource());
                 }));
             }
@@ -55,7 +61,7 @@ public final class Reglage {
     }
 
     private static int dire(CommandSourceStack s) {
-        s.sendSuccess(() -> Component.translatableWithFallback("airstrike.appareils.etat", "Appareils : carte graphique %s, fumées et feux %s, modèles %s.", etat(carte), etat(fumee()), etat(modeles())), false);
+        s.sendSuccess(() -> Component.translatableWithFallback("airstrike.appareils.etat", "Appareils : carte graphique %s, fumées et feux %s, modèles %s, leurres %s.", etat(carte), etat(fumee()), etat(modeles()), etat(leurres())), false);
         return 1;
     }
 

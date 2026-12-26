@@ -41,6 +41,45 @@ def nombre(m, loin=False):
     return {k: len(v) for k, v in quads(m, loin).items()}
 
 
+def budget(m, combien, loin=False):
+    """Écart permis à la surface fine, agrandi partout dans la même proportion jusqu'à tenir en ``combien`` faces (après la cuisson : l'image ne change
+    pas). Rend le facteur."""
+    cle = "tol_loin" if loin else "tol"
+    if loin:                                         # de loin, ce qui fait moins de 12 cm de large ne se voit plus
+        for n in m.nappes:
+            if n.loin and not n.p.get("jambe") and not n.partie.startswith("emit") and (n.taille()[1] / np.pi if n.p.get("boucle") else min(n.taille())) < 0.12:
+                n.loin = False
+    ns = [n for n in m.nappes if (n.loin or not loin) and getattr(n, cle)]
+    base = [getattr(n, cle) for n in ns]
+
+    def limite(n):
+        """Une pièce ronde garde au moins une section carrée (sinon canons, sondes et jambes de train s'écrasent), une pièce plate garde sa forme."""
+        if n.p.get("carre"):
+            return 0.32 * n.p["disque"][3]
+        lu, lv = n.taille()
+        if n.p.get("boucle"):
+            return max(0.32 * np.linalg.norm(np.diff(n.G, axis=1), axis=-1).sum(1).max() / (2 * np.pi), 1e-3)
+        return 0.30 * max(min(lu, lv), 0.02)
+    haut = [max(limite(n), t if not n.p.get("boucle") else 0) for n, t in zip(ns, base)]
+
+    def poser(k):
+        for n, t, h in zip(ns, base, haut):
+            setattr(n, cle, min(t * k, h))
+        return sum(nombre(m, loin).values())
+    if poser(1.0) <= combien:
+        return 1.0
+    a, b = 1.0, 40.0
+    for _ in range(11):
+        k = (a * b) ** 0.5
+        if poser(k) > combien:
+            a = k
+        else:
+            b = k
+    if poser(b) > combien:
+        raise SystemExit(f"impossible de tenir en {combien} faces")
+    return b
+
+
 def r(v, k=4):
     t = f"{v:.{k}f}".rstrip("0").rstrip(".")
     return "0" if t in ("-0", "") else t

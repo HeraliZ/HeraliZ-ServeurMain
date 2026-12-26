@@ -44,7 +44,7 @@ public class HelicopterRenderer extends EntityRenderer<Helicopter> {
     /** Vitesse des canons qui tournent pendant le tir (radians par tick). */
     private static final float CANONS = 0.9f;
     /** Version légère du modèle au-delà de cette distance (blocs). */
-    public static final double LOIN = 72;
+    public static final double LOIN = 48;
     private static final float PX = (float) Helicopter.CENTRE[0], PY = (float) Helicopter.CENTRE[1], PZ = (float) Helicopter.CENTRE[2];
 
     /** Tout ce qui change d'une image à l'autre ; un seul objet, rempli avant {@link #dessiner}. */

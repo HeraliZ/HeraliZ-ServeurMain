@@ -5,7 +5,6 @@
 gardés : soute (d'où sort la caisse), quatre échappements ; les hélices et la charnière de la rampe sont à leur ancienne place.
 Parties lues par le rendu : body et body/ramp, prop_0 à prop_3, blur_0 à blur_3, glass, emit_nav_l, emit_nav_r, emit_strobe, emit_beacon, emit_bay.
 """
-import copy
 import math
 import sys
 from pathlib import Path
@@ -16,11 +15,12 @@ from scipy.interpolate import PchipInterpolator
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import avion_attaque as A                                                        # noqa: E402
+import pilote                                                                    # noqa: E402
 import helicoptere as H                                                          # noqa: E402
 import matieres as M                                                             # noqa: E402
 from cellule import etiquettes                                                   # noqa: E402
 from cuire import Atlas, bruit, marche                                           # noqa: E402
-from ecrire import geo, nombre                                                   # noqa: E402
+from ecrire import budget, geo, nombre                                                   # noqa: E402
 from maille import Modele, Nappe, rot                                            # noqa: E402
 
 LARGEUR, HAUTEUR = 2048, 1024
@@ -97,17 +97,8 @@ def modele():
     m.poser("body", np.stack([S * [t, 1, 1] for t in np.linspace(1, 0, 8)]), "cloison", dehors=("vec", np.array([0, 0, -1.0])), miroir=True, **{**ki, "densite": 0.7})
     m.boite("body", (0, 0.20, -6.50), (0.56, 0.055, 0.10), "noir", faces="XxYzZ", **ki)
     m.boite("body", (0, 0.02, -6.10), (0.09, 0.12, 0.26), "noir", faces="XxYzZ", **ki)
-    q = Modele()                                     # deux pilotes, à la demi-taille du modèle
-    H.equipier(q, 0.0, 0.0, 0)
-    for n in q.nappes:
-        jum = ("pilote", id(n))
-        for s in (-1, 1):
-            c = copy.copy(n)
-            c.G = n.G * 0.5 + [0.33 * s, 0.52, -6.02]
-            c.p = {**n.p, "repos": (n.G, n.N), "image": n.p.get("image", jum)}
-            c.densite, c.tol, c.partie, c.loin, c.occulte = n.densite * 0.42, max(n.tol, 0.010), "body", False, False
-            m.nappes.append(c)
-    m.pilotes = q                                    # garde les pièces d'origine en vie : leurs identités nomment les images
+    for s in (-1, 1):                                # deux pilotes, à la demi-taille du modèle
+        pilote.pilote(m, -6.02, 0.50, 0.33 * s, taille=0.5)
     # ---------------------------------------------------------------- ailes
     ka = dict(miroir=True, tol=0.011, tol_loin=0.06, tole=1)
     m.aile("body", ((0.0, 1.16, -1.50), (0.0, 1.16, 1.15)), ((2.75, 1.17, -1.50), (2.75, 1.17, 1.15)), "aile", ep=(0.42, 0.40), ne=14, bombe=0.05, chapeau=False, **ka)
@@ -354,6 +345,7 @@ def main():
     img = a.cuire(MATIERES, rayons=20 if "--vite" in sys.argv else 72)
     Image.fromarray(img, "RGBA").save(sortie / "textures/entity/cargo_plane.png", optimize=True)
     for loin, nom in ((False, "cargo_plane"), (True, "cargo_plane_loin")):
+        print(f"écart x {budget(m, H.FACES[loin], loin):.2f}")
         t = geo(m, LARGEUR, HAUTEUR, "Avion cargo, à la moitié de sa taille (écrit par modules/monde/outils/aeronefs/avion_cargo.py : ne pas retoucher à la main)", loin)
         (sortie / "geo" / (nom + ".geo")).write_text(t, encoding="utf-8", newline="\n")
         print(nom, sum(nombre(m, loin).values()), "faces", nombre(m, loin) if not loin else "")

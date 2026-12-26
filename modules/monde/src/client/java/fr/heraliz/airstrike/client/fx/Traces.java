@@ -83,6 +83,8 @@ public final class Traces {
                     dedans = Math.abs(dx * co + dz * si) < a && Math.abs(-dx * si + dz * co) < b;
                 }
                 if (!dedans) continue;
+                // la brûlure est ronde : ses coins vides ne sont pas dessinés (un quart de la surface)
+                if (image == Nuee.I_BRULURE && Math.hypot(xa + pas * 0.5 - x, za + pas * 0.5 - z) > r * 0.93 + pas * 0.71) continue;
                 float s = sol(l, sols, bx0, bz0, lx, lz, xa + pas * 0.5, za + pas * 0.5);
                 if (Math.abs(s - y) > 3.2f) continue;      // toit, falaise : pas de trace
                 if (n + 5 > f.length / 20) f = java.util.Arrays.copyOf(f, f.length * 2);

@@ -14,11 +14,12 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pilote                                                                    # noqa: E402
 import helicoptere as H                                                          # noqa: E402
 import matieres as M                                                             # noqa: E402
 from cellule import arriere, avant, cuve, etiquettes, jumelle, ouverture         # noqa: E402
 from cuire import Atlas, bruit, marche                                           # noqa: E402
-from ecrire import geo, nombre                                                   # noqa: E402
+from ecrire import budget, geo, nombre                                                   # noqa: E402
 from maille import Modele, nrm, rot                                              # noqa: E402
 
 LARGEUR, HAUTEUR = 2048, 1024
@@ -66,7 +67,7 @@ def modele():
     m.boite("body", (0, 0.02, sum(Z_POSTE) / 2), (0.62, 0.01, (Z_POSTE[1] - Z_POSTE[0]) / 2), "plancher", faces="Y", densite=0.6, loin=True)
     m.boite("body", (0, 0.52, Z_POSTE[1] - 0.02), (0.30, 0.42, 0.02), "cloison", faces="z", densite=1.0, loin=True)
     m.boite("body", (0, 0.24, Z_POSTE[0] + 0.02), (0.30, 0.26, 0.01), "cloison", faces="Z", densite=0.6, loin=False)
-    H.equipier(m, -5.12, 1.10, 0)
+    pilote.pilote(m, -5.12, 1.06)
     R = rot("x", 14)
     yp, zp = PLANCHE
     m.boite("body", (0, yp, zp), (0.30, 0.172, 0.02), "planche", R=R, faces="Z", densite=5.0, loin=False)
@@ -432,6 +433,7 @@ def main():
     img = a.cuire(MATIERES, rayons=20 if "--vite" in sys.argv else 72)
     Image.fromarray(img, "RGBA").save(sortie / "textures/entity/attack_jet.png", optimize=True)
     for loin, nom in ((False, "attack_jet"), (True, "attack_jet_loin")):
+        print(f"écart x {budget(m, H.FACES[loin], loin):.2f}")
         t = geo(m, LARGEUR, HAUTEUR, "Avion d'attaque (écrit par modules/monde/outils/aeronefs/avion_attaque.py : ne pas retoucher à la main)", loin)
         (sortie / "geo" / (nom + ".geo")).write_text(t, encoding="utf-8", newline="\n")
         print(nom, sum(nombre(m, loin).values()), "faces")

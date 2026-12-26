@@ -16,7 +16,7 @@ import avion_attaque as A                                                       
 import helicoptere as H                                                          # noqa: E402
 import matieres as M                                                             # noqa: E402
 from cuire import Atlas, bruit, marche                                           # noqa: E402
-from ecrire import geo, nombre                                                   # noqa: E402
+from ecrire import budget, geo, nombre                                                   # noqa: E402
 from maille import Modele, Nappe, rot                                            # noqa: E402
 
 LARGEUR, HAUTEUR = 1024, 512
@@ -215,6 +215,7 @@ def main():
         n.p.setdefault("groupe", n.partie)
     img = a.cuire(MATIERES, rayons=20 if "--vite" in sys.argv else 72)
     Image.fromarray(img, "RGBA").save(sortie / "textures/entity/ordnance.png", optimize=True)
+    print(f"écart x {budget(m, 1100):.2f}")          # l'avion en porte huit à la fois
     t = geo(m, LARGEUR, HAUTEUR, "Munitions (écrit par modules/monde/outils/aeronefs/munitions.py : ne pas retoucher à la main)")
     (sortie / "geo/ordnance.geo").write_text(t, encoding="utf-8", newline="\n")
     print("ordnance", sum(nombre(m).values()), "faces", nombre(m))

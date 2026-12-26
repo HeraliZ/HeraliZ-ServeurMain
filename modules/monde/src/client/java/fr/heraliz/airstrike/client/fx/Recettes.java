@@ -282,7 +282,8 @@ public final class Recettes {
     /** Un feu posé au sol ou sur l'épave, haut de {@code h} : des langues qui naissent, se dressent et se détachent, et parfois une volute qui roule. */
     public static void flamme(Nuee n, double x, double y, double z, float h, boolean ambiance) {
         if (n.r() < 0.86f) {
-            int i = n.naitre(DEBOUT, I_FLAMME, FUMEE, x, y, z, 0, 0.004, 0, 13 + (int) (n.r() * 10), ambiance);
+            int i = n.naitre(DEBOUT, I_FLAMME, FUMEE, x, y - 0.12, z, 0, 0.002, 0,      // le pied dans le sol
+                    13 + (int) (n.r() * 10), ambiance);
             float t = h * (0.78f + 0.42f * n.r());
             n.taille(i, t * 0.9f, t * 1.1f, 0.12f).longueur(i, 0.52f + 0.22f * n.r()).vol(i, 0.98f, 0f, 0f).couleur(i, 0x1A0E06, 1f).chaleur(i, 0.84f + 0.12f * n.r(), 90f).fondu(i, 1f, 0.90f)
                     .tourne(i, 0.06f + n.g() * 0.08f, 0f);

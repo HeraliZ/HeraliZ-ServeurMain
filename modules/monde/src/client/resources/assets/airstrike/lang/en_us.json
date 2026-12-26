@@ -162,7 +162,7 @@
  "msg.airstrike.zone_carte": "No air strike here: only on the map.",
  "msg.airstrike.zone_vip": "No air strike in a VIP area.",
  "msg.airstrike.largage_creatif": "Creative or spectator mode: this airdrop keeps its season points for the first survival player who opens it.",
- "airstrike.appareils.etat": "Aircraft: graphics card %s, smoke and fire %s, models %s.",
+ "airstrike.appareils.etat": "Aircraft: graphics card %s, smoke and fire %s, models %s, flares %s.",
  "airstrike.appareils.oui": "yes",
  "airstrike.appareils.non": "no"
 }

@@ -85,9 +85,11 @@ def flammes():
         l = np.maximum.reduce([h * np.clip(1 - (np.abs(w - c) / d) ** 2, 0, 1) ** 0.62 for c, d, h in ((0.02, 0.50, 0.98), (-0.44, 0.36, 0.60 + 0.12 * math.sin(t * 4)), (0.46, 0.34, 0.52 + 0.14 * math.cos(t * 5)))])
         h = l * haut[i] * (0.62 + 0.72 * n(3.6, 2.2, 2.2, 9)) - v
         b = v - pied[i] - 0.16 * (n(3.0, 2.0, 1.0, 17) - 0.35) * (pied[i] > 0) - 0.35 * pied[i] * np.abs(u)
-        f = marche(0.0, 0.030, h) * marche(0.0, 0.05 if pied[i] else 0.025, b)
+        # pied arrondi, bord franc : posée dans l'herbe, la flamme n'a plus de trait droit en bas
+        rond = v - 0.015 - 0.20 * np.clip(np.abs(u) / 0.80, 0, 1) ** 2 - 0.05 * (n(5.0, 0.0, 1.0, 31) - 0.5)
+        f = marche(0.0, 0.030, h) * (marche(0.0, 0.05, b) if pied[i] else marche(0.0, 0.022, rond))
         froid = 1 - marche(0.02, 0.62, h * (0.30 + 1.25 * n(4.6, 2.2, 2.6, 23, 3)))
-        froid = np.clip(np.maximum(froid, 0.9 * marche(0.16, 0.02, b) * (pied[i] > 0)) + 0.25 * marche(0.45, 1.0, v), 0, 1)
+        froid = np.clip(np.maximum(froid, 0.9 * marche(0.16, 0.02, b if pied[i] else rond)) + 0.25 * marche(0.45, 1.0, v), 0, 1)
         s.append(np.stack([froid, froid, froid, f], -1))
     return s
 

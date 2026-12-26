@@ -26,7 +26,7 @@ import org.joml.Matrix4f;
  */
 public class HelicopterWreckRenderer extends EntityRenderer<HelicopterWreck> {
     private static final ResourceLocation TEXTURE = ModModels.texture("helicopter_wreck");
-    private static final double LOIN = 60;
+    private static final double LOIN = 48;
     private static final Matrix4f BASE = new Matrix4f();
 
     public HelicopterWreckRenderer(EntityRendererProvider.Context ctx) {

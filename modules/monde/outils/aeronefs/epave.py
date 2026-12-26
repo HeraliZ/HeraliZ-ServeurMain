@@ -15,12 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import helicoptere as H                                                          # noqa: E402
 import matieres as M                                                             # noqa: E402
 from cuire import Atlas, bruit, marche                                           # noqa: E402
-from ecrire import geo, nombre                                                   # noqa: E402
+from ecrire import budget, geo, nombre                                                   # noqa: E402
 from maille import Modele, Nappe, nrm, rot                                       # noqa: E402
 
 COTE = 1024
 # parti en fumée, éjecté, ou refait ici (arceaux, roues)
-ABSENTS = {"etiquette", "casque", "gilet", "manche_tenue", "gant", "peau", "carte", "visiere", "carter", "ecouteur", "masque", "tuyau", "jante", "pneu", "montant", "planche", "console", "bouton", "lentille", "coque"}
+ABSENTS = {"etiquette", "pil_tete", "pil_corps", "pil_bras", "pil_jambe", "jante", "pneu", "montant", "planche", "console", "bouton", "lentille", "coque"}
 Z_COUPE = 4.55                                       # la poutre a cédé là
 
 
@@ -356,6 +356,7 @@ def main():
     img = a.cuire(MATIERES, rayons=20 if "--vite" in sys.argv else 72, sol=0.0)
     Image.fromarray(img, "RGBA").save(sortie / "textures/entity/helicopter_wreck.png", optimize=True)
     for loin, nom in ((False, "helicopter_wreck"), (True, "helicopter_wreck_loin")):
+        print(f"écart x {budget(m, H.FACES[loin], loin):.2f}")
         t = geo(m, COTE, COTE, "Épave de l'hélicoptère de combat (écrit par modules/monde/outils/aeronefs/epave.py : ne pas retoucher à la main)", loin)
         (sortie / "geo" / (nom + ".geo")).write_text(t, encoding="utf-8", newline="\r\n")
         print(nom, sum(nombre(m, loin).values()), "faces")

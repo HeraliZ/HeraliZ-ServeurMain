@@ -1,0 +1,1173 @@
+{
+ "_lisez_moi": [
+  "Photos des huit frappes en terrain ouvert (26/12) : piste de l'aérodrome, caméra à 35 blocs de la cible, rien devant ; puis à 12 blocs pour la fumée, le gaz et le napalm, et le sol après les bombes.",
+  "Durées : ci_frappes_3.json."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "vue": 6,
+  "largeur": 1280,
+  "taille": "1280x720"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 72.5 90 -976.5 180 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "capture": "bombing_avant"
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call bombing ^ ^ ^38"
+  },
+  {
+   "attendre": 190
+  },
+  {
+   "capture": "bombing_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_11"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_12"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_13"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_14"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "bombing_15"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 90
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~4 ~ facing 72.5 76 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "bombing_sol"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call precision ^ ^ ^38"
+  },
+  {
+   "attendre": 190
+  },
+  {
+   "capture": "precision_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_11"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_12"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_13"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_14"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "precision_15"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 90
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~4 ~ facing 72.5 76 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "precision_sol"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call cluster ^ ^ ^38"
+  },
+  {
+   "attendre": 190
+  },
+  {
+   "capture": "cluster_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_11"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_12"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_13"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_14"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "cluster_15"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 90
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~4 ~ facing 72.5 76 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "cluster_sol"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call napalm ^ ^ ^38"
+  },
+  {
+   "attendre": 190
+  },
+  {
+   "capture": "napalm_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_11"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_12"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_13"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_14"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "napalm_15"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 110
+  },
+  {
+   "capture": "napalm_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "napalm_12_blocs"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gun_run ^ ^ ^38"
+  },
+  {
+   "attendre": 190
+  },
+  {
+   "capture": "gun_run_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_11"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_12"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_13"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_14"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_15"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_16"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_17"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_18"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_19"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_20"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gun_run_21"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 190
+  },
+  {
+   "capture": "smoke_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_11"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_12"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_13"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_14"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "smoke_15"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 110
+  },
+  {
+   "capture": "smoke_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "smoke_12_blocs"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 190
+  },
+  {
+   "capture": "gas_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_11"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_12"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_13"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_14"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "gas_15"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 110
+  },
+  {
+   "capture": "gas_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "gas_12_blocs"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call supply ^ ^ ^38"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "supply_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_11"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_12"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_13"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_14"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_15"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_16"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_17"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_18"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_19"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_20"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "supply_21"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "fin": true
+  }
+ ]
+}

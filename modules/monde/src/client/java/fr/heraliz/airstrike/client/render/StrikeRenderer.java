@@ -46,7 +46,7 @@ public final class StrikeRenderer {
     private static final String[] HELICES = {"prop_0", "prop_1", "prop_2", "prop_3"}, FLOUS = {"blur_0", "blur_1", "blur_2", "blur_3"};
     private static final ResourceLocation FLASH = ModModels.texture("designator_display");
     /** Version légère au-delà de ces distances ; distance où l'on voit encore l'avion. */
-    private static final double LOIN_JET = 95, LOIN_CARGO = 150, VUE = 420;
+    private static final double LOIN_JET = 48, LOIN_CARGO = 80, VUE = 420;
     // réutilisées (fil d'affichage seulement) : rien d'alloué à l'image
     private static final Matrix4f BASE = new Matrix4f(), PIECE = new Matrix4f();
 
@@ -86,7 +86,7 @@ public final class StrikeRenderer {
                     OmbreAuSol.dessiner(cargo ? OmbreAuSol.CARGO : OmbreAuSol.JET, pos.x, pos.y, pos.z, ORI[0], ORI[2], 75, 0.55f, sky, ps, buffers, cam, frustum);
                 }
                 if (Reglage.fumee()) cs.sillage.dessiner(cs, t, ps, buffers, cam, frustum, sky);
-                Flares.render(cs, t, ps, buffers, cam, frustum, sky);
+                if (Reglage.leurres()) Flares.render(cs, t, ps, buffers, cam, frustum, sky);
                 if (Reglage.modeles()) renderDrops(cs, t, ps, buffers, cam, frustum, pt);
                 if (cs.isMine() && t < s.firstImpactTime() + 10) renderMarker(cs, t, ps, buffers, cam);
             }
