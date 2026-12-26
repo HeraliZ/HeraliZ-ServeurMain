@@ -22,6 +22,8 @@ public final class Sight {
     public static final double FAR = 48.0;
     /** Anticipation du mouvement de la cible (ticks) : lisse l'apparition. */
     public static final int TARGET_LOOKAHEAD = 2;
+    /** Au-delà (blocs) en un tick, le déplacement est une téléportation : pas de vitesse, et la place d'avant ne vaut plus rien. */
+    private static final double SAUT = 4.0;
     private static final double MAX_PEEK = 2.0;
     private static final double EDGE = 0.1;
 
@@ -60,6 +62,11 @@ public final class Sight {
 
     public Raycaster raycaster() {
         return rc;
+    }
+
+    /** Un joueur déplacé d'autant depuis le tick d'avant a été téléporté. */
+    static boolean teleporte(double dx, double dy, double dz) {
+        return dx * dx + dy * dy + dz * dz > SAUT * SAUT;
     }
 
     /**

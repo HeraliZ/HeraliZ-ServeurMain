@@ -101,6 +101,10 @@
 	#Durée (ticks) pendant laquelle un joueur reste envoyé après avoir parlé.
 	#Range: 5 ~ 400
 	voiceRevealTicks = 20
+	#Arrivées (26/12) : un joueur téléporté ou qui change de monde est jugé à sa nouvelle place, pas à celle
+	#du tick d'avant (rayons de plus de mille blocs entre deux mondes : le serveur se figeait quand 50 joueurs
+	#revenaient au camp ensemble). false = comme avant. Pris en compte tout de suite.
+	freshPositions = true
 	#Idem pour un saut (hauteur d'œil supplémentaire testée, blocs).
 	#Range: 0.0 ~ 1.5
 	jumpBlocks = 0.6

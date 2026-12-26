@@ -55,6 +55,11 @@ import net.minecraft.world.phys.Vec3;
  * La décision est lue par vanilla via ServerPlayer.broadcastToPlayer (Mixin) et
  * appliquée immédiatement quand elle change. État : thread serveur uniquement.
  *
+ * Arrivées (26/12) : une première vue ne se calcule jamais depuis un instantané d'avant une téléportation ou un
+ * changement de monde ({@link #aJour}). Minecraft demande « qui voit qui » en posant le joueur dans son nouveau monde,
+ * AVANT l'événement qui faisait oublier son ancienne place : le rayon partait donc de l'île et finissait au camp (des
+ * milliers de blocs lus par paire, 3 000 paires quand 50 joueurs reviennent ensemble) et sa réponse ne valait rien.
+ *
  * Suivi à travers les murs (03/11, {@link SuiviMurs}) : les mêmes paires, échantillonnées dans la boucle des décisions,
  * signalent au staff un joueur dont la visée suit un joueur caché.
  */
@@ -69,8 +74,6 @@ public final class VisibilityEngine {
     private static final int STALE_TICKS = 40;
     /** Coéquipiers : test refait tous les N ticks. */
     private static final int ALLY_REFRESH = 40;
-    /** Au-delà (blocs/tick), le déplacement est une téléportation : pas de vitesse. */
-    private static final double MAX_SPEED = 4.0;
     /** Blocs modifiés retenus par tick ; au-delà, tout est considéré comme modifié. */
     private static final int MAX_CHANGES = 256;
     /** Un lot de calcul ne doit pas déborder sur plus d'un tick. */
@@ -113,6 +116,8 @@ public final class VisibilityEngine {
     private static boolean revealAllies;
     private static double peek;
     private static int hideDelay;
+    /** Réglage {@code freshPositions} (26/12) : faux = arrivées calculées comme avant (instantané du tick d'avant). */
+    private static boolean positionsFraiches;
     /** Instantanés des joueurs d'un monde, dans l'ordre de sa liste (réutilisé, vidé après chaque monde). */
     private static Snap[] snapsMonde = new Snap[0];
 
@@ -123,6 +128,8 @@ public final class VisibilityEngine {
     static final class Pair {
         final int observer;
         final int target;
+        /** Monde où la paire a été vue : au changement de monde, seules les paires des autres mondes sont oubliées (26/12). */
+        final Level monde;
         /** Décision appliquée au suivi vanilla : la cible est-elle envoyée à l'observateur ? */
         boolean visible = true;
         long lastSeen = NEVER;
@@ -150,9 +157,10 @@ public final class VisibilityEngine {
         /** Tick où la cible a cessé d'être envoyée (19/11, interactions sur un joueur caché), NEVER si envoyée. */
         long cacheDepuis = NEVER;
 
-        Pair(int observer, int target) {
+        Pair(int observer, int target, Level monde) {
             this.observer = observer;
             this.target = target;
+            this.monde = monde;
         }
     }
 
@@ -164,6 +172,7 @@ public final class VisibilityEngine {
         Sight.Eye eye;
         Sight.Body body;
         double fx;
+        double fy;
         double fz;
         boolean seesAll;
         boolean glowing;
@@ -239,15 +248,9 @@ public final class VisibilityEngine {
     /** Paire jamais vue (entrée dans la portée, connexion, téléportation) : décision immédiate. */
     private static Pair firstLook(ServerPlayer observer, ServerPlayer target) {
         lireReglages();
-        Snap o = SNAPS.get(observer.getId());
-        if (o == null || o.p != observer) {
-            o = snap(observer, false);
-        }
-        Snap t = SNAPS.get(target.getId());
-        if (t == null || t.p != target) {
-            t = snap(target, false);
-        }
-        Pair pr = new Pair(o.id, t.id);
+        Snap o = aJour(observer);
+        Snap t = aJour(target);
+        Pair pr = new Pair(o.id, t.id, o.level);
         pr.listed = tick;
         pr.dist = distance(o, t);
         if (alwaysVisible(o, t, pr)) {
@@ -265,6 +268,28 @@ public final class VisibilityEngine {
         PAIRS.put(key(o.id, t.id), pr);
         STATS.firstLooks++;
         return pr;
+    }
+
+    /**
+     * Instantané du joueur pour une première vue : celui du dernier tick, sauf s'il a été téléporté ou a changé de monde
+     * depuis (26/12). Alors l'instantané est refait à sa vraie place, sans vitesse, et gardé pour toutes ses paires de ce
+     * tick (cinquante arrivants : un instantané chacun, pas un par paire).
+     */
+    private static Snap aJour(ServerPlayer p) {
+        Snap s = SNAPS.get(p.getId());
+        if (!positionsFraiches) {
+            return s == null || s.p != p ? snap(p, false) : s; // comme avant le 26/12
+        }
+        if (s != null && s.p == p && s.level == p.serverLevel()
+                && !Sight.teleporte(p.getX() - s.fx, p.getY() - s.fy, p.getZ() - s.fz)) {
+            return s;
+        }
+        if (s != null) {
+            LAST_POS.remove(s.id); // sa place d'avant ne donne aucune vitesse
+        }
+        s = snap(p, false);
+        SNAPS.put(s.id, s);
+        return s;
     }
 
     // ------------------------------------------------------------------ tick
@@ -353,7 +378,7 @@ public final class VisibilityEngine {
                     long k = key(o.id, t.id);
                     Pair pr = PAIRS.get(k);
                     if (pr == null) {
-                        pr = new Pair(o.id, t.id);
+                        pr = new Pair(o.id, t.id, level);
                         PAIRS.put(k, pr);
                     }
                     pr.listed = tick;
@@ -713,6 +738,7 @@ public final class VisibilityEngine {
         revealAllies = SpartanConfig.ESP_ALLIES.get();
         peek = SpartanConfig.ESP_PEEK.get();
         hideDelay = SpartanConfig.ESP_HIDE_DELAY_TICKS.get();
+        positionsFraiches = SpartanConfig.ESP_FRESH_POSITIONS.get();
     }
 
     private static double distance(Snap o, Snap t) {
@@ -736,7 +762,7 @@ public final class VisibilityEngine {
             vx = pos.x - last[0];
             vy = pos.y - last[1];
             vz = pos.z - last[2];
-            if (vx * vx + vy * vy + vz * vz > MAX_SPEED * MAX_SPEED) {
+            if (Sight.teleporte(vx, vy, vz)) {
                 vx = 0;
                 vy = 0;
                 vz = 0;
@@ -760,6 +786,7 @@ public final class VisibilityEngine {
         }
         s.body = new Sight.Body(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, vx, vy, vz);
         s.fx = pos.x;
+        s.fy = pos.y;
         s.fz = pos.z;
         s.lookahead = Math.max(1, Math.min(8, Math.round(Math.max(0, p.latency) / 50f) + 1));
         s.seesAll = p.isSpectator()
@@ -816,7 +843,7 @@ public final class VisibilityEngine {
             long k = key(obs.getId(), src.getId());
             Pair pr = PAIRS.get(k);
             if (pr == null) {
-                pr = new Pair(obs.getId(), src.getId());
+                pr = new Pair(obs.getId(), src.getId(), level);
                 pr.listed = tick;
                 PAIRS.put(k, pr);
             }
@@ -857,13 +884,55 @@ public final class VisibilityEngine {
 
     // ------------------------------------------------------------------ cycle de vie
 
-    /** Déconnexion, mort, changement de dimension : l'état du joueur repart de zéro. */
+    /** Déconnexion, réapparition : l'état du joueur repart de zéro. */
     public static void forget(ServerPlayer p) {
+        oublier(p, null);
+    }
+
+    /**
+     * Changement de monde : tout est oublié, sauf les paires calculées dans le nouveau monde (26/12). Minecraft vient de les
+     * demander en posant le joueur, elles sont justes ({@link #aJour}) : un joueur caché reste caché (les jeter le faisait
+     * passer pour visible jusqu'au tick suivant), un joueur visible est revérifié dès le prochain tick, comme avant.
+     */
+    public static void changeDeMonde(ServerPlayer p) {
+        oublier(p, positionsFraiches ? p.serverLevel() : null);
+    }
+
+    /**
+     * Oublie les paires du joueur, sauf celles vues dans {@code garde} (null : toutes). 26/12 : ses paires sont cherchées
+     * par leur clé (deux par joueur connecté), au lieu de relire toute la table (des milliers de paires) à chaque joueur
+     * qui change de monde. Une paire avec un joueur déjà parti a été oubliée à son départ ; sinon elle s'en va seule après
+     * {@link #STALE_TICKS}.
+     */
+    private static void oublier(ServerPlayer p, Level garde) {
         int id = p.getId();
-        PAIRS.values().removeIf(pr -> pr.observer == id || pr.target == id);
+        if (positionsFraiches) {
+            for (ServerPlayer q : p.server.getPlayerList().getPlayers()) {
+                oublier(key(id, q.getId()), garde);
+                oublier(key(q.getId(), id), garde);
+            }
+        } else {
+            PAIRS.values().removeIf(pr -> pr.observer == id || pr.target == id);
+        }
         LAST_POS.remove(id);
         SNAPS.remove(id);
         VOICE.remove(p.getUUID());
+    }
+
+    private static void oublier(long cle, Level garde) {
+        Pair pr = PAIRS.get(cle);
+        if (pr == null) {
+            return;
+        }
+        if (garde == null || pr.monde != garde) {
+            PAIRS.remove(cle);
+        } else if (pr.visible) {
+            // même état qu'une paire neuve : montrée, à calculer au prochain tick, sans délai avant de la cacher
+            pr.lastSeen = NEVER;
+            pr.lastCheck = NEVER;
+            pr.lastComputed = NEVER;
+            pr.nextCheck = 0;
+        }
     }
 
     /** Désactivé (config) : tout ce qui était caché est renvoyé. */

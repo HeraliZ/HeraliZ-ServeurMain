@@ -224,6 +224,7 @@ public class SpartanConfig {
     public static final ForgeConfigSpec.IntValue ESP_SHOT_REVEAL_TICKS;
     public static final ForgeConfigSpec.BooleanValue ESP_REVEAL_VOICE;
     public static final ForgeConfigSpec.IntValue ESP_VOICE_REVEAL_TICKS;
+    public static final ForgeConfigSpec.BooleanValue ESP_FRESH_POSITIONS;
 
     // --- injection (03/11) ---
     public static final ForgeConfigSpec.BooleanValue INJECTION_EXPULSER;
@@ -994,6 +995,11 @@ public class SpartanConfig {
                 .define("revealOnVoice", true);
         ESP_VOICE_REVEAL_TICKS = b.comment("Durée (ticks) pendant laquelle un joueur reste envoyé après avoir parlé.")
                 .defineInRange("voiceRevealTicks", 20, 5, 400);
+        ESP_FRESH_POSITIONS = b.comment(
+                "Arrivées (26/12) : un joueur téléporté ou qui change de monde est jugé à sa nouvelle place, pas à celle",
+                "du tick d'avant (rayons de plus de mille blocs entre deux mondes : le serveur se figeait quand 50 joueurs",
+                "revenaient au camp ensemble). false = comme avant. Pris en compte tout de suite.")
+                .define("freshPositions", true);
         b.pop();
 
         b.comment("Suivi à travers les murs (03/11) : un joueur dont la visée SUIT un autre joueur qu'il ne peut pas voir (aucune",

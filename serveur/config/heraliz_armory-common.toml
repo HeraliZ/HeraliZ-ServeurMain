@@ -40,3 +40,7 @@
 	#Les autres joueurs ne recoivent que l'apparence du sac (son contenu leur etait envoye a chaque changement
 	#et a chaque fois qu'ils voyaient le porteur arriver). false = comme avant.
 	contenu_porteur_seul = true
+	#Equipement d'un joueur que plusieurs autres voient arriver au meme instant : mis en forme une seule fois,
+	#puis le meme paquet part a tous (avant : refait pour chacun, le serveur se figeait quand 50 joueurs
+	#revenaient au camp ensemble). false = comme avant. Pris en compte tout de suite.
+	arrivees_partagees = true
