@@ -218,7 +218,7 @@ def bas(o):
         neige(t, 0 if k != "haut" else 1)
         if k == "droite":
             met(t, (t.u < 1) | (t.u >= t.w - 1) | (t.v >= t.h - 1) | (np.abs(t.y - 9.5) < px / 2), GRIS, 2)
-            met(t, (np.abs(t.z) < 0.25) & (np.abs(t.y - 9.5) < 0.4), ORAN, 2)
+            met(t, (np.abs(t.y - 10.05) < 0.16) & (np.abs(t.z) < 1.1), ORAN, 2)           # liseré couché : jamais rien qui dessine une croix
     poche_jambe(o, poche)
     o.pour("knees")
 

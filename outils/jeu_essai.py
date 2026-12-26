@@ -163,6 +163,8 @@ OPTIONS = {
     "lang": "fr_fr", "pauseOnLostFocus": "false", "fullscreen": "false", "tutorialStep": "none", "onboardAccessibility": "false",
     "skipMultiplayerWarning": "true", "joinedFirstServer": "true", "narrator": "0", "renderDistance": "8", "guiScale": "0",
     "soundCategory_master": "0.0", "fov": "0.0", "bobView": "false",
+    # comme chez les joueurs (ReglagesDefaut) ; sans cette ligne, les ombres revenaient au deuxième passage et faussaient les comparaisons (26/12)
+    "entityShadows": "false",
 }
 
 

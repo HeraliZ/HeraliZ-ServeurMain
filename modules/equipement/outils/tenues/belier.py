@@ -9,8 +9,23 @@ ARDO = Rampe("#1a1e24", "#2a3038", "#3d454f", "#525c68", "#6d7885", "#929daa", b
 BLEU = Rampe("#0f2a5c", "#1a4390", "#2a62c4", "#4d86e0", "#86b0f2", base=2)
 BLANC = Rampe("#8d949b", "#b9c0c6", "#dfe4e8", "#f6f8f9", base=2)
 MAILLE = Rampe("#0e0f11", "#191a1d", "#26282c", "#383b41", "#50545b", base=2)
-CORNE = ["....#######....", "..####...####..", ".###.......###.", "###..#####..##.", "##..##...##..##", "##.##..#..##.##", "##.##.##..##.##", "##.##..####.##.",
-         "##..##.....###.", ".##..#######...", ".###...........", "..####.........", "....###........"]
+
+
+def corne(t, a, cx, cy, sens):
+    """Corne de bélier au pochoir : large à la base, elle s'enroule en s'amincissant ; des anneaux en travers."""
+    x, y = (a - cx) * sens, t.y - cy
+    d, n_ = np.full(t.i.shape, 9.0), np.zeros(t.i.shape)
+    for n in np.linspace(0, 1, 90):
+        an = np.radians(150 - 470 * n)
+        r = 1.42 - 1.12 * n
+        k = np.hypot(x - r * np.cos(an), y - r * np.sin(an)) - (0.46 - 0.36 * n)
+        n_ = np.where(k < d, n, n_)
+        d = np.minimum(d, k)
+    m = d < 0
+    met(t, m, BLANC, 2)
+    met(t, m & (np.mod(n_ * 15, 1) < 0.24) & (n_ < 0.80), BLANC, 0)
+    met(t, m & ~np.roll(m, -1, 0), BLANC, 1)
+
 
 
 def casque(o):
@@ -29,7 +44,7 @@ def casque(o):
             met(t, m & (t.y > 30.75 - px), BLEU, 3)
             met(t, m & (t.y < 30.05 + px), BLEU, 0)
             if mur in ("droite", "gauche"):
-                pochoir(t, CORNE, t.z, 0.35, 28.3, 0.25, BLANC, 2, mur == "gauche")
+                corne(t, t.z, 0.45, 28.0, -1)
             if mur == "arriere":
                 bande(t, 26.7, 27.3, ARDO, 0, dessous=NOIR)
                 met(t, (np.abs(t.x) < 0.6) & (np.abs(t.y - 27.0) < 0.45), FER, 2)

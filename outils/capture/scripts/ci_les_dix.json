@@ -1,15 +1,13 @@
 {
  "_lisez_moi": [
   "Les dix tenues du mod dans le vrai jeu : de près, de dos, arme en main, à 10 et 28 blocs, pièces mélangées, par ses propres yeux, en courant, accroupi ; puis foule de 60 mesurée.",
-  "Deux passages sur la même machine : « avant » = le mod tel qu'il est (tenues redessinées), « apres » = les ANCIENNES tenues (maquettes/armures_24dec/anciennes_pour_mesurer, à retirer après l'essai)."
+  "Mesuré le 26/12 contre les anciennes tenues, même machine, foule de 60 : 74,9 / 63,3 / 62,8 ms par image au lieu de 84,8 / 74,2 / 71,9. Écart flatté : les ombres au sol des joueurs n'étaient dessinées qu'au second passage, celui des anciennes tenues."
  ],
  "depart": 120,
  "options": {
   "monde": "plat",
   "vue": 6,
-  "largeur": 1920,
-  "avant_apres": true,
-  "modeles": "maquettes/armures_24dec/anciennes_pour_mesurer/assets"
+  "largeur": 1920
  },
  "etapes": [
   {
