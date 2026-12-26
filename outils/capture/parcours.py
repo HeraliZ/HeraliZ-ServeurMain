@@ -462,6 +462,21 @@ def clics_10():
     ecrire("ci_vie_10_clics", "Clic droit au plus loin du centre sur les gros meubles (caisse, machine du casino, recycleur, conteneurs de loot) : aucun ne doit être refusé.", {}, l)
 
 
+# ------------------------------------------------------------------------------------------------ 11. mains vides, puis pistolet en main
+def mains_11():
+    """Au spawn, tout ce qui se clique répond pareil mains vides et arme en main (26/12 : arme en main, le clic droit ne faisait que viser)."""
+    l = debut(spawn=True) + [a(200)]
+    for main, objet in (("vides", []), ("pistolet", [arme(0, "tacz:glock_17", 0, "SEMI")]), ("batte", [c("item replace entity @j hotbar.0 with geckolib:item_bat")])):
+        l += [c("clear @j")] + objet + [a(10), {"case": 0}, a(30)]
+        for nom, x, z in (("guide", -60.5, 9.5), ("varga", -54.5, 9.5), ("mila", -84.5, 20.5)):
+            l += aller(x, 265, z - 2.4, 0, 8, 30, SPAWN) + [{"viser_entite": "heraliz_quetes:pnj", "nom": "", "rayon": 5}, a(4), CLIC, {"attendre_ecran": "EcranDialogue", "max": 60}, a(10), photo("h_%s_%s" % (main, nom))] + FERMER
+        for nom, x, z, rx, ecran in (("caisse", -65.5, -5.2, "heralizcrates:", "CaseOpenScreen"), ("machine", -36.5, -5.0, "heralizcasino:", "SlotScreen"), ("recycleur", -54.5, -5.6, "heraliz_quetes:recycleur", "EcranRecycleur"),
+                                     ("table", -48.5, -5.4, "tacz:gun_smith_table", "TableArmurier")):
+            l += aller(x, 265, z, 180, 20, 30, SPAWN) + [{"viser_bloc": rx, "rayon": 5}, a(4), CLIC, {"attendre_ecran": ecran, "max": 80}, a(10), photo("h_%s_%s" % (main, nom))] + FERMER
+        l += aller(-60.5, 265, -5.6, 180, 20, 30, SPAWN) + [{"viser_bloc": "heralisz_utils:borne_depart", "rayon": 5}, a(4), CLIC, a(30), photo("h_%s_borne" % main), {"maintenir": "key.back", "ticks": 14}, a(60)]
+    ecrire("ci_vie_11_mains", "Au spawn, mains vides, pistolet en main, batte en main : Guide, Varga, Mila, caisse, machine, recycleur, table d'armurier et borne répondent au clic droit.", {}, l)
+
+
 # ------------------------------------------------------------------------------------------------ 8. y voit-on clair, et que trouve-t-on dans les salles ?
 DEDANS = [  # les 16 salles à carte et les deux bunkers, debout à l'intérieur
     ("aerodrome_rouge", 183.5, 76, -866.5, -50), ("arctique_rouge", -172.5, 48, -1404.5, 121), ("base_sentinelle_bleue", 1042.5, 89, -635.5, -144), ("belcourt_verte", -843.5, 99, -781.5, 127),
@@ -491,5 +506,6 @@ if __name__ == "__main__":
     salles_8()
     pvp_8(RUE, 0)
     clics_10()
+    mains_11()
     for k, suffixe in enumerate(("", "_b", "_c")):
         fondations_9(k, suffixe)
