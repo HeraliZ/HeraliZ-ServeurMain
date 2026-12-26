@@ -345,7 +345,7 @@ public final class DepartServeur {
                         d.recours = true;
                         recoursCeTick = true;
                     }
-                    d.trouvee = controler(carte, sp, t, sp.getRandom());
+                    d.trouvee = controler(carte, sp, t, sp.getRandom(), d.essais > DepartConfig.lire(DepartConfig.ESSAIS) - ESSAIS_PLATS);
                     d.trouveeA = maintenant;
                     if (d.trouvee != null) {
                         // pendant le compte à rebours, Minecraft charge les tronçons d'arrivée en tâche de fond (01/11)
@@ -509,7 +509,7 @@ public final class DepartServeur {
     public static Arrivee chercher(ServerLevel carte, ServerPlayer pour, int n) {
         RandomSource r = carte.getRandom();
         for (int i = 0; i < n; i++) {
-            Arrivee a = essai(carte, pour, r);
+            Arrivee a = essai(carte, pour, r, i < ESSAIS_PLATS);
             if (a != null) {
                 return a;
             }
@@ -518,9 +518,9 @@ public final class DepartServeur {
     }
 
     /** Un essai : un point ou une zone tirés au hasard, contrôlés ; null si refusé (on réessaiera). */
-    static Arrivee essai(ServerLevel carte, ServerPlayer pour, RandomSource r) {
+    static Arrivee essai(ServerLevel carte, ServerPlayer pour, RandomSource r, boolean plat) {
         Tirage t = tirer(carte, r);
-        return t == null ? null : controler(carte, pour, t, r);
+        return t == null ? null : controler(carte, pour, t, r, plat);
     }
 
     /** Le tronçon du point tiré est-il chargé (sans rien charger) ? */
@@ -529,12 +529,12 @@ public final class DepartServeur {
     }
 
     /** Contrôle d'un point tiré (charge son tronçon s'il ne l'est pas encore) ; null si refusé. */
-    private static Arrivee controler(ServerLevel carte, ServerPlayer pour, Tirage t, RandomSource r) {
+    private static Arrivee controler(ServerLevel carte, ServerPlayer pour, Tirage t, RandomSource r, boolean plat) {
         if (t.point()) {
             return pointLibre(carte, pour, t.x(), t.y(), t.z()) && !basePres(carte, Mth.floor(t.x()), Mth.floor(t.z()))
                     ? new Arrivee(t.x(), t.y(), t.z(), t.lacet(), t.origine()) : null;
         }
-        return sol(carte, pour, Mth.floor(t.x()), Mth.floor(t.z()), r, t.origine());
+        return sol(carte, pour, Mth.floor(t.x()), Mth.floor(t.z()), r, t.origine(), plat);
     }
 
     /** Un point exact ou une colonne tirés au hasard, sans rien charger ni contrôler ; null si aucun tirage possible. */
@@ -638,8 +638,28 @@ public final class DepartServeur {
         return true;
     }
 
+    /** Premiers points contrôlés d'un départ : seulement un sol presque plat (26/12) ; ensuite, une pente vaut mieux qu'attendre. */
+    private static final int ESSAIS_PLATS = 6;
+
+    /**
+     * Plus de deux blocs de dénivelé (ou un tronc) à trois blocs autour : on n'y pose pas une fondation devant soi (26/12 : 4 arrivées sur 72 en pente raide ou
+     * au bord d'une falaise). Relevé de hauteur du tronçon déjà chargé, sans jamais toucher à un voisin.
+     */
+    private static boolean pente(ServerLevel carte, int x, int y, int z) {
+        int x0 = x & ~15, z0 = z & ~15;
+        for (int i = 0; i < 8; i++) {
+            double a = Math.PI / 4 * i;
+            int h = carte.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.clamp(x + (int) Math.round(Math.cos(a) * 3), x0, x0 + 15),
+                    Mth.clamp(z + (int) Math.round(Math.sin(a) * 3), z0, z0 + 15));
+            if (Math.abs(h - y) > 2) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Un sol sûr dans la colonne (x, z) : sol de la liste, ciel au-dessus, place libre, pas d'eau, loin des autres. */
-    private static Arrivee sol(ServerLevel carte, ServerPlayer pour, int x, int z, RandomSource r, String origine) {
+    private static Arrivee sol(ServerLevel carte, ServerPlayer pour, int x, int z, RandomSource r, String origine, boolean plat) {
         int marge = DepartConfig.lire(DepartConfig.MARGE_BORDURE);
         WorldBorder b = carte.getWorldBorder();
         if (x < b.getMinX() + marge || x > b.getMaxX() - marge || z < b.getMinZ() + marge || z > b.getMaxZ() - marge
@@ -653,6 +673,9 @@ public final class DepartServeur {
         }
         if (carte.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) > y) {
             return null;                                           // feuillage au-dessus : sous un arbre
+        }
+        if (plat && pente(carte, x, y, z)) {
+            return null;
         }
         BlockPos pieds = new BlockPos(x, y, z);
         BlockState dessous = carte.getBlockState(pieds.below());

@@ -520,7 +520,7 @@
     {"appui": "key.use", "ticks": 2},
     {"attendre": 60},
     {"capture": "v55_machine"},
-    {"clic": [1337, 1001]},
+    {"touche_ecran": 32},
     {"attendre": 200},
     {"capture": "v55b_apres_un_tour"},
     {"etat": "après un tour de machine"},

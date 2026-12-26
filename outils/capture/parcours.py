@@ -121,7 +121,7 @@ def spawn_1():
     # casino, table d'armurier
     l += [c("give @j heralizcasino:jeton_10 20"), a(10)]
     l += aller(-42.5, 265, -5.4, 180, 12, 30, SPAWN) + [{"viser_bloc": "heralizcasino:", "rayon": 5}, a(4), CLIC, a(50), photo("v54_distributeur"), {"widgets": True}] + FERMER
-    l += aller(-36.5, 265, -5.0, 180, 8, 30, SPAWN) + [{"viser_bloc": "heralizcasino:", "rayon": 6}, a(4), CLIC, a(60), photo("v55_machine"), {"clic": [1337, 1001]}, a(200), photo("v55b_apres_un_tour"), {"etat": "après un tour de machine"}] + FERMER
+    l += aller(-36.5, 265, -5.0, 180, 8, 30, SPAWN) + [{"viser_bloc": "heralizcasino:", "rayon": 6}, a(4), CLIC, a(60), photo("v55_machine"), {"touche_ecran": 32}, a(200), photo("v55b_apres_un_tour"), {"etat": "après un tour de machine"}] + FERMER
     l += aller(-48.5, 265, -5.4, 180, 20, 30, SPAWN) + [{"viser_bloc": "tacz:gun_smith_table", "rayon": 5}, a(4), CLIC, a(70), photo("v56_table_armurier")] + FERMER
     # les écrans d'un joueur neuf
     for t in ("kit", "boutique", "journalieres", "warp", "event", "saison", "extractions", "profil", "clan", "hdv", "discord", "emote", "home", "rtp"):
@@ -376,7 +376,10 @@ def route_6():
     l += [a(3800), {"commande": "event"}, a(1200), c("execute as @e[type=airstrike:supply_crate,limit=1] at @s run tp @j ~2.2 ~ ~ 90 15"), a(280), photo("t40_largage"), {"entites": "près du largage", "rayon": 40},
           {"viser_entite": "airstrike:supply_crate", "rayon": 8}, a(4), CLIC, a(200), photo("t41_largage_ouvert"), {"contenu": "largage"}, {"prendre": 12}, a(20)] + FERMER + [{"etat": "après le largage"}, a(60), photo("t42_bandeaux")]
     # extraction : la zone de Valmont ouverte par le staff, 30 s à tenir, retour au spawn, vente à Mila
-    l += [c("extraction open prairie_valmont")] + aller(-388.5, 80.9, 745.5, 0, 0, 260) + [{"commande": "extractions"}, a(20), photo("t50_extraction"), {"etat": "dans la zone"}, a(300), photo("t51_extraction_en_cours"), a(500),
+    # une zone d'extraction du lot, en plaine de préférence (leurs noms et leurs places changent d'une île à l'autre)
+    lot = (ICI.parents[2] / "serveur" / "commandes" / "ile_24dec.txt").read_text(encoding="utf-8")
+    z = sorted(re.findall(r"positioned (\S+) (\S+) (\S+) run extraction create (\w+) ", lot), key=lambda t: not t[3].startswith("prairie"))[0]
+    l += [c("extraction open " + z[3])] + aller(float(z[0]), float(z[1]) + 0.2, float(z[2]), 0, 0, 260) + [{"commande": "extractions"}, a(20), photo("t50_extraction"), {"etat": "dans la zone"}, a(300), photo("t51_extraction_en_cours"), a(500),
          photo("t52_extrait"), {"etat": "extrait"}, {"entites": "extrait", "rayon": 60}]
     l += pnj("", -84.5, 20.5, ["vendre"], "t60_mila") + [a(30), photo("t61_mila_vendre"), {"widgets": True}, {"bouton": "tout"}, a(40), photo("t62_vendu")] + FERMER + [{"commande": "money"}, a(20), {"etat": "fin"}]
     ecrire("ci_vie_6_route", "Première heure (6) : voiture, train, ping, vocal, largage public, extraction, retour au spawn et vente à Mila.", {}, l)
