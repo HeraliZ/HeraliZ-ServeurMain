@@ -508,7 +508,10 @@ y a de butin ; on fouille les corps, jamais les armes.
   joueur immobile, à découvert, en tenue Rare, à terre en 25 à 30 s (blindé : 16 s ; patrouille : 20 → 8 en 50 s) ; se règle par `pause_s` et `reglage`, jamais par la vie ni les dégâts. Se
   mesure en jeu (`ci_convoi_4.json`) : `/event convoi info` et la fin de chaque combat donnent balles tirées, balles au but, distance moyenne, part du temps à l'abri et au bout de combien
   de secondes un joueur est tombé.
-- **Sous les caisses** : une fougère ou une herbe remplacée par une caisse (convoi, plateforme) est gardée dans `caisses.json` et remise quelques secondes après son départ, coupure comprise.
+- **Caisses d'événement** : toujours posées par `Caisses.t6` et `Caisses.t7` (convoi, plateforme, épave de l'hélicoptère ; à faire pour tout nouvel événement), jamais directement par HeraliZ
+  Loot. La fougère ou l'herbe remplacée est gardée dans `caisses.json` et remise quelques secondes après le départ de la caisse. Après une panne : les caisses pas encore gagnées sont enlevées ;
+  celles déjà gagnées (épave de l'hélicoptère) restent jusqu'à leur heure, puis sont enlevées même si HeraliZ Loot les a oubliées. La caisse du largage est une entité : elle ne remplace aucun
+  bloc, reste après une panne et disparaît à son heure. Essai : `ci_caisses_plantes.json`.
 - **Caisses** : posées là où la route est le plus au niveau d'un bloc entier, jusqu'à 12 blocs derrière le camion (HeraliZ Loot remplit la couche de route sous elles).
 - **Attaqués de loin** (plus de 45 blocs, `loin_des`) : les soldats se mettent à couvert derrière les véhicules et ripostent peu, un ou deux avancent d'abri en abri. Le convoi repart après
   20 s après leur dernière balle au but (`harcele_s`), ou 8 s après un mort (`perte_s`), et ne redescend plus pour des tirs lointains pendant 90 s : un tireur d'élite en abat un ou deux, jamais

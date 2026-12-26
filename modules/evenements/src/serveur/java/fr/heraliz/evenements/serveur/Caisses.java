@@ -35,14 +35,15 @@ import java.util.function.Predicate;
 /**
  * Caisses de butin d'un événement (26/12), posées par HeraliZ Loot (par réflexion) : coffre T7 et conteneurs T6 qui disparaissent
  * seuls après {@code presence} ticks, portent le numéro de l'événement et demandent à celui-ci s'ils s'ouvrent
- * ({@link Evenement#refusOuverture}). Même chemin que l'épave de l'hélicoptère.
+ * ({@link Evenement#refusOuverture}). Seul chemin pour poser une caisse sur la carte (convoi, plateforme, épave de l'hélicoptère ; celle du largage est
+ * une entité, elle ne remplace aucun bloc) : ce qui poussait dessous revient après elle, et rien ne reste après une panne.
  */
 final class Caisses {
     private Caisses() {
     }
 
     @Nullable
-    private static Method apparaitre, poser, retirer;
+    private static Method apparaitre, poser, retirer, noms;
     private static boolean cherche;
 
     private static void chercher() {
@@ -54,9 +55,28 @@ final class Caisses {
             Class<?> c = Class.forName("fr.heraliz.loot.ConteneursEvenement");
             poser = c.getMethod("poser", ServerLevel.class, BlockPos.class, Direction.class, String.class, int.class, String.class, Predicate.class);
             retirer = c.getMethod("retirer", ServerLevel.class, String.class);
+            noms = c.getMethod("noms", String.class);
         } catch (ReflectiveOperationException | LinkageError e) {
             HeralizEvenements.LOG.warn("[evenements] HeraliZ Loot sans caisses d'evenement ({})", e.toString());
         }
+    }
+
+    /** HeraliZ Loot est là et sait poser les caisses d'un événement. */
+    static boolean pret() {
+        chercher();
+        return apparaitre != null && poser != null;
+    }
+
+    /** Tous les conteneurs de loot d'un palier (« t6 »). */
+    static List<String> noms(String palier) {
+        chercher();
+        List<String> l = new ArrayList<>();
+        try {
+            if (noms != null && noms.invoke(null, palier) instanceof List<?> x) for (Object o : x) if (o instanceof String s) l.add(s);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            HeralizEvenements.LOG.warn("[evenements] liste des conteneurs {} illisible ({})", palier, e.toString());
+        }
+        return l;
     }
 
     static boolean t7(ServerLevel l, BlockPos p, Direction face, String type, int presence, String evenement) {
@@ -65,7 +85,7 @@ final class Caisses {
             if (apparaitre == null) return false;
             regarder(l, p);
             if (!(boolean) apparaitre.invoke(null, l, p, face, type, presence, "", evenement)) return false;
-            retenir(l, p);
+            retenir(l, p, presence);
             return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
             HeralizEvenements.LOG.warn("[evenements] {} : coffre T7 impossible ({})", evenement, e.toString());
@@ -79,7 +99,7 @@ final class Caisses {
             if (poser == null) return false;
             regarder(l, p);
             if (!(boolean) poser.invoke(null, l, p, face, nom, presence, evenement, libre)) return false;
-            retenir(l, p);
+            retenir(l, p, presence);
             return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
             HeralizEvenements.LOG.warn("[evenements] {} : conteneur {} impossible ({})", evenement, nom, e.toString());
@@ -98,11 +118,25 @@ final class Caisses {
      */
     private static final Map<BlockPos, Map<BlockPos, BlockState>> DESSOUS = new LinkedHashMap<>();
     private static final String DESSOUS_CLE = "_dessous";
+    /**
+     * Toutes les caisses posées -> heure du jeu où elles doivent être parties, avec une marge. HeraliZ Loot les enlève lui-même à leur heure ; mais une panne
+     * tombée entre l'enregistrement de la carte et celui de ses données laisserait un bloc qu'il ne connaît plus, donc un T6 à demeure : enlevé ici. Clé
+     * {@link #FINS_CLE} du même fichier.
+     */
+    private static final Map<BlockPos, Long> FINS = new LinkedHashMap<>();
+    private static final String FINS_CLE = "_fins";
+    /** Après son heure : fouille en cours (1 min), coffre vidé (30 s), apparition. */
+    private static final int MARGE = 2400;
     /** Caisses parties : depuis combien de relevés. Le noyau remet d'abord la couche de sol dessous (toutes les 5 s, Socles). */
     private static final Map<BlockPos, Integer> PARTIES = new HashMap<>();
 
     private static boolean loot(BlockState s) {
         return "heraliz_loot".equals(BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace());
+    }
+
+    /** Tous les tronçons que la caisse posée ici peut toucher (3 blocs de chaque côté au plus) sont là : l'enlever n'en attend aucun. */
+    private static boolean entiere(ServerLevel l, BlockPos p) {
+        return fr.heraliz.noyau.api.Troncons.zone(l, p.getX() - 3, p.getZ() - 3, p.getX() + 3, p.getZ() + 3);
     }
 
     /** Une seule lecture par place, même si plusieurs caisses y sont essayées. */
@@ -118,7 +152,8 @@ final class Caisses {
     }
 
     /** La caisse vient d'être posée : ce qu'elle a remplacé, et ce qui tenait dessus (haut d'une grande fougère). */
-    private static void retenir(ServerLevel l, BlockPos p) {
+    private static void retenir(ServerLevel l, BlockPos p, int presence) {
+        FINS.put(p.immutable(), l.getGameTime() + Math.max(20, presence) + MARGE);
         Map<BlockPos, BlockState> m = new LinkedHashMap<>();
         for (Map.Entry<BlockPos, BlockState> e : AVANT.entrySet()) {
             BlockState s = l.getBlockState(e.getKey());
@@ -126,7 +161,11 @@ final class Caisses {
         }
         avantOu = null;
         AVANT.clear();
-        if (m.isEmpty()) return;
+        if (m.isEmpty()) {
+            ecrire();
+            return;
+        }
+        HeralizEvenements.LOG.info("[evenements] caisse en {} : {} plante(s) gardee(s) pour apres elle", p.toShortString(), m.size());
         Map<BlockPos, BlockState> deja = DESSOUS.computeIfAbsent(p.immutable(), k -> new LinkedHashMap<>());
         m.forEach(deja::putIfAbsent);
         ecrire();
@@ -134,9 +173,23 @@ final class Caisses {
 
     /** Une fois par seconde : remet ce qui poussait là, quelques secondes après le départ de la caisse. Rien à remettre : sort tout de suite. */
     static void seconde(MinecraftServer server) {
-        if (DESSOUS.isEmpty()) return;
+        if (DESSOUS.isEmpty() && FINS.isEmpty()) return;
         ServerLevel l = server.overworld();
         boolean change = false;
+        long t = l.getGameTime();
+        for (Iterator<Map.Entry<BlockPos, Long>> i = FINS.entrySet().iterator(); i.hasNext(); ) {
+            Map.Entry<BlockPos, Long> e = i.next();
+            BlockPos p = e.getKey();
+            if (!entiere(l, p)) continue;
+            boolean la = loot(l.getBlockState(p));
+            if (la && t < e.getValue()) continue;
+            if (la) {
+                l.removeBlock(p, false);
+                HeralizEvenements.LOG.warn("[evenements] caisse en {} encore la apres son heure (panne ?) : enlevee", p.toShortString());
+            }
+            i.remove();
+            change = true;
+        }
         for (Iterator<Map.Entry<BlockPos, Map<BlockPos, BlockState>>> i = DESSOUS.entrySet().iterator(); i.hasNext(); ) {
             Map.Entry<BlockPos, Map<BlockPos, BlockState>> e = i.next();
             BlockPos p = e.getKey();
@@ -158,6 +211,7 @@ final class Caisses {
             if (e.getValue().isEmpty()) {
                 i.remove();
                 PARTIES.remove(p);
+                HeralizEvenements.LOG.info("[evenements] caisse partie de {} : plantes remises", p.toShortString());
             }
         }
         if (change) ecrire();
@@ -179,6 +233,7 @@ final class Caisses {
         POSEES.clear();
         RESTES.clear();
         DESSOUS.clear();
+        FINS.clear();
         PARTIES.clear();
         AVANT.clear();
         avantOu = null;
@@ -218,6 +273,11 @@ final class Caisses {
             });
             o.add(DESSOUS_CLE, d);
         }
+        if (!FINS.isEmpty()) {
+            JsonObject d = new JsonObject();
+            FINS.forEach((p, t) -> d.addProperty(Long.toString(p.asLong()), t));
+            o.add(FINS_CLE, d);
+        }
         Path f = fichier();
         String texte = o.toString();
         EcrituresFond.ecrire(f, () -> {
@@ -244,7 +304,7 @@ final class Caisses {
         for (Iterator<Map.Entry<BlockPos, String>> i = RESTES.entrySet().iterator(); i.hasNext(); ) {
             Map.Entry<BlockPos, String> e = i.next();
             BlockPos p = e.getKey();
-            if (!fr.heraliz.noyau.api.Troncons.charge(l, p)) continue;
+            if (!entiere(l, p)) continue;
             i.remove();
             change = true;
             // une caisse à cette place, et rien d'autre : la place vient de notre fichier
@@ -263,6 +323,10 @@ final class Caisses {
             for (Map.Entry<String, JsonElement> e : JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject().entrySet()) {
                 if (e.getKey().equals(DESSOUS_CLE)) {
                     relireDessous(e.getValue().getAsJsonObject());
+                    continue;
+                }
+                if (e.getKey().equals(FINS_CLE)) {
+                    for (Map.Entry<String, JsonElement> x : e.getValue().getAsJsonObject().entrySet()) FINS.putIfAbsent(BlockPos.of(Long.parseLong(x.getKey())), x.getValue().getAsLong());
                     continue;
                 }
                 String quoi = e.getKey(), base = quoi.endsWith(ObjetsServeur.SUFFIXE_ESSAI) ? quoi.substring(0, quoi.length() - ObjetsServeur.SUFFIXE_ESSAI.length()) : quoi;
@@ -293,20 +357,27 @@ final class Caisses {
         }
     }
 
-    /** Reprend les caisses de cet événement encore jamais ouvertes ; {@code t7} : places des coffres T7 posés. */
-    static void retirer(ServerLevel l, String evenement, List<BlockPos> t7) {
+    /** Reprend les caisses de cet événement encore jamais ouvertes ; {@code t7} : places des coffres T7 posés. -> combien de T6. */
+    static int retirer(ServerLevel l, String evenement, List<BlockPos> t7) {
         chercher();
+        int n = 0;
         if (retirer != null) {
             try {
-                retirer.invoke(null, l, evenement);
+                if (retirer.invoke(null, l, evenement) instanceof Integer x) n = x;
             } catch (ReflectiveOperationException | RuntimeException e) {
                 HeralizEvenements.LOG.warn("[evenements] {} : conteneurs pas retires ({})", evenement, e.toString());
             }
         }
-        for (BlockPos p : t7) {
-            if (l.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) == null) continue;
-            BlockEntity be = l.getBlockEntity(p);
-            if (be != null && evenement.equals(be.saveWithoutMetadata().getString("Evenement"))) l.removeBlock(p, false);
-        }
+        for (BlockPos p : t7) retirerT7(l, evenement, p);
+        return n;
+    }
+
+    /** Reprend un coffre T7 encore jamais ouvert (il porte toujours le numéro de l'événement), si son morceau de carte est là. */
+    static boolean retirerT7(ServerLevel l, String evenement, BlockPos p) {
+        if (l.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) == null) return false;
+        BlockEntity be = l.getBlockEntity(p);
+        if (be == null || !evenement.equals(be.saveWithoutMetadata().getString("Evenement"))) return false;
+        l.removeBlock(p, false);
+        return true;
     }
 }
