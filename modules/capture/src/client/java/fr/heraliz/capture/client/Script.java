@@ -397,7 +397,8 @@ public final class Script {
         } else if (o.has("verifier")) {
             // le script continue pendant la comparaison (faire suivre d'une course, ou d'une attente)
             Verifier.lancer(o.get("verifier").getAsString().replaceAll("[^a-zA-Z0-9_-]", "_"), textes(o.getAsJsonArray("avant")), o.has("secondes") ? o.get("secondes").getAsInt() : 4,
-                    o.has("tourner") && o.get("tourner").getAsBoolean(), o.has("neuf_dabord") && o.get("neuf_dabord").getAsBoolean(), s -> journal(mc, s));
+                    o.has("tourner") && o.get("tourner").getAsBoolean(), o.has("neuf_dabord") && o.get("neuf_dabord").getAsBoolean(),
+                    o.has("routes_libres") && o.get("routes_libres").getAsBoolean(), s -> journal(mc, s));
         } else if (o.has("caches_allumes")) {
             // murs qui cachent, quel que soit le réglage du serveur (éteint par défaut) ; ensuite « basculer » : ["caches"] les coupe
             Cacher.caches = o.get("caches_allumes").getAsBoolean();

@@ -254,7 +254,7 @@
   {"attendre": 110},
   {"caches": "base_fermee"},
   {"capture": "base_fermee"},
-  {"verifier": "base_cassee", "secondes": 42, "avant": ["caches"]},
+  {"verifier": "base_cassee", "secondes": 44, "avant": ["caches"]},
   {"attendre": 30},
   {"console": "execute in minecraft:overworld run setblock -403 72 1532 minecraft:air"},
   {"attendre": 25},

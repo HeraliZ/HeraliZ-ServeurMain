@@ -30,8 +30,10 @@ import org.joml.Matrix4f;
  * hasard à chaque image. Le script continue : on peut faire courir le joueur, casser un mur, ouvrir une porte.
  * <p>
  * Deux dessins ne se comparent que si rien d'autre n'a changé entre eux : même caméra (le deuxième reprend celle du premier : des mods la font avancer au temps réel), même
- * carte (aucun morceau redessiné n'est reçu pendant le deuxième, {@link #figee} ; sinon « carte en mouvement »), et une scène qui se redessine à l'identique une troisième
- * fois (sinon « scène en mouvement »). Ces images-là sont comptées à part : elles ne prouvent rien, dans un sens ni dans l'autre.
+ * carte et mêmes routes lisses (rien n'est redessiné pendant le deuxième, {@link #figee} ; sinon « carte en mouvement »), et une scène qui se redessine à l'identique une
+ * troisième fois (sinon « scène en mouvement »). Ces images-là sont comptées à part : elles ne prouvent rien, dans un sens ni dans l'autre. Chaque image différente est
+ * encore dessinée une fois de chaque façon, et le journal dit la version de la carte et des routes dans les deux dessins. {@code "routes_libres": true} : les routes se
+ * refont pendant le deuxième dessin, comme avant le lot 13 (pour montrer d'où venait la fausse alerte du 26/12 : ligne « EXPLIQUEE »).
  * <p>
  * « premieres images d'un trou » : le dessin d'aujourd'hui est passé d'abord et c'est lui qui a reçu un morceau de carte avec un cube plein de moins. C'est l'instant où un
  * mur vient de tomber : ce qui est derrière doit déjà se voir. {@code "neuf_dabord": true} : toujours dans cet ordre.
@@ -41,10 +43,12 @@ public final class Verifier {
 
     private static String nom;
     private static List<String> avant;
-    private static boolean tourner, toujoursNeuf, branche;
+    private static boolean tourner, toujoursNeuf, routesLibres, branche;
     private static Consumer<String> journal;
     private static long fin;
-    private static int images, utiles, apres, differentes, points, pire, scene, carte, ecartes, plus, trous;
+    private static int images, utiles, apres, differentes, points, pire, scene, carte, ecartes, plus, trous, expliquees;
+    /** Carrés de route et tronçons de voie refaits depuis le début ({@link fr.heraliz.capture.client.mixin.RoutesFigeesMixin}). */
+    public static int routes;
     private static final Random HASARD = new Random(26);
 
     /** Dessin en cours : 0 aucun, 1 la caméra est notée, 2 la caméra notée est imposée. */
@@ -57,15 +61,16 @@ public final class Verifier {
 
     private Verifier() {}
 
-    static void lancer(String leNom, List<String> interrupteurs, int secondes, boolean auHasard, boolean neufDabord, Consumer<String> leJournal) {
+    static void lancer(String leNom, List<String> interrupteurs, int secondes, boolean auHasard, boolean neufDabord, boolean routesNonGelees, Consumer<String> leJournal) {
         if (nom != null) dire();
         nom = leNom;
         avant = interrupteurs;
         tourner = auHasard;
         toujoursNeuf = neufDabord;
+        routesLibres = routesNonGelees;
         journal = leJournal;
         fin = System.nanoTime() + secondes * 1_000_000_000L;
-        images = utiles = apres = differentes = points = pire = scene = carte = ecartes = plus = trous = 0;
+        images = utiles = apres = differentes = points = pire = scene = carte = ecartes = plus = trous = expliquees = 0;
         derive = deriveApres = 0;
         if (!branche) {
             branche = true;
@@ -152,6 +157,11 @@ public final class Verifier {
         }
     }
 
+    /** Les routes lisses et les voies attendent aussi, sauf demande contraire. */
+    public static boolean routesFigees() {
+        return figee() && !routesLibres;
+    }
+
     private static NativeImage dessiner(Minecraft mc, float partiel, List<String> interrupteurs, int etape) {
         Cacher.bascules(interrupteurs);
         mc.getMainRenderTarget().bindWrite(true);
@@ -199,7 +209,7 @@ public final class Verifier {
         try {
             int c0 = caches("changements"), p0 = pertes();
             try (NativeImage a = dessiner(mc, e.renderTickTime, un, 1)) {
-                int c1 = caches("changements"), n = neufDabord ? caches("ecartes") : 0;
+                int c1 = caches("changements"), r1 = routes, n = neufDabord ? caches("ecartes") : 0;
                 boolean trou = neufDabord && pertes() != p0;
                 try (NativeImage b = dessiner(mc, e.renderTickTime, deux, 2)) {
                     if (!neufDabord) n = caches("ecartes");
@@ -209,9 +219,19 @@ public final class Verifier {
                     }
                     int d = compter(a, b, false);
                     if (d > 0) {
-                        try (NativeImage encore = dessiner(mc, e.renderTickTime, un, 2)) {
+                        int r2 = routes;
+                        String detail;
+                        try (NativeImage encore = dessiner(mc, e.renderTickTime, un, 2); NativeImage encore2 = dessiner(mc, e.renderTickTime, deux, 2)) {
                             if (caches("changements") != c1) {
                                 carte++;
+                                return;
+                            }
+                            int reste = compter(encore, encore2, false);
+                            detail = String.format(Locale.ROOT, "%s d'abord, carte %s puis version %d dans les deux dessins, routes version %d puis %d ; redessinee des deux facons : %d points ; premier dessin refait : %d, deuxieme refait : %d",
+                                    neufDabord ? "aujourd'hui" : "avant", c1 != c0 ? "recue" : "deja la", c1, r1, r2, reste, compter(a, encore, false), compter(b, encore2, false));
+                            if (r2 != r1 && reste == 0) {                    // une route refaite entre les deux, et plus aucune différence ensuite
+                                carte++;
+                                if (expliquees++ < GARDEES) journal.accept("EXPLIQUEE " + nom + " : " + d + " points, route refaite entre les deux dessins ; " + detail);
                                 return;
                             }
                             // quelque chose a bougé tout seul entre le premier dessin et le troisième : le deuxième, pareil au troisième, est venu après ; sinon on ne sait pas.
@@ -228,7 +248,7 @@ public final class Verifier {
                             compter(a, b, true);
                             differentes++;
                             points += d;
-                            garder(mc, j, neufDabord ? b : a, neufDabord ? a : b, d, n);
+                            garder(mc, j, neufDabord ? b : a, neufDabord ? a : b, d, n, detail);
                         }
                     }
                     images++;
@@ -253,14 +273,14 @@ public final class Verifier {
         }
     }
 
-    private static void garder(Minecraft mc, LocalPlayer j, NativeImage ancienne, NativeImage neuve, int d, int n) throws IOException {
+    private static void garder(Minecraft mc, LocalPlayer j, NativeImage ancienne, NativeImage neuve, int d, int n, String detail) throws IOException {
         if (differentes > GARDEES) return;
         File dossier = new File(mc.gameDirectory, "screenshots");
         dossier.mkdirs();
         String f = "verifier_" + nom + "_" + differentes;
         ancienne.writeToFile(new File(dossier, f + "_avant.png"));
         neuve.writeToFile(new File(dossier, f + ".png"));
-        journal.accept(String.format(Locale.ROOT, "DIFFERENTE %s : %d points, %d morceaux caches, oeil %.3f %.3f %.3f, regard %.1f %.1f", f, d, n, j.getX(), j.getEyeY(), j.getZ(), j.getYRot(), j.getXRot()));
+        journal.accept(String.format(Locale.ROOT, "DIFFERENTE %s : %d points, %d morceaux caches, oeil %.3f %.3f %.3f, regard %.1f %.1f ; %s", f, d, n, j.getX(), j.getEyeY(), j.getZ(), j.getYRot(), j.getXRot(), detail));
     }
 
     private static int compter(NativeImage a, NativeImage b, boolean retenir) {

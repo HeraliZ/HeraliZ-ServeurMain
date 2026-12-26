@@ -10,6 +10,7 @@
     "EchangeMixin",
     "EnvoiMixin",
     "NomDessineMixin",
+    "RoutesFigeesMixin",
     "SansPeintureMixin",
     "SourisAcces",
     "TempsMixin",
