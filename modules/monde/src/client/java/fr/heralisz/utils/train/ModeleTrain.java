@@ -1,230 +1,184 @@
 package fr.heralisz.utils.train;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexBuffer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import fr.heralisz.utils.HeraliszUtils;
+import java.io.IOException;
 import java.io.InputStream;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL13;
 
 /**
- * Maillage d'un véhicule du train (assets/heralisz_utils/train/<nom>.bin, écrit par outils/train) chargé une
- * fois dans des tampons de sommets du GPU : chaque groupe a sa texture, sa nature (caisse opaque, vitres, intérieur
- * éclairé par les plafonniers, lumières qui brillent seules) et, pour une porte, son vecteur de glissement. Format :
- * « HZT1 », nombre de groupes, puis par groupe : nom, texture, nature, glissement (3 flottants), numéro de porte
- * (-1 : aucune), nombre de sommets, sommets de 28 octets (position, uv, couleur, normale) — petit-boutiste.
+ * Ce que sont les groupes d'un modèle HZT1 (outils/train, outils/cine_decor), et leurs images. Format du fichier : « HZT1 », nombre de groupes, puis par
+ * groupe : nom, texture, nature, glissement (3 flottants), numéro de porte (-1 : aucune), nombre de sommets, sommets de 28 octets (position, uv,
+ * couleur, normale), petit-boutiste. Il est lu par {@link RameMaille}.
+ * <p>
+ * Images (26/12 : la première fois qu'un train entrait dans le champ, le jeu se figeait 86 ms) : lues, décodées et réduites (cinq tailles) hors du fil
+ * d'affichage, puis envoyées à la carte par morceaux d'un demi-mégaoctet, quelques-uns par image du jeu ({@link #avancer}).
  */
 @OnlyIn(Dist.CLIENT)
 public final class ModeleTrain {
     public static final int OPAQUE = 0, VERRE = 1, INTERIEUR = 2, LUMIERE = 3, FAISCEAU = 4;
-    private static final Map<String, ModeleTrain> CACHE = new HashMap<>();
-    private static final Set<ResourceLocation> MIPMAPS = new HashSet<>();
-
-    public static final class Groupe {
-        public final String nom;
-        public final ResourceLocation texture;
-        public final int nature, porte;
-        public final float gx, gy, gz;
-        final VertexBuffer vbo;
-        /** Vitres des baies des voitures (groupe « verre ») : une par vitre (0..6 à gauche, 7..13 à droite,
-         *  Blindage.fenetreDe), pour ne plus dessiner celles qu'une balle a cassées ; null pour les autres groupes. */
-        VertexBuffer[] fenetres;
-
-        Groupe(String nom, ResourceLocation texture, int nature, float gx, float gy, float gz, int porte, VertexBuffer vbo) {
-            this.nom = nom;
-            this.texture = texture;
-            this.nature = nature;
-            this.gx = gx;
-            this.gy = gy;
-            this.gz = gz;
-            this.porte = porte;
-            this.vbo = vbo;
-        }
-    }
-
-    public final List<Groupe> groupes = new ArrayList<>();
+    /** Tailles réduites de chaque image ; morceau envoyé d'un coup (octets). */
+    private static final int REDUITES = 5, MORCEAU = 1 << 19;
+    private static final Map<ResourceLocation, Image> IMAGES = new HashMap<>();
+    /** Images lues ou en cours de lecture, pas encore entières sur la carte. */
+    private static final ArrayDeque<Image> A_ENVOYER = new ArrayDeque<>();
 
     private ModeleTrain() {}
 
-    public static ModeleTrain get(String nom) {
-        return CACHE.computeIfAbsent(nom, ModeleTrain::charger);
+    private static final class Image extends AbstractTexture {
+        private final ResourceLocation lieu;
+        private CompletableFuture<NativeImage[]> lecture;
+        private NativeImage[] tailles;
+        private int taille, ligne;
+        private boolean prete;
+
+        Image(ResourceLocation lieu) {
+            this.lieu = lieu;
+        }
+
+        /** Première demande, ou ressources rechargées : l'image est relue en arrière-plan. */
+        @Override
+        public void load(ResourceManager r) {
+            abandonner();
+            prete = false;
+            lecture = CompletableFuture.supplyAsync(() -> lire(r, lieu), Util.backgroundExecutor());
+            A_ENVOYER.add(this);
+            RameRendu.imagesARevoir();
+        }
+
+        /** Un morceau de plus sur la carte graphique ; vrai quand l'image est entière. Attend la lecture si elle n'est pas finie. */
+        private boolean morceau() {
+            RenderSystem.activeTexture(GL13.GL_TEXTURE0);
+            if (tailles == null) {
+                tailles = lecture.join();
+                TextureUtil.prepareImage(getId(), tailles.length - 1, tailles[0].getWidth(), tailles[0].getHeight());
+                return false;
+            }
+            NativeImage n = tailles[taille];
+            int l = Math.min(n.getHeight() - ligne, Math.max(1, MORCEAU / (n.getWidth() * 4)));
+            GlStateManager._bindTexture(getId());
+            n.upload(taille, 0, ligne, 0, ligne, n.getWidth(), l, true, false, tailles.length > 1, false);
+            ligne += l;
+            if (ligne < n.getHeight()) return false;
+            n.close();
+            ligne = 0;
+            if (++taille < tailles.length) return false;
+            tailles = null;
+            lecture = null;
+            taille = 0;
+            return prete = true;
+        }
+
+        private void abandonner() {
+            A_ENVOYER.remove(this);
+            if (lecture != null) lecture.thenAccept(l -> {
+                for (NativeImage n : l) n.close();
+            });
+            lecture = null;
+            tailles = null;
+            taille = ligne = 0;
+        }
     }
 
-    public static void vider() {
-        for (ModeleTrain m : CACHE.values()) {
-            for (Groupe g : m.groupes) {
-                g.vbo.close();
-                if (g.fenetres != null) for (VertexBuffer f : g.fenetres) if (f != null) f.close();
+    /** Hors du fil d'affichage : l'image et ses tailles réduites, chacune moyenne de la précédente (comme le ferait la carte graphique). */
+    private static NativeImage[] lire(ResourceManager r, ResourceLocation lieu) {
+        NativeImage a;
+        try (InputStream in = r.open(lieu)) {
+            a = NativeImage.read(in);
+        } catch (IOException | RuntimeException ex) {
+            HeraliszUtils.LOG.error("Image du train illisible : {}", lieu, ex);
+            a = new NativeImage(1, 1, true);
+        }
+        int n = Math.min(REDUITES, 31 - Integer.numberOfLeadingZeros(Math.min(a.getWidth(), a.getHeight())));
+        NativeImage[] l = new NativeImage[n + 1];
+        l[0] = a;
+        for (int i = 1; i <= n; i++) l[i] = moitie(l[i - 1]);
+        return l;
+    }
+
+    private static NativeImage moitie(NativeImage a) {
+        int w = Math.max(1, a.getWidth() / 2), h = Math.max(1, a.getHeight() / 2);
+        NativeImage b = new NativeImage(w, h, false);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int p = a.getPixelRGBA(2 * x, 2 * y), q = a.getPixelRGBA(2 * x + 1, 2 * y), r = a.getPixelRGBA(2 * x, 2 * y + 1), s = a.getPixelRGBA(2 * x + 1, 2 * y + 1);
+                int bas = (p & 0xFF00FF) + (q & 0xFF00FF) + (r & 0xFF00FF) + (s & 0xFF00FF) + 0x20002;
+                int haut = (p >>> 8 & 0xFF00FF) + (q >>> 8 & 0xFF00FF) + (r >>> 8 & 0xFF00FF) + (s >>> 8 & 0xFF00FF) + 0x20002;
+                b.setPixelRGBA(x, y, bas >>> 2 & 0xFF00FF | (haut >>> 2 & 0xFF00FF) << 8);
             }
         }
-        CACHE.clear();
-        MIPMAPS.clear();
+        return b;
     }
 
-    /** Rend un modèle qui ne sert plus (décors de la cinématique) : ses tampons, et ses images si aucun autre modèle ne les emploie. */
-    public static void oublier(String nom) {
-        ModeleTrain m = CACHE.remove(nom);
-        if (m == null) return;
-        for (Groupe g : m.groupes) {
-            g.vbo.close();
-            if (g.fenetres != null) for (VertexBuffer f : g.fenetres) if (f != null) f.close();
+    private static Image image(ResourceLocation tex) {
+        Image i = IMAGES.get(tex);
+        if (i == null) {
+            IMAGES.put(tex, i = new Image(tex));
+            Minecraft.getInstance().getTextureManager().register(tex, i);
         }
-        for (Groupe g : m.groupes) {
-            if (!emploie(g.texture) && !RameRendu.emploie(g.texture)) oublierImage(g.texture);
+        return i;
+    }
+
+    /** Fait lire cette image en arrière-plan, si ce n'est pas déjà fait. */
+    public static void demander(ResourceLocation tex) {
+        image(tex);
+    }
+
+    /** L'image est-elle entière sur la carte graphique ? */
+    public static boolean prete(ResourceLocation tex) {
+        Image i = IMAGES.get(tex);
+        return i != null && i.prete;
+    }
+
+    static boolean enCours() {
+        return !A_ENVOYER.isEmpty();
+    }
+
+    /** Un peu des images lues part à la carte graphique, jusqu'à cette heure (System.nanoTime) ; un morceau dure moins d'un dixième de milliseconde. */
+    static void avancer(long fin) {
+        for (int k = A_ENVOYER.size(); k > 0 && System.nanoTime() < fin; k--) {
+            Image i = A_ENVOYER.peek();
+            if (i.lecture.isDone()) {
+                while (!i.prete && System.nanoTime() < fin) i.morceau();
+                if (!i.prete) return;
+                A_ENVOYER.poll();
+            } else {
+                A_ENVOYER.add(A_ENVOYER.poll());                            // encore en lecture : la suivante est peut-être prête
+            }
         }
     }
 
-    /** Un modèle chargé ici se sert-il de cette image ? */
-    static boolean emploie(ResourceLocation tex) {
-        for (ModeleTrain a : CACHE.values()) for (Groupe b : a.groupes) if (b.texture.equals(tex)) return true;
-        return false;
+    /** Texture du groupe pour le dessin qui suit ; pas encore entière (joueur arrivé tout contre un train), elle l'est tout de suite. */
+    public static void lier(ResourceLocation tex) {
+        Image i = image(tex);
+        if (!i.prete) {
+            while (!i.morceau()) {
+                // jusqu'au bout
+            }
+            A_ENVOYER.remove(i);
+        }
+        RenderSystem.setShaderTexture(0, i.getId());
     }
 
     /** Rend une image à la carte graphique ; elle sera relue si on la redemande. */
     public static void oublierImage(ResourceLocation tex) {
-        if (MIPMAPS.remove(tex)) Minecraft.getInstance().getTextureManager().release(tex);
-    }
-
-    /** Textures de la rame lues et décodées en arrière-plan (23/12 : 73 ms pour voiture.png, sur le fil d'affichage au premier
-     *  train vu sinon). Le fichier n'a qu'un niveau : {@link #lier} refait les mipmaps une fois la texture arrivée. */
-    static void prechaufferTextures() {
-        for (String nom : new String[]{"loco", "voiture", "bogie", "soufflet", "fond"}) {
-            ResourceLocation tex = new ResourceLocation(HeraliszUtils.MODID, "textures/train/" + nom + ".png");
-            Minecraft.getInstance().getTextureManager().preload(tex, Util.backgroundExecutor()).thenRun(() -> MIPMAPS.remove(tex));
-        }
-    }
-
-    private static String chaine(ByteBuffer b) {
-        int l = b.getShort() & 0xFFFF;
-        byte[] o = new byte[l];
-        b.get(o);
-        return new String(o, StandardCharsets.UTF_8);
-    }
-
-    private static ModeleTrain charger(String nom) {
-        ModeleTrain m = new ModeleTrain();
-        ResourceLocation rl = new ResourceLocation(HeraliszUtils.MODID, (nom.indexOf('/') < 0 ? "train/" : "") + nom + ".bin");
-        Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(rl);
-        if (res.isEmpty()) {
-            HeraliszUtils.LOG.warn("Modèle de train introuvable : {}", rl);
-            return m;
-        }
-        try (InputStream in = res.get().open()) {
-            ByteBuffer b = ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
-            byte[] magic = new byte[4];
-            b.get(magic);
-            if (!"HZT1".equals(new String(magic, StandardCharsets.US_ASCII))) throw new IllegalStateException("pas un modèle HZT1");
-            int ng = b.getInt();
-            BufferBuilder bb = new BufferBuilder(1 << 20);
-            for (int k = 0; k < ng; k++) {
-                String gn = chaine(b);
-                ResourceLocation tex = new ResourceLocation(chaine(b));
-                int nature = b.get();
-                float gx = b.getFloat(), gy = b.getFloat(), gz = b.getFloat();
-                int porte = b.getInt();
-                int nv = b.getInt();
-                int debut = b.position();
-                bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-                for (int i = 0; i < nv; i++) sommet(b, bb);
-                VertexBuffer vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
-                vbo.bind();
-                vbo.upload(bb.end());
-                VertexBuffer.unbind();
-                Groupe groupe = new Groupe(gn, tex, nature, gx, gy, gz, porte, vbo);
-                if ("verre".equals(gn) && nature == VERRE && !"loco".equals(nom)) groupe.fenetres = fenetres(b, debut, nv, bb);
-                m.groupes.add(groupe);
-            }
-            HeraliszUtils.LOG.info("Modèle de train {} : {} groupes", nom, ng);
-        } catch (Exception e) {
-            HeraliszUtils.LOG.error("Modèle de train illisible : {}", rl, e);
-        }
-        return m;
-    }
-
-    /** Lit un sommet de 28 octets (position, uv, couleur, normale) et l'ajoute au tampon. */
-    private static void sommet(ByteBuffer b, BufferBuilder bb) {
-        float x = b.getFloat(), y = b.getFloat(), z = b.getFloat(), u = b.getFloat(), v = b.getFloat();
-        int r = b.get() & 255, g = b.get() & 255, bl = b.get() & 255, a = b.get() & 255;
-        float nx = b.get() / 127f, ny = b.get() / 127f, nz = b.get() / 127f;
-        b.get();
-        bb.vertex(x, y, z).uv(u, v).color(r, g, bl, a).normal(nx, ny, nz).endVertex();
-    }
-
-    /** Vitres des baies, une par une (quads groupés par côté et par baie d'après leur centre), relues dans le fichier
-     *  à partir de debut ; null si un quad n'est dans aucune baie (autre modèle : on dessinera tout le groupe). */
-    private static VertexBuffer[] fenetres(ByteBuffer b, int debut, int nv, BufferBuilder bb) {
-        if (nv % 4 != 0) return null;
-        int fin = b.position();
-        int[] index = new int[nv / 4];
-        for (int q = 0; q < nv / 4; q++) {
-            double cx = 0, cz = 0;
-            for (int k = 0; k < 4; k++) {
-                int o = debut + (q * 4 + k) * 28;
-                cx += b.getFloat(o) / 4.0;
-                cz += b.getFloat(o + 8) / 4.0;
-            }
-            int baie = -1;
-            for (int f = 0; f < Voyageurs.FEN_X.length; f++) if (Math.abs(cx - Voyageurs.FEN_X[f]) < 0.8) baie = f;
-            if (baie < 0 || Math.abs(cz) < 1.0) return null;
-            index[q] = (cz > 0 ? 7 : 0) + baie;
-        }
-        VertexBuffer[] t = new VertexBuffer[14];
-        for (int w = 0; w < 14; w++) {
-            boolean vide = true;
-            bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-            for (int q = 0; q < index.length; q++) {
-                if (index[q] != w) continue;
-                vide = false;
-                b.position(debut + q * 4 * 28);
-                for (int k = 0; k < 4; k++) sommet(b, bb);
-            }
-            var rendu = bb.end();
-            if (vide) {
-                rendu.release();
-                continue;
-            }
-            VertexBuffer vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
-            vbo.bind();
-            vbo.upload(rendu);
-            VertexBuffer.unbind();
-            t[w] = vbo;
-        }
-        b.position(fin);
-        return t;
-    }
-
-    /** Lie la texture du groupe (mipmaps générés la première fois : pas de scintillement au loin). */
-    public static void lier(ResourceLocation tex) {
-        RenderSystem.setShaderTexture(0, tex);
-        if (MIPMAPS.add(tex)) {
-            AbstractTexture t = Minecraft.getInstance().getTextureManager().getTexture(tex);
-            GlStateManager._bindTexture(t.getId());
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL30.GL_TEXTURE_MAX_LEVEL, 5);   // l'image n'a qu'un niveau
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL30.GL_TEXTURE_MAX_LOD, 5f);
-            GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-        }
+        Image i = IMAGES.remove(tex);
+        if (i == null) return;
+        i.abandonner();
+        Minecraft.getInstance().getTextureManager().release(tex);
     }
 }

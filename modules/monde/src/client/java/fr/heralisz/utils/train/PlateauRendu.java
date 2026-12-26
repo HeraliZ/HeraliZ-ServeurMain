@@ -100,6 +100,8 @@ public final class PlateauRendu {
     /** Dessin en cours : regard, projection, programme « cine » (places comptées depuis la caméra, axes du monde, lampes de la scène). */
     private static Matrix4f vue, projection;
     private static ShaderInstance prog;
+    /** Passe opaque en cours : les points vides d'une image trouée (feuillage, lambrequin) sont rejetés. */
+    private static boolean plein;
     private static com.mojang.blaze3d.shaders.Uniform uPlace, uEclat, uDedans, uPleine, uRegle;
     private static final Matrix4f TMP = new Matrix4f(), PIECE = new Matrix4f(), ROUE = new Matrix4f();
     private static final org.joml.FrustumIntersection CHAMP = new org.joml.FrustumIntersection();
@@ -116,6 +118,7 @@ public final class PlateauRendu {
         double xt = trainAvant + (train - trainAvant) * partial;
         vue = pose;
         projection = proj;
+        plein = !vitres;
         if (sh != prog) {
             prog = sh;
             uPlace = sh.getUniform("Place");
@@ -191,7 +194,7 @@ public final class PlateauRendu {
         uEclat.set(cuite, ambiance, 1f, 0f);
         uDedans.set(dedans, 0.25f, 1f, 0f);
         uPleine.set(0f, 0f, 0f, propre);
-        uRegle.set(lampes, brume, doux, 1f);
+        uRegle.set(lampes, brume, doux, plein ? 2f : 1f);
         uEclat.upload();
         uDedans.upload();
         uPleine.upload();
@@ -218,10 +221,10 @@ public final class PlateauRendu {
             RenderSystem.disableCull();                                     // les vitres se voient des deux côtés
             RameRendu.image(c.image);
             if (c.vboVerres != null && c.baies[14] > 0) {
-                c.vboVerres.bind();
-                RameMaille.faces(c.baies[0], c.baies[14]);
+                c.vboVerres.lier();
+                TamponTrain.faces(c.baies[0], c.baies[14]);
             }
-            pieces(c, c.verres, c.vboVerres, m, false, false, false, interieures, laterales);
+            pieces(c.verres, c.vboVerres, m, false, false, false, interieures, laterales);
             if (phares > 0.02f) {                                           // phares : cônes additifs dans le noir
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
                 force(phares);
@@ -233,8 +236,7 @@ public final class PlateauRendu {
         }
         boolean abord = Math.abs(CAM.x) < 11.6f && Math.abs(CAM.z) < 2.1f && CAM.y > 0.9f && CAM.y < 5f;
         if (abord) mailles(c.dedans);
-        RameRendu.image(c.image);
-        pieces(c, c.pieces, c.vboPieces, m, feux, soufAv, soufAr, interieures, laterales);
+        pieces(c.pieces, c.vboPieces, m, feux, soufAv, soufAr, interieures, laterales);
         mailles(c.dehors);
         if (!abord) mailles(c.dedans);
         if (abord) return;                                                  // de l'intérieur, ses roues ne se voient pas
@@ -268,18 +270,19 @@ public final class PlateauRendu {
     private static void seules(RameRendu.Caisse c, String nom) {
         for (RameRendu.Piece q : c.verres) {
             if (!q.nom().equals(nom)) continue;
-            RameRendu.image(c.image);
-            c.vboVerres.bind();
-            RameMaille.faces(q.a(), q.b());
+            RameRendu.image(q.image());
+            c.vboVerres.lier();
+            TamponTrain.faces(q.a(), q.b());
         }
     }
 
     /** Ce qui bouge ou manque parfois : portes, fauteuil du conducteur, cadres des soufflets, feux de fin de convoi. */
-    private static void pieces(RameRendu.Caisse c, java.util.List<RameRendu.Piece> l, VertexBuffer vbo, Matrix4f m, boolean feux, boolean soufAv, boolean soufAr,
+    private static void pieces(java.util.List<RameRendu.Piece> l, TamponTrain vbo, Matrix4f m, boolean feux, boolean soufAv, boolean soufAr,
                                float[] interieures, float[] laterales) {
         if (vbo == null) return;
-        vbo.bind();
+        vbo.lier();
         int a = 0, b = 0;
+        ResourceLocation liee = null;
         for (RameRendu.Piece q : l) {
             String nom = q.nom();
             int porte = q.porte();
@@ -288,23 +291,22 @@ public final class PlateauRendu {
             float o = porte >= 100 && porte < 100 + interieures.length ? Voyageurs.lisse(interieures[porte - 100])
                     : porte >= 0 && porte < 4 && laterales != null ? Voyageurs.lisse(laterales[porte]) : 0f;
             boolean pivot = porte == 200 && fauteuil != 0f;                 // fauteuil pivotant (glissement = axe)
-            if (o <= 0f && !pivot) {
-                if (q.a() != b) {
-                    RameMaille.faces(a, b);
-                    a = q.a();
-                }
-                b = q.b();
-                continue;
+            boolean bouge = o > 0f || pivot;
+            if (q.a() != b || bouge || !q.image().equals(liee)) {             // la motrice prend ses portes dans l'image des voitures
+                TamponTrain.faces(a, b);
+                a = q.a();
+                RameRendu.image(liee = q.image());
             }
-            RameMaille.faces(a, b);
-            a = b = q.b();
+            b = q.b();
+            if (!bouge) continue;
+            a = b;
             PIECE.set(m).translate(pivot ? q.gx() : q.gx() * o, pivot ? q.gy() : q.gy() * o, pivot ? q.gz() : q.gz() * o);
             if (pivot) PIECE.rotateY((float) Math.toRadians(fauteuil)).translate(-q.gx(), -q.gy(), -q.gz());
             placeIci(PIECE);
-            RameMaille.faces(q.a(), q.b());
+            TamponTrain.faces(q.a(), q.b());
             placeIci(m);
         }
-        RameMaille.faces(a, b);
+        TamponTrain.faces(a, b);
     }
 
     /** Les soufflets ne suivent pas une rame disloquée : on les retire dès que deux caisses voisines s'écartent. */
@@ -343,7 +345,7 @@ public final class PlateauRendu {
         RenderSystem.disableCull();
         RameRendu.image(TEX_SOUFFLET);
         vboSoufflet.bind();
-        RameMaille.faces(0, 4);
+        TamponTrain.faces(0, 4);
         RenderSystem.enableCull();
     }
 
@@ -378,6 +380,11 @@ public final class PlateauRendu {
     private static final String[] SEULE = {"epave_voiture", "epave_motrice", "epave_voiture_loin", "epave_motrice_loin"};
     private static boolean epaveChargee;
 
+    /** L'épave et ses images, lues en arrière-plan : en arrivant au refuge, ou avant la fin de la cinématique. */
+    public static void demanderEpave() {
+        for (String m : SEULE) RameRendu.demander(m);
+    }
+
     /** Le modèle déformé d'une caisse accidentée. */
     private static String casse(String m) {
         return switch (m) {
@@ -408,22 +415,18 @@ public final class PlateauRendu {
             if (epaveChargee && !visible && !fr.heralisz.utils.cine.CineDecor.client().dans(l)) {   // il a quitté le refuge
                 epaveChargee = false;
                 FEUX.clear();
-                for (String m : SEULE) ModeleTrain.oublier(m);
+                for (String m : SEULE) RameRendu.oublier(m);
                 RameRendu.oublier(TETE_MODELE);
             }
             return;
         }
+        if (!epaveChargee) demanderEpave();
         epaveChargee = true;
         if (vitres || !epaveVisible) return;                                     // plus une vitre entière
         if (FEUX.isEmpty()) poserFeux();
         vue = pose;
         projection = proj;
-        RenderSystem.setShader(() -> sh);
         Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableBlend();
-        RenderSystem.depthMask(true);
-        RenderSystem.enableCull();
         double temps = l.getGameTime() % 24000 + partial;
         for (int i = 0; i < 3; i++) {
             if (i < FEUX.size()) {                                               // la lumière des flammes vacille
@@ -435,6 +438,22 @@ public final class PlateauRendu {
                 sh.safeGetUniform("Feu" + i).set(0f, 0f, 0f, 0f);
             }
         }
+        ModeleTrain.lier(TEX_SOUFFLET);
+        sh.setSampler("Sampler0", RenderSystem.getShaderTexture(0));
+        sh.setSampler("Sampler2", RenderSystem.getShaderTexture(2));
+        sh.PROJECTION_MATRIX.set(proj);
+        sh.COLOR_MODULATOR.set(1f, 1f, 1f, 1f);
+        sh.FOG_START.set(RenderSystem.getShaderFogStart());
+        sh.FOG_END.set(RenderSystem.getShaderFogEnd());
+        sh.FOG_COLOR.set(RenderSystem.getShaderFogColor());
+        RenderSystem.setupShaderLights(sh);
+        sh.apply();
+        RameRendu.imageInconnue();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(org.lwjgl.opengl.GL11.GL_LEQUAL);
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
         float sDedans = dedans, sDehors = dehors, sPhares = phares;
         for (Piece pc : epave) {
             var bp = net.minecraft.core.BlockPos.containing(pc.x, pc.y + 1.5, pc.z);
@@ -449,28 +468,33 @@ public final class PlateauRendu {
             double ex = pc.x - cam.x, ey = pc.y - cam.y, ez = pc.z - cam.z;
             boolean caisse = !nom.equals(pc.modele);
             if (caisse && ex * ex + ey * ey + ez * ez > RameRendu.LOIN * RameRendu.LOIN) nom += "_loin";
-            caisseBrulee(nom, m, sh);
+            caisseBrulee(nom, m, sh, ex * ex + ey * ey + ez * ez);
         }
         dedans = sDedans;
         dehors = sDehors;
         phares = sPhares;
+        sh.clear();
+        RameRendu.imageInconnue();
         VertexBuffer.unbind();
         Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
     }
 
-    /** Une pièce de l'épave (sans bogies ni essieux : arrachés au crash, ils traînent à côté), lumière du monde à sa place. */
-    private static void caisseBrulee(String nom, Matrix4f m, ShaderInstance sh) {
-        Matrix4f mv = new Matrix4f(vue).mul(m);
-        for (ModeleTrain.Groupe g : ModeleTrain.get(nom).groupes) {
-            if (g.nature == ModeleTrain.FAISCEAU || g.nature == ModeleTrain.VERRE || g.nom.equals("feux") || g.nom.startsWith("soufflet")) continue;
-            var lum = sh.safeGetUniform("Lumiere");
-            if (g.nature == ModeleTrain.LUMIERE) lum.set(15f, 15f);
-            else lum.set(g.nature == ModeleTrain.INTERIEUR ? dedans : dehors, 0f);
-            ModeleTrain.lier(g.texture);
-            g.vbo.bind();
-            g.vbo.drawWithShader(mv, projection, sh);
-        }
+    /** Une pièce de l'épave (sans bogies ni essieux : arrachés au crash, ils traînent à côté), lumière du monde à sa place ; pas encore chargée, elle
+     *  n'est dessinée que tout près. */
+    private static void caisseBrulee(String nom, Matrix4f m, ShaderInstance sh, double d2) {
+        CHAMP.set(TMP.set(projection).mul(vue).mul(m), false);
+        if (!CHAMP.testAab(-13f, -3f, -4f, 13f, 7f, 4f) || d2 > RameRendu.LOIN * RameRendu.LOIN && !RameRendu.prete(nom)) return;
+        TMP.set(m).invertAffine().getTranslation(CAM);
+        sh.MODEL_VIEW_MATRIX.set(TMP.set(vue).mul(m));
+        sh.MODEL_VIEW_MATRIX.upload();
+        var tole = sh.getUniform("Lumiere");
+        var interieur = sh.getUniform("LumiereDedans");
+        tole.set(dehors, 0f);
+        interieur.set(dedans, 0f);
+        tole.upload();
+        interieur.upload();
+        mailles(RameRendu.caisse(nom).dehors);
     }
 
     /** Les feux : deux contre la voiture (son bout enfoncé, et l'autre, face au réveil), un devant le nez de la motrice. */
@@ -504,7 +528,7 @@ public final class PlateauRendu {
             if (!poser(m, -2000f, 2000f, -2000f, 2000f, 2000f)) return;
             uEclat.set(0f, 0f, 0f, 1f);
             uPleine.set(0f, 0f, 0f, 1f);
-            uRegle.set(0f, 0.18f, 0f, 1f);
+            uRegle.set(0f, 0.18f, 0f, 2f);
             uEclat.upload();
             uPleine.upload();
             uRegle.upload();
@@ -539,18 +563,17 @@ public final class PlateauRendu {
         return n * 12.0 + 6.0 - parcours;
     }
 
-    /** Avant la cinématique : les décors et tous les modèles de la rame avec leurs images (mipmaps comprises) ; sinon ils se
-     *  chargent au moment où ils apparaissent, et l'image saute. */
-    public static void precharger() {
-        for (String d : DECORS) charger(d);
-        for (String nom : new String[]{"voiture_a", "voiture_b", TETE_MODELE, "bogie_voiture", "essieu"}) charger(nom);
-        ModeleTrain.lier(TEX_SOUFFLET);
-        VertexBuffer.unbind();
+    /** Ce que la cinématique affiche : décors, rame ; lus en arrière-plan dès qu'elle est annoncée, envoyés à la carte graphique pendant que l'écran est noir. */
+    private static final String[] TOUT = {"cine/gare", "cine/tunnel", "cine/terminus", "cine/ciel", "voiture_a", "voiture_b", TETE_MODELE, "bogie_voiture", "essieu"};
+
+    public static void demander() {
+        for (String nom : TOUT) RameRendu.demander(nom);
+        ModeleTrain.demander(TEX_SOUFFLET);
     }
 
-    private static void charger(String nom) {
-        RameRendu.Caisse c = RameRendu.caisse(nom);
-        for (RameMaille m : c.dehors) ModeleTrain.lier(m.texture);
-        for (RameMaille m : c.dedans) ModeleTrain.lier(m.texture);
+    /** Tout est-il sur la carte graphique ? */
+    public static boolean charge() {
+        for (String nom : TOUT) if (!RameRendu.prete(nom)) return false;
+        return ModeleTrain.prete(TEX_SOUFFLET);
     }
 }

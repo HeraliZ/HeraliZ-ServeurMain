@@ -260,7 +260,9 @@ public final class TrainClient {
         /** Rame opaque puis voie, avant le terrain ; après les autres écouteurs : la lumière rouge des alarmes est réglée au même moment. */
         @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOW)
         public static void rameAvantTerrain(RenderLevelStageEvent e) {
-            if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || !RameRendu.avantTerrain || !actif()) return;
+            if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+            RameRendu.avancer();                                      // modèles et images lus en arrière-plan : une part à chaque image
+            if (!RameRendu.avantTerrain || !actif()) return;
             try {
                 RameRendu.opaque(e.getPoseStack(), e.getProjectionMatrix(), e.getCamera(), e.getPartialTick(), true);
                 VoieRendu.dessiner(e.getPoseStack(), e.getProjectionMatrix(), e.getCamera().getPosition(), e.getFrustum(), e.getCamera(), e.getPartialTick());

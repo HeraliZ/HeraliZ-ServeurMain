@@ -126,15 +126,16 @@
       ]
     },
     {
-      "name": "FogShape",
-      "type": "int",
-      "count": 1,
+      "name": "Lumiere",
+      "type": "float",
+      "count": 2,
       "values": [
-        0
+        0.0,
+        15.0
       ]
     },
     {
-      "name": "Lumiere",
+      "name": "LumiereDedans",
       "type": "float",
       "count": 2,
       "values": [

@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -54,91 +55,163 @@ public final class RameRendu {
     // ------------------------------------------------------------------------------------------------- modèles
 
     /** Morceau d'un véhicule qui bouge ou qui n'est pas toujours là : porte (numéro), cadre de soufflet, feux de fin de convoi. */
-    record Piece(String nom, int porte, float gx, float gy, float gz, int a, int b) {}
+    record Piece(String nom, ResourceLocation image, int porte, float gx, float gy, float gz, int a, int b) {}
 
-    /** Un modèle prêt à dessiner. */
+    /** Un modèle : lu et rangé hors du fil d'affichage ({@link #lire}), puis envoyé à la carte graphique ({@link #envoyer}). */
     static final class Caisse {
         final List<RameMaille> dehors = new ArrayList<>(), dedans = new ArrayList<>();
         final List<Piece> pieces = new ArrayList<>(), verres = new ArrayList<>();
         ResourceLocation image;
-        VertexBuffer vboPieces, vboVerres;
+        TamponTrain vboPieces, vboVerres;
         /** Vitres des baies (0..6 à gauche, 7..13 à droite : Blindage.fenetreDe) : première face de chacune, et la fin ; -1 : pas une voiture. */
         final int[] baies = new int[15];
 
+        private List<TamponTrain> tampons() {
+            List<TamponTrain> l = new ArrayList<>();
+            for (RameMaille m : dehors) l.add(m.tampon);
+            for (RameMaille m : dedans) l.add(m.tampon);
+            if (vboPieces != null) l.add(vboPieces);
+            if (vboVerres != null) l.add(vboVerres);
+            return l;
+        }
+
+        /** Un tampon après l'autre, jusqu'à cette heure ; vrai quand tout est sur la carte. */
+        private boolean envoyer(long fin) {
+            for (TamponTrain t : tampons()) {
+                if (t.envoye()) continue;
+                if (System.nanoTime() >= fin) return false;
+                t.envoyer();
+            }
+            return true;
+        }
+
         void fermer() {
-            for (RameMaille m : dehors) m.fermer();
-            for (RameMaille m : dedans) m.fermer();
-            if (vboPieces != null) vboPieces.close();
-            if (vboVerres != null) vboVerres.close();
+            for (TamponTrain t : tampons()) t.fermer();
+        }
+
+        boolean emploie(ResourceLocation tex) {
+            for (RameMaille m : dehors) if (m.texture.equals(tex)) return true;
+            for (RameMaille m : dedans) if (m.texture.equals(tex)) return true;
+            return false;
         }
     }
 
     private static final Map<String, Caisse> CAISSES = new HashMap<>();
-    private static VertexBuffer vboFond;
+    /** Modèles en cours de lecture. */
+    private static final Map<String, CompletableFuture<Caisse>> LECTURES = new java.util.LinkedHashMap<>();
+    private static TamponTrain vboFond;
     private static final Map<String, int[]> FONDS = new HashMap<>();
-    private static final ResourceLocation TEX_FOND = new ResourceLocation(HeraliszUtils.MODID, "textures/train/fond.png"),
-            TEX_SOUFFLET = new ResourceLocation(HeraliszUtils.MODID, "textures/train/soufflet.png");
+    private static final ResourceLocation TEX_FOND = image("fond"), TEX_SOUFFLET = image("soufflet");
+
+    private static ResourceLocation image(String nom) {
+        return new ResourceLocation(HeraliszUtils.MODID, "textures/train/" + nom + ".png");
+    }
 
     /** À part : ce qui bouge ou manque parfois. */
     private static boolean aPart(RameMaille.Groupe g) {
         return g.porte() >= 0 || g.nom().startsWith("soufflet") || g.nom().equals("feux");
     }
 
+    /** Ce modèle, tout de suite (lu sur place s'il n'a pas été demandé d'avance : {@link #demander}). */
     static Caisse caisse(String nom) {
         Caisse c = CAISSES.get(nom);
         if (c != null) return c;
-        CAISSES.put(nom, c = new Caisse());
+        CompletableFuture<Caisse> f = LECTURES.remove(nom);
+        c = f != null ? f.join() : lire(nom);
+        c.envoyer(Long.MAX_VALUE);
+        CAISSES.put(nom, c);
+        return c;
+    }
+
+    /** Fait lire ce modèle, puis ses images, en arrière-plan. */
+    static void demander(String nom) {
+        if (!CAISSES.containsKey(nom)) LECTURES.computeIfAbsent(nom, n -> CompletableFuture.supplyAsync(() -> {
+            try {
+                return lire(n);
+            } catch (RuntimeException ex) {
+                HeraliszUtils.LOG.error("Modèle de train illisible : {}", n, ex);
+                return new Caisse();
+            }
+        }, net.minecraft.Util.backgroundExecutor()));
+    }
+
+    /** Le modèle et toutes ses images sont-ils sur la carte graphique ? */
+    static boolean prete(String nom) {
+        Caisse c = CAISSES.get(nom);
+        if (c == null) return false;
+        for (RameMaille m : c.dehors) if (!ModeleTrain.prete(m.texture)) return false;
+        for (RameMaille m : c.dedans) if (!ModeleTrain.prete(m.texture)) return false;
+        return true;
+    }
+
+    /** À chaque image du jeu : une part de ce qui a été lu part à la carte graphique, 1,2 ms au plus. */
+    static void avancer() {
+        if (LECTURES.isEmpty() && !ModeleTrain.enCours()) return;
+        long fin = System.nanoTime() + 1_200_000L;
+        for (var it = LECTURES.entrySet().iterator(); it.hasNext() && System.nanoTime() < fin; ) {
+            var e = it.next();
+            if (!e.getValue().isDone()) continue;
+            Caisse c = e.getValue().join();
+            if (!c.envoyer(fin)) return;
+            it.remove();
+            CAISSES.put(e.getKey(), c);
+            for (RameMaille m : c.dehors) ModeleTrain.demander(m.texture);
+            for (RameMaille m : c.dedans) ModeleTrain.demander(m.texture);
+        }
+        ModeleTrain.avancer(fin);
+    }
+
+    /** N'importe quel fil : le fichier lu, ses faces rangées. */
+    private static Caisse lire(String nom) {
+        Caisse c = new Caisse();
         List<RameMaille.Groupe> tous = RameMaille.lire(nom);
+        java.util.Arrays.fill(c.baies, -1);
         if (tous.isEmpty()) return c;
-        BufferBuilder bb = new BufferBuilder(1 << 19);
         boolean voiture = nom.startsWith("voiture") && !nom.endsWith("_loin") || nom.equals("fourgon");
-        boolean coupee = voiture || nom.equals(PlateauRendu.TETE_MODELE), decor = nom.indexOf('/') >= 0;
+        boolean coupee = voiture || nom.equals(PlateauRendu.TETE_MODELE), decor = nom.indexOf('/') >= 0, epave = nom.startsWith("epave");
         Map<ResourceLocation, List<RameMaille.Groupe>> dehors = new java.util.LinkedHashMap<>(), dedans = new java.util.LinkedHashMap<>();
         for (RameMaille.Groupe g : tous) {
             if (aPart(g) || g.nature() == ModeleTrain.VERRE || g.nature() == ModeleTrain.FAISCEAU) continue;
             (coupee && g.nature() != ModeleTrain.OPAQUE ? dedans : dehors).computeIfAbsent(g.texture(), k -> new ArrayList<>()).add(g);
         }
-        for (var l : dehors.values()) c.dehors.add(decor ? RameMaille.decor(l, bb) : new RameMaille(l, false, bb));
+        for (var l : dehors.values()) c.dehors.add(decor || epave ? RameMaille.decor(l, decor) : new RameMaille(l, false));
         if (decor) c.dehors.sort(java.util.Comparator.comparingDouble(m -> m.eloignement));
-        for (var l : dedans.values()) c.dedans.add(new RameMaille(l, true, bb));
+        for (var l : dedans.values()) c.dedans.add(new RameMaille(l, true));
         c.image = tous.get(0).texture();
+        int total = 0;
+        for (RameMaille.Groupe g : tous) total += g.faces();
         // pièces : portes de la caisse, soufflets, feux, puis portes des cloisons (dedans, dessinées avec l'intérieur)
-        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-        int n = 0;
+        TamponTrain t = new TamponTrain(total);
         for (int passe = 0; passe < 3; passe++) {
             for (RameMaille.Groupe g : tous) {
                 if (!aPart(g) || g.nature() == ModeleTrain.VERRE || (g.porte() >= 104 ? 2 : g.nom().equals("feux") ? 1 : 0) != passe) continue;
-                for (int i = 0; i < g.faces(); i++) RameMaille.ajouter(bb, g, i, RameMaille.lumiere(g));
-                c.pieces.add(new Piece(g.nom(), g.porte(), g.gx(), g.gy(), g.gz(), n, n += g.faces()));
+                int n = t.faces();
+                for (int i = 0; i < g.faces(); i++) t.ajouter(g, i, RameMaille.lumiere(g), null);
+                c.pieces.add(new Piece(g.nom(), g.texture(), g.porte(), g.gx(), g.gy(), g.gz(), n, t.faces()));
             }
         }
-        if (n > 0) c.vboPieces = RameMaille.tampon(bb);
-        else bb.end().release();
+        if (t.faces() > 0) c.vboPieces = t;
+        else t.fermer();
         // vitres : les baies une par une (une balle peut en casser une), puis le reste
-        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-        n = 0;
-        java.util.Arrays.fill(c.baies, -1);
+        t = new TamponTrain(total);
         if (voiture) {
             for (int w = 0; w < 14; w++) {
-                c.baies[w] = n;
+                c.baies[w] = t.faces();
                 for (RameMaille.Groupe g : tous) {
                     if (!g.nom().equals("verre")) continue;
-                    for (int i = 0; i < g.faces(); i++) {
-                        if (baie(g, i) != w) continue;
-                        RameMaille.ajouter(bb, g, i, 255);
-                        n++;
-                    }
+                    for (int i = 0; i < g.faces(); i++) if (baie(g, i) == w) t.ajouter(g, i, 255, null);
                 }
             }
-            c.baies[14] = n;
+            c.baies[14] = t.faces();
         }
         for (RameMaille.Groupe g : tous) {
             if (g.nature() != ModeleTrain.VERRE && g.nature() != ModeleTrain.FAISCEAU || voiture && g.nom().equals("verre")) continue;
-            for (int i = 0; i < g.faces(); i++) RameMaille.ajouter(bb, g, i, RameMaille.lumiere(g));
-            c.verres.add(new Piece(g.nom(), g.porte(), g.gx(), g.gy(), g.gz(), n, n += g.faces()));
+            int n = t.faces();
+            for (int i = 0; i < g.faces(); i++) t.ajouter(g, i, RameMaille.lumiere(g), null);
+            c.verres.add(new Piece(g.nom(), g.texture(), g.porte(), g.gx(), g.gy(), g.gz(), n, t.faces()));
         }
-        if (n > 0) c.vboVerres = RameMaille.tampon(bb);
-        else bb.end().release();
+        if (t.faces() > 0) c.vboVerres = t;
+        else t.fermer();
         return c;
     }
 
@@ -154,71 +227,84 @@ public final class RameRendu {
         return z > 0 ? 7 + k : k;
     }
 
-    /** Image de l'intérieur tendue derrière les baies de chaque voiture. */
+    /** Image de l'intérieur tendue derrière les baies de chaque voiture (seize faces). */
     private static void fonds() {
         if (vboFond != null) return;
-        BufferBuilder bb = new BufferBuilder(4096);
-        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-        int n = 0;
+        vboFond = new TamponTrain(64);
         for (RameMaille.Groupe g : RameMaille.lire("fond")) {
-            for (int i = 0; i < g.faces(); i++) RameMaille.ajouter(bb, g, i, 128);
-            FONDS.put(g.nom(), new int[]{n, n += g.faces()});
+            int n = vboFond.faces();
+            for (int i = 0; i < g.faces() && vboFond.faces() < 64; i++) vboFond.ajouter(g, i, 128, null);
+            FONDS.put(g.nom(), new int[]{n, vboFond.faces()});
         }
-        vboFond = RameMaille.tampon(bb);
+        vboFond.envoyer();
     }
 
-    /** Rend un modèle qui ne sert plus (cinématique) : ses tampons, et ses images si aucun autre modèle ne les emploie. */
+    /** Rend un modèle qui ne sert plus (cinématique, épave) : ses tampons, et ses images si aucun autre modèle ne les emploie. */
     static void oublier(String nom) {
+        abandonner(LECTURES.remove(nom));
         Caisse c = CAISSES.remove(nom);
         if (c == null) return;
         c.fermer();
         java.util.Set<ResourceLocation> images = new java.util.HashSet<>();
         for (RameMaille m : c.dehors) images.add(m.texture);
         for (RameMaille m : c.dedans) images.add(m.texture);
-        for (ResourceLocation i : images) if (!emploie(i) && !ModeleTrain.emploie(i)) ModeleTrain.oublierImage(i);
+        for (ResourceLocation i : images) {
+            boolean sert = IMAGES.contains(i);
+            for (Caisse a : CAISSES.values()) sert |= a.emploie(i);
+            if (!sert) ModeleTrain.oublierImage(i);
+        }
     }
 
-    /** Un modèle chargé ici se sert-il de cette image ? */
-    static boolean emploie(ResourceLocation tex) {
-        for (Caisse a : CAISSES.values()) {
-            for (RameMaille m : a.dehors) if (m.texture.equals(tex)) return true;
-            for (RameMaille m : a.dedans) if (m.texture.equals(tex)) return true;
-        }
-        return false;
+    private static void abandonner(CompletableFuture<Caisse> f) {
+        if (f != null) f.thenAccept(c -> Minecraft.getInstance().execute(c::fermer));
     }
 
     static void vider() {
-        ModeleTrain.vider();
+        LECTURES.values().forEach(RameRendu::abandonner);
+        LECTURES.clear();
         CAISSES.values().forEach(Caisse::fermer);
         CAISSES.clear();
         FONDS.clear();
-        if (vboFond != null) vboFond.close();
+        if (vboFond != null) vboFond.fermer();
         vboFond = null;
         nVus = 0;
-        pret = 0;
+        demandes = prets = false;
     }
 
-    /** Fichiers des modèles de la rame (caisses, versions de loin, bogies, essieu), et combien d'étapes de {@link #prechauffer} sont faites. */
-    private static String[] fichiers;
-    private static int pret;
+    /** Images de la rame de l'île, gardées une fois lues. */
+    private static final java.util.Set<ResourceLocation> IMAGES = java.util.Set.of(image("loco"), image("voiture"), image("bogie"), TEX_SOUFFLET, TEX_FOND);
+    /** Fichiers des modèles de la rame : caisses, versions de loin, bogies, essieu. */
+    private static final java.util.Set<String> FICHIERS = new java.util.LinkedHashSet<>(java.util.Arrays.asList(Horaire.MODELES));
+    private static boolean demandes, prets;
 
-    /** Un peu à chaque tick dès l'arrivée sur la carte (23/12) : les textures d'abord (en arrière-plan), puis un modèle par
-     *  tick. Sinon tout se chargeait sur l'image où le premier train apparaît, et elle sautait. */
-    static void prechauffer() {
-        if (fichiers == null) {
-            java.util.Set<String> s = new java.util.LinkedHashSet<>(java.util.Arrays.asList(Horaire.MODELES));
-            for (Horaire.Vehicule v : Horaire.RAME) {
-                s.add("bogie_" + v.modele);
-                s.add(v.modele + "_loin");
-            }
-            s.add("essieu");
-            fichiers = s.toArray(new String[0]);
+    static {
+        for (Horaire.Vehicule v : Horaire.RAME) {
+            FICHIERS.add("bogie_" + v.modele);
+            FICHIERS.add(v.modele + "_loin");
         }
-        if (pret > fichiers.length + 1) return;
-        if (pret == 0) ModeleTrain.prechaufferTextures();
-        else if (pret <= fichiers.length) caisse(fichiers[pret - 1]);
-        else fonds();
-        pret++;
+        FICHIERS.add("essieu");
+    }
+
+    /** Dès l'arrivée sur la carte : tout est lu en arrière-plan, puis envoyé à la carte graphique petit à petit ({@link #avancer}). */
+    static void prechauffer() {
+        if (demandes) return;
+        demandes = true;
+        FICHIERS.forEach(RameRendu::demander);
+        IMAGES.forEach(ModeleTrain::demander);
+    }
+
+    /** Des images sont relues (ressources rechargées, première demande). */
+    static void imagesARevoir() {
+        prets = false;
+    }
+
+    /** Toute la rame est sur la carte graphique ? En attendant, un train à plus de {@link #LOIN} blocs n'est pas dessiné ; plus près, il l'est quand même. */
+    private static boolean prets() {
+        if (prets) return true;
+        if (!demandes || !CAISSES.keySet().containsAll(FICHIERS)) return false;
+        for (ResourceLocation i : IMAGES) if (!ModeleTrain.prete(i)) return false;
+        fonds();
+        return prets = true;
     }
 
     /** Ouverture (0..1) de chaque porte pour cet instant : portes latérales à quai (mouvement adouci au départ et à
@@ -329,7 +415,7 @@ public final class RameRendu {
     /** Les véhicules à portée et dans le champ, du plus proche au plus lointain. */
     private static void preparer(Matrix4f pose, Matrix4f proj, Vec3 cam, float partial, Horaire h, ClientLevel lvl) {
         nVus = 0;
-        boolean aBord = false;
+        boolean aBord = false, prets = prets();
         double portee = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0 + 32;
         NativeImage carte = carte();
         lumiere(carte, 15, 15, PLEINE, 0);
@@ -360,6 +446,7 @@ public final class RameRendu {
                 v.cz = L[2];
                 double ex = Math.max(0, Math.abs(v.cx) - 11.1), ey = Math.max(0, Math.max(v.cy - 5, -v.cy)), ez = Math.max(0, Math.abs(v.cz) - 2.15);
                 v.d = Math.sqrt(ex * ex + ey * ey + ez * ez);
+                if (!prets && v.d > LOIN) continue;                         // pas encore chargé : il apparaîtra dans quelques images
                 v.abord = !v.loco && v.d < 0.5 && v.cy > 0.9 && Math.abs(v.cz) < 2.1;
                 aBord |= v.abord;
                 versLocal(JOUR0[0], JOUR0[1], JOUR0[2], pl.cap, pl.pente, L);
@@ -464,9 +551,9 @@ public final class RameRendu {
     }
 
     /** Portes, soufflets, feux : ceux qui sont fermés partent d'un bloc avec leurs voisins. */
-    private static void pieces(Vu v, List<Piece> l, VertexBuffer vbo) {
+    private static void pieces(Vu v, List<Piece> l, TamponTrain vbo) {
         if (vbo == null || l.isEmpty()) return;
-        vbo.bind();
+        vbo.lier();
         int a = 0, b = 0;
         for (int k = 0; k < l.size(); k++) {
             Piece p = l.get(k);
@@ -480,21 +567,19 @@ public final class RameRendu {
                 continue;                                                   // cachée par l'image de l'intérieur
             }
             float o = p.porte < 0 ? 0f : porte(v.veh, p.porte, v.etat, v.coteQuai);
-            if (o <= 0f) {
-                if (p.a != b) {
-                    RameMaille.faces(a, b);
-                    a = p.a;
-                }
-                b = p.b;
-                continue;
+            if (p.a != b || o > 0f || !p.image.equals(image)) {               // les faces d'avant partent avant de changer d'image ou de place
+                TamponTrain.faces(a, b);
+                a = p.a;
+                image(p.image);
             }
-            RameMaille.faces(a, b);
-            a = b = p.b;
+            b = p.b;
+            if (o <= 0f) continue;
+            a = b;
             modele(ouverte(v.m, p, o));
-            RameMaille.faces(p.a, p.b);
+            TamponTrain.faces(p.a, p.b);
             modele(v.m);
         }
-        RameMaille.faces(a, b);
+        TamponTrain.faces(a, b);
     }
 
     /** Minecraft ne règle la brume du terrain qu'après le ciel, juste avant le terrain : à ce moment, elle est encore celle du ciel. */
@@ -533,7 +618,6 @@ public final class RameRendu {
                 Caisse c = caisse(Horaire.MODELES[v.place]);
                 if (dedans) for (int i = 0; i < c.dedans.size(); i++) maille(c.dedans.get(i), v);
                 if (dehors) {
-                    image(c.image);
                     pieces(v, c.pieces, c.vboPieces);
                     List<RameMaille> l = v.loin ? caisse(v.loco ? "loco_loin" : "voiture_loin").dehors : c.dehors;
                     for (int i = 0; i < l.size(); i++) maille(l.get(i), v);
@@ -641,7 +725,7 @@ public final class RameRendu {
         image(TEX_SOUFFLET);
         vboSoufflet.bind();
         vboSoufflet.upload(bb.end());
-        RameMaille.faces(0, n);
+        TamponTrain.faces(0, n);
         RenderSystem.enableCull();
     }
 
@@ -661,24 +745,25 @@ public final class RameRendu {
             if (v.caisseVue) {
                 eclairer(v.jour, v.lum);
                 modele(v.m);
+                if (!v.loco && !v.dedans) fonds();
                 int[] fond = v.loco || v.dedans ? null : FONDS.get(Horaire.MODELES[v.place]);
                 RenderSystem.enableCull();
                 if (fond != null && vboFond != null) {
                     image(TEX_FOND);
-                    vboFond.bind();
-                    RameMaille.faces(fond[0], fond[1]);
+                    vboFond.lier();
+                    TamponTrain.faces(fond[0], fond[1]);
                 }
                 image(c.image);
                 if (v.dedans) seule(c, "taches");
                 seule(c, "lettres");
                 RenderSystem.disableCull();                                 // les vitres se voient des deux côtés
                 if (!v.loin && c.vboVerres != null && c.baies[14] > 0) {
-                    c.vboVerres.bind();
+                    c.vboVerres.lier();
                     int w0 = !v.dedans && v.cz > 0 ? 7 : 0, w1 = !v.dedans && v.cz <= 0 ? 7 : 14;       // celles d'en face : déjà dans l'image
                     if (!TrainClient.vitresCassees(v.veh)) {
-                        RameMaille.faces(c.baies[w0], c.baies[w1]);
+                        TamponTrain.faces(c.baies[w0], c.baies[w1]);
                     } else {
-                        for (int w = w0; w < w1; w++) if (!cassee(v.veh, w)) RameMaille.faces(c.baies[w], c.baies[w + 1]);    // cassée par une balle : pas dessinée
+                        for (int w = w0; w < w1; w++) if (!cassee(v.veh, w)) TamponTrain.faces(c.baies[w], c.baies[w + 1]);    // cassée par une balle : pas dessinée
                     }
                 }
                 pieces(v, c.verres, c.vboVerres);
@@ -695,8 +780,9 @@ public final class RameRendu {
     private static void seule(Caisse c, String nom) {
         for (Piece p : c.verres) {
             if (!p.nom.equals(nom)) continue;
-            c.vboVerres.bind();
-            RameMaille.faces(p.a, p.b);
+            c.vboVerres.lier();
+            image(p.image);
+            TamponTrain.faces(p.a, p.b);
         }
     }
 
@@ -717,8 +803,8 @@ public final class RameRendu {
             eclairer(v.jour, v.lum);
             modele(v.m);
             image(c.image);
-            c.vboVerres.bind();
-            RameMaille.faces(p.a, p.b);
+            c.vboVerres.lier();
+            TamponTrain.faces(p.a, p.b);
             programme.COLOR_MODULATOR.set(1f, 1f, 1f, 1f);
             programme.COLOR_MODULATOR.upload();
             RenderSystem.defaultBlendFunc();

@@ -80,6 +80,8 @@ public final class VoieRendu {
     }
 
     public static void vider() {
+        if (chantier != null) chantier.abandonner();
+        chantier = null;
         TRONCONS.values().forEach(t -> {
             if (t.vbo != null) t.vbo.close();
         });
@@ -126,7 +128,8 @@ public final class VoieRendu {
         double portee = mc.options.getEffectiveRenderDistance() * 16.0;
         int nt = (r.n + TRONCON - 1) / TRONCON;
         long maintenant = mc.level.getGameTime();
-        int constructions = 0;
+        int choisi = -1;                                            // tronçon à construire : le plus proche de ceux qui manquent, puis ceux à rafraîchir
+        double rang = 1e9;
         RenderType rt = RenderType.cutout();
         boolean pret = false;
         ShaderInstance sh = null;
@@ -146,18 +149,16 @@ public final class VoieRendu {
                 }
                 continue;
             }
-            if (d > portee || !frustum.isVisible(t.boite)) continue;
-            // refait 2 fois peu après le premier montage (la lumière des chunks arrive après eux), puis en tourniquet,
-            // et tout de suite si un voisin a vu une autre lumière à leur raccord
-            boolean perime = t.construit < 0 || t.refaire || t.montages < 3 && maintenant - t.construit > 30L * t.montages
-                    || maintenant - t.construit > 100 && rafraichi == k;
-            if (perime && constructions < 2 && charge(mc.level, t.boite)) {
-                construire(r, k, t, mc.level);
-                t.construit = maintenant;
-                t.montages++;
-                constructions++;
-                raccorder(k, t, nt);
+            if (d > portee) continue;
+            boolean vu = frustum.isVisible(t.boite), neuf = t.construit < 0;
+            // refait 2 fois peu après le premier montage (la lumière des chunks arrive après eux), puis en tourniquet, et tout de suite si un voisin a
+            // vu une autre lumière à leur raccord ; un tronçon neuf se prépare même dans le dos du joueur : il est prêt quand on se retourne
+            boolean perime = neuf || vu && (t.refaire || t.montages < 3 && maintenant - t.construit > 30L * t.montages || maintenant - t.construit > 100 && rafraichi == k);
+            if (perime && chantier == null && (neuf ? d : d + 1000) < rang && charge(mc.level, t.boite)) {
+                choisi = k;
+                rang = neuf ? d : d + 1000;
             }
+            if (!vu) continue;
             if (t.vbo == null) continue;
             if (!pret) {
                 if (camera != null) RameRendu.brumeDuTerrain(camera, mc.level, cam, partial);
@@ -202,6 +203,18 @@ public final class VoieRendu {
                 RenderSystem.disablePolygonOffset();
             }
             rt.clearRenderState();
+        }
+        if (choisi >= 0) chantier = new Chantier(r, choisi, TRONCONS.get(choisi));
+        if (chantier != null) {
+            // 0,8 ms par image, sauf si le joueur est déjà dessus et ne voit pas de voie du tout
+            boolean presse = chantier.t.construit < 0 && chantier.t.boite.distanceToSqr(cam) < 24 * 24;
+            if (chantier.avancer(mc.level, presse ? Long.MAX_VALUE : System.nanoTime() + 800_000L)) {
+                Troncon t = chantier.t;
+                t.construit = maintenant;
+                t.montages++;
+                raccorder(chantier.k, t, nt);
+                chantier = null;
+            }
         }
     }
 
@@ -311,24 +324,85 @@ public final class VoieRendu {
         return net.minecraft.client.renderer.LightTexture.pack(bloc, ciel);
     }
 
-    private static void construire(Reseau r, int k, Troncon t, ClientLevel lvl) {
-        if (tampon == null) tampon = new BufferBuilder(1 << 16);
-        BufferBuilder bb = tampon;
-        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
-        byte[] tab = table(r);
-        int i0 = k * TRONCON, i1 = Math.min(r.n, i0 + TRONCON);
-        double ox = t.origine.getX(), oy = t.origine.getY(), oz = t.origine.getZ();
-        TextureAtlasSprite ballast = sprite("voie_ballast"), traverse = sprite("voie_traverse"), rail = sprite("voie_rail"),
-                platelage = sprite("voie_passage");
-        TextureAtlasSprite beton = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(new ResourceLocation("heraliz_decors", "block/beton_banche"));
-        t.refaire = false;
-        Repere a = new Repere(), b = new Repere();
-        repere(r, tab, r.s[i0], a, lvl);
-        t.lumDebut = a.lumiere;
-        // ballast (ou platelage) et rails : un pas par segment du tracé, deux dans les courbes serrées ; la texture
-        // couvre exactement un segment (v de 0 à 16), quel que soit le tronçon
-        byte avant = Retouches.genre(r, tab, i0 - 1);
-        for (int i = i0; i < i1; i++) {
+    private static Chantier chantier;
+
+    /** Un tronçon en construction, avancée d'une image à l'autre (26/12 : construit d'un coup, il figeait le jeu 15 ms) ; l'ancien reste affiché en attendant. */
+    private static final class Chantier {
+        final Reseau r;
+        final int k, i0, i1;
+        final Troncon t;
+        private final byte[] tab;
+        private final double ox, oy, oz;
+        private final BufferBuilder bb;
+        private final TextureAtlasSprite ballast = sprite("voie_ballast"), traverse = sprite("voie_traverse"), rail = sprite("voie_rail"), platelage = sprite("voie_passage"),
+                beton = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(new ResourceLocation("heraliz_decors", "block/beton_banche"));
+        private Repere a, b = new Repere();
+        private final Repere q = new Repere();
+        private byte avant;
+        /** Segment en cours, puis traverse en cours. */
+        private int i;
+        private long j;
+
+        Chantier(Reseau r, int k, Troncon t) {
+            this.r = r;
+            this.k = k;
+            this.t = t;
+            if (tampon == null) tampon = new BufferBuilder(1 << 16);
+            bb = tampon;
+            bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+            tab = table(r);
+            i = i0 = k * TRONCON;
+            i1 = Math.min(r.n, i0 + TRONCON);
+            ox = t.origine.getX();
+            oy = t.origine.getY();
+            oz = t.origine.getZ();
+            j = (long) Math.ceil(r.s[i0] / TRAVERSE);
+        }
+
+        void abandonner() {
+            BufferBuilder.RenderedBuffer rb = bb.endOrDiscardIfEmpty();
+            if (rb != null) rb.release();
+        }
+
+        /** Continue jusqu'à cette heure (System.nanoTime) ; vrai quand le tronçon est sur la carte graphique. */
+        boolean avancer(ClientLevel lvl, long fin) {
+            if (a == null) {
+                t.refaire = false;
+                a = new Repere();
+                repere(r, tab, r.s[i0], a, lvl);
+                t.lumDebut = a.lumiere;
+                avant = Retouches.genre(r, tab, i0 - 1);
+            }
+            for (; i < i1; i++) {
+                if (System.nanoTime() >= fin) return false;
+                segment(lvl);
+            }
+            // traverses (et selles) sur une grille fixe de l'abscisse (j × entraxe, sans cumul d'arrondis) : chacune est
+            // dessinée par un seul tronçon, sans trou ni doublon aux raccords
+            double s1 = r.s[i1];
+            for (; j * TRAVERSE < s1; j++) {
+                if (System.nanoTime() >= fin) return false;
+                double sv = j * TRAVERSE;
+                if (i1 == r.n && r.longueur - sv < TRAVERSE / 2) break;      // la boucle se referme : celle de s = 0 suffit
+                byte g = Retouches.genre(r, tab, r.segment(r.mod(sv)));
+                if (g == Reseau.PASSAGE || g == Retouches.CACHE) continue;
+                repere(r, tab, sv, q, lvl);
+                boite(bb, q, 0, 1.7f, 0.13f, -0.05f, 0.14f, ox, oy, oz, traverse, 0xFFFFFFFF);
+                for (int c = -1; c <= 1; c += 2) {
+                    boite(bb, q, c * Reseau.FILE, 0.19f, 0.10f, 0.14f, 0.165f, ox, oy, oz, rail, 0xFF8A8A8A);
+                }
+            }
+            BufferBuilder.RenderedBuffer rb = bb.end();
+            if (t.vbo == null) t.vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
+            t.vbo.bind();
+            t.vbo.upload(rb);
+            VertexBuffer.unbind();
+            return true;
+        }
+
+        /** Ballast (ou platelage) et rails : un pas par segment du tracé, deux dans les courbes serrées ; la texture couvre exactement un segment
+         *  (v de 0 à 16), quel que soit le tronçon. */
+        private void segment(ClientLevel lvl) {
             byte g = Retouches.genre(r, tab, i);
             if (g != avant) bouts(bb, a, avant, g, ox, oy, oz, ballast, platelage);
             int sous = r.rayon[i] < 200 ? 2 : 1;
@@ -350,28 +424,8 @@ public final class VoieRendu {
                 b = x;
             }
             avant = g;
+            if (i == i1 - 1) t.lumFin = a.lumiere;
         }
-        t.lumFin = a.lumiere;
-        // traverses (et selles) sur une grille fixe de l'abscisse (j × entraxe, sans cumul d'arrondis) : chacune est
-        // dessinée par un seul tronçon, sans trou ni doublon aux raccords
-        double s0 = r.s[i0], s1 = r.s[i1];
-        Repere q = new Repere();
-        for (long j = (long) Math.ceil(s0 / TRAVERSE); j * TRAVERSE < s1; j++) {
-            double sv = j * TRAVERSE;
-            if (i1 == r.n && r.longueur - sv < TRAVERSE / 2) break;          // la boucle se referme : celle de s = 0 suffit
-            byte g = Retouches.genre(r, tab, r.segment(r.mod(sv)));
-            if (g == Reseau.PASSAGE || g == Retouches.CACHE) continue;
-            repere(r, tab, sv, q, lvl);
-            boite(bb, q, 0, 1.7f, 0.13f, -0.05f, 0.14f, ox, oy, oz, traverse, 0xFFFFFFFF);
-            for (int c = -1; c <= 1; c += 2) {
-                boite(bb, q, c * Reseau.FILE, 0.19f, 0.10f, 0.14f, 0.165f, ox, oy, oz, rail, 0xFF8A8A8A);
-            }
-        }
-        BufferBuilder.RenderedBuffer rb = bb.end();
-        if (t.vbo == null) t.vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
-        t.vbo.bind();
-        t.vbo.upload(rb);
-        VertexBuffer.unbind();
     }
 
     /** Ombrage vanilla selon la normale (dessus 1, dessous 0,5, nord/sud 0,8, est/ouest 0,6). */

@@ -72,7 +72,7 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, value = Dist.CLIENT)
 public final class Cinematique {
-    private static final int CHOC = Cinematique.T_DEBUT + Cinematique.POV + 115, NOIR = CHOC + 104, REVEIL = NOIR + 16, FIN = REVEIL + 188;
+    private static final int CHOC = Cinematique.T_DEBUT + Cinematique.POV + 115, NOIR = CHOC + 112, REVEIL = NOIR + 5, FIN = NOIR + 171;
     private static final float OEIL = 1.62f;
     private static final double HAUT_PLATEAU = 400, VITESSE = 0.7;
     private static final float PL = 1.12f, YEUX = PL + 1.62f;
@@ -100,7 +100,7 @@ public final class Cinematique {
     private static Vec3 reveil, dirPuits;
     private static float yawPuits;
     private static double sx, sy, sz;
-    private static float flash, noir, secousse, bandes, fov = -1, titre;
+    private static float flash, noir, secousse, bandes, fov = -1, titre, voile;
     private static float pluieAvant, orageAvant;
     /** Lumière (bloc) des acteurs du plateau ; -1 hors du plateau. */
     static int lumiereActeurs = -1;
@@ -203,6 +203,7 @@ public final class Cinematique {
         }
         if (mc.screen instanceof ReceivingLevelScreen) {
             differe = mc.level;                                   // lancée quand l'écran de chargement se ferme
+            demander();
             return;
         }
         differe = null;
@@ -255,10 +256,10 @@ public final class Cinematique {
         feu = 0f;
         NueeRendu.scene = 5 << 4;                                   // le plateau est en plein ciel : la fumée y prend la lumière de la scène
         noir = 1f;
-        flash = bandes = titre = secousse = 0f;
+        flash = bandes = titre = secousse = voile = 0f;
         fov = -1;
         sousTitre = "";
-        precharger();
+        demander();
         actif = true;
         vueAvant = mc.options.getCameraType();
         mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -266,21 +267,33 @@ public final class Cinematique {
         mc.setCameraEntity(cam);
     }
 
-    /** Tout ce que la cinématique affichera, chargé d'un coup au départ (l'écran est encore noir) : décors et modèles du
-     *  train, morts et leurs images, taches et fissures. */
-    private static void precharger() {
-        long d = System.nanoTime();
-        PlateauRendu.precharger();
-        MortModele.corps();
-        MortModele.machoire();
-        for (String v : TENUES) {
-            com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, MortModele.image(v));
-            com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, MortModele.image("machoire_" + v));
+    /** Tout ce que la cinématique affichera, lu en arrière-plan ; {@link #charge} l'envoie à la carte graphique pendant que l'écran est noir. */
+    private static void demander() {
+        PlateauRendu.demander();
+        for (String s : TRACES) {
+            ModeleTrain.demander(CineActeurs.tex(s));
+        }
+        zombies = 0;
+    }
+
+    private static int zombies;
+
+    /** Une fois par tick, écran noir : tout est-il prêt ? Les images des zombies de l'île (petites) sont lues une par tick. */
+    private static boolean charge() {
+        if (zombies < TENUES.length) {
+            MortModele.corps();
+            MortModele.machoire();
+            com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, MortModele.image(TENUES[zombies]));
+            com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, MortModele.image("machoire_" + TENUES[zombies]));
+            zombies++;
+            return false;
         }
         for (String s : TRACES) {
-            ModeleTrain.lier(CineActeurs.tex(s));
+            if (!ModeleTrain.prete(CineActeurs.tex(s))) {
+                return false;
+            }
         }
-        HeraliszUtils.LOG.info("Cinématique : préchargée en {} ms", (System.nanoTime() - d) / 1_000_000);
+        return PlateauRendu.charge();
     }
 
     /** Tenues des zombies de l'île qu'on y croise. */
@@ -298,7 +311,7 @@ public final class Cinematique {
 
     private static void finir() {
         Minecraft mc = Minecraft.getInstance();
-        boolean passe = t < REVEIL + 153;
+        boolean passe = t < NOIR + 136;
         if (actif && mc.getConnection() != null) {
             // le serveur note la fin (HeraliZ Quêtes enchaîne : « Allez voir le Commandant Varga »)
             CineReseau.CANAL.sendToServer(new CineReseau.Fin());
@@ -626,9 +639,9 @@ public final class Cinematique {
         PlateauRendu.rameTick();
         PlateauRendu.parcoursAvant = PlateauRendu.parcours;
         PlateauRendu.trainAvant = PlateauRendu.train;
-        if (attente >= 0) {                                        // écran noir le temps que le spawn arrive
+        if (attente >= 0) {                                        // écran noir le temps que le spawn arrive, et que tout soit chargé
             boolean pret = mc.level.getChunkSource().hasChunk(Mth.floor(reveil.x) >> 4, Mth.floor(reveil.z) >> 4);
-            if (!pret && attente < 240) {
+            if ((!charge() || !pret) && attente < 240) {
                 attente++;
                 return;
             }
@@ -694,6 +707,9 @@ public final class Cinematique {
         }
         if (t >= V_DEBUT) {                                                 // dans le train : jamais les bras à l'écran
             BrasFP.pose = BrasFP.Pose.AUCUNE;
+        }
+        if (t == C_DEBUT) {
+            PlateauRendu.demanderEpave();                            // elle attendra au réveil
         }
         if (t >= V_DEBUT && t < NOIR) {
             peur();
@@ -1644,7 +1660,7 @@ public final class Cinematique {
 
     // ---------------------------------------------------------------------------------------------- 4 : le terminus
     /** Déraillement ; éjection ; la grande explosion ; plans qui s'enchaînent autour du choc. */
-    private static final int DERAILLE = CHOC - 42, IMPACT = CHOC - 13, EJECTE = CHOC + 9, GRANDE = CHOC + 44;
+    private static final int DERAILLE = CHOC - 42, IMPACT = CHOC - 13, EJECTE = CHOC + 9, GRANDE = CHOC + 52;
     /** Éclat du feu au bout de la voie (0..1), qui éclaire la grotte, et sa place. */
     private static float feu;
     private static double feuX, feuY, feuZ;
@@ -1882,24 +1898,25 @@ public final class Cinematique {
             son(CineSons.EJECTION, 1f, 1f);
             c.tick();
         }
-        float a = Math.min(1f, (t - EJECTE) / (float) (GRANDE - 8 - EJECTE));
+        float a = Math.min(1f, (t - EJECTE) / 18f), tour = lisse(Math.min(1f, a / 0.8f)), repos = lisse(k(EJECTE + 8, EJECTE + 18));
         c.x = Mth.lerp(a, xMur - 7.5, xMur - 2.6);
         c.z = Mth.lerp(a, 1.0, -6.2);
-        c.y = Mth.lerp(a, 2.4, -1.52) + 2.2 * Mth.sin(a * Mth.PI);         // à plat : le dos sur le ballast (sol -0,72)
+        // il retombe à plat sur le dos (sol -0,72), rebondit à peine et ne bouge plus : une seconde avant la grande explosion
+        c.y = Mth.lerp(a, 2.4, -1.52) + 2.2 * Mth.sin(a * Mth.PI) + 0.14 * Mth.sin(Mth.PI * k(EJECTE + 18, EJECTE + 24));
         c.lacet = -60f + 50f * a;
-        c.tangage = -30f - 240f * a;                                // il finit à plat sur le ballast
-        c.roulis = 25f * Mth.sin(a * Mth.PI * 2f);
+        c.tangage = -30f - 240f * tour;                             // le tour est fini avant la chute : jamais la tête la première
+        c.roulis = 25f * Mth.sin(a * Mth.PI * 2f) * (1f - repos);
         c.a("corps", 0, 0, 0);
-        c.a("bras_g", -2.6f + 1.2f * Mth.sin(a * 7f), 0, -0.9f);
-        c.a("bras_d", -2.2f - 1.0f * Mth.sin(a * 6f), 0, 1.0f);
-        c.a("jambe_g", -0.8f + 0.6f * Mth.sin(a * 5f), 0, -0.3f);
-        c.a("jambe_d", 0.4f - 0.6f * Mth.sin(a * 5f), 0, 0.3f);
-        c.a("tete", 0.5f * Mth.sin(a * 4f), 0.4f, 0);
+        c.a("bras_g", Mth.lerp(repos, -2.6f + 1.2f * Mth.sin(a * 7f), -0.15f), 0, Mth.lerp(repos, -0.9f, -1.25f));
+        c.a("bras_d", Mth.lerp(repos, -2.2f - 1.0f * Mth.sin(a * 6f), 0.05f), 0, Mth.lerp(repos, 1.0f, 0.85f));
+        c.a("jambe_g", Mth.lerp(repos, -0.8f + 0.6f * Mth.sin(a * 5f), -0.05f), 0, Mth.lerp(repos, -0.3f, -0.16f));
+        c.a("jambe_d", Mth.lerp(repos, 0.4f - 0.6f * Mth.sin(a * 5f), 0.02f), 0, Mth.lerp(repos, 0.3f, 0.24f));
+        c.a("tete", 0.5f * Mth.sin(a * 4f) * (1f - repos), 0.4f * (1f - repos), 0);
         if (a < 1f) {                                               // des éclats de verre brillent autour de lui
             etincelles(c.x, c.y + 0.6, c.z, 0.03, 2, 0.5f);
             particule(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), c.x, c.y + 0.5, c.z,
                     (R.nextFloat() - 0.5) * 0.3, R.nextFloat() * 0.2, (R.nextFloat() - 0.5) * 0.3);
-        } else if (t == GRANDE - 8) {
+        } else if (t == EJECTE + 18) {
             son(CineSons.CHUTE_BANQUETTE, 0.7f, 0.8f);
             bouffee(c.x, -0.5, c.z, 0, 0.04, 0, 0x8A7A64, 0.5f, 2.4f, 40);
         }
@@ -1933,50 +1950,54 @@ public final class Cinematique {
         orienter(reveil.x - dirPuits.x * 0.6, reveil.y + 0.22, reveil.z - dirPuits.z * 0.6, yawPuits, -62f, 1f, true);
     }
 
+    /** Regard du réveil, allongé (degrés au-dessus de l'horizon). */
+    private static final float COUCHE = -24f;
+
     private static void reveil(Minecraft mc) {
-        int r = REVEIL - 17;                                        // une seconde de noir au plus avant le premier regard
+        int r = NOIR;                                               // du noir au refuge : deux secondes, en trois battements de paupières
         cendres();
-        if (t <= r + 80) {                                          // allongé, on cligne des yeux
+        voile = 1f - k(r + 46, r + 78);                             // la nuit paraît claire à des yeux qui s'ouvrent ; elle reprend sa couleur debout
+        if (t <= r + 46) {                                          // allongé, on cligne des yeux : le ciel, le haut de l'épave et son feu
             if (t == REVEIL + 1) {
                 son(CineSons.SOUFFLE_REVEIL, 1f, 1f);
             }
-            float[][] seq = {{r + 17, 1f}, {r + 26, 0.30f}, {r + 32, 1f}, {r + 37, 0.95f}, {r + 47, 0.12f}, {r + 54, 0.90f}, {r + 58, 0.85f}, {r + 72, 0f}};
+            float[][] seq = {{r, 1f}, {r + 7, 1f}, {r + 14, 0.20f}, {r + 19, 1f}, {r + 22, 0.95f}, {r + 29, 0.05f}, {r + 34, 0.75f}, {r + 37, 0.65f}, {r + 44, 0f}};
             for (int i = 0; i < seq.length - 1; i++) {
                 if (t >= seq[i][0] && t < seq[i + 1][0]) {
                     noir = Mth.lerp((t - seq[i][0]) / (seq[i + 1][0] - seq[i][0]), seq[i][1], seq[i + 1][1]);
                 }
             }
-            if (t >= r + 72) {
+            if (t >= r + 44) {
                 noir = 0f;
             }
             orienter(reveil.x - dirPuits.x * 0.6, reveil.y + 0.22, reveil.z - dirPuits.z * 0.6,
-                    yawPuits + 6f * Mth.sin(t / 17f), -62f + 3f * Mth.sin(t / 11f), t == REVEIL ? 1f : 0.25f, t == REVEIL);
-        } else if (t <= r + 115) {                                  // on se relève
-            if (t == r + 81) {
+                    yawPuits + 6f * Mth.sin(t / 17f), COUCHE + 3f * Mth.sin(t / 11f), t == REVEIL ? 1f : 0.25f, t == REVEIL);
+        } else if (t <= r + 81) {                                  // on se relève
+            if (t == r + 47) {
                 son(CineSons.TISSU, 0.9f, 1f);
                 regarderLePuits(mc);
             }
-            float a = k(r + 81, r + 112);
+            float a = k(r + 47, r + 78);
             orienter(reveil.x - dirPuits.x * 0.6 * (1 - a), Mth.lerp(a, reveil.y + 0.22, reveil.y + OEIL),
-                    reveil.z - dirPuits.z * 0.6 * (1 - a), yawPuits, Mth.lerp(a, -62f, -3f), 0.5f, false);
-        } else if (t <= r + 180) {                                  // debout, par ses yeux : l'épave qui brûle, le titre
-            if (t == r + 116) {
+                    reveil.z - dirPuits.z * 0.6 * (1 - a), yawPuits, Mth.lerp(a, COUCHE, -3f), 0.5f, false);
+        } else if (t <= r + 146) {                                  // debout, par ses yeux : l'épave qui brûle, le titre
+            if (t == r + 82) {
                 son(CineSons.CARILLON_TITRE, 1f, 1f);
             }
-            titre = t < r + 135 ? k(r + 116, r + 135) : 1f - k(r + 160, r + 176);
-            float balaye = Mth.lerp(k(r + 116, r + 178), -18f, 14f);
+            titre = t < r + 101 ? k(r + 82, r + 101) : 1f - k(r + 126, r + 142);
+            float balaye = Mth.lerp(k(r + 82, r + 144), -18f, 14f);
             orienter(reveil.x, reveil.y + OEIL, reveil.z, yawPuits + balaye, 3f, 0.15f, false);
-            if (t >= r + 165) {
-                noir = k(r + 165, r + 179);
+            if (t >= r + 131) {
+                noir = k(r + 131, r + 145);
             }
         } else {                                                    // retour à nos yeux
-            if (t == r + 181) {
+            if (t == r + 147) {
                 titre = 0f;
                 regarderLePuits(mc);
             }
             Vec3 yeux = mc.player.getEyePosition();
             orienter(yeux.x, yeux.y, yeux.z, mc.player.getYRot(), mc.player.getXRot(), 1f, true);
-            noir = 1f - k(r + 181, r + 205);
+            noir = 1f - k(r + 147, r + 171);
             if (t >= FIN) {
                 finir();
             }
@@ -2052,7 +2073,7 @@ public final class Cinematique {
             if (PlateauRendu.phares > 0.02f) {
                 CineLumiere.lampe(xt + T + NEZ + 5, 1.7, 0, 26f, 1f, 0.90f, 0.68f, 9f * PlateauRendu.phares, 1.2f);
             }
-            CineLumiere.lampe(xt + BOUT_X - 1.2, 0.9, 0, 3.4f, 1f, 0.14f, 0.07f, 0.9f, 0.8f);        // feux rouges de queue : les plus proches seulement
+            CineLumiere.lampe(xt + BOUT_X - 1.2, 0.9, 0, 3.4f, 1f, 0.22f, 0.13f, 0.20f, 1.2f);       // feux rouges de queue : à peine une teinte sur les plus proches
             CineLumiere.cuites();
             // les lampes du quai les plus proches de la caméra ; chacune garde sa place dans la liste
             double x = cam == null ? 0 : cam.getX() - sx;
@@ -2190,6 +2211,9 @@ public final class Cinematique {
         Minecraft mc = Minecraft.getInstance();
         int w = g.guiWidth(), h = g.guiHeight();
         int bar = (int) (h * 0.11f * bandes);
+        if (voile > 0.004f) {                                       // éclaircit les noirs, plus en haut (le ciel) qu'en bas
+            g.fillGradient(0, 0, w, h, (int) (voile * 105) << 24 | 0x3D5580, (int) (voile * 38) << 24 | 0x3D5580);
+        }
         if (noir > 0.004f) {
             g.fill(0, 0, w, h, ((int) (Mth.clamp(noir, 0f, 1f) * 255) << 24));
         }
