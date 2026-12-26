@@ -32,9 +32,9 @@
 	#surgir d'un coup, surtout dans une lunette ; false = comme avant.
 	zombies_fondu = false
 	#Images par seconde en ville (26/12) : les morceaux de carte entièrement cachés derrière des murs pleins ne sont plus envoyés à la carte
-	#graphique ; même image, et rien n'est caché à moins de 32 blocs. false = tout est envoyé, comme avant. À laisser à false tant que la preuve en jeu
-	#(ci_fps26_5.json) n'est pas faite. Un seul joueur peut le couper chez lui : /lumiere caches non.
-	morceaux_caches = false
+	#graphique ; même image (prouvé en jeu : ci_fps26_5.json, ci_fps26_6.json), et rien n'est caché à moins de 32 blocs. false = tout est envoyé, comme
+	#avant : à mettre si un bout de mur, de sol ou d'immeuble disparaît. Chez un seul joueur : /lumiere caches non.
+	morceaux_caches = true
 	#Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les
 	#plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se
 	#voit à travers ce qui devrait la cacher.

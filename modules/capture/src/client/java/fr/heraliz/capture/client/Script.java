@@ -77,7 +77,7 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"peindre": false}} : plus rien n'est peint, il reste le travail du fil de rendu ({@link SansPeinture}) ; {@code {"acoups": "nom", "secondes": 60}} : les
  *     images trop longues et leur cause ({@link Acoups}) ; {@code {"creations": "nom", "secondes": 15}} : qui crée de la mémoire ({@link Creations}) ;
  *     {@code {"verifier": "nom", "secondes": 4, "avant": ["caches"], "tourner": true}} : chaque image dessinée des deux façons et comparée ({@link Verifier}) ;
- *     {@code {"caches_allumes": true}} : murs qui cachent, éteints par défaut ; {@code {"exiger_caches": 20}} : arrête tout s'ils cachent moins de morceaux ;
+ *     {@code {"caches_allumes": true}} : murs qui cachent, quel que soit le réglage du serveur ; {@code {"exiger_caches": 20}} : arrête tout s'ils cachent moins de morceaux ;
  *     {@code {"caches": "nom"}} : morceaux de carte laissés de côté derrière des murs, et durée du dernier calcul ;
  *     {@code {"illimite": true}} : sans la limite d'images par seconde du profil graphique ;
  *     {@code {"envois": "nom"}} : ce qu'une image envoie à la carte graphique, et pour quoi ({@link Envois}) ; {@code {"fenetre": [960, 540]}} : taille de la
@@ -427,7 +427,7 @@ public final class Script {
                     o.has("tourner") && o.get("tourner").getAsBoolean(), o.has("neuf_dabord") && o.get("neuf_dabord").getAsBoolean(),
                     o.has("routes_libres") && o.get("routes_libres").getAsBoolean(), s -> journal(mc, s));
         } else if (o.has("caches_allumes")) {
-            // murs qui cachent, quel que soit le réglage du serveur (éteint par défaut) ; ensuite « basculer » : ["caches"] les coupe
+            // murs qui cachent, quel que soit le réglage du serveur ; ensuite « basculer » : ["caches"] les coupe
             Cacher.caches = o.get("caches_allumes").getAsBoolean();
             Cacher.bascules(List.of());
         } else if (o.has("exiger_caches")) {

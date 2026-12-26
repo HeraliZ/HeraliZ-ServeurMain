@@ -66,5 +66,6 @@ complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
 | À bord d'un véhicule : montrer la vie et la faim (cachées à l'ouverture : environ 1 ms de plus par image, mesuré sans carte graphique) | `jauges_a_bord = true`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | Monter en voiture au clic droit, arme en main | `monter_arme_en_main = true`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | Cacher aux ennemis l'icône « micro coupé » sur la carte | `noms_carte = "CLAN"`, dans `heraliz_affichage-server.toml`, puis redémarrage |
+| En ville, un bout de mur, de sol ou d'immeuble disparaît | `morceaux_caches = false`, dans `heraliz_affichage-server.toml`, puis redémarrage ; chez un seul joueur, tout de suite : `/lumiere caches non` |
 | Une foule s'affiche mal (tenue qui disparaît ou clignote) | `foule_groupee = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | Revenir à l'ancienne carte | `docs/NOUVELLE_CARTE.md`, section 8 (elle est mise de côté, jamais effacée) |
