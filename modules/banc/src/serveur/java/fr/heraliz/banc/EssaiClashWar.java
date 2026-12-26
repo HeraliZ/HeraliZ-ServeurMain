@@ -299,11 +299,12 @@ public final class EssaiClashWar {
             attendre(10);
             puis("à terre (3)", 5, () -> true, () -> {
                 ServerPlayer p = j(aTerre);
+                // à terre, il est aussi en combat (premier refus) ; le combat fini, il reste refusé
+                CombatTag.effacer(p.getUUID());
                 verif("refus : un joueur à terre ne peut pas entrer", ATerre.aTerre(p) && Coffre.refus(p) == Coffre.Refus.A_TERRE,
                         "à terre " + ATerre.aTerre(p) + ", refus " + Coffre.refus(p) + ", vie " + p.getHealth());
                 verif("refus : un joueur en combat ne peut pas entrer", Coffre.refus(j(combat)) == Coffre.Refus.COMBAT, String.valueOf(Coffre.refus(j(combat))));
                 ATerre.relever(p);
-                CombatTag.effacer(p.getUUID());
                 CombatTag.effacer(combat);
             });
             attendre(20);
@@ -620,6 +621,8 @@ public final class EssaiClashWar {
         }
 
         private void choix() {
+            // le vrai joueur choisit en dernier : son écran reste ouvert le temps d'une photo
+            if (ticks == 90 && vraiJoueur != null && partie.contient(vraiJoueur)) ChoixService.choisir(j(vraiJoueur), "clashwar_assaut");
             if (ticks != 10 && ticks != 20) return;
             String[] kits = {"clashwar_sniper", "clashwar_sniper", "clashwar_pompe", "clashwar_assaut"};
             for (Equipe e : partie.equipes()) {
@@ -628,6 +631,10 @@ public final class EssaiClashWar {
                     // le tireur de l'essai des balles prend un fusil d'assaut
                     boolean tireur = e == gagnants() && k == 0;
                     String kit = tireur ? "clashwar_assaut" : kits[Math.min(k, kits.length - 1)];
+                    if (u.equals(vraiJoueur)) {
+                        k++;
+                        continue;
+                    }
                     if (ticks == 10) ChoixService.choisir(j(u), kit);
                     else if (ChoixService.choixDe(u) == null) ChoixService.choisir(j(u), "clashwar_smg");
                     k++;
@@ -963,12 +970,12 @@ public final class EssaiClashWar {
         Map<String, String> m = new TreeMap<>();
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             ItemStack s = p.getInventory().getItem(i);
-            if (!s.isEmpty()) m.put("case " + i, s.save(new CompoundTag()).toString());
+            if (!s.isEmpty()) m.put("case " + i, objet(s));
         }
         CuriosApi.getCuriosInventory(p).ifPresent(h -> h.getCurios().forEach((id, sh) -> {
             for (int i = 0; i < sh.getStacks().getSlots(); i++) {
                 ItemStack s = sh.getStacks().getStackInSlot(i);
-                if (!s.isEmpty()) m.put("accessoire " + id + " " + i, s.save(new CompoundTag()).toString());
+                if (!s.isEmpty()) m.put("accessoire " + id + " " + i, objet(s));
             }
         }));
         m.put("niveau", p.experienceLevel + " et " + Math.round(p.experienceProgress * 100) + " %");
@@ -978,6 +985,15 @@ public final class EssaiClashWar {
         m.put("x", String.format(Locale.ROOT, "%.2f", p.getX()));
         m.put("z", String.format(Locale.ROOT, "%.2f", p.getZ()));
         return m;
+    }
+
+    /** L'objet et ses données, sans le numéro que l'anticheat pose sur les objets d'un vrai joueur (il peut venir après la photo d'avant). */
+    private static String objet(ItemStack s) {
+        CompoundTag t = s.save(new CompoundTag());
+        CompoundTag tag = t.getCompound("tag");
+        for (String k : List.copyOf(tag.getAllKeys())) if (k.startsWith("spart")) tag.remove(k);
+        if (tag.isEmpty()) t.remove("tag");
+        return t.toString();
     }
 
     private static List<Object[]> accessoires;
