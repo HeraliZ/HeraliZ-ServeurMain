@@ -328,10 +328,13 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   `fumeeDeFeu`, `Traces.brulure`. Une fumée cachée derrière une autre n'est pas dessinée. Au plus 2 500 faces de près et 600 de loin par appareil (les générateurs s'arrêtent au-delà). Après tout
   changement de la nuée ou de l'écran de fumée : `opacite.py <dossier>` (0 cas moins opaque exigé : il cache des joueurs) et l'aperçu par le vrai programme `effets_apercu.py`.
   Une bombe passe par l'explosion de Minecraft (dégâts, recul) : son image et son bruit sont sautés chez le joueur (`ExplosionFrappeMixin`), donc envoyer l'impact AVANT l'explosion.
+  Dans la fumée, le brouillard (`CloudFog`) prend le relais des bouffées : il doit être fermé avant qu'elles s'éteignent (`FERME`). Un joueur en survie y est aussi aveuglé
+  (`smokeBlinds`), sauf derrière un mur ou à l'abri dans une base : juger la vue en survie, jamais seulement en spectateur.
   Écran de fumée et gaz : au-delà d'environ un écran et demi peint, dessinés en demi-taille (`client/gpu/DemiEcran`, `fumee_demi` de `heraliz_affichage-server.toml`), puis reposés
   d'après la profondeur ; prévu pour l'explosion de la cinématique et l'épave, pas branché. Contrôle des bords : `gl.py` (`demi`), essai `ci_fumee_demi.json`.
-  `/appareils carte|fumee|modeles|leurres|demi|anciennes|compte|figer oui|non` (chez un joueur ; sauf `carte`, seulement en créatif ou en spectateur ; `anciennes` : les fumées
-  d'avant le 26/12, `compte` : ce que la nuée envoie, au journal ; `figer` : tout s'arrête net, pour comparer deux dessins du même instant, essai `ci_fumee_fige.json`) :
+  `/appareils carte|fumee|modeles|leurres|demi|anciennes|compte|figer|anneau oui|non` (chez un joueur ; sauf `carte`, seulement en créatif ou en spectateur ; `anciennes` : les fumées
+  d'avant le 26/12, `compte` : ce que la nuée envoie, au journal ; `figer` : tout s'arrête net, pour comparer deux dessins du même instant, essai `ci_fumee_fige.json` ;
+  `anneau` : le brouillard de la fumée d'avant le 26/12 au soir, qui laissait voir à treize blocs à cinq blocs du centre, essai `ci_fumee_anneau.json`) :
   ancien dessin par le processeur, ou mesure avec et sans ; essais : `ci_helico_1.json`, `ci_helico_2.json`, `ci_frappes_2.json` (photos), `ci_frappes_3.json` (durées), `ci_ecran.json` (fumée et gaz de près), `ci_fumee_ancienne.json`
   (ancienne fumée contre nouvelle, même partie, même machine : seule comparaison sûre).
 - **Carte M** : tous les joueurs de la carte voient l'hélicoptère en direct (pictogramme vu de dessus, tourné dans son

@@ -17,7 +17,7 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 public final class Reglage {
     /** Appareils dessinés par la carte graphique (sinon : par le processeur, comme avant). */
     public static boolean carte = true;
-    private static boolean fumee = true, modeles = true, leurres = true, demi = true, anciennes, compte, fige;
+    private static boolean fumee = true, modeles = true, leurres = true, demi = true, anciennes, compte, fige, anneau;
 
     private Reglage() {
     }
@@ -50,6 +50,11 @@ public final class Reglage {
         return fige && essai();
     }
 
+    /** Brouillard de l'écran de fumée d'avant sa correction, qui laissait voir loin à cinq blocs du centre : pour comparer. Jamais pour qui joue. */
+    public static boolean anneau() {
+        return anneau && essai();
+    }
+
     /** Écrire au journal du jeu ce que la nuée envoie à la carte graphique, toutes les deux secondes. */
     public static boolean compte() {
         return compte && essai();
@@ -67,7 +72,7 @@ public final class Reglage {
 
     public static void commandes(RegisterClientCommandsEvent e) {
         LiteralArgumentBuilder<CommandSourceStack> c = Commands.literal("appareils").executes(x -> dire(x.getSource()));
-        for (String quoi : new String[]{"carte", "fumee", "modeles", "leurres", "demi", "anciennes", "compte", "figer"}) {
+        for (String quoi : new String[]{"carte", "fumee", "modeles", "leurres", "demi", "anciennes", "compte", "figer", "anneau"}) {
             LiteralArgumentBuilder<CommandSourceStack> q = Commands.literal(quoi).requires(x -> quoi.equals("carte") || essai());
             for (boolean oui : new boolean[]{true, false}) {
                 q.then(Commands.literal(oui ? "oui" : "non").executes(x -> {
@@ -78,6 +83,7 @@ public final class Reglage {
                     else if (quoi.equals("demi")) demi = oui;
                     else if (quoi.equals("anciennes")) anciennes = oui;
                     else if (quoi.equals("figer")) fige = oui;
+                    else if (quoi.equals("anneau")) anneau = oui;
                     else compte = oui;
                     return dire(x.getSource());
                 }));

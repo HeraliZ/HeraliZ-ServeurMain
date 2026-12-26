@@ -1,0 +1,808 @@
+{
+ "_lisez_moi": [
+  "Écran de fumée (26/12), l'anneau : à cinq blocs du centre d'un nuage, les bouffées étaient éteintes et le brouillard pas encore fermé. Un nuage seul, cinq soldats à 4, 6, 8, 10 et 13 blocs de l'œil, avant et après au même instant (« figer »), à 4,7 / 5 / 5,3 / 6 / 8,5 blocs du centre ; durées à 5, 5,3 et 8,5 blocs.",
+  "Puis la vraie vue d'un joueur en survie : aveuglé par la fumée, et derrière un muret qui l'en protège (c'est là que l'anneau servait).",
+  "Enfin la demi-taille contre le plein, au même instant : jour, fenêtre redimensionnée, arme en main (interface affichée), nuit, lunettes de vision nocturne. Environ quatre minutes."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "vue": 6,
+  "largeur": 1280,
+  "taille": "1280x720",
+  "lot": "ile_24dec",
+  "reglages": {
+   "heraliz_affichage-server.toml": {
+    "fumee_demi": "true"
+   }
+  }
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 72.5 90 -976.5 180 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "commande": "appareils compte oui"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 340
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 77 -1011.5 run tag @e[type=airstrike:effect_cloud,nbt={Kind:0},sort=nearest,limit=1] add garde"
+  },
+  {
+   "console": "execute as @e[type=airstrike:effect_cloud] run data merge entity @s {Duration:9000}"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud,tag=!garde]"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud,tag=!garde]"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand,tag=essai_anneau]"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.88 ~ ~1.17 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.45 ~ ~-1.12 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~-3.3 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~2.08 ~ ~-5.08 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~5.29 ~ ~-7.18 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~4.7 positioned over motion_blocking run tp @j ~ ~0.1 ~ 180 0"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils anneau oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "anneau_47_avant"
+  },
+  {
+   "commande": "appareils anneau non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "anneau_47_apres"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand,tag=essai_anneau]"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.88 ~ ~1.47 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.45 ~ ~-0.82 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~-3 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~2.08 ~ ~-4.78 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~5.29 ~ ~-6.88 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~5 positioned over motion_blocking run tp @j ~ ~0.1 ~ 180 0"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils anneau oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "anneau_50_avant"
+  },
+  {
+   "commande": "appareils anneau non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "anneau_50_apres"
+  },
+  {
+   "commande": "appareils anneau oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_50_avant_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils anneau non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_50_apres_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils anneau oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_50_avant_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils anneau non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_50_apres_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand,tag=essai_anneau]"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.88 ~ ~1.77 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.45 ~ ~-0.52 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~-2.7 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~2.08 ~ ~-4.48 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~5.29 ~ ~-6.58 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~5.3 positioned over motion_blocking run tp @j ~ ~0.1 ~ 180 0"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils anneau oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "anneau_53_avant"
+  },
+  {
+   "commande": "appareils anneau non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "anneau_53_apres"
+  },
+  {
+   "commande": "appareils anneau oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_53_avant_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils anneau non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_53_apres_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils anneau oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_53_avant_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils anneau non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_53_apres_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand,tag=essai_anneau]"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.88 ~ ~2.47 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.45 ~ ~0.18 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~-2 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~2.08 ~ ~-3.78 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~5.29 ~ ~-5.88 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~6 positioned over motion_blocking run tp @j ~ ~0.1 ~ 180 0"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils anneau oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "anneau_60_avant"
+  },
+  {
+   "commande": "appareils anneau non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "anneau_60_apres"
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand,tag=essai_anneau]"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.88 ~ ~4.97 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.45 ~ ~2.68 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~0.5 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~2.08 ~ ~-1.28 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~5.29 ~ ~-3.38 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~8.5 positioned over motion_blocking run tp @j ~ ~0.1 ~ 180 0"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils anneau oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "anneau_85_avant"
+  },
+  {
+   "commande": "appareils anneau non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "anneau_85_apres"
+  },
+  {
+   "commande": "appareils anneau oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_85_avant_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils anneau non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_85_apres_1",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils anneau oui"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_85_avant_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils anneau non"
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "anneau_85_apres_2",
+   "secondes": 4
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand,tag=essai_anneau]"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.88 ~ ~1.47 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.45 ~ ~-0.82 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~-3 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~2.08 ~ ~-4.78 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~5.29 ~ ~-6.88 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~5 positioned over motion_blocking run tp @j ~ ~0.1 ~ 180 0"
+  },
+  {
+   "console": "effect give @j minecraft:resistance infinite 4 true"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "capture": "survie_aveugle"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~1 positioned over motion_blocking run fill ~ ~ ~ ~ ~2 ~ minecraft:stone_bricks"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "survie_derriere_muret"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~1 positioned over motion_blocking run fill ~ ~-1 ~ ~ ~-3 ~ minecraft:air"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand,tag=essai_anneau]"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.88 ~ ~1.47 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~-1.45 ~ ~-0.82 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~-3 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~2.08 ~ ~-4.78 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~5.29 ~ ~-6.88 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~0 ~ ~5 positioned over motion_blocking run tp @j ~ ~0.1 ~ 180 0"
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "commande": "appareils fumee non"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "capture": "anneau_50_sans_nuage"
+  },
+  {
+   "commande": "appareils fumee oui"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand,tag=essai_anneau]"
+  },
+  {
+   "attendre": 250
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 340
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 77 -1011.5 run tag @e[type=airstrike:effect_cloud,nbt={Kind:0},sort=nearest,limit=1] add garde"
+  },
+  {
+   "console": "execute as @e[type=airstrike:effect_cloud] run data merge entity @s {Duration:9000}"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~5.35 ~ ~1.63 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~3.18 ~ ~-1.45 positioned over motion_blocking run summon minecraft:armor_stand ~ ~ ~ {ShowArms:1b,NoGravity:1b,Tags:[\"essai_anneau\"],Pose:{RightArm:[270f,20f,0f]},HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}},{}],ArmorItems:[{id:\"minecraft:leather_boots\",Count:1b},{id:\"minecraft:leather_leggings\",Count:1b},{id:\"minecraft:leather_chestplate\",Count:1b},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~9 ~ ~0 positioned over motion_blocking run tp @j ~ ~0.1 ~ 90 0"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "commande": "appareils figer oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "jour_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "jour_demi"
+  },
+  {
+   "fenetre": [
+    961,
+    541
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fenetre_961_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fenetre_961_demi"
+  },
+  {
+   "fenetre": [
+    1280,
+    720
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fenetre_1280_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "fenetre_1280_demi"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunFireMode:\"AUTO\"}"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "arme_en_main_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "arme_en_main_demi"
+  },
+  {
+   "console": "cycle heure 23:30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "nuit_arme_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "nuit_arme_demi"
+  },
+  {
+   "console": "item replace entity @j armor.head with heraliz_armory:nocturne_hulotte_head{NvgDown:1b}"
+  },
+  {
+   "attendre": 90
+  },
+  {
+   "commande": "appareils demi non"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "nuit_lunettes_plein"
+  },
+  {
+   "commande": "appareils demi oui"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "nuit_lunettes_demi"
+  },
+  {
+   "console": "item replace entity @j armor.head with minecraft:air"
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "commande": "appareils figer non"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "execute at @e[type=airstrike:effect_cloud,tag=garde,limit=1] positioned ~2.5 ~ ~0 positioned over motion_blocking run tp @j ~ ~0.1 ~ 90 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "capture": "survie_arme_au_coeur"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand,tag=essai_anneau]"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "fin": true
+  }
+ ]
+}
