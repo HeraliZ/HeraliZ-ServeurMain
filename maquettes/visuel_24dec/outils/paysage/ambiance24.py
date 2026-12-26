@@ -108,6 +108,7 @@ class Etat:
         a = self.jour * 2 * math.pi
         self.dir_soleil = np.array((-math.sin(a), math.cos(a), 0.0))      # le soleil se lève à l'est (+x) : sin(a) < 0 le matin
         self.froid = froid                                                # 1 dans un biome froid
+        self.soir_permis = "S_LUEUR" in P                                 # lever et coucher aux couleurs franches (26/12)
 
     # ---------------------------------------------------------------------------------------------- carte de lumière
     def lumiere(self, scintille=1.5):
@@ -218,6 +219,14 @@ class Etat:
         self.ombre_nuage = mix(t("C_NUAGE_OMBRE"), P["GRIS_OMBRE"] * f, 0.85 * k) * p
         self.halo = par_hauteur(max(0.0, s), P["HALO_HEURES"], P["C_HALO"]) / 255.0
         self.disque = par_hauteur(max(0.0, s), P["HALO_HEURES"], P["C_DISQUE"]) / 255.0
+        self.loin_nuage = self.clair_nuage
+        self.soir = (1 - self.nuit) * (1 - 0.85 * k) * (1 - self.pluie) * (1 - float(lisse(P["SOIR_FIN"], P["SOIR_DEBUT"], s))) if self.soir_permis else 0.0
+        if self.soir > 0:
+            q = lambda n: par_hauteur(max(0.0, s), P["SOIR_HEURES"], P[n]) / 255.0
+            self.halo, self.disque = mix(self.halo, q("S_LUEUR"), self.soir), mix(self.disque, q("S_DISQUE"), self.soir)
+            self.rose, self.anneau = q("S_ROSE"), q("S_ANNEAU")
+            self.clair_nuage, self.loin_nuage = mix(self.clair_nuage, q("S_NUAGE_PRES"), self.soir), mix(self.loin_nuage, q("S_NUAGE_LOIN"), self.soir)
+            self.ombre_nuage = mix(self.ombre_nuage, q("S_NUAGE_VENTRE"), 0.9 * self.soir)
         return (mix(haut * r, gh, 0.80 * k) * p, mix(milieu * r, mix(gh, gb, 0.55), 0.80 * k) * p, mix(bas, gb, 0.75 * k) * p, mix(bas_s, gb, 0.85 * k) * p)
 
     def bas_vers(self, bas, bas_s, x, z):
@@ -315,10 +324,15 @@ def _ciel_neuf(D, e, biome, vue, fog, ecart, tex_nuages, temps):
     v_anc = lisse(0.0, e.brume_ciel(vue), 16.0 + 15.5 * np.hypot(D[..., 0], D[..., 2]) / np.maximum(h, 1e-3))
     v = np.maximum(mix(1 / (1 + (h / ep) ** P["BRUME_FORME"]), v_anc, k), e.brume * v_anc)
     c = milieu + (haut - milieu) * lisse(0.12, 0.85, h)[..., None]
+    soir, vers = e.soir * (1 - ecart), D[..., 0] * np.sign(e.dir_soleil[0]) / np.maximum(np.hypot(D[..., 0], D[..., 2]), 1e-4)
+    cote = lisse(-0.35, 1.0, vers) ** 1.5
+    if soir > 0:                                                        # voile rose au-dessus de l'or, anneau rose dos au soleil
+        c = c + (e.rose - c) * (soir * 0.85 * cote * (1 - lisse(0.16, 0.62, h)))[..., None]
+        c = c + (e.anneau - c) * (soir * 0.60 * lisse(0.1, 1.0, -vers) * (1 - lisse(0.14, 0.46, h)))[..., None]
     c = c + (e.bas_vers(bas, bas_s, D[..., 0], D[..., 2]) - c) * v[..., None]
     mu = np.clip(D @ e.dir_soleil, 0, 1)                                # lueur du soleil : une large, une serrée
     f = (1 - e.nuit) * (1 - 0.85 * e.nuages) * (1 - e.pluie) * (1 - ecart)
-    c = c + (e.halo - 0.55 * c) * np.clip(f * (0.30 * mu ** 5 + 0.42 * mu ** 40), 0, 1)[..., None]
+    c = c + (e.halo - (0.55 + 0.45 * soir) * c) * np.clip(f * (0.30 * mu ** 5 + 0.42 * mu ** 40), 0, 1)[..., None]
     ras = lisse(0.015, 0.17, h)
     c = fog + (c - fog) * ras[..., None]
     if tex_nuages is not None:                                          # une seule lecture d'image par point de l'écran
@@ -327,7 +341,8 @@ def _ciel_neuf(D, e, biome, vue, fog, ecart, tex_nuages, temps):
         p = _lire(np.pad(tex_nuages, ((1, 1), (1, 1), (0, 0)), mode="wrap"), ((D[..., 0] * q + t + 0.13) % 1.0) * n + 1, ((D[..., 2] * q + t * 0.25 + 0.41) % 1.0) * n + 1)
         s = mix(P["NUAGES_CLAIR"], P["NUAGES_COUVERT"], e.nuages)
         a = lisse(s, s + mix(P["BORD_CLAIR"], P["BORD_COUVERT"], e.nuages), p[..., 0]) * mix(0.86, 0.94, e.nuages) * (1 - e.nuit) * (1 - ecart) * lisse(0.13 * ep, 0.9 * ep, h) * ras * (1 - e.brume)
-        c = c + (e.ombre_nuage + (e.clair_nuage - e.ombre_nuage) * p[..., 1:2] - c) * a[..., None]
+        nuage = e.loin_nuage + (e.clair_nuage - e.loin_nuage) * np.clip(0.7 * mu ** 3 + 0.5 * cote, 0, 1)[..., None]
+        c = c + (e.ombre_nuage + (nuage - e.ombre_nuage) * p[..., 1:2] - c) * a[..., None]
     return c
 
 
