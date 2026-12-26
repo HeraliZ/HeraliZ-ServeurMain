@@ -111,8 +111,9 @@ def spawn_1():
     # achats : une boisson au Doyen ou un bandage à Jacqueline (le premier article de l'étal), puis vendre à Mila
     l += pnj("", -72.5, 20.5, ["ce que tu vends"], "v40_achat_soin") + [{"clic": [425, 470]}, a(20), photo("v41_achat_quantite"), {"widgets": True}, {"bouton": "confirmer"}, a(30),
          photo("v42_achat_fait")] + FERMER + [{"etat": "après l'achat"}]
-    l += [c("bourse donner @j 250"), c("give @j heraliz_composants:ferraille 6"), a(20)] + pnj("", -84.5, 20.5, ["vendre"], "v43_mila") + [a(30), photo("v44_mila_vendre"),
-         {"widgets": True}, {"bouton": "tout"}, a(40), photo("v45_mila_vendu")] + FERMER + [{"etat": "après la vente à Mila"}]
+    l += [c("bourse donner @j 250"), c("give @j heraliz_composants:ferraille 6"), a(20)] + pnj("", -84.5, 20.5, ["vendre"], "v43_mila") + [c("give @j heraliz_armory:ranger_head"), c("give @j heraliz_armory:gardien_vest"), a(20), photo("v44_mila_vendre"),
+         {"bouton": "tout"}, a(30), photo("v44b_demande"), {"widgets": True}, {"bouton": "les garder"}, a(40), {"etat": "vendu sans les vêtements"},
+         {"bouton": "tout"}, a(30), photo("v44c_demande_seule"), {"widgets": True}, {"bouton": "tout vendre"}, a(40), photo("v45_mila_vendu")] + FERMER + [{"etat": "après la vente à Mila"}]
     # caisses : sans clé, puis une clé de vote
     l += aller(-65.5, 265, -5.2, 180, 15, 30, SPAWN) + [{"viser_bloc": "heralizcrates:", "rayon": 5}, a(4), CLIC, a(50), photo("v50_caisse_sans_cle"), {"widgets": True}] + FERMER
     l += [c("heraliz givekey @j vote 1"), a(30), {"viser_bloc": "heralizcrates:", "rayon": 5}, a(4), CLIC, {"attendre_ecran": "CaseOpenScreen", "max": 80}, a(20), photo("v51_caisse_vote"),

@@ -612,5 +612,9 @@
   "gui.heraliz_quetes.aide_staff.invite": "Your problem…",
   "gui.heraliz_quetes.aide_staff.envoyer": "Send",
   "gui.heraliz_quetes.aide_staff.quitter": "Leave tutorial",
-  "gui.heraliz_quetes.aide_staff.quitter_sur": "Sure? Leave"
+  "gui.heraliz_quetes.aide_staff.quitter_sur": "Sure? Leave",
+  "gui.heraliz_quetes.demande.question": "Sell your clothes and weapons too?",
+  "gui.heraliz_quetes.demande.nombre": "Clothes and weapons in this sale: %s",
+  "gui.heraliz_quetes.demande.garder": "Keep them, sell the rest · %s herals",
+  "gui.heraliz_quetes.demande.tout": "Sell everything · %s herals"
 }

@@ -60,6 +60,18 @@ final class Vie {
         List<ItemStack> l = new ArrayList<>();
         for (int i = 0; i < inv.getContainerSize(); i++) l.add(inv.getItem(i));
         journal.accept("etat " + nom + " sur lui : " + objets(l));
+        List<ItemStack> porte = new ArrayList<>(inv.armor);
+        try {                                                      // et les emplacements de Curios (gilet, gants, genouillères, visage, sac)
+            Object acces = Class.forName("top.theillusivec4.curios.api.CuriosApi").getMethod("getCuriosInventory", net.minecraft.world.entity.LivingEntity.class).invoke(null, mc.player);
+            Object curios = ((net.minecraftforge.common.util.LazyOptional<?>) acces).resolve().orElse(null);
+            if (curios != null) {
+                var h = (net.minecraftforge.items.IItemHandler) Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler").getMethod("getEquippedCurios").invoke(curios);
+                for (int i = 0; i < h.getSlots(); i++) porte.add(h.getStackInSlot(i));
+            }
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            journal.accept("etat " + nom + " : Curios illisible (" + ex + ")");
+        }
+        journal.accept("etat " + nom + " porté : " + objets(porte));
     }
 
     /** Lumière à la tête du joueur, et les lampes à 7 blocs dont la lumière n'est pas arrivée jusqu'au jeu (pièce noire, lampe pourtant allumée). */

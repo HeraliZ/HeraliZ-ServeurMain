@@ -73,6 +73,9 @@ public final class EcranMarchand extends Screen {
     /** Pastilles de quantité et leur valeur (-1 : Max). */
     private final List<HzButton> rapides = new ArrayList<>();
     private final List<Integer> rapidesN = new ArrayList<>();
+    /** « Vendre aussi tes vêtements et tes armes ? » (26/12), posée par le serveur ; null : fermée. */
+    private Reseau.DemandeVente demande;
+    private static final int DEM_H = 128;
     /** Panneau ouvert ou fermé pendant un clic : boutons refaits juste après lui (jamais pendant le parcours des boutons). */
     private boolean refaireApres;
 
@@ -114,6 +117,20 @@ public final class EcranMarchand extends Screen {
         mc.setScreen(new EcranMarchand(m));
     }
 
+    /** Le serveur demande avant de vendre la tenue et les armes. */
+    static void demander(Reseau.DemandeVente m) {
+        if (!(Minecraft.getInstance().screen instanceof EcranMarchand e) || e.b.entite() != m.entite() || e.enAchat != null) return;
+        e.demande = m;
+        e.ticksAchat = 0;
+        e.aRefaire = true;
+        SonsUi.clic(0.5F);
+    }
+
+    /** Un panneau est ouvert par-dessus l'étal : rien d'autre ne se clique. */
+    private boolean panneau() {
+        return enAchat != null || demande != null;
+    }
+
     private static int couleur(int rarete) {
         return rarete < 0 || rarete >= RARETES.length ? Ui.TEXT : RARETES[rarete];
     }
@@ -133,6 +150,10 @@ public final class EcranMarchand extends Screen {
         rapidesN.clear();
         if (enAchat != null) {
             initAchat();   // panneau d'achat ouvert : seulement ses boutons (les onglets reviennent à sa fermeture)
+            return;
+        }
+        if (demande != null) {
+            initDemande();
             return;
         }
         if (onglets()) {
@@ -203,7 +224,50 @@ public final class EcranMarchand extends Screen {
             ticksAchat++;
             if (champQuantite != null) champQuantite.tick();
             majAchat();
+        } else if (demande != null && ++ticksAchat == CONF_ARMEMENT && confirmer != null) {
+            confirmer.active = true;                               // un double clic sur « Tout vendre » ne répond pas à la question
         }
+    }
+
+    // ------------------------------------------------------------------ « Vendre aussi tes vêtements et tes armes ? » (26/12)
+    private int demY() {
+        return py + (ph - DEM_H) / 2;
+    }
+
+    /** Garder d'abord (bouton en or), tout vendre ensuite, annuler ; sans rien d'autre à vendre, le premier disparaît. */
+    private void initDemande() {
+        int x0 = confX() + 14, y = demY() + DEM_H - 72, w = CONF_L - 28;
+        if (demande.reste() > 0) {
+            addRenderableWidget(new HzButton(x0, y, w, 18, Component.literal(TexteClient.tr("gui.heraliz_quetes.demande.garder", Ui.nombre(demande.reste()))), Ui.OR,
+                    () -> repondre(Reseau.VENTE_SAUF_TENUE)).look(HzButton.Look.PRIMARY));
+        }
+        confirmer = addRenderableWidget(new HzButton(x0, y + 22, w, 18, Component.literal(TexteClient.tr("gui.heraliz_quetes.demande.tout", Ui.nombre(demande.tout()))), Ui.OR,
+                () -> repondre(Reseau.VENTE_TOUT_OUI)));
+        confirmer.active = ticksAchat >= CONF_ARMEMENT;
+        addRenderableWidget(new HzButton(x0, y + 44, w, 16, Component.literal(TexteClient.tr("gui.heraliz_quetes.achat.annuler")), Ui.OR, this::fermerDemande));
+    }
+
+    private void repondre(int mode) {
+        Reseau.CANAL.sendToServer(new Reseau.Vente(b.entite(), demande.cases(), mode));
+        choisies.clear();
+        fermerDemande();
+    }
+
+    private void fermerDemande() {
+        demande = null;
+        refaireApres = true;
+    }
+
+    private void panneauDemande(GuiGraphics g, Font f) {
+        int x0 = confX(), y0 = demY();
+        g.fill(0, 0, width, height, Ui.argb(Ui.VERRE, 160));
+        Ui.glass(g, x0, y0, CONF_L, DEM_H, 252);
+        g.fill(x0 + 2, y0 + 1, x0 + CONF_L - 2, y0 + 2, Ui.argb(Ui.OR, 200));
+        Ui.titre(g, f, TexteClient.tr("gui.heraliz_quetes.marchand.tout"), x0 + 14, y0 + 7);
+        Ui.hairline(g, x0 + 14, x0 + CONF_L - 14, y0 + 25, 0xFFFFFF, 30, false, true);
+        g.drawString(f, Ui.lit(Ui.ellipsis(f, TexteClient.tr("gui.heraliz_quetes.demande.question"), Ui.BOLD, CONF_L - 28), Ui.BOLD), x0 + 14, y0 + 31, Ui.argb(Ui.TEXT, 255), false);
+        g.drawString(f, Ui.lit(Ui.ellipsis(f, TexteClient.tr("gui.heraliz_quetes.demande.nombre", demande.nombre()), Ui.SMALL, CONF_L - 28), Ui.SMALL), x0 + 14, y0 + 43,
+                Ui.argb(Ui.MUTED, 255), false);
     }
 
     // ------------------------------------------------------------------ panneau de confirmation d'un achat (19/11)
@@ -352,6 +416,11 @@ public final class EcranMarchand extends Screen {
             refaire();
             return pris;
         }
+        if (demande != null && key == GLFW.GLFW_KEY_ESCAPE) {
+            fermerDemande();
+            refaire();
+            return true;
+        }
         return super.keyPressed(key, scan, mods);
     }
 
@@ -384,7 +453,7 @@ public final class EcranMarchand extends Screen {
 
     private void vendre() {
         if (choisies.isEmpty()) return;
-        Reseau.CANAL.sendToServer(new Reseau.Vente(b.entite(), new ArrayList<>(choisies)));
+        Reseau.CANAL.sendToServer(new Reseau.Vente(b.entite(), new ArrayList<>(choisies), Reseau.VENTE_CHOIX));
         choisies.clear();
     }
 
@@ -395,7 +464,7 @@ public final class EcranMarchand extends Screen {
             if (b.prixSlots()[i] > 0 && !caseInv(i).isEmpty() && !(b.pointsSlots()[i] > 0 && b.raisonPoints() != 0)) l.add(i);
         }
         if (l.isEmpty()) return;
-        Reseau.CANAL.sendToServer(new Reseau.Vente(b.entite(), l));
+        Reseau.CANAL.sendToServer(new Reseau.Vente(b.entite(), l, Reseau.VENTE_TOUT));
         choisies.clear();
     }
 
@@ -447,14 +516,14 @@ public final class EcranMarchand extends Screen {
     // ------------------------------------------------------------------ souris
     @Override
     public boolean mouseClicked(double mx, double my, int bouton) {
-        if (bouton == 0 && enAchat == null && Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
+        if (bouton == 0 && !panneau() && Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
             SonsUi.clic(0.6F);
             onClose();
             return true;
         }
         boolean pris = super.mouseClicked(mx, my, bouton);
         refaire();
-        if (pris || enAchat != null) return true;   // panneau d'achat ouvert : rien d'autre ne se clique
+        if (pris || panneau()) return true;   // panneau ouvert : rien d'autre ne se clique
         if (ongletEchanges) {
             for (int n = 0; n < b.echanges().size(); n++) {
                 int[] c = posEchange(n);
@@ -501,6 +570,7 @@ public final class EcranMarchand extends Screen {
             if (d != 0) pas(d > 0 ? 1 : -1);   // molette : la quantité (Maj : 10)
             return true;
         }
+        if (demande != null) return true;
         if (ongletEchanges) {
             int max = Math.max(0, rangs(b.echanges().size(), COLS_E) * (CARTE_H + 8) - (ph - 76));
             defil = (int) Math.max(0, Math.min(max, defil - d * 26));
@@ -524,19 +594,21 @@ public final class EcranMarchand extends Screen {
         Ui.spacedRight(g, f, TexteClient.tr("gui.heraliz_quetes.marchand.solde"), Ui.SMALL, px + pw - 32, py + 28, Ui.argb(Ui.MUTED, 255), 0.6f);
         Ui.hairline(g, px + 18, px + pw - 18, py + 44, 0xFFFFFF, 30, false, true);
         // panneau d'achat ouvert : l'écran dessous ne réagit plus à la souris (ni survol ni infobulle)
-        int sx = enAchat != null ? -10000 : mx, sy = enAchat != null ? -10000 : my;
+        int sx = panneau() ? -10000 : mx, sy = panneau() ? -10000 : my;
         List<Component> bulle = ongletEchanges ? echanges(g, f, sx, sy) : b.rachat() ? rachat(g, f, sx, sy) : achat(g, f, sx, sy);
-        if (enAchat != null) {
+        if (panneau()) {
             // au-dessus des icônes des cartes (le jeu les dessine plus haut que les formes) : panneau et ses boutons décalés
             g.pose().pushPose();
             g.pose().translate(0, 0, CONF_Z);
-            bulle = panneauAchat(g, f, mx, my);
+            bulle = null;
+            if (enAchat != null) bulle = panneauAchat(g, f, mx, my);
+            else panneauDemande(g, f);
             super.render(g, mx, my, pt);
             g.pose().popPose();
         } else {
             super.render(g, mx, my, pt);
         }
-        Ui.croix(g, f, px + pw - 22, py + 8, enAchat == null && Ui.surCroix(mx, my, px + pw - 22, py + 8));
+        Ui.croix(g, f, px + pw - 22, py + 8, !panneau() && Ui.surCroix(mx, my, px + pw - 22, py + 8));
         if (bulle != null) Ui.tooltip(g, f, bulle, mx, my, Ui.OR);
     }
 

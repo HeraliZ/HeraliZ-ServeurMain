@@ -612,5 +612,9 @@
   "gui.heraliz_quetes.aide_staff.invite": "Твоя проблема…",
   "gui.heraliz_quetes.aide_staff.envoyer": "Отправить",
   "gui.heraliz_quetes.aide_staff.quitter": "Выйти",
-  "gui.heraliz_quetes.aide_staff.quitter_sur": "Точно выйти?"
+  "gui.heraliz_quetes.aide_staff.quitter_sur": "Точно выйти?",
+  "gui.heraliz_quetes.demande.question": "Продать также одежду и оружие?",
+  "gui.heraliz_quetes.demande.nombre": "Одежда и оружие в этой продаже: %s",
+  "gui.heraliz_quetes.demande.garder": "Оставить их, продать остальное · %s хералов",
+  "gui.heraliz_quetes.demande.tout": "Продать всё · %s хералов"
 }

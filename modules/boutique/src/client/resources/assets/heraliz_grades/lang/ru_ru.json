@@ -1239,5 +1239,6 @@
   "message.heraliz_grades.argent.rien": "Гералы дают задания и Мила, на спавне",
   "gui.heraliz_grades.warps.staff": "Персонал",
   "gui.heraliz_grades.warps.staff_seul": "Только для персонала",
-  "heraliz_grades.warp.staff": "персонал"
+  "heraliz_grades.warp.staff": "персонал",
+  "heraliz_grades.kit_depart.enfile": "На тебе стартовая одежда. В инвентаре: пистолет, патроны, бита, шина и немного еды."
 }

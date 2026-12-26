@@ -612,5 +612,9 @@
   "gui.heraliz_quetes.aide_staff.invite": "Ton problème…",
   "gui.heraliz_quetes.aide_staff.envoyer": "Envoyer",
   "gui.heraliz_quetes.aide_staff.quitter": "Quitter le tuto",
-  "gui.heraliz_quetes.aide_staff.quitter_sur": "Sûr ? Quitter"
+  "gui.heraliz_quetes.aide_staff.quitter_sur": "Sûr ? Quitter",
+  "gui.heraliz_quetes.demande.question": "Vendre aussi tes vêtements et tes armes ?",
+  "gui.heraliz_quetes.demande.nombre": "Vêtements et armes dans cette vente : %s",
+  "gui.heraliz_quetes.demande.garder": "Les garder, vendre le reste · %s hérals",
+  "gui.heraliz_quetes.demande.tout": "Tout vendre · %s hérals"
 }

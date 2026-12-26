@@ -1239,5 +1239,6 @@
   "message.heraliz_grades.argent.rien": "Quests and Mila pay herals, at spawn",
   "gui.heraliz_grades.warps.staff": "Staff",
   "gui.heraliz_grades.warps.staff_seul": "Staff only",
-  "heraliz_grades.warp.staff": "staff"
+  "heraliz_grades.warp.staff": "staff",
+  "heraliz_grades.kit_depart.enfile": "You are wearing your starter outfit. In your inventory: pistol, ammo, bat, splint and some food."
 }

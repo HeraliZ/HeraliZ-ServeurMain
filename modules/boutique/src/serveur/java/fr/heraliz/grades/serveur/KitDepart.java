@@ -8,6 +8,7 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,6 +20,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -77,6 +79,27 @@ final class KitDepart {
         objets = List.copyOf(l);
     }
 
+    private static Method siVide;
+    private static boolean cherche;
+
+    /** Pièce portée tout de suite (Armurerie, par réflexion) ; faux : à donner comme les autres objets. */
+    private static boolean enfiler(ServerPlayer p, ItemStack s) {
+        if (!cherche) {
+            cherche = true;
+            try {
+                siVide = Class.forName("fr.heraliz.armory.armor.Equiper").getMethod("siVide", LivingEntity.class, ItemStack.class);
+            } catch (ReflectiveOperationException | LinkageError ex) {
+                LOG.warn("[grades] kit de départ : tenue donnée dans l'inventaire, l'Armurerie ne l'enfile pas ({})", ex.toString());
+            }
+        }
+        try {
+            return siVide != null && Boolean.TRUE.equals(siVide.invoke(null, p, s));
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            LOG.error("[grades] kit de départ : pièce non enfilée", ex);
+            return false;
+        }
+    }
+
     private static CompoundTag donnees(ServerPlayer p) {
         CompoundTag root = p.getPersistentData();
         if (!root.contains(Player.PERSISTED_NBT_TAG)) root.put(Player.PERSISTED_NBT_TAG, new CompoundTag());
@@ -91,13 +114,19 @@ final class KitDepart {
             CompoundTag d = donnees(p);
             if (!d.getBoolean(CINE) || d.getBoolean(MARQUE)) continue;
             d.putBoolean(MARQUE, true);
+            boolean porte = false;
             for (ItemStack s : objets) {
                 ItemStack c = KitsServeur.exemplaire(s, "kit de départ");
-                fr.heraliz.crates.loot.PendingRewards.donner(p, c); // 02/11 : jamais au sol
+                // 26/12 (accord du propriétaire) : la tenue est enfilée, si la place est vide ; avant, elle remplissait la barre d'objets
+                if (enfiler(p, c)) porte = true;
+                else fr.heraliz.crates.loot.PendingRewards.donner(p, c); // 02/11 : jamais au sol
             }
             p.inventoryMenu.broadcastChanges();
-            p.sendSystemMessage(Component.translatableWithFallback("heraliz_grades.kit_depart.recu",
-                    "Tu as reçu ton kit de départ : tenue, pistolet, munitions, batte, attelle et de quoi manger."));
+            p.sendSystemMessage(porte
+                    ? Component.translatableWithFallback("heraliz_grades.kit_depart.enfile",
+                            "Tu portes ta tenue de départ. Dans ton inventaire : pistolet, munitions, batte, attelle et de quoi manger.")
+                    : Component.translatableWithFallback("heraliz_grades.kit_depart.recu",
+                            "Tu as reçu ton kit de départ : tenue, pistolet, munitions, batte, attelle et de quoi manger."));
         }
     }
 }

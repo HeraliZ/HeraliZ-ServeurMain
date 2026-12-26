@@ -1,5 +1,6 @@
 package fr.heraliz.armory.armor;
 
+import fr.heraliz.armory.item.PieceItem;
 import fr.heraliz.armory.suit.SuitRules;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,6 +24,22 @@ public final class Equiper {
             entity.setItemSlot(def.equipmentSlot(), stack);
         }
         return true;
+    }
+
+    /**
+     * Enfile cette pièce de l'Armurerie seulement si son emplacement existe et est vide (kit de départ, 26/12 ; lue par réflexion par HeraliZ Grades : ne pas
+     * renommer). Vrai : la pile est portée, elle ne doit être donnée nulle part ailleurs. Faux : rien n'a changé.
+     */
+    public static boolean siVide(LivingEntity entity, ItemStack stack) {
+        if (stack.getCount() != 1 || !(stack.getItem() instanceof PieceItem p)) return false;
+        PieceDef def = p.def();
+        if (def.curioSlot() != null) {
+            var place = CuriosApi.getCuriosInventory(entity).resolve().flatMap(inv -> inv.getStacksHandler(def.curioSlot()));
+            if (place.isEmpty() || place.get().getSlots() < 1 || !place.get().getStacks().getStackInSlot(0).isEmpty()) return false;
+        } else if (!entity.getItemBySlot(def.equipmentSlot()).isEmpty()) {
+            return false;
+        }
+        return piece(entity, def, stack);
     }
 
     /**

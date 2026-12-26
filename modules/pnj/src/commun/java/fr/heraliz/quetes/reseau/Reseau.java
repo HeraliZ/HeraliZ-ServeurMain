@@ -32,7 +32,7 @@ public final class Reseau {
     }
 
     /** 7 (Quêtes 1.11.0) : échanges (troc) et marchands créés en jeu. 9 (1.13.0) : aperçu du recycleur. 10 (1.14.0) : quêtes du jour. */
-    private static final String VERSION = "14";   // 14 (19/11) : achat avec quantité et prix confirmés ; 13 (03/11) : chat caché pendant la visite et le tutoriel ; 12 (28/10) : angle de la caméra des points de la visite du Guide ; 11 (26/10) : état de l'objet dans l'aperçu du recycleur
+    private static final String VERSION = "15";   // 15 (26/12) : « Tout vendre » demande pour les vêtements et les armes ; 14 (19/11) : achat avec quantité et prix confirmés ; 13 (03/11) : chat caché pendant la visite et le tutoriel ; 12 (28/10) : angle de la caméra des points de la visite du Guide ; 11 (26/10) : état de l'objet dans l'aperçu du recycleur
     public static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(new ResourceLocation(HeralizQuetes.MODID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -144,8 +144,18 @@ public final class Reseau {
     public record Troc(int entite, int index, int fois) {
     }
 
-    /** Vente des objets de ces cases de l'inventaire (joueur -> serveur). */
-    public record Vente(int entite, List<Integer> cases) {
+    /**
+     * Vente des objets de ces cases de l'inventaire (joueur -> serveur). Mode : {@link #VENTE_CHOIX} (cases choisies une à une), {@link #VENTE_TOUT} (« Tout
+     * vendre » : s'il y a des vêtements ou des armes dedans, le serveur demande d'abord, {@link DemandeVente}), {@link #VENTE_TOUT_OUI} (réponse : tout),
+     * {@link #VENTE_SAUF_TENUE} (réponse : tout sauf eux).
+     */
+    public record Vente(int entite, List<Integer> cases, int mode) {
+    }
+
+    public static final int VENTE_CHOIX = 0, VENTE_TOUT = 1, VENTE_TOUT_OUI = 2, VENTE_SAUF_TENUE = 3;
+
+    /** « Vendre aussi tes vêtements et tes armes ? » (serveur -> joueur, 26/12) : combien il y en a, le prix de tout, et celui du reste sans eux. */
+    public record DemandeVente(int entite, List<Integer> cases, int nombre, long tout, long reste) {
     }
 
     /**
@@ -266,6 +276,7 @@ public final class Reseau {
     public static final Crochet<Lueurs> LUEURS = new Crochet<>();
     public static final Crochet<Notif> NOTIF = new Crochet<>();
     public static final Crochet<Boutique> BOUTIQUE = new Crochet<>();
+    public static final Crochet<DemandeVente> DEMANDE_VENTE = new Crochet<>();
     public static final Crochet<Radio> RADIO = new Crochet<>();
     public static final Crochet<Presentation> PRESENTATION = new Crochet<>();
     public static final Crochet<Edition> EDITION = new Crochet<>();
@@ -333,13 +344,21 @@ public final class Reseau {
             int n = Math.min(m.cases().size(), CASES);
             b.writeVarInt(n);
             for (int i = 0; i < n; i++) b.writeVarInt(m.cases().get(i));
+            b.writeByte(m.mode());
         }, b -> {
             int e = b.readVarInt();
             int n = Math.min(b.readVarInt(), CASES);
             List<Integer> l = new ArrayList<>(n);
             for (int i = 0; i < n; i++) l.add(b.readVarInt());
-            return new Vente(e, l);
+            return new Vente(e, l, b.readByte());
         }, VENTE);
+        versJoueur(DemandeVente.class, (m, b) -> {
+            b.writeVarInt(m.entite());
+            b.writeCollection(m.cases(), FriendlyByteBuf::writeVarInt);
+            b.writeVarInt(m.nombre());
+            b.writeVarLong(m.tout());
+            b.writeVarLong(m.reste());
+        }, b -> new DemandeVente(b.readVarInt(), b.readCollection(ArrayList::new, FriendlyByteBuf::readVarInt), b.readVarInt(), b.readVarLong(), b.readVarLong()), DEMANDE_VENTE);
         versJoueur(Radio.class, (m, b) -> {
             m.nom().ecrire(b);
             b.writeNbt(m.apparence());
