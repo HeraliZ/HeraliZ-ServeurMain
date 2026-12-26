@@ -7,8 +7,10 @@
   "client": [
     "BordureCinematiqueMixin",
     "F4BloqueMixin",
+    "JaugesABordMixin",
     "LivingEntityTrainMixin",
     "LocalPlayerTrainMixin",
+    "MondeSousLaCarteMixin",
     "TaczAjustementTrainMixin",
     "TaczAnimationTrainMixin"
   ],

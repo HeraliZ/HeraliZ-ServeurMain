@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_armoire_cles"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_armoire_cles"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_armoire_cles"
+   "model": "heraliz_loot:block/conteneurs/t6_armoire_cles"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_armoire_cles"
+   "model": "heraliz_loot:block/conteneurs/t6_armoire_cles",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_armoire_cles",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_armoire_cles",
+   "y": 270
   }
  }
 }

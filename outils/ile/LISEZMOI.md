@@ -1,0 +1,119 @@
+# La nouvelle île : règles communes (24/12)
+
+Serveur Minecraft DayZ (Forge 1.20.1) : survie, loot, armes à feu, 100 à 150 joueurs. On refait TOUTE la carte de loot (4096 × 4096, x et z de -2048 à 2047,
+dernier bloc d'eau de la mer à y 62). `S=atelier` ; dossier commun : `$S/ile`. Rien n'est mis en ligne par vous.
+
+## Ce que veut le propriétaire (ses mots)
+« des vrais beaux bâtiments, vraiment différents, avec des intérieurs logiques » ; « assez grands, bien organisés ; dans les maisons t'as une chambre, une salle de bain,
+une cuisine » ; « des props à moitié tombés, des bureaux » ; « dans le bunker, une pièce avec les serveurs, une pièce avec des archives, des trucs qui sont tombés » ;
+« le plus clean possible, la plus belle logique possible » ; « une meilleure logique globale de construction ».
+Ajouté le 24/12 à 9 h : « garder les mêmes zones, oil rig, underwater lab, zones militaires » ; « remplir un peu plus la map de petites villes, de petits trucs qui se passent sur les
+routes, des petits sentiers avec des petits abris pour chasseurs, donner de la vie à la map, un maximum, mais laisser de la place pour que les gens puissent construire leur base » ; « dans un endroit de
+chasseur, un petit T5, un petit lot de T5, T4 » ; « te balader sur la plage et trouver un loot T3, T4 un peu random, que ce soit pas que du T1 ». Et : créer de nouveaux blocs, ou changer la texture de blocs
+qui ne servent pas, est permis : dites-moi celui qu'il vous faut (nom, à quoi il ressemble), il sera fait.
+Ajouté le 24/12 à 9 h 10 : « des bâtiments parfois avec le toit effondré, avec un trou dans le toit, des bâtiments avec différents problèmes ; un arbre tombé qui a cassé un bâtiment et qui rejoint
+2 bâtiments entre eux ; une ville avec beaucoup de buildings reliés entre eux par des arbres ou de la végétation ; faut se faire plaisir sur la beauté de la map ». Donc : environ UN bâtiment sur QUATRE est
+vraiment abîmé (option `o.get("degats", 0)` de 0 à 3 dans chaque bâtiment, ou variante dessinée) : pan de toit tombé dans l'étage du dessous avec ses gravats, mur ouvert sur une chambre, plancher effondré qui
+relie deux niveaux, incendie ancien, lierre et arbustes qui entrent. Toujours lisible, jouable et sans désordre : ce qui est tombé est par terre, dessous. Aides communes : `batiments/_degats.py`.
+Ce qu'il déteste : routes toutes droites, trottoir d'un seul côté, bâtiment posé dans un carré de terre ou un cran trop bas, façade avec quatre blocs différents ou en damier, toits
+orange, bleus ou verts, maisons toutes rouges avec du gris et du bois, canal relié à rien, palmiers avec une feuille posée dessus, tout ce qui fait « cheap ».
+Il aime : réaliste façon DayZ, couleurs franches mais sobres, propre, détaillé de près, jamais futuriste, jamais enfantin, pas de taches partout.
+
+## Méthode
+- Chacun écrit SEULEMENT dans ses fichiers : `batiments/<thème>_*.py` (aides : `batiments/_<thème>.py`), images dans `planches/<thème>/`. Ne modifiez pas `blocs.py`, `volume.py`,
+  `registre.py`, `plan.py` : dites-moi ce qui manque ou ne va pas (je corrige dans la minute). Pas de git : je range tout dans le dépôt.
+- `. $S/ville/env.sh` (Python avec numpy et numba : `$PY`). Au plus 1 calcul lourd à la fois par équipe (4 cœurs pour tout le monde). Aucune commande de plus de 2 minutes.
+- Aperçu (prêt, 5 à 7 s) : `cd $S/ile ; $PY apercu.py batiments/<fichier>.py <nom>` (dehors, plan de chaque étage, vues dans les pièces, contrôle de circulation). REGARDEZ vos images, corrigez, recommencez : un
+  bâtiment n'est livré que quand vous en êtes fiers, vu de la rue ET dedans. Images de tous nos blocs, meubles et conteneurs : `$S/ile/CATALOGUE.md`, et déjà `$S/villes_est/catalogue/*.jpg`, `$S/villes_est/img/nuancier_0.jpg`.
+- Façade principale au SUD (z le plus grand). y = 0 : plancher du rez-de-chaussée, à hauteur du trottoir ; on marche à y = 1. Fondations : descendez les murs extérieurs de 3 blocs
+  sous 0 (`cave=3` au moins), l'assembleur adapte le terrain autour. Un bloc jamais posé laisse le terrain ; l'air intérieur doit être posé (`v.piece`, `v.vide`).
+
+```python
+from registre import batiment
+@batiment("maison_pierre_1", "maison", (15, 16, 13), niveau=1, zones=("valmont", "clairval"), cave=3, note="longère en pierre, 2 chambres")
+def maison_pierre_1(v, alea, o):          # v : Volume vide ; alea : hasard de la variante (couleurs, meubles, dégâts) ; o : options
+    v.piece(1, 0, 1, 13, 5, 10, mur="stone_bricks", sol="oak_planks", plafond="oak_planks")
+    v.porte(7, 1, 10, "d:porte_maison", face="south"); v.entree(7, 11)
+    v.conteneur(2, 1, 2, "t1_cuisiniere", "south"); v.meuble(3, 1, 2, "cuisine_evier", "south"); v.volee(...); v.toit_pentes(...)
+```
+Noms courts : `d:` heraliz_decors, `l:` heraliz_loot, `u:` heralisz_utils, `b:` heralisz_bunker, `c:` heralizcasino, rien = Minecraft. Une faute de nom ou de propriété donne une erreur avec les
+noms proches. Clôtures, vitres, murets et escaliers d'angle se raccordent tout seuls. Pas de `cfm:` (meubles d'un autre auteur, vieux) : utilisez nos conteneurs et les nouveaux props.
+
+## Beaux dehors
+- Une vraie silhouette : volumes décalés, avancées, porche, cheminée, lucarnes, balcons, auvents, débords de toit. Pas de boîte. Façades en relief : fenêtres en retrait d'un bloc, appuis,
+  linteaux, soubassement, chaînages d'angle, gouttières, volets.
+- TROIS matières au plus par façade (mur, soubassement, encadrement) + menuiseries et toit. Une matière par rôle, la même tout autour. Usure : `v.usure(...)`, 5 à 15 %, une matière très proche,
+  par taches. Jamais de damier ni de blocs au hasard.
+- Toits : ardoise (deepslate_tile), tuile brune ou grise, bois sombre, tôle grise, terrasse de graviers. INTERDITS : tole_toit_rouille orange en grand, tole_toit_bleue, tole_toit_verte, purpur, prismarine.
+- Fenêtres alignées, à hauteur logique (allège d'1 bloc, 2 de haut), une par pièce au moins. Quelques vitres cassées, une ou deux planches, pas plus.
+
+- Blocs NEUFS à utiliser sans hésiter (liste : `$S/ile/donnees/faire_blocs_neufs.py` ; l'aperçu montre un bloc proche en attendant leur texture) : toits `d:tuile_brune`, `d:tuile_grise`, `d:bardeau`,
+  `d:tole_grise`, `d:chaume` (+ `_escalier`, `_dalle`) ; murs `d:enduit_gris`, `d:enduit_terre`, `d:bardage_blanc`, `d:bardage_gris`, `d:bardage_rouge`, `d:pierre_seche`, `d:brique_claire` ; intérieurs
+  `d:carrelage_blanc`, `d:carrelage_damier`, `d:carrelage_vert`, `d:linoleum_gris`, `d:linoleum_vert`, `d:moquette_grise`, `d:moquette_rouge`, `d:parquet_clair`, `d:parquet_sombre`, `d:papier_peint_fleurs`,
+  `d:papier_peint_rayures`, `d:papier_peint_vert`, `d:papier_peint_enfant`, `d:lambris_blanc`, `d:plafond_dalles`, `d:beton_peint_vert`, `d:beton_peint_bleu`, `d:mur_serveurs`, `d:sol_technique`.
+- Une rue n'a jamais deux maisons voisines avec le même toit et le même mur.
+
+## Beaux dedans
+- Des pièces qui servent à quelque chose, reliées par des portes et un couloir : maison = entrée, séjour, cuisine, chambre(s), salle de bain, escalier normal, parfois cave, grenier, garage.
+  Hauteur sous plafond 3 (4 dans le public), couloirs de 2, portes de 1 × 2, escaliers droits d'au moins 1 (2 dans le public), jamais une échelle comme accès principal.
+- Meublé comme en vrai : contre les murs, face à ce qui se regarde, passage libre d'au moins 1 bloc partout. Sol, murs et plafond choisis pièce par pièce (carrelage dans la cuisine…).
+- Une petite histoire par bâtiment : départ en catastrophe, barricade, campement d'un survivant, fuite d'eau, dossier brûlé… Un ou deux meubles tombés par pièce au plus, le reste en place.
+- Lumière : le jour entre par les fenêtres ; quelques lampes (`d:lampe_suspendue`, `c:ampoule_fil`, `c:neon_plafond`, `d:lampe_urgence`) ; une cave ou un couloir aveugle doit avoir de quoi se repérer.
+- Jeu : au moins deux entrées ou une fenêtre par où fuir, pas de cul-de-sac mortel, tout est accessible (`v.controler()` : 0 défaut), aucun conteneur hors d'atteinte.
+
+## Butin
+- Le niveau est dans le nom du conteneur : t1 civil, t2 campagne et maison, t3 services (police, pompiers, secours), t4 militaire, t5 militaire lourd et ONU, t6 labo et secret ; soins1-6, munitions1-6,
+  nourriture1-5. Prenez celui qui va avec la PIÈCE (cuisinière dans la cuisine) et avec le niveau de la zone (`plan.py`). Aucune donnée de bloc à écrire. T7 : jamais posé (le jeu s'en charge).
+- **Meubles à fouiller (24/12, 9 h 25, le propriétaire devant nos bureaux et nos étagères d'archives : « c'est exactement ce type de props qu'il nous faut pour absolument partout, dans les maisons, dans les zones militaires, en rapport avec la zone ; ces props lootables, c'est une masterclass »).**
+  Les nouveaux meubles se fouillent : `v.conteneur(x, y, z, "t5_etagere_archives_penchee", face)` pose `heraliz_loot:t5_etagere_archives_penchee`, dessiné exactement comme le prop `heraliz_decors:etagere_archives_penchee`, même encombrement. Liste et niveaux permis :
+  `donnees/meubles_fouillables.json` (339 noms : bureaux, classeurs, étagères, baies de serveurs, cuisine, armoires, bibliothèques, rayons de magasin, casiers, paillasses, pupitres…). Neuf thèmes d'étagères, chacune pleine, `_penchee`, `_tombee` : `etagere_militaire`,
+  `etagere_medicale`, `etagere_garage`, `etagere_conserves`, `etagere_labo`, `etagere_scelles`, `etagere_atelier`, `etagere_polaire`, `etagere_vetements` ; et `caisses_militaires_renversees`, `cartons_medicaux_eventres`, `casier_militaire_ouvert`/`_tombe`,
+  `bureau_militaire`/`_renverse`, `armoire_fusils_ouverte`, `etabli_outils`, `chariot_soins_renverse`. Pas encore dessinés : l'aperçu montre une boîte, posez-les quand même. Règle : dans chaque lieu, la MOITIÉ du butin environ est dans ces meubles neufs (le reste dans nos conteneurs
+  d'avant, déjà beaux), et chaque lieu a au moins une pièce « signature » façon salle d'archives : rangées d'étagères, une penchée sur sa voisine, une au sol, cartons éventrés, papiers, une allée où l'on passe. Même ambiance partout, contenu propre au lieu.
+- Quantité : petite maison 6 à 10, grande maison ou commerce 10 à 18, grand public ou militaire 20 à 45. Le reste du mobilier en props sans butin : sinon tout le monde fouille des meubles vides.
+- Des surprises : dans un petit lieu à l'écart (cabane de chasseur, épave sur la plage, bivouac), UN ou DEUX conteneurs d'un niveau bien au-dessus (t3 à t5), cachés ou mérités, parmi quelques t1 et t2.
+- Véhicules posés (`l:vehicules_...`) : décor seulement.
+
+## Salles à carte (12 sur l'île ; seulement si votre mission le dit)
+Porte à carte + lecteur DEHORS à côté (à 1 ou 2 blocs, à hauteur d'œil) ; salle derrière avec 6 à 12 conteneurs ; `v.notes["salle"] = {"couleur": "verte|bleue|rouge", "boite": [x0,y0,z0,x1,y1,z1], "porte": [x,y,z]}`.
+
+## Composer un lieu : `villes/<zone>.py`
+- `VOIES = [{"classe": "avenue|rue|ruelle|place|chemin|sentier|piste", "points": [[x, z], ...]}, ...]` : lignes COURBES, jamais 60 blocs tout droit ; la route générale (`$S/ile/routes/reseau.json`) arrive aux portes de la zone.
+- Le réseau général est tracé : `$S/ile/routes/reseau.json`, image `$S/ile/routes/planches/reseau.jpg`. Clé `portes` = où chaque route arrive au bord de chaque grande zone (x, z, sens, largeur) : vos rues partent de
+  là. Dans les hameaux, la grande route TRAVERSE le hameau et devient toute seule une rue avec trottoirs : n'ajoutez que les petites rues. Clé `gares` : amenez une rue devant votre gare ; gardez la voie ferrée
+  libre sur 12 de large (Belcourt vers z -838, Valmont vers z 1010).
+- `POSES = [[nom, graine, x, z, quarts, {options}], ...]` : x, z = coin nord-ouest du volume une fois tourné ; quarts = quarts de tour dans le sens des aiguilles d'une montre (0 : façade au sud, 1 : à
+  l'ouest, 2 : au nord, 3 : à l'est). Options : `"y"` = hauteur imposée du plancher (bâtiments reliés entre eux), sinon l'assembleur prend celle de la rue ou du terrain.
+- `v.notes["sol"]` : rien (l'assembleur aplanit sous le bâtiment et raccorde en pente douce autour, sur 3 à 6 blocs), `"pilotis"` (terrain laissé tel quel, poteaux jusqu'à y = -8), `"enterre"` (le volume apporte
+  sa butte, on raccorde seulement), `"eau"` (posé sur l'eau ou le fond, rien n'est aplani).
+- Jardins, clôtures, places, mobilier de rue : fonction facultative `amenager(T, poses)` dans `villes/<zone>.py`, appelée quand le sol est fini ; elle rend `(points, loot)` : points = tableau [x, y, z, ID]
+  en coordonnées du monde, loot = `[[x, y, z, "t2_…"], …]` ; elle peut retoucher T et marquer ses parcelles (`T["occupe"] = 7`) : rien n'y pousse tout seul.
+- Entre deux bâtiments : au moins 3 blocs, sauf mitoyens. Façade tournée vers sa voie, à 2 à 6 blocs du trottoir. Devant : un vrai aménagement (allée, muret, haie, cour), jamais un carré de terre.
+- Hauteur du terrain et eau : `$S/ile/terrain/terrain.npz` (`h` dernier bloc plein, `n` huitièmes de couche au-dessus, `eau`, `mat`, `bio`, `foret`, indice [z + 2048, x + 2048]).
+
+## Performances (condition du propriétaire : zéro perte d'images)
+Pas plus de blocs « modèle » (props, vitres, clôtures, escaliers décoratifs) que nécessaire ; pas de façade entière en escaliers ; pas de boutons, trappes ou panneaux par dizaines ; intérieurs meublés sans
+entasser. Rien d'animé. Blocs à données (lits de Minecraft, bannières, têtes, coffres) : évitez.
+
+## Interdits
+Aucun prénom, pseudo, marque, enseigne réelle, adresse. Pas de croix rouge sur fond blanc (croix blanche sur fond vert ou rouge). Pas de lieu de culte hors église et chapelle, pas de symbole politique ni
+d'armée réelle. Blocs de commande, barrières, blocs de structure, spawners, blocs de base (`crac:`) : jamais.
+
+## Vérifier avant un envoi (24/12)
+
+- `python assembler.py verifier 3` : construit une fois chaque bâtiment posé (2 minutes) et dit ceux qui échouent. La fabrication s'arrête si un seul lieu manque.
+- Une ville seule : `python villes/_essai.py <ville> plan`, puis `vue x z rayon image.jpg --oeil "x,+1.7,z,lacet,tangage;…"`.
+- Sans occuper la machine : `python outils/ile/atelier_github.py <nom> '<commande>'` fait tourner la même commande sur une machine de GitHub et ramène les images.
+- Lumière des pièces : `registre.construire` pose les lampes manquantes puis des points de lumière invisibles (`batiments/_lumiere.py`, `adoucir` : 9 au moins, 8 en souterrain,
+  7 en ruine). Vos lampes gardent leur tache plus vive ; `v.notes["sombre"] = True` pour un lieu que vous voulez noir. Les passages `registre.py` + `_lumiere.py` vont ensemble.
+- Une ville tient dans DEUX fichiers calculés ensemble (`_<ville>.json` et `_<ville>.npz`) : jamais l'un sans l'autre.
+- Les aperçus de pièces sont éclairés à 7 au moins : ajouter `--vraie-lumiere` à `apercu.py` pour voir l'obscurité du jeu.
+- `lampe_rouge_fixe`, `gyrophare` et les lampes de bunker rougissent TOUT l'écran à moins de 20 blocs : seulement devant une porte à carte.
+- `large_vehicle_door` (bunker) est dessinée de travers dans le jeu : prendre `vault_door`.
+
+## Photos du vrai jeu (24/12)
+Chaque `villes/<lieu>.py` peut donner une liste écrite telle quelle : `VUES = [["place", 128, "+1.7", 432, 250, 2], ["entrepot_dedans", -1400, 67.7, 455, 90, 5]]` : nom, x, hauteur de l'œil au-dessus du sol ("+1.7") ou y exact de l'œil
+(dedans, sur un toit), z, lacet (0 sud, 90 ouest, 180 nord, 270 est), tangage (+ vers le bas). 8 à 14 vues par lieu : c'est ce que le vrai jeu photographie à chaque version de l'île ; je vous renvoie les photos. La machine d'ici est très chargée :
+préférez ces photos aux grandes vues `assembler.py vue` (réservez-les aux contrôles de pose), et jamais plus de 2 aperçus à la fois par équipe.
+
+Salles à carte : `SALLES_RELEVEES` de `niveaux.py` (vertes de 619 à 744 hérals, Mirage et cargo vers 1 667) est à `True` : accord du propriétaire le 26/12.

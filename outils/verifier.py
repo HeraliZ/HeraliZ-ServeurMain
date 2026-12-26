@@ -15,7 +15,12 @@ Contrôles :
   - livraison        : chaque jar de livraison/ est bien la copie du jar contrôlé (rien de copié en cours de fabrication) ;
   - lod              : conteneurs allégés à jour avec leurs modèles (module loot, JDK présent ;
                        modules/loot/outils/lod_props.py --controle) ;
-  - structures       : structures du ClashWar sans bloc de meuble absent du jar cfm (module clashwar ;
+  - meubles          : conteneurs au modèle des meubles neufs, à jour avec leur liste et les collisions des meubles (module loot ;
+                       modules/loot/outils/meubles_fouillables.py --verifier) ;
+  - tenues_loin      : versions lointaines des tenues à jour avec leurs modèles et leurs images (module equipement ;
+                       modules/equipement/outils/tenues_loin.py --verifier, sans dépendance) ;
+  - structures       : structures du ClashWar sans bloc de meuble absent du jar cfm, ni sable ni gravier au-dessus du vide
+                       (24/12 : ils tombaient à la pose et laissaient des trous dans le sol des arènes ; module clashwar ;
                        modules/clashwar/outils/nettoyer_structures.py --verifier) ;
   - caisses         : aucun objet de Minecraft ni objet disparu dans les caisses, et chaque objet annoncé à sa vraie
                        rareté (outils/caisses.py) ;
@@ -26,6 +31,8 @@ Contrôles :
   - atlas            : grande texture des blocs dans 8192 x 8192 (au-delà, Minecraft la double : +336 Mo de mémoire
                        graphique le 17/11) et aucune image retirée par nos filtres citée par un modèle
                        (outils/atlas_blocs.py --verifier, sans dépendance : tourne aussi sur GitHub) ;
+  - jars             : rien de ce que les copies allégées de cfm et geckolib222 ne livrent pas ne sert encore
+                       (outils/jars_inutiles.py --verifier, sans dépendance : tourne aussi sur GitHub) ;
   - matmos           : sons longs de MAtmos lus en continu, à jour avec son jar (outils/sons_matmos.py --verifier) ;
   - raretes          : chaque arme, accessoire, munition, pièce d'armure et composant a sa rareté dans raretes.json
                        (sinon rien dans son infobulle), et aucun nom d'objet ne contient le mot d'une rareté (elle n'est
@@ -44,6 +51,11 @@ Contrôles :
                        (outils/accessoires_3d.py --verifier) ;
   - verif_accessoires : chaque accessoire TaCZ bien placé sur chaque arme qui l'accepte, ni flottant, ni traversant,
                        ni invisible (outils/verif_accessoires.py ; défauts acceptés listés dans l'outil) ;
+  - trouees          : images trouées des blocs (feuillages, grillages, lettres) sans point « à moitié vide » : le jeu des joueurs
+                       (Embeddium) dessine dès 0,1 d'opacité, ces points y font des taches et des liserés sombres
+                       (outils/images_trouees.py --verifier) ;
+  - bunkers_caches   : les bunkers ne se repèrent ni dans le masque de construction envoyé aux joueurs, ni sur la vue du ciel de
+                       la carte M (outils/bunkers_caches.py --verifier) ;
   - polices          : une seule copie des polices DM Sans, Onest et Oswald, dans le noyau ; les polices des modules la
                        citent (outils/polices_partagees.py --verifier) ;
   - synchro          : listes envoyées par différences (liste Tab, tags de clan, liste vocale, 21/11) : les trois copies
@@ -200,7 +212,7 @@ def controle_dessins():
 
 def controles_images(choisis):
     """Contrôles qui lisent les images avec numpy et Pillow (logos, icônes des accessoires, chargeurs 3D, accessoires
-    tenus en main, placement des accessoires) ; sans ces bibliothèques, sautés. Rend le nombre de problèmes. Sur GitHub :
+    tenus en main, placement des accessoires, images trouées) ; sans ces bibliothèques, sautés. Rend le nombre de problèmes. Sur GitHub :
     job « images » de branches.yml (21/11), sans aucun secret, avec numpy et Pillow figés (outils/requis_images.txt)."""
     erreurs = 0
     # logo « M » de Max Stuff retiré des icônes (choix du propriétaire, 11/10) : un gunpack remis à neuf le ramènerait.
@@ -266,6 +278,23 @@ def controles_images(choisis):
                 if l.startswith("[verif_accessoires]") and "problème(s)" not in l:
                     print(l.strip())
             print("[verif_accessoires] détail et images : python outils/verif_accessoires.py --rapport --images")
+            erreurs += 1
+    # images trouées des blocs (24/12) : un point d'opacité entre 0,1 et 0,5 est dessiné plein et sombre par Embeddium (les carrés
+    # noirs derrière les feuilles des arbres). numpy et Pillow : sans eux, sauté comme les logos.
+    if not (importlib.util.find_spec("numpy") and importlib.util.find_spec("PIL")):
+        print("[trouees] numpy ou Pillow absent : images trouées non contrôlées (à faire sur un PC)")
+    else:
+        code, out = lancer([str(O / "images_trouees.py"), "--verifier"])
+        if code != 0:
+            print("\n".join(l for l in out.splitlines() if l.strip()))
+            erreurs += 1
+    # bunkers cachés (24/12, décision du propriétaire) : ni leur contour dans le masque envoyé aux joueurs, ni leurs toits sur la vue du ciel
+    if not (importlib.util.find_spec("numpy") and importlib.util.find_spec("PIL")):
+        print("[bunkers_caches] numpy ou Pillow absent : bunkers cachés de la carte M non contrôlés (à faire sur un PC)")
+    else:
+        code, out = lancer([str(O / "bunkers_caches.py"), "--verifier"])
+        if code != 0:
+            print("\n".join(l for l in out.splitlines() if l.strip()))
             erreurs += 1
     return erreurs
 
@@ -380,6 +409,33 @@ def main():
                 if l.startswith("[lod]"):
                     print(l.strip())
             erreurs += 1
+    # meubles à fouiller (24/12) : leur fichier suit la liste de la carte (outils/ile/donnees) et les meubles du module monde
+    if any(p.name in ("loot", "monde") for p in choisis):
+        code, out = lancer([str(chemins.MODS / "loot" / "outils" / "meubles_fouillables.py"), "--verifier"])
+        if code != 0:
+            print("\n".join(l for l in out.splitlines() if l.startswith("[meubles]")) or "[meubles] " + out[-500:])
+            erreurs += 1
+    # grands objets où l'on entre (24/12 : autocar, remorque, caravane…) : un joueur simulé refait chaque passage annoncé
+    if any(p.name == "monde" for p in choisis):
+        code, out = lancer([str(chemins.MODS / "monde" / "outils" / "meubles2" / "entrees.py")])
+        if code != 0:
+            print("\n".join("[passages] " + l for l in out.splitlines() if not l.startswith("ok")) or "[passages] " + out[-500:])
+            erreurs += 1
+    # corrections de la carte (24/12) : listes de blocs posées en jeu par /carte corrections
+    if any(p.name == "monde" for p in choisis):
+        code, out = lancer([str(chemins.DEPOT / "outils" / "corrections_carte.py")])
+        if code != 0:
+            print("\n".join(l for l in out.splitlines() if l.startswith("[corrections]")))
+            erreurs += 1
+    # tenues vues de loin : les faces écrites par tenues_loin.py doivent suivre les modèles et les images des tenues, sinon
+    # les joueurs au-delà de 24 blocs gardent l'ancienne allure
+    if any(p.name == "equipement" for p in choisis):
+        code, out = lancer([str(chemins.MODS / "equipement" / "outils" / "tenues_loin.py"), "--verifier"])
+        if code != 0:
+            for l in out.splitlines():
+                if l.startswith("[tenues_loin]"):
+                    print(l.strip())
+            erreurs += 1
     # structures du ClashWar : aucun bloc de meuble absent de notre jar cfm (sinon posé en air et un avertissement
     # « bloc(s) inconnu(s) » à chaque démarrage du serveur)
     if any(p.name == "clashwar" for p in choisis):
@@ -398,6 +454,14 @@ def main():
         if l.startswith("[atlas]") and (code != 0 or "attention" in l):
             print(l.strip())
     erreurs += code != 0
+    # copies allégées de cfm et geckolib222 (24/12) : rien de ce qui n'est pas livré n'est cité, posé dans nos structures, montré par le
+    # menu créatif ni lu par un modèle ; à refaire si un de ces jars change
+    code, out = lancer([str(O / "jars_inutiles.py"), "--verifier"])
+    if code != 0:
+        for l in out.splitlines():
+            if l.startswith("[jars]"):
+                print(l.strip())
+        erreurs += 1
     # sons longs de MAtmos lus en continu (audit du 19/11) : notre sounds.json reprend ses événements, à refaire si son
     # jar change
     code, out = lancer([str(O / "sons_matmos.py"), "--verifier"])

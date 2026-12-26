@@ -36,6 +36,9 @@ public class HzField extends AbstractWidget {
     private int accent = 0xFFFFFF;
     private String suffix = "", placeholder = "", erreur = "";
     private int blink;
+    /** Filet du champ actif : s'allume du milieu vers les bords (temps reel). */
+    private float allume;
+    private long vu;
 
     public HzField(int x, int y, int w, int h, int maxLength, Predicate<String> filter) {
         super(x, y, w, h, Component.empty());
@@ -174,12 +177,18 @@ public class HzField extends AbstractWidget {
         boolean focus = isFocused();
         boolean err = !erreur.isEmpty();
         g.fill(x, y, x + w, y + h, Ui.argb(0x000000, !active ? 50 : focus ? 150 : isHovered ? 110 : 80));
-        int ligne = err ? Ui.argb(Ui.DANGER, 220) : focus ? Ui.argb(accent, 230) : Ui.argb(0xFFFFFF, isHovered ? 70 : 34);
-        g.fill(x, y + h - 1, x + w, y + h, ligne);
+        if (active) Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, Ui.argb(0xFFFFFF, isHovered || focus ? 48 : 28));
+        g.fill(x, y + h - 1, x + w, y + h, err ? Ui.argb(Ui.DANGER, 220) : Ui.argb(0xFFFFFF, isHovered ? 80 : 44));
+        long m = net.minecraft.Util.getMillis();
+        float dt = Math.min(0.1f, (m - vu) / 1000f);
+        vu = m;
+        allume += ((focus && !err ? 1f : 0f) - allume) * (1f - (float) Math.exp(-14f * dt));
+        int demi = Math.round(w / 2f * allume);
+        if (demi > 0) g.fill(x + w / 2 - demi, y + h - 1, Math.min(x + w, x + w / 2 + demi + 1), y + h, Ui.argb(accent, 230));
         Font font = Minecraft.getInstance().font;
         int tx = x + 4, ty = y + (h - 8) / 2;
         if (value.isEmpty() && !placeholder.isEmpty()) {
-            g.drawString(font, Ui.lit(placeholder, Ui.FONT), tx, ty, Ui.argb(Ui.FAINT, 255), false);
+            g.drawString(font, Ui.lit(placeholder, Ui.FONT), tx + 4, ty, Ui.argb(Ui.FAINT, 255), false);   // apres le curseur
         }
         Component text = Ui.lit(value, Ui.FONT);
         if (focus && replace && !value.isEmpty()) {

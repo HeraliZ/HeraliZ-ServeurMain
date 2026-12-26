@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/paillasse_labo.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/white_concrete"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -2.33,
+    -1.22,
+    1.98
+   ],
+   "scale": [
+    0.411,
+    0.411,
+    0.411
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.41,
+    -0.03,
+    -0.0
+   ],
+   "scale": [
+    0.176,
+    0.176,
+    0.176
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.86,
+    -0.06,
+    -0.0
+   ],
+   "scale": [
+    0.357,
+    0.357,
+    0.357
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.31,
+    -1.27,
+    0.3
+   ],
+   "scale": [
+    0.231,
+    0.231,
+    0.231
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.47,
+    -0.04,
+    1.47
+   ],
+   "scale": [
+    0.26,
+    0.26,
+    0.26
+   ]
+  }
+ }
+}

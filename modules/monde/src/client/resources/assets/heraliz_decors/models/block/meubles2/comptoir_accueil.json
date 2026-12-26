@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/comptoir_accueil.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/oak_planks"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -0.21,
+    0.23,
+    -0.11
+   ],
+   "scale": [
+    0.584,
+    0.584,
+    0.584
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    0.06,
+    -0.13
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    0.13,
+    -0.25
+   ],
+   "scale": [
+    0.506,
+    0.506,
+    0.506
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.12,
+    0.13,
+    0.05
+   ],
+   "scale": [
+    0.328,
+    0.328,
+    0.328
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.13,
+    0.09,
+    -0.13
+   ],
+   "scale": [
+    0.369,
+    0.369,
+    0.369
+   ]
+  }
+ }
+}

@@ -1,5 +1,6 @@
 package fr.heraliz.casino.client.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -12,10 +13,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -237,44 +235,40 @@ public final class SceneRenderer {
         };
     }
 
-    /** Textes : police du jeu, plein eclat, legerement decolles de la surface. */
+    /** Textes : police des enseignes ({@link TexteScene}), plein eclat, legerement decolles de la surface. */
     public static void text(Frame f, DrawList list) {
         if (f.item || f.dist > TEXT_FAR) return;
-        Font font = Minecraft.getInstance().font;
+        Font font = null;
         Quaternionf cam = null;
+        // pixels d'ecran par bloc, a un bloc de la camera
+        float ecran = 0;
         for (int i = 0; i < list.size(); i++) {
             DrawList.Op o = list.get(i);
             if (o.type != DrawList.TEXT || o.text == null) continue;
+            if (font == null) {
+                font = Minecraft.getInstance().font;
+                ecran = RenderSystem.getProjectionMatrix().m11() * Minecraft.getInstance().getWindow().getHeight() / 2f;
+                TexteScene.preparer();
+            }
             PoseStack pose = f.pose;
             pose.pushPose();
-            float k = o.size / 7f;
             int a = Math.max(5, Math.min(255, (int) (o.a * 255)));
             int color = (a << 24) | ((int) (o.r * 255) << 16) | ((int) (o.g * 255) << 8) | (int) (o.b * 255);
-            FormattedCharSequence seq = (o.flags & DrawList.T_BOLD) != 0
-                    ? Component.literal(o.text).withStyle(Style.EMPTY.withBold(true)).getVisualOrderText()
-                    : FormattedCharSequence.forward(o.text, Style.EMPTY);
-            float w = font.width(seq);
-            float x0 = (o.flags & DrawList.T_CENTER) != 0 ? -w / 2f : (o.flags & DrawList.T_RIGHT) != 0 ? -w : 0;
-            if ((o.flags & DrawList.T_BILLBOARD) != 0) {
+            boolean face = (o.flags & DrawList.T_BILLBOARD) != 0;
+            if (face) {
                 Vector3f c = f.point(o, o.x, o.y, o.z);
                 pose.translate(c.x, c.y, c.z);
                 if (cam == null) cam = Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation();
                 pose.mulPose(cam);
-                float s = k * f.unit;
-                pose.scale(-s, -s, s);
             } else {
-                pose.mulPoseMatrix(new Matrix4f(f.model).mul(o.m));
+                pose.mulPoseMatrix(f.m4.set(f.model).mul(o.m));
                 pose.translate(o.x, o.y, o.z);
-                pose.scale(k, -k, k);
             }
-            float y0 = -3.5f;
-            Matrix4f m = pose.last().pose();
-            if ((o.flags & DrawList.T_OUTLINE) != 0 && f.dist <= TEXT_OUTLINE) {
-                font.drawInBatch8xOutline(seq, x0, y0, color, (a << 24) | (o.outline & 0xFFFFFF), m, f.buf, LightTexture.FULL_BRIGHT);
-            } else {
-                font.drawInBatch(seq, x0, y0, color, (o.flags & DrawList.T_SHADOW) != 0, m, f.buf, Font.DisplayMode.POLYGON_OFFSET, 0,
-                        LightTexture.FULL_BRIGHT);
-            }
+            // la pose contient la camera : -z est la distance au plan de l'oeil
+            float loin = Math.max(0.2f, -pose.last().pose().m32());
+            int contour = (o.flags & DrawList.T_OUTLINE) != 0 && f.dist <= TEXT_OUTLINE ? (a << 24) | (o.outline & 0xFFFFFF) : 0;
+            int align = (o.flags & DrawList.T_CENTER) != 0 ? 0 : (o.flags & DrawList.T_RIGHT) != 0 ? 1 : -1;
+            TexteScene.dessiner(font, pose, f.buf, o.text, o.size, face ? f.unit : 1, face, align, color, contour, ecran * f.unit / loin);
             pose.popPose();
         }
     }

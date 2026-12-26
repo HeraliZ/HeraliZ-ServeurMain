@@ -42,7 +42,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * in the world (and the creator's preview): a player only seen in the tab
  * list, the voice HUD or a menu gets the skin alone. On a full server (150
  * players online, most of them far away) that saves about 1 MB of video
- * memory and 7 to 10 ms of painting per player never met (audit of 20/11).
+ * memory and 8 ms of painting per player never met (audit of 20/11).
  */
 public final class CompositeSkins {
     private static final Map<UUID, Entry> ENTRIES = new HashMap<>();

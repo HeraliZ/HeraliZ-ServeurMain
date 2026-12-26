@@ -35,6 +35,9 @@ public final class HudReanimateur {
 
     /** Lignes sous l'anneau (milieu des capitales, sous le centre de l'anneau), largeur maximale d'une ligne. */
     static final float LIGNE1_CY = 22f, LIGNE2_CY = 32f, LIGNE_MAX = 150f;
+    /** Voile derrière ces lignes : fondu des côtés, opacité. */
+    static final float VOILE_F = 30f;
+    static final int VOILE_ALPHA = 105;
     /** Réponse du serveur attendue au plus ce temps après la fin chez le joueur (ms) ; ensuite le HUD s'efface. */
     static final int VERDICT_MS = 1500;
 
@@ -118,6 +121,9 @@ public final class HudReanimateur {
         float cx = w / 2f, cy = h / 2f;
         Matrix4f m = g.pose().last().pose();
         VertexConsumer vc = Formes.tampon(g);
+        // voile léger derrière les deux lignes, comme pour le joueur à terre : lisibles aussi sur la pierre et le ciel
+        float dl = Math.max(NOM.largeur(), LIGNE2.largeur()) / 2f + VOILE_F;
+        Formes.voile(vc, m, cx - dl, cy + LIGNE1_CY - 12f, cx + dl, cy + LIGNE2_CY + 11f, VOILE_F, 8f, 0x000000, Math.round(VOILE_ALPHA * a));
         ANNEAU.ajouter(vc, m, cx, cy, a);
         g.flush();
 
@@ -126,7 +132,7 @@ public final class HudReanimateur {
         int c2 = switch (etatLigne2) {
             case 2 -> Palette.OK;
             case 3 -> Palette.clair(Palette.DANGER, 0.3f);
-            default -> Palette.ATTENUE;
+            default -> Palette.mix(Palette.ATTENUE, Palette.TEXTE, 0.5f);
         };
         LIGNE2.ajouter(g, cx, cy + LIGNE2_CY, Palette.argb(c2, a), TexteHud.CENTRE, true);
         g.flush();

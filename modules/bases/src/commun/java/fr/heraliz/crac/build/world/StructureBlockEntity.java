@@ -26,10 +26,26 @@ public class StructureBlockEntity extends BlockEntity {
     public static final ModelProperty<List<Occupant>> OCCUPANTS = new ModelProperty<>();
     /** The block position, so the model can resolve each occupant's quads for this block (render threads). */
     public static final ModelProperty<BlockPos> POS = new ModelProperty<>();
+    /** La couche de sol gardée dans la case ({@link #solVisible}), dessinée avec les pièces. */
+    public static final ModelProperty<BlockState> SOL = new ModelProperty<>();
     /** NBT format of the occupant list. */
     public static final int FORMAT = 3;
 
     private List<Occupant> occupants = List.of();
+    /**
+     * HeraliZ (24/12, nouvelle île : collines en couches de 1/8 de bloc) : la couche de sol dont la première pièce a pris la
+     * place ({@link fr.heraliz.noyau.api.Sols#couche}), null sinon. Elle revient quand la dernière pièce s'en va
+     * ({@link #reste}) ; tant que la case n'est pas remplie (bord d'un triangle ou d'un carré tourné, pied d'un mur), elle reste
+     * dessinée et on marche dessus : sans elle, un fossé d'un bloc courait le long de la base.
+     */
+    @Nullable
+    private BlockState sol;
+    /**
+     * HeraliZ (24/12) : la couche de sol, ou la plante, qui était posée sur le terrain entaillé par une fondation ({@code PlacementRules.entaille}), dans la case
+     * au-dessus : elle serait restée sur le plancher. Elle revient avec {@link #sol}. Null sinon.
+     */
+    @Nullable
+    private BlockState solDessus;
     /** v2 occupant data ({@code Occ}) kept untouched while the store is a stand-in for old building data (§7.6). */
     @Nullable
     private long[] legacy;
@@ -80,6 +96,74 @@ public class StructureBlockEntity extends BlockEntity {
         return this.legacy != null;
     }
 
+    /** La couche de sol gardée dans cette case, ou null ({@link #sol}). */
+    @Nullable
+    public BlockState sol() {
+        return this.sol;
+    }
+
+    /** Serveur, à l'écriture de la première pièce : la couche dont elle prend la place, envoyée avec les occupants. */
+    public void garderSol(@Nullable BlockState couche) {
+        this.sol = couche;
+        this.oublierFormes();
+        this.setChanged();
+    }
+
+    /** Ce qui était posé sur le terrain entaillé ({@link #solDessus}), ou null. */
+    @Nullable
+    public BlockState solDessus() {
+        return this.solDessus;
+    }
+
+    public void garderDessus(@Nullable BlockState dessus) {
+        this.solDessus = dessus;
+        this.setChanged();
+    }
+
+    /** Ce que la case redevient sans ses pièces : sa couche de sol, sinon de l'air. */
+    public BlockState reste() {
+        return this.sol != null ? this.sol : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+    }
+
+    /**
+     * La couche de sol qu'on voit et sur laquelle on marche : aucune quand les pièces remplissent la case (dalle, jupe) ; au bord d'une fondation tournée, elle
+     * ne dépasse jamais son plancher.
+     */
+    @Nullable
+    public BlockState solVisible() {
+        if (this.sol == null) {
+            return null;
+        }
+        int faces = this.facesPleines();
+        if (faces == 63) {
+            return null;
+        }
+        BlockState s = fr.heraliz.noyau.api.Sols.nue(this.sol);   // sans son herbe
+        double max = Double.MAX_VALUE;
+        for (Occupant o : this.occupants) {
+            if (o.kind().isFoundation()) {
+                double plancher = o.key().origin().getY() + o.key().baseY() / 16.0 - this.worldPosition.getY();
+                max = plancher > 0.0 && plancher <= 1.0 ? Math.min(max, plancher - 0.125) : max;
+            }
+        }
+        if (max < 1.0 && (faces & 1 << net.minecraft.core.Direction.DOWN.get3DDataValue()) != 0) {
+            return null;   // la dalle couvre toute la case, même si elle n'en remplit que le bas
+        }
+        return max >= fr.heraliz.noyau.api.Sols.hauteur(s) ? s : fr.heraliz.noyau.api.Sols.abaisse(s, max);
+    }
+
+    /** Forme de {@link #solVisible}, vide sans couche. */
+    public VoxelShape formeSol() {
+        BlockState s = this.solVisible();
+        return s == null ? Shapes.empty() : s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+    }
+
+    private void oublierFormes() {
+        this.collisionObjets = null;
+        this.viseeObjets = null;
+        this.sansBarreaux = null;
+    }
+
     /** Server: replace the occupant list and push it to clients. */
     public void setOccupants(List<Occupant> list) {
         this.occupants = List.copyOf(list);
@@ -107,13 +191,14 @@ public class StructureBlockEntity extends BlockEntity {
 
     /**
      * La forme de la pièce ({@link #shape()}, ou {@link #shapeVisee()} si {@code visee}) avec ce que les objets adossés
-     * voisins ont dans cette case, comme {@code piece ∪ Adosse.morceaux(level, pos)}, gardée (voir {@link AvecObjets}).
+     * voisins ont dans cette case et la couche de sol restée ({@link #formeSol}), comme
+     * {@code piece ∪ formeSol() ∪ Adosse.morceaux(level, pos)}, gardée (voir {@link AvecObjets}).
      */
     public VoxelShape avecObjets(net.minecraft.world.level.BlockGetter level, boolean visee) {
         VoxelShape piece = visee ? this.shapeVisee() : this.shape();
         net.minecraft.world.level.Level l = this.level;
         if (l == null) {
-            return joindre(piece, fr.heraliz.crac.block.Adosse.morceaux(level, this.worldPosition));
+            return joindre(joindre(piece, this.formeSol()), fr.heraliz.crac.block.Adosse.morceaux(level, this.worldPosition));
         }
         long t = l.getGameTime();
         // lue avant les voisines : un objet changé pendant le calcul fait refaire la forme au prochain appel
@@ -122,7 +207,7 @@ public class StructureBlockEntity extends BlockEntity {
         if (c != null && c.version() == v && (c.monde() || c.tick() == t) && c.piece() == piece) {
             return c.forme();
         }
-        VoxelShape forme = joindre(piece, fr.heraliz.crac.block.Adosse.morceaux(level, this.worldPosition));
+        VoxelShape forme = joindre(joindre(piece, this.formeSol()), fr.heraliz.crac.block.Adosse.morceaux(level, this.worldPosition));
         c = new AvecObjets(v, t, level == l, piece, forme);
         if (visee) {
             this.viseeObjets = c;
@@ -132,8 +217,50 @@ public class StructureBlockEntity extends BlockEntity {
         return forme;
     }
 
+    /** Collision des pièces et des objets adossés sans la couche de sol restée ({@link #formeSol}) : visée du plan de construction. */
+    public VoxelShape sansSol(net.minecraft.world.level.BlockGetter level) {
+        return joindre(this.shape(), fr.heraliz.crac.block.Adosse.morceaux(level, this.worldPosition));
+    }
+
     private static VoxelShape joindre(VoxelShape piece, VoxelShape objets) {
         return objets.isEmpty() ? piece : Shapes.or(piece, objets);
+    }
+
+    /** Forme de la case sans les barreaux de ses fenêtres (null : pas de barreaux), gardée avec la liste d'occupants dont elle vient. */
+    private record SansBarreaux(List<Occupant> occupants, @Nullable VoxelShape forme) {
+    }
+
+    @Nullable
+    private volatile SansBarreaux sansBarreaux;
+
+    /**
+     * HeraliZ (23/12, comme dans Rust) : ce qui arrête une balle dans cette case : la collision, sauf les barreaux d'une
+     * fenêtre, entre lesquels on tire. La vitre, elle, arrête les balles ; joueurs, C4 et grenades ne passent ni l'un ni l'autre.
+     */
+    public VoxelShape contreUneBalle(net.minecraft.world.level.BlockGetter level) {
+        List<Occupant> occ = this.occupants;
+        SansBarreaux c = this.sansBarreaux;
+        if (c == null || c.occupants() != occ) {
+            VoxelShape s = null;
+            if (occ.stream().anyMatch(StructureBlockEntity::aBarreaux)) {
+                s = Shapes.empty();
+                for (Occupant o : occ) {
+                    s = Shapes.joinUnoptimized(s, aBarreaux(o)
+                        ? fr.heraliz.crac.build.geom.PieceShapes.shape(o.key(), o.state() & ~fr.heraliz.crac.build.model.Piece.INSERT_MASK, o.variant(), this.worldPosition)
+                        : o.shape(this.worldPosition), BooleanOp.OR);
+                }
+                s = s.optimize();
+            }
+            c = new SansBarreaux(occ, s);
+            this.sansBarreaux = c;
+        }
+        return c.forme() == null ? this.avecObjets(level, false)
+            : joindre(joindre(c.forme(), this.formeSol()), fr.heraliz.crac.block.Adosse.morceaux(level, this.worldPosition));
+    }
+
+    private static boolean aBarreaux(Occupant o) {
+        return o.key().kind() == fr.heraliz.crac.build.model.PieceKind.WINDOW
+            && (o.state() & fr.heraliz.crac.build.model.Piece.INSERT_MASK) >> fr.heraliz.crac.build.model.Piece.INSERT_SHIFT == fr.heraliz.crac.build.model.Piece.INSERT_BARS;
     }
 
     /** Forme de visée : {@link #shape()}, sauf les portes de sas bloquées, visées ouvertes (Piece.STATE_SAS). */
@@ -195,7 +322,9 @@ public class StructureBlockEntity extends BlockEntity {
 
     @Override
     public @NotNull ModelData getModelData() {
-        return ModelData.builder().with(OCCUPANTS, this.occupants).with(POS, this.worldPosition).build();
+        ModelData.Builder b = ModelData.builder().with(OCCUPANTS, this.occupants).with(POS, this.worldPosition);
+        BlockState couche = this.solVisible();
+        return (couche == null ? b : b.with(SOL, couche)).build();
     }
 
     @Override
@@ -207,6 +336,12 @@ public class StructureBlockEntity extends BlockEntity {
             this.occupants.get(i).pack(data, i * Occupant.STRIDE);
         }
         tag.putLongArray("Occ3", data);
+        if (this.sol != null) {
+            tag.put("Sol", net.minecraft.nbt.NbtUtils.writeBlockState(this.sol));
+        }
+        if (this.solDessus != null) {
+            tag.put("SolDessus", net.minecraft.nbt.NbtUtils.writeBlockState(this.solDessus));
+        }
         if (this.legacy != null) {
             tag.putLongArray("Occ", this.legacy);
         }
@@ -228,11 +363,21 @@ public class StructureBlockEntity extends BlockEntity {
         // v2 data is never interpreted (fresh worlds only): it is kept as is so a mistaken start loses nothing
         this.legacy = tag.contains("Occ", Tag.TAG_LONG_ARRAY) ? tag.getLongArray("Occ") : null;
         this.occupants = List.copyOf(list);
+        this.sol = lireSol(tag, "Sol");
+        this.solDessus = lireSol(tag, "SolDessus");
         this.shape = null;
         this.occlusion = null;
+        this.oublierFormes();
         if (this.level != null && this.level.isClientSide()) {
             this.clientChanged();
         }
+    }
+
+    @Nullable
+    private static BlockState lireSol(CompoundTag tag, String cle) {
+        BlockState s = tag.contains(cle, Tag.TAG_COMPOUND)
+            ? net.minecraft.nbt.NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), tag.getCompound(cle)) : null;
+        return s == null || s.isAir() ? null : s;   // air : bloc retiré du jeu depuis
     }
 
     @Override

@@ -46,6 +46,7 @@ import fr.heraliz.crac.registry.ModBlocks;
 import fr.heraliz.crac.registry.ModItems;
 import fr.heraliz.crac.registry.ModParticles;
 import fr.heraliz.crac.registry.ModSounds;
+import fr.heraliz.noyau.api.Sols;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -399,7 +400,7 @@ public final class StructureService {
         }
         // HeraliZ (03/11, demande du propriétaire) : plus de règle « carré toujours droit » (31/10) : comme dans Rust, un
         // carré se pose contre chacun des 3 côtés d'une fondation triangle, tourné comme ce côté
-        PlacementRules.Plan plan = PlacementRules.check(store.index, new LevelEnv(level), key, BuildConfig.stability(), BuildConfig.foundationMaxHeight.get());
+        PlacementRules.Plan plan = PlacementRules.check(store.index, new LevelEnv(level, player), key, BuildConfig.stability(), BuildConfig.foundationMaxHeight.get());
         if (!plan.ok()) {
             return Outcome.fail(plan.result().message);
         }
@@ -413,16 +414,7 @@ public final class StructureService {
         if (deny != null) {
             return Outcome.fail(deny);
         }
-        // HeraliZ (1.16.0) : zones où l'on ne construit pas sur la carte (villes, loot, rails, neige…)
-        Component zone = fr.heraliz.crac.heraliz.ZonesConstruction.refus(level, BlockPos.containing(key.centreWorld()), player);
-        if (zone == null) {
-            for (BlockPos q : plan.blocks()) {
-                zone = fr.heraliz.crac.heraliz.ZonesConstruction.refus(level, q, player);
-                if (zone != null) {
-                    break;
-                }
-            }
-        }
+        Component zone = zoneInterdite(level, player, key, plan);
         if (zone != null) {
             return Outcome.fail(zone);
         }
@@ -436,10 +428,42 @@ public final class StructureService {
             return Outcome.fail(Component.translatable("crac.build.need", Costs.describe(cost)));
         }
         Costs.take(player, cost);
+        monter(player, key, plan);
         Piece p = commit(level, store, key, plan, Tier.TWIG, player.getUUID());
         playPlace(level, p);
         fr.heraliz.crac.bases.Tutoriel.piecePosee(player, p);
         return Outcome.ok(p);
+    }
+
+    /**
+     * Le joueur se tient à la place de la fondation qu'il pose : il monte dessus (24/12, demande du propriétaire : « construire simplement »). Avant que les blocs
+     * n'arrivent chez lui, sinon il serait un instant dans la dalle ; seule sa hauteur change, il garde son regard et son élan. La place au-dessus de lui est
+     * déjà vérifiée ({@code LevelEnv.monte}).
+     */
+    private static void monter(ServerPlayer player, PieceKey key, PlacementRules.Plan plan) {
+        if (!key.kind().isFoundation()) {
+            return;
+        }
+        double haut = PlacementRules.plancher(key);
+        for (net.minecraft.world.phys.AABB box : PlacementRules.worldBoxes(key, plan.blocks())) {
+            if (player.getY() < haut && player.getBoundingBox().intersects(box)) {
+                player.connection.teleport(player.getX(), haut, player.getZ(), player.getYRot(), player.getXRot(), java.util.EnumSet.of(
+                    net.minecraft.world.entity.RelativeMovement.X, net.minecraft.world.entity.RelativeMovement.Z,
+                    net.minecraft.world.entity.RelativeMovement.X_ROT, net.minecraft.world.entity.RelativeMovement.Y_ROT));
+                player.resetFallDistance();
+                return;
+            }
+        }
+    }
+
+    /** HeraliZ (1.16.0) : zones où l'on ne construit pas sur la carte (villes, loot, rails, neige…) ; null quand c'est permis. */
+    @Nullable
+    private static Component zoneInterdite(ServerLevel level, ServerPlayer player, PieceKey key, PlacementRules.Plan plan) {
+        Component zone = fr.heraliz.crac.heraliz.ZonesConstruction.refus(level, BlockPos.containing(key.centreWorld()), player);
+        for (int i = 0; zone == null && i < plan.blocks().size(); i++) {
+            zone = fr.heraliz.crac.heraliz.ZonesConstruction.refus(level, plan.blocks().get(i), player);
+        }
+        return zone;
     }
 
     /**
@@ -464,6 +488,7 @@ public final class StructureService {
         Piece p = new Piece(store.newPieceId(), key, b.id, tier, BuildConfig.maxHp(tier, key.kind()), owner, now, plan.skirt());
         p.blocks = plan.blocks();
         p.stability = plan.stability();
+        p.solidite = plan.solidite();
         store.index.addWithBlocks(p);
         p.variant = Variants.of(store.index, p);
         if (plan.buildingId() != PlacementRules.NEW_BUILDING) {
@@ -505,6 +530,9 @@ public final class StructureService {
         StructureBlock block = ModBlocks.STRUCTURE.get();
         for (BlockPos pos : PieceIndex.blocksOf(p)) {
             BlockState cur = level.getBlockState(pos);
+            boolean entaille = p.kind().isFoundation() && !Sols.libre(cur) && Sols.naturel(cur);
+            boolean couche = Sols.couche(cur) || entaille;
+            BlockState dessus = entaille && pos.getY() == PlacementRules.hautDalle(p.key()) ? oterDessus(level, pos.above()) : null;
             if (!(cur.getBlock() instanceof StructureBlock)) {
                 internalEdits++;
                 try {
@@ -514,10 +542,103 @@ public final class StructureService {
                 }
             }
             if (level.getBlockEntity(pos) instanceof StructureBlockEntity be) {
+                if (couche) {
+                    be.garderSol(cur);   // HeraliZ (24/12) : la couche de sol, ou le terrain entaillé, revient quand la case se vide
+                    be.garderDessus(dessus);
+                }
                 be.setOccupants(withOccupant(be.occupants(), Occupant.of(p)));
                 syncFaces(level, pos, be);
             }
         }
+        if (p.kind().isFoundation()) {
+            oterSouchesAutour(level, p);
+            oterFourres(level, p);
+        }
+    }
+
+    /** Hauteur dégagée au-dessus d'une fondation : celle d'un mur, et du plus grand des fourrés. */
+    private static final int HAUT_FOURRE = 3;
+
+    /**
+     * Un fourré enraciné à côté passe ses branches au-dessus de la fondation, et quelques-uns sont plantés l'un sur l'autre (26/12) : il en restait dans la
+     * base. Toute case de fourré au-dessus de la fondation s'en va, et le reste de la plante tombe avec elle.
+     */
+    private static void oterFourres(ServerLevel level, Piece p) {
+        int haut = PlacementRules.hautDalle(p.key());
+        for (BlockPos pos : PieceIndex.blocksOf(p)) {
+            if (pos.getY() != haut) {
+                continue;
+            }
+            for (int k = 1; k <= HAUT_FOURRE; k++) {
+                BlockPos n = pos.above(k);
+                if (Sols.buisson(level.getBlockState(n))) {
+                    setBlockInternal(level, n, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
+        }
+    }
+
+    /**
+     * Une souche est plus large que sa case (jusqu'à trois blocs pour un géant) : celle d'un arbre abattu juste à côté d'une fondation entrerait dans la pièce.
+     * Elle s'en va ; l'arbre repousse ailleurs (HeraliZ Récolte garde sa fiche).
+     */
+    private static void oterSouchesAutour(ServerLevel level, Piece p) {
+        int haut = PlacementRules.hautDalle(p.key());
+        for (BlockPos pos : PieceIndex.blocksOf(p)) {
+            if (pos.getY() != haut) {
+                continue;
+            }
+            for (BlockPos n : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 2, 1))) {
+                if (fr.heraliz.noyau.api.Troncons.charge(level, n) && Sols.soucheAbattue(level.getBlockState(n))) {
+                    setBlockInternal(level, n.immutable(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_MOVE_BY_PISTON);
+                }
+            }
+        }
+    }
+
+    /**
+     * Ce qui est posé sur le terrain qu'une fondation entaille : une couche s'en va (gardée, elle revient) ; une plante tombe toute seule ; une souche ou un
+     * buisson s'en va pour de bon, sans que HeraliZ Récolte y voie un arbre retiré par le staff (drapeau « déplacé ») : il repousse ailleurs.
+     */
+    @Nullable
+    private static BlockState oterDessus(ServerLevel level, BlockPos pos) {
+        BlockState s = level.getBlockState(pos);
+        if (Sols.souche(s) || Sols.buisson(s)) {
+            setBlockInternal(level, pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | (Sols.souche(s) ? Block.UPDATE_MOVE_BY_PISTON : 0));
+            return null;
+        }
+        if (!Sols.couche(s)) {
+            return null;
+        }
+        setBlockInternal(level, pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        return s;
+    }
+
+    /** La case d'une base se vide : sa couche de sol ou son terrain revient (24/12), avec ce qui était posé dessus, sinon de l'air. */
+    static void rendre(ServerLevel level, BlockPos pos, StructureBlockEntity be) {
+        BlockState dessus = be.solDessus();
+        setBlockInternal(level, pos, be.reste(), Block.UPDATE_ALL);
+        if (dessus != null) {
+            rendreDessus(level, pos.above(), dessus);
+        }
+    }
+
+    /** Faux : un objet posé sur le plancher est encore là (il s'en va juste après sa fondation), à refaire ({@link StructureIntegrity#queueDessus}). */
+    static boolean rendreDessus(ServerLevel level, BlockPos haut, BlockState dessus) {
+        if (!fr.heraliz.noyau.api.Troncons.charge(level, haut)) {
+            return true;
+        }
+        if (level.getBlockEntity(haut) instanceof StructureBlockEntity mur) {
+            if (mur.sol() == null) {
+                mur.garderSol(dessus);   // le pied d'un mur est encore là : elle revient avec lui
+            }
+        } else if (Sols.libre(level.getBlockState(haut))) {
+            setBlockInternal(level, haut, dessus, Block.UPDATE_ALL);
+        } else {
+            StructureIntegrity.queueDessus(level, haut, dessus);
+            return false;
+        }
+        return true;
     }
 
     /** The list with {@code o} replacing the entry of the same piece in place (stable order), or appended. */
@@ -549,12 +670,7 @@ public final class StructureService {
                 List<Occupant> list = new ArrayList<>(be.occupants());
                 list.removeIf(o -> o.pieceId() == p.id);
                 if (list.isEmpty()) {
-                    internalEdits++;
-                    try {
-                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                    } finally {
-                        internalEdits--;
-                    }
+                    rendre(level, pos, be);
                 } else {
                     be.setOccupants(list);
                     syncFaces(level, pos, be);
@@ -605,8 +721,9 @@ public final class StructureService {
      * ({@link StructureIntegrity#queueRefill}). Faux si rien n'a changé.
      */
     public static boolean ceder(ServerLevel level, BlockPos pos) {
-        if (!fr.heraliz.noyau.api.Troncons.charge(level, pos) || !(level.getBlockState(pos).getBlock() instanceof StructureBlock)) {
-            return false;
+        if (!fr.heraliz.noyau.api.Troncons.charge(level, pos) || !(level.getBlockState(pos).getBlock() instanceof StructureBlock)
+            || level.getBlockEntity(pos) instanceof StructureBlockEntity avecSol && avecSol.sol() != null) {
+            return false;   // 24/12 : au pied d'un mur contre une pente, la case garde aussi la couche de sol : jamais cédée
         }
         StructureStore store = store(level);
         List<Piece> occ = new ArrayList<>(store.index.occupants(pos));
@@ -614,7 +731,7 @@ public final class StructureService {
             return false;
         }
         for (Piece p : occ) {
-            if (!p.kind().isWall() || p.kind().hasDoor() || p.key().orient() % 3 != 0 || !p.blocks.contains(pos)) {
+            if (!p.kind().isWall() || p.kind().isPassage() || p.key().orient() % 3 != 0 || !p.blocks.contains(pos)) {
                 return false;
             }
             LongSet ecrits = new LongOpenHashSet();
@@ -1029,6 +1146,131 @@ public final class StructureService {
     }
 
     /**
+     * HeraliZ (23/12, audit) : la pièce entrerait dans un objet adossé (malle, armoire...) dont une partie dépasse dans les
+     * cases {@code blocks}. Un coffre glissé sous une marche dépasse dans les cases de l'escalier : tourné, une autre marche
+     * lui passait au travers.
+     */
+    private static boolean dansUnObjet(ServerLevel level, PieceKey key, List<BlockPos> blocks) {
+        for (BlockPos pos : blocks) {
+            List<fr.heraliz.crac.block.Adosse.Voisin> objets = fr.heraliz.crac.block.Adosse.voisins(level, pos, 1);
+            if (objets.isEmpty()) {
+                continue;
+            }
+            for (AABB box : PlacementRules.worldBoxes(key, List.of(pos))) {
+                for (fr.heraliz.crac.block.Adosse.Voisin o : objets) {
+                    if (o.boite().intersects(box)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * HeraliZ (23/12, demande du propriétaire : « au plus proche de Rust ») : tourner une pièce posée, au marteau, avec les
+     * droits et le délai de {@link #demolish}. Elle prend le sens suivant qui passe (ordre de la touche R, mêmes contrôles
+     * qu'à la pose) et garde matière, PV, propriétaire et dates. Gratuit. Refusé avec un explosif collé dessus : elle
+     * l'esquiverait.
+     */
+    public static Outcome tourner(ServerLevel level, ServerPlayer player, Piece p) {
+        StructureStore store = store(level);
+        if (store.holdsOldData()) {
+            return Outcome.fail(OLD_DATA);
+        }
+        if (!p.kind().seTourne()) {
+            return Outcome.fail("crac.build.tourner_rien");
+        }
+        if (!player.getAbilities().instabuild) {
+            Component combat = Heraliz.combatProblem(player);
+            if (combat != null) return Outcome.fail(combat);
+            if (!inReach(player, p)) return Outcome.fail("crac.build.too_far");
+            UUID group = controllingGroup(level, buildingOf(level, p));
+            if (!(group != null ? isMember(level, player, group, ClanAccess.Action.BUILD) : p.owner.equals(player.getUUID()))) {
+                return Outcome.fail("crac.build.not_yours");
+            }
+            int window = BuildConfig.demolishWindowSeconds.get();
+            if (window >= 0 && level.getGameTime() - p.modifiedAt > window * 20L && !fr.heraliz.crac.bases.Tutoriel.enCours(player)) {
+                return Outcome.fail(Txt.k("crac.build.tourner_tard", window / 60));
+            }
+        }
+        if (explosifColle(level, p)) {
+            return Outcome.fail("crac.build.tourner_explosif");
+        }
+        LevelEnv env = new LevelEnv(level);
+        Component refus = null;
+        PieceKey sens = null;
+        PlacementRules.Plan place = null;
+        // la pièce sort de l'index le temps de chercher (sinon elle se gênerait elle-même), et y revient quoi qu'il arrive
+        store.index.removeWithBlocks(p);
+        try {
+            for (int i = 1; i < p.key().sens() && sens == null; i++) {
+                PieceKey key = p.key().tournee(i);
+                PlacementRules.Plan plan = PlacementRules.check(store.index, env, key, BuildConfig.stability(), BuildConfig.foundationMaxHeight.get());
+                String deny = !plan.ok() ? plan.result().message
+                    : plan.buildingId() != p.buildingId ? PlacementRules.Result.TWO_BUILDINGS.message : worldProblem(level, player, key, plan);
+                if (deny == null) {
+                    deny = privilegeProblem(level, player, key, plan);
+                }
+                if (deny == null && dansUnObjet(level, key, plan.blocks())) {
+                    deny = PlacementRules.Result.OBSTRUCTED.message;
+                }
+                Component non = deny != null ? Txt.c(deny) : zoneInterdite(level, player, key, plan);
+                if (non == null) {
+                    sens = key;
+                    place = plan;
+                } else if (refus == null) {
+                    refus = non;
+                }
+            }
+        } finally {
+            store.index.addWithBlocks(p);
+        }
+        if (sens == null) {
+            return Outcome.fail(Component.translatable("crac.build.tourner_place", refus));
+        }
+        Piece tournee = remplacer(level, store, p, sens, place);
+        playPlace(level, tournee);
+        return Outcome.ok(tournee);
+    }
+
+    /**
+     * Met {@code key} à la place de {@code p} (même place dans le bâtiment, autre sens). Un nouveau numéro est obligatoire :
+     * le jeu des joueurs garde la forme d'un numéro qu'il connaît (ClientMirror). Les blocs de la nouvelle sont écrits avant
+     * d'effacer ceux de l'ancienne : pas de clignotement, et rien de posé autour ne se croit sans appui.
+     */
+    private static Piece remplacer(ServerLevel level, StructureStore store, Piece p, PieceKey key, PlacementRules.Plan plan) {
+        Piece q = new Piece(store.newPieceId(), key, p.buildingId, p.tier, p.maxHp, p.owner, p.placedAt, plan.skirt());
+        q.hp = p.hp;
+        q.modifiedAt = p.modifiedAt;
+        q.blocks = plan.blocks();
+        q.stability = plan.stability();
+        q.solidite = plan.solidite();
+        store.index.removeWithBlocks(p);
+        store.index.addWithBlocks(q);
+        q.variant = Variants.of(store.index, q);
+        Building b = store.index.building(q.buildingId);
+        if (b != null) {
+            if (b.claimSeat == p.id) {
+                b.claimSeat = q.id;   // l'armoire est posée sur une trappe
+            }
+            Stability.recompute(store.index, store.piecesOf(b), BuildConfig.stability());
+        }
+        store.setDirty();
+        writeBlocks(level, store, q);
+        eraseBlocks(level, p);
+        updateVariantsAround(level, store, p);
+        updateVariantsAround(level, store, q);
+        return q;
+    }
+
+    /** Un C4 ou une charge dont la mèche brûle est collé à la pièce (celui de CRac, ou celui des armes). */
+    private static boolean explosifColle(ServerLevel level, Piece p) {
+        return !level.getEntities((net.minecraft.world.entity.Entity) null, bounds(p).inflate(0.5), e ->
+            e instanceof fr.heraliz.crac.entity.StickyExplosiveEntity s ? !s.isDud() : fr.heraliz.crac.heraliz.HeralizC4.stuckBlock(e) != null).isEmpty();
+    }
+
+    /**
      * HeraliZ (03/11, demande du propriétaire) : pourquoi démolir {@code p} couperait une partie de la base du bâtiment qui
      * porte l'armoire (clé du message), ou null. On démolit une base depuis ses bouts : sur une ligne de fondations, la
      * dernière part, pas celle du milieu. Même découpage que {@link #split} (supports et fondations bord à bord), fait
@@ -1130,10 +1372,15 @@ public final class StructureService {
 
     /** Melee hit on a twig piece (Rust: twigs break by hand). */
     public static void meleeHit(ServerLevel level, ServerPlayer player, BlockPos pos, Vec3 hit, float strength) {
-        // HeraliZ: only C4 damage pieces, twigs do not break by hand either
-        if (!BuildConfig.twigMeleeDamage.get() || Heraliz.onlyC4()) return;
+        // HeraliZ: only C4 damage pieces, twigs do not break by hand either (but, if set so, those of a building that never
+        // had a tool cupboard : 23/12, comme dans Rust, éteint par défaut)
+        if (!BuildConfig.twigMeleeDamage.get() || Heraliz.onlyC4() && !BuildConfig.twigSansArmoire.get()) return;
         Piece p = pieceAt(level, pos, hit);
         if (p == null || p.tier != Tier.TWIG) return;
+        if (Heraliz.onlyC4()) {
+            Building b = buildingOf(level, p);
+            if (b == null || b.ownerGroup != null || claimOf(level, b) != null) return;
+        }
         int dmg = Math.max(1, Math.round(BuildConfig.twigMeleeHit.get() * Math.max(0.1F, strength)));
         level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1.0F, 1.0F);
         damage(level, p, dmg, false);
@@ -1253,6 +1500,9 @@ public final class StructureService {
      * open doors they could not pass, or passed doors they thought closed. The old bit is cleared here.
      */
     private static void majSas(ServerLevel level, Piece door) {
+        if (!door.kind().isWall()) {
+            return;   // trappe (23/12) : pas une porte de sas
+        }
         Building b = buildingOf(level, door);
         List<Piece> portes = b == null ? List.of(door) : portesDuSas(store(level).piecesOf(b), door);
         for (Piece d : portes) {
@@ -1286,7 +1536,7 @@ public final class StructureService {
                 continue;
             }
             for (Piece o : pieces) {
-                if (o != door && o.kind().hasDoor() && !out.contains(o) && bords.contains(bord(o))) {
+                if (o != door && o.kind().isWall() && o.kind().hasDoor() && !out.contains(o) && bords.contains(bord(o))) {
                     out.add(o);
                 }
             }
@@ -1531,6 +1781,13 @@ public final class StructureService {
 
     private static void playDoor(ServerLevel level, Piece p, boolean open) {
         boolean wood = p.tier == Tier.TWIG || p.tier == Tier.WOOD;
+        if (p.kind() == PieceKind.GARAGE || p.kind() == PieceKind.HATCH) {
+            // rideau et battant de métal, quel que soit le mur (23/12) ; le rideau, plus lourd, sonne plus grave
+            float ton = p.kind() == PieceKind.GARAGE ? 0.62F : 0.85F;
+            level.playSound(null, BlockPos.containing(centre(p)), open ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
+                SoundSource.BLOCKS, 1.0F, ton + level.random.nextFloat() * 0.08F);
+            return;
+        }
         SoundEvent snd = wood
             ? (open ? SoundEvents.WOODEN_DOOR_OPEN : SoundEvents.WOODEN_DOOR_CLOSE)
             : (open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE);

@@ -29,7 +29,7 @@ public final class DesignatorHud {
     private static final ResourceLocation MASK = new ResourceLocation(AirstrikeMod.MODID, "textures/gui/binocular_mask.png");
     private static final ResourceLocation MINI = new ResourceLocation(AirstrikeMod.MODID, "ui_mini"),
             MINI_GRAS = new ResourceLocation(AirstrikeMod.MODID, "ui_mini_bold");
-    private static final int ROUGE = 0xFF4A3D, VERT = 0x5FD08A, AMBRE = 0xE8B34A, MUET = 0x8F95A0;
+    private static final int ROUGE = 0xFF4A3D, VERT = 0x5FD08A, AMBRE = 0xE8B34A, MUET = 0xA3A9B5;
     private static final int TRAIT = 0xC7FFFFFF, TRAIT_OMBRE = 0x40000000;
 
     private DesignatorHud() {
@@ -405,10 +405,10 @@ public final class DesignatorHud {
         return Component.translatable("airstrike.hud.metres", valeur).getString();
     }
 
-    /** « 4 », « 2,5 » (virgule en français). */
+    /** « 4 », « 2,5 » (virgule en français et en russe, point en anglais). */
     private static String zoom(float z) {
         boolean entier = Math.abs(z - Math.round(z)) < 0.05f;
         String s = entier ? Integer.toString(Math.round(z)) : String.format(Locale.ROOT, "%.1f", z);
-        return Minecraft.getInstance().getLanguageManager().getSelected().startsWith("fr") ? s.replace('.', ',') : s;
+        return Minecraft.getInstance().getLanguageManager().getSelected().startsWith("en") ? s : s.replace('.', ',');
     }
 }

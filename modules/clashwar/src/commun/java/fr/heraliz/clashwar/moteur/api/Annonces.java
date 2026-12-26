@@ -20,11 +20,6 @@ public final class Annonces {
     private Annonces() {
     }
 
-    /** Sons maison du moteur (a passer dans {@link Annonce#son}). */
-    public static final String SON_ANNONCE = "heraliz_clashwar:moteur_annonce", SON_VICTOIRE = "heraliz_clashwar:moteur_victoire",
-            SON_DEFAITE = "heraliz_clashwar:moteur_defaite", SON_FINALE = "heraliz_clashwar:moteur_finale",
-            SON_MANCHE = "heraliz_clashwar:moteur_manche", SON_FIN = "heraliz_clashwar:moteur_fin";
-
     /** Mise en forme de l'annonce cote client. */
     public enum Style {
         /** Titre blanc, sous-titre attenue. */

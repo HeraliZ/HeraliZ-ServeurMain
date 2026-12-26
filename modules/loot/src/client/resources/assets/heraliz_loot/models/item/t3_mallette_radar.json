@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t3_mallette_radar"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t3_mallette_radar"
+}

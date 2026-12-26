@@ -82,7 +82,7 @@ public final class ListeCalques {
         Banniere b = at.banniere();
         // pastille de fond aux couleurs de la banniere ; si la forme s'y confond, fond neutre contraste
         int fond = b.couleurA;
-        if (Math.abs(Dessin.luminance(fond) - Dessin.luminance(c.couleur())) < 0.18f) fond = Dessin.luminance(c.couleur()) > 0.5f ? 0x1B1F2A : 0x8F95A0;
+        if (Math.abs(Dessin.luminance(fond) - Dessin.luminance(c.couleur())) < 0.18f) fond = Dessin.luminance(c.couleur()) > 0.5f ? 0x1B1F2A : 0xA3A9B5;
         Ui.soft(g, lx + 5, ly + 1, 15, 15, Ui.argb(fond, alpha));
         // vignette en retrait de 2 px dans la pastille : une forme pleine (carre) reste lisible comme une forme posee sur le fond
         FormeArt.draw(g, c.forme(), lx + 7, ly + 3, 11, c.couleur(), alpha);

@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/table_chevet",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.33,
+    -0.225,
+    0.136
+   ],
+   "scale": [
+    0.779,
+    0.779,
+    0.779
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.6,
+    0.3
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.8,
+    -0.6
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.264,
+    1.706,
+    0.162
+   ],
+   "scale": [
+    0.466,
+    0.466,
+    0.466
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.264,
+    1.706,
+    0.162
+   ],
+   "scale": [
+    0.466,
+    0.466,
+    0.466
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.312,
+    1.449,
+    0.292
+   ],
+   "scale": [
+    0.551,
+    0.551,
+    0.551
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.312,
+    1.449,
+    0.292
+   ],
+   "scale": [
+    0.551,
+    0.551,
+    0.551
+   ]
+  }
+ }
+}

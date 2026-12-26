@@ -1,0 +1,13 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/vehicules_3/bus_yellow_loin.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ }
+}

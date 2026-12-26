@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_distributeur_billets"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_distributeur_billets"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_distributeur_billets"
+   "model": "heraliz_loot:block/conteneurs/t6_distributeur_billets"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_distributeur_billets"
+   "model": "heraliz_loot:block/conteneurs/t6_distributeur_billets",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_distributeur_billets",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_distributeur_billets",
+   "y": 270
   }
  }
 }

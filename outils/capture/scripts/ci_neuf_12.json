@@ -1,0 +1,322 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1284.5 76.08 1336.5 235 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    235,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_autos"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1190.0 78.88 1513.0 60 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    60,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_piscine_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1136.0 83.38 1452.0 0 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_fetes_salle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1097.0 80.38 1431.0 185 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    185,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_hotel_hall"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1171.0 78.98 1440.0 300 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    300,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_supermarche_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1119.0 78.33 1503.0 0 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1119.0 0 1503.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_maternelle_cour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1112.0 80.33 1422.0 250 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1112.0 0 1422.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 250 -10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    250,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_ville_place_est"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1360.0 76.83 1259.0 330 -5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1360.0 0 1259.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 330 -5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    330,
+    -5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_labo"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1238.0 83.25 1262.0 250 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1238.0 0 1262.0 positioned over motion_blocking_no_leaves run tp @j ~ ~4.38 ~ 250 14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    250,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_cimetiere_vehicules"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -451.0 52.00 1556.5 270 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_galerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -420.6 52.00 1548.5 315 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    315,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_bassin"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -344.4 52.00 1660.5 52 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    52,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_campement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -312.5 52.00 1607.5 150 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    150,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_refuge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -361.4 52.00 1615.5 52 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    52,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_pompes"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

@@ -16,6 +16,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.locale.Language;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import org.joml.Matrix4f;
@@ -74,6 +76,17 @@ public final class HudATerre {
     /** Clés des textes en cache. */
     private static String langue;
     private static int secondes = -1, etatTexte = -1, partenaireTexte = Integer.MIN_VALUE;
+
+    /**
+     * Barre d'objets, cœurs, nourriture, armure et air cachés tant que ces lignes se voient (24/12) : elles prennent la même place, et rien de tout ça ne
+     * sert à terre.
+     */
+    public static void cacherBarre(RenderGuiOverlayEvent.Pre e) {
+        if (!FONDU.visible()) return;
+        ResourceLocation id = e.getOverlay().id();
+        if (id.equals(VanillaGuiOverlay.HOTBAR.id()) || id.equals(VanillaGuiOverlay.PLAYER_HEALTH.id()) || id.equals(VanillaGuiOverlay.ARMOR_LEVEL.id())
+                || id.equals(VanillaGuiOverlay.FOOD_LEVEL.id()) || id.equals(VanillaGuiOverlay.AIR_LEVEL.id())) e.setCanceled(true);
+    }
 
     /** Appelé à chaque image par DownedHud (tous les cas : il décide lui-même s'il est visible). */
     public static void rendre(Minecraft mc, GuiGraphics g, ClientDowned.Info me, float pt, int w, int h) {

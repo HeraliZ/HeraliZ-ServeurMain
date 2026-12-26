@@ -1,0 +1,51 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/litiere"
+   },
+   {
+    "model": "heraliz_decors:block/construction/litiere",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/construction/litiere",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/litiere",
+    "y": 270
+   },
+   {
+    "model": "heraliz_decors:block/construction/litiere_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/litiere_2",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/construction/litiere_2",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/litiere_2",
+    "y": 270
+   },
+   {
+    "model": "heraliz_decors:block/construction/litiere_3"
+   },
+   {
+    "model": "heraliz_decors:block/construction/litiere_3",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/construction/litiere_3",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/litiere_3",
+    "y": 270
+   }
+  ]
+ }
+}

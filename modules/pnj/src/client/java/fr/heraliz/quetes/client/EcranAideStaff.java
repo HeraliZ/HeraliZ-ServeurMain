@@ -23,11 +23,14 @@ import java.util.List;
  * <p>18/11 (demande du propriétaire : « pouvoir quitter le tuto si on ne veut pas le faire ») : « Quitter le tuto », en
  * rouge à gauche ; le premier clic demande de confirmer (le bouton le dit), le second l'envoie au serveur (paquet Action 6 :
  * visite du Guide et tutoriel des bases arrêtés, inventaire rendu, retour au spawn).</p>
+ * <p>23/12 : titre et croix de la charte ; la croix remplace « Annuler » (même effet) et laisse la place à « Quitter le tuto »,
+ * qui débordait de son bouton et du panneau ; panneau à la hauteur de son texte.</p>
  */
 final class EcranAideStaff extends Screen {
-    private static final int MAX = 160, PW = 280, PH = 150;
+    private static final int MAX = 160, PW = 280, MARGE = 14, LIGNE = 10, TEXTE = 33;
     private String texte = "";
-    private int px, py;
+    private int px, py, ph;
+    private List<String> aide = List.of();
     /** Premier clic sur « Quitter le tuto » fait : le suivant l'envoie. */
     private boolean confirmer;
     private HzButton quitter;
@@ -44,15 +47,16 @@ final class EcranAideStaff extends Screen {
 
     @Override
     protected void init() {
-        Echelle.forcer(this, PW, PH);
+        // explication, coupée en lignes à la largeur du panneau
+        aide = lignes(font, TexteClient.tr("gui.heraliz_quetes.aide_staff.aide"), PW - 2 * MARGE);
+        ph = TEXTE + aide.size() * LIGNE + 8 + 22 + 14 + 20 + MARGE;
+        Echelle.forcer(this, PW, ph);
         px = (width - PW) / 2;
-        py = (height - PH) / 2;
-        int bw = 82, y = py + PH - 32;
-        quitter = addRenderableWidget(new HzButton(px + 10, y, bw, 20, Component.translatable(confirmer
+        py = (height - ph) / 2;
+        int bw = (PW - 2 * MARGE - 8) / 2, y = py + ph - MARGE - 20;
+        quitter = addRenderableWidget(new HzButton(px + MARGE, y, bw, 20, Component.translatable(confirmer
                 ? "gui.heraliz_quetes.aide_staff.quitter_sur" : "gui.heraliz_quetes.aide_staff.quitter"), Ui.MUTED, this::quitter).danger());
-        addRenderableWidget(new HzButton(px + PW - 10 - 2 * bw - 6, y, bw, 20, Component.translatable("gui.heraliz_quetes.aide_staff.annuler"), Ui.MUTED,
-                this::onClose));
-        addRenderableWidget(new HzButton(px + PW - 10 - bw, y, bw, 20, Component.translatable("gui.heraliz_quetes.aide_staff.envoyer"), Ui.OK,
+        addRenderableWidget(new HzButton(px + PW - MARGE - bw, y, bw, 20, Component.translatable("gui.heraliz_quetes.aide_staff.envoyer"), Ui.OK,
                 this::envoyer).look(HzButton.Look.PRIMARY));
     }
 
@@ -76,6 +80,16 @@ final class EcranAideStaff extends Screen {
         co.sendCommand("aide " + m);
         SonsUi.clic(0.8F);
         onClose();
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int b) {
+        if (b == 0 && Ui.surCroix(mx, my, px + PW - 22, py + 8)) {
+            SonsUi.clic(0.6F);
+            onClose();
+            return true;
+        }
+        return super.mouseClicked(mx, my, b);
     }
 
     @Override
@@ -120,24 +134,18 @@ final class EcranAideStaff extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         Font f = font;
         Ui.fond(g, width, height);
-        Ui.glass(g, px, py, PW, PH, 225);
-        String titre = TexteClient.tr("gui.heraliz_quetes.aide_staff.titre");
-        Ui.spacedCentered(g, f, Ui.ellipsisEspace(f, titre, Ui.SMALL, 0.8f, PW - 20), Ui.SMALL, px + PW / 2f, py + 12, Ui.argb(Ui.MUTED, 255), 0.8f);
-        // explication, coupée en lignes à la largeur du panneau
-        int ly = py + 28;
-        for (String l : lignes(f, TexteClient.tr("gui.heraliz_quetes.aide_staff.aide"), PW - 28)) {
-            g.drawString(f, Ui.lit(l, Ui.SMALL), px + 14, ly, Ui.argb(Ui.TEXT, 230), false);
-            ly += 10;
-            if (ly > py + 58) break;
-        }
+        Ui.glass(g, px, py, PW, ph, 225);
+        Ui.titre(g, f, Ui.ellipsis(f, TexteClient.tr("gui.heraliz_quetes.aide_staff.titre"), Ui.TITRE, PW - MARGE - 32), px + MARGE, py + 9);
+        Ui.croix(g, f, px + PW - 22, py + 8, Ui.surCroix(mx, my, px + PW - 22, py + 8));
+        for (int i = 0; i < aide.size(); i++) g.drawString(f, Ui.lit(aide.get(i), Ui.SMALL), px + MARGE, py + TEXTE + i * LIGNE, Ui.argb(Ui.MUTED, 255), false);
         // champ du message : la fin du texte tapé si elle dépasse
-        int cx = px + 14, cy = py + 72, cw = PW - 28;
+        int cx = px + MARGE, cy = py + TEXTE + aide.size() * LIGNE + 8, cw = PW - 2 * MARGE;
         Ui.soft(g, cx, cy, cw, 22, Ui.argb(0x000000, 120));
-        Ui.softOutline(g, cx + 1, cy + 1, cw - 2, 20, Ui.argb(0xFFFFFF, 40));
+        Ui.softOutline(g, cx + 1, cy + 1, cw - 2, 20, Ui.argb(0xFFFFFF, 60));
         String vu = texte;
         while (!vu.isEmpty() && f.width(Ui.lit(vu + "_", Ui.FONT)) > cw - 12) vu = vu.substring(1);
         if (texte.isEmpty()) {
-            g.drawString(f, Ui.lit(TexteClient.tr("gui.heraliz_quetes.aide_staff.invite"), Ui.FONT), cx + 6, cy + 7, Ui.argb(Ui.FAINT, 255), false);
+            g.drawString(f, Ui.lit(TexteClient.tr("gui.heraliz_quetes.aide_staff.invite"), Ui.FONT), cx + 6, cy + 7, Ui.argb(Ui.MUTED, 255), false);
         } else {
             g.drawString(f, Ui.lit(vu + ((System.currentTimeMillis() / 500) % 2 == 0 ? "_" : ""), Ui.FONT), cx + 6, cy + 7, Ui.argb(Ui.TEXT, 255), false);
         }

@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/coffre_fort_ouvert",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.642,
+    -2.748,
+    0.38
+   ],
+   "scale": [
+    0.417,
+    0.417,
+    0.417
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.841,
+    -0.616,
+    -0.034
+   ],
+   "scale": [
+    0.228,
+    0.228,
+    0.228
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.682,
+    -3.231,
+    0.068
+   ],
+   "scale": [
+    0.455,
+    0.455,
+    0.455
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.32,
+    0.146,
+    1.13
+   ],
+   "scale": [
+    0.263,
+    0.263,
+    0.263
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.32,
+    0.146,
+    1.13
+   ],
+   "scale": [
+    0.263,
+    0.263,
+    0.263
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.579,
+    -0.234,
+    1.766
+   ],
+   "scale": [
+    0.315,
+    0.315,
+    0.315
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.579,
+    -0.234,
+    1.766
+   ],
+   "scale": [
+    0.315,
+    0.315,
+    0.315
+   ]
+  }
+ }
+}

@@ -24,6 +24,22 @@ public final class Formes {
      * 2 unités : l'icône « allongé » envoyait 22 000 sommets par image).
      */
     private static final int SEGMENTS_TOUR = 72;
+    /** Sinus et cosinus d'un tour complet, par nombre de segments (24/12 : les disques des HUD les refaisaient à chaque image). */
+    private static final float[][] TOURS = new float[257][];
+
+    /** n + 1 paires (sinus, cosinus) régulières sur un tour complet, de midi à midi. */
+    private static float[] tour(int n) {
+        float[] t = n < TOURS.length ? TOURS[n] : null;
+        if (t != null) return t;
+        t = new float[(n + 1) * 2];
+        for (int i = 0; i <= n; i++) {
+            double a = i / (double) n * 2.0 * Math.PI;
+            t[i * 2] = (float) Math.sin(a);
+            t[i * 2 + 1] = (float) Math.cos(a);
+        }
+        if (n < TOURS.length) TOURS[n] = t;
+        return t;
+    }
 
     /** Tampon des formes (rendu « gui » du jeu, quadrilatères colorés). */
     public static VertexConsumer tampon(GuiGraphics g) {
@@ -213,11 +229,19 @@ public final class Formes {
         float h = Math.min(flou / 2f, (rExt - rInt) / 2f);
         float r0 = rInt > 0f ? rInt + h : 0f, r1 = rExt - h;
         int vide = argb & 0xFFFFFF;
+        float[] table = d == 0f && f == 1f ? tour(n) : null;
         double t0 = d * 2.0 * Math.PI;
-        float s0 = (float) Math.sin(t0), c0 = (float) Math.cos(t0);
+        float s0 = table != null ? table[0] : (float) Math.sin(t0), c0 = table != null ? table[1] : (float) Math.cos(t0);
         for (int i = 1; i <= n; i++) {
-            double t1 = (d + (f - d) * i / (double) n) * 2.0 * Math.PI;
-            float s1 = (float) Math.sin(t1), c1 = (float) Math.cos(t1);
+            float s1, c1;
+            if (table != null) {
+                s1 = table[i * 2];
+                c1 = table[i * 2 + 1];
+            } else {
+                double t1 = (d + (f - d) * i / (double) n) * 2.0 * Math.PI;
+                s1 = (float) Math.sin(t1);
+                c1 = (float) Math.cos(t1);
+            }
             tranche(vc, m, cx, cy, s0, c0, s1, c1, r0, r1, argb, argb);
             if (flou > 0f) {
                 tranche(vc, m, cx, cy, s0, c0, s1, c1, r1, r1 + 2f * h + 0.0001f, argb, vide);

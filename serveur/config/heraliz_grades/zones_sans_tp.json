@@ -1,0 +1,14 @@
+[
+  {
+    "nom": "Plateforme pétrolière",
+    "x": -1880,
+    "z": 330,
+    "rayon": 150
+  },
+  {
+    "nom": "Labo sous-marin",
+    "x": 1840,
+    "z": 1725,
+    "rayon": 150
+  }
+]

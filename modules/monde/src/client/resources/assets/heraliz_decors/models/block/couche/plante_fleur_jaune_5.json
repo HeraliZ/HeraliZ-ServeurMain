@@ -1,0 +1,6 @@
+{
+ "parent": "heraliz_decors:block/couche/gabarit_plante_5",
+ "textures": {
+  "cross": "minecraft:block/dandelion"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/gray_wool",
+    "weight": 5
+   },
+   {
+    "model": "minecraft:block/gray_wool",
+    "y": 90,
+    "weight": 5
+   },
+   {
+    "model": "minecraft:block/gray_wool",
+    "y": 180,
+    "weight": 5
+   },
+   {
+    "model": "minecraft:block/gray_wool",
+    "y": 270,
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_wool_2",
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_wool_2",
+    "y": 90,
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_wool_2",
+    "y": 180,
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_wool_2",
+    "y": 270,
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_wool_3"
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_wool_3",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_wool_3",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_wool_3",
+    "y": 270
+   }
+  ]
+ }
+}

@@ -6,10 +6,10 @@
 crac:claim_block = 100
 crac:metal_crate = 100
 crac:malle_chantier = 200
-crac:casier_metallique = 300
+crac:casier_metallique = 285
 crac:caisse_armes = 450
-crac:coffre_fort = 600
-tacz:gun_smith_table = 600
+crac:coffre_fort = 570
+tacz:gun_smith_table = 570
 minecraft:lectern = 100
 minecraft:crafting_table = 100
 minecraft:furnace = 100

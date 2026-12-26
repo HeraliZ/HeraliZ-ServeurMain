@@ -138,9 +138,9 @@ public final class ClientClans {
         versionSaison++;
     }
 
-    /** Couleur d'accent : couleur principale de la banniere du clan, neutre sans clan. */
+    /** Couleur d'accent des ecrans : la plus vive des couleurs de la banniere du clan (23/12), neutre sans clan. */
     public static int accent() {
-        return snapshot != null ? snapshot.accent() : 0x6FA8FF;
+        return fr.heralisz.clans.client.gui.kit.Ui.vif(snapshot == null ? null : snapshot.banniere());
     }
 
     /** Heure serveur estimee (ms epoch) : pour « il y a 3 h », « expire dans 3 min ». */

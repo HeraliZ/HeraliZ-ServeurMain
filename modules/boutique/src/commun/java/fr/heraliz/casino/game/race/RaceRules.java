@@ -12,7 +12,7 @@ public class RaceRules {
     public int raceSeconds = 12;
 
     public static final int HORSES = 5;
-    public static final String[] NAMES = {"Eclair", "Tonnerre", "Comete", "Bourrasque", "Mirage"};
+    public static final String[] NAMES = {"Éclair", "Tonnerre", "Comète", "Bourrasque", "Mirage"};
     public static final int[] COLORS = {0xE8323C, 0x3F8CE8, 0xF2B233, 0x4FC36A, 0xB45BE8};
 
     public RaceRules sanitized() {

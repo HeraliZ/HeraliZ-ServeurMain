@@ -1,9 +1,44 @@
 {
  "replace": false,
  "values": [
+  {
+   "id": "heraliz_decors:couche_herbe",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:couche_terre",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:couche_sable",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:couche_sable_tasse",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:couche_gravier",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:couche_neige",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:sable_tasse",
+   "required": false
+  },
   "heralisz_utils:sable_desert",
   "heralisz_utils:sable_desert_ombre",
   "heralisz_utils:sable_caillouteux",
-  "heralisz_utils:terre_craquelee"
+  "heralisz_utils:terre_craquelee",
+  "heraliz_decors:litiere",
+  "heraliz_decors:couche_litiere",
+  "heraliz_decors:mousse_sol",
+  "heraliz_decors:couche_mousse",
+  "heraliz_decors:couche_touffe",
+  "heraliz_decors:neige_escalier",
+  "heraliz_decors:neige_dalle"
  ]
 }

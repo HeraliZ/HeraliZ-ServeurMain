@@ -39,7 +39,8 @@ public final class StrikePlanner {
         // tronçon, et getHeight faisait alors attendre cette lecture par le fil du serveur (trajet de l'avion relevé sur
         // 600 blocs à chaque frappe) ; un tronçon pas prêt compte comme un tronçon absent
         if (fr.heraliz.noyau.api.Troncons.pret(level, bx >> 4, bz >> 4) == null) return fallback;
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz);
+        // 24/12 (nouvelle île) : le vrai dessus d'une pente en couches, sinon bombes et balles éclataient au-dessus du sol
+        return fr.heraliz.noyau.api.Sols.dessus(level, bx, level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz), bz);
     }
 
     public static Strike plan(ServerLevel level, int id, StrikeType type, Vec3 target, Vec3 from, int callerId, long seed) {

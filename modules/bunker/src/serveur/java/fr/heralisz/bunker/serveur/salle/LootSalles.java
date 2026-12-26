@@ -23,6 +23,9 @@ final class LootSalles {
    /** Déclaration avec la couleur à part (Loot du 02/11) ; null avec un Loot plus ancien (couleur lue dans le libellé). */
    @Nullable
    private static Method declarerCouleur;
+   /** Remplissage d'un bunker (Loot du 26/12) ; null avec un Loot plus ancien : butin ordinaire. */
+   @Nullable
+   private static Method remplirLieu, etatLieu;
 
    private LootSalles() {}
 
@@ -37,6 +40,12 @@ final class LootSalles {
          } catch (NoSuchMethodException ancien) {
             declarerCouleur = null;
          }
+         try {
+            remplirLieu = c.getMethod("remplirLieu", ServerLevel.class, String.class, BlockPos.class, int.class, int.class, int.class);
+            etatLieu = c.getMethod("etatLieu", ServerLevel.class, String.class, BlockPos.class, int.class);
+         } catch (NoSuchMethodException ancien) {
+            remplirLieu = etatLieu = null;
+         }
          retirer = c.getMethod("retirer", ServerLevel.class, String.class);
          recharger = c.getMethod("recharger", ServerLevel.class, String.class);
          etat = c.getMethod("etat", ServerLevel.class, String.class);
@@ -45,7 +54,7 @@ final class LootSalles {
          LOG.info("[salles] HeraliZ Loot absent : le loot des salles à carte n'est pas géré");
       } catch (ReflectiveOperationException | LinkageError ex) {
          LOG.warn("[salles] API des salles de HeraliZ Loot illisible ({}) : loot des salles non géré", API, ex);
-         declarer = retirer = recharger = etat = declarerCouleur = null;
+         declarer = retirer = recharger = etat = declarerCouleur = remplirLieu = etatLieu = null;
       }
    }
 
@@ -86,6 +95,7 @@ final class LootSalles {
     * mods-2 §18) : la couleur est donnée à part, Loot ne la devine plus dans le libellé.
     */
    static int declarer(ServerLevel l, SallesMonde.Salle s) {
+      if (!present()) return -1;                                   // 24/12 : lit l'API d'abord ; sinon la première salle créée après un démarrage reste sans loot géré
       Object r = declarerCouleur != null ? appeler(declarerCouleur, l, s.nom, libelle(s), couleur(s), s.min, s.max)
             : appeler(declarer, l, s.nom, libelle(s), s.min, s.max);
       return r instanceof Integer n ? n : -1;
@@ -98,6 +108,20 @@ final class LootSalles {
    /** Remplit à neuf les conteneurs de la salle. -> conteneurs remplis, -1 sans Loot (ou salle inconnue de Loot). */
    static int recharger(ServerLevel l, String nom) {
       return appeler(recharger, l, nom) instanceof Integer n ? n : -1;
+   }
+
+   /**
+    * Remplit une fois le bunker dont la porte vient de s'ouvrir : zones « bunker_… » de l'île les plus proches, à 120 blocs
+    * au plus de la porte. -> conteneurs remplis en plus, 0 : déjà fait il y a peu, -1 : pas de bunker ici ou pas de Loot.
+    */
+   static int remplirBunker(ServerLevel l, BlockPos porte, int delaiMinutes, int ouverteMinutes) {
+      return appeler(remplirLieu, l, "bunker_", porte, 120, delaiMinutes, ouverteMinutes) instanceof Integer n ? n : -1;
+   }
+
+   /** État du bunker de cette porte ({@code SallesLoot.etatLieu}) ; null : pas de bunker ici, ou Loot absent ou plus ancien. */
+   @Nullable
+   static int[] etatBunker(ServerLevel l, BlockPos porte) {
+      return appeler(etatLieu, l, "bunker_", porte, 120) instanceof int[] e && e.length >= 11 ? e : null;
    }
 
    /** {conteneurs, remplis, remplis déjà ouverts}, null sans Loot ou salle inconnue de Loot. */

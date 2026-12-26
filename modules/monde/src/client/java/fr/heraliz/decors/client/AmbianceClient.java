@@ -269,11 +269,17 @@ public final class AmbianceClient {
             // début et fin du brouillard entre le profil de départ et le profil visé (sans tableau créé à chaque image)
             float debut = debutDe(depart, rd) + (debutDe(cible, rd) - debutDe(depart, rd)) * k;
             float fin = finDe(depart, rd) + (finDe(cible, rd) - finDe(depart, rd)) * k;
-            float local = Math.max(lGaz, Math.max(lRad * 0.7f, lFroid * 0.8f));
-            if (local > 0.01f) {
-                float fl = 24 + (1 - local) * 120, dl = 0;
-                fin = Math.min(fin, fl + (rd - fl) * (1 - local));
-                debut = Math.min(debut, dl + (rd * 0.5f) * (1 - local));
+            // 24/12, nouvelle carte : brume de radiation plus légère (vue jusqu'à une centaine de blocs), la centrale se voit de loin
+            float local = Math.max(lGaz, Math.max(lRad * 0.5f, lFroid * 0.8f));
+            if (local > 0.002f) {
+                float fl = 24 + (1 - local) * 120;
+                float finZone = fl + (rd - fl) * (1 - local), debutZone = rd * 0.5f * (1 - local);
+                // 24/12 : en sortant, la brume de la zone rejoint en fondu celle du jeu (avant, son début sautait d'un coup vers 6 secondes)
+                float part = Math.min(1f, local / 0.15f);
+                part = part * part * (3 - 2 * part);
+                float finHors = Math.min(fin, rd), debutHors = Math.min(debut, e.getNearPlaneDistance());
+                fin = Math.min(fin, finHors + (finZone - finHors) * part);
+                debut = Math.min(debut, debutHors + (debutZone - debutHors) * part);
             }
             if (fin >= rd - 0.5f && debut >= rd - 0.5f) return;              // clair : le brouillard de Minecraft seul
             e.setNearPlaneDistance(Math.max(0f, Math.min(debut, fin - 1)));
@@ -306,21 +312,22 @@ public final class AmbianceClient {
                 b += (gris + 0.05f - b) * brume * 0.6f;
             }
             if (local > 0.01f) {
-                float tr, tg, tb;
+                float tr, tg, tb, max = 0.85f;
                 if (lGaz >= lRad && lGaz >= lFroid) {
                     tr = 0.38f;
                     tg = 0.48f;
                     tb = 0.2f;
                 } else if (lRad >= lFroid) {
-                    tr = 0.55f;
-                    tg = 0.56f;
-                    tb = 0.25f;
+                    tr = 0.62f;
+                    tg = 0.61f;
+                    tb = 0.44f;
+                    max = 0.65f;
                 } else {
                     tr = 0.82f;
                     tg = 0.88f;
                     tb = 0.95f;
                 }
-                float m = Math.min(0.85f, local);
+                float m = Math.min(max, local);
                 r += (tr - r) * m;
                 g += (tg - g) * m;
                 b += (tb - b) * m;

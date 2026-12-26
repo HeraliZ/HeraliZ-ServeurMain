@@ -12,6 +12,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 public final class PartieClient implements Partie {
    @Override
    public void init(IEventBus busMod) {
+      net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, fr.heraliz.reanimation.client.hud.HudATerre::cacherBarre);
       SyncPacket.RECEPTION_CLIENT.brancher(ClientDowned::receive);
       UnlocksPacket.RECEPTION_CLIENT.brancher(ClientUnlocks::receive);
    }

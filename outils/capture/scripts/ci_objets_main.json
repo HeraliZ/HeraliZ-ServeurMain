@@ -1,0 +1,1113 @@
+{
+ "_lisez_moi": [
+  "Les 13 soins et les 5 grenades refaits le 24/12 : tenus en main (h, g), pendant l'usage (u, v) ou l'inspection (i, j), au sol (s), dans l'inventaire (k), dans la main d'un autre joueur (p) ; puis les sacs portés, de dos (d)."
+ ],
+ "options": {
+  "monde": "plat",
+  "vue": 6,
+  "largeur": 1920
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule naturalRegeneration false"
+  },
+  {
+   "console": "gamerule doImmediateRespawn true"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 500 -60 500 0 3"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "case": 0
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:bandage\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h00_bandage"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u00_bandage"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v00_bandage"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:attelle\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h01_attelle"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u01_attelle"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v01_attelle"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:attelle_bandage\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h02_attelle_bandage"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u02_attelle_bandage"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v02_attelle_bandage"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:ai2\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h03_ai2"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u03_ai2"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v03_ai2"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:carfak\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h04_carfak"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u04_carfak"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v04_carfak"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:cms\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h05_cms"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u05_cms"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v05_cms"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:surv12\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h06_surv12"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u06_surv12"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v06_surv12"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:ibuprofen\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h07_ibuprofen"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u07_ibuprofen"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v07_ibuprofen"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:amoxycillin\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h08_amoxycillin"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u08_amoxycillin"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v08_amoxycillin"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:vaseline\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h09_vaseline"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u09_vaseline"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v09_vaseline"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:goldenstar\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h10_goldenstar"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u10_goldenstar"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v10_goldenstar"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:blood_pack\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h11_blood_pack"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u11_blood_pack"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v11_blood_pack"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "effect give @j minecraft:instant_health 1 5 true"
+  },
+  {
+   "console": "damage @j 9 minecraft:generic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:condensed_milk\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "h12_condensed_milk"
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "u12_condensed_milk"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "v12_condensed_milk"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:m67\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "g00_m67"
+  },
+  {
+   "appui": "key.tacz.inspect.desc",
+   "ticks": 2
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "i00_m67"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "j00_m67"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:rgn\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "g01_rgn"
+  },
+  {
+   "appui": "key.tacz.inspect.desc",
+   "ticks": 2
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "i01_rgn"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "j01_rgn"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:flash_grenade\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "g02_flash_grenade"
+  },
+  {
+   "appui": "key.tacz.inspect.desc",
+   "ticks": 2
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "i02_flash_grenade"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "j02_flash_grenade"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:smoke_grenade\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "g03_smoke_grenade"
+  },
+  {
+   "appui": "key.tacz.inspect.desc",
+   "ticks": 2
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "i03_smoke_grenade"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "j03_smoke_grenade"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:molotov\"}"
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "g04_molotov"
+  },
+  {
+   "appui": "key.tacz.inspect.desc",
+   "ticks": 2
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "i04_molotov"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "j04_molotov"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with minecraft:air"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 520 -60 500 0 32"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 517.52 -59.95 501.90 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:bandage\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 518.14 -59.95 501.90 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:attelle\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 518.76 -59.95 501.90 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:attelle_bandage\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 519.38 -59.95 501.90 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:ai2\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 520.00 -59.95 501.90 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:carfak\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 520.62 -59.95 501.90 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:cms\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 521.24 -59.95 501.90 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:surv12\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 521.86 -59.95 501.90 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:ibuprofen\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 522.48 -59.95 501.90 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:amoxycillin\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 517.52 -59.95 502.75 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:vaseline\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 518.14 -59.95 502.75 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:goldenstar\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 518.76 -59.95 502.75 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:blood_pack\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 519.38 -59.95 502.75 {Item:{id:\"heralisz_tactical:consumable\",Count:1b,tag:{ConsumableId:\"heralisz_heal:condensed_milk\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 520.00 -59.95 502.75 {Item:{id:\"heralisz_tactical:throwable\",Count:1b,tag:{ThrowableId:\"heralisz_grenade:m67\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 520.62 -59.95 502.75 {Item:{id:\"heralisz_tactical:throwable\",Count:1b,tag:{ThrowableId:\"heralisz_grenade:rgn\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 521.24 -59.95 502.75 {Item:{id:\"heralisz_tactical:throwable\",Count:1b,tag:{ThrowableId:\"heralisz_grenade:flash_grenade\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 521.86 -59.95 502.75 {Item:{id:\"heralisz_tactical:throwable\",Count:1b,tag:{ThrowableId:\"heralisz_grenade:smoke_grenade\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item 522.48 -59.95 502.75 {Item:{id:\"heralisz_tactical:throwable\",Count:1b,tag:{ThrowableId:\"heralisz_grenade:molotov\"}},NoGravity:1b,Age:-32768s,PickupDelay:32767s}"
+  },
+  {
+   "fov": 50
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "s00_au_sol"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "s01_au_sol"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "kill @e[type=minecraft:item]"
+  },
+  {
+   "console": "item replace entity @j container.9 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:bandage\"}"
+  },
+  {
+   "console": "item replace entity @j container.10 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:attelle\"}"
+  },
+  {
+   "console": "item replace entity @j container.11 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:attelle_bandage\"}"
+  },
+  {
+   "console": "item replace entity @j container.12 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:ai2\"}"
+  },
+  {
+   "console": "item replace entity @j container.13 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:carfak\"}"
+  },
+  {
+   "console": "item replace entity @j container.14 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:cms\"}"
+  },
+  {
+   "console": "item replace entity @j container.15 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:surv12\"}"
+  },
+  {
+   "console": "item replace entity @j container.16 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:ibuprofen\"}"
+  },
+  {
+   "console": "item replace entity @j container.17 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:amoxycillin\"}"
+  },
+  {
+   "console": "item replace entity @j container.18 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:vaseline\"}"
+  },
+  {
+   "console": "item replace entity @j container.19 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:goldenstar\"}"
+  },
+  {
+   "console": "item replace entity @j container.20 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:blood_pack\"}"
+  },
+  {
+   "console": "item replace entity @j container.21 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:condensed_milk\"}"
+  },
+  {
+   "console": "item replace entity @j container.22 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:m67\"}"
+  },
+  {
+   "console": "item replace entity @j container.23 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:rgn\"}"
+  },
+  {
+   "console": "item replace entity @j container.24 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:flash_grenade\"}"
+  },
+  {
+   "console": "item replace entity @j container.25 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:smoke_grenade\"}"
+  },
+  {
+   "console": "item replace entity @j container.26 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:molotov\"}"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:bandage\"}"
+  },
+  {
+   "console": "item replace entity @j hotbar.1 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:carfak\"}"
+  },
+  {
+   "console": "item replace entity @j hotbar.2 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:ai2\"}"
+  },
+  {
+   "console": "item replace entity @j hotbar.3 with heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:blood_pack\"}"
+  },
+  {
+   "console": "item replace entity @j hotbar.4 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:m67\"}"
+  },
+  {
+   "console": "item replace entity @j hotbar.5 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:rgn\"}"
+  },
+  {
+   "console": "item replace entity @j hotbar.6 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:flash_grenade\"}"
+  },
+  {
+   "console": "item replace entity @j hotbar.7 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:smoke_grenade\"}"
+  },
+  {
+   "console": "item replace entity @j hotbar.8 with heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:molotov\"}"
+  },
+  {
+   "echelle": 2
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "k2_inventaire"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "k2_barre"
+  },
+  {
+   "echelle": 3
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "k3_inventaire"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "k3_barre"
+  },
+  {
+   "echelle": 0
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 160 -60 200 0 0"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 45
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.0,
+   "ecart": 1.5,
+   "lacet": 30,
+   "objets": {
+    "mainhand": "heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:carfak\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "p00_carfak"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.0,
+   "ecart": 1.5,
+   "lacet": 30,
+   "objets": {
+    "mainhand": "heralisz_tactical:consumable{ConsumableId:\"heralisz_heal:attelle\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "p01_attelle"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.0,
+   "ecart": 1.5,
+   "lacet": 30,
+   "objets": {
+    "mainhand": "heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:m67\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "p02_m67"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.0,
+   "ecart": 1.5,
+   "lacet": 30,
+   "objets": {
+    "mainhand": "heralisz_tactical:throwable{ThrowableId:\"heralisz_grenade:molotov\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "p03_molotov"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.6,
+   "ecart": 1.5,
+   "lacet": 196,
+   "curios": {
+    "back": "backpacked:backpack_hiking_green"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "d00_backpack_hiking_green"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.6,
+   "ecart": 1.5,
+   "lacet": 196,
+   "curios": {
+    "back": "backpacked:backpack_tactical_black"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "d01_backpack_tactical_black"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.6,
+   "ecart": 1.5,
+   "lacet": 196,
+   "curios": {
+    "back": "backpacked:backpack_sports_bag_blue"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "d02_backpack_sports_bag_blue"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.6,
+   "ecart": 1.5,
+   "lacet": 196,
+   "curios": {
+    "back": "backpacked:backpack_military_sport_bag_green"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "d03_backpack_military_sport_bag_green"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.6,
+   "ecart": 1.5,
+   "lacet": 196,
+   "curios": {
+    "back": "backpacked:backpack_sniper_case_black"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "d04_backpack_sniper_case_black"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.6,
+   "ecart": 1.5,
+   "lacet": 196,
+   "curios": {
+    "back": "backpacked:backpack_mountain_military_camo_1"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "d05_backpack_mountain_military_camo_1"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.6,
+   "ecart": 1.5,
+   "lacet": 196,
+   "curios": {
+    "back": "backpacked:backpack_hiking_multicam"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "d06_backpack_hiking_multicam"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.6,
+   "ecart": 1.5,
+   "lacet": 196,
+   "curios": {
+    "back": "backpacked:backpack"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "d07_backpack"
+  },
+  {
+   "persos": []
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "fin": true
+  }
+ ]
+}

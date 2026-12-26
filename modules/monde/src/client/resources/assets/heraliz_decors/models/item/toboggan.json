@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/toboggan",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    1.714,
+    -4.033,
+    1.249
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.746,
+    1.841
+   ],
+   "scale": [
+    0.229,
+    0.229,
+    0.229
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -3.492,
+    -3.683
+   ],
+   "scale": [
+    0.458,
+    0.458,
+    0.458
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.517,
+    -0.475,
+    1.135
+   ],
+   "scale": [
+    0.266,
+    0.266,
+    0.266
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.517,
+    -0.475,
+    1.135
+   ],
+   "scale": [
+    0.266,
+    0.266,
+    0.266
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.802,
+    -0.406,
+    1.794
+   ],
+   "scale": [
+    0.316,
+    0.316,
+    0.316
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.802,
+    -0.406,
+    1.794
+   ],
+   "scale": [
+    0.316,
+    0.316,
+    0.316
+   ]
+  }
+ }
+}

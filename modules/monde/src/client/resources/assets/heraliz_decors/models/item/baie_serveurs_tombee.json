@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/baie_serveurs_tombee",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    1.927,
+    -0.353,
+    2.881
+   ],
+   "scale": [
+    0.505,
+    0.505,
+    0.505
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.451,
+    1.126,
+    3.186
+   ],
+   "scale": [
+    0.404,
+    0.404,
+    0.404
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.903,
+    0.252,
+    -6.372
+   ],
+   "scale": [
+    0.807,
+    0.807,
+    0.807
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.387,
+    2.207,
+    1.255
+   ],
+   "scale": [
+    0.263,
+    0.263,
+    0.263
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.387,
+    2.207,
+    1.255
+   ],
+   "scale": [
+    0.263,
+    0.263,
+    0.263
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.564,
+    2.093,
+    1.42
+   ],
+   "scale": [
+    0.297,
+    0.297,
+    0.297
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.564,
+    2.093,
+    1.42
+   ],
+   "scale": [
+    0.297,
+    0.297,
+    0.297
+   ]
+  }
+ }
+}

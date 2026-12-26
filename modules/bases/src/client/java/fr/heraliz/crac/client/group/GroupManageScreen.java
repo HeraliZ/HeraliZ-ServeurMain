@@ -102,7 +102,7 @@ public class GroupManageScreen extends EcranGroupe {
             } else if (hov) {
                 rect(g, x, y, x + tw, y + 15.33F, a(BLANC, 8));
             }
-            capsCentre(g, this.font, this.tabLabel(i), MINI_GRAS, x + tw / 2, y + 7.67F - 4.21F, 0.8F, a(on || hov ? BLANC : GRIS, 255));
+            capsCentre(g, this.font, this.tabLabel(i), MINI_GRAS, x + tw / 2, y + 7.67F - 2.21F, 0.8F, a(on || hov ? BLANC : GRIS, 255));
         }
         switch (this.tab) {
             case 0 -> this.renderGroupTab(g);
@@ -117,7 +117,7 @@ public class GroupManageScreen extends EcranGroupe {
         this.grandBouton(g, b[0], b[1], b[2], b[3], action, 0xFF6B6B, dans(mx, my, b[0], b[1], b[2], b[3]), true);
         List<FormattedCharSequence> hint = this.font.split(lit(Component.translatable("crac.gui.clan_access").getString(), MINI),
             Math.round(Math.min(186.67F, b[0] - this.contentX() - 10)));
-        float ly = b[1] + b[3] / 2 - hint.size() * 6.67F / 2 + 3.33F - 4.21F;
+        float ly = b[1] + b[3] / 2 - hint.size() * 6.67F / 2 + 3.33F - 2.21F;
         for (FormattedCharSequence line : hint) {
             g.pose().pushPose();
             g.pose().translate(this.contentX(), ly, 0);
@@ -136,9 +136,9 @@ public class GroupManageScreen extends EcranGroupe {
     // ------------------------------------------------------------------ tabs
 
     private void info(GuiGraphics g, float y, String label, String value) {
-        caps(g, this.font, label, MINI, this.contentX(), y - 4.21F, 0.8F, a(ATTENUE, 255));
+        caps(g, this.font, label, MINI, this.contentX(), y - 2.21F, 0.8F, a(ATTENUE, 255));
         String v = Ui.ellipsis(this.font, value, MOYEN, Math.round(this.contentW() - 80));
-        texte(g, this.font, lit(v, MOYEN), this.contentX() + 80, y - 4.7F, a(TEXTE, 255));
+        texte(g, this.font, lit(v, MOYEN), this.contentX() + 80, y - 2.7F, a(TEXTE, 255));
     }
 
     private void renderGroupTab(GuiGraphics g) {
@@ -151,7 +151,7 @@ public class GroupManageScreen extends EcranGroupe {
         y += 16;
         this.info(g, y, Component.translatable("crac.gui.owner").getString(), this.ownerName());
         y += 16;
-        caps(g, this.font, Component.translatable("crac.gui.color").getString(), MINI, this.contentX(), y - 4.21F, 0.8F, a(ATTENUE, 255));
+        caps(g, this.font, Component.translatable("crac.gui.color").getString(), MINI, this.contentX(), y - 2.21F, 0.8F, a(ATTENUE, 255));
         float sx = this.contentX() + 80;
         rect(g, sx, y - 4, sx + 26.67F, y + 4, a(this.color(), 255));
         contour(g, sx, y - 4, 26.67F, 8, this.px, a(BLANC, 89));
@@ -192,10 +192,10 @@ public class GroupManageScreen extends EcranGroupe {
                 right = p[0] - 6;
             }
             String name = Ui.ellipsis(this.font, m.name(), GRAS_9, Math.round(right - nx));
-            texte(g, this.font, lit(name, GRAS_9), nx, y + 7.33F - 5.44F, a(isOwner ? OR : BLANC, 255));
+            texte(g, this.font, lit(name, GRAS_9), nx, y + 7.33F - 3.44F, a(isOwner ? OR : BLANC, 255));
             disque(g, nx + 1.33F, y + 16, 1.33F, a(m.online() ? VERT : 0x5A6678, 255));
             String st = Component.translatable(m.online() ? "crac.gui.online" : "crac.gui.offline").getString();
-            texte(g, this.font, lit(st, MINI), nx + 5.33F, y + 16 - 4.21F, a(ATTENUE, 255));
+            texte(g, this.font, lit(st, MINI), nx + 5.33F, y + 16 - 2.21F, a(ATTENUE, 255));
         }
         if (this.canAdd()) {
             float[] r = this.addRect();
@@ -204,7 +204,7 @@ public class GroupManageScreen extends EcranGroupe {
                 rect(g, r[0], r[1], r[0] + r[2], r[1] + r[3], a(VERT, hov ? 26 : 8));
                 contour(g, r[0], r[1], r[2], r[3], this.px, a(VERT, hov ? 150 : 89));
                 capsCentre(g, this.font, Component.translatable("crac.gui.add_member_plus").getString(), MINI_GRAS, r[0] + r[2] / 2,
-                    r[1] + r[3] / 2 - 4.21F, 0.7F, a(hov ? 0xCFF3DA : VERT_PALE, 255));
+                    r[1] + r[3] / 2 - 2.21F, 0.7F, a(hov ? 0xCFF3DA : VERT_PALE, 255));
             }
         }
         g.disableScissor();
@@ -218,15 +218,15 @@ public class GroupManageScreen extends EcranGroupe {
                 this.data.claimCenter().getX() + ", " + this.data.claimCenter().getZ());
             y += 18;
         } else {
-            texte(g, this.font, lit(Component.translatable("crac.gui.no_claim").getString(), MOYEN), x, y - 4.7F, a(TEXTE, 255));
+            texte(g, this.font, lit(Component.translatable("crac.gui.no_claim").getString(), MOYEN), x, y - 2.7F, a(TEXTE, 255));
             y += 10;
-            texte(g, this.font, lit(Component.translatable("crac.gui.place_claim").getString(), MINI), x, y - 4.21F, a(ATTENUE, 255));
+            texte(g, this.font, lit(Component.translatable("crac.gui.place_claim").getString(), MINI), x, y - 2.21F, a(ATTENUE, 255));
             y += 16;
         }
         this.section(g, Component.translatable("crac.gui.structures").getString(), x, y, w);
         y += 13;
         if (this.data.builds().isEmpty()) {
-            texte(g, this.font, lit(Component.translatable("crac.gui.no_structures").getString(), MINI), x, y - 4.21F, a(ATTENUE, 255));
+            texte(g, this.font, lit(Component.translatable("crac.gui.no_structures").getString(), MINI), x, y - 2.21F, a(ATTENUE, 255));
             return;
         }
         // liste découpée sous le titre, molette pour voir la suite (avant : arrêtée en bas du panneau)
@@ -240,8 +240,8 @@ public class GroupManageScreen extends EcranGroupe {
                 float nw = largeur(this.font, n, MOYEN_GRAS);
                 String label = Component.translatable("crac.gui.pieces_of", Component.translatable(b.label())).getString();
                 label = Ui.ellipsis(this.font, label, MOYEN, Math.round(w - nw - 8));
-                texte(g, this.font, lit(label, MOYEN), x, y - 4.7F, a(TEXTE, 255));
-                texte(g, this.font, lit(n, MOYEN_GRAS), x + w - nw, y - 4.7F, a(BLANC, 255));
+                texte(g, this.font, lit(label, MOYEN), x, y - 2.7F, a(TEXTE, 255));
+                texte(g, this.font, lit(n, MOYEN_GRAS), x + w - nw, y - 2.7F, a(BLANC, 255));
             }
             y += 12;
         }

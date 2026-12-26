@@ -1,0 +1,24 @@
+{
+ "variants": {
+  "partie=pied": {
+   "model": "heraliz_decors:block/palmier/pied"
+  },
+  "partie=haut": {
+   "model": "heraliz_decors:block/palmier/haut"
+  },
+  "partie=milieu": [
+   {
+    "model": "heraliz_decors:block/palmier/stipe_0"
+   },
+   {
+    "model": "heraliz_decors:block/palmier/stipe_1"
+   },
+   {
+    "model": "heraliz_decors:block/palmier/stipe_2"
+   },
+   {
+    "model": "heraliz_decors:block/palmier/stipe_3"
+   }
+  ]
+ }
+}

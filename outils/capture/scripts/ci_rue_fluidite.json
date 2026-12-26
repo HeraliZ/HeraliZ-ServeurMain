@@ -1,0 +1,759 @@
+{
+ "_lisez_moi": [
+  "Le même carrefour de Vertigny (quatre immeubles) sans et avec la passe des pièces garnies, mesuré en alternance dans la même partie, trois fois par point de vue (24/12).",
+  "Monde d'essai : outils/capture/parcelles/rue_fluidite.zip (programme : props/rue/rue.py)."
+ ],
+ "options": {
+  "monde": "plat",
+  "carte_locale": "outils/capture/parcelles/rue_fluidite.zip",
+  "vue": 10,
+  "largeur": 1600
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 63.00 -60.00 211.00 135 -18"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    135,
+    -18
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "carrefour_sans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "carrefour_sans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 393.00 -60.00 211.00 135 -18"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    135,
+    -18
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "carrefour_avec_1",
+   "secondes": 8
+  },
+  {
+   "capture": "carrefour_avec"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 393.00 -60.00 211.00 135 -18"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    135,
+    -18
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "carrefour_avec_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 63.00 -60.00 211.00 135 -18"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    135,
+    -18
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "carrefour_sans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 63.00 -60.00 211.00 135 -18"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    135,
+    -18
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "carrefour_sans_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 393.00 -60.00 211.00 135 -18"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    135,
+    -18
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "carrefour_avec_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 63.00 -60.00 258.00 180 -12"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    180,
+    -12
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "bout_de_rue_sans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "bout_de_rue_sans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 393.00 -60.00 258.00 180 -12"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    180,
+    -12
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "bout_de_rue_avec_1",
+   "secondes": 8
+  },
+  {
+   "capture": "bout_de_rue_avec"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 393.00 -60.00 258.00 180 -12"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    180,
+    -12
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "bout_de_rue_avec_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 63.00 -60.00 258.00 180 -12"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    180,
+    -12
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "bout_de_rue_sans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 63.00 -60.00 258.00 180 -12"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    180,
+    -12
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "bout_de_rue_sans_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 393.00 -60.00 258.00 180 -12"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    180,
+    -12
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "bout_de_rue_avec_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1.00 2.00 256.00 220 32"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    220,
+    32
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "d_en_haut_sans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "d_en_haut_sans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 331.00 2.00 256.00 220 32"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    220,
+    32
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "d_en_haut_avec_1",
+   "secondes": 8
+  },
+  {
+   "capture": "d_en_haut_avec"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 331.00 2.00 256.00 220 32"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    220,
+    32
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "d_en_haut_avec_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1.00 2.00 256.00 220 32"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    220,
+    32
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "d_en_haut_sans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1.00 2.00 256.00 220 32"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    220,
+    32
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "d_en_haut_sans_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 331.00 2.00 256.00 220 32"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    220,
+    32
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "d_en_haut_avec_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 20.50 -43.00 182.50 166 8"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    166,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_administration_sans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "dedans_vertigny_administration_sans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 350.50 -43.00 182.50 166 8"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    166,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_administration_avec_1",
+   "secondes": 8
+  },
+  {
+   "capture": "dedans_vertigny_administration_avec"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 350.50 -43.00 182.50 166 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    166,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_administration_avec_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 20.50 -43.00 182.50 166 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    166,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_administration_sans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 20.50 -43.00 182.50 166 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    166,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_administration_sans_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 350.50 -43.00 182.50 166 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    166,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_administration_avec_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 77.50 -46.00 168.50 317 8"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    317,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_banque_sans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "dedans_vertigny_banque_sans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 407.50 -46.00 168.50 317 8"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    317,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_banque_avec_1",
+   "secondes": 8
+  },
+  {
+   "capture": "dedans_vertigny_banque_avec"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 407.50 -46.00 168.50 317 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    317,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_banque_avec_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 77.50 -46.00 168.50 317 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    317,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_banque_sans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 77.50 -46.00 168.50 317 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    317,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_banque_sans_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 407.50 -46.00 168.50 317 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    317,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_banque_avec_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 38.50 -50.00 236.50 354 8"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    354,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_tour_miroir_sans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "dedans_vertigny_tour_miroir_sans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368.50 -50.00 236.50 354 8"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "regard": [
+    354,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_tour_miroir_avec_1",
+   "secondes": 8
+  },
+  {
+   "capture": "dedans_vertigny_tour_miroir_avec"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368.50 -50.00 236.50 354 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    354,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_tour_miroir_avec_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 38.50 -50.00 236.50 354 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    354,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_tour_miroir_sans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 38.50 -50.00 236.50 354 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    354,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_tour_miroir_sans_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368.50 -50.00 236.50 354 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    354,
+    8
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_vertigny_tour_miroir_avec_3",
+   "secondes": 8
+  }
+ ]
+}

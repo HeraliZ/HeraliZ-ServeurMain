@@ -17,6 +17,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -61,22 +62,58 @@ import java.util.concurrent.CompletableFuture;
  *     <li>(23/12, vrai jeu automatique de GitHub : {@code outils/jeu_essai.py}) {@code {"console": "tp @j 0 80 0"}} : commande
  *     tapée dans la console du serveur d'essai ({@code @j} = le joueur) par l'outil, qui lit cette ligne du journal ;
  *     {@code {"cacher_hud": true}} ; {@code {"case": 2}} : case de la barre d'objets (0 à 8) ; {@code {"fov": 70}} ;
- *     {@code {"profil": "qualite"}} : profil graphique de HeraliZ Interface ; {@code {"packs": ["file/essai"]}} : packs de
- *     ressources ajoutés (liste vide : ceux de départ) ; {@code {"vise": "nom"}} : ce que vise le joueur ; {@code {"lire":
+ *     {@code {"profil": "qualite"}} : profil graphique de HeraliZ Interface ; {@code {"lumiere_douce": true}} : occlusion ambiante ; {@code {"packs": ["file/essai"]}} : packs de
+ *     ressources ajoutés (liste vide : ceux de départ) ; {@code {"langue": "ru_ru"}} : langue du jeu, comme dans les options ;
+ *     {@code {"vise": "nom"}} : ce que vise le joueur ; {@code {"lire":
  *     [x, y, z]}} : bloc vu par le joueur à cet endroit ; {@code {"ips": "nom"}} : images par seconde ;
+ *     {@code {"mesurer": "nom", "secondes": 10}} : durée de chaque image pendant ce temps, faces et pixels calculés ({@link Mesure}) ;
+ *     {@code {"decouper": "nom", "images": 15}} : ce que peint et coûte chaque morceau d'une image, interface comprise ({@link Decoupe}) ;
+ *     {@code {"comparer": "nom", "avant": ["ordre"]}} : la même image dessinée des deux façons, comparées point par point ({@link Comparer}) ;
+ *     {@code {"envois": "nom"}} : ce qu'une image envoie à la carte graphique, et pour quoi ({@link Envois}) ; {@code {"fenetre": [960, 540]}} : taille de la
+ *     fenêtre ; {@code {"legers": "nom"}} : quels objets font les faces autour du joueur, par version (noyau) ;
+ *     {@code {"embarquer": true}} : trois passants de la foule dans le véhicule le plus proche ; {@code "balles": 30} avec « comparer » : balles traçantes des
+ *     passants armés, en vol au moment de l'image ;
+ *     {@code {"boites": true}} : boîtes de collision des entités dessinées (F3 + B) ;
+ *     {@code {"joueurs": "nom"}} : les autres joueurs : envoyés ou non par le serveur, nom dessiné ou non ({@link NomsVus}) ; {@code {"regle_noms":
+ *     "CLAN"}} : le réglage {@code noms_carte}, comme si le serveur l'avait envoyé ;
+ *     {@code {"noms": true}} : noms de la foule toujours affichés, et dans le journal ce que le jeu en décidait ;
+ *     {@code {"foule": 60, "rayon": 14}} : des joueurs fictifs qui marchent devant celui qui regarde, 0 : ils partent ({@link Foule}) ;
+ *     {@code {"basculer": ["ordre"]}} : interrupteurs de {@link Cacher} qui changent tout de suite, sans refaire la carte (liste vide : le jeu normal) ;
+ *     {@code {"cacher": ["feuilles"]}} : choses à ne plus dessiner, pour savoir ce que chacune coûte ({@link Cacher}) ;
+ *     {@code {"vue": 8}} : distance de vue, y compris celle qu'annonce le serveur ; à jouer loin de l'endroit filmé, avant d'y aller : les morceaux de
+ *     carte trop lointains, jetés à leur arrivée, ne sont renvoyés qu'à un joueur qui revient ;
  *     {@code {"widgets": true}} : boutons et champs de l'écran ouvert dans le journal ; {@code {"bouton": "Créer"}} : clic sur
  *     le bouton qui porte ce texte ; {@code {"champ": 0, "valeur": "TST"}} : texte tapé dans le n-ième champ de saisie ;
  *     {@code {"profil_cpu": "nom", "secondes": 30}} : où passe le temps du fil de rendu ({@link Profileur}) ;
  *     {@code {"tir_cible": "HzBot001", ...}} : tirs réels sur un joueur qui court, touches comptées ({@link TirCible}) ;
+ *     {@code {"conduire": "N1", "points": [[x, y, z, gauche, droite], ...], "secondes": 50}} : au volant, suit une ligne avec les vraies touches du
+ *     véhicule ; positions, vitesse, hauteur des roues et secousses dans le journal ({@link Conduire}) ;
+ *     {@code {"plein": 100}} puis {@code {"monter": "fourgon", "cote": "gauche"}}, {@code {"descendre": true}} : réservoir, vrai clic droit sur la
+ *     carrosserie, vraie touche pour sortir ; « RÉUSSI » ou « RATÉ » à chaque fois, la partie échoue si une rate ({@link ABord}) ;
  *     {@code {"reseau": [60, 5]}} : ping simulé entre le jeu et le serveur ;</li>
  *     <li>(23/12, bases) {@code {"viser": [x, y, z]}} : regarde ce point du monde ; {@code {"roue": "tenir"}} puis
  *     {@code {"roue": 0}} : la roue du plan ou du marteau (CRac) reste ouverte, puis son n-ième choix (0 = en haut, puis dans le
  *     sens des aiguilles) ; {@code {"pieces": "nom"}} : pièces de base vues par le jeu et verdict du plan, dans le journal ;</li>
+ *     <li>(23/12, écrans) {@code {"clics": 300, "nom": "clan", "ouvrir": {"commande": "clan"}, "eviter": ["dissoudre"]}} : gestes au
+ *     hasard dans un écran, erreurs dans le journal ({@link Martelage}) ;</li>
+ *     <li>(24/12, personnages) {@code {"perso": "hair_style=crew shirt_style=hoodie"}} : apparence du joueur ;
+ *     {@code {"persos": ["...", "..."], "distance": 5}} : une rangée de personnages immobiles devant lui ({@link Persos}) ;</li>
+ *     <li>(24/12, film) {@code {"travelling": "nom", "points": [[x, y, z, lacet, tangage], ...], "secondes": 8}} : la caméra suit une courbe douce, chaque
+ *     image est enregistrée ({@link Travelling}) ;</li>
+ *     <li>(24/12, première heure d'un joueur, {@link Vie}) {@code {"etat": "nom"}} : vie, faim, combat et inventaire en toutes lettres ;
+ *     {@code {"contenu": "nom"}} et {@code {"prendre": 3, "objet": "tacz:"}} : ce que contient le coffre ouvert, et le prendre ({@code "poser": true} :
+ *     l'inverse) ; {@code {"viser_bloc": "heraliz_loot:t2_.*", "rayon": 5}}, {@code {"viser_loin": "heralizcrates:"}} (le regard d'ici le plus loin du
+ *     centre du bloc annoncé, et combien le sont trop), {@code {"viser_entite": "heraliz_quetes:pnj", "nom": "Mila"}} : regarde le
+ *     plus proche ; {@code {"entites": "nom", "rayon": 32}} ; {@code {"releve": "nom", "zone": [x0, y0, z0, x1, y1, z1]}} : deux fois, dit ce qui a changé
+ *     entre les deux ; {@code {"repondre": "visiter"}} : réponse à un PNJ ; {@code {"reconnecter": 60}} : quitte et revient
+ *     ({@code "tuer": true} : le serveur est tué net pendant ce temps, puis redémarre) ; {@code {"arbres": "nom", "rayon": 32}} : arbres et souches autour ; bandeaux, radio et suivi des quêtes sont écrits dans le journal
+ *     (« bandeau< », « barre< », « radio< », « suivi< », « dialogue< ») ;</li>
+ *     <li>(24/12, carte du monde, {@link CarteM}) {@code {"carte_vue": [x, z, 0.5]}} : place la carte ouverte ; {@code {"memoire": "nom"}} : mémoire du jeu ;</li>
  *     <li>{@code {"capture": "nom"}} : image {@code screenshots/nom.png} et une ligne dans {@code capture/journal.txt} (classe
  *     de l'écran ouvert) ; {@code {"fermer": true}} ; {@code {"fin": true}} : le jeu se ferme.</li>
  * </ul>
  */
-final class Script {
+public final class Script {
     private Script() {
     }
 
@@ -93,7 +130,7 @@ final class Script {
     private static String ecranAttendu;
     private static CompletableFuture<Void> rechargement;
     private static List<String> packsDepart;
-    private static boolean tirs;
+    private static boolean tirs, conduite, gestes;
 
     static void tick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
@@ -106,8 +143,11 @@ final class Script {
             mc.stop();
             return;
         }
+        if (etapes != null && mc.level == null && Vie.revenir(mc)) return;     // étape « reconnecter »
         if (etapes == null || index >= etapes.size() || mc.player == null || mc.level == null) return;
+        if (mc.getOverlay() != null) return;   // écran de chargement (textures refaites après un changement de profil) : les gestes seraient perdus
         if (++dansLeMonde < depart) return;
+        if (dansLeMonde % 10 == 0) Vie.ecouter(l -> journal(mc, l));
         if (rechargement != null) {
             // textures en cours de rechargement (étape « packs »)
             if (!rechargement.isDone() || mc.getOverlay() != null) return;
@@ -118,6 +158,10 @@ final class Script {
             tenues.clear();
         }
         if (!appuis.isEmpty() && --appuiTicks <= 0) relacher(mc);
+        if (Martelage.actif()) {   // clics au hasard en cours (étape « clics »)
+            Martelage.tick(mc);
+            return;
+        }
         if (ecranAttendu != null) {
             boolean ok = mc.screen != null && mc.screen.getClass().getSimpleName().contains(ecranAttendu);
             if (!ok && attente-- > 0) return;
@@ -131,12 +175,27 @@ final class Script {
         }
         if (tirs && TirCible.actif()) return;   // essai de tir en cours (étape « tir_cible »)
         tirs = false;
+        if (conduite && Conduire.actif()) return;   // le joueur est au volant (étape « conduire »)
+        conduite = false;
+        if (gestes && ABord.actif()) {   // plein, montée ou sortie du véhicule en cours
+            ABord.tick(mc);
+            return;
+        }
+        gestes = false;
+        if (Mesure.active() || Decoupe.active() || Comparer.actif() || Envois.actif()) return;   // étapes « mesurer », « decouper » et « comparer »
+        if (Travelling.actif()) return;         // film en cours (étape « travelling »)
         JsonObject o = etapes.get(index++);
         try {
             jouer(mc, o);
         } catch (RuntimeException ex) {
             journal(mc, "etape " + index + " en erreur (" + o + ") : " + ex);
         }
+    }
+
+    private static List<String> textes(JsonArray l) {
+        List<String> r = new ArrayList<>();
+        for (JsonElement e : l) r.add(e.getAsString());
+        return r;
     }
 
     private static void jouer(Minecraft mc, JsonObject o) {
@@ -149,14 +208,15 @@ final class Script {
             if (k != null) KeyMapping.click(k.getKey());
             else journal(mc, "touche inconnue : " + o.get("touche").getAsString());
         } else if (o.has("clic")) {
-            // clic gauche dans l'écran ouvert, en pixels de la fenêtre (comme sur les captures)
+            // clic dans l'écran ouvert, en pixels de la fenêtre (comme sur les captures) ; troisième nombre : bouton (1 = droit)
             JsonArray a = o.getAsJsonArray("clic");
             if (mc.screen != null) {
                 double k = (double) mc.getWindow().getGuiScaledWidth() / mc.getWindow().getWidth();
                 double x = a.get(0).getAsDouble() * k, y = a.get(1).getAsDouble() * k;
                 mc.screen.mouseMoved(x, y);
-                mc.screen.mouseClicked(x, y, 0);
-                mc.screen.mouseReleased(x, y, 0);
+                int bouton = a.size() > 2 ? a.get(2).getAsInt() : 0;
+                mc.screen.mouseClicked(x, y, bouton);
+                if (mc.screen != null) mc.screen.mouseReleased(x, y, bouton);
             }
         } else if (o.has("texte")) {
             if (mc.screen != null) for (char c : o.get("texte").getAsString().toCharArray()) mc.screen.charTyped(c, 0);
@@ -168,6 +228,10 @@ final class Script {
             JsonArray a = o.getAsJsonArray("souris");
             double k = (double) mc.getWindow().getGuiScaledWidth() / mc.getWindow().getWidth();
             org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), a.get(0).getAsDouble(), a.get(1).getAsDouble());
+            if ((Object) mc.mouseHandler instanceof fr.heraliz.capture.client.mixin.SourisAcces m) {
+                m.heraliz$x(a.get(0).getAsDouble() * mc.getWindow().getScreenWidth() / mc.getWindow().getWidth());
+                m.heraliz$y(a.get(1).getAsDouble() * mc.getWindow().getScreenHeight() / mc.getWindow().getHeight());
+            }
             if (mc.screen != null) mc.screen.mouseMoved(a.get(0).getAsDouble() * k, a.get(1).getAsDouble() * k);
         } else if (o.has("reapparaitre")) {
             mc.player.respawn();
@@ -195,8 +259,9 @@ final class Script {
             appui(mc, o.get("appui"), o.has("ticks") ? o.get("ticks").getAsInt() : 2);
         } else if (o.has("position")) {
             // {"position": "nom"} : position, pose et appui au sol du joueur dans le journal
-            journal(mc, String.format(Locale.ROOT, "position %s : %.3f %.3f %.3f pose=%s sol=%s accroupi=%s", o.get("position").getAsString(),
-                mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getPose(), mc.player.onGround(), mc.player.isShiftKeyDown()));
+            journal(mc, String.format(Locale.ROOT, "position %s : %.3f %.3f %.3f pose=%s sol=%s accroupi=%s a_bord=%s tick=%d", o.get("position").getAsString(),
+                mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getPose(), mc.player.onGround(), mc.player.isShiftKeyDown(),
+                mc.player.getVehicle() == null ? "non" : mc.player.getVehicle().getDisplayName().getString(), mc.player.tickCount));
         } else if (o.has("plan")) {
             // {"plan": "triangle_floor", "rotation": 0} : pièce choisie dans la roue du plan de construction (CRac)
             try {
@@ -213,12 +278,12 @@ final class Script {
             mc.setScreen(ecran(mc, o.get("ecran").getAsString()));
         } else if (o.has("entite")) {
             entite(mc, o.get("entite").getAsString(), o.has("nom") ? o.get("nom").getAsString() : "");
-        } else if (o.has("bloc")) {
+        } else if (o.has("bloc") && !o.has("marquer")) {
             JsonArray a = o.getAsJsonArray("bloc");
             BlockPos ici = mc.player.blockPosition();
             BlockPos p = new BlockPos(coord(a.get(0), ici.getX()), coord(a.get(1), ici.getY()), coord(a.get(2), ici.getZ()));
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
-        } else if (o.has("regard")) {
+        } else if (o.has("regard") && !o.has("aller_marque")) {
             JsonArray a = o.getAsJsonArray("regard");
             mc.player.setYRot(a.get(0).getAsFloat());
             mc.player.setXRot(a.get(1).getAsFloat());
@@ -227,6 +292,11 @@ final class Script {
             Vec3 v = new Vec3(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble()).subtract(mc.player.getEyePosition());
             mc.player.setYRot((float) Math.toDegrees(Math.atan2(-v.x, v.z)));
             mc.player.setXRot((float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
+        } else if (o.has("carte_vue")) {
+            JsonArray a = o.getAsJsonArray("carte_vue");
+            journal(mc, CarteM.essayer("carte_vue", () -> CarteM.vue(mc, a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsFloat())));
+        } else if (o.has("memoire")) {
+            journal(mc, CarteM.essayer("memoire", () -> CarteM.memoire(o.get("memoire").getAsString())));
         } else if (o.has("roue")) {
             roue(mc, o.get("roue").getAsString());
         } else if (o.has("pieces")) {
@@ -253,8 +323,14 @@ final class Script {
             mc.options.fov().set(o.get("fov").getAsInt());
         } else if (o.has("profil")) {
             profil(mc, o.get("profil").getAsString());
+        } else if (o.has("lumiere_douce")) {
+            mc.options.ambientOcclusion().set(o.get("lumiere_douce").getAsBoolean());      // son rappel reconstruit les tronçons
         } else if (o.has("packs")) {
             packs(mc, o.getAsJsonArray("packs"));
+        } else if (o.has("langue")) {
+            mc.options.languageCode = o.get("langue").getAsString();
+            mc.getLanguageManager().setSelected(mc.options.languageCode);
+            rechargement = mc.reloadResourcePacks();
         } else if (o.has("vise")) {
             journal(mc, "vise " + o.get("vise").getAsString() + " : " + vise(mc));
         } else if (o.has("lire")) {
@@ -262,27 +338,126 @@ final class Script {
             BlockPos ici = mc.player.blockPosition();
             BlockPos p = new BlockPos(coord(a.get(0), ici.getX()), coord(a.get(1), ici.getY()), coord(a.get(2), ici.getZ()));
             journal(mc, "bloc " + p.toShortString() + " : " + mc.level.getBlockState(p));
+        } else if (o.has("mesurer")) {
+            Mesure.lancer(o.get("mesurer").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 10, s -> journal(mc, s));
+        } else if (o.has("decouper")) {
+            Decoupe.lancer(o.get("decouper").getAsString(), o.has("images") ? o.get("images").getAsInt() : 15, s -> journal(mc, s));
+        } else if (o.has("foule")) {
+            if (o.has("distances")) {
+                List<Double> d = new ArrayList<>();
+                for (JsonElement e : o.getAsJsonArray("distances")) d.add(e.getAsDouble());
+                Foule.aligner(mc, d);
+            } else Foule.poser(mc, o.get("foule").getAsInt(), o.has("rayon") ? o.get("rayon").getAsDouble() : 14, o.has("sans") ? textes(o.getAsJsonArray("sans")) : List.of(), o.has("complet"), o.has("situations"));
+        } else if (o.has("boites")) {
+            mc.getEntityRenderDispatcher().setRenderHitBoxes(o.get("boites").getAsBoolean());
+        } else if (o.has("joueurs")) {
+            NomsVus.dire(mc, o, s -> journal(mc, s));
+        } else if (o.has("regle_noms")) {
+            regleNoms(o.get("regle_noms").getAsString());
+        } else if (o.has("embarquer")) {
+            journal(mc, "embarquer : " + Foule.embarquer(mc));
+        } else if (o.has("noms")) {
+            // noms des joueurs de la foule toujours affichés, ou comme le jeu le décide ; dit ce qu'il en décidait
+            Foule.nomsForces = o.get("noms").getAsBoolean();
+            journal(mc, "noms : " + Foule.constat);
+            Foule.constat = null;
+        } else if (o.has("envois")) {
+            Envois.lancer(o.get("envois").getAsString(), s -> journal(mc, s));
+        } else if (o.has("fenetre")) {
+            JsonArray a = o.getAsJsonArray("fenetre");
+            mc.getWindow().setWindowed(a.get(0).getAsInt(), a.get(1).getAsInt());
+        } else if (o.has("legers")) {
+            try {
+                journal(mc, "legers " + o.get("legers").getAsString() + " : " + Class.forName("fr.heraliz.noyau.client.leger.Legers").getMethod("detail").invoke(null));
+            } catch (ReflectiveOperationException | LinkageError ex) {
+                journal(mc, "legers : " + ex);
+            }
+        } else if (o.has("basculer")) {
+            Cacher.bascules(textes(o.getAsJsonArray("basculer")));
+        } else if (o.has("comparer")) {
+            List<String> avant = textes(o.getAsJsonArray("avant"));
+            if (o.has("balles")) Foule.tirer(mc, o.get("balles").getAsInt());
+            Comparer.lancer(o.get("comparer").getAsString().replaceAll("[^a-zA-Z0-9_-]", "_"), avant, o.has("interface"), s -> journal(mc, s));
+        } else if (o.has("vue") && !o.has("travelling")) {
+            // réglage du joueur, et vue annoncée par le serveur : Mohist annonce celle de server.properties, plus courte que ce qu'il envoie
+            mc.options.renderDistance().set(o.get("vue").getAsInt());
+            mc.getConnection().handleSetChunkCacheRadius(new ClientboundSetChunkCacheRadiusPacket(o.get("vue").getAsInt()));
+        } else if (o.has("travelling")) {
+            Travelling.lancer(mc, o, l -> journal(mc, l));
+        } else if (o.has("cacher")) {
+            Cacher.appliquer(mc, o.getAsJsonArray("cacher"));
         } else if (o.has("profil_cpu")) {
             // le script continue pendant la mesure (faire suivre d'une attente)
             new Profileur(mc.gameDirectory.toPath().resolve("capture"), o.get("profil_cpu").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 30).start();
         } else if (o.has("tir_cible")) {
             tirs = true;
             TirCible.lancer(mc, o, l -> journal(mc, l));
+        } else if (o.has("conduire")) {
+            conduite = true;
+            Conduire.lancer(mc, o, s -> journal(mc, s));
+        } else if (o.has("reglage_recu")) {
+            // {"reglage_recu": "monterArmeEnMain", "valeur": true} : réglage vrai/faux de heraliz_affichage-server.toml, comme si le serveur l'avait envoyé à ce joueur
+            try {
+                Class.forName("fr.heraliz.noyau.AffichageConfig").getField(o.get("reglage_recu").getAsString()).setBoolean(null, o.get("valeur").getAsBoolean());
+            } catch (ReflectiveOperationException ex) {
+                journal(mc, "réglage impossible : " + ex);
+            }
+        } else if (o.has("monter") || o.has("plein") || o.has("descendre")) {
+            gestes = true;
+            ABord.lancer(o, s -> journal(mc, s), (k, action) -> entree(mc, k.getKey(), action));
         } else if (o.has("reseau")) {
             // {"reseau": [60, 5]} : ping simulé et irrégularité (ms), réglés par outils/jeu_essai.py, qui lit cette ligne
             JsonArray a = o.getAsJsonArray("reseau");
             journal(mc, "reseau> " + a.get(0).getAsInt() + " " + (a.size() > 1 ? a.get(1).getAsInt() : 0));
+        } else if (o.has("clics")) {
+            Martelage.lancer(o, e -> jouer(mc, e), l -> journal(mc, l));
         } else if (o.has("bouton")) {
             bouton(mc, o.get("bouton").getAsString());
         } else if (o.has("onglet")) {
             onglet(mc, o.get("onglet").getAsString());
         } else if (o.has("champ")) {
             champ(mc, o.get("champ").getAsInt(), o.has("valeur") ? o.get("valeur").getAsString() : "");
+        } else if (o.has("etat")) {
+            Vie.etat(mc, o.get("etat").getAsString(), l -> journal(mc, l));
+        } else if (o.has("contenu")) {
+            Vie.contenu(mc, o.get("contenu").getAsString(), l -> journal(mc, l));
+        } else if (o.has("prendre")) {
+            Vie.prendre(mc, o, l -> journal(mc, l));
+        } else if (o.has("viser_bloc")) {
+            Vie.viserBloc(mc, o, l -> journal(mc, l));
+        } else if (o.has("viser_entite")) {
+            Vie.viserEntite(mc, o, l -> journal(mc, l));
+        } else if (o.has("entites")) {
+            Vie.entites(mc, o, l -> journal(mc, l));
+        } else if (o.has("releve")) {
+            Vie.releve(mc, o, l -> journal(mc, l));
+        } else if (o.has("marquer")) {
+            Vie.marquer(mc, o, l -> journal(mc, l));
+        } else if (o.has("viser_loin")) {
+            Vie.viserLoin(mc, o, l -> journal(mc, l));
+        } else if (o.has("viser_marque")) {
+            Vie.viserMarque(mc, o, l -> journal(mc, l));
+        } else if (o.has("aller_marque")) {
+            Vie.allerMarque(mc, o, l -> journal(mc, l));
+        } else if (o.has("repondre")) {
+            Vie.repondre(mc, o.get("repondre").getAsString(), l -> journal(mc, l));
+        } else if (o.has("reconnecter")) {
+            Vie.partir(mc, o.get("reconnecter").getAsInt(), o.has("tuer") && o.get("tuer").getAsBoolean(), l -> journal(mc, l));
+        } else if (o.has("arbres")) {
+            Vie.arbres(mc, o, l -> journal(mc, l));
         } else if (o.has("widgets")) {
             if (mc.screen == null) journal(mc, "widgets : aucun écran");
             else for (AbstractWidget w : widgets(mc.screen)) {
                 journal(mc, "widget " + w.getClass().getSimpleName() + " [" + w.getMessage().getString() + "] " + w.getX() + "," + w.getY()
                     + " " + w.getWidth() + "x" + w.getHeight() + (w.active ? "" : " inactif") + (w.visible ? "" : " caché"));
+            }
+        } else if (o.has("perso") || o.has("persos")) {
+            // personnages choisis pour les photos (24/12), chez le client seulement
+            try {
+                if (o.has("perso")) Persos.joueur(mc, o.get("perso").getAsString());
+                else Persos.rangee(mc, o);
+            } catch (ReflectiveOperationException | LinkageError ex) {
+                journal(mc, "perso impossible : " + ex);
             }
         } else if (o.has("ips")) {
             journal(mc, "ips " + o.get("ips").getAsString() + " : " + mc.fpsString);
@@ -322,7 +497,7 @@ final class Script {
     }
 
     /** {@code action} de GLFW : 1 enfoncé, 0 relâché. */
-    private static void entree(Minecraft mc, InputConstants.Key k, int action) {
+    static void entree(Minecraft mc, InputConstants.Key k, int action) {
         long fenetre = mc.getWindow().getWindow();
         if (k.getType() != InputConstants.Type.MOUSE) {
             mc.keyboardHandler.keyPress(fenetre, k.getValue(), 0, action, 0);
@@ -344,6 +519,11 @@ final class Script {
     static void chat(ClientChatReceivedEvent e) {
         Minecraft mc = Minecraft.getInstance();
         if (etapes != null) journal(mc, "chat< " + e.getMessage().getString().replace('\n', ' '));
+    }
+
+    /** Bandeau montré au joueur (à droite, ou au-dessus de la barre d'objets), noté par {@code BandeauMixin}. */
+    public static void bandeau(String ou, String texte) {
+        if (etapes != null && !texte.isBlank()) journal(Minecraft.getInstance(), ou + "< " + texte.replace('\n', ' '));
     }
 
     /** Profil graphique de HeraliZ Interface (performance, equilibre, qualite), mipmaps comprises. */
@@ -379,7 +559,7 @@ final class Script {
         rechargement = mc.reloadResourcePacks();
     }
 
-    private static List<AbstractWidget> widgets(Screen s) {
+    static List<AbstractWidget> widgets(Screen s) {
         List<AbstractWidget> l = new ArrayList<>();
         for (GuiEventListener g : s.children()) if (g instanceof AbstractWidget w) l.add(w);
         return l;
@@ -479,7 +659,10 @@ final class Script {
             Object verdict = plan.getMethod("status").invoke(null);
             String dit = verdict == null ? "pas de plan en main" : verdict.getClass().getMethod("severity").invoke(verdict) + " « "
                 + ((net.minecraft.network.chat.Component) verdict.getClass().getMethod("message").invoke(verdict)).getString() + " »";
-            journal(mc, "pieces " + nom + " : " + n + " ; plan : " + dit + " ; fantôme : " + plan.getMethod("ghost").invoke(null));
+            Object marteau = Class.forName("fr.heraliz.crac.build.client.HammerController").getMethod("target").invoke(null);
+            journal(mc, "pieces " + nom + " : " + n + " ; plan : " + dit + " ; fantôme : " + plan.getMethod("ghost").invoke(null)
+                + " ; marteau : " + (marteau == null ? "rien" : marteau.getClass().getField("tier").get(marteau) + " " + marteau.getClass().getField("hp").get(marteau) + "/"
+                + marteau.getClass().getField("maxHp").get(marteau) + " PV, " + marteau.getClass().getField("id").get(marteau) + " " + marteau.getClass().getMethod("key").invoke(marteau)));
         } catch (ReflectiveOperationException ex) {
             journal(mc, "pieces impossible : " + ex);
         }
@@ -557,6 +740,17 @@ final class Script {
             LOG.info("[capture] script : {} etapes", etapes.size());
         } catch (IOException | RuntimeException ex) {
             LOG.error("[capture] script illisible", ex);
+        }
+    }
+
+    /** Réglage {@code noms_carte} changé chez ce joueur seulement, comme si le serveur l'avait envoyé. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void regleNoms(String regle) {
+        try {
+            java.lang.reflect.Field f = Class.forName("fr.heraliz.noyau.AffichageConfig").getField("nomsCarte");
+            f.set(null, Enum.valueOf((Class) f.getType(), regle));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            throw new IllegalStateException("reglage noms_carte", e);
         }
     }
 

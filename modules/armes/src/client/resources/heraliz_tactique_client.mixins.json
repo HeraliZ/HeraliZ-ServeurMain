@@ -13,6 +13,7 @@
     "LocalPlayerShootCourseMixin",
     "LocalPlayerReloadCourseMixin",
     "TaczAllongeAnimationMixin",
+    "TaczRotationJoueursMixin",
     "TaczTeteAllongeMixin",
     "PlayerModelTorseAvantMixin",
     "PlayerModelHanchesMixin",

@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t4_caisse_explosifs"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t4_caisse_explosifs"
+}

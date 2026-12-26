@@ -22,6 +22,8 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, value = Dist.CLIENT)
 public final class Ambiance {
+    /** Heure du ciel (0 à 1, Level.getTimeOfDay) et hauteur du soleil (1 à midi, 0 à l'horizon, -1 à minuit). */
+    public static float heure, soleil;
     /** 0 en plein jour .. 1 en pleine nuit (selon la hauteur du soleil). */
     public static float nuit;
     /** Étoiles : 0 tant que le ciel est clair .. 1 en pleine nuit (elles apparaissent après le coucher du soleil). */
@@ -35,6 +37,8 @@ public final class Ambiance {
     public static float pluie;
     /** Éclat de la lune selon sa phase : 1 pleine lune .. 0 nouvelle lune. */
     public static float lune;
+    /** 0 ailleurs .. 1 dans un biome froid (neige) : lumière du soir moins dorée ({@link Lumiere}). */
+    public static float froid;
     /** L'ambiance s'applique (monde principal) : sinon tout reste vanilla (dimensions des boss...). */
     public static boolean actif;
 
@@ -45,7 +49,9 @@ public final class Ambiance {
     /** Recalcul pour l'image en cours (avant le rendu du monde). */
     public static void maj(ClientLevel l, float pt) {
         actif = l.dimension() == Level.OVERWORLD;
-        float s = soleil(l, pt);
+        heure = l.getTimeOfDay(pt);
+        float s = Mth.cos(heure * Mth.TWO_PI);
+        soleil = s;
         nuit = lisse((0.12f - s) / 0.42f);
         nuitEtoiles = lisse((0.05f - s) / 0.35f);
         pluie = l.getRainLevel(pt);
@@ -95,6 +101,18 @@ public final class Ambiance {
         }
     }
 
+    /** Inverse de {@link #teinte} : la couleur à donner pour obtenir c après elle. */
+    static void sansTeinte(float[] c) {
+        float sat = Mth.lerp(nuages, 0.86f, 0.45f);
+        sat = Mth.lerp(nuit, sat, 0.55f);
+        float lum = Mth.lerp(nuages, 0.97f, 0.84f);
+        lum = Mth.lerp(nuit, lum, Mth.lerp(1f - nuages, 0.42f, 0.62f) * Mth.lerp(lune, 0.75f, 1f));
+        float l = (0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2]) / lum;
+        for (int k = 0; k < 3; k++) {
+            c[k] = l + (c[k] / lum - l) / sat;
+        }
+    }
+
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent e) {
         Minecraft mc = Minecraft.getInstance();
@@ -104,6 +122,8 @@ public final class Ambiance {
         int ciel = mc.level.getBrightness(LightLayer.SKY, BlockPos.containing(cam.getPosition()));
         abriCible = 1f - Mth.clamp((ciel - 5) / 8f, 0f, 1f);
         abri += (abriCible - abri) * 0.06f;
+        float f = mc.level.getBiome(BlockPos.containing(cam.getPosition())).value().getBaseTemperature() < 0.15f ? 1f : 0f;
+        froid += (f - froid) * 0.03f;
     }
 
     @SubscribeEvent

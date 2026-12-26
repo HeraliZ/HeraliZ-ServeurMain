@@ -1,0 +1,376 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1014.4 74.00 143.6 165 9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    165,
+    9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_cristaux"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1033.5 102.00 141.5 160 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    160,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_triage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1044.5 96.00 183.5 55 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    55,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_machine"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 285.0 148.38 -474.0 180 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_falaise"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -250.0 133.25 250.0 140 24"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -250.0 0 250.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 140 24"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    140,
+    24
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_colline"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -102.0 72.33 946.0 128 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -102.0 0 946.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 128 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    128,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "camping_arrivee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -109.0 71.95 905.0 160 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -109.0 0 905.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 160 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    160,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "camping_allee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -58.0 72.83 862.0 215 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -58.0 0 862.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 215 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    215,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "camping_plage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -33.5 71.58 836.0 0 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "camping_ponton"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -30.0 82.38 838.0 45 16"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -30.0 0 838.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.38 ~ 45 16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    45,
+    16
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "camping_lac"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -47.0 82.08 905.0 60 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -47.0 0 905.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    60,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "camping_plateau"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1.0 80.33 954.0 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1.0 0 954.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "camping_refuge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -50.0 110.75 960.0 170 24"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -50.0 0 960.0 positioned over motion_blocking_no_leaves run tp @j ~ ~34.38 ~ 170 24"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    170,
+    24
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "camping_vue_haute"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 676.0 81.33 566.0 130 12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 676.0 0 566.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 130 12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    130,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "carriere_bord"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 607.0 81.20 541.0 290 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 607.0 0 541.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 290 -8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    290,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "carriere_fond"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

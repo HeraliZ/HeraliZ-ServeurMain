@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t2_brouette"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t2_brouette"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t2_brouette"
+   "model": "heraliz_loot:block/conteneurs/t2_brouette"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t2_brouette"
+   "model": "heraliz_loot:block/conteneurs/t2_brouette",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t2_brouette",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t2_brouette",
+   "y": 270
   }
  }
 }

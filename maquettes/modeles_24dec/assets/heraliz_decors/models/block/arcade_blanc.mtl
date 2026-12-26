@@ -1,0 +1,6 @@
+newmtl mur
+map_Kd heraliz_decors:block/enduit_blanc
+newmtl listel
+map_Kd heraliz_decors:block/arcade_blanc_milieu
+newmtl dessous
+map_Kd heraliz_decors:block/arcade_blanc_piedroit

@@ -33,7 +33,7 @@ public final class C2SHammerTraitement {
         if (!PacketGuard.canAct(player) || !(player.getMainHandItem().getItem() instanceof BuildingHammerItem)) {
             return;
         }
-        if (msg.action() < C2SHammer.UPGRADE || msg.action() > C2SHammer.RETIRER_INSERT) {
+        if (msg.action() < C2SHammer.UPGRADE || msg.action() > C2SHammer.TOURNER) {
             return;
         }
         if (msg.action() == C2SHammer.UPGRADE && (msg.tier() <= Tier.TWIG.ordinal() || msg.tier() >= Tier.values().length)) {
@@ -62,6 +62,7 @@ public final class C2SHammerTraitement {
             case C2SHammer.UPGRADE -> StructureService.upgrade(level, player, p, Tier.byOrdinal(msg.tier()));
             case C2SHammer.REPAIR -> StructureService.repair(level, player, p);
             case C2SHammer.DEMOLISH -> StructureService.demolish(level, player, p);
+            case C2SHammer.TOURNER -> StructureService.tourner(level, player, p);
             default -> StructureService.retirerInsert(level, player, p);
         };
         if (!out.ok()) {
@@ -69,4 +70,8 @@ public final class C2SHammerTraitement {
         }
         Piece now = PacketGuard.pieceAt(level, msg.pos(), msg.pieceId());
         S2CPieceInfo.send(player, now == null ? S2CPieceInfo.gone(msg.pieceId()) : S2CPieceInfoFabrique.of(level, player, now));
+        if (now == null && out.ok() && msg.action() == C2SHammer.TOURNER) {
+            // la pièce tournée a un nouveau numéro : sa fiche tout de suite, le joueur la vise déjà
+            S2CPieceInfo.send(player, S2CPieceInfoFabrique.of(level, player, out.piece()));
+        }
     }}

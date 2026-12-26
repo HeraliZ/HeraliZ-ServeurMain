@@ -871,6 +871,7 @@ public final class Territoires {
         BlockState etat = ClansRegistry.DRAPEAU.get().defaultBlockState().setValue(DrapeauBlock.FACING, facing);
         zone.drapeau = pos; // avant setBlock : onLoad du bloc-entite retrouve sa zone
         level.setBlock(pos, etat, 3);
+        fr.heraliz.noyau.api.Sols.combler(level, pos.below());   // jamais flottant sur une pente (24/12, nouvelle île)
         sauvegarderZones();
         rafraichirDrapeau(zone, data.etat(zone.id));
         HeraliszClans.LOG.info("[clans] drapeau de la zone {} pose en {} ; centre {}, {}{} ; rayon {}", zone.id, pos.toShortString(),

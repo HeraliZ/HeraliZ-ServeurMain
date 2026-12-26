@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Plinko : combien de billes, a quel prix, et on lache. La camera cadre toute la planche.
@@ -27,23 +26,34 @@ public class PlinkoScreen extends MachineScreen<PlinkoBlockEntity> {
     @Override
     protected void dock(Dock d) {
         d.bet();
+        d.groupe("screen.heralizcasino.plinko.billes");
         countButtons.clear();
         for (int i = 0; i < COUNTS.length; i++) {
             final int k = i;
-            countButtons.add(d.add(new UiButton(24, 18, Component.literal("×" + COUNTS[i]), UiAtlas.DARK, b -> {
+            if (i > 0) d.colle();
+            UiButton n = d.add(new UiButton(27, 19, Component.literal("×" + COUNTS[i]), UiAtlas.DARK, b -> {
                 countIndex = k;
                 click();
-            }).scale(0.85f).tip(() -> Component.translatable("screen.heralizcasino.plinko.count_tip", COUNTS[k]))));
+            }).tip(() -> Component.translatable("screen.heralizcasino.plinko.count_tip", COUNTS[k])));
+            countButtons.add(n);
         }
-        d.add(new UiButton(96, 18, Component.empty(), UiAtlas.GOLD, b -> primary())
+        d.ecart();
+        d.add(new UiButton(136, 28, Component.empty(), UiAtlas.GOLD, b -> primary())
                 .label(() -> Component.translatable("screen.heralizcasino.plinko.drop", Chips.format(bet * COUNTS[countIndex])))
                 .when(() -> myActive() < maxBalls()));
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    protected void majTextes() {
+        super.majTextes();
         for (int i = 0; i < countButtons.size(); i++) countButtons.get(i).selected = i == countIndex;
+    }
+
+    /** Bille par bille, la bande d'etat donne deja les derniers paniers : seuls les vrais gains passent en grand. */
+    @Override
+    protected boolean resultat(String cle, Object[] args) {
+        return cle.equals("message.heralizcasino.lose") || cle.equals("message.heralizcasino.partial") || cle.equals("message.heralizcasino.push")
+                || super.resultat(cle, args);
     }
 
     private int maxBalls() {
@@ -67,12 +77,11 @@ public class PlinkoScreen extends MachineScreen<PlinkoBlockEntity> {
 
     @Override
     protected Component status() {
-        float now = partialNow();
         StringBuilder last = new StringBuilder();
         int shown = 0;
         for (int i = be.balls.size() - 1; i >= 0 && shown < 5; i--) {
             PlinkoBlockEntity.Ball b = be.balls.get(i);
-            if (!isMe(b.player) || now < b.start + PlinkoGame.DURATION - PlinkoGame.LAND / 2f) continue;
+            if (!isMe(b.player) || depuis(b.start) < PlinkoGame.DURATION - PlinkoGame.LAND / 2f) continue;
             int k = PlinkoGame.bucket(b.path);
             if (k < 0 || k >= be.multipliers.length) continue;
             if (last.length() > 0) last.append("  ");
@@ -86,8 +95,8 @@ public class PlinkoScreen extends MachineScreen<PlinkoBlockEntity> {
     }
 
     private static String trim(double v) {
-        if (Math.abs(v - Math.round(v)) < 0.005) return "x" + Math.round(v);
-        return "x" + String.format(Locale.ROOT, "%.1f", v);
+        if (Math.abs(v - Math.round(v)) < 0.005) return "×" + Math.round(v);
+        return "×" + decimale(v, 1);
     }
 
     @Override

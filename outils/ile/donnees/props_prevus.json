@@ -1,0 +1,9332 @@
+{
+"heraliz_decors:cuisine_meuble_bas": {
+"taille": [
+1,
+1,
+1
+],
+"note": "plan de travail, deux portes",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:cuisine_evier": {
+"taille": [
+1,
+1,
+1
+],
+"note": "évier et robinet dans le plan de travail",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:cuisine_plaques": {
+"taille": [
+1,
+1,
+1
+],
+"note": "cuisinière : four et plaques",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:cuisine_meuble_haut": {
+"taille": [
+1,
+1,
+1
+],
+"note": "placard mural (en haut de la case)",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:cuisine_hotte": {
+"taille": [
+1,
+1,
+1
+],
+"note": "hotte",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:cuisine_meuble_casse": {
+"taille": [
+1,
+1,
+1
+],
+"note": "porte arrachée, tiroir sorti",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:refrigerateur": {
+"taille": [
+1,
+2,
+1
+],
+"note": "grand frigo fermé",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:refrigerateur_ouvert": {
+"taille": [
+1,
+2,
+1
+],
+"note": "porte ouverte, vide et sale",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:table_cuisine": {
+"taille": [
+2,
+1,
+1
+],
+"note": "table en bois",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:chaise_bois": {
+"taille": [
+1,
+1,
+1
+],
+"note": "chaise",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:chaise_bois_renversee": {
+"taille": [
+1,
+1,
+1
+],
+"note": "la même, couchée",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:canape_use": {
+"taille": [
+2,
+1,
+1
+],
+"note": "canapé deux places",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:fauteuil_use": {
+"taille": [
+1,
+1,
+1
+],
+"note": "fauteuil",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:table_basse": {
+"taille": [
+2,
+1,
+1
+],
+"note": "table basse, magazines",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:meuble_tele": {
+"taille": [
+2,
+1,
+1
+],
+"note": "meuble bas et télé",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:bibliotheque": {
+"taille": [
+1,
+2,
+1
+],
+"note": "livres",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:bibliotheque_renversee": {
+"taille": [
+1,
+1,
+2
+],
+"note": "tombée en avant, livres au sol",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:lit_simple": {
+"taille": [
+1,
+1,
+2
+],
+"note": "lit fait",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:lit_double": {
+"taille": [
+2,
+1,
+2
+],
+"note": "lit fait",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:lit_defait": {
+"taille": [
+2,
+1,
+2
+],
+"note": "draps en boule",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:table_chevet": {
+"taille": [
+1,
+1,
+1
+],
+"note": "chevet avec lampe",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:armoire_chambre": {
+"taille": [
+2,
+2,
+1
+],
+"note": "armoire à deux portes",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:armoire_renversee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "armoire tombée",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:baignoire": {
+"taille": [
+2,
+1,
+1
+],
+"note": "baignoire",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:douche": {
+"taille": [
+1,
+2,
+1
+],
+"note": "bac, paroi, pommeau",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:lavabo_colonne": {
+"taille": [
+1,
+1,
+1
+],
+"note": "lavabo sur colonne",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:miroir_mural": {
+"taille": [
+1,
+1,
+1
+],
+"note": "miroir au-dessus du lavabo",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:toilettes": {
+"taille": [
+1,
+1,
+1
+],
+"note": "cuvette et réservoir",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:machine_a_laver": {
+"taille": [
+1,
+1,
+1
+],
+"note": "lave-linge",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:porte_serviettes": {
+"taille": [
+1,
+1,
+1
+],
+"note": "mural",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:bureau_travail": {
+"taille": [
+2,
+1,
+1
+],
+"note": "bureau, ordinateur, papiers",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:bureau_metal": {
+"taille": [
+2,
+1,
+1
+],
+"note": "bureau vide en métal",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:bureau_renverse": {
+"taille": [
+2,
+1,
+1
+],
+"note": "bureau basculé, écran au sol",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:chaise_bureau": {
+"taille": [
+1,
+1,
+1
+],
+"note": "chaise à roulettes",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:chaise_bureau_renversee": {
+"taille": [
+1,
+1,
+1
+],
+"note": "couchée",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:classeur_metal": {
+"taille": [
+1,
+2,
+1
+],
+"note": "quatre tiroirs",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:classeur_ouvert": {
+"taille": [
+1,
+2,
+1
+],
+"note": "tiroirs sortis, dossiers",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:classeur_tombe": {
+"taille": [
+1,
+1,
+2
+],
+"note": "couché, papiers",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:etagere_archives": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère métal pleine de cartons d'archives",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_archives_vide": {
+"taille": [
+2,
+2,
+1
+],
+"note": "presque vide",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_archives_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_archives_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, cartons éventrés",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:cartons_archives": {
+"taille": [
+1,
+1,
+1
+],
+"note": "pile de cartons",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:cartons_eventres": {
+"taille": [
+1,
+1,
+1
+],
+"note": "cartons ouverts, papiers",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:papiers_au_sol": {
+"taille": [
+1,
+1,
+1
+],
+"note": "feuilles à plat",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:baie_serveurs": {
+"taille": [
+1,
+2,
+1
+],
+"note": "baie avec voyants allumés",
+"qui": "interieur",
+"vague": 1,
+"lum": 13,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:baie_serveurs_eteinte": {
+"taille": [
+1,
+2,
+1
+],
+"note": "baie morte, poussière",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:baie_serveurs_ouverte": {
+"taille": [
+1,
+2,
+1
+],
+"note": "porte ouverte, câbles",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:baie_serveurs_tombee": {
+"taille": [
+1,
+1,
+2
+],
+"note": "couchée",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:cables_au_sol": {
+"taille": [
+1,
+1,
+1
+],
+"note": "câbles à plat",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:chemin_cables": {
+"taille": [
+1,
+1,
+1
+],
+"note": "goulotte sous le plafond",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:faux_plafond": {
+"taille": [
+1,
+1,
+1
+],
+"note": "dalle blanche fine en haut de la case",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:faux_plafond_casse": {
+"taille": [
+1,
+1,
+1
+],
+"note": "dalle cassée, trou, fils",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:dalle_plafond_tombee": {
+"taille": [
+1,
+1,
+1
+],
+"note": "dalle au sol, de travers",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:neon_plafonnier": {
+"taille": [
+1,
+1,
+1
+],
+"note": "réglette sous le plafond, allumée",
+"qui": "interieur",
+"vague": 1,
+"lum": 13,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:neon_plafonnier_eteint": {
+"taille": [
+1,
+1,
+1
+],
+"note": "la même, éteinte",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:neon_decroche": {
+"taille": [
+1,
+1,
+1
+],
+"note": "pend d'un côté, éteint",
+"qui": "interieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:refrigerateur_tombe": {
+"taille": [
+1,
+1,
+2
+],
+"note": "couché",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:table_renversee": {
+"taille": [
+2,
+1,
+1
+],
+"note": "table sur le côté",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:tabouret_bar": {
+"taille": [
+1,
+1,
+1
+],
+"note": "tabouret haut",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:lit_enfant": {
+"taille": [
+1,
+1,
+2
+],
+"note": "lit coloré",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:lit_superpose_bois": {
+"taille": [
+1,
+2,
+2
+],
+"note": "deux couchettes",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:bureau_chambre": {
+"taille": [
+2,
+1,
+1
+],
+"note": "petit bureau, lampe",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:lampadaire_salon": {
+"taille": [
+1,
+2,
+1
+],
+"note": "lampe sur pied allumée",
+"qui": "interieur",
+"vague": 2,
+"lum": 13,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:cadre_mural": {
+"taille": [
+1,
+1,
+1
+],
+"note": "photo de famille",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:horloge_murale": {
+"taille": [
+1,
+1,
+1
+],
+"note": "horloge arrêtée",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:rideau_gauche": {
+"taille": [
+1,
+2,
+1
+],
+"note": "rideau tiré à gauche",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:rideau_droit": {
+"taille": [
+1,
+2,
+1
+],
+"note": "rideau tiré à droite",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:store_venitien": {
+"taille": [
+1,
+1,
+1
+],
+"note": "store tordu",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:tapis_salon": {
+"taille": [
+2,
+1,
+3
+],
+"note": "tapis à plat",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5"
+]
+}
+},
+"heraliz_decors:plante_pot": {
+"taille": [
+1,
+1,
+1
+],
+"note": "plante verte",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:plante_morte": {
+"taille": [
+1,
+1,
+1
+],
+"note": "plante sèche",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:plante_renversee": {
+"taille": [
+1,
+1,
+1
+],
+"note": "pot cassé, terre",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:tableau_blanc": {
+"taille": [
+2,
+1,
+1
+],
+"note": "mural",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:tableau_liege": {
+"taille": [
+1,
+1,
+1
+],
+"note": "mural, papiers épinglés",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:ecran_mural": {
+"taille": [
+2,
+1,
+1
+],
+"note": "grand écran éteint",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:ecran_mural_casse": {
+"taille": [
+2,
+1,
+1
+],
+"note": "fendu",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:photocopieur": {
+"taille": [
+1,
+1,
+1
+],
+"note": "photocopieur",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:fontaine_eau": {
+"taille": [
+1,
+2,
+1
+],
+"note": "bonbonne",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:poubelle_bureau": {
+"taille": [
+1,
+1,
+1
+],
+"note": "petite, papiers",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:comptoir_accueil": {
+"taille": [
+1,
+1,
+1
+],
+"note": "comptoir d'accueil",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:gaine_tombee": {
+"taille": [
+1,
+1,
+2
+],
+"note": "gaine d'aération décrochée",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:lit_hopital": {
+"taille": [
+1,
+1,
+2
+],
+"note": "lit à barrières",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:lit_hopital_renverse": {
+"taille": [
+1,
+1,
+2
+],
+"note": "basculé",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:pied_perfusion": {
+"taille": [
+1,
+2,
+1
+],
+"note": "pied et poche",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:paravent_hopital": {
+"taille": [
+2,
+2,
+1
+],
+"note": "rideau sur cadre",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:moniteur_medical": {
+"taille": [
+1,
+2,
+1
+],
+"note": "chariot et écran",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:lampe_operation": {
+"taille": [
+1,
+1,
+1
+],
+"note": "scialytique au plafond",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:paillasse_labo": {
+"taille": [
+2,
+1,
+1
+],
+"note": "paillasse, verrerie",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:paillasse_labo_cassee": {
+"taille": [
+2,
+1,
+1
+],
+"note": "verrerie brisée",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:armoire_pharmacie": {
+"taille": [
+1,
+2,
+1
+],
+"note": "vitrée, flacons",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:fauteuil_roulant": {
+"taille": [
+1,
+1,
+1
+],
+"note": "fauteuil roulant",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:fauteuil_roulant_renverse": {
+"taille": [
+1,
+1,
+1
+],
+"note": "couché",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:rayon_magasin": {
+"taille": [
+1,
+2,
+1
+],
+"note": "rayon garni",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:rayon_magasin_vide": {
+"taille": [
+1,
+2,
+1
+],
+"note": "rayon vide",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:rayon_magasin_tombe": {
+"taille": [
+1,
+1,
+2
+],
+"note": "rayon couché",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:caisse_supermarche": {
+"taille": [
+2,
+1,
+1
+],
+"note": "tapis et caisse",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:vitrine_refrigeree": {
+"taille": [
+2,
+2,
+1
+],
+"note": "armoire froide, vide",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:chariot_courses": {
+"taille": [
+1,
+1,
+1
+],
+"note": "chariot",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:portant_vetements": {
+"taille": [
+2,
+2,
+1
+],
+"note": "cintres",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:mannequin": {
+"taille": [
+1,
+2,
+1
+],
+"note": "mannequin de vitrine",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:pupitre_ecole": {
+"taille": [
+1,
+1,
+1
+],
+"note": "table d'élève",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:chaise_ecole": {
+"taille": [
+1,
+1,
+1
+],
+"note": "chaise d'élève",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:casiers_ecole": {
+"taille": [
+1,
+2,
+1
+],
+"note": "casiers fermés",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:casiers_ecole_ouverts": {
+"taille": [
+1,
+2,
+1
+],
+"note": "portes ouvertes",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:banc_eglise": {
+"taille": [
+2,
+1,
+1
+],
+"note": "banc",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:bougeoir": {
+"taille": [
+1,
+2,
+1
+],
+"note": "bougies",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:palmier_stipe": {
+"taille": [
+1,
+1,
+1
+],
+"note": "tronc de palmier (section ronde, écorce en écailles)",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:palmier_stipe_penche": {
+"taille": [
+1,
+1,
+1
+],
+"note": "tronc qui se décale d'un demi-bloc vers l'avant",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:palmier_coeur": {
+"taille": [
+1,
+1,
+1
+],
+"note": "cœur de la couronne, dattes",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:palme": {
+"taille": [
+1,
+1,
+1
+],
+"note": "palme arquée qui part vers l'avant",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:palme_diagonale": {
+"taille": [
+1,
+1,
+1
+],
+"note": "palme arquée en diagonale avant droite",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:palme_retombante": {
+"taille": [
+1,
+1,
+1
+],
+"note": "bout de palme qui retombe",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:palme_seche": {
+"taille": [
+1,
+1,
+1
+],
+"note": "palme morte pendante",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:feu_tricolore": {
+"taille": [
+1,
+3,
+1
+],
+"note": "feu sur mât",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2"
+]
+}
+},
+"heraliz_decors:panneau_stop": {
+"taille": [
+1,
+2,
+1
+],
+"note": "stop",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:panneau_virage": {
+"taille": [
+1,
+2,
+1
+],
+"note": "virage dangereux",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:panneau_limite": {
+"taille": [
+1,
+2,
+1
+],
+"note": "vitesse 50",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:panneau_direction": {
+"taille": [
+2,
+3,
+1
+],
+"note": "deux flèches, sans nom",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5"
+]
+}
+},
+"heraliz_decors:panneau_ville": {
+"taille": [
+2,
+2,
+1
+],
+"note": "entrée de ville, cadre rouge, sans nom",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:panneau_gare": {
+"taille": [
+1,
+2,
+1
+],
+"note": "gare",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:glissiere": {
+"taille": [
+1,
+1,
+1
+],
+"note": "glissière de sécurité droite",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:glissiere_bout": {
+"taille": [
+1,
+1,
+1
+],
+"note": "extrémité enterrée",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:glissiere_pliee": {
+"taille": [
+1,
+1,
+1
+],
+"note": "enfoncée",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:borne_incendie": {
+"taille": [
+1,
+1,
+1
+],
+"note": "rouge",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:plaque_egout": {
+"taille": [
+1,
+1,
+1
+],
+"note": "à plat dans la chaussée",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:grille_egout": {
+"taille": [
+1,
+1,
+1
+],
+"note": "contre le trottoir",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:poubelle_ville": {
+"taille": [
+1,
+1,
+1
+],
+"note": "corbeille",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:cabine_telephone": {
+"taille": [
+1,
+3,
+1
+],
+"note": "vitres cassées",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2"
+]
+}
+},
+"heraliz_decors:abribus": {
+"taille": [
+3,
+3,
+1
+],
+"note": "abri de verre et banc",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+}
+},
+"heraliz_decors:parcmetre": {
+"taille": [
+1,
+2,
+1
+],
+"note": "parcmètre",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:jardiniere": {
+"taille": [
+1,
+1,
+1
+],
+"note": "bac de fleurs",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:boite_lettres_pied": {
+"taille": [
+1,
+1,
+1
+],
+"note": "sur poteau",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:poteau_electrique_pied": {
+"taille": [
+1,
+1,
+1
+],
+"note": "bas du poteau en bois",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:poteau_electrique_mat": {
+"taille": [
+1,
+1,
+1
+],
+"note": "poteau",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:poteau_electrique_tete": {
+"taille": [
+3,
+1,
+1
+],
+"note": "traverse et isolateurs",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2"
+]
+}
+},
+"heraliz_decors:transformateur_poteau": {
+"taille": [
+1,
+1,
+1
+],
+"note": "transformateur accroché au poteau",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:corde_linge": {
+"taille": [
+2,
+2,
+1
+],
+"note": "linge",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:balancoire": {
+"taille": [
+3,
+2,
+1
+],
+"note": "portique",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5"
+]
+}
+},
+"heraliz_decors:toboggan": {
+"taille": [
+1,
+2,
+2
+],
+"note": "jeu d'enfant",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:tourniquet": {
+"taille": [
+2,
+1,
+2
+],
+"note": "jeu d'enfant",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:barbecue": {
+"taille": [
+1,
+1,
+1
+],
+"note": "barbecue",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:parasol": {
+"taille": [
+1,
+3,
+1
+],
+"note": "fermé, déchiré",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2"
+]
+}
+},
+"heraliz_decors:transat": {
+"taille": [
+1,
+1,
+2
+],
+"note": "bain de soleil",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:niche_chien": {
+"taille": [
+1,
+1,
+1
+],
+"note": "niche",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:velo_abandonne": {
+"taille": [
+2,
+1,
+1
+],
+"note": "vélo couché",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:tente_igloo": {
+"taille": [
+2,
+1,
+2
+],
+"note": "tente de camping",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:armoire_electrique": {
+"taille": [
+1,
+2,
+1
+],
+"note": "portes fermées, voyants",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:armoire_electrique_ouverte": {
+"taille": [
+1,
+2,
+1
+],
+"note": "fils sortis",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:pupitre_commande": {
+"taille": [
+2,
+1,
+1
+],
+"note": "boutons, cadrans, voyants allumés",
+"qui": "exterieur",
+"vague": 2,
+"lum": 13,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:pupitre_commande_eteint": {
+"taille": [
+2,
+1,
+1
+],
+"note": "le même, mort",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:ecran_controle": {
+"taille": [
+1,
+1,
+1
+],
+"note": "moniteur posé sur pupitre",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:transformateur": {
+"taille": [
+2,
+2,
+2
+],
+"note": "gros transformateur à ailettes",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+]
+}
+},
+"heraliz_decors:moteur_diesel": {
+"taille": [
+2,
+2,
+1
+],
+"note": "groupe moteur",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:pompe_industrielle": {
+"taille": [
+1,
+1,
+1
+],
+"note": "pompe et volant",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:cuve_inox": {
+"taille": [
+2,
+2,
+2
+],
+"note": "cuve ronde",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+]
+}
+},
+"heraliz_decors:vanne_volant": {
+"taille": [
+1,
+1,
+1
+],
+"note": "vanne sur tuyau",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:convoyeur": {
+"taille": [
+1,
+1,
+1
+],
+"note": "tapis roulant",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:touret_cable": {
+"taille": [
+1,
+1,
+1
+],
+"note": "touret",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:table_tactique": {
+"taille": [
+2,
+1,
+1
+],
+"note": "carte, radio, jumelles",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:casier_militaire": {
+"taille": [
+1,
+2,
+1
+],
+"note": "casier kaki",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:ratelier_vide": {
+"taille": [
+1,
+2,
+1
+],
+"note": "râtelier sans arme",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:sacs_sable": {
+"taille": [
+1,
+1,
+1
+],
+"note": "sacs empilés",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:sacs_sable_angle": {
+"taille": [
+1,
+1,
+1
+],
+"note": "coin",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:console_radar": {
+"taille": [
+2,
+2,
+1
+],
+"note": "écran rond allumé",
+"qui": "exterieur",
+"vague": 2,
+"lum": 13,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:antenne_mobile": {
+"taille": [
+1,
+3,
+1
+],
+"note": "mât pliant",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2"
+]
+}
+},
+"heraliz_decors:parabole_sol": {
+"taille": [
+2,
+2,
+2
+],
+"note": "parabole au sol",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+]
+}
+},
+"heraliz_decors:bouee_cardinale": {
+"taille": [
+1,
+2,
+1
+],
+"note": "bouée de port",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:bitte_amarrage": {
+"taille": [
+1,
+1,
+1
+],
+"note": "bitte et cordage",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:casier_peche": {
+"taille": [
+1,
+1,
+1
+],
+"note": "casier à homards",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:filet_peche": {
+"taille": [
+2,
+1,
+1
+],
+"note": "filet en tas",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:auvent_toile_rouge": {
+"taille": [
+1,
+1,
+1
+],
+"note": "auvent de toile FINE rayée rouge et écru, en pente : haut de la case contre le mur derrière, mi-hauteur devant, bord festonné ; se met côte à côte",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:auvent_toile_bleue": {
+"taille": [
+1,
+1,
+1
+],
+"note": "le même, rayé bleu et écru",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:auvent_toile_safran": {
+"taille": [
+1,
+1,
+1
+],
+"note": "le même, uni safran passé",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:toile_tendue": {
+"taille": [
+1,
+1,
+1
+],
+"note": "voile écru fin, à plat en haut de la case, léger creux, se raccorde côte à côte",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:banquette_orientale": {
+"taille": [
+1,
+1,
+1
+],
+"note": "matelas bas tissé et coussins contre le mur derrière ; se met côte à côte",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:banquette_orientale_angle": {
+"taille": [
+1,
+1,
+1
+],
+"note": "la même en angle",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:table_plateau": {
+"taille": [
+1,
+1,
+1
+],
+"note": "table basse ronde, plateau de cuivre, théière et verres",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:sacs_epices": {
+"taille": [
+1,
+1,
+1
+],
+"note": "trois sacs de jute ouverts, épices en cônes (rouge brique, ocre, brun)",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:etagere_poteries": {
+"taille": [
+1,
+2,
+1
+],
+"note": "étagère en bois, pots et plats en terre cuite",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:tour_potier": {
+"taille": [
+1,
+1,
+1
+],
+"note": "tour de potier, vase inachevé, seau",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:metier_a_tisser": {
+"taille": [
+2,
+2,
+1
+],
+"note": "métier en bois, tapis à moitié tissé",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:rouleaux_tapis": {
+"taille": [
+1,
+1,
+1
+],
+"note": "tapis roulés debout et couchés",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:bout_poutre": {
+"taille": [
+1,
+1,
+1
+],
+"note": "bout de poutre ronde qui sort du mur derrière, 7/16 de diamètre, 12/16 de long, en haut de la case, sans collision",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:climatiseur": {
+"taille": [
+1,
+1,
+1
+],
+"note": "bloc extérieur accroché au mur, sali",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:etal_bois": {
+"taille": [
+2,
+1,
+1
+],
+"note": "table d'étal en bois, cageots, légumes secs (sans butin)",
+"qui": "exterieur",
+"vague": 1,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:tapis_course": {
+"taille": [
+1,
+1,
+2
+],
+"note": "tapis de course",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:banc_musculation": {
+"taille": [
+1,
+1,
+2
+],
+"note": "banc et barre d'haltères",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:sac_frappe": {
+"taille": [
+1,
+2,
+1
+],
+"note": "sac de frappe pendu au plafond",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:table_scellee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "table en métal, quatre tabourets soudés (prison)",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:telephone_mural": {
+"taille": [
+1,
+1,
+1
+],
+"note": "combiné et fil, mural",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:matelas_brule": {
+"taille": [
+1,
+1,
+2
+],
+"note": "matelas noirci, à plat au sol",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:douche_murale": {
+"taille": [
+1,
+2,
+1
+],
+"note": "pommeau et robinet au mur, sans bac",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:rack_carottes": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère de carottes de glace en tubes",
+"qui": "interieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:balise_polaire": {
+"taille": [
+1,
+2,
+1
+],
+"note": "piquet et fanion rouge",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:helice_avion": {
+"taille": [
+3,
+3,
+1
+],
+"note": "hélice à trois pales et cône",
+"qui": "exterieur",
+"vague": 2,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+}
+},
+"heraliz_decors:etagere_militaire": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : caisses de munitions, casques, bidons, sacs kaki",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_militaire_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : caisses de munitions, casques, bidons, sacs kaki",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_militaire_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : caisses de munitions, casques, bidons, sacs kaki",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_medicale": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : boîtes de médicaments, flacons, compresses, bacs blancs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_medicale_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : boîtes de médicaments, flacons, compresses, bacs blancs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_medicale_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : boîtes de médicaments, flacons, compresses, bacs blancs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_garage": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : pneus, bidons d'huile, outils, bacs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_garage_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : pneus, bidons d'huile, outils, bacs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_garage_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : pneus, bidons d'huile, outils, bacs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_conserves": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : conserves, bocaux, sacs de farine",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_conserves_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : conserves, bocaux, sacs de farine",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_conserves_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : conserves, bocaux, sacs de farine",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_labo": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : caisses à échantillons, verrerie, instruments",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_labo_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : caisses à échantillons, verrerie, instruments",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_labo_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : caisses à échantillons, verrerie, instruments",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_scelles": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : sacs de scellés, classeurs, objets sous plastique",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_scelles_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : sacs de scellés, classeurs, objets sous plastique",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_scelles_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : sacs de scellés, classeurs, objets sous plastique",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_atelier": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : pièces de machine, bobines, caisses à outils",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_atelier_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : pièces de machine, bobines, caisses à outils",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_atelier_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : pièces de machine, bobines, caisses à outils",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_polaire": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : matériel d'expédition, sacs, bidons givrés",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_polaire_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : matériel d'expédition, sacs, bidons givrés",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_polaire_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : matériel d'expédition, sacs, bidons givrés",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_vetements": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : piles de linge, chaussures, cartons",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_vetements_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : piles de linge, chaussures, cartons",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_vetements_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : piles de linge, chaussures, cartons",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:caisses_militaires_renversees": {
+"taille": [
+2,
+1,
+2
+],
+"note": "caisses kaki ouvertes, munitions et équipement répandus",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:cartons_medicaux_eventres": {
+"taille": [
+1,
+1,
+1
+],
+"note": "cartons blancs ouverts, boîtes et compresses au sol",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:casier_militaire_ouvert": {
+"taille": [
+1,
+2,
+1
+],
+"note": "casier kaki, porte ouverte, affaires pêle-mêle",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:casier_militaire_tombe": {
+"taille": [
+1,
+1,
+2
+],
+"note": "casier kaki couché, porte ouverte",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:bureau_militaire": {
+"taille": [
+2,
+1,
+1
+],
+"note": "bureau kaki, radio, carte, lampe, dossiers",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:bureau_militaire_renverse": {
+"taille": [
+2,
+1,
+1
+],
+"note": "le même basculé, carte et radio au sol",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:armoire_fusils_ouverte": {
+"taille": [
+1,
+2,
+1
+],
+"note": "armoire à fusils forcée, presque vide",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:etabli_outils": {
+"taille": [
+2,
+2,
+1
+],
+"note": "établi, panneau d'outils au mur, étau",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:chariot_soins_renverse": {
+"taille": [
+1,
+1,
+2
+],
+"note": "chariot d'hôpital couché, tiroirs ouverts",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:caisse_scelles_ouverte": {
+"taille": [
+1,
+1,
+1
+],
+"note": "caisse de scellés de police ouverte, sachets étiquetés, dossiers",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:ratelier_pompier": {
+"taille": [
+2,
+2,
+1
+],
+"note": "râtelier de pompier contre un mur : haches, gaffe, casques, lances, tuyaux roulés",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:table_autopsie": {
+"taille": [
+2,
+1,
+1
+],
+"note": "table en inox à rebords, évier et douchette, plateau d'instruments, drap",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:brancard_renverse": {
+"taille": [
+1,
+1,
+2
+],
+"note": "brancard d'ambulance couché, matelas et sangles défaits, sac de secours ouvert",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:chariot_linge": {
+"taille": [
+1,
+1,
+1
+],
+"note": "chariot à linge en toile, draps en tas",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:casier_mineur_suspendu": {
+"taille": [
+1,
+2,
+1
+],
+"note": "salle des pendus : panier et habits de mineur au bout d'une chaîne ; le haut touche le plafond, on passe dessous",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:wagonnet_renverse": {
+"taille": [
+2,
+1,
+1
+],
+"note": "wagonnet de mine couché, minerai répandu",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:etagere_mine": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère à outils de mine : pioches, pelles, lampes, casques, cordes",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:comptoir_pharmacie_saccage": {
+"taille": [
+2,
+1,
+1
+],
+"note": "comptoir de pharmacie, vitrine brisée, caisse et boîtes renversées",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:coffre_fort_ouvert": {
+"taille": [
+2,
+2,
+1
+],
+"note": "coffre-fort de banque à gauche, porte grande ouverte à droite, rayons presque vides, liasses au sol",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:table_navigation": {
+"taille": [
+2,
+1,
+1
+],
+"note": "table à cartes marines : carte, règle, compas, lampe, tiroirs plats",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:poste_timonerie": {
+"taille": [
+2,
+1,
+1
+],
+"note": "barre, compas, cadrans et levier des machines, à poser sous les vitres de la passerelle",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:couchette_marin": {
+"taille": [
+2,
+2,
+1
+],
+"note": "deux couchettes l'une sur l'autre contre un mur, rideau, tiroirs",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:treuil_pont": {
+"taille": [
+2,
+1,
+1
+],
+"note": "treuil de pont : tambour, câble, moteur, manivelle (sans butin)",
+"qui": "interieur",
+"vague": 4,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:camion_militaire_abime": {
+"taille": [
+3,
+3,
+7
+],
+"note": "camion bâché kaki, pneus crevés, bâche déchirée, ridelle arrière ouverte ; plancher de la benne à 18 points du sol",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62"
+]
+}
+},
+"heraliz_decors:semi_remorque_couche_tracteur": {
+"taille": [
+4,
+3,
+4
+],
+"note": "tracteur renversé sur le flanc, dessous à droite pour qui le regarde de face ; la remorque se pose juste derrière (avant à +4, arrière à +9)",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47"
+]
+}
+},
+"heraliz_decors:semi_remorque_couche_avant": {
+"taille": [
+4,
+3,
+5
+],
+"note": "moitié avant de la remorque couchée, creuse : on y marche ; béquilles",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59"
+]
+}
+},
+"heraliz_decors:semi_remorque_couche_arriere": {
+"taille": [
+4,
+3,
+5
+],
+"note": "moitié arrière, trois essieux, portes ouvertes, cartons répandus derrière",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59"
+]
+}
+},
+"heraliz_decors:autocar_accidente_avant": {
+"taille": [
+3,
+3,
+5
+],
+"note": "moitié avant d'un autocar accidenté, pare-brise éclaté, porte arrachée ; l'arrière se pose juste derrière (+5)",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44"
+]
+}
+},
+"heraliz_decors:autocar_accidente_arriere": {
+"taille": [
+3,
+3,
+5
+],
+"note": "moitié arrière de l'autocar, vitres brisées, moteur ouvert",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44"
+]
+}
+},
+"heraliz_decors:avion_chasse_abime_nez": {
+"taille": [
+3,
+3,
+5
+],
+"note": "avion de chasse posé de travers sur le ventre : nez, poste de pilotage, verrière ouverte (à poser avec _grands.poser_grand)",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44"
+]
+}
+},
+"heraliz_decors:avion_chasse_abime_centre": {
+"taille": [
+3,
+2,
+5
+],
+"note": "entrées d'air et milieu du fuselage",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29"
+]
+}
+},
+"heraliz_decors:avion_chasse_abime_aile_gauche": {
+"taille": [
+3,
+2,
+5
+],
+"note": "aile entière, bout au sol",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29"
+]
+}
+},
+"heraliz_decors:avion_chasse_abime_aile_droite": {
+"taille": [
+3,
+2,
+5
+],
+"note": "aile brisée, longerons à nu, bout au sol",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29"
+]
+}
+},
+"heraliz_decors:avion_chasse_abime_queue": {
+"taille": [
+5,
+4,
+4
+],
+"note": "tuyère, dérive entière, empennage",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62",
+"63",
+"64",
+"65",
+"66",
+"67",
+"68",
+"69",
+"70",
+"71",
+"72",
+"73",
+"74",
+"75",
+"76",
+"77",
+"78",
+"79"
+]
+}
+},
+"heraliz_decors:helicoptere_ecrase_cabine": {
+"taille": [
+3,
+4,
+6
+],
+"note": "hélicoptère écrasé : cabine éventrée, portes ouvertes, moteur, mât (à poser avec _grands.poser_grand)",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62",
+"63",
+"64",
+"65",
+"66",
+"67",
+"68",
+"69",
+"70",
+"71"
+]
+}
+},
+"heraliz_decors:helicoptere_ecrase_queue": {
+"taille": [
+3,
+3,
+5
+],
+"note": "poutre de queue cassée, dérive, petit rotor",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44"
+]
+}
+},
+"heraliz_decors:helicoptere_ecrase_pale_gauche": {
+"taille": [
+2,
+3,
+3
+],
+"note": "pale pliée qui retombe",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17"
+]
+}
+},
+"heraliz_decors:helicoptere_ecrase_pale_droite": {
+"taille": [
+2,
+3,
+3
+],
+"note": "pale cassée",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17"
+]
+}
+},
+"heraliz_decors:helicoptere_pose_cabine": {
+"taille": [
+3,
+4,
+6
+],
+"note": "hélicoptère entier, abandonné sur son aire (à poser avec _grands.poser_grand, nom helicoptere_pose)",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62",
+"63",
+"64",
+"65",
+"66",
+"67",
+"68",
+"69",
+"70",
+"71"
+]
+}
+},
+"heraliz_decors:helicoptere_pose_queue": {
+"taille": [
+3,
+4,
+5
+],
+"note": "sa queue",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59"
+]
+}
+},
+"heraliz_decors:helicoptere_pose_pale_gauche": {
+"taille": [
+2,
+1,
+3
+],
+"note": "bout de pale, en l'air",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5"
+]
+}
+},
+"heraliz_decors:helicoptere_pose_pale_droite": {
+"taille": [
+2,
+1,
+3
+],
+"note": "bout de pale, en l'air",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5"
+]
+}
+},
+"heraliz_decors:avion_leger_epave_avant": {
+"taille": [
+3,
+3,
+4
+],
+"note": "petit avion à hélice : moteur, hélice tordue, cabine (à poser avec _grands.poser_grand)",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35"
+]
+}
+},
+"heraliz_decors:avion_leger_epave_arriere": {
+"taille": [
+3,
+3,
+4
+],
+"note": "fuselage arrière et dérive",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35"
+]
+}
+},
+"heraliz_decors:avion_leger_epave_aile_gauche": {
+"taille": [
+3,
+3,
+3
+],
+"note": "aile haute encore en place",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26"
+]
+}
+},
+"heraliz_decors:avion_leger_epave_aile_droite": {
+"taille": [
+3,
+2,
+3
+],
+"note": "aile arrachée, au sol",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17"
+]
+}
+},
+"heraliz_decors:camion_militaire_abime_fouille": {
+"taille": [
+1,
+1,
+1
+],
+"note": "(interne : dessin du camion à fouiller, ne pas poser ; posez le conteneur t4_camion_militaire_abime)",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:semi_remorque_couche_arriere_fouille": {
+"taille": [
+1,
+1,
+1
+],
+"note": "(interne : dessin de la remorque à fouiller, ne pas poser ; posez le conteneur t2_semi_remorque_couche_arriere)",
+"qui": "exterieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:fauteuil_spectacle": {
+"taille": [
+1,
+1,
+1
+],
+"note": "fauteuil de théâtre et de cinéma : velours rouge sombre, assise relevée, accoudoirs ; se met en rangées bord à bord",
+"qui": "interieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:fauteuil_spectacle_casse": {
+"taille": [
+1,
+1,
+1
+],
+"note": "le même, assise arrachée, dossier penché, mousse qui sort",
+"qui": "interieur",
+"vague": 5,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:ogive_berceau": {
+"taille": [
+2,
+2,
+2
+],
+"note": "ogive conique kaki debout sur un berceau d'acier jaune à roulettes, timon devant (sans butin)",
+"qui": "interieur",
+"vague": 6,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+]
+}
+},
+"heraliz_decors:banc_cantine_fixe": {
+"taille": [
+3,
+1,
+1
+],
+"note": "longue table de réfectoire en métal, un banc soudé de chaque côté (dans la même case) ; se met bout à bout",
+"qui": "interieur",
+"vague": 6,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2"
+]
+}
+},
+"heraliz_decors:plateau_repas_renverse": {
+"taille": [
+1,
+1,
+1
+],
+"note": "plateau en inox retourné, restes, gobelet et cuillère au sol ; on marche dessus",
+"qui": "interieur",
+"vague": 6,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:barriere_levante_baissee": {
+"taille": [
+5,
+2,
+1
+],
+"note": "barrière levante baissée, bras rouge et blanc : pied et contrepoids dans la case de gauche (case 0), le bras va vers la droite",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9"
+]
+}
+},
+"heraliz_decors:barriere_levante_levee": {
+"taille": [
+1,
+5,
+1
+],
+"note": "la même, bras levé : même case 0, même face",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4"
+]
+}
+},
+"heraliz_decors:cible_tir": {
+"taille": [
+1,
+2,
+1
+],
+"note": "cible à silhouette percée, sur piquet ; elle montre la silhouette",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:cheminee_brique": {
+"taille": [
+3,
+4,
+1
+],
+"note": "souche de cheminée en brique, trois mitres de terre cuite ; à poser sur la ligne de toit",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11"
+]
+}
+},
+"heraliz_decors:cheminee_brique_petite": {
+"taille": [
+1,
+4,
+1
+],
+"note": "la petite, une mitre",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:table_pique_nique": {
+"taille": [
+3,
+1,
+2
+],
+"note": "table de pique-nique en bois et ses deux bancs ; face = un grand côté",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5"
+]
+}
+},
+"heraliz_decors:tronc_couche": {
+"taille": [
+6,
+2,
+2
+],
+"note": "tronc couché moussu, souche arrachée à gauche ; face = un grand côté",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23"
+]
+}
+},
+"heraliz_decors:barque_peche": {
+"taille": [
+3,
+2,
+7
+],
+"note": "barque de pêcheur à l'endroit, deux bancs, une rame ; face = l'avant, la longueur part vers le fond",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41"
+]
+}
+},
+"heraliz_decors:barque_retournee": {
+"taille": [
+3,
+1,
+7
+],
+"note": "la même retournée, coque en l'air ; face = l'avant",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20"
+]
+}
+},
+"heraliz_decors:croix_pharmacie_mat": {
+"taille": [
+3,
+6,
+1
+],
+"note": "croix de pharmacie blanche sur fond vert, sur mât (mât dans la colonne du milieu)",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17"
+]
+}
+},
+"heraliz_decors:croix_pharmacie": {
+"taille": [
+1,
+1,
+1
+],
+"note": "la même, murale, contre le mur derrière",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:totem_station": {
+"taille": [
+6,
+11,
+1
+],
+"note": "totem de station-service sans marque, panneau de prix éteint et cassé",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62",
+"63",
+"64",
+"65"
+]
+}
+},
+"heraliz_decors:mat_stade": {
+"taille": [
+3,
+18,
+1
+],
+"note": "mât d'éclairage : trois projecteurs en tête, éteints (mât dans la colonne du milieu)",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53"
+]
+}
+},
+"heraliz_decors:but_football": {
+"taille": [
+7,
+3,
+2
+],
+"note": "but et filet déchiré ; face = le terrain",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41"
+]
+}
+},
+"heraliz_decors:but_football_couche": {
+"taille": [
+7,
+2,
+3
+],
+"note": "le même, basculé vers l'avant",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41"
+]
+}
+},
+"heraliz_decors:panneau_affichage": {
+"taille": [
+2,
+2,
+1
+],
+"note": "panneau d'affichage de village, affiches passées",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:panneau_publicitaire": {
+"taille": [
+6,
+5,
+1
+],
+"note": "grand panneau au bord des routes, affiche en lambeaux, sans marque",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29"
+]
+}
+},
+"heraliz_decors:kiosque_journaux": {
+"taille": [
+3,
+3,
+3
+],
+"note": "kiosque à journaux, volets forcés, présentoirs ; face = le comptoir",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26"
+]
+}
+},
+"heraliz_decors:escabeau_piste": {
+"taille": [
+2,
+3,
+4
+],
+"note": "escabeau roulant de hangar : marches devant (face), plate-forme et garde-corps au fond",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23"
+]
+}
+},
+"heraliz_decors:caravane_abandonnee": {
+"taille": [
+3,
+3,
+7
+],
+"note": "vieille caravane, porte entrouverte, un pneu à plat ; on y entre ; face = le timon",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62"
+]
+}
+},
+"heraliz_decors:charrette_foin": {
+"taille": [
+3,
+2,
+5
+],
+"note": "charrette de ferme à deux roues, un peu de foin ; face = les brancards",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29"
+]
+}
+},
+"heraliz_decors:tracteur_rouille": {
+"taille": [
+3,
+3,
+5
+],
+"note": "vieux tracteur rouillé, herbes dans les roues ; face = l'avant",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44"
+]
+}
+},
+"heraliz_decors:barque_peche_fouille": {
+"taille": [
+1,
+1,
+1
+],
+"note": "(interne : dessin de la barque à fouiller, ne pas poser ; posez le conteneur t2_barque_peche ou t3_barque_peche)",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:caravane_abandonnee_fouille": {
+"taille": [
+1,
+1,
+1
+],
+"note": "(interne : dessin de la caravane à fouiller, ne pas poser ; posez le conteneur t1_caravane_abandonnee ou t2_caravane_abandonnee)",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:voile_parachute_ag": {
+"taille": [
+4,
+4,
+4
+],
+"note": "voile de parachute affaissée (à poser avec _grands.poser_grand, nom voile_parachute : 8 x 4 x 8)",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62",
+"63"
+]
+}
+},
+"heraliz_decors:voile_parachute_ad": {
+"taille": [
+4,
+4,
+4
+],
+"note": "suite",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62",
+"63"
+]
+}
+},
+"heraliz_decors:voile_parachute_fg": {
+"taille": [
+4,
+4,
+4
+],
+"note": "suite",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62",
+"63"
+]
+}
+},
+"heraliz_decors:voile_parachute_fd": {
+"taille": [
+4,
+4,
+4
+],
+"note": "suite",
+"qui": "exterieur",
+"vague": 7,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62",
+"63"
+]
+}
+},
+"heraliz_decors:bimoteur_verins_cabine": {
+"taille": [
+3,
+4,
+8
+],
+"note": "fuselage, pare-brise, vérins",
+"qui": "exterieur",
+"vague": 8,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62",
+"63",
+"64",
+"65",
+"66",
+"67",
+"68",
+"69",
+"70",
+"71",
+"72",
+"73",
+"74",
+"75",
+"76",
+"77",
+"78",
+"79",
+"80",
+"81",
+"82",
+"83",
+"84",
+"85",
+"86",
+"87",
+"88",
+"89",
+"90",
+"91",
+"92",
+"93",
+"94",
+"95"
+]
+}
+},
+"heraliz_decors:bimoteur_verins_queue": {
+"taille": [
+5,
+4,
+4
+],
+"note": "queue, dérive et empennage (en hauteur : première case un bloc au-dessus du sol)",
+"qui": "exterieur",
+"vague": 8,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62",
+"63",
+"64",
+"65",
+"66",
+"67",
+"68",
+"69",
+"70",
+"71",
+"72",
+"73",
+"74",
+"75",
+"76",
+"77",
+"78",
+"79"
+]
+}
+},
+"heraliz_decors:bimoteur_verins_aile_gauche": {
+"taille": [
+4,
+3,
+5
+],
+"note": "aile gauche, moteur capots ouverts",
+"qui": "exterieur",
+"vague": 8,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59"
+]
+}
+},
+"heraliz_decors:bimoteur_verins_moteur_droit": {
+"taille": [
+2,
+3,
+5
+],
+"note": "nacelle vide, moteur droit sur son chariot",
+"qui": "exterieur",
+"vague": 8,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29"
+]
+}
+},
+"heraliz_decors:bimoteur_verins_aile_deposee": {
+"taille": [
+4,
+2,
+7
+],
+"note": "bout d'aile droite sur deux tréteaux",
+"qui": "exterieur",
+"vague": 8,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55"
+]
+}
+},
+"heraliz_decors:canot_sauvetage": {
+"taille": [
+4,
+2,
+3
+],
+"note": "canot gonflable orange et sa capote, un peu dégonflé, une rame ; face = l'ouverture de la capote",
+"qui": "exterieur",
+"vague": 9,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23"
+]
+}
+},
+"heraliz_decors:toboggan_evacuation": {
+"taille": [
+2,
+3,
+5
+],
+"note": "toboggan gonflable jaune ; face = le bas ; le haut est à 3 blocs du sol, dans la rangée du fond",
+"qui": "exterieur",
+"vague": 9,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29"
+]
+}
+},
+"heraliz_decors:masques_oxygene": {
+"taille": [
+1,
+1,
+1
+],
+"note": "masques à oxygène jaunes pendus au plafond, tuyaux emmêlés ; le haut de la case touche le plafond",
+"qui": "interieur",
+"vague": 9,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:voilier_echoue_avant": {
+"taille": [
+5,
+4,
+3
+],
+"note": "voilier couché sur le flanc : proue ; le pont regarde à droite de qui le voit de face",
+"qui": "exterieur",
+"vague": 10,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59"
+]
+}
+},
+"heraliz_decors:voilier_echoue_milieu": {
+"taille": [
+5,
+4,
+4
+],
+"note": "rouf, quille, moignon de mât, mât tombé",
+"qui": "exterieur",
+"vague": 10,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60",
+"61",
+"62",
+"63",
+"64",
+"65",
+"66",
+"67",
+"68",
+"69",
+"70",
+"71",
+"72",
+"73",
+"74",
+"75",
+"76",
+"77",
+"78",
+"79"
+]
+}
+},
+"heraliz_decors:voilier_echoue_arriere": {
+"taille": [
+5,
+4,
+3
+],
+"note": "cockpit, safran",
+"qui": "exterieur",
+"vague": 10,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59"
+]
+}
+},
+"heraliz_decors:barque_a_flot": {
+"taille": [
+3,
+2,
+7
+],
+"note": "barque de pêcheur sur l'eau : à poser dans la première case AU-DESSUS de l'eau (y 63 en mer), la coque descend dans l'eau ; face = l'avant",
+"qui": "exterieur",
+"vague": 11,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35",
+"36",
+"37",
+"38",
+"39",
+"40",
+"41"
+]
+}
+},
+"heraliz_decors:barque_a_flot_fouille": {
+"taille": [
+1,
+1,
+1
+],
+"note": "(interne : dessin de la barque à flot à fouiller, ne pas poser ; posez le conteneur t2_barque_a_flot ou t3_barque_a_flot)",
+"qui": "exterieur",
+"vague": 11,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+}
+}

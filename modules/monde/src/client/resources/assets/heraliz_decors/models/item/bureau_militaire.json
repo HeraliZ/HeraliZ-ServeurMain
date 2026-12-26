@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/bureau_militaire",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.969,
+    -1.688,
+    0.831
+   ],
+   "scale": [
+    0.438,
+    0.438,
+    0.438
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.834,
+    -0.113,
+    0.0
+   ],
+   "scale": [
+    0.229,
+    0.229,
+    0.229
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.669,
+    -2.226,
+    0.0
+   ],
+   "scale": [
+    0.459,
+    0.459,
+    0.459
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.53,
+    0.796,
+    1.279
+   ],
+   "scale": [
+    0.271,
+    0.271,
+    0.271
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.53,
+    0.796,
+    1.279
+   ],
+   "scale": [
+    0.271,
+    0.271,
+    0.271
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.725,
+    0.519,
+    1.725
+   ],
+   "scale": [
+    0.305,
+    0.305,
+    0.305
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.725,
+    0.519,
+    1.725
+   ],
+   "scale": [
+    0.305,
+    0.305,
+    0.305
+   ]
+  }
+ }
+}

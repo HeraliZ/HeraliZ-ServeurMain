@@ -1,0 +1,13 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles/cuisine_meuble_casse.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/oak_planks"
+ }
+}

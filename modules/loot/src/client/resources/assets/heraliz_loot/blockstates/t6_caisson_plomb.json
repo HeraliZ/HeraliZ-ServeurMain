@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_caisson_plomb"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_caisson_plomb"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_caisson_plomb"
+   "model": "heraliz_loot:block/conteneurs/t6_caisson_plomb"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_caisson_plomb"
+   "model": "heraliz_loot:block/conteneurs/t6_caisson_plomb",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_caisson_plomb",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_caisson_plomb",
+   "y": 270
   }
  }
 }

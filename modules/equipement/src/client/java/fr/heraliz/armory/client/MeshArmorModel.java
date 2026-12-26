@@ -1,19 +1,28 @@
 package fr.heraliz.armory.client;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import fr.heraliz.noyau.client.EnvoisGroupes;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.lwjgl.system.MemoryUtil;
 
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -79,6 +88,212 @@ public class MeshArmorModel extends HumanoidModel<LivingEntity> {
             l.add(new Mesh(e.getValue(), index, group, lueur));
         }
         this.list = l.toArray(new Mesh[0]);
+    }
+
+    // ------------------------------------------------------------------ ecriture directe (24/12, foule)
+
+    /** Faux : cube par cube et sommet par sommet, comme avant (HeraliZ Capture mesure la difference). */
+    public static boolean directe = true;
+    /** Faux : les faces cachees sont envoyees quand meme ({@link FacesCachees} ; HeraliZ Capture mesure la difference). */
+    public static boolean triees = true;
+    private Plat plat;
+
+    /**
+     * Des faces qui se placent avec une seule pose : les cubes droits d'une partie, ceux qui partagent une meme inclinaison, ou ses surfaces libres.
+     *
+     * @param enfant partie inclinee qui les porte, ou null : dans le repere de la partie du corps
+     * @param faces  {@link #STRIDE} nombres par sommet, positions en blocs
+     */
+    record Bloc(int partie, @Nullable ModelPart enfant, float[] faces) {
+        int sommets() {
+            return faces.length / STRIDE;
+        }
+    }
+
+    /**
+     * Le modele releve une fois, exactement comme Minecraft et Embeddium l'ecrivent : memes nombres, meme ordre des faces et des coins. Des pieces ont des faces
+     * posees dans le meme plan (filtre d'un masque, poches) : le moindre arrondi different, ou un autre ordre, en montre une autre. C'est pour cela que les cubes
+     * inclines gardent leur pose a eux au lieu d'etre tournes d'avance.
+     */
+    static final class Plat {
+        /** Vide pour un modele a groupes mobiles (lunettes de vision nocturne) : il garde l'ancien chemin. */
+        final Bloc[] blocs;
+        /** Plans des faces de chaque bloc ({@link FacesCachees}) ; null tant qu'ils ne sont pas calcules. */
+        @Nullable
+        volatile float[][] plans;
+
+        Plat(Bloc[] blocs) {
+            this.blocs = blocs;
+        }
+    }
+
+    /** Faux : ce modele a des groupes mobiles, il garde l'ancien chemin. */
+    boolean aPlat() {
+        return plat().blocs.length > 0;
+    }
+
+    private Plat plat() {
+        if (plat == null) plat = new Plat(relever());
+        return plat;
+    }
+
+    private Bloc[] relever() {
+        for (Mesh m : list) if (m.group() != null || m.glow()) return new Bloc[0];
+        List<Bloc> blocs = new ArrayList<>();
+        // meme ordre que renderToBuffer : les cubes de chaque partie (tete, torse, bras, jambes), droits puis inclines ; ensuite les surfaces libres
+        for (int i = 0; i < PARTS.length; i++) {
+            ModelPart part = partAt(i);
+            List<ModelPart> enfants = new ArrayList<>();
+            boolean[] mobile = {false};
+            part.visit(new PoseStack(), (repere, chemin, rang, cube) -> {
+                if (chemin.isEmpty()) return;
+                String nom = chemin.substring(1);
+                mobile[0] |= nom.startsWith("g_") || nom.indexOf('/') >= 0;
+                if (!mobile[0] && !enfants.contains(part.getChild(nom))) enfants.add(part.getChild(nom));
+            });
+            if (mobile[0]) return new Bloc[0];
+            for (ModelPart e : enfants) e.visible = false;
+            ajouter(blocs, i, null, dessines(part));
+            for (ModelPart e : enfants) {
+                e.visible = true;
+                ajouter(blocs, i, e, dessines(e));
+            }
+        }
+        for (Mesh m : list) {
+            float[] f = m.data().clone();
+            for (int k = 0; k < f.length; k += STRIDE) for (int c = 0; c < 3; c++) f[k + c] /= 16.0F;
+            ajouter(blocs, m.part(), null, f);
+        }
+        return blocs.toArray(new Bloc[0]);
+    }
+
+    private static void ajouter(List<Bloc> blocs, int partie, @Nullable ModelPart enfant, float[] faces) {
+        if (faces.length > 0) blocs.add(new Bloc(partie, enfant, faces));
+    }
+
+    /** Un seul tampon pour tous les releves : Minecraft ne rend jamais la memoire d'un tampon. */
+    private static final BufferBuilder RELEVE = new BufferBuilder(4096);
+
+    /** Ce que le jeu ecrit pour les cubes de cette partie, dans son propre repere (sa pose mise a zero, puis rendue). */
+    private static float[] dessines(ModelPart p) {
+        PartPose pose = p.storePose();
+        boolean visible = p.visible, cache = p.skipDraw;
+        p.loadPose(PartPose.ZERO);
+        p.visible = true;
+        p.skipDraw = false;
+        RELEVE.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
+        try {
+            p.render(new PoseStack(), RELEVE, 0, 0);
+        } finally {
+            p.loadPose(pose);
+            p.visible = visible;
+            p.skipDraw = cache;
+        }
+        BufferBuilder.RenderedBuffer fini = RELEVE.end();
+        try {
+            ByteBuffer b = fini.vertexBuffer();
+            float[] f = new float[fini.drawState().vertexCount() * STRIDE];
+            for (int k = 0, o = 0; k < f.length; k += STRIDE, o += EnvoisGroupes.OCTETS) {
+                f[k] = b.getFloat(o);
+                f[k + 1] = b.getFloat(o + 4);
+                f[k + 2] = b.getFloat(o + 8);
+                f[k + 3] = b.getFloat(o + 16);
+                f[k + 4] = b.getFloat(o + 20);
+                for (int c = 0; c < 3; c++) f[k + 5 + c] = b.get(o + 32 + c) / 127.0F;   // cube droit : -1, 0 ou 1
+            }
+            return f;
+        } finally {
+            fini.release();
+        }
+    }
+
+    /** Pile a un seul etage : la pose d'une partie inclinee. */
+    private static final PoseStack INCLINEE = new PoseStack();
+    private boolean etudie;
+    /** Une face est laissee si la camera est a plus d'un millimetre derriere son plan ; de profil, la carte graphique decide. */
+    private static final float DERRIERE = -1.0E-3F;
+
+    /**
+     * Ecrit d'un coup les parties demandees (un bit chacune, dans l'ordre de {@link #PARTS}) dans un tampon regroupe, avec la pose du joueur. Memes points
+     * que renderToBuffer, sans ajustement ; avec corps, les faces dont le dos ne se voit jamais sont laissees quand elles tournent le dos. Seulement si
+     * {@link #aPlat}.
+     *
+     * @param image image de la piece
+     * @param corps le corps du joueur est dessine dessous (faux : invisible, l'interieur des pieces se voit)
+     */
+    void ecrire(BufferBuilder tampon, Os os, int parties, int light, ResourceLocation image, boolean corps) {
+        Bloc[] blocs = plat().blocs;
+        float[][] plans = corps && triees ? plat.plans : null;
+        if (!etudie) {
+            etudie = true;
+            FacesCachees.etudier(plat, image);
+        }
+        int n = 0;
+        for (Bloc b : blocs) if ((parties >> b.partie & 1) != 0) n += b.sommets();
+        if (n == 0) return;
+        final long debut = EnvoisGroupes.place(tampon, n);
+        long o = debut;
+        for (int i = 0; i < blocs.length; i++) {
+            Bloc b = blocs[i];
+            if ((parties >> b.partie & 1) == 0) continue;
+            Matrix4f m = os.poses[b.partie];
+            Matrix3f nm = os.normales[b.partie];
+            if (b.enfant != null) {
+                PoseStack.Pose p = INCLINEE.last();
+                p.pose().set(m);
+                p.normal().set(nm);
+                b.enfant.translateAndRotate(INCLINEE);
+                m = p.pose();
+                nm = p.normal();
+            }
+            o = ecrireBloc(o, b.faces, plans == null ? null : plans[i], m, nm, os.oeil, b.partie * 3, light);
+        }
+        EnvoisGroupes.ecrits(tampon, (int) ((o - debut) / EnvoisGroupes.OCTETS));
+    }
+
+    /** Le calcul de Minecraft et d'Embeddium, dans le meme ordre d'operations : un arrondi different deplacerait les faces posees dans le meme plan. */
+    private static long ecrireBloc(long o, float[] f, @Nullable float[] plans, Matrix4f m, Matrix3f nm, float[] oeil, int e, int light) {
+        final float ex = oeil[e], ey = oeil[e + 1], ez = oeil[e + 2];
+        final float m00 = m.m00(), m01 = m.m01(), m02 = m.m02(), m10 = m.m10(), m11 = m.m11(), m12 = m.m12();
+        final float m20 = m.m20(), m21 = m.m21(), m22 = m.m22(), m30 = m.m30(), m31 = m.m31(), m32 = m.m32();
+        final float n00 = nm.m00(), n01 = nm.m01(), n02 = nm.m02(), n10 = nm.m10(), n11 = nm.m11(), n12 = nm.m12(), n20 = nm.m20(), n21 = nm.m21(), n22 = nm.m22();
+        float nx = Float.NaN, ny = 0.0F, nz = 0.0F;
+        int normale = 0;
+        for (int k = 0; k < f.length; k += STRIDE) {
+            if (plans != null && (k & 4 * STRIDE - 1) == 0) {
+                int q = k / STRIDE;   // quatre nombres par face, quatre sommets par face
+                if (plans[q] * ex + plans[q + 1] * ey + plans[q + 2] * ez + plans[q + 3] < DERRIERE) {
+                    k += 3 * STRIDE;
+                    continue;
+                }
+            }
+            float x = f[k + 5], y = f[k + 6], z = f[k + 7];
+            if (x != nx || y != ny || z != nz) {
+                nx = x;
+                ny = y;
+                nz = z;
+                normale = octet(n00 * x + (n10 * y + n20 * z)) | octet(n01 * x + (n11 * y + n21 * z)) << 8 | octet(n02 * x + (n12 * y + n22 * z)) << 16;
+            }
+            x = f[k];
+            y = f[k + 1];
+            z = f[k + 2];
+            MemoryUtil.memPutFloat(o, m00 * x + (m10 * y + (m20 * z + m30)));
+            MemoryUtil.memPutFloat(o + 4, m01 * x + (m11 * y + (m21 * z + m31)));
+            MemoryUtil.memPutFloat(o + 8, m02 * x + (m12 * y + (m22 * z + m32)));
+            MemoryUtil.memPutInt(o + 12, -1);
+            MemoryUtil.memPutFloat(o + 16, f[k + 3]);
+            MemoryUtil.memPutFloat(o + 20, f[k + 4]);
+            MemoryUtil.memPutInt(o + 24, OverlayTexture.NO_OVERLAY);
+            MemoryUtil.memPutInt(o + 28, light);
+            MemoryUtil.memPutInt(o + 32, normale);
+            o += EnvoisGroupes.OCTETS;
+        }
+        return o;
+    }
+
+    /** Comme Minecraft et Embeddium : (int) (borne a +- 1, x 127), un octet. */
+    private static int octet(float c) {
+        return (int) (Math.max(-1.0F, Math.min(1.0F, c)) * 127.0F) & 255;
     }
 
     /** Le modele a des surfaces lumineuses (objectifs de jumelles). */

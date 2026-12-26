@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles/chaise_bois_renversee"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles/chaise_bois_renversee",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles/chaise_bois_renversee",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles/chaise_bois_renversee",
+   "y": 270
+  }
+ }
+}

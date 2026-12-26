@@ -1,0 +1,141 @@
+{
+ "_lisez_moi": [
+  "Film de la nouvelle île (4 sur 4) : foret_bouleaux, bord_de_route, vertigny_riviere, bellerive_arbre, aerodrome, mirage_porte, belcourt_nuit.",
+  "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 960,
+  "carte": "carte-ile",
+  "taille": "3200x1800"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "cycle heure 07:40"
+  },
+  {
+   "travelling": "foret_bouleaux",
+   "secondes": 5,
+   "heure": "07:40",
+   "points": [ [ 1609.3, 73.7, 563.9 ], [ 1613.9, 73.4, 561.8 ], [ 1618.7, 72.9, 560.4 ], [ 1623.7, 72.6, 559.8 ] ],
+   "vers": [ [ 1644.9, 73.5, 553.8 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 10:50"
+  },
+  {
+   "travelling": "bord_de_route",
+   "secondes": 5,
+   "heure": "10:50",
+   "points": [ [ 173.5, 75.3, 933.5 ], [ 178.5, 75.2, 932.3 ], [ 184, 75.6, 932 ] ],
+   "vers": [ [ 182.5, 74.4, 944.5 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 11:00"
+  },
+  {
+   "travelling": "vertigny_riviere",
+   "secondes": 7,
+   "heure": "11:00",
+   "points": [ [ 457, 68.6, 367 ], [ 460.5, 68.6, 357 ], [ 467, 68.8, 344 ], [ 472, 69, 331 ], [ 470.8, 69.6, 317 ] ],
+   "vers": [ [ 472, 76, 316 ], [ 472, 76.5, 314 ], [ 471, 78, 305 ], [ 470, 81, 280 ], [ 467, 86, 255 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 15:30"
+  },
+  {
+   "travelling": "bellerive_arbre",
+   "secondes": 6,
+   "heure": "15:30",
+   "points": [ [ -371, 74.2, 1546, 270, -4.5 ], [ -358, 73.8, 1546, 270, -9 ], [ -345, 74.5, 1546, 270, -12.7 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 09:30"
+  },
+  {
+   "travelling": "aerodrome",
+   "secondes": 5.5,
+   "heure": "09:30",
+   "points": [ [ 157.5, 80.6, -943 ], [ 167, 83, -955.5 ], [ 181, 85.6, -961.5 ] ],
+   "vers": [ [ 188, 79, -926 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 17:20"
+  },
+  {
+   "travelling": "mirage_porte",
+   "secondes": 7.5,
+   "heure": "17:20",
+   "points": [ [ 1151, 75.2, 289 ], [ 1168, 76, 281.9 ], [ 1182, 76, 279 ], [ 1192.5, 76, 278.6 ] ],
+   "vers": [ [ 1196, 77, 279 ], [ 1203, 77, 279 ], [ 1215, 77, 279 ], [ 1229, 77, 279 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 19:05"
+  },
+  {
+   "travelling": "belcourt_nuit",
+   "secondes": 6,
+   "heure": [ "19:05", "19:15" ],
+   "points": [ [ -757, 86.4, -949.5 ], [ -775, 83, -946.5 ], [ -793, 80.8, -941 ] ],
+   "vers": [ [ -850, 80, -950 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "fin": true
+  }
+ ]
+}

@@ -155,6 +155,13 @@ public final class RotationLoot extends SavedData {
      * conteneur vidé quitte les actifs, et chaque conteneur ouvert après lui redonnait les points de la salle.
      */
     final Set<String> sallesOuvertes = new java.util.TreeSet<>();
+    /**
+     * Lieux remplis en entier d'un coup (26/12, bunkers : {@link #remplirLieu}) : dossier de leurs zones (« bunker_bois ») ->
+     * heures (temps réel, ms) du remplissage et jusqu'à laquelle rien n'y réapparaît (porte ouverte). Gardés avec le monde.
+     */
+    record Lieu(long rempli, long gel) {}
+
+    final Map<String, Lieu> lieux = new java.util.TreeMap<>();
     /** Actifs dont le contenu est tiré. */
     private final LongOpenHashSet tires = new LongOpenHashSet();
     /**
@@ -253,6 +260,10 @@ public final class RotationLoot extends SavedData {
             r.salles.put(c.getString("Id"), new Salle(nom, c.getLong("Min"), c.getLong("Max"), couleur));
         }
         for (Tag x : t.getList("SallesOuvertes", Tag.TAG_STRING)) r.sallesOuvertes.add(x.getAsString());
+        for (Tag x : t.getList("Lieux", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) x;
+            r.lieux.put(c.getString("Id"), new Lieu(c.getLong("Rempli"), c.getLong("Gel")));
+        }
         r.recompterActifs();
         return r;
     }
@@ -369,6 +380,15 @@ public final class RotationLoot extends SavedData {
         ListTag lo = new ListTag();
         for (String z : sallesOuvertes) lo.add(net.minecraft.nbt.StringTag.valueOf(z));
         t.put("SallesOuvertes", lo);
+        ListTag lx = new ListTag();
+        lieux.forEach((id, i) -> {
+            CompoundTag c = new CompoundTag();
+            c.putString("Id", id);
+            c.putLong("Rempli", i.rempli());
+            c.putLong("Gel", i.gel());
+            lx.add(c);
+        });
+        t.put("Lieux", lx);
         return t;
     }
 
@@ -501,8 +521,112 @@ public final class RotationLoot extends SavedData {
         Actif a = retirerActif(k);
         if (a == null || niveau == null) return;
         if (estSalle(a.zone)) return;                                   // salle à carte : rechargée par Bunker seulement
-        attentes.add(new Attente(a.zone, niveau.getGameTime() + ConfigLoot.delaiTicks(niveau.random), k));
+        long delai = ConfigLoot.delaiTicks(niveau.random);
+        Lieu lieu = lieuDe(a.zone);
+        if (lieu != null) {
+            // lieu rempli en entier (bunker) : rien ne réapparaît tant que sa porte est ouverte, ni tant qu'il lui reste
+            // au moins la part habituelle de conteneurs pleins
+            ZonesLoot.Zone z = ZonesLoot.zone(niveau.dimension(), a.zone);
+            if (z != null && actifsParZone.getInt(z.id) + attentesParZone().getInt(z.id) >= z.cible(z.taille())) {
+                setDirty();
+                return;
+            }
+            delai += Math.max(0L, (lieu.gel() - System.currentTimeMillis()) / 50L);
+        }
+        attentes.add(new Attente(a.zone, niveau.getGameTime() + delai, k));
         setDirty();
+    }
+
+    /** Lieu rempli en entier dont c'est une zone (null : zone ordinaire, cas de presque toutes). */
+    @Nullable
+    private Lieu lieuDe(String zone) {
+        if (lieux.isEmpty()) return null;
+        int i = zone.indexOf('/');
+        return i <= 0 ? null : lieux.get(zone.substring(0, i));
+    }
+
+    /** Dossier des zones (« bunker_bois ») commençant par {@code prefixe} dont un conteneur est le plus près de {@code pres}, à plat ; null : aucun. */
+    @Nullable
+    private String lieuPres(ServerLevel l, String prefixe, BlockPos pres, int rayon) {
+        String lieu = null;
+        double mieux = (double) rayon * rayon;
+        for (ZonesLoot.Zone z : ZonesLoot.zones(l.dimension()).values()) {
+            int i = z.id.indexOf('/');
+            if (i <= 0 || estSalle(z.id) || !z.id.startsWith(prefixe)) continue;
+            for (int k = 0; k < z.taille(); k++) {
+                double dx = BlockPos.getX(z.position(k)) - pres.getX(), dz = BlockPos.getZ(z.position(k)) - pres.getZ();
+                double d = dx * dx + dz * dz;
+                if (d <= mieux) {
+                    mieux = d;
+                    lieu = z.id.substring(0, i);
+                }
+            }
+        }
+        return lieu;
+    }
+
+    /**
+     * État du lieu le plus près ({@link #remplirLieu}) : {conteneurs, pleins, secondes depuis son dernier remplissage (-1 :
+     * jamais), x, y, z au plus bas, x, y, z au plus haut de ses conteneurs, x, z du milieu}. Null : aucun lieu ici.
+     */
+    @Nullable
+    int[] etatLieu(ServerLevel l, String prefixe, BlockPos pres, int rayon) {
+        aJour(l);
+        String lieu = lieuPres(l, prefixe, pres, rayon);
+        if (lieu == null) return null;
+        int n = 0, pleins = 0, big = Integer.MAX_VALUE;
+        int[] b = {big, big, big, -big, -big, -big};
+        long sx = 0, sz = 0;
+        for (ZonesLoot.Zone z : ZonesLoot.zones(l.dimension()).values()) {
+            if (estSalle(z.id) || !z.id.startsWith(lieu + "/")) continue;
+            for (int k = 0; k < z.taille(); k++) {
+                long p = z.position(k);
+                int[] q = {BlockPos.getX(p), BlockPos.getY(p), BlockPos.getZ(p)};
+                for (int c = 0; c < 3; c++) {
+                    b[c] = Math.min(b[c], q[c]);
+                    b[c + 3] = Math.max(b[c + 3], q[c]);
+                }
+                sx += q[0];
+                sz += q[2];
+                n++;
+                if (actifs.containsKey(p)) pleins++;
+            }
+        }
+        if (n == 0) return null;
+        Lieu i = lieux.get(lieu);
+        long depuis = i == null ? -1L : (System.currentTimeMillis() - i.rempli()) / 1000L;
+        return new int[]{n, pleins, depuis < 0 ? -1 : (int) Math.min(Integer.MAX_VALUE, depuis), b[0], b[1], b[2], b[3], b[4], b[5], (int) (sx / n), (int) (sz / n)};
+    }
+
+    /**
+     * Remplit une fois tous les conteneurs du lieu dont une zone commence par {@code prefixe} et passe le plus près de
+     * {@code pres} (à {@code rayon} blocs au plus, à plat) : un bunker, quand sa grande porte s'ouvre avec une carte.
+     * Les conteneurs déjà pleins gardent leur contenu. Rien si le lieu a déjà été rempli ainsi il y a moins de
+     * {@code delaiMs} : deux cartes passées ensemble, une porte rouverte ou un redémarrage ne remplissent pas deux fois.
+     * Jusqu'à {@code gelMs} d'ici, rien n'y réapparaît. -> conteneurs remplis, 0 : trop tôt, -1 : aucun lieu ici.
+     */
+    int remplirLieu(ServerLevel l, String prefixe, BlockPos pres, int rayon, long delaiMs, long gelMs) {
+        aJour(l);
+        String lieu = lieuPres(l, prefixe, pres, rayon);
+        if (lieu == null) return -1;
+        Map<String, ZonesLoot.Zone> zones = ZonesLoot.zones(l.dimension());
+        long now = System.currentTimeMillis();
+        Lieu avant = lieux.get(lieu);
+        if (avant != null && now >= avant.rempli() && now - avant.rempli() < delaiMs) return 0;
+        lieux.put(lieu, new Lieu(now, now + Math.max(0L, gelMs)));
+        int n = 0;
+        for (ZonesLoot.Zone z : zones.values()) {
+            if (estSalle(z.id) || !z.id.startsWith(lieu + "/")) continue;
+            attentes.removeIf(a -> a.zone().equals(z.id));
+            for (int k = 0; k < z.taille(); k++) {
+                if (!libre(z.position(k), AUCUNE)) continue;
+                ajouterActif(z.position(k), new Actif(z.id, z.conteneur(k)));
+                n++;
+            }
+        }
+        setDirty();
+        HeralizLoot.LOG.info("Rotation : {} rempli en entier ({} conteneurs de plus)", lieu, n);
+        return n;
     }
 
     /**
@@ -895,6 +1019,8 @@ public final class RotationLoot extends SavedData {
         int ajoutes = 0, retires = perimes.size();
         for (ZonesLoot.Zone z : zones.values()) {
             if (estSalle(z.id)) continue;                               // salle à carte : rien sans recharge de Bunker
+            Lieu lieu = lieuDe(z.id);                                   // bunker ouvert : garde son plein après un redémarrage
+            if (lieu != null && System.currentTimeMillis() < lieu.gel()) continue;
             int cible = z.cible(z.taille() - nbInvalides.getInt(z.id));
             LongArrayList act = parZone.getOrDefault(z.id, new LongArrayList());
             int a = act.size(), p = nbAttentes.getInt(z.id);
@@ -1340,7 +1466,8 @@ public final class RotationLoot extends SavedData {
     static void son(ServerLevel l, BlockPos pos, BlockState st, boolean ouverture) {
         SoundType t = st.getSoundType(l, pos, null);
         SoundEvent s;
-        if (t == SoundType.METAL) s = ouverture ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE;
+        if (st.getBlock() instanceof MeubleFouillable m && m.carton) s = ouverture ? SoundEvents.BOOK_PAGE_TURN : SoundEvents.BUNDLE_INSERT;
+        else if (t == SoundType.METAL) s = ouverture ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE;
         else if (t == SoundType.WOOL) s = SoundEvents.ARMOR_EQUIP_LEATHER;
         else if (t == SoundType.STONE) s = ouverture ? SoundEvents.BUNDLE_REMOVE_ONE : SoundEvents.BUNDLE_INSERT;
         else s = ouverture ? SoundEvents.BARREL_OPEN : SoundEvents.BARREL_CLOSE;
@@ -1352,12 +1479,14 @@ public final class RotationLoot extends SavedData {
 
     /**
      * Titre de l'inventaire : le nom du bloc dans la langue du joueur, dont son jeu retire l'étiquette de tiers (« [T2] »,
-     * ClientLoot) ; sans le jar client, le nom français sans l'étiquette.
+     * ClientLoot) ; sans le jar client, le nom français sans l'étiquette. Meuble à fouiller (24/12) : un nom pour tous ses niveaux ; son niveau (« t3 »)
+     * part avec, en valeur que le texte n'affiche pas, pour le badge de l'écran de fouille.
      */
     static Component titre(ConteneurBlock cb) {
         if (noms == null) noms = lireNoms();
-        String n = noms.get(cb.nom);
-        return n != null ? Component.translatableWithFallback(cb.getDescriptionId(), n) : Component.translatable(cb.getDescriptionId());
+        String cle = cb.getDescriptionId(), n = noms.get(cle.substring(("block." + HeralizLoot.MODID + ".").length()));
+        Object[] niveau = cb instanceof MeubleFouillable m ? new Object[]{m.niveau} : new Object[0];
+        return n != null ? Component.translatableWithFallback(cle, n, niveau) : Component.translatable(cle, niveau);
     }
 
     private static Map<String, String> lireNoms() {

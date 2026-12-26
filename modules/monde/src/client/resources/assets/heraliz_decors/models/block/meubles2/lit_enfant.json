@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/lit_enfant.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/oak_planks"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    2.38,
+    -0.74,
+    2.35
+   ],
+   "scale": [
+    0.425,
+    0.425,
+    0.425
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.01,
+    0.23,
+    1.45
+   ],
+   "scale": [
+    0.182,
+    0.182,
+    0.182
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.02,
+    0.46,
+    2.93
+   ],
+   "scale": [
+    0.369,
+    0.369,
+    0.369
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.33,
+    -1.23,
+    0.64
+   ],
+   "scale": [
+    0.239,
+    0.239,
+    0.239
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.5,
+    0.34,
+    1.52
+   ],
+   "scale": [
+    0.269,
+    0.269,
+    0.269
+   ]
+  }
+ }
+}

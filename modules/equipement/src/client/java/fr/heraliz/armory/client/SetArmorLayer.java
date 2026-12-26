@@ -1,9 +1,11 @@
 package fr.heraliz.armory.client;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.armory.armor.PieceDef;
 import fr.heraliz.armory.item.SetArmorItem;
+import fr.heraliz.noyau.client.EnvoisGroupes;
 import fr.heraliz.noyau.client.TexturesDouces;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -64,6 +66,9 @@ public class SetArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         HANDLED.clear();
     }
 
+    /** Faux : la couche vanilla passe sur nos pieces pour ne rien dessiner, comme avant le 24/12 (HeraliZ Capture mesure la difference). */
+    public static boolean seule = true;
+
     /** Le rendu de cette entite dessine nos pieces lui-meme : la couche vanilla doit les ignorer. */
     public static boolean handles(LivingEntity entity) {
         return HANDLED.contains(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity));
@@ -86,6 +91,7 @@ public class SetArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         ArmorModels.Variants v = ArmorModels.INSTANCE.get(def);
         if (v == null || !TexturesDouces.prete(v.texture())) return;
         HumanoidModel<LivingEntity> model = ArmorModels.INSTANCE.modelFor(def, entity);
+        if (!def.nvg() && !stack.hasFoil() && ecrire(v, model, entity, pose, getParentModel(), def.isSuit() ? TOUT : parties(slot), buffers, light)) return;
         getParentModel().copyPropertiesTo((HumanoidModel) model);
         setPartVisibility(model, def.isSuit() ? null : slot);
         // 0.9.0 : superposition avec une ghillie (haut resserre ou cache, casque agrandi...)
@@ -97,17 +103,46 @@ public class SetArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         }
     }
 
+    /** Toutes les parties du corps (combinaison, piece Curios) : un bit chacune, dans l'ordre de {@link MeshArmorModel#PARTS}. */
+    static final int TOUT = 63;
+
+    /** Memes parties que {@link #setPartVisibility}. */
+    private static int parties(EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> 1;
+            case CHEST -> 1 << 1 | 1 << 2 | 1 << 3;
+            case LEGS -> 1 << 1 | 1 << 4 | 1 << 5;
+            case FEET -> 1 << 4 | 1 << 5;
+            default -> 0;
+        };
+    }
+
+    /**
+     * Dans une foule (24/12) : la piece est ecrite d'un coup a la suite des memes tenues, avec la pose du joueur. Faux : elle passe par l'ancien chemin
+     * (inventaire, contour lumineux, ghillie, lunettes mobiles, bebe).
+     */
+    static boolean ecrire(ArmorModels.Variants v, HumanoidModel<LivingEntity> model, LivingEntity entity, PoseStack pose, HumanoidModel<?> parent, int parties,
+                          MultiBufferSource buffers, int light) {
+        if (!MeshArmorModel.directe || parent.young || !(model instanceof MeshArmorModel mesh) || !mesh.aPlat() || GearLayering.of(entity).ghillie() != null) return false;
+        BufferBuilder tampon = EnvoisGroupes.brut(buffers, v.renderType(), v.translucent() ? EnvoisGroupes.VERRE : EnvoisGroupes.PLEIN);
+        if (tampon == null) return false;
+        mesh.ecrire(tampon, Os.de(pose, parent), parties, light, v.texture(), !entity.isInvisible());
+        return true;
+    }
+
     private void renderFitted(PieceDef def, ItemStack stack, T entity, PoseStack pose, MultiBufferSource buffers, int light,
                               ArmorModels.Variants v, HumanoidModel<LivingEntity> model) {
         float down = !def.nvg() ? 0.0F : NvgClient.progress(entity, stack);
         if (def.nvg()) ArmorModels.applyGroups(model, "nvg", down);
-        VertexConsumer vc = ItemRenderer.getArmorFoilBuffer(buffers, v.renderType(), false, stack.hasFoil());
+        // foule (24/12) : les memes tenues de tous les joueurs partent en un seul envoi
+        VertexConsumer vc = stack.hasFoil() ? ItemRenderer.getArmorFoilBuffer(buffers, v.renderType(), false, true)
+                : EnvoisGroupes.tampon(buffers, v.renderType(), v.translucent() ? EnvoisGroupes.VERRE : EnvoisGroupes.PLEIN);
         model.renderToBuffer(pose, vc, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         // jumelles en service : objectifs qui luisent en vert (pleine lumiere, additif), estompes avec la distance
         if (down > 0.95F && model instanceof MeshArmorModel mesh && mesh.hasGlow()) {
             float k = glowFade(entity) * (down - 0.95F) / 0.05F;
             if (k > 0.01F) {
-                mesh.renderGlow(pose, buffers.getBuffer(RenderType.eyes(v.texture())), k);
+                mesh.renderGlow(pose, EnvoisGroupes.tampon(buffers, RenderType.eyes(v.texture()), EnvoisGroupes.LUEUR), k);
             }
         }
     }

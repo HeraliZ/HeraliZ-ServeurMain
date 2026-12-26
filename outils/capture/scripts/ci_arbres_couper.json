@@ -1,0 +1,1951 @@
+{
+ "_lisez_moi": [
+  "Vrais arbres de la carte (24/12) : un chêne moyen (12 coups), un grand épicéa (18), un palmier penché (12), un tronc mort de 4 blocs (8) et un jeune bouleau très penché (8, visé à hauteur d'yeux) abattus à la hache, chute de face et de profil, départ en miettes, souche, jeune arbre à mi-délai, retour à l'identique ; pioche et main nue refusées ; un arbre du spawn frappé à mains nues (aucun message) puis à la hache (il ne se coupe pas) ; durée des images avant, pendant et après une chute, même regard.",
+  "Demande les commandes /recolte arbres planter et avancer (HeraliZ Récolte) et les arbres modelés (heraliz_decors:arbre_*). « avancer » vieillit les arbres abattus autour ; un spectateur ne les empêche pas de repousser."
+ ],
+ "options": {
+  "monde": "plat",
+  "vue": 8,
+  "largeur": 1280
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 11:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:hache"
+  },
+  {
+   "case": 0
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1450.5 -60 800.7 0 6"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1450.5 -60 803.5 rotated 180 0 run recolte arbres planter chene_2"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "a_chene_moyen_0_avant"
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_1_coup_01"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_1_coup_04"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_1_coup_08"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_1_coup_11"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "regard": [
+    0,
+    -6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a_chene_moyen_2_chute_11"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1450.5 -60 800.7 0 24"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "a_chene_moyen_3_souche"
+  },
+  {
+   "console": "recolte info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:hache"
+  },
+  {
+   "case": 0
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1490.5 -60 800.7 0 6"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1490.5 -60 803.5 rotated 180 0 run recolte arbres planter epicea_1"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "b_epicea_grand_0_avant"
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_1_coup_06"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_1_coup_17"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1503.5 -58.6 808.7 90 3"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "regard": [
+    90,
+    3
+   ]
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "b_epicea_grand_2_chute_11"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1490.5 -60 800.7 0 24"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "b_epicea_grand_3_souche"
+  },
+  {
+   "console": "recolte info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:hache"
+  },
+  {
+   "case": 0
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1410.5 -60 800.7 0 6"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1410.5 -60 803.5 rotated 0 0 run recolte arbres planter palmier_7"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e_palmier_penche_0_avant"
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1421.5 -58.6 807.9 90 3"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "regard": [
+    90,
+    3
+   ]
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "e_palmier_penche_2_chute_11"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1410.5 -60 800.7 0 24"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e_palmier_penche_3_souche"
+  },
+  {
+   "console": "recolte info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:hache"
+  },
+  {
+   "case": 0
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1370.5 -60 800.7 0 6"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1370.5 -60 803.5 rotated 180 0 run recolte arbres planter mort_5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "f_mort_haut_0_avant"
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1375.5 -58.6 805.5 90 3"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "regard": [
+    90,
+    3
+   ]
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "f_mort_haut_2_chute_00"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "f_mort_haut_2_chute_01"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "f_mort_haut_2_chute_02"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "f_mort_haut_2_chute_03"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "f_mort_haut_2_chute_04"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "f_mort_haut_2_chute_05"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "f_mort_haut_2_chute_06"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "f_mort_haut_2_chute_07"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "f_mort_haut_2_chute_08"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1370.5 -60 800.7 0 24"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "f_mort_haut_3_souche"
+  },
+  {
+   "console": "recolte info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:hache"
+  },
+  {
+   "case": 0
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1330.65 -60 800.7 0 6"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1330.5 -60 803.5 rotated 0 0 run recolte arbres planter jeune_bouleau_3"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g_bouleau_penche_0_avant"
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_1_coup_01"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1339.5 -58.6 807.1 90 3"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "regard": [
+    90,
+    3
+   ]
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_00"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_01"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_03"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_04"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_05"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_06"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_07"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_08"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_09"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_10"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "g_bouleau_penche_2_chute_11"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1330.5 -60 800.7 0 24"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g_bouleau_penche_3_souche"
+  },
+  {
+   "console": "recolte info"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1490.5 -57 782 0 -8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "b_epicea_grand_4_souche_de_loin"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1410.5 -57 782 0 -8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e_palmier_penche_4_souche_de_loin"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1450.5 -57 782 0 -8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "a_chene_moyen_4_souche_de_loin"
+  },
+  {
+   "console": "execute as @j at @j run recolte arbres avancer 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1490.5 -57 782 0 -8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "b_epicea_grand_5_jeune"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1410.5 -57 782 0 -8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e_palmier_penche_5_jeune"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1450.5 -57 782 0 -8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "a_chene_moyen_5_jeune"
+  },
+  {
+   "console": "execute as @j at @j run recolte arbres avancer 40"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1490.5 -57 782 0 -8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "b_epicea_grand_6_revenu"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1410.5 -57 782 0 -8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "e_palmier_penche_6_revenu"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1450.5 -57 782 0 -8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "a_chene_moyen_6_revenu"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:pioche"
+  },
+  {
+   "case": 0
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1450.5 -60 800.7 0 6"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "c_pioche_refusee"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with air"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "c_main_nue_refusee"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:hache"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1530.5 -60 808.5 rotated 180 0 run recolte arbres planter epicea_1"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1530.5 -60 817.5 rotated 180 0 run recolte arbres planter epicea_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1530.5 -60 826.5 rotated 180 0 run recolte arbres planter epicea_3"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1530.5 -60 835.5 rotated 180 0 run recolte arbres planter epicea_4"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1539.5 -60 808.5 rotated 180 0 run recolte arbres planter epicea_4"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1539.5 -60 817.5 rotated 180 0 run recolte arbres planter chene_1"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1539.5 -60 826.5 rotated 180 0 run recolte arbres planter chene_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1539.5 -60 835.5 rotated 180 0 run recolte arbres planter chene_3"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1548.5 -60 808.5 rotated 180 0 run recolte arbres planter chene_3"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1548.5 -60 817.5 rotated 180 0 run recolte arbres planter chene_4"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1548.5 -60 826.5 rotated 180 0 run recolte arbres planter epicea_1"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1548.5 -60 835.5 rotated 180 0 run recolte arbres planter epicea_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1557.5 -60 808.5 rotated 180 0 run recolte arbres planter epicea_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1557.5 -60 817.5 rotated 180 0 run recolte arbres planter epicea_3"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1557.5 -60 826.5 rotated 180 0 run recolte arbres planter epicea_4"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1557.5 -60 835.5 rotated 180 0 run recolte arbres planter chene_1"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1566.5 -60 808.5 rotated 180 0 run recolte arbres planter chene_1"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1566.5 -60 817.5 rotated 180 0 run recolte arbres planter chene_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1566.5 -60 826.5 rotated 180 0 run recolte arbres planter chene_3"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1566.5 -60 835.5 rotated 180 0 run recolte arbres planter chene_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1548.5 -60 801.2 0 2"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1548.5 -60 803.5 rotated 180 0 run recolte arbres planter chene_2"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    0,
+    2
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "avant_la_chute",
+   "secondes": 6
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "mesurer": "pendant_la_chute",
+   "secondes": 3
+  },
+  {
+   "capture": "d_chute_devant_vingt_arbres"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "mesurer": "apres_la_chute",
+   "secondes": 6
+  },
+  {
+   "capture": "d_vingt_arbres"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "execute in heralisz:spawn run forceload add -84 16 -36 64"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -61.5 266 30.5 0 0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -84 264 16 -36 264 64 minecraft:grass_block"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -84 265 16 -36 285 64 minecraft:air"
+  },
+  {
+   "console": "execute in heralisz:spawn positioned -61.5 265 40.5 rotated 180 0 run recolte arbres planter chene_3"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -61.5 265 37.7 0 6"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "case": 0
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "h_spawn_main_nue"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:hache"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "h_spawn_hache"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "recolte info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "fin": true
+  }
+ ]
+}

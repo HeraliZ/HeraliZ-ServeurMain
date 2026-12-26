@@ -40,10 +40,9 @@ public class FlagPanelScreen extends Screen {
     protected void init() {
         px = (width - W) / 2;
         py = (height - H) / 2;
-        int accent = z.banniere() != null ? z.banniere().accent() : Ui.ACCENT_NEUTRE;
-        addRenderableWidget(new HzIcon(px + W - 22, py + 9, 12, Icons.CROIX, Component.translatable("gui.fermer"), this::onClose));
+        addRenderableWidget(new HzIcon(px + W - 22, py + 8, Ui.CROIX, Icons.CROIX, Component.translatable("gui.fermer"), this::onClose));
         if (!z.libre() && z.membre() && z.peutLancer() && z.ravitaillementDansMs() <= 0 && !envoye) {
-            addRenderableWidget(new HzButton(px + 16, py + H - 16 - 20, 132, 20, Component.translatable("zone.lancer_signal"), accent, () -> {
+            addRenderableWidget(new HzButton(px + 16, py + H - 16 - 20, 132, 20, Component.translatable("zone.lancer_signal"), Ui.OR, () -> {
                 envoye = true;
                 Ui.son(Sons.UI_CLIC, 0.7f);
                 if (minecraft != null && minecraft.getConnection() != null) ClansNet.toServer(new Packets.RavitaillementC2S(z.zoneId()));
@@ -57,14 +56,15 @@ public class FlagPanelScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         Ui.fondLeger(g, width, height);
         Ui.glass(g, px, py, W, H);
-        int accent = z.banniere() != null ? z.banniere().accent() : Ui.ACCENT_NEUTRE;
+        int accent = Ui.vif(z.banniere());
         // titre
-        Ui.spaced(g, font, z.nom(), Ui.BOLD, px + 16, py + 11, Ui.argb(Ui.TEXT, 255), 1.6f);
+        String nom = Ui.ellipsis(font, z.nom(), Ui.TITRE, W - 60);
+        Ui.titre(g, font, nom, px + 16, py + 9);
         if (z.etat() != EtatZone.NEUTRE && z.etat() != EtatZone.TENUE) {
-            int tw = (int) Ui.spacedWidth(font, z.nom().toUpperCase(java.util.Locale.ROOT), Ui.BOLD, 1.6f);
-            Ui.chip(g, font, etatCourt(), px + 16 + tw + 8, py + 9, z.etat() == EtatZone.CONTESTE ? Ui.DANGER : Ui.AMBRE);
+            int tw = font.width(Ui.lit(nom, Ui.TITRE));
+            Ui.chip(g, font, etatCourt(), px + 16 + tw + 8, py + 10, z.etat() == EtatZone.CONTESTE ? Ui.DANGER : Ui.AMBRE);
         }
-        Ui.hairline(g, px + 8, px + W - 8, py + 27, 0xFFFFFF, 40, true, true);
+        Ui.hairline(g, px + 8, px + W - 8, py + 28, 0xFFFFFF, 40, true, true);
         // proprietaire
         int y = py + 36;
         if (z.libre() || z.banniere() == null) {
@@ -75,25 +75,28 @@ public class FlagPanelScreen extends Screen {
         } else {
             BannerArt.draw(g, z.banniere(), px + 16, y - 2, 30, 40);
             int tx = px + 54;
-            g.drawString(font, Ui.lit(z.proprioNom(), Ui.BOLD), tx, y, Ui.argb(Ui.TEXT, 255), false);
-            g.drawString(font, Ui.lit("[" + z.proprioTag() + "]", Ui.FONT), tx + font.width(Ui.lit(z.proprioNom(), Ui.BOLD)) + 6, y, Ui.argb(accent, 255), false);
-            g.drawString(font, Ui.tr(Ui.SMALL, "zone.depuis", Ui.duree(z.tenueDepuisMs())), tx, y + 12, Ui.argb(Ui.MUTED, 255), false);
-            g.drawString(font, Ui.tr(Ui.SMALL, "zone.bonus_loot", z.lootBonus()), tx, y + 24, Ui.argb(Ui.OK, 230), false);
-            if (z.membre()) Ui.chip(g, font, Component.translatable("gui.drapeau.votre_clan").getString(), tx, y + 36 - 2, accent);
+            // « Votre clan » a la suite du nom et du tag (23/12 : sous les trois lignes, la pastille touchait le bonus de loot)
+            String votre = Component.translatable("gui.drapeau.votre_clan").getString(), tag = "[" + z.proprioTag() + "]";
+            int vw = z.membre() ? (int) Ui.spacedWidth(font, votre.toUpperCase(java.util.Locale.ROOT), Ui.SMALL, 0.6f) + 18 : 0, tagW = font.width(Ui.lit(tag, Ui.FONT));
+            float nw = Ui.texte(g, font, Ui.ellipsis(font, z.proprioNom(), Ui.BOLD, W - 54 - 16 - tagW - 6 - vw), Ui.BOLD, tx, y + 5, Ui.TEXT);
+            Ui.texte(g, font, tag, Ui.FONT, tx + nw + 6, y + 5, accent);
+            if (vw > 0) Ui.chip(g, font, votre, Math.round(tx + nw + 6 + tagW + 8), y, accent);
+            Ui.texte(g, font, Component.translatable("zone.depuis", Ui.duree(z.tenueDepuisMs())).getString(), Ui.SMALL, tx, y + 19, Ui.MUTED);
+            Ui.texte(g, font, Component.translatable("zone.bonus_loot", z.lootBonus()).getString(), Ui.SMALL, tx, y + 32, Ui.OK);
         }
         // ravitaillement
         int ry = py + 90;
         Ui.section(g, font, Component.translatable("zone.ravitaillement").getString(), px + 16, ry, W - 32);
         int ly = py + H - 16 - 20 + 6;
         if (z.libre()) {
-            g.drawString(font, Ui.tr(Ui.SMALL, "gui.drapeau.libre_ravito"), px + 16, ly, Ui.argb(Ui.FAINT, 255), false);
+            g.drawString(font, Ui.tr(Ui.SMALL, "gui.drapeau.libre_ravito"), px + 16, ly, Ui.argb(Ui.MUTED, 255), false);
         } else if (!z.membre()) {
-            g.drawString(font, Ui.tr(Ui.SMALL, "gui.drapeau.reserve"), px + 16, ly, Ui.argb(Ui.FAINT, 255), false);
+            g.drawString(font, Ui.tr(Ui.SMALL, "gui.drapeau.reserve"), px + 16, ly, Ui.argb(Ui.MUTED, 255), false);
         } else if (z.ravitaillementDansMs() > 0) {
-            Icons.draw(g, Icons.HORLOGE, px + 16, ly - 2, 10, Ui.MUTED, 255);
-            g.drawString(font, Ui.tr(Ui.FONT, "zone.disponible_dans", Ui.duree(z.ravitaillementDansMs())), px + 30, ly - 1, Ui.argb(Ui.MUTED, 255), false);
+            fr.heraliz.noyau.client.kit.Pictogrammes.dessiner(g, fr.heraliz.noyau.client.kit.Pictogrammes.HORLOGE, px + 16, ly - 2, 11, Ui.argb(Ui.AMBRE, 255));
+            g.drawString(font, Ui.tr(Ui.FONT, "zone.disponible_dans", Ui.duree(z.ravitaillementDansMs())), px + 31, ly - 1, Ui.argb(Ui.TEXT, 255), false);
         } else if (!z.peutLancer()) {
-            g.drawString(font, Ui.tr(Ui.SMALL, "gui.drapeau.sans_permission"), px + 16, ly, Ui.argb(Ui.FAINT, 255), false);
+            g.drawString(font, Ui.tr(Ui.SMALL, "gui.drapeau.sans_permission"), px + 16, ly, Ui.argb(Ui.MUTED, 255), false);
         } else if (envoye) {
             g.drawString(font, Ui.tr(Ui.SMALL, "gui.drapeau.signal_envoye"), px + 16, ly, Ui.argb(Ui.OK, 255), false);
         } else {
@@ -101,7 +104,7 @@ public class FlagPanelScreen extends Screen {
             List<FormattedCharSequence> l = new ArrayList<>(font.split(Ui.tr(Ui.SMALL, "gui.drapeau.signal_info"), W - 16 - 158));
             l.addAll(font.split(Ui.tr(Ui.SMALL, "gui.drapeau.signal_info2"), W - 16 - 158));
             int n = Math.min(4, l.size()), haut = ly + 4 - n * 9 / 2;
-            for (int i = 0; i < n; i++) g.drawString(font, l.get(i), px + 158, haut + i * 9, Ui.argb(Ui.FAINT, 255), false);
+            for (int i = 0; i < n; i++) g.drawString(font, l.get(i), px + 158, haut + i * 9, Ui.argb(Ui.MUTED, 255), false);
         }
         super.render(g, mouseX, mouseY, partialTick);
     }

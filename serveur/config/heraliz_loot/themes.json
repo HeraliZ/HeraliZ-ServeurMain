@@ -1,0 +1,239 @@
+{
+ "_aide": "Contenu logique des meubles : écrit par outils/loot_themes.py (changer l'outil, pas ce fichier). « noms » : meubles, sans leur niveau ; « parts » : sorte d'objet -> multiplicateur (« * » : les autres) ; « reste » : meubles sans thème, par niveau, pour que l'île donne autant de chaque sorte qu'avant. Relu par /recharger loot. Supprimer ce fichier rend le loot d'avant.",
+ "themes": [
+  {
+   "id": "soins",
+   "noms": "trousse_secours|trousse_soins|sac_secours|sac_infirmier|glaciere_vaccins|kit_decontamination|brancard|caisse_medicale.*|chariot_urgence|loot_medical_.*|armoire_pharmacie|chariot_soins.*|cartons_medicaux.*",
+   "parts": {
+    "soins": 14,
+    "armures": 0.4,
+    "armes": 0.15,
+    "accessoires": 0.15,
+    "munitions_coffres": 0.2,
+    "melee_basique": 0.3,
+    "melee_campagne": 0.3,
+    "melee_police": 0.3,
+    "melee_militaire": 0.3,
+    "explosifs": 0.1,
+    "explosifs_police": 0.1,
+    "explosifs_t5": 0.1,
+    "explosifs_t6": 0.1,
+    "*": 0.3
+   }
+  },
+  {
+   "id": "nourriture",
+   "noms": "frigo|frigo_boissons|mini_frigo|frigo_bar|congelateur.*|refrigerateur.*|glaciere(_gibier)?|cuisin.*|element_cuisine|micro_ondes|vaisselier|buffet|caisse_bouteilles|casier_vin|caisses_biere|distributeur_snacks|caisses_pommes|cagettes_marche|panier|rayon_magasin.*|chariot_courses|sacs_courses|grand_cabas|etagere_conserves.*|caisse_conserves|rations|norvegiens_cuisine|boites_pizza|bidons_lait|caisse_lait|sacs_grain|ruche|clapier|etal_.*|caisse_peche|casier_peche|caisse_filet|sac_eau|bidons_eau_onu|aide_humanitaire|vitrine_refrigeree",
+   "parts": {
+    "nourriture": 4.6,
+    "composants": 0.75,
+    "soins": 0.6,
+    "capsules": 0.9,
+    "armures": 0.3,
+    "armes": 0.15,
+    "accessoires": 0.15,
+    "munitions_coffres": 0.3,
+    "melee_basique": 0.8,
+    "melee_campagne": 0.8,
+    "melee_police": 0.8,
+    "melee_militaire": 0.8,
+    "explosifs": 0.15,
+    "explosifs_police": 0.15,
+    "explosifs_t5": 0.15,
+    "explosifs_t6": 0.15,
+    "*": 0.5
+   }
+  },
+  {
+   "id": "armes",
+   "noms": "armoire_fusils.*|armoire_armes|armoire_forte|ratelier_(?!pompier).*|housse_fusil|valise_arme|caisse_fusils|sac_carabine|table_armurier|caisse_armes_onu|vitrine_arme|coffre_chasse|sac_chasse|mitrailleuse_trepied|caisse_optiques|caisse_lance_roquettes|caisse_prototype",
+   "parts": {
+    "armes": 4.5,
+    "accessoires": 3.5,
+    "munitions_coffres": 2.5,
+    "nourriture": 0.25,
+    "soins": 0.3,
+    "armures": 0.6,
+    "composants": 0.3,
+    "melee_basique": 1.2,
+    "melee_campagne": 1.2,
+    "melee_police": 1.2,
+    "melee_militaire": 1.2,
+    "explosifs": 0.8,
+    "explosifs_police": 0.8,
+    "explosifs_t5": 0.8,
+    "explosifs_t6": 0.8,
+    "*": 0.35
+   }
+  },
+  {
+   "id": "munitions",
+   "noms": "caisses?_munitions.*|caisse_cartouches|cage_munitions|coffre_munitions.*|caisse_obus|rack_obus|caisse_grenades|caisse_explosifs|caisse_mines|caisse_mortier|caisse_claymore|caisse_missiles|caisse_fusees|caisse_fumigenes|coffres?_munitions.*",
+   "parts": {
+    "munitions_coffres": 5,
+    "armes": 1,
+    "accessoires": 1,
+    "nourriture": 0.15,
+    "soins": 0.2,
+    "armures": 0.3,
+    "composants": 0.3,
+    "explosifs": 3,
+    "explosifs_police": 3,
+    "explosifs_t5": 3,
+    "explosifs_t6": 3,
+    "*": 0.3
+   }
+  },
+  {
+   "id": "tenues",
+   "noms": "armoire|armoire_chambre|armoire_renversee|commode|tas_vetements|etagere_vetements.*|portant_.*|vestiaire|range_chaussures|boites_chaussures|valise|valise_ouverte|valises_anciennes|panier_linge|chariot_linge|gilets?_.*|tenue_feu|boucliers|lave_linge|machine_a_laver|paquetage|casier_militaire.*|sac_parachute|caisse_casques_bleus|casier_police|machine_coudre",
+   "parts": {
+    "armures": 3.2,
+    "sacs": 3,
+    "nourriture": 0.35,
+    "soins": 0.5,
+    "armes": 0.7,
+    "munitions_coffres": 0.7,
+    "*": 0.7
+   }
+  },
+  {
+   "id": "atelier",
+   "noms": "etabli.*|servante|caisse_outils|etagere_garage.*|etagere_atelier.*|outils_jardin|coffre_jardin|pots_peinture|tondeuse|brouette|seau|pneus|bobine_cable|wagonnet_renverse|etagere_mine|casier_mineur.*|armoire_electrique.*|benne|palette_cartons|motopompe|caisse_genie|caisse_pieces_blinde|bloc_batteries|baie_serveurs.*|sacs_engrais|sacs_sable",
+   "parts": {
+    "composants": 1.75,
+    "outils": 3,
+    "nourriture": 0.15,
+    "soins": 0.25,
+    "armes": 0.3,
+    "armures": 0.35,
+    "munitions_coffres": 0.4,
+    "melee_basique": 2,
+    "melee_campagne": 2,
+    "melee_police": 2,
+    "melee_militaire": 2,
+    "outils_militaires": 3,
+    "kits": 1.5,
+    "extras": 1.0,
+    "*": 0.35
+   }
+  },
+  {
+   "id": "essence",
+   "noms": "jerricans.*|futs?|fut_.*|groupe_electrogene|reservoir_souple|station_satellite|coffre_vehicule|coffre_pickup|topcase_moto|extincteur.*",
+   "parts": {
+    "outils": 9,
+    "composants": 1.6,
+    "nourriture": 0.25,
+    "soins": 0.3,
+    "armes": 0.3,
+    "armures": 0.3,
+    "munitions_coffres": 0.4,
+    "melee_basique": 1,
+    "melee_campagne": 1,
+    "melee_police": 1,
+    "melee_militaire": 1,
+    "outils_militaires": 9,
+    "kits": 4.5,
+    "extras": 3.0,
+    "*": 0.35
+   }
+  }
+ ],
+ "reste": {
+  "t1": {
+   "melee_basique": 0.912,
+   "armes": 1.513,
+   "accessoires": 1.498,
+   "armures": 0.764,
+   "composants": 0.907,
+   "sacs": 0.756,
+   "munitions_coffres": 1.439,
+   "capsules": 1.28,
+   "kits": 0.696,
+   "soins": 1.448,
+   "nourriture": 0.357
+  },
+  "t2": {
+   "melee_campagne": 0.784,
+   "outils": 0.464,
+   "extras": 1.415,
+   "fragments": 1.725,
+   "armes": 1.941,
+   "accessoires": 1.917,
+   "armures": 0.194,
+   "composants": 0.929,
+   "sacs": 0.194,
+   "munitions_coffres": 1.812,
+   "capsules": 1.517,
+   "kits": 1.177,
+   "soins": 0.89,
+   "nourriture": 0.194
+  },
+  "t3": {
+   "melee_police": 0.866,
+   "explosifs_police": 1.331,
+   "outils": 0.2,
+   "extras": 1.037,
+   "fragments": 1.413,
+   "armes": 1.004,
+   "accessoires": 1.091,
+   "armures": 0.629,
+   "composants": 0.971,
+   "sacs": 0.709,
+   "munitions_coffres": 1.087,
+   "capsules": 1.4,
+   "kits": 0.793,
+   "soins": 0.898,
+   "nourriture": 1.451
+  },
+  "t4": {
+   "explosifs": 1.184,
+   "melee_militaire": 0.644,
+   "extras": 0.877,
+   "fragments": 1.417,
+   "armes": 1.265,
+   "accessoires": 1.276,
+   "armures": 1.069,
+   "composants": 0.714,
+   "sacs": 1.079,
+   "munitions_coffres": 0.889,
+   "capsules": 1.372,
+   "kits": 0.52,
+   "soins": 1.437,
+   "nourriture": 1.111
+  },
+  "t5": {
+   "explosifs_t5": 1.275,
+   "outils_militaires": 0.436,
+   "extras": 1.197,
+   "fragments": 1.497,
+   "armes": 0.859,
+   "accessoires": 1.003,
+   "armures": 1.09,
+   "composants": 1.168,
+   "sacs": 1.146,
+   "munitions_coffres": 0.825,
+   "capsules": 1.459,
+   "kits": 1.007,
+   "soins": 0.265,
+   "nourriture": 1.225
+  },
+  "t6": {
+   "explosifs_t6": 0.996,
+   "outils_militaires": 0.332,
+   "extras": 0.995,
+   "fragments": 1.265,
+   "armes": 0.858,
+   "accessoires": 0.935,
+   "armures": 1.246,
+   "composants": 1.036,
+   "sacs": 1.265,
+   "munitions_coffres": 0.668,
+   "capsules": 1.265,
+   "kits": 0.829,
+   "soins": 1.158,
+   "nourriture": 1.314
+  }
+ }
+}

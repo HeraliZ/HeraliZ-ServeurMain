@@ -1,0 +1,382 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 987.7 81.20 774.5 2 -5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 987.7 0 774.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 2 -5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    2,
+    -5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_arche"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1596.5 67.20 723.8 66 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1596.5 0 723.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 66 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    66,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_aiguille"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1070.5 65.16 650.5 214 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1070.5 0 650.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.78 ~ 214 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    214,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "oasis_mare"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1088.5 67.78 630.5 194 9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    194,
+    9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "oasis_camp"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1038.5 67.88 611.5 66 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1038.5 0 611.5 positioned over motion_blocking_no_leaves run tp @j ~ ~3.38 ~ 66 14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    66,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "oasis_bergerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1029.5 69.73 661.5 52 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1029.5 0 661.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.98 ~ 52 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    52,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "oasis_camion"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -389.0 202.95 -594.0 60 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -389.0 0 -594.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 -10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    60,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "observatoire_arrivee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -396.0 204.88 -628.0 40 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -396.0 0 -628.0 positioned over motion_blocking_no_leaves run tp @j ~ ~2.38 ~ 40 -8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    40,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "observatoire_coupole"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -426.0 206.98 -609.0 270 -14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    -14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "observatoire_dedans_telescope"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -429.0 201.98 -582.0 180 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "observatoire_archives"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -416.5 211.98 -591.5 102 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    102,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "observatoire_terrasse"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -418.0 202.45 -561.0 0 12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -418.0 0 -561.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "observatoire_belvedere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 574.0 81.20 618.0 90 -1.6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 574.0 0 618.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 -1.6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90.0,
+    -1.6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "petits_lieux_camp_onu"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -762.0 63.33 1618.5 90 -2.9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -762.0 0 1618.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 -2.9"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90.0,
+    -2.9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "petits_lieux_barrage_routier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 571.2 95.95 -893.7 354 -2.9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 571.2 0 -893.7 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 354 -2.9"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    354.0,
+    -2.9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "petits_lieux_observation_enterre"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

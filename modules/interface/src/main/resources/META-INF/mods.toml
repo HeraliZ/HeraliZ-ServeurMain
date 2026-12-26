@@ -28,13 +28,13 @@ displayTest="IGNORE_ALL_VERSION"
     ordering="NONE"
     side="BOTH"
 
-# ---- dayzhotbar (version 1.5.0)
+# ---- dayzhotbar (version 1.6.0)
 [[mods]]
 modId="dayzhotbar"
-version="1.5.0"
+version="1.6.0"
 displayName="DayZ Hotbar"
 authors="${mod_authors}"
-description='''Barre des 9 emplacements facon DayZ : cases en biais, espacees, sobres. Mod client uniquement.'''
+description='''Barre d'objets, coeurs et nourriture en pixels de Minecraft, avec leurs nombres. Mod client uniquement.'''
 # Client only: servers and other players do not need it.
 displayTest="IGNORE_ALL_VERSION"
 

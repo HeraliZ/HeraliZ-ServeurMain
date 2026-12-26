@@ -1,13 +1,15 @@
 package fr.heraliz.noyau.client.kit;
 
+import com.mojang.datafixers.util.Either;
 import fr.heraliz.noyau.client.BadgeRarete;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -17,7 +19,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
  * <ul>
  *     <li>objets : l'infobulle du jeu (mêmes lignes que partout, badge de rareté du noyau sous le nom), aux couleurs du
  *     verre : fond 0xF20B0C0F, cadre de la couleur de la rareté qui s'efface vers le bas (blanc atténué sans rareté) ;
- *     seulement quand un {@link EcranVerre} est ouvert ({@link #enregistrer}) ;</li>
+ *     depuis le 23/12 dans tous les écrans, et dans notre police : nom en gras, le reste en texte courant, sans ombre
+ *     (mixin {@code InfobulleTexteMixin}) ({@link #enregistrer}) ;</li>
  *     <li>nos propres textes (effets, bonus de loot…) : {@link Bulle}, l'infobulle des écrans du clan ({@code Ui.tooltip})
  *     gardée en mémoire : ses lignes ne sont refaites que si leur texte change.</li>
  * </ul>
@@ -33,11 +36,19 @@ public final class InfobulleVerre {
 
     /** Branche les couleurs des infobulles du jeu (partie client du noyau). */
     public static void enregistrer() {
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderTooltipEvent.GatherComponents.class, InfobulleVerre::police);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, false, RenderTooltipEvent.Color.class, InfobulleVerre::couleurs);
     }
 
+    /** Chaque ligne dans notre police ; un morceau qui demande la sienne (icône, badge) la garde. */
+    private static void police(RenderTooltipEvent.GatherComponents e) {
+        List<Either<FormattedText, TooltipComponent>> l = e.getTooltipElements();
+        for (int i = 0; i < l.size(); i++) {
+            if (l.get(i).left().orElse(null) instanceof Component c) l.set(i, Either.left(Ui.in(c, i == 0 ? Ui.BOLD : Ui.FONT)));
+        }
+    }
+
     private static void couleurs(RenderTooltipEvent.Color e) {
-        if (!(Minecraft.getInstance().screen instanceof EcranVerre)) return;
         int rang = BadgeRarete.rang(e.getComponents());
         e.setBackgroundStart(FOND);
         e.setBackgroundEnd(FOND);

@@ -1,0 +1,221 @@
+{
+ "_lisez_moi": [
+  "Quarante joueurs automatiques (banc : /bots foret, /bots bucherons) coupent dans la même forêt de 300 arbres modelés, un vrai jeu au milieu (24/12). À comparer : 2 (quarante joueurs en place, hache en main, sans frapper) et 3 (ils coupent : environ deux arbres tombent chaque seconde) ; 4 : ils s'arrêtent ; 6 : /recolte arbres retablir, tout est revenu.",
+  "« bots etat » : durée des ticks du serveur dans le journal ; « recolte info » : arbres abattus."
+ ],
+ "options": {
+  "monde": "plat",
+  "banc": true,
+  "vue": 8,
+  "largeur": 1280
+ },
+ "depart": 200,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 11:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1600.5 -58.4 800.5 35 -4"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1600.5 -60 800.5 run bots foret 300"
+  },
+  {
+   "attendre": 400
+  },
+  {
+   "regard": [
+    35,
+    -4
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "1_foret_300_arbres",
+   "secondes": 8
+  },
+  {
+   "capture": "1_foret"
+  },
+  {
+   "console": "bots bucherons attendre"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1600.5 -60 800.5 run bots lancer 40 40"
+  },
+  {
+   "attendre": 700
+  },
+  {
+   "regard": [
+    35,
+    -4
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "2_quarante_joueurs_sans_couper",
+   "secondes": 10
+  },
+  {
+   "capture": "2_quarante_joueurs_sans_couper"
+  },
+  {
+   "console": "bots etat"
+  },
+  {
+   "console": "bots bucherons couper"
+  },
+  {
+   "attendre": 400
+  },
+  {
+   "regard": [
+    35,
+    -4
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "3_quarante_bucherons_a",
+   "secondes": 12
+  },
+  {
+   "capture": "3_quarante_bucherons_a"
+  },
+  {
+   "mesurer": "3_quarante_bucherons_b",
+   "secondes": 12
+  },
+  {
+   "capture": "3_quarante_bucherons_b"
+  },
+  {
+   "mesurer": "3_quarante_bucherons_c",
+   "secondes": 12
+  },
+  {
+   "capture": "3_quarante_bucherons_c"
+  },
+  {
+   "console": "bots etat"
+  },
+  {
+   "console": "recolte info"
+  },
+  {
+   "console": "bots bucherons attendre"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    35,
+    -4
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "4_quarante_joueurs_apres",
+   "secondes": 10
+  },
+  {
+   "capture": "4_quarante_joueurs_apres"
+  },
+  {
+   "console": "bots retirer"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "regard": [
+    35,
+    -4
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "5_foret_restante",
+   "secondes": 8
+  },
+  {
+   "capture": "5_foret_restante"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1600.5 -60 800.5 run recolte arbres retablir"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    35,
+    -4
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "6_foret_revenue",
+   "secondes": 8
+  },
+  {
+   "capture": "6_foret_revenue"
+  },
+  {
+   "console": "recolte info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "fin": true
+  }
+ ]
+}

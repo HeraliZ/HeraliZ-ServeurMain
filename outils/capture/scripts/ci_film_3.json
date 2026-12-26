@@ -1,0 +1,128 @@
+{
+ "_lisez_moi": [
+  "Film de la nouvelle île (3 sur 4) : chateau, viaduc, clairval, bellerive_tours, radio_roue, belcourt_ligne.",
+  "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 960,
+  "carte": "carte-ile",
+  "taille": "3200x1800"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "cycle heure 05:35"
+  },
+  {
+   "travelling": "chateau",
+   "secondes": 7,
+   "heure": "05:35",
+   "points": [ [ -1149, 132.3, 1203 ], [ -1140, 136.5, 1211 ], [ -1132, 147, 1215.5 ], [ -1126, 156, 1216.5 ] ],
+   "vers": [ [ -1112, 140, 1209 ], [ -1109, 140, 1213 ], [ -1095, 140, 1216 ], [ -1078, 141, 1217 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 06:20"
+  },
+  {
+   "travelling": "viaduc",
+   "secondes": 7.5,
+   "heure": "06:20",
+   "train": [ -1161, 114, 0.32 ],
+   "points": [ [ -1245, 66.5, 28 ], [ -1229, 67, 31.5 ], [ -1215, 68, 42.5 ], [ -1206, 69, 45.5 ] ],
+   "vers": [ [ -1183, 74, 28 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "travelling": "clairval",
+   "secondes": 6,
+   "heure": "10:30",
+   "points": [ [ 235, 78, 474, 180, -3 ], [ 235.5, 78.6, 457, 180, -6 ], [ 234.3, 79.8, 440, 180, -9.7 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 15:30"
+  },
+  {
+   "travelling": "bellerive_tours",
+   "secondes": 5.5,
+   "heure": "15:30",
+   "points": [ [ -128, 84, 1454 ], [ -137, 94, 1450 ], [ -148, 104.5, 1443 ] ],
+   "vers": [ [ -149, 95, 1425 ], [ -149, 98, 1423 ], [ -149.5, 97, 1414 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 17:30"
+  },
+  {
+   "travelling": "radio_roue",
+   "secondes": 6,
+   "heure": "17:30",
+   "points": [ [ 1286, 78.7, 1356.5, 270, -8.4 ], [ 1298, 80, 1356.5, 270, -10 ], [ 1310, 81.8, 1356.5, 270, -11.8 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 18:00"
+  },
+  {
+   "travelling": "belcourt_ligne",
+   "secondes": 5.5,
+   "heure": "18:00",
+   "points": [ [ -932.5, 101.8, -802.5 ], [ -938.5, 105.3, -790 ], [ -945.5, 110, -776.5 ] ],
+   "vers": [ [ -964, 113, -752 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "fin": true
+  }
+ ]
+}

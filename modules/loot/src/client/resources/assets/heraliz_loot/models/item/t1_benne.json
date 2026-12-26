@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t1_benne"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t1_benne"
+}

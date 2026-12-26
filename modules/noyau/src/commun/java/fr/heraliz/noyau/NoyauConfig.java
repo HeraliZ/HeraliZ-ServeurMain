@@ -555,6 +555,7 @@ public final class NoyauConfig {
 
    static void enregistrer(IEventBus modBus) {
       ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SPEC, "heraliz_noyau-server.toml");
+      AffichageConfig.enregistrer(modBus);
       modBus.addListener((ModConfigEvent.Loading e) -> appliquer(e.getConfig()));
       modBus.addListener((ModConfigEvent.Reloading e) -> appliquer(e.getConfig()));
    }

@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/lambris_blanc",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/lambris_blanc_2",
+    "weight": 2
+   },
+   {
+    "model": "heraliz_decors:block/construction/lambris_blanc_3",
+    "weight": 2
+   }
+  ]
+ }
+}

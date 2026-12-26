@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/vitrine_refrigeree.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -1.74,
+    -3.25,
+    0.61
+   ],
+   "scale": [
+    0.344,
+    0.344,
+    0.344
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.18,
+    -1.08,
+    0.13
+   ],
+   "scale": [
+    0.148,
+    0.148,
+    0.148
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.39,
+    -2.18,
+    0.25
+   ],
+   "scale": [
+    0.299,
+    0.299,
+    0.299
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.98,
+    -1.53,
+    -1.05
+   ],
+   "scale": [
+    0.193,
+    0.193,
+    0.193
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.1,
+    -1.59,
+    1.36
+   ],
+   "scale": [
+    0.218,
+    0.218,
+    0.218
+   ]
+  }
+ }
+}

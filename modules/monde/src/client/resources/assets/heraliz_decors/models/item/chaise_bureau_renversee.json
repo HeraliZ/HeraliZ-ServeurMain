@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/chaise_bureau_renversee",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -1.023,
+    1.551,
+    0.404
+   ],
+   "scale": [
+    0.944,
+    0.944,
+    0.944
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.463,
+    1.594,
+    -0.377
+   ],
+   "scale": [
+    0.405,
+    0.405,
+    0.405
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.925,
+    1.187,
+    0.754
+   ],
+   "scale": [
+    0.809,
+    0.809,
+    0.809
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.399,
+    2.972,
+    0.262
+   ],
+   "scale": [
+    0.653,
+    0.653,
+    0.653
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.399,
+    2.972,
+    0.262
+   ],
+   "scale": [
+    0.653,
+    0.653,
+    0.653
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.449,
+    3.08,
+    0.11
+   ],
+   "scale": [
+    0.736,
+    0.736,
+    0.736
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.449,
+    3.08,
+    0.11
+   ],
+   "scale": [
+    0.736,
+    0.736,
+    0.736
+   ]
+  }
+ }
+}

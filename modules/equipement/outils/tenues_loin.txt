@@ -1,0 +1,16 @@
+# Écrit par tenues_loin.py --installer : empreinte des images des tenues (contrôle --verifier).
+textures/models/armor/arctique.png 24f751d2209bd22c
+textures/models/armor/arctique_renforcee.png c208285d8664acc3
+textures/models/armor/belier.png f19a9af6f328ab16
+textures/models/armor/blizzard.png 999eb644902acd29
+textures/models/armor/citadin.png 8a8ac8603b17c7be
+textures/models/armor/cobra.png b4692d1bc4d6f312
+textures/models/armor/gardien.png 80bf336298635b71
+textures/models/armor/hazmat.png 0bd5b0b1c321f5b8
+textures/models/armor/hazmat_renforce.png 15df54e61f7f4282
+textures/models/armor/mastodonte.png 227f885be8142148
+textures/models/armor/ours.png 2f6a32b19e8d6c2f
+textures/models/armor/plongee.png dbe6ff0ab8b8156e
+textures/models/armor/ranger.png d9906328848fb3f8
+textures/models/armor/siberie.png 8a294140ada60a96
+textures/models/armor/vipere.png 1a6a80bf2fe6483f

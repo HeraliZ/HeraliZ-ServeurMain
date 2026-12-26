@@ -1,0 +1,428 @@
+{
+ "_lisez_moi": "Photos de l'île pour la page du propriétaire (26/12), prises aux points de vue des ci_ile_*.json, partie 4 sur 4.",
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -313.2 73.33 341.6 333 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -313.2 0 341.6 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 333 5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    333,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_roseaux_du_lac"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1394.6 63.33 -1220.2 251 9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1394.6 0 -1220.2 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 251 9"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    251,
+    9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_tronc_couche"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1635.2 71.20 577.8 154 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1635.2 0 577.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 154 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    154,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_foret_bouleaux"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1113.5 74.08 -166.6 199 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1113.5 0 -166.6 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 199 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    199,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_palmiers_oasis"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -7.1 90.33 -405.7 338 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -7.1 0 -405.7 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 338 6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    338,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_ruisseau_source"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -250.0 133.25 250.0 140 24"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -250.0 0 250.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 140 24"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    140,
+    24
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_colline"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -975.0 70.38 -1121.0 262 1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    262,
+    1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_glace_cote"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1356.6 75.08 -947.7 270 -3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    -3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_prison_milieu"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 257.4 71.38 913.5 170 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    170,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_pont_casse_auto"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1103.5 103.38 -475.5 164 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    164,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_ravin_bois_noir"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 36.0 76.08 -818.0 323 -1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    323,
+    -1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_aerodrome"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1195.2 83.08 -54.5 175 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    175,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_passage_niveau_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1107.4 71.83 -163.7 222 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1107.4 0 -163.7 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 222 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    222,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_foret_sapins"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -394.0 202.95 -598.0 225 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -394.0 0 -598.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 225 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    225,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_sommet"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 987.7 81.20 774.5 2 -5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 987.7 0 774.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 2 -5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    2,
+    -5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_arche"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1596.5 67.20 723.8 66 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1596.5 0 723.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 66 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    66,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_aiguille"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 538.0 71.08 349.0 135 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 538.0 0 349.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 135 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    135,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_place_foret"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 440.0 108.08 225.0 270 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_grue_couchee"
+  }
+ ]
+}

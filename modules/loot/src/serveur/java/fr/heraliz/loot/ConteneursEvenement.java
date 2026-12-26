@@ -128,7 +128,7 @@ public final class ConteneursEvenement extends SavedData {
         if (cb == null || cb.vehicule || !RotationLoot.avecLoot(cb) || face.getAxis().isVertical()) return false;
         long k = pos.asLong();
         ConteneursEvenement d = get(l);
-        if (d.conteneurs.containsKey(k) || !fr.heraliz.noyau.api.Troncons.charge(l, pos) || !l.getBlockState(pos).canBeReplaced()) return false;
+        if (d.conteneurs.containsKey(k) || !fr.heraliz.noyau.api.Troncons.charge(l, pos) || !fr.heraliz.noyau.api.Sols.libre(l.getBlockState(pos))) return false;
         if (ZonesLoot.zoneDe(l.dimension(), k) != null) return false;
         // 21/11 (validation) : toutes ses cases (et le sol dessous) dans des tronçons complets, sinon une autre place
         if (!casesPretes(l, pos, face, cb)) return false;
@@ -145,6 +145,7 @@ public final class ConteneursEvenement extends SavedData {
             d.conteneurs.remove(k);
             return false;
         }
+        PointsT7.socle(l, pos, face, cb.encombrement());
         HeralizLoot.LOG.info("Conteneur d'evenement {} pose en {} pour {} ({} s)", nom, pos.toShortString(), c.evenement, presence / 20);
         return true;
     }
@@ -180,13 +181,13 @@ public final class ConteneursEvenement extends SavedData {
         return siens.size();
     }
 
-    /** Noms des conteneurs de loot d'un palier (« t6 » : t6_caisse_missiles…), dans l'ordre de l'onglet. */
+    /** Noms des conteneurs de loot d'un palier (« t6 » : t6_caisse_missiles…), dans l'ordre de l'onglet ; pas les meubles : aucun bureau autour d'une épave. */
     public static List<String> noms(String palier) {
         List<String> l = new ArrayList<>();
         String prefixe = palier + "_";
         for (var o : HeralizLoot.ORDRE) {
             if (o.get() instanceof BlockItem bi && bi.getBlock() instanceof ConteneurBlock cb && !cb.vehicule
-                    && cb.nom.startsWith(prefixe) && RotationLoot.avecLoot(cb)) {
+                    && !(cb instanceof MeubleFouillable) && cb.nom.startsWith(prefixe) && RotationLoot.avecLoot(cb)) {
                 l.add(cb.nom);
             }
         }
@@ -471,7 +472,9 @@ public final class ConteneursEvenement extends SavedData {
             if (c[1] != 0) continue;
             int[] w = Encombrement.rotateCell(c[0], c[1], c[2], face);
             m.set(pos.getX() + w[0], pos.getY() - 1, pos.getZ() + w[2]);
-            if (!l.getBlockState(m).isFaceSturdy(l, m, Direction.UP)) return false;
+            BlockState sol = l.getBlockState(m);
+            // 24/12 (nouvelle île) : une couche de sol porte aussi (rendue pleine à la pose, PointsT7.socle)
+            if (!sol.isFaceSturdy(l, m, Direction.UP) && !fr.heraliz.noyau.api.Sols.couche(sol)) return false;
         }
         return true;
     }

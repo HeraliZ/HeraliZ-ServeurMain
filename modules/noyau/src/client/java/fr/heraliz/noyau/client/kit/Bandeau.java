@@ -28,7 +28,7 @@ public final class Bandeau {
     /** Couleurs des textes : texte, atténué, très atténué. */
     public static final int TEXTE = 0xECEEF2, ATTENUE = 0xA9AFBA, FAIBLE = 0x6E7480;
     /** Couleurs du trait : réussite, hérals, information, attention, danger, neutre. */
-    public static final int OK = 0x5FD08A, OR = 0xE8C36A, INFO = 0x6FA8FF, ALERTE = 0xE8B34A, DANGER = 0xE3201B, NEUTRE = 0x8F95A0;
+    public static final int OK = 0x5FD08A, OR = 0xE8C36A, INFO = 0x6FA8FF, ALERTE = 0xE8B34A, DANGER = 0xE3201B, NEUTRE = 0xA3A9B5;
     /** Marge intérieure et trait de couleur. */
     public static final float MARGE = 4f, TRAIT = 1f;
     /** Largeur d'un texte au plus, par défaut (au-delà : coupé en lignes ; la dernière ligne finit par « … »). */

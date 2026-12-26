@@ -255,23 +255,72 @@ public abstract class MachineDesign<V> {
         return t >= k && t < k + 1;
     }
 
-    /** Largeur approchee d'un texte dans la police du jeu (unites de la police : capitales = 7). */
-    public static float textUnits(String s, boolean bold) {
-        float w = 0;
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            int adv = switch (c) {
-                case 'i', '.', ',', ':', ';', '!', '|', '\'' -> 2;
-                case 'l', '`' -> 3;
-                case 't', 'I', ' ', '"', '(', ')', '[', ']', '*' -> 4;
-                case 'f', 'k', '<', '>', '{', '}' -> 5;
-                case '@', '~' -> 7;
-                default -> 6;
-            };
-            w += adv + (bold ? 1 : 0);
-        }
-        return Math.max(0, w - 1);
+    /**
+     * Textes de la scene (24/12) : Oswald grasse condensee, dessinee par le jeu ({@code render/TexteScene}). GRAND : ses
+     * capitales sont un peu plus hautes que la taille demandee (elle est bien plus etroite que l'ancienne police pixel, sur
+     * laquelle les modeles ont ete regles) ; CONDENSE : un texte russe se resserre, son alphabet est plus large.
+     */
+    public static final float GRAND = 1.15f, CONDENSE = 0.8f;
+
+    /** Texte qui contient du cyrillique. */
+    public static boolean cyrillique(String s) {
+        for (int i = 0; i < s.length(); i++) if (s.charAt(i) >= 0x400 && s.charAt(i) < 0x460) return true;
+        return false;
     }
+
+    /**
+     * Largeur d'un texte, telle qu'elle est dessinee, pour une taille de 7 (hauteur demandee des capitales). Une seule
+     * graisse : {@code bold} est garde pour les modeles, il ne change plus la largeur.
+     */
+    public static float textUnits(String s, boolean bold) {
+        int w = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int l = largeur(s.charAt(i));
+            w += l > 0 ? l : 700;
+        }
+        return w * (7 * GRAND / 1000f) * (cyrillique(s) ? CONDENSE : 1);
+    }
+
+    private static int largeur(char c) {
+        if (c >= 0x20 && c < 0x180) return LATIN[c - 0x20];
+        if (c >= 0x400 && c < 0x460) return CYRILLIQUE[c - 0x400];
+        return switch (c) {
+            case '–' -> SIGNES[0];
+            case '—' -> SIGNES[1];
+            case '‘' -> SIGNES[2];
+            case '’' -> SIGNES[3];
+            case '“' -> SIGNES[4];
+            case '”' -> SIGNES[5];
+            case '•' -> SIGNES[6];
+            case '…' -> SIGNES[7];
+            case '›' -> SIGNES[8];
+            case '‹' -> SIGNES[9];
+            case '−' -> SIGNES[10];
+            default -> 700;
+        };
+    }
+
+    // <largeurs> table ecrite par modules/boutique/outils/largeurs_scene.py --installer
+    private static final short[] LATIN = {
+            316, 317, 444, 659, 599, 1242, 704, 210, 417, 405, 522, 554, 294, 400, 301, 521, 679, 475, 635, 635, 647, 628, 664, 542, 643, 664, 343,
+            352, 491, 546, 491, 596, 1173, 680, 726, 695, 723, 552, 536, 719, 753, 372, 431, 700, 547, 869, 693, 723, 705, 723, 741, 635, 549, 726,
+            649, 860, 636, 609, 535, 410, 521, 400, 588, 454, 379, 568, 625, 578, 621, 580, 395, 620, 628, 327, 332, 630, 338, 930, 626, 596, 623,
+            622, 473, 523, 433, 622, 520, 737, 546, 553, 484, 462, 323, 468, 594, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 316, 293, 564, 605, 685, 586, 268, 584, 525, 1091, 543, 602, 616, 0, 1099, 454, 667, 554, 585, 585, 379,
+            606, 643, 279, 436, 464, 533, 610, 1052, 1105, 1138, 595, 680, 680, 680, 680, 680, 680, 874, 695, 552, 552, 552, 552, 372, 372, 372, 372,
+            695, 693, 723, 723, 723, 723, 723, 600, 706, 726, 726, 726, 726, 609, 694, 669, 568, 568, 568, 568, 568, 568, 837, 578, 580, 580, 580,
+            580, 346, 346, 346, 346, 642, 626, 596, 596, 596, 596, 596, 563, 589, 622, 622, 622, 622, 553, 610, 553, 0, 0, 680, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 346, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 886, 870, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    private static final short[] CYRILLIQUE = {
+            0, 877, 1061, 823, 1013, 932, 414, 414, 825, 1418, 1477, 1061, 951, 0, 914, 1020, 1004, 956, 956, 823, 1040, 877, 1340, 927, 1065, 1065,
+            951, 990, 1273, 1049, 1092, 1042, 919, 1017, 840, 914, 1229, 945, 1049, 969, 1405, 1434, 1061, 1271, 935, 1014, 1432, 992, 802, 856, 798,
+            634, 880, 812, 1140, 750, 864, 864, 806, 812, 1028, 832, 846, 831, 876, 794, 706, 805, 1092, 791, 862, 771, 1178, 1210, 839, 1052, 773,
+            785, 1154, 808, 0, 812, 855, 634, 784, 725, 379, 355, 379, 1165, 1202, 855, 806, 0, 818, 826};
+    private static final short[] SIGNES = {
+            689, 1298, 252, 252, 504, 496, 590, 820, 341, 356, 584};
+    // </largeurs>
 
     /** Taille (hauteur des capitales, px) pour que le texte tienne dans "maxWidth" px. */
     public static float fit(String s, float size, float maxWidth, boolean bold) {

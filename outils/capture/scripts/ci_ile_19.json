@@ -1,0 +1,298 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1869.5 82.08 353.5 240 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    240,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_plateforme_atelier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1890.0 96.08 340.0 228 -14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    228,
+    -14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_plateforme_derrick"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1899.0 105.08 342.0 140 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    140,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_plateforme_helisurface"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1899.0 81.08 351.0 128 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    128,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_plateforme_refectoire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1912.5 96.08 326.5 238 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    238,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_plateforme_commande"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1885.4 73.08 344.5 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_plateforme_porte_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1875.0 73.08 349.5 228 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    228,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_plateforme_salle_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1809.0 64.38 1760.0 215 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    215,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_ponton"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1897.0 42.38 1780.0 138 12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    138,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_dehors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1836.5 30.08 1728.5 340 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    340,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.0 29.08 1733.0 222 -12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    222,
+    -12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_dome"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1827.0 29.08 1706.4 215 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    215,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_paillasses"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1860.0 31.88 1714.0 320 18"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    320,
+    18
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_bassin"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1803.5 29.08 1748.5 20 16"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    20,
+    16
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_module_noye"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

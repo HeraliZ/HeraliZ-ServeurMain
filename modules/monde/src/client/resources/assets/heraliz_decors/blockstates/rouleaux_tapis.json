@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/rue2/rouleaux_tapis"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/rue2/rouleaux_tapis",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/rue2/rouleaux_tapis",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/rue2/rouleaux_tapis",
+   "y": 270
+  }
+ }
+}

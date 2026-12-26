@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {
+  "all": "heralisz_utils:block/ville/light_gray_wool_2"
+ }
+}

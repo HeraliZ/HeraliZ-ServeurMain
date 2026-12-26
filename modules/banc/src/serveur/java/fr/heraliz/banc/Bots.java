@@ -85,6 +85,8 @@ import java.util.UUID;
  *     {@code camp}, {@code zone <rayon> <arrivée>}, {@code pregenerer <rayon>|stop}, {@code rythmes ...|off},
  *     {@code gamerule <règle> <valeur>} (dans tous les mondes), {@code pic <cas> <nombre>}, {@code troncons},
  *     {@code jvm}.</li>
+ *     <li>(24/12) {@code foret <nombre>} et {@code bucherons attendre|couper|non} : tous coupent les arbres modelés d'une même forêt
+ *     ({@link Bucherons}).</li>
  * </ul>
  * Ils portent l'étiquette {@value #TAG} : l'anticheat les ignore, le reste du serveur les traite comme des joueurs.
  * Connexion AuthMe faite pour eux. Noms {@code HzBot001} à {@code HzBot200} ; leurs sauvegardes sont effacées à leur
@@ -300,6 +302,38 @@ public final class Bots {
                             ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "pic", cas);
                             return 1;
                         }))))
+                // bûcherons (24/12) : /bots foret <nombre> autour d'ici, puis /bots bucherons attendre|couper|non
+                .then(Commands.literal("foret").then(Commands.argument("nombre", IntegerArgumentType.integer(1, 1500)).executes(x -> {
+                    int n = Bucherons.planter(x.getSource().getLevel(), x.getSource().getPosition(), IntegerArgumentType.getInteger(x, "nombre"));
+                    HeralizBanc.LOG.info("[banc] FORET {} arbres", n);
+                    ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "foret", String.valueOf(n));
+                    return n;
+                })))
+                .then(Commands.literal("bucherons").then(Commands.argument("mode", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Bucherons.MODES, b)).executes(x -> {
+                            String mode = StringArgumentType.getString(x, "mode");
+                            if (!Bucherons.MODES.contains(mode)) {
+                                x.getSource().sendFailure(Component.translatableWithFallback("heralisz_utils.bots.action_inconnue", "Action inconnue : %s", mode));
+                                return 0;
+                            }
+                            Bucherons.regler(mode);
+                            HeralizBanc.LOG.info("[banc] BUCHERONS {}", mode);
+                            ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "bucherons", mode);
+                            return 1;
+                        })))
+                // tournoi ClashWar complet (24/12) : /bots tournoi jouer <format> [clans] [joueur], /bots tournoi panne <format>, puis reprise
+                .then(Commands.literal("tournoi")
+                        .then(Commands.literal("reprise").executes(x -> EssaiClashWar.reprendre(x.getSource().getServer()) ? 1 : 0))
+                        .then(Commands.literal("panne").then(Commands.argument("format", StringArgumentType.word()).executes(x ->
+                                EssaiClashWar.lancer(x.getSource().getServer(), StringArgumentType.getString(x, "format"), 2, null, true) ? 1 : 0)))
+                        .then(Commands.literal("jouer").then(Commands.argument("format", StringArgumentType.word())
+                                .executes(x -> EssaiClashWar.lancer(x.getSource().getServer(), StringArgumentType.getString(x, "format"), 4, null, false) ? 1 : 0)
+                                .then(Commands.argument("clans", IntegerArgumentType.integer(2, 8))
+                                        .executes(x -> EssaiClashWar.lancer(x.getSource().getServer(), StringArgumentType.getString(x, "format"),
+                                                IntegerArgumentType.getInteger(x, "clans"), null, false) ? 1 : 0)
+                                        .then(Commands.argument("joueur", StringArgumentType.word()).executes(x -> EssaiClashWar.lancer(x.getSource().getServer(),
+                                                StringArgumentType.getString(x, "format"), IntegerArgumentType.getInteger(x, "clans"),
+                                                StringArgumentType.getString(x, "joueur"), false) ? 1 : 0))))))
                 .then(Commands.literal("troncons").executes(x -> {
                     HeralizBanc.LOG.info("[banc] TRONCONS {}", Troncons.releve(x.getSource().getServer()));
                     ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "troncons", "diag");
@@ -353,6 +387,45 @@ public final class Bots {
             faits++;
         }
         return faits;
+    }
+
+    /** Bots immobiles joués par {@link EssaiClashWar} ; {@code revenus} : leurs sauvegardes sont gardées (après une panne). */
+    static List<Pilote> figurants(MinecraftServer srv, int voulu, boolean revenus) {
+        List<Pilote> l = new ArrayList<>();
+        Place place = Zones.place(srv.overworld(), Vec3.atBottomCenterOf(srv.overworld().getSharedSpawnPos()), 8);
+        for (int i = 1; i <= MAX && l.size() < voulu; i++) {
+            String nom = String.format("HzBot%03d", i);
+            if (PILOTES.containsKey(nom) || srv.getPlayerList().getPlayerByName(nom) != null) continue;
+            Pilote p = new Pilote(nom, UUIDUtil.createOfflinePlayerUUID(nom), place);
+            p.figurant = true;
+            p.neuf = !revenus;
+            PILOTES.put(nom, p);
+            PAR_ID.put(p.id, p);
+            change = true;
+            if (!creer(srv, p)) {
+                PILOTES.remove(nom);
+                PAR_ID.remove(p.id);
+                break;
+            }
+            l.add(p);
+        }
+        return l;
+    }
+
+    static boolean figurantPret(UUID u) {
+        Pilote p = PAR_ID.get(u);
+        return p != null && p.etat == Pilote.Etat.FIGURANT && p.enLigne();
+    }
+
+    /** Déconnexion et retour d'un figurant, comme un joueur qui ferme son jeu puis revient. */
+    static void partir(UUID u) {
+        Pilote p = PAR_ID.get(u);
+        if (p != null) deconnecter(p, Integer.MAX_VALUE);
+    }
+
+    static void revenir(MinecraftServer srv, UUID u) {
+        Pilote p = PAR_ID.get(u);
+        if (p != null) reconnecter(srv, p);
     }
 
     /** Bots connectés. */
@@ -503,6 +576,8 @@ public final class Bots {
 
     private static void tick(TickEvent.ServerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || PILOTES.isEmpty()) return;
+        EssaiClashWar.plusTard();
+        EssaiClashWar.tick();
         long t0 = System.nanoTime(), j0 = Couts.joueurs();
         MinecraftServer srv = e.getServer();
         int t = srv.getTickCount();
@@ -532,10 +607,10 @@ public final class Bots {
             p.joueur = null;
             p.canal = null;
             p.etat = Pilote.Etat.HORS_LIGNE;
-            p.retour = t + 600;
+            p.retour = p.figurant ? Integer.MAX_VALUE : t + 600;
             return;
         }
-        if (!j.isAlive() && p.etat != Pilote.Etat.MORT && p.etat != Pilote.Etat.PREPARATION) mourir(p);
+        if (!j.isAlive() && !p.figurant && p.etat != Pilote.Etat.MORT && p.etat != Pilote.Etat.PREPARATION) mourir(p);
         switch (p.etat) {
             case PREPARATION -> preparation(p);
             case DEPART -> departer(p);
@@ -572,6 +647,12 @@ public final class Bots {
         ServerPlayer j = p.joueur;
         if (--p.attente == 30) AuthMeBots.connecter(j);
         if (p.attente > 0) return;
+        if (p.figurant) {
+            if (p.neuf) j.setGameMode(GameType.SURVIVAL);
+            p.neuf = false;
+            p.etat = Pilote.Etat.FIGURANT;
+            return;
+        }
         if (!j.isAlive()) {
             mourir(p);
             return;
@@ -824,7 +905,7 @@ public final class Bots {
     private static void changementMonde(PlayerEvent.PlayerChangedDimensionEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer j) || !vraiBot(j)) return;
         Pilote p = PAR_ID.get(j.getUUID());
-        if (p == null || p.etat == Pilote.Etat.DEPART || p.etat == Pilote.Etat.PREPARATION || p.etat == Pilote.Etat.MORT) return;
+        if (p == null || p.figurant || p.etat == Pilote.Etat.DEPART || p.etat == Pilote.Etat.PREPARATION || p.etat == Pilote.Etat.MORT) return;
         p.joueur = j;
         if (Camp.auCamp(j)) {
             if (p.etat == Pilote.Etat.EN_JEU && !dansUnPic) Rythmes.compter(Rythmes.EXTRACTIONS);
@@ -844,7 +925,7 @@ public final class Bots {
     }
 
     private static void mort(LivingDeathEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer b) || !vraiBot(b)) return;
+        if (!(e.getEntity() instanceof ServerPlayer b) || !vraiBot(b) || PAR_ID.get(b.getUUID()).figurant) return;
         stats.morts++;
         Rythmes.mort(b.server.getTickCount());
         // rien à ramasser sur un bot (son kit revient neuf à chaque réapparition : arme, grenades, munitions sans fin)
@@ -964,6 +1045,7 @@ public final class Bots {
     }
 
     static void toutRetirer(MinecraftServer srv) {
+        EssaiClashWar.oublier();
         for (Pilote p : pilotes()) retirer(srv, p);
         PILOTES.clear();
         PAR_ID.clear();

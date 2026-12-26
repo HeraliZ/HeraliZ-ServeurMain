@@ -1,0 +1,36 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1na"
+   },
+   {
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1nb"
+   },
+   {
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1ea",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1eb",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1sa",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1sb",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1wa",
+    "y": 270
+   },
+   {
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1wb",
+    "y": 270
+   }
+  ]
+ }
+}

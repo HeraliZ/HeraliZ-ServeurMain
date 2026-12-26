@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles/papiers_au_sol"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles/papiers_au_sol",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles/papiers_au_sol",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles/papiers_au_sol",
+   "y": 270
+  }
+ }
+}

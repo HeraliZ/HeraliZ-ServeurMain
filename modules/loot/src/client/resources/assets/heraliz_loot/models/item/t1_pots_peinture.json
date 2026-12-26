@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t1_pots_peinture"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t1_pots_peinture"
+}

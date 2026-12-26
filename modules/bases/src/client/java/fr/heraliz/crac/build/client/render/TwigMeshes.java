@@ -63,7 +63,7 @@ final class TwigMeshes {
      */
     static void wall(MeshBuilder b, MeshBuilder.Frame f, PieceKind kind, List<double[]> prof, double us, double ue, double y1, double c,
                      double ow, int seed) {
-        double[] bands = kind == PieceKind.HALF_WALL ? halfBands(y1) : FULL_BANDS;
+        double[] bands = kind == PieceKind.HALF_WALL || kind == PieceKind.LOW_WALL ? halfBands(y1) : FULL_BANDS;
         int nb = bands.length - 1;
         List<List<double[]>> spans = new ArrayList<>(nb);
         for (int k = 0; k < nb; k++) {
@@ -96,14 +96,14 @@ final class TwigMeshes {
             }
         }
         // openings: jambs on both faces, a lintel over the head, a sill stick under a window
-        boolean door = kind.hasDoor();
+        boolean door = kind.hasDoor() || kind.isFrame();
         boolean window = kind == PieceKind.WINDOW;
         List<double[]> panels = new ArrayList<>();
         if (door || window) {
             // clear of the planes of the bundle ends at the opening
             double l = c - ow - JAMB - 0.05;
             double rr = c + ow + JAMB + 0.05;
-            double head = door ? PieceSolids.DOOR_H : PieceSolids.WINDOW_HEAD;
+            double head = kind.isFrame() ? PieceSolids.CADRE_H : door ? PieceSolids.DOOR_H : PieceSolids.WINDOW_HEAD;
             double lintel = head + JAMB + 0.15;
             double foot = bands[0] + 0.4;
             pair(b, f, l, foot, l, railY[1], JAMB, JAMB_N0, JAMB_N1);

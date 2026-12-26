@@ -67,7 +67,7 @@
   "gui.heraliz_interface.pause.graphismes.performance": "Скорость",
   "gui.heraliz_interface.pause.graphismes.equilibre": "Баланс",
   "gui.heraliz_interface.pause.graphismes.qualite": "Качество",
-  "gui.heraliz_interface.pause.graphismes.aide1": "Скорость: быстрая графика, дальность 6, без облаков, теней и мягкого освещения.",
+  "gui.heraliz_interface.pause.graphismes.aide1": "Скорость: быстрая графика, дальность 6, без облаков и теней под персонажами.",
   "gui.heraliz_interface.pause.graphismes.aide2": "Баланс: детальная графика, дальность 8, облака, мягкое освещение.",
   "gui.heraliz_interface.pause.graphismes.aide3": "Качество: все частицы, тени, ещё более чёткие текстуры.",
   "gui.heraliz_interface.pause.graphismes.aide4": "Туман не меняется.",

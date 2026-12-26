@@ -1,0 +1,1732 @@
+{
+ "_lisez_moi": [
+  "Chaque arme et couteau TaCZ, un par un, en main (grand tri du 24/12) : aucun ne doit avoir perdu son modèle, son image ou son geste."
+ ],
+ "depart": 120,
+ "options": {
+  "monde": "plat",
+  "vue": 4,
+  "taille": "854x480"
+ },
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 500 -60 500 0 3"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:686\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g000_arkaniaz__686"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:882\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g001_arkaniaz__882"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:9a91\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g002_arkaniaz__9a91"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:aks74u\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g003_arkaniaz__aks74u"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:an94\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g004_arkaniaz__an94"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:aw50\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g005_arkaniaz__aw50"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:berthier\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g006_arkaniaz__berthier"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:evo3\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g007_arkaniaz__evo3"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:g18c\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g008_arkaniaz__g18c"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:galilace\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g009_arkaniaz__galilace"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:gew98\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g010_arkaniaz__gew98"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:gm6_lynx\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g011_arkaniaz__gm6_lynx"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:gras1874\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g012_arkaniaz__gras1874"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:hbar\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g013_arkaniaz__hbar"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:luger1906\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g014_arkaniaz__luger1906"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:m200\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g015_arkaniaz__m200"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:m79\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g016_arkaniaz__m79"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:m82a3\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g017_arkaniaz__m82a3"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:mg3\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g018_arkaniaz__mg3"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:mod2\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g019_arkaniaz__mod2"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:negev\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g020_arkaniaz__negev"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:p250\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g021_arkaniaz__p250"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:pkp\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g022_arkaniaz__pkp"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:pp19\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g023_arkaniaz__pp19"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:python\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g024_arkaniaz__python"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:sr_2m\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g025_arkaniaz__sr_2m"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:ssg_08\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g026_arkaniaz__ssg_08"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:tec9\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g027_arkaniaz__tec9"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:type20\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g028_arkaniaz__type20"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:ump9\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g029_arkaniaz__ump9"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz:usp\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g030_arkaniaz__usp"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz_custom:vector_firmax\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g031_arkaniaz_custom__vector_firmax"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"arkaniaz_custom:vectorhy\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g032_arkaniaz_custom__vectorhy"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__blue_carbon\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g033_heralisz_skins__butterfly__blue_carbon"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__doppler_black_pearl\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g034_heralisz_skins__butterfly__doppler_black_pearl"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__doppler_ruby\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g035_heralisz_skins__butterfly__doppler_ruby"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__doppler_sapphire\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g036_heralisz_skins__butterfly__doppler_sapphire"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__fade\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g037_heralisz_skins__butterfly__fade"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__forest_camo\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g038_heralisz_skins__butterfly__forest_camo"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__gamma_emerald\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g039_heralisz_skins__butterfly__gamma_emerald"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__marble_fade\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g040_heralisz_skins__butterfly__marble_fade"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__neon_stripe\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g041_heralisz_skins__butterfly__neon_stripe"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__polar_spray\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g042_heralisz_skins__butterfly__polar_spray"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__saphir_givre\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g043_heralisz_skins__butterfly__saphir_givre"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:butterfly__scorched\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g044_heralisz_skins__butterfly__scorched"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:ct_knife__blue_circuit\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g045_heralisz_skins__ct_knife__blue_circuit"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:ct_knife__blue_satin\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g046_heralisz_skins__ct_knife__blue_satin"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:ct_knife__blue_stripe\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g047_heralisz_skins__ct_knife__blue_stripe"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:ct_knife__cobalt_damascus\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g048_heralisz_skins__ct_knife__cobalt_damascus"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:ct_knife__glacier_marble\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g049_heralisz_skins__ct_knife__glacier_marble"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:ct_knife__ice_shard\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g050_heralisz_skins__ct_knife__ice_shard"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:ct_knife__molten_silver\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g051_heralisz_skins__ct_knife__molten_silver"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:ct_knife__navy_worn\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g052_heralisz_skins__ct_knife__navy_worn"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:ct_knife__ranger_digital\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g053_heralisz_skins__ct_knife__ranger_digital"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:ct_knife__steel_blue\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g054_heralisz_skins__ct_knife__steel_blue"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:ct_knife__ultraviolet\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g055_heralisz_skins__ct_knife__ultraviolet"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__arid_digital\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g056_heralisz_skins__karambit__arid_digital"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__black_satin\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g057_heralisz_skins__karambit__black_satin"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__case_hardened\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g058_heralisz_skins__karambit__case_hardened"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__copper_patina\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g059_heralisz_skins__karambit__copper_patina"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__coyote\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g060_heralisz_skins__karambit__coyote"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__crimson_web\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g061_heralisz_skins__karambit__crimson_web"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__doppler_black_pearl\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g062_heralisz_skins__karambit__doppler_black_pearl"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__doppler_ruby\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g063_heralisz_skins__karambit__doppler_ruby"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__doppler_sapphire\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g064_heralisz_skins__karambit__doppler_sapphire"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__ember_worn\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g065_heralisz_skins__karambit__ember_worn"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__gamma_emerald\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g066_heralisz_skins__karambit__gamma_emerald"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__glace_sculptee\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g067_heralisz_skins__karambit__glace_sculptee"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__or_givre\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g068_heralisz_skins__karambit__or_givre"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__splatter\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g069_heralisz_skins__karambit__splatter"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__stonewash\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g070_heralisz_skins__karambit__stonewash"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__sucre_orge\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g071_heralisz_skins__karambit__sucre_orge"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__tiger_tooth\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g072_heralisz_skins__karambit__tiger_tooth"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__titanium\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g073_heralisz_skins__karambit__titanium"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:karambit__urban_masked\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g074_heralisz_skins__karambit__urban_masked"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__autotronic\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g075_heralisz_skins__m9__autotronic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__battle_worn\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g076_heralisz_skins__m9__battle_worn"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__blue_steel\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g077_heralisz_skins__m9__blue_steel"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__damascus_steel\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g078_heralisz_skins__m9__damascus_steel"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__doppler_black_pearl\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g079_heralisz_skins__m9__doppler_black_pearl"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__doppler_ruby\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g080_heralisz_skins__m9__doppler_ruby"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__doppler_sapphire\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g081_heralisz_skins__m9__doppler_sapphire"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__forest_ddpat\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g082_heralisz_skins__m9__forest_ddpat"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__gamma_emerald\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g083_heralisz_skins__m9__gamma_emerald"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__guirlande\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g084_heralisz_skins__m9__guirlande"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__leopard\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g085_heralisz_skins__m9__leopard"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__lore\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g086_heralisz_skins__m9__lore"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__night_ops\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g087_heralisz_skins__m9__night_ops"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__ocean_fade\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g088_heralisz_skins__m9__ocean_fade"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__sakura\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g089_heralisz_skins__m9__sakura"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__satin\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g090_heralisz_skins__m9__satin"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__shard\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g091_heralisz_skins__m9__shard"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:m9__slaughter\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g092_heralisz_skins__m9__slaughter"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:t_knife__desert_digital\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g093_heralisz_skins__t_knife__desert_digital"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:t_knife__desert_sakura\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g094_heralisz_skins__t_knife__desert_sakura"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:t_knife__inferno_circuit\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g095_heralisz_skins__t_knife__inferno_circuit"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:t_knife__red_splatter\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g096_heralisz_skins__t_knife__red_splatter"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:t_knife__red_worn\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g097_heralisz_skins__t_knife__red_worn"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heralisz_skins:t_knife__sunburst\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g098_heralisz_skins__t_knife__sunburst"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heraliz_fuse:m14\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g099_heraliz_fuse__m14"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heraliz_fuse:mp5_classic\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g100_heraliz_fuse__mp5_classic"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heraliz_fuse:mp5k\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g101_heraliz_fuse__mp5k"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heraliz_fuse:mp7r\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g102_heraliz_fuse__mp7r"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heraliz_fuse:olympia\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g103_heraliz_fuse__olympia"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heraliz_fuse:ro635v3\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g104_heraliz_fuse__ro635v3"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"heraliz_fuse:stakeout\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g105_heraliz_fuse__stakeout"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:adar2\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g106_maxstuff__adar2"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:ak12\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g107_maxstuff__ak12"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:ak74\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g108_maxstuff__ak74"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:ak_alpha\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g109_maxstuff__ak_alpha"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:aks74u\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g110_maxstuff__aks74u"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:ar10\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g111_maxstuff__ar10"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:ar10b\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g112_maxstuff__ar10b"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:ar57\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g113_maxstuff__ar57"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:ar762\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g114_maxstuff__ar762"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:arp\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g115_maxstuff__arp"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:aug_a2\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g116_maxstuff__aug_a2"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:aug_hbar\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g117_maxstuff__aug_hbar"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:colt_933\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g118_maxstuff__colt_933"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:db_50\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g119_maxstuff__db_50"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:db_short_tactical\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g120_maxstuff__db_short_tactical"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:deagle_50bmg\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g121_maxstuff__deagle_50bmg"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:dragonuv_svd\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g122_maxstuff__dragonuv_svd"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:g36\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g123_maxstuff__g36"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:glock_18c\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g124_maxstuff__glock_18c"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:glock_54\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g125_maxstuff__glock_54"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:glock_bulpup\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g126_maxstuff__glock_bulpup"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:hk417\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g127_maxstuff__hk417"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:hk_g33\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g128_maxstuff__hk_g33"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:hk_mp5k\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g129_maxstuff__hk_mp5k"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:hk_mp5sd\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g130_maxstuff__hk_mp5sd"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:honey_badger\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g131_maxstuff__honey_badger"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:m17\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g132_maxstuff__m17"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:m320t\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g133_maxstuff__m320t"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:m870t\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g134_maxstuff__m870t"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:mk11\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g135_maxstuff__mk11"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:mk18_burst\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g136_maxstuff__mk18_burst"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:mk23\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g137_maxstuff__mk23"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:mk47\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g138_maxstuff__mk47"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:quatro15\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g139_maxstuff__quatro15"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:rpk16\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g140_maxstuff__rpk16"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:rpk_74\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g141_maxstuff__rpk_74"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:rpk_74m\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g142_maxstuff__rpk_74m"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:saiga12\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g143_maxstuff__saiga12"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:scar_hamr\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g144_maxstuff__scar_hamr"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:scar_pdw\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g145_maxstuff__scar_pdw"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:scar_sbr\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g146_maxstuff__scar_sbr"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:sr16\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g147_maxstuff__sr16"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:vector9\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g148_maxstuff__vector9"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:xm177\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g149_maxstuff__xm177"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"maxstuff:z15_a\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g150_maxstuff__z15_a"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:aa12\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g151_tacz__aa12"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:aiawp\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g152_tacz__aiawp"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g153_tacz__ak47"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:aug\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g154_tacz__aug"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:b93r\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g155_tacz__b93r"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:cz75\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g156_tacz__cz75"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:db_long\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g157_tacz__db_long"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:db_short\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g158_tacz__db_short"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:deagle\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g159_tacz__deagle"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:g36k\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g160_tacz__g36k"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g161_tacz__glock_17"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:hk416d\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g162_tacz__hk416d"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:hk_g3\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g163_tacz__hk_g3"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:m16a1\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g164_tacz__m16a1"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:m1911\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g165_tacz__m1911"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:m249\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g166_tacz__m249"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:m320\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g167_tacz__m320"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g168_tacz__m4a1"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:m870\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g169_tacz__m870"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:m95\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g170_tacz__m95"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:minigun\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g171_tacz__minigun"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:mk14\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g172_tacz__mk14"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:p320\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g173_tacz__p320"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:p90\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g174_tacz__p90"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:rpg7\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g175_tacz__rpg7"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:rpk\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g176_tacz__rpk"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:scar_h\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g177_tacz__scar_h"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:scar_l\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g178_tacz__scar_l"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:sks_tactical\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g179_tacz__sks_tactical"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:spr15hb\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g180_tacz__spr15hb"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:springfield1873\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g181_tacz__springfield1873"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:type_81\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g182_tacz__type_81"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:ump45\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g183_tacz__ump45"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:uzi\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g184_tacz__uzi"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:vector45\",GunCurrentAmmoCount:5,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "g185_tacz__vector45"
+  },
+  {
+   "fin": true
+  }
+ ]
+}

@@ -32,34 +32,7 @@ public final class Conteneurs {
     private static final Map<String, float[][]> COLLISIONS = new java.util.HashMap<>();
 
     /** Lots de nouveaux modèles (classes LotXxx de ce paquet, chargées si présentes : les outils compilent un lot seul). */
-    private static final String[] LOTS = {"T1a", "T1b", "T2b", "T3b", "T4b", "T56", "T6c", "T5c", "T4c", "T3c"};
-
-    private static void civil(String nom, Consumer<MeshBuilder> f) {
-        OPAQUES.put(nom, f);
-    }
-
-    /**
-     * Déclare un nouveau conteneur.
-     *
-     * @param tiers   "t1" ... "t6"
-     * @param matiere "bois", "metal", "plastique", "tissu", "carton" (son et dureté du bloc)
-     * @param fr      nom affiché en français (sans le préfixe [T1], ajouté seul)
-     */
-    public static void ajouter(String nom, String tiers, String matiere, String fr, String en, Consumer<MeshBuilder> f) {
-        if (OPAQUES.containsKey(nom)) throw new IllegalStateException("conteneur en double : " + nom);
-        OPAQUES.put(nom, f);
-        FICHES.put(nom, new Fiche(nom, tiers, matiere, fr, en));
-    }
-
-    /** Parties en verre (passe translucide) d'un conteneur. */
-    public static void verre(String nom, Consumer<MeshBuilder> f) {
-        VERRES.put(nom, f);
-    }
-
-    /** Boîtes de collision à la main (px, repère du modèle) quand la boîte englobante ne convient pas. */
-    public static void collision(String nom, float[]... boites) {
-        COLLISIONS.put(nom, boites);
-    }
+    private static final String[] LOTS = {};
 
     /** Usure cuite dans les sommets (terre au pied, crasse) : 1 par défaut (0,6 pour le T6, entretenu), 0 = aucune. */
     public static void usure(String nom, float force) {
@@ -75,51 +48,6 @@ public final class Conteneurs {
     }
 
     static {
-        civil("t2_caisse_outils", ConteneursT2::caisseOutils);
-        civil("t2_caisse_ferme", ConteneursT2::caisseFerme);
-        civil("t2_boite_aux_lettres", ConteneursT2::boiteAuxLettres);
-        civil("t2_frigo", ConteneursT2::frigo);
-        civil("t2_valise", ConteneursT2::valise);
-        civil("t2_cartons", ConteneursT2::cartons);
-        civil("t2_commode", ConteneursT2::commode);
-        civil("t2_sacs_grain", ConteneursT2::sacsGrain);
-        civil("t2_caisses_pommes", ConteneursT2::caissesPommes);
-        civil("t2_glaciere", ConteneursT2::glaciere);
-        civil("t2_panier", ConteneursT2::panier);
-        civil("t2_bac_rangement", ConteneursT2::bacRangement);
-        civil("t2_caisse_bouteilles", ConteneursT2::caisseBouteilles);
-        civil("t2_sac_sport", ConteneursT2::sacSport);
-        civil("t2_malle", ConteneursT2::malle);
-        civil("t2_seau", ConteneursT2::seau);
-        civil("t2_caisse_lait", ConteneursT2::caisseLait);
-        civil("t2_coffre_jardin", ConteneursT2::coffreJardin);
-        civil("t2_boites_chaussures", ConteneursT2::boitesChaussures);
-        civil("t2_sacoche", ConteneursT2::sacoche);
-        civil("t3_valise_arme", ConteneursT3::valiseArme);
-        civil("t3_housse_fusil", ConteneursT3::housseFusil);
-        civil("t3_caisse_police", ConteneursT3::caissePolice);
-        civil("t3_sac_police", ConteneursT3::sacPolice);
-        civil("t3_armoire_fusils", ConteneursT3::armoireFusils);
-        VERRES.put("t3_armoire_fusils", ConteneursT3::armoireFusilsVerre);
-        civil("t3_caisse_preuves", ConteneursT3::caissePreuves);
-        civil("t3_gilet_caisse", ConteneursT3::giletCaisse);
-        civil("t3_sac_chasse", ConteneursT3::sacChasse);
-        civil("t3_coffre_chasse", ConteneursT3::coffreChasse);
-        OPAQUES.put("t4_caisses_munitions", ConteneursT4::caissesMunitions);
-        OPAQUES.put("t4_caisse_fusils", ConteneursT4::caisseFusils);
-        OPAQUES.put("t4_cantine", ConteneursT4::cantine);
-        OPAQUES.put("t4_paquetage", ConteneursT4::paquetage);
-        OPAQUES.put("t4_caisse_grenades", ConteneursT4::caisseGrenades);
-        OPAQUES.put("t4_caisse_radio", ConteneursT4::caisseRadio);
-        OPAQUES.put("t4_caisse_filet", ConteneursT4::caisseFilet);
-        OPAQUES.put("t5_caisse_armes_onu", ConteneursT5T6::caisseArmesOnu);
-        OPAQUES.put("t6_coffre_code", ConteneursT5T6::coffreCode);
-        OPAQUES.put("t6_mallette_ouverte", ConteneursT5T6::malletteOuverte);
-        OPAQUES.put("t6_caisse_missiles", ConteneursT5T6::caisseMissiles);
-        VERRES.put("t6_caisse_missiles", ConteneursT5T6::caisseMissilesVerre);
-        OPAQUES.put("t6_vitrine_arme", ConteneursT5T6::vitrineArme);
-        VERRES.put("t6_vitrine_arme", ConteneursT5T6::vitrineArmeVerre);
-        OPAQUES.put("t6_conteneur_securise", ConteneursT5T6::conteneurSecurise);
     }
 
     static {
@@ -178,10 +106,6 @@ public final class Conteneurs {
     }
 
     static {
-        COLLISIONS.put("t2_seau", new float[][]{{3.0f, 0, 0.6f, 15.0f, 5.0f, 7.0f}});
-        COLLISIONS.put("t2_frigo", new float[][]{{2.8f, 0, 0.5f, 13.2f, 29.6f, 10.6f}});
-        COLLISIONS.put("t4_caisse_radio", new float[][]{{2.5f, 0, 0.5f, 13.5f, 12.8f, 7.5f}});
-        COLLISIONS.put("t2_panier", new float[][]{{3.6f, 0, 1.6f, 12.4f, 4.4f, 7.2f}});
     }
 
     /** Boîte englobante du modèle (px, avant vers +Z) : {x0, y0, z0, x1, y1, z1}. */

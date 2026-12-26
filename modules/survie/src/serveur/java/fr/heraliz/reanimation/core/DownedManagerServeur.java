@@ -845,10 +845,12 @@ public final class DownedManagerServeur {
       if (!(Math.abs(actor.getY() - body.getY()) > 0.6)) {
          for (Vec3 spot : kneelSpots(actor, body)) {
             Vec3 target = new Vec3(spot.x, body.getY(), spot.z);
-            AABB box = actor.getBoundingBox().move(target.subtract(actor.position()));
+            // 24/12 (nouvelle île) : sur une pente (couches de sol de 1/8 de bloc), le sol à côté du blessé est un peu plus haut
+            // ou plus bas que lui ; avant, personne ne s'agenouillait à sa place
+            double dy = fr.heraliz.noyau.api.Sols.poser(actor.level(), actor, actor.getBoundingBox().move(target.subtract(actor.position())), 0.5, 0.5);
+            target = target.add(0.0, Double.isNaN(dy) ? 0.0 : dy, 0.0);
             // HeraliZ : jamais de l'autre côté d'un mur (VueDegagee.chemin)
-            if (actor.level().noCollision(actor, box) && !actor.level().noCollision(actor, box.move(0.0, -0.2, 0.0))
-               && VueDegagee.chemin(actor, target)) {
+            if (!Double.isNaN(dy) && VueDegagee.chemin(actor, target)) {
                Vec3 d = body.position().subtract(target);
                float yaw = (float)Math.toDegrees(Math.atan2(-d.x, d.z));
                if (actor instanceof ServerPlayer p) {

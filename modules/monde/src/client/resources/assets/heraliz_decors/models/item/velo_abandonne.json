@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/velo_abandonne",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -3.29,
+    1.497,
+    2.737
+   ],
+   "scale": [
+    0.469,
+    0.469,
+    0.469
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.813,
+    2.142,
+    0.087
+   ],
+   "scale": [
+    0.242,
+    0.242,
+    0.242
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.625,
+    2.283,
+    -0.173
+   ],
+   "scale": [
+    0.483,
+    0.483,
+    0.483
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.803,
+    3.13,
+    1.84
+   ],
+   "scale": [
+    0.292,
+    0.292,
+    0.292
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.803,
+    3.13,
+    1.84
+   ],
+   "scale": [
+    0.292,
+    0.292,
+    0.292
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.032,
+    3.557,
+    1.832
+   ],
+   "scale": [
+    0.329,
+    0.329,
+    0.329
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.032,
+    3.557,
+    1.832
+   ],
+   "scale": [
+    0.329,
+    0.329,
+    0.329
+   ]
+  }
+ }
+}

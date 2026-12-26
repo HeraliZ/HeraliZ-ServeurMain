@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/bimoteur_verins_cabine.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    3.45,
+    -4.85,
+    4.02
+   ],
+   "scale": [
+    0.108,
+    0.108,
+    0.108
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.74,
+    -0.94,
+    2.84
+   ],
+   "scale": [
+    0.046,
+    0.046,
+    0.046
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.5,
+    -1.9,
+    5.74
+   ],
+   "scale": [
+    0.094,
+    0.094,
+    0.094
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.94,
+    -3.52,
+    -0.33
+   ],
+   "scale": [
+    0.061,
+    0.061,
+    0.061
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    2.18,
+    -1.38,
+    3.73
+   ],
+   "scale": [
+    0.069,
+    0.069,
+    0.069
+   ]
+  }
+ }
+}

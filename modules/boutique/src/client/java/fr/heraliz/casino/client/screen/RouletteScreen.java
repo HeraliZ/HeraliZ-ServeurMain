@@ -6,9 +6,8 @@ import fr.heraliz.casino.client.render.scene.MachineDesign;
 import fr.heraliz.casino.economy.Chips;
 import fr.heraliz.casino.game.roulette.Roulette;
 import fr.heraliz.casino.game.roulette.RouletteLayout;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-
-import java.util.List;
 
 /**
  * Roulette : on mise en cliquant directement sur le tapis 3D ; pendant le lancer, la camera plonge sur le cylindre.
@@ -28,7 +27,7 @@ public class RouletteScreen extends RoundMachineScreen<RouletteBlockEntity> {
     protected int cameraMode() {
         if (be.phase == RoundBlockEntity.RUNNING) return MachineDesign.CAM_PLAY;
         // resultat : on voit d'abord la bille dans sa case, puis le tapis (dolly, gains)
-        if (be.phase == RoundBlockEntity.RESULT && partialNow() - be.phaseStart < 50) return MachineDesign.CAM_RESULT;
+        if (be.phase == RoundBlockEntity.RESULT && depuis(be.phaseStart) < 50) return MachineDesign.CAM_RESULT;
         return MachineDesign.CAM_MENU;
     }
 
@@ -40,6 +39,12 @@ public class RouletteScreen extends RoundMachineScreen<RouletteBlockEntity> {
     @Override
     protected void onHotspot(int id) {
         placeBet(id);
+    }
+
+    /** Les numeros sont serres : la bulle ne se pose pas sur eux. */
+    @Override
+    protected boolean bulleEnBas() {
+        return true;
     }
 
     @Override
@@ -77,9 +82,11 @@ public class RouletteScreen extends RoundMachineScreen<RouletteBlockEntity> {
     }
 
     @Override
-    protected List<Component> infoExtra() {
-        return List.of(Component.translatable("screen.heralizcasino.roulette.info_plein"),
-                Component.translatable("screen.heralizcasino.roulette.info_douzaine"),
-                Component.translatable(be.zeros == 1 ? "screen.heralizcasino.roulette.info_zero1" : "screen.heralizcasino.roulette.info_zero2"));
+    protected PanneauRegles.Gains gains() {
+        return new PanneauRegles.Gains()
+                .ligne(I18n.get("screen.heralizcasino.regles.roulette.numero"), I18n.get("screen.heralizcasino.regles.contre", "35", "1"))
+                .ligne(I18n.get("screen.heralizcasino.regles.roulette.douzaine"), I18n.get("screen.heralizcasino.regles.contre", "2", "1"))
+                .ligne(I18n.get("screen.heralizcasino.regles.roulette.colonne"), I18n.get("screen.heralizcasino.regles.contre", "2", "1"))
+                .note(Component.translatable(be.zeros == 1 ? "screen.heralizcasino.roulette.info_zero1" : "screen.heralizcasino.roulette.info_zero2"));
     }
 }

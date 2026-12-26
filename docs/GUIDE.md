@@ -545,7 +545,8 @@ Code : `fr.heraliz.quetes.serveur.Journalieres` (module `pnj`), écran `client/E
   droit », retirée) : comme dans Rust, un carré (fondation, plancher, toit, escalier, rampe) se pose contre chacun des 3
   côtés d'une fondation triangle, tourné comme ce côté (30° ou 60°). Sa collision est un vrai carré tourné, tramée au
   pixel (`ShapeRaster`, formes gardées par orientation dans `PieceShapes`) : avec F3+B, de petites « marches » d'un pixel
-  le long des côtés en biais (la collision de Minecraft n'est faite que de boîtes droites, normal). Murs, fenêtres, portes,
+  le long des côtés en biais (la collision de Minecraft n'est faite que de boîtes droites, normal) ; les joueurs ne les
+  sentent plus depuis le 24/12 (`GlisseBiais`, `EntityGlisseMixin`, `PlayerBordBiaisMixin`). Murs, fenêtres, portes,
   planchers et toits posés dessus suivent son orientation (même grille à 30° que les triangles). Caisses, coffres et objets
   posés, blocs de Minecraft, restent droits sur la grille ; Bases 1.33.1 (demande du propriétaire : rien ne dépasse) : un
   objet ne se pose que si sa vraie forme (sa boîte, à sa taille) est entièrement au-dessus des fondations et planchers à

@@ -1,0 +1,6 @@
+newmtl corps
+map_Kd heraliz_decors:block/lustre_oriental
+Ka 0 0 0
+newmtl lumiere
+map_Kd heraliz_decors:block/lustre_oriental
+Ka 1 1 1

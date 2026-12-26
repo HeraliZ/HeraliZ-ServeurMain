@@ -1,0 +1,177 @@
+# Nouvelle carte (24/12) : fabrique l'île entière avec outils/ile/ (terrain, routes, villes, bâtiments, végétation, données de
+# jeu) et la range dans la Release « carte-ile », d'où les essais dans le vrai jeu (jeu_essai.yml, option « carte » d'un script)
+# et la bascule (carte_loot.yml, source « release ») la prennent. Rien n'est envoyé au serveur : AUCUN secret.
+name: Nouvelle carte (fabrication)
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "outils/ile/**"
+      - ".github/workflows/ile.yml"
+
+permissions:
+  contents: write
+
+# [lumière seule] dans le message d'envoi : pas de fabrication, seulement la passe de lumière et l'essai des commandes, sur l'île de la Release
+# « carte-ile », rangés dans la Release d'essai « carte-ile-essai » (à côté, sans arrêter une fabrication en cours)
+concurrency:
+  group: ile-${{ github.ref }}${{ contains(github.event.head_commit.message, '[lumière seule]') && '-lumiere' || '' }}
+  cancel-in-progress: true
+
+jobs:
+  ile:
+    if: ${{ !contains(github.event.head_commit.message, '[lumière seule]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONIOENCODING: utf-8
+      NUMBA_NUM_THREADS: "4"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -q numpy numba scipy pillow
+
+      # calculé une seule fois (un autre processeur arrondit autrement, l'érosion amplifie le moindre écart) et rangé dans le dépôt
+      - name: Terrain
+        run: python outils/ile/terrain/coffre.py sortir
+
+      - name: Routes, villes et bâtiments
+        run: |
+          mkdir -p outils/ile/cache outils/ile/sorties
+          python outils/ile/assembler.py plan
+          python outils/ile/jeu.py
+
+      - name: Blocs du monde
+        run: FILS=4 python outils/ile/assembler.py regions
+
+      # conteneurs recouverts par un autre bloc : retirés des zones de loot, et listés
+      - name: Loot comparé aux blocs écrits
+        run: python outils/ile/jeu.py --apres-regions
+
+      # fond de la carte M de cette île (mis dans le mod par outils/reglages_carte.py) ; n'arrête jamais la fabrication
+      - name: Fond de la carte M
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          python outils/carte_monde.py outils/ile/sorties/monde --sortie outils/ile/sorties/fond_carte --bordure -2250 -2250 2250 2250 --niveau-mer 63 --cacher outils/ile/sorties/poses.json --reseau outils/ile/routes/reseau.json
+          # pas de fond si un bunker s'y repère (l'ancien reste)
+          python outils/bunkers_caches.py --verifier --crac outils/ile/sorties/jeu/depot/serveur/config/crac --fond outils/ile/sorties/fond_carte
+          tar -czf outils/ile/sorties/fond_carte.tar.gz -C outils/ile/sorties/fond_carte . && ls -la outils/ile/sorties/fond_carte.tar.gz
+
+      - name: Archive et Release « carte-ile »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd outils/ile/sorties
+          mkdir -p carte_nouvelle && mv monde/region carte_nouvelle/region
+          test -d jeu && cp -r jeu/. carte_nouvelle/ || true
+          # voie ferrée, trains et lignes de route de cette île (nom du réseau dans les données du monde ; tracés mis dans le mod par outils/reglages_carte.py)
+          python ../routes/donnees_train.py carte_nouvelle
+          tar -czf pour_le_mod.tar.gz -C ../routes/pour_le_mod . && ls -la pour_le_mod.tar.gz
+          cp poses.json avis.txt carte_nouvelle/ 2>/dev/null || true
+          zip -q -r -1 carte_ile.zip carte_nouvelle && ls -la carte_ile.zip
+          gh release view carte-ile --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create carte-ile --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Nouvelle carte (en construction)" --notes "Fabriquée par outils/ile/ (workflow « Nouvelle carte »)."
+          gh release upload carte-ile carte_ile.zip pour_le_mod.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
+          test -f fond_carte.tar.gz && gh release upload carte-ile fond_carte.tar.gz --repo "$GITHUB_REPOSITORY" --clobber || true
+          echo "Carte de $GITHUB_SHA rangée" >> "$GITHUB_STEP_SUMMARY"
+          # les défauts d'abord : lieux vides, points à revoir, puis les chiffres de l'île
+          { echo '```'; cut -c1-300 carte_nouvelle/controle.txt | head -150; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+          cat avis.txt | head -60 >> "$GITHUB_STEP_SUMMARY"
+
+  # Lumière calculée d'avance par un vrai serveur (outils/ile/eclairer.py) : seulement si le message d'envoi contient [lumière]
+  lumiere:
+    needs: ile
+    if: ${{ !cancelled() && needs.ile.result != 'failure' && contains(github.event.head_commit.message, '[lumière') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      PYTHONIOENCODING: utf-8
+      ESSAI: ${{ github.workspace }}/_banc
+      RANGER: ${{ contains(github.event.head_commit.message, '[lumière seule]') && 'carte-ile-essai' || 'carte-ile' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('settings.gradle', 'build.gradle', 'gradle.properties', 'gradle/*.gradle', 'modules/*/build.gradle') }}
+          restore-keys: gradle-
+
+      - uses: actions/cache@v4
+        with:
+          path: modules/*/build/libs
+          key: jars-${{ github.sha }}
+          restore-keys: jars-
+
+      - name: Fabriquer les mods modifiés (banc compris)
+        timeout-minutes: 75
+        run: python outils/sans_secrets.py python outils/construire.py --si-change
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: _banc/libraries
+          key: mohist-libs-${{ hashFiles('serveur/mohist.sha256') }}
+
+      - name: Mohist et la carte
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$ESSAI"
+          JAR=$(cut -d' ' -f3 serveur/mohist.sha256)
+          gh release download base-serveur --pattern "$JAR" --dir "$ESSAI" --clobber
+          (cd "$ESSAI" && sha256sum -c "$GITHUB_WORKSPACE/serveur/mohist.sha256")
+          gh release download carte-ile --pattern "carte_ile.zip" --output carte_ile.zip --clobber
+
+      # le serveur fait tourner du code d'autres auteurs : aucun jeton dans son environnement
+      - name: Lumière de toute l'île
+        timeout-minutes: 60
+        run: python outils/sans_secrets.py python outils/ile/eclairer.py "$ESSAI" carte_ile.zip
+
+      - name: Ranger la carte éclairée
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$RANGER" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$RANGER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Nouvelle carte (essai de la lumière)" --notes "Copie d'essai de la Release carte-ile, lumière calculée d'avance."
+          gh release upload "$RANGER" carte_ile.zip --clobber
+
+      # le lot de commandes joué sur la vraie île, comme le fera la bascule ; échoue si une commande est refusée (l'archive n'est pas modifiée)
+      - name: Essai des commandes de la carte
+        timeout-minutes: 30
+        run: python outils/sans_secrets.py python outils/ile/jouer_lot.py "$ESSAI" carte_ile.zip --rapport essai_lot.txt
+
+      - name: Rapport des commandes
+        if: always()
+        run: test -f essai_lot.txt && head -200 essai_lot.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Journal du serveur
+        if: always()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: lumiere-journal
+          path: _banc/console_lumiere.log
+          retention-days: 7
+          if-no-files-found: ignore

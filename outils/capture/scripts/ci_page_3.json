@@ -1,0 +1,386 @@
+{
+ "_lisez_moi": "Photos de l'île pour la page du propriétaire (26/12), prises aux points de vue des ci_ile_*.json, partie 3 sur 4.",
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1284.5 76.08 1336.5 235 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    235,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_autos"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 295.5 132.00 -584.5 90 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_caverne"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -340.5 91.00 205.5 90 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_archives"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -371.6 91.00 154.5 272 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    272,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_serveurs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -346.4 97.00 156.6 260 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    260,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_armurerie_allee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -353.5 85.00 171.5 40 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    40,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_commandement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 276.4 140.00 -607.4 142 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    142,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_directeur"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -354.6 97.00 211.5 125 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    125,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_infirmerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1524.4 76.98 -1057.0 30 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    30,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "prison_archives"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1569.5 80.98 -1111.5 90 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "prison_aile_a"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1097.6 131.08 1237.5 262 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    262,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "chateau_chateau_logis"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1321.5 81.00 1185.5 266 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    266,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_radio_centrale_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -165.5 79.00 1279.5 275 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    275,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_ville_hopital_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1560.5 76.98 -1160.0 180 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "prison_chapelle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1135.5 81.98 1451.5 0 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_fetes_salle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1322.5 71.00 239.4 180 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_cafe"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -98.4 76.00 -881.0 230 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    230,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "aerodrome_remise_pompiers"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1827.0 29.08 1706.4 215 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    215,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_paillasses"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -211.1 82.20 -13.7 252 3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -211.1 0 -13.7 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 252 3"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    252,
+    3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_rochers"
+  }
+ ]
+}

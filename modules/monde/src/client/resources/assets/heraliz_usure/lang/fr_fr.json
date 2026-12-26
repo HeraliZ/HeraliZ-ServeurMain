@@ -148,7 +148,7 @@
   "heraliz_usure.atelier.en_attente": "Ton objet de l'atelier de réparation t'attend : fais de la place dans ton inventaire.",
   "heraliz_usure.atelier.rendu": "Ton objet de l'atelier de réparation est revenu dans ton inventaire.",
   "gui.heraliz_usure.atelier.titre": "Réparation",
-  "gui.heraliz_usure.atelier.utilisations": "%s / %s utilisation(s)",
+  "gui.heraliz_usure.atelier.utilisations": "Utilisations : %s / %s",
   "gui.heraliz_usure.atelier.objet": "Objet à réparer",
   "gui.heraliz_usure.atelier.max": "En rouge : ne se répare plus (max %s → %s)",
   "gui.heraliz_usure.atelier.max_stable": "En rouge : ne se répare plus (max %s)",
@@ -161,6 +161,5 @@
   "gui.heraliz_usure.atelier.code.6": "Cet objet ne se répare pas avec un kit.",
   "gui.heraliz_usure.atelier.code.7": "Plus aucune réparation possible.",
   "gui.heraliz_usure.atelier.reparer": "Réparer",
-  "gui.heraliz_usure.atelier.annuler": "Annuler",
   "gui.heraliz_usure.atelier.inventaire": "Inventaire"
 }

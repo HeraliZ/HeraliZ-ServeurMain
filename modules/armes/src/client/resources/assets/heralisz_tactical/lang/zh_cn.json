@@ -43,8 +43,6 @@
 
   "item.heralisz_tactical.flash_shield": "闪光盾",
 
-  "heralisz_tactical.block.smith_table.name": "锻造台",
-  "heralisz_tactical.block.smith_table.desc": "锻造大赛冠军",
   "heralisz_tactical.type.melee.name": "近战武器",
   "heralisz_tactical.type.consumable.name": "消耗品",
   "heralisz_tactical.type.throwable.name": "投掷武器",
@@ -106,7 +104,6 @@
   "subtitle.heralisz_tactical.entity.grenade.m67.explode": "M67 手雷爆炸",
   "subtitle.heralisz_tactical.entity.grenade.rgn.explode": "RGN 手雷爆炸",
   "subtitle.heralisz_tactical.entity.grenade.smoke.start": "烟雾弹启动",
-  "subtitle.heralisz_tactical.entity.grenade.smoke.loop": "烟雾弹释放",
   "subtitle.heralisz_tactical.entity.grenade.smoke.end": "烟雾弹消散",
   "subtitle.heralisz_tactical.player.ring": "*耳鸣*"
 }

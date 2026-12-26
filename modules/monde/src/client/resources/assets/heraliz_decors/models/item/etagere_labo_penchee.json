@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/etagere_labo_penchee",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.833,
+    -2.906,
+    -0.142
+   ],
+   "scale": [
+    0.417,
+    0.417,
+    0.417
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.732,
+    -0.821,
+    -0.224
+   ],
+   "scale": [
+    0.222,
+    0.222,
+    0.222
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.463,
+    -3.641,
+    0.449
+   ],
+   "scale": [
+    0.445,
+    0.445,
+    0.445
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.444,
+    0.048,
+    0.853
+   ],
+   "scale": [
+    0.259,
+    0.259,
+    0.259
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.444,
+    0.048,
+    0.853
+   ],
+   "scale": [
+    0.259,
+    0.259,
+    0.259
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.712,
+    -0.508,
+    1.469
+   ],
+   "scale": [
+    0.306,
+    0.306,
+    0.306
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.712,
+    -0.508,
+    1.469
+   ],
+   "scale": [
+    0.306,
+    0.306,
+    0.306
+   ]
+  }
+ }
+}

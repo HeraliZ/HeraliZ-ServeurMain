@@ -54,8 +54,5 @@
   "heraliz_ping.reglages.noms.toujours": "Always",
   "heraliz_ping.reglages.noms.besoin": "When useful",
   "heraliz_ping.reglages.fleches": "Arrows at the screen edge",
-  "heraliz_ping.reglages.max": "Pings shown at most",
-  "heraliz_ping.reglages.legende": "The 6 pings",
-  "heraliz_ping.reglages.touche": "Key: %s",
-  "heraliz_ping.reglages.termine": "Done"
+  "heraliz_ping.reglages.max": "Pings shown at most"
 }

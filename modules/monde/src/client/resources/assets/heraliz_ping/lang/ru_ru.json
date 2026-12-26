@@ -54,8 +54,5 @@
   "heraliz_ping.reglages.noms.toujours": "Всегда",
   "heraliz_ping.reglages.noms.besoin": "Когда нужно",
   "heraliz_ping.reglages.fleches": "Стрелки у края экрана",
-  "heraliz_ping.reglages.max": "Максимум меток на экране",
-  "heraliz_ping.reglages.legende": "6 меток",
-  "heraliz_ping.reglages.touche": "Клавиша: %s",
-  "heraliz_ping.reglages.termine": "Готово"
+  "heraliz_ping.reglages.max": "Максимум меток на экране"
 }

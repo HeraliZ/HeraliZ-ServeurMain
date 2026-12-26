@@ -20,8 +20,8 @@ import net.minecraft.core.BlockPos;
  * (DEEP_SKIRT trick), so collision never depends on the skirt depth.
  */
 public final class PieceGeometry {
-    /** Solids in building px and their bounds {minX, minY, minZ, maxX, maxY, maxZ}. */
-    public record Entry(List<Prism> solids, double[] bounds) {
+    /** Solids in building px, their bounds {minX, minY, minZ, maxX, maxY, maxZ} and their slanted edges ({@link GlisseBiais#bords}). */
+    public record Entry(List<Prism> solids, double[] bounds, double[] biais) {
     }
 
     /** Everything solids depend on: the origin is left out (solids are relative to it). */
@@ -88,7 +88,7 @@ public final class PieceGeometry {
             Arrays.fill(skirt, (byte) 1);
         }
         List<Prism> solids = List.copyOf(PieceSolids.solids(key, k.state, k.variant, skirt));
-        return new Entry(solids, PieceSolids.boundsPx(solids));
+        return new Entry(solids, PieceSolids.boundsPx(solids), GlisseBiais.bords(solids));
     }
 
     public static void clear() {

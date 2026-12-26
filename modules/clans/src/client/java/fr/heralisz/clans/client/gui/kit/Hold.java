@@ -77,7 +77,7 @@ public class Hold extends AbstractWidget {
         }
         boolean hover = active && isHovered;
         int fill = !active ? Ui.argb(0xFFFFFF, 4) : Ui.argb(couleur, hover ? 26 : 12);
-        int edge = !active ? Ui.argb(0xFFFFFF, 20) : Ui.argb(couleur, hover ? 200 : 110);
+        int edge = !active ? Ui.argb(0xFFFFFF, 34) : Ui.argb(couleur, hover ? 220 : 130);
         Ui.soft(g, x, y, w, h, fill);
         Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, edge);
         if (p > 0) {
@@ -85,11 +85,11 @@ public class Hold extends AbstractWidget {
             g.fill(x + 1, y + h - 2, x + 1 + Math.round((w - 2) * p), y + h - 1, Ui.argb(couleur, 240));
         }
         Font font = Minecraft.getInstance().font;
-        int text = !active ? Ui.argb(0xFFFFFF, 70) : Ui.argb(Ui.mix(couleur, 0xFFFFFF, hover || p > 0 ? 0.6f : 0.25f), 255);
+        int text = !active ? Ui.argb(Ui.MUTED, 190) : Ui.argb(Ui.mix(couleur, 0xFFFFFF, hover || p > 0 ? 0.6f : 0.25f), 255);
         // libelle tenu dans le bouton : espacement resserre, puis coupe avec « … »
         String label = getMessage().getString();
         float esp = Ui.spacingFit(font, label, Ui.BOLD, 1.2f, 0.4f, w - 10);
-        Ui.spacedCentered(g, font, Ui.spacedEllipsis(font, label, Ui.BOLD, esp, w - 10), Ui.BOLD, x + w / 2f, y + (h - 8) / 2f, text, esp);
+        Ui.spacedCentered(g, font, Ui.spacedEllipsis(font, label, Ui.BOLD, esp, w - 10), Ui.BOLD, x + w / 2f, y + h / 2f - Ui.milieu(11f), text, esp);
     }
 
     @Override

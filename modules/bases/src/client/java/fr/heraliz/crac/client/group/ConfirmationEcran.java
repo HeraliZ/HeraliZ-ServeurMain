@@ -48,7 +48,7 @@ public class ConfirmationEcran extends EcranGroupe {
     protected void rendu(GuiGraphics g, float mx, float my, float pt) {
         this.fond(g);
         this.panneau(g, this.danger ? ROUGE : ACCENT);
-        capsCentre(g, this.font, Component.translatable("crac.gui.confirm").getString(), MINI_GRAS, this.x0 + W / 2, this.y0 + 14 - 4.21F, 0.8F, a(ATTENUE, 255));
+        capsCentre(g, this.font, Component.translatable("crac.gui.confirm").getString(), MINI_GRAS, this.x0 + W / 2, this.y0 + 14 - 2.21F, 0.8F, a(ATTENUE, 255));
         float y = this.y0 + 26;
         for (FormattedCharSequence line : this.lines) {
             float w = this.font.width(line);

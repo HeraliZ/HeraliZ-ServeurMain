@@ -1,0 +1,13 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles/etagere_vetements_tombee.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ }
+}

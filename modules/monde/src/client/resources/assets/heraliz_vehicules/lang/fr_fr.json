@@ -18,5 +18,8 @@
   "heraliz_vehicules.coffre.refus.a_terre": "Impossible d'ouvrir un coffre à terre.",
   "heraliz_vehicules.coffre.refus.match": "Impossible d'ouvrir le coffre d'un véhicule en match.",
   "heraliz_vehicules.coffre.refus.roule": "Le véhicule doit être arrêté pour ouvrir son coffre.",
-  "heraliz_vehicules.coffre.refus.loin": "Trop loin du véhicule."
+  "heraliz_vehicules.coffre.refus.loin": "Trop loin du véhicule.",
+  "heraliz_vehicules.bord.kmh": "km/h",
+  "heraliz_vehicules.bord.moteur_coupe": "Moteur coupé",
+  "heraliz_vehicules.bord.reservoir_vide": "Réservoir vide"
 }

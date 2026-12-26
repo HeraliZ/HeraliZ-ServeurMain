@@ -66,6 +66,13 @@ public final class HeralizLoot {
         return ORDRE;
     }
     static final List<RegistryObject<Block>> COFFRES = new ArrayList<>();
+    /** Meubles de la nouvelle île que l'on peut fouiller (24/12) : {@link MeubleFouillable}. */
+    private static final List<RegistryObject<MeubleFouillable>> MEUBLES = new ArrayList<>();
+
+    /** Meubles à fouiller enregistrés (client/ModelesMeubles leur met le modèle du meuble de décor). */
+    public static List<RegistryObject<MeubleFouillable>> meubles() {
+        return MEUBLES;
+    }
 
     static {
         JsonArray liste = lire("conteneurs.json");
@@ -86,13 +93,18 @@ public final class HeralizLoot {
             RegistryObject<Block> bloc = BLOCS.register(nom, () -> new ConteneurBlock(proprietes(matiere), boites, nom));
             ORDRE.add(OBJETS.register(nom, () -> new BlockItem(bloc.get(), new Item.Properties())));
         }
+        int meubles = MeubleFouillable.lire(lireObjet("meubles_fouillables.json"), (nom, fabrique) -> {
+            RegistryObject<MeubleFouillable> bloc = BLOCS.register(nom, fabrique);
+            MEUBLES.add(bloc);
+            ORDRE.add(OBJETS.register(nom, () -> new BlockItem(bloc.get(), new Item.Properties())));
+        });
         TypeCoffre.charger();
         for (TypeCoffre t : TypeCoffre.TOUS.values()) {
             RegistryObject<Block> bloc = BLOCS.register(t.nom, () -> new CoffreBlock(proprietes("metal").strength(-1f, 3600000f), t));
             COFFRES.add(bloc);
             ORDRE.add(OBJETS.register(t.nom, () -> new CoffreItem(bloc.get(), new Item.Properties())));
         }
-        LOG.info("{} conteneurs de loot, {} coffres T7", liste.size(), TypeCoffre.TOUS.size());
+        LOG.info("{} conteneurs de loot, {} meubles à fouiller, {} coffres T7", liste.size(), meubles, TypeCoffre.TOUS.size());
     }
 
     /** Bloc invisible des objets sur plusieurs blocs. */
@@ -140,7 +152,7 @@ public final class HeralizLoot {
         Parties.client(MODID, "fr.heraliz.loot.client.PartieClient", bus);
     }
 
-    private static BlockBehaviour.Properties proprietes(String matiere) {
+    static BlockBehaviour.Properties proprietes(String matiere) {
         BlockBehaviour.Properties p = BlockBehaviour.Properties.of().strength(2.0f, 6.0f).noOcclusion();
         return switch (matiere) {
             case "metal" -> p.sound(SoundType.METAL).mapColor(MapColor.METAL);
@@ -151,15 +163,23 @@ public final class HeralizLoot {
     }
 
     private static JsonArray lire(String fichier) {
+        return ressource(fichier) instanceof JsonArray a ? a : new JsonArray();
+    }
+
+    private static JsonObject lireObjet(String fichier) {
+        return ressource(fichier) instanceof JsonObject o ? o : new JsonObject();
+    }
+
+    private static JsonElement ressource(String fichier) {
         try (InputStream in = HeralizLoot.class.getResourceAsStream("/assets/" + MODID + "/" + fichier)) {
             if (in == null) {
                 LOG.error("{} introuvable", fichier);
-                return new JsonArray();
+                return null;
             }
-            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonArray();
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
         } catch (Exception ex) {
             LOG.error("{} illisible", fichier, ex);
-            return new JsonArray();
+            return null;
         }
     }
 }

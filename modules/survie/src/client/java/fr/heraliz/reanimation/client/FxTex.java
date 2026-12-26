@@ -7,7 +7,6 @@ final class FxTex {
    static final ResourceLocation BEAM = fx("beam");
    static final ResourceLocation SWIRL = fx("swirl");
    static final ResourceLocation HOLOGRAM = fx("hologram");
-   static final ResourceLocation SHADOW = fx("shadow");
    static final ResourceLocation PORTAL = fx("portal");
    static final ResourceLocation[] SIGIL = new ResourceLocation[]{fx("sigil_0"), fx("sigil_1"), fx("sigil_2"), fx("sigil_3")};
    static final ResourceLocation SHOCK = fx("shock");
@@ -19,8 +18,6 @@ final class FxTex {
    static final ResourceLocation CARDS = prop("cards");
    static final ResourceLocation JOKER = prop("joker");
    static final ResourceLocation ICE = prop("ice");
-   static final ResourceLocation CRYSTAL = prop("crystal");
-   static final ResourceLocation GIFT = prop("gift");
    static final ResourceLocation CANDY = prop("candy");
    static final ResourceLocation SNOW = prop("snow");
    static final ResourceLocation HAT = prop("hat");

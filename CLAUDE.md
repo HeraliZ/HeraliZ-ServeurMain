@@ -47,12 +47,12 @@ Les modules (dossier → mods qu'il contient) :
 |---|---|
 | `noyau` | heraliz_noyau : état du joueur, règles du combat, kit d'interface |
 | `armes` | heraliz_tactique (+ LR Tactical, GPL) : TaCZ, mêlée, soins, grenades, camos |
-| `equipement` | heraliz_armory, heraliz_composants : armures, combinaisons, composants |
+| `equipement` | heraliz_armory, heraliz_composants : armures (24/12, choix du propriétaire : dix tenues complètes de 8 pièces, toutes différentes, deux par rareté de Commun à Légendaire, aucune Unique ; les treize autres retirées, identifiants gardés : `outils/donnees/objets_retires.json` « tenues » et `SetDef.RETIREES`, à tenir à jour ensemble, puis relancer `outils/loot_armes.py` et `outils/marchands.py`), combinaisons, composants |
 | `sacs` | backpacked (Backpacked de MrCrayfish, LGPL) |
 | `loot` | heraliz_loot : conteneurs, rotation, raretés |
 | `bunker` | heralisz_bunker (+ HBM Modernized, GPL) : portes, cartes d'accès, salles à carte |
 | `monde` | heralisz_utils (+ carte, corps, ping, usure, véhicules), heraliz_decors, heraliz_extraction, airstrike |
-| `recolte` | heraliz_recolte : arbres à abattre, gisements de pierre et de métal, hache-pioche de survie (barème : `serveur/config/heraliz_recolte/recolte.json`) |
+| `recolte` | heraliz_recolte : tous les arbres modelés de l'île se coupent et repoussent à une autre place, à moins de 10 blocs de la leur (`serveur/arbres/Ailleurs` ; `rayon`, `rayon_max`, `ecart_troncs`, `marge_base` de `recolte.json`), jamais contre une base ni devant un joueur ; `/recolte arbres retablir` et `/wipe tout` remettent la forêt d'origine (données `heraliz_arbres.dat`, aucun parcours de tous les arbres), gisements de pierre et de métal, hache-pioche de survie (barème : `serveur/config/heraliz_recolte/recolte.json`) |
 | `survie` | reanimation : joueurs à terre, réanimation, exécutions |
 | `clans` | heraliz_clansetbases (clans, hérals, saison, territoires) |
 | `bases` | crac : bases des clans façon Rust |
@@ -72,6 +72,8 @@ Les mods qui contiennent du code d'autres auteurs (sacs, bunker, armes, emotes, 
 leurs licences ne doivent pas s'appliquer à notre code.
 
 - Un module dépend d'un autre par `compileOnly project(path: ':<module>', configuration: 'devComplet')`.
+- Pièges déjà payés (24/12) : pas de données du monde principal pendant le chargement d'un tronçon (`overworld()` est nul au tout premier démarrage : à faire au premier tick) ;
+  dans une commande, jamais un mot fixe et un argument du même nom côte à côte (`/warp nom` avalait `/warp <nom>`, qui n'a jamais marché).
 - Le compilateur interdit à `commun` de voir `client` ou `serveur` (méthode : `docs/METHODE_CLIENT_SERVEUR.md`).
 - Une classe avec de la logique est coupée en `X` (commun) + `XServeur` ; on la crée par son type ou son usine, jamais
   par `new X(...)`.
@@ -92,12 +94,23 @@ Ce que tout le serveur partage :
   pendant et entre les ticks ; `diag/profil-<date>.txt`, noms lisibles par `outils/diag_noms.py` et le workflow « Lenteurs
   du serveur », qui peut aussi le lancer), rapports de blocage automatiques ; guide : `docs/GUIDE.md` section 10.
 
+Enregistrement de la carte (24/12) : `TronconEnAttenteMixin` et `TronconEntierMixin` empêchent qu'un tronçon relu pendant son
+écriture soit enregistré coupé (défaut de Minecraft 1.20.1 ; au pire, un trou dans la carte). Ne jamais les retirer ; essai :
+`ci_allers_retours.json`, compteur dans `/diag etat`.
+
 Côté serveur, un objet de mod sans effet sur les blocs est jugé par WorldGuard comme une main vide
 (`serveur/interactions/ClicObjetBukkit`) : sans ça, portes, nourriture et soins étaient refusés en visant un bloc.
 
 Le noyau porte aussi les règles du combat : déconnexion en combat = mort, commandes refusées en combat, à terre et sur
 la carte (`serveur/defaultconfigs/heraliz_noyau-server.toml`), pas de tir à terre, et le kit d'interface « style
 clan » (`fr.heraliz.noyau.client.kit`). Ces classes sont lues par réflexion par d'autres mods : **ne jamais les renommer**.
+
+## La nouvelle île (`outils/ile`, 24/12)
+
+La carte de loot est écrite par des programmes et refabriquée par GitHub (`ile.yml`, Release `carte-ile`) : jamais de retouche à la main dans le monde.
+Vue d'ensemble : `ARCHITECTURE.md` section 7 ; règles et goûts : `outils/ile/LISEZMOI.md`. À chaque version livrée, recopier dans le mod les tracés de
+`pour_le_mod.tar.gz` (lignes de route, rails), toujours AVANT de lancer des photos : sinon trottoirs et lignes manquent par endroits. Après un nouveau meuble : `python modules/loot/outils/meubles_fouillables.py`. Plus aucun arbre en blocs de
+feuilles, ni damier, ni toit orange, bleu ou vert (refusés par le propriétaire).
 
 ## Événements et points de saison
 
@@ -127,11 +140,60 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   `modules/capture` jamais livré, scripts `outils/capture/scripts/`). Serveur d'essai local seulement : sans AuthMe, lancer
   avec `-Dheraliz.essai.sansAuthme=true` ET `server-ip=127.0.0.1` (jamais sur le Ptero).
 
+## Goûts du propriétaire (visuel)
+
+- Armures (24/12) : réalistes, façon DayZ, jamais futuristes ni chevaliers ; près du corps, couleurs franches, le regard du joueur visible, une
+  histoire par tenue (police, ranger, neige…). Montrer chaque pièce séparée, puis la tenue portée, à côté de celle d'aujourd'hui. Le Titan ne
+  revient pas.
+  Style validé le 24/12 à 20 h sur Citadin et Ours (`maquettes/armures_24dec/planches/essai_deux_tenues.jpg`) : pixels à la taille de la peau, couleurs franches,
+  un signe reconnaissable par tenue, la rareté lue à la carrure ; les huit autres suivent ce modèle.
+- Skins d'armes (24/12) : propres comme dans CS ou Call of Duty, jamais de morceau en 3D autour de l'arme ou du sac. Une idée par skin,
+  des zones calmes, canon, poignée et petites pièces en métal (`seconde()`). Méthode : `docs/SKINS_PROTEGES.md`, collection :
+  `maquettes/skins_24dec`. Les skins de couteaux lui conviennent.
+- Interface pendant le jeu (24/12, 19 h) : rester dans la direction artistique de Minecraft (« un truc MC, avec les cœurs »), en pixels ; la craie
+  (`dayzhotbar.client.JaugeArt`) et les styles trop modernes ne lui plaisent plus pour la vie et la nourriture. Choisi en images (24/12, 19 h 15) :
+  cœurs et boîtes de conserve en pixels avec le chiffre au bout, barre d'objets façon Minecraft, carte M « vue du ciel » avec contour rouge des zones
+  interdites à la construction, les deux bunkers jamais montrés sur la carte. Arbres : feuilles ajourées, vraies branches.
+- ClashWar (24/12, 19 h 30) : arènes et salle d'accueil « assez simples mais propres » : un plan compris en dix secondes, peu d'objets, trois ou quatre
+  matières par lieu, sols nets, lumière égale ; les quatre arènes et la salle d'accueil sont validées en images. Jamais de sable ni de gravier au-dessus du vide.
+- Forêts (26/12) : nouveaux feuillages validés partout (branches visibles, ciel à travers, neige posée sur les branches), et des bosquets de fourrés entre les
+  arbres pour casser les longues lignes de tir (« qu'on se fasse pas tirer dessus à l'autre bout de la map ») : en forêt, jamais une vue libre sur toute la portée.
+  Les 17 fourrés (`heraliz_decors:arbre_…`, figés, validés en images le 26/12) sont écrits par `modules/monde/outils/rue/sousbois.py` : ils cachent un joueur, joueurs, zombies et balles les
+  traversent ; coût mesuré à part par `ci_foret_fourres.json`.
+- Outils en main : grands à l'écran, tenus à deux mains, sous le panneau de quête (`GestesOutils`, généré par
+  `modules/recolte/outils/outils_v2/gestes.py`).
+
 ## Performances (priorité)
 
+- **Zéro lag** (condition du propriétaire, 24/12) : une nouveauté visuelle ne va en ligne que si elle ne fait perdre aucune image par
+  seconde. Le prouver dans le vrai jeu, sur la même machine : option `avant_apres` de `outils/jeu_essai.py` (`ci_fluidite.json`, étapes
+  `mesurer`), avec son témoin (`ci_fluidite_temoin.json` : les machines de GitHub varient de 25 %, et le ciel ou la météo changent d'un
+  passage à l'autre) ; pour un interrupteur, alterner dans la même partie (`ci_arbres.json`). La brume est tirée au sort par le serveur : `jeu_essai.py` la fixe
+  (`brume leger 0`), sinon deux parties ne se comparent pas.
 - Rien ne tourne pour rien : un système sans travail sort tout de suite de son tick (exemple : ClashWar hors tournoi).
 - Pas d'allocation par tick dans les boucles chaudes ; pas de parcours de tous les joueurs ou entités à chaque tick.
 - Ce qui peut être une donnée (loot, prix, zones, réglages) va dans un fichier rechargeable plutôt que dans le code.
-- Conteneurs de loot allégés : `modules/loot/src/client/resources/assets/heraliz_loot/lod/conteneurs_lod.txt` est écrit par
-  `python modules/loot/outils/lod_props.py --installer`, jamais à la main ; à relancer après tout changement d'un modèle
-  de conteneur (`python outils/verifier.py loot` le signale ; sinon le jeu garde ce modèle moins allégé).
+- Armes TaCZ (24/12) : le modèle de chaque arme est mis à plat une fois et gardé (`fr.heralisz.camo.client.maillage`), et l'animation
+  de rotation des joueurs armés n'est plus relancée à chaque image (`FonduRotation`). Retour au dessin de TaCZ sans nouvelle version :
+  `[affichage] dessin_armes = "ORIGINE"` puis `/recharger armes` (tout le monde), `/dessinarmes origine` (un joueur). Icône de HUD
+  immobile : `FormesGardees` du noyau, jamais retracée à chaque image.
+- **Bloc à beaucoup d'états** (24/12) : WorldEdit garde une entrée par état ET par valeur de chaque propriété. Une seule propriété de 2 821 valeurs (`heralisz_utils:corps`)
+  occupait 1,9 Go en permanence sur le serveur. Au-delà d'une cinquantaine de valeurs, couper en petites propriétés (`CorpsBlock` : 15 × 14 × 14).
+  Même chose pour les grands arbres (`Arbre.COUPURE` : `case` + `dizaine` au-delà de 50 cases) : changer cette écriture oblige à livrer le mod et l'île refabriquée ensemble.
+- **Vue des joueurs** : tout le monde voit à 6 tronçons (Mohist annonce le `view-distance` du `server.properties`, et le profil Performance demande 6), même si le serveur en prépare 8.
+  Passer à 8 coûte environ 16 % par image (`ci_vue_6_8.json`) : réglage prêt, `vue_joueurs` de `heraliz_distances-server.toml`, 0 tant que le propriétaire n'a pas choisi.
+- **Jamais un calque invisible sur tout l'écran** (24/12) : la vignette de Minecraft éteinte (`VignetteUtile`), une page vide d'ApricityUI (`PageVide`, mod des véhicules) et l'image
+  des contours d'entités (`ContoursUtiles`) repeignaient quatre écrans pour rien à chaque image : un quart du temps. Pour chercher : étape « decoupe » de Capture (`ci_decoupe.json`),
+  qui compte les écrans peints par chaque élément ; pour prouver : étape « comparer » (0 point différent).
+- Le ciel est peint **après** le terrain, seulement là où il se voit (`Ciel.apresLeTerrain`), et les routes lisses avant les blocs qu'elles recouvrent : ne pas revenir en arrière.
+- **Images trouées** (feuilles, grillages, rideaux : `cutout`) : chaque point plein ou vide, jamais entre 0,1 et 0,5 d'opacité. Embeddium dessine
+  un point dès 0,1 : les points à moitié vides sortent pleins et noirs en jeu alors que nos aperçus les montraient vides (24/12, forêt).
+- **Lumière lissée** (occlusion ambiante) allumée dans les trois profils depuis le 24/12 : 0 image perdue en 15 endroits (`ci_lumiere_douce.json`) ;
+  sans elle, des carrés de lumière partout dans les pièces.
+- **Beaucoup de petits modèles** : les regrouper en un fichier (arbres : 7 400 modèles dans `arbres.bin`, lus en 10 ms au lieu de 2 à 6 s au lancement).
+- Arbres de la carte (24/12) : branches (`fr.heralisz.utils.ambiance.Branches`) et feuilles ajourées (`Feuillage`) sont choisies par bloc
+  quand un morceau de carte se construit, jamais à chaque image. Sans nouvelle version : `/arbres anciens` (un joueur), `arbres_nouveaux
+  = false` de `heraliz_affichage-server.toml` (tout le monde ; seul ce fichier-là, avec `meubles_legers`, est envoyé aux joueurs : `ReglagesGardes`). `RegleBranche.java` et `Touffes.java` ont leur jumeau dans
+  `maquettes/visuel_24dec/outils/paysage/` (`regle_branches.py`, `touffes24.py`) : les changer ensemble.
+- Conteneurs de loot (24/12) : les 246 sont des modèles de 10 à 134 faces (184 599 → 15 559 en tout), écrits par `modules/monde/outils/rue2/`
+  (`fabriquer_rue2.py`, un fichier `conteneurs_N.py` par lot), jamais à la main. Après un changement : `python modules/loot/outils/meubles_fouillables.py`.

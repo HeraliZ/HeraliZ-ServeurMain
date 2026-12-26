@@ -1,0 +1,200 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "#devant"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    8,
+    16
+   ],
+   "shade": false,
+   "faces": {
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#dessous",
+     "cullface": "down"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#dessus"
+    },
+    "west": {
+     "uv": [
+      0,
+      8,
+      16,
+      16
+     ],
+     "texture": "#devant",
+     "cullface": "west"
+    },
+    "north": {
+     "uv": [
+      0,
+      8,
+      16,
+      16
+     ],
+     "texture": "#devant",
+     "cullface": "north"
+    },
+    "south": {
+     "uv": [
+      0,
+      8,
+      16,
+      16
+     ],
+     "texture": "#dessous",
+     "cullface": "south"
+    },
+    "east": {
+     "uv": [
+      0,
+      8,
+      16,
+      16
+     ],
+     "texture": "#dessous",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    8,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "uv": [
+      8,
+      0,
+      16,
+      16
+     ],
+     "texture": "#dessus",
+     "cullface": "up"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      8
+     ],
+     "texture": "#devant"
+    },
+    "north": {
+     "uv": [
+      16,
+      0,
+      8,
+      8
+     ],
+     "texture": "#cote",
+     "cullface": "north"
+    },
+    "south": {
+     "uv": [
+      8,
+      0,
+      16,
+      8
+     ],
+     "texture": "#dessous",
+     "cullface": "south"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      8
+     ],
+     "texture": "#dessous",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    8,
+    8
+   ],
+   "to": [
+    8,
+    16,
+    16
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      8,
+      8,
+      16
+     ],
+     "texture": "#dessus",
+     "cullface": "up"
+    },
+    "north": {
+     "uv": [
+      8,
+      0,
+      16,
+      8
+     ],
+     "texture": "#devant"
+    },
+    "west": {
+     "uv": [
+      8,
+      0,
+      16,
+      8
+     ],
+     "texture": "#cote",
+     "cullface": "west"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ],
+     "texture": "#dessous",
+     "cullface": "south"
+    }
+   }
+  }
+ ]
+}

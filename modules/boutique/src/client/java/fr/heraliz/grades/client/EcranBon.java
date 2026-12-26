@@ -26,6 +26,7 @@ import java.util.Locale;
  * Éditeur des bons (2.5.0, op seulement ; style des écrans de clan, canevas 640 x 360) : à gauche l'aperçu, le nom, la
  * couleur et la rareté ; à droite les effets du bon et l'ajout d'un effet ; « Créer le bon » demande au serveur, qui
  * revérifie tout (droit, valeurs) et met le bon dans l'inventaire. Textes posés au point près (règle du texte net).
+ * <p>23/12 : un seul panneau (il y en avait deux sous un titre posé dans le vide), titre et croix de la charte, bouton doré.
  */
 public final class EcranBon extends Screen {
     private static final int[] PALETTE = {0xFFFFFF, 0xE8C36A, 0xFFC23A, 0xF2B83A, 0xE39B5E, 0xFF6B6B, 0xFF3333,
@@ -108,7 +109,7 @@ public final class EcranBon extends Screen {
     // ------------------------------------------------------------------ mise en page
     @Override
     protected void init() {
-        Echelle.forcer(this);
+        Echelle.forcerPlein(this, 612, 344);
         ox = (width - 640) / 2;
         oy = (height - 360) / 2;
         int l = ox + 20, r = ox + 270, top = oy + 54;
@@ -138,7 +139,7 @@ public final class EcranBon extends Screen {
         // droite : effets du bon
         for (int i = 0; i < effets.size(); i++) {
             int idx = i;
-            addRenderableWidget(new HzButton(r + 300, top + 24 + i * 16, 38, 12, Component.literal(t("retirer")), Ui.DANGER, () -> {
+            addRenderableWidget(new HzButton(r + 296, top + 24 + i * 16, 38, 12, Component.literal(t("retirer")), Ui.DANGER, () -> {
                 effets.remove(idx);
                 rebuildWidgets();
             }).look(HzButton.Look.LINK).danger());
@@ -146,7 +147,7 @@ public final class EcranBon extends Screen {
         // ajout d'un effet
         for (int i = 0; i < TYPES.length; i++) {
             Bon.Type ty = TYPES[i];
-            HzButton b = new HzButton(r + 12 + i * 65, top + 168, 62, 14, Component.literal(t("type." + ty.id())), Ui.OR, () -> {
+            HzButton b = new HzButton(r + 12 + i * 66, top + 168, 62, 14, Component.literal(t("type." + ty.id())), Ui.OR, () -> {
                 if (type != ty) {
                     type = ty;
                     nombre = "";
@@ -195,7 +196,7 @@ public final class EcranBon extends Screen {
         }
         HzButton ajouter = addRenderableWidget(new HzButton(r + 266, fy, 72, 16, Component.literal(t("ajouter")), Ui.OR, this::ajouter));
         ajouter.active = effets.size() < Bon.MAX_EFFETS;
-        addRenderableWidget(new HzButton(r + 12, top + 258, 326, 20, Component.literal(t("creer")), couleurAffichee(), this::creer)
+        addRenderableWidget(new HzButton(r + 12, top + 258, 326, 20, Component.literal(t("creer")), Ui.OR, this::creer)
                 .look(HzButton.Look.PRIMARY));
     }
 
@@ -254,6 +255,11 @@ public final class EcranBon extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
+        if (b == 0 && Ui.surCroix(mx, my, ox + 620 - 22, oy + 12 + 8)) {
+            SonsUi.clic(0.6F);
+            onClose();
+            return true;
+        }
         int l = ox + 20, top = oy + 54;
         for (int i = 0; i < PALETTE.length; i++) {
             int sx = l + 86 + (i % 7) * 16, sy = top + 110 + (i / 7) * 9;
@@ -319,14 +325,15 @@ public final class EcranBon extends Screen {
         Ui.fond(g, width, height);
         int l = ox + 20, r = ox + 270, top = oy + 54;
 
-        // en-tête
-        Component titre = Ui.lit(t("titre").toUpperCase(Locale.ROOT), Ui.BOLD);
-        texte(g, titre, ox + 20, oy + 24, Ui.TEXT);
-        Ui.spaced(g, f, t("sous_titre"), Ui.SMALL, ox + 20 + f.width(titre) + 12, oy + 26, Ui.argb(Ui.MUTED, 255), 1.0f);
-        Ui.hairline(g, ox + 20, ox + 620, oy + 44, 0xFFFFFF, 60, false, true);
+        // panneau, en-tête, trait entre les deux colonnes
+        Ui.glass(g, ox + 20, oy + 12, 600, 332);
+        Ui.titre(g, f, t("titre"), l + 12, oy + 21);
+        Ui.spaced(g, f, t("sous_titre"), Ui.SMALL, l + 12, oy + 40, Ui.argb(Ui.MUTED, 255), 0.8f);
+        Ui.croix(g, f, ox + 620 - 22, oy + 20, Ui.surCroix(mx, my, ox + 620 - 22, oy + 20));
+        Ui.hairline(g, l + 12, ox + 608, oy + 55, 0xFFFFFF, 40, false, true);
+        g.fill(ox + 265, top + 12, ox + 266, top + 278, Ui.argb(0xFFFFFF, 18));
 
         // gauche
-        Ui.glass(g, l, top, 240, 286);
         Ui.section(g, f, t("apercu"), l + 12, top + 10, 216);
         ItemStack st = apercu();
         Ui.soft(g, l + 12, top + 24, 22, 22, Ui.argb(0xFFFFFF, 10));
@@ -349,20 +356,18 @@ public final class EcranBon extends Screen {
             else if (mx >= sx && mx < sx + 14 && my >= sy && my < sy + 7) Ui.softOutline(g, sx, sy, 14, 7, Ui.argb(0xFFFFFF, 90));
         }
         Ui.section(g, f, t("rarete"), l + 12, top + 140, 216);
-        texte(g, Ui.lit(t("aide_op"), Ui.SMALL), l + 12, top + 250, Ui.FAINT);
-        texte(g, Ui.lit(t("aide_modele"), Ui.SMALL), l + 12, top + 262, Ui.FAINT);
+        texte(g, Ui.lit(t("aide_modele"), Ui.SMALL), l + 12, top + 265, Ui.MUTED);
 
         // droite
-        Ui.glass(g, r, top, 350, 286);
         Ui.section(g, f, t("effets", effets.size(), Bon.MAX_EFFETS), r + 12, top + 10, 326);
-        if (effets.isEmpty()) texte(g, Ui.lit(t("aucun_effet"), Ui.SMALL), r + 14, top + 28, Ui.FAINT);
+        if (effets.isEmpty()) texte(g, Ui.lit(t("aucun_effet"), Ui.FONT), r + 12, top + 28, Ui.MUTED);
         for (int i = 0; i < effets.size(); i++) {
             Bon.Effet e = effets.get(i);
             int y = top + 24 + i * 16;
-            Ui.soft(g, r + 10, y - 2, 330, 15, Ui.argb(0xFFFFFF, i % 2 == 0 ? 8 : 4));
+            Ui.soft(g, r + 12, y - 2, 326, 15, Ui.argb(0xFFFFFF, i % 2 == 0 ? 8 : 4));
             String ligne = Bon.texteEffet(e).getString();
             if (e.type() == Bon.Type.COMMANDE) ligne = "/" + e.valeur();
-            texte(g, Ui.lit(Ui.ellipsis(f, ligne, Ui.FONT, 276), Ui.FONT), r + 16, y + 1, Ui.TEXT);
+            texte(g, Ui.lit(Ui.ellipsis(f, ligne, Ui.FONT, 274), Ui.FONT), r + 18, y + 1, Ui.TEXT);
         }
         Ui.section(g, f, t("ajouter_effet"), r + 12, top + 156, 326);
         String aide = switch (type) {

@@ -11,8 +11,11 @@ Règles (demande du propriétaire du 21/10, façon Rust) :
   - maisons isolées (campagne, routes) : les conteneurs sont regroupés en maisons (à moins de MAISON blocs les uns des
     autres), cercle de la maison plus MARGE_MAISON ;
   - zones à effets (gaz, radiation, froid de HeraliZ Décors) : leur contour, bord compris, plus MARGE_EFFET ;
-  - tout le haut de la carte (la neige) : un rectangle du bord nord jusqu'au bas de la zone « froid », plus MARGE_EFFET ;
+  - tout le haut de la carte (la neige), seulement avec --neige-rectangle (ancienne carte) : un rectangle du bord nord jusqu'au
+    bas de la zone « froid », plus MARGE_EFFET ; sur la nouvelle île (24/12), l'Arctique est une île à part : son contour suffit ;
   - la voie du train : RAIL blocs de chaque côté des rails ; la plateforme pétrolière : RAYON_PETROLE blocs au moins.
+Nouvelle île (24/12) : lancé par outils/ile/jeu.py (« produire »), qui donne en plus l'emprise exacte de chaque bâtiment (même
+sans butin), les chaussées et trottoirs (ROUTE blocs de chaque côté) et les zones d'extraction (EXTRACTION blocs autour).
 
 Options :
   --pack <dossier>     zones de loot du pack de données de la carte (…/data/heraliz_loot/zones) ; défaut : la copie v3
@@ -20,6 +23,7 @@ Options :
   --effets <json>      data/heraliz_zones.json du monde (zones à effets) ; défaut : celui de la copie v3
   --fond <dossier>     fond de la carte du monde (carte.json et tuiles) ; défaut : celui du mod HeraliZ Utils
   --reseau <json>      voie du train (défaut : train/reseau_v2.json de HeraliZ Utils)
+  --neige-rectangle oui   interdit tout le nord de la carte (ancienne carte)
   --sortie <dossier>   où écrire carte_zones_construction.png, zones_construction.json et rapport.md
                        (défaut : livraison/zones_construction)
 
@@ -41,8 +45,11 @@ PACK_V3 = DEPOT / "monde/HeraliZ/datapacks/heraliz_carte/data/heraliz_loot/zones
 EFFETS_V3 = DEPOT / "monde/HeraliZ/data/heraliz_zones.json"
 
 GRANDES = {"valmont", "tcherno", "marbois", "belcourt", "port", "mirage", "clairval", "gaz", "aerodrome", "silo", "base_sentinelle",
-           "prison", "arctique", "radio"}
-MAISONS = {"campagne", "routes"}
+           "prison", "arctique", "radio", "vertigny"}
+MAISONS = {"campagne", "routes", "plages"}
+# hameaux de la nouvelle île (outils/ile/plan.py) ; ceux de l'ancienne carte s'appelaient v_0, v_1…
+VILLAGES = {"valdoree", "saint_aubert", "les_etangs", "rochebrune", "fontclaire", "montoire", "la_combe", "pont_rouge", "bois_noir", "lavandou",
+            "hautecol", "rive_est", "camping"}
 # marges réduites le 21/10 (« laisser plus de zone dispo pour build ») : 150 / 60 / 60 / 30 / 40 avant ; depuis la
 # version 3 (21/10), formes qui suivent les bâtiments : est interdit tout point à moins de la marge du conteneur de loot le
 # plus proche du lieu (plus de grands cercles : une île ou un champ sans loot au bord d'une ville reste constructible)
@@ -57,6 +64,20 @@ RAYON_PETROLE = 150
 # voie du train (réseau de la nouvelle carte, HeraliZ Utils) : bande interdite de part et d'autre des rails
 RAIL = 20
 RESEAU = DEPOT / "modules/monde/src/commun/resources/assets/heralisz_utils/train/reseau_v2.json"
+# nouvelle île (24/12) : une base ne barre ni une route (chaussée et trottoirs, plus ROUTE blocs) ni une zone d'extraction
+ROUTE = 4
+EXTRACTION = 24
+
+# lieux que la carte M ne montre pas : leur cercle n'est ni dessiné ni envoyé aux joueurs (24/12, décision du propriétaire). « montrer_bunkers » de
+# heralisz_utils-server.toml les montre, avec ce nom
+SECRETS = {"bunker_bois": "Bunker des Bois", "bunker_pic": "Bunker du Pic"}
+# image de la carte M (zones_construction_carte.png) : libre, trait fin (maisons isolées, routes, rails, extractions : de près seulement), grand lieu,
+# case interdite à cause d'un lieu secret seulement
+LIBRE, FIN, GRAND, SECRET = 0, 85, 170, 255
+# un conteneur ou un mur à moins de tant de blocs d'un lieu secret est à lui, même rangé dans un autre lieu (loot de l'aérodrome, « campagne »). Pour un grand
+# lieu, plus loin encore : sa large marge dessinerait un gros rond collé au bunker, et le cercle de l'aérodrome va jusqu'au Pic
+CHEZ_SECRET = 6
+VOISIN_MINI = 40
 
 COULEUR = {"grande": (230, 60, 60), "petit": (240, 140, 40), "village": (240, 200, 60), "maison": (200, 120, 230),
            "effet": (90, 200, 230), "neige": (210, 230, 255), "rail": (235, 235, 235)}
@@ -106,8 +127,19 @@ def reduire(pts, pas=4):
     return sorted(vus.values())
 
 
-def calculer(lieux, effets):
+def points_des_emprises(emprises, pas=4):
+    """{lieu: [(x0, z0, x1, z1)]} -> {lieu: [(x, z)]} : un point tous les `pas` blocs dans chaque bâtiment, bords compris."""
+    out = {}
+    for lieu, l in (emprises or {}).items():
+        out[lieu] = [(x, z) for x0, z0, x1, z1 in l for x in sorted({*range(x0, x1 + 1, pas), x1}) for z in sorted({*range(z0, z1 + 1, pas), z1})]
+    return out
+
+
+def calculer(lieux, effets, emprises=None, neige_rectangle=False):
+    """emprises : {lieu: [(x0, z0, x1, z1)]}, tous les bâtiments posés (nouvelle île) : comptés comme des conteneurs."""
     cercles = []
+    for nom, pts in points_des_emprises(emprises).items():
+        lieux = dict(lieux, **{nom: list(lieux.get(nom, [])) + pts})
     for nom, pts in lieux.items():
         if nom in MAISONS:
             for k, g in enumerate(maisons(pts)):
@@ -115,10 +147,10 @@ def calculer(lieux, effets):
                 cercles.append({"nom": "%s_%d" % (nom, k), "genre": "maison", "x": x, "z": z, "rayon": r,
                                 "marge": MARGE_MAISON, "points": reduire(g)})
         else:
-            genre = "grande" if nom in GRANDES else "village" if nom.startswith("v_") else "petit"
+            genre = "grande" if nom in GRANDES else "village" if nom.startswith("v_") or nom in VILLAGES else "petit"
             marge = {"grande": MARGE_GRANDE, "village": MARGE_VILLAGE, "petit": MARGE_PETIT}[genre]
             x, z, r = cercle(pts, marge)
-            if nom == "petrole":
+            if nom in ("petrole", "plateforme"):
                 # la plateforme dépasse de loin ses quelques conteneurs : un vrai cercle
                 cercles.append({"nom": nom, "genre": genre, "x": x, "z": z, "rayon": max(r, RAYON_PETROLE),
                                 "marge": RAYON_PETROLE, "points": [[x, z]]})
@@ -130,7 +162,7 @@ def calculer(lieux, effets):
     for e in effets.get("zones", []):
         polys.append({"nom": e["nom"], "genre": e["genre"], "points": e["points"],
                       "marge": int(e.get("bord", 0)) + MARGE_EFFET})
-        if e["genre"] == "froid":
+        if e["genre"] == "froid" and neige_rectangle:
             bas = max(p[1] for p in e["points"]) + int(e.get("bord", 0)) + MARGE_EFFET
             nord = bas if nord is None else max(nord, bas)
     return cercles, polys, nord
@@ -175,8 +207,8 @@ def couche_lieux(x0, z0, w, h, pas, cercles, genres=None):
     return np.array(img) > 0
 
 
-def masque(x0, z0, w, h, pas, cercles, polys, nord, rails=()):
-    """Grille de cases (pas blocs) : vrai là où l'on ne construit pas."""
+def masque(x0, z0, w, h, pas, cercles, polys, nord, rails=(), extractions=(), routes=None):
+    """Grille de cases (pas blocs) : vrai là où l'on ne construit pas. extractions : [(x, z)] ; routes : grille déjà faite (h, w)."""
     xs = x0 + pas * (np.arange(w) + 0.5)
     zs = z0 + pas * (np.arange(h) + 0.5)
     X, Z = np.meshgrid(xs, zs)
@@ -199,12 +231,114 @@ def masque(x0, z0, w, h, pas, cercles, polys, nord, rails=()):
         pts = [((x - x0) / pas, (z - z0) / pas) for x, z in rails]
         dr.line(pts + pts[:1], fill=255, width=max(1, int(2 * RAIL / pas)), joint="curve")
         m |= np.array(img) > 0
+    for x, z in extractions:
+        m |= (X - x) ** 2 + (Z - z) ** 2 <= EXTRACTION ** 2
+    if routes is not None:
+        m |= routes
     return m
+
+
+def sans_secrets(cercles):
+    """Les lieux que la carte M peut montrer : sans les secrets, ni les points des autres lieux qui tombent chez eux."""
+    chez = [p for c in cercles if c["nom"] in SECRETS for p in c["points"]]
+    if not chez:
+        return cercles
+    chez, out = np.array(chez), []
+    for c in cercles:
+        if c["nom"] in SECRETS:
+            continue
+        p = np.array(c["points"])
+        loin = np.abs(p[:, None] - chez[None]).max(2).min(1) > (CHEZ_SECRET if c["genre"] == "maison" else VOISIN_MINI)
+        if loin.any():
+            out.append(dict(c, points=p[loin].tolist()))
+    return out
+
+
+def voisins(secret, ouverts):
+    """Grands lieux dont la marge touche ce lieu secret ou ses abords (le rond que regarde outils/bunkers_caches.py dépasse du bâti) : [{nom, marge, distance, points}],
+    les points d'où part leur contour, le plus proche d'abord."""
+    chez, out = np.array(secret["points"]), []
+    for c in ouverts:
+        if c["genre"] == "maison":
+            continue
+        p = np.array(c["points"])
+        d = np.hypot(p[:, None, 0] - chez[None, :, 0], p[:, None, 1] - chez[None, :, 1]).min(1)
+        ordre = [i for i in np.argsort(d) if d[i] <= c["marge"] + 60]
+        if ordre:
+            out.append({"nom": c["nom"], "marge": c["marge"], "distance": int(d[ordre[0]]), "points": p[ordre].tolist()})
+    return out
+
+
+def enclave(n, cases):
+    """Taille du trou qu'un lieu secret laisse dans le voile rouge des grands lieux s'il y est enfermé : moins de huit fois ce que le lieu occupe, et au moins un quart
+    du lieu dedans (un interstice entre deux ronds voisins ne dit rien) ; sinon 0."""
+    im = Image.fromarray(np.where(n == GRAND, 255, 0).astype(np.uint8)).copy()        # copie : sinon en lecture seule, le remplissage se perd sans erreur
+    cases = sorted({(int(i), int(j)) for i, j in cases})
+    for c in cases:
+        if im.getpixel(c) == 0:
+            ImageDraw.floodfill(im, c, 128)
+            t = int((np.array(im) == 128).sum())
+            if t < 8 * len(cases) and sum(im.getpixel(q) == 128 for q in cases) * 4 >= len(cases):
+                return t
+            im = im.point(lambda v: 64 if v == 128 else v)
+    return 0
+
+
+def niveaux(x0, z0, pas, m, cercles, polys, nord, rails=(), extractions=(), routes=None):
+    """Ce que la carte M montre du masque m, case par case. Calculé sans les lieux secrets (et non en effaçant leur contour) : une route qui passe chez eux
+    reste entière, rien ne trahit l'endroit."""
+    h, w = m.shape
+    ouverts = sans_secrets(cercles)
+    sans = masque(x0, z0, w, h, pas, ouverts, polys, nord, rails, extractions, routes)
+    grand = masque(x0, z0, w, h, pas, [c for c in ouverts if c["genre"] != "maison"], polys, nord)
+    n = np.zeros(m.shape, np.uint8)
+    n[sans] = FIN
+    n[grand] = GRAND
+    n[m & ~sans] = SECRET
+    if (sans & ~m).any():
+        raise SystemExit("[zones_construction] la carte M interdirait plus que le serveur")
+    for c in cercles:
+        if c["nom"] in SECRETS:
+            for v in voisins(c, ouverts):
+                if v["distance"] <= v["marge"]:
+                    print("[zones_construction] %s : le contour de « %s » passe sur lui, depuis un vrai voisin à %d blocs (%s) : rien ne le trahit" % (SECRETS[c["nom"]], v["nom"], v["distance"], v["points"][0]))
+            trou = enclave(n, [((x - x0) // pas, (z - z0) // pas) for x, z in c["points"]])
+            if trou:
+                raise SystemExit("[zones_construction] %s : trou de %d cases dans le voile rouge des grands lieux, il le trahirait sur la carte M" % (SECRETS[c["nom"]], trou))
+    return n
+
+
+def ecrire(sortie, x0, z0, pas, m, cercles, polys, nord, rails, extractions=(), route=0, routes=None):
+    """zones_construction.json et son masque (1 point = pas blocs, blanc = interdit), tels que CRac les lit ; à côté, l'image de la carte M (niveaux)."""
+    Image.fromarray(niveaux(x0, z0, pas, m, cercles, polys, nord, rails, extractions, routes)).save(sortie / "zones_construction_carte.png", optimize=True)
+    Image.fromarray((m * 255).astype(np.uint8)).save(sortie / "zones_construction_masque.png", optimize=True)
+    cercles_json = [{k: c[k] for k in ("nom", "genre", "x", "z", "rayon", "marge")} for c in cercles]
+    donnees = {"version": 2, "masque": "zones_construction_masque.png", "carte": "zones_construction_carte.png",
+               "secrets": [{"nom": SECRETS[c["nom"]], "x": c["x"], "z": c["z"], "voisins": voisins(c, sans_secrets(cercles))} for c in cercles if c["nom"] in SECRETS], "x0": x0, "z0": z0, "pas": pas, "nord_z": nord, "rail": RAIL, "rails": [[round(x), round(z)] for x, z in rails], "lieux": cercles_json,
+               "polygones": [{"nom": p["nom"], "genre": p["genre"], "points": p["points"], "marge": p["marge"]} for p in polys]}
+    if route:
+        donnees["route"] = route
+    if len(extractions):
+        donnees["extraction"], donnees["extractions"] = EXTRACTION, [[round(x), round(z)] for x, z in extractions]
+    (sortie / "zones_construction.json").write_text(json.dumps(donnees, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def produire(sortie, pack, effets, rails, emprises, extractions, routes, bordure, pas=4):
+    """Nouvelle île (outils/ile/jeu.py) : calcule et écrit le masque. routes(x0, z0, w, h, pas) -> grille des routes déjà élargies de ROUTE. Rend (masque, x0, z0, pas)."""
+    sortie = Path(sortie)
+    sortie.mkdir(parents=True, exist_ok=True)
+    cercles, polys, nord = calculer(lire_lieux(pack), effets, emprises)
+    x0, z0, x1, z1 = bordure
+    w, h = (x1 - x0) // pas, (z1 - z0) // pas
+    grille = routes(x0, z0, w, h, pas)
+    m = masque(x0, z0, w, h, pas, cercles, polys, nord, rails, extractions, grille)
+    ecrire(sortie, x0, z0, pas, m, cercles, polys, nord, rails, extractions, ROUTE, grille)
+    return m, x0, z0, pas, cercles
 
 
 def main(argv):
     o = {"pack": str(PACK_V3), "effets": str(EFFETS_V3), "fond": str(ec.FOND_MOD), "reseau": str(RESEAU),
-         "sortie": str(DEPOT / "livraison/zones_construction")}
+         "sortie": str(DEPOT / "livraison/zones_construction"), "neige-rectangle": "non"}
     i = 0
     while i < len(argv):
         k = argv[i].lstrip("-")
@@ -216,7 +350,7 @@ def main(argv):
     sortie.mkdir(parents=True, exist_ok=True)
     lieux = lire_lieux(o["pack"])
     effets = json.loads(Path(o["effets"]).read_text(encoding="utf-8")) if Path(o["effets"]).is_file() else {"zones": []}
-    cercles, polys, nord = calculer(lieux, effets)
+    cercles, polys, nord = calculer(lieux, effets, neige_rectangle=o["neige-rectangle"] == "oui")
     rails = lire_rails(o["reseau"])
 
     fond = ec.Fond(o["fond"])
@@ -288,12 +422,7 @@ def main(argv):
                      ("Plateforme pétrolière : rayon %d" % RAYON_PETROLE, COULEUR["petit"])])
     ec.enregistrer(img, sortie / "carte_zones_construction.png")
 
-    # masque pour le mod (1 point = pas blocs, blanc = interdit), depuis le coin nord-ouest de la bordure
-    Image.fromarray((m * 255).astype(np.uint8)).save(sortie / "zones_construction_masque.png", optimize=True)
-    cercles_json = [{k: c[k] for k in ("nom", "genre", "x", "z", "rayon", "marge")} for c in cercles]
-    donnees = {"version": 2, "masque": "zones_construction_masque.png", "x0": x0, "z0": z0, "pas": pas, "nord_z": nord, "rail": RAIL, "rails": [[round(x), round(z)] for x, z in rails], "lieux": cercles_json,
-               "polygones": [{"nom": p["nom"], "genre": p["genre"], "points": p["points"], "marge": p["marge"]} for p in polys]}
-    (sortie / "zones_construction.json").write_text(json.dumps(donnees, ensure_ascii=False, indent=1), encoding="utf-8")
+    ecrire(sortie, x0, z0, pas, m, cercles, polys, nord, rails)
     compte = {g: sum(1 for c in cercles if c["genre"] == g) for g in COULEUR}
     r = ["# Zones où l'on ne construit pas", "",
          "Bordure : %s. Interdit : %.0f %% de la carte (mer comprise)%s." % (b, part, "" if terre is None else

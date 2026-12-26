@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles/chemin_cables"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles/chemin_cables",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles/chemin_cables",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles/chemin_cables",
+   "y": 270
+  }
+ }
+}

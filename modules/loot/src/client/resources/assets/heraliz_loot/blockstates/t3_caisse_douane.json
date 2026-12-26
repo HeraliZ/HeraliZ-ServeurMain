@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_caisse_douane"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_caisse_douane"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_caisse_douane"
+   "model": "heraliz_loot:block/conteneurs/t3_caisse_douane"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_caisse_douane"
+   "model": "heraliz_loot:block/conteneurs/t3_caisse_douane",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_caisse_douane",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_caisse_douane",
+   "y": 270
   }
  }
 }

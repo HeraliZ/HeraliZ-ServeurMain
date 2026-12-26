@@ -50,6 +50,17 @@ public final class Echelle {
         appliquer(ecran, pourPanneau(largeur, hauteur));
     }
 
+    /**
+     * Ecran qui remplit presque tout le canevas (boutique, bons...), 23/12 : la plus grande echelle, par quarts, ou {@code largeur}
+     * x {@code hauteur} unites tiennent en entier dans la fenetre. {@link #forcer(Screen)} accepte une fenetre de 600 x 340
+     * unites : a 1366 x 768 ou 1800 x 1020, ces ecrans-la depassaient des bords.
+     */
+    public static void forcerPlein(Screen ecran, int largeur, int hauteur) {
+        Window w = Minecraft.getInstance().getWindow();
+        double s = Math.min(w.getWidth() / (double) largeur, w.getHeight() / (double) hauteur);
+        appliquer(ecran, Math.max(1.0, Math.min(8.0, Math.floor(s * 4.0) / 4.0)));
+    }
+
     /** Echelle d'un ecran panneau (voir {@link #forcer(Screen, int, int)}), par quarts (18/11 ; avant : par demis). */
     public static double pourPanneau(int largeur, int hauteur) {
         Window w = Minecraft.getInstance().getWindow();

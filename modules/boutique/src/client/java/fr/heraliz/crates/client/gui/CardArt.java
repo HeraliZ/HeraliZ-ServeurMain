@@ -43,10 +43,6 @@ public final class CardArt {
         g.fill(x + w, y + 1, x + w + 1, y + h - 1, argb);
     }
 
-    /** Petites capitales et textes fins des cartes (DM Sans 6,5). */
-    public static final net.minecraft.resources.ResourceLocation MINI = fr.heraliz.crates.HeralizCrates.id("ui_mini"),
-            MINI_GRAS = fr.heraliz.crates.HeralizCrates.id("ui_mini_bold");
-
     /** Objet centre en (cx, cy), de px pixels de cote. */
     public static void item(GuiGraphics g, ItemStack stack, float cx, float cy, float px) {
         if (stack.isEmpty()) return;
@@ -56,11 +52,6 @@ public final class CardArt {
         g.pose().scale(s, s, 1);
         g.renderItem(stack, 0, 0);
         g.pose().popPose();
-    }
-
-    public static boolean french() {
-        String code = Minecraft.getInstance().getLanguageManager().getSelected();
-        return code != null && code.startsWith("fr");
     }
 
     /**

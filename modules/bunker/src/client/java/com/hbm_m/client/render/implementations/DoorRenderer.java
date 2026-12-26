@@ -335,7 +335,7 @@ public class DoorRenderer extends AbstractPartBasedRenderer<DoorBlockEntity, Bak
       }
 
       String basePath = doorDecl.getBlockId().getPath();
-      return new ResourceLocation("heralisz_bunker", "block/doors/" + basePath + (selection.isLegacy() ? "_old" : ""));
+      return new ResourceLocation("heralisz_bunker", "block/doors/" + basePath);
    }
 
    private void renderWithVBO(

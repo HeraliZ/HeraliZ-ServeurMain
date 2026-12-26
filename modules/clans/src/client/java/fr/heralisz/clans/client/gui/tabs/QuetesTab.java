@@ -1,19 +1,21 @@
 package fr.heralisz.clans.client.gui.tabs;
 
-import fr.heralisz.clans.client.gui.kit.Icons;
+import fr.heralisz.clans.client.ClientClans;
 import fr.heralisz.clans.client.gui.kit.Ui;
 import fr.heralisz.clans.model.QueteEtat;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Quetes : « QUOTIDIENNES · reinitialisation dans 7 h 12 » (3 cartes) puis « HEBDOMADAIRES · 3 j 4 h » (2 cartes).
- * Carte = titre, barre 3 px accent, « 37 / 100 », recompense attenuee ; terminee = coche + carte eteinte (50 %).
+ * Quetes (refait le 23/12) : « QUOTIDIENNES » puis « HEBDOMADAIRES », avec a droite le temps avant les suivantes. Les cartes
+ * remplissent la ligne (3 le jour, 2 la semaine) : pictogramme de ce qu'il faut faire, titre, jauge animee, « 37 / 100 », et la
+ * recompense en clair : XP du clan et herals de la banque. Terminee = carte verte avec une coche (avant : eteinte a 50 %).
  */
 public final class QuetesTab extends Tab {
-    private static final int CARTE_H = 62;
+    private static final int CARTE_H = 84, ECART = 8;
 
     @Override
     protected void construire() {
@@ -21,55 +23,69 @@ public final class QuetesTab extends Tab {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        int cw = (w - 16) / 3;
-        int y1 = y;
-        entete(g, tr("quete.quotidiennes"), s.resetJourMs(), y1);
-        cartes(g, s.quetesJour(), y1 + 14, cw, mouseX, mouseY);
-        int y2 = y1 + 14 + CARTE_H + 18;
-        entete(g, tr("quete.hebdomadaires"), s.resetSemaineMs(), y2);
-        cartes(g, s.quetesSemaine(), y2 + 14, cw, mouseX, mouseY);
+        section(g, tr("quete.quotidiennes"), s.resetJourMs(), y);
+        cartes(g, s.quetesJour(), "jour", y + 13);
+        int y2 = y + 13 + CARTE_H + 16;
+        section(g, tr("quete.hebdomadaires"), s.resetSemaineMs(), y2);
+        cartes(g, s.quetesSemaine(), "semaine", y2 + 13);
         // 18/11 : plus de note « les quêtes se valident toutes seules » sous les cartes
     }
 
-    private void entete(GuiGraphics g, String titre, long resetMs, int yy) {
-        Ui.spaced(g, font, titre, Ui.SMALL, x, yy, Ui.argb(Ui.MUTED, 255), 1.0f);
-        int tw = (int) Ui.spacedWidth(font, titre.toUpperCase(java.util.Locale.ROOT), Ui.SMALL, 1.0f);
-        String reset = "·  " + tr("quete.reset_dans", Ui.duree(resetMs));
-        g.drawString(font, Ui.lit(reset, Ui.SMALL), x + tw + 8, yy, Ui.argb(Ui.FAINT, 255), false);
-        int rw = font.width(Ui.lit(reset, Ui.SMALL));
-        Ui.hairline(g, x + tw + 8 + rw + 8, x + w, yy + 4, 0xFFFFFF, 40, false, true);
+    private void section(GuiGraphics g, String titre, long resetMs, int yy) {
+        float cy = yy + 3.5f;
+        float tw = Ui.caps(g, font, titre, x, cy, Ui.MUTED, 1.0f, -1);
+        float rw = Ui.texte(g, font, Ui.tr(Ui.SMALL, "quete.reset_dans", Ui.duree(ClientClans.reste(resetMs))), Ui.SMALL, x + w, cy, Ui.argb(Ui.TEXT, 255), 1);
+        Pictogrammes.dessiner(g, Pictogrammes.HORLOGE, x + w - rw - 13, cy - 5, 10, Ui.argb(Ui.MUTED, 255));
+        Ui.hairline(g, x + (int) tw + 8, x + w - (int) rw - 20, yy + 4, 0xFFFFFF, 34, false, true);
     }
 
-    private void cartes(GuiGraphics g, List<QueteEtat> quetes, int yy, int cw, int mouseX, int mouseY) {
+    private void cartes(GuiGraphics g, List<QueteEtat> quetes, String cle, int yy) {
         if (quetes.isEmpty()) {
-            g.drawString(font, Ui.tr(Ui.SMALL, "gui.quetes.aucune"), x, yy + 4, Ui.argb(Ui.FAINT, 255), false);
+            Ui.vide(g, font, Pictogrammes.LISTE, tr("gui.quetes.aucune"), null, x + w / 2f, yy + CARTE_H / 2f, w);
             return;
         }
-        for (int i = 0; i < Math.min(3, quetes.size()); i++) {
-            carte(g, quetes.get(i), x + i * (cw + 8), yy, cw, mouseX, mouseY);
+        int n = Math.min(3, quetes.size());
+        for (int i = 0; i < n; i++) {
+            int cx = x + (w + ECART) * i / n;
+            carte(g, quetes.get(i), cle + i, cx, yy, x + (w + ECART) * (i + 1) / n - ECART - cx);
         }
     }
 
-    private void carte(GuiGraphics g, QueteEtat q, int cx, int cy, int cw, int mouseX, int mouseY) {
+    private static int picto(QueteEtat.Type t) {
+        return switch (t) {
+            case KILL_ZOMBIES, KILL_BOSS -> Pictogrammes.CRANE;
+            case KILL_JOUEURS -> Pictogrammes.VISEUR;
+            case LOOT_OUVERTS -> Pictogrammes.COFFRE;
+            case TEMPS_JEU_MIN -> Pictogrammes.HORLOGE;
+            case DEGATS -> Pictogrammes.ECLAIR;
+            case CAPTURES, TENIR_ZONE_MIN -> Pictogrammes.DRAPEAU;
+            case RAVITAILLEMENTS -> Pictogrammes.CADEAU;
+            case DEPOTS_BANQUE -> Pictogrammes.PIECE;
+            case DISTANCE_M -> Pictogrammes.REPERE;
+        };
+    }
+
+    private void carte(GuiGraphics g, QueteEtat q, String cle, int cx, int cy, int cw) {
         boolean fini = q.terminee;
-        float a = fini ? 0.5f : 1f;
-        boolean hover = !fini && dans(mouseX, mouseY, cx, cy, cw, CARTE_H);
-        Ui.soft(g, cx, cy, cw, CARTE_H, Ui.argb(0xFFFFFF, (int) ((hover ? 12 : 8) * a)));
-        Ui.softOutline(g, cx + 1, cy + 1, cw - 2, CARTE_H - 2, Ui.argb(0xFFFFFF, (int) (16 * a)));
-        if (fini) g.fill(cx, cy, cx + 2, cy + CARTE_H, Ui.argb(Ui.OK, 150));
-        String titre = q.titre(Ui.french());
-        g.drawString(font, Ui.lit(Ui.ellipsis(font, titre, Ui.BOLD, cw - 16 - (fini ? 14 : 0)), Ui.BOLD), cx + 8, cy + 8, Ui.argb(Ui.TEXT, (int) (255 * a)), false);
-        if (fini) Icons.draw(g, Icons.COCHE, cx + cw - 20, cy + 6, 12, Ui.OK, 255);
-        Ui.spaced(g, font, tr(q.type.libelle()), Ui.SMALL, cx + 8, cy + 20, Ui.argb(Ui.FAINT, (int) (255 * a)), 0.6f);
-        Ui.bar(g, cx + 8, cy + 31, cw - 16, 3, fini ? 1 : q.ratio(), fini ? Ui.OK : accent);
-        String prog = Ui.nombre(Math.min(q.progression, q.objectif)) + " / " + Ui.nombre(q.objectif);
-        g.drawString(font, Ui.lit(prog, Ui.BOLD), cx + 8, cy + 39, Ui.argb(Ui.TEXT, (int) (255 * a)), false);
+        int teinte = fini ? Ui.OK : accent;
+        Ui.carte(g, cx, cy, cw, CARTE_H, false);
         if (fini) {
-            Ui.right(g, font, Ui.tr(Ui.SMALL, "quete.terminee"), cx + cw - 8, cy + 40, Ui.argb(Ui.OK, 200));
-        } else {
-            Ui.right(g, font, Ui.lit(Ui.pct(q.ratio() * 100), Ui.SMALL), cx + cw - 8, cy + 40, Ui.argb(Ui.MUTED, 255));
+            Ui.soft(g, cx, cy, cw, CARTE_H, Ui.argb(Ui.OK, 16));
+            Ui.softOutline(g, cx + 1, cy + 1, cw - 2, CARTE_H - 2, Ui.argb(Ui.OK, 110));
         }
-        Component rec = Component.translatable("quete.recompense", Ui.nombre(q.xp), Ui.jetons(q.argent, Ui.SMALL));
-        g.drawString(font, Ui.in(rec, Ui.SMALL), cx + 8, cy + 50, Ui.argb(Ui.MUTED, (int) (255 * a)), false);
+        Ui.ecusson(g, fini ? Pictogrammes.COCHE : picto(q.type), cx + 8, cy + 8, 20, teinte);
+        int max = cw - 36 - 8;
+        Ui.texte(g, font, Ui.ellipsis(font, q.titre(Ui.french()), Ui.BOLD, max), Ui.BOLD, cx + 36, cy + 13, Ui.TEXT);
+        Ui.caps(g, font, Ui.spacedEllipsis(font, tr(q.type.libelle()).toUpperCase(Locale.ROOT), Ui.SMALL, 0.6f, max), cx + 36, cy + 24.5f, Ui.MUTED, 0.6f, -1);
+        ecran.jauge(cle).dessiner(g, cx + 8, cy + 36, cw - 16, 5, fini ? 1 : q.ratio(), teinte);
+        Ui.texte(g, font, Ui.nombre(Math.min(q.progression, q.objectif)) + " / " + Ui.nombre(q.objectif), Ui.BOLD, cx + 8, cy + 51, Ui.TEXT);
+        if (fini) Ui.texte(g, font, Ui.tr(Ui.BOLD, "quete.terminee"), Ui.BOLD, cx + cw - 8, cy + 51, Ui.argb(Ui.OK, 255), 1);
+        else Ui.texte(g, font, Ui.lit(Ui.pct(Math.floor(q.ratio() * 100)), Ui.SMALL), Ui.SMALL, cx + cw - 8, cy + 51, Ui.argb(Ui.MUTED, 255), 1);
+        // recompense : XP du clan, herals versees a la banque
+        Ui.hairline(g, cx + 8, cx + cw - 8, cy + 61, 0xFFFFFF, 24, false, true);
+        float ry = cy + 72.5f;
+        Pictogrammes.dessiner(g, Pictogrammes.HAUT, cx + 8, ry - 4.5f, 9, Ui.argb(teinte, 255));
+        float rw = Ui.texte(g, font, tr("gui.niveau.xp.valeur", "+" + Ui.nombre(q.xp)), Ui.SMALL_GRAS, cx + 19, ry, Ui.TEXT);
+        Ui.texte(g, font, Ui.jetonsSigne(q.argent, Ui.SMALL_GRAS), Ui.SMALL_GRAS, cx + 19 + rw + 12, ry, Ui.argb(Ui.OR, 255), -1);
     }
 }

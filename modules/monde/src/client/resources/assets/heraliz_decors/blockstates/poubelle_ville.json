@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/rue2/poubelle_ville"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/rue2/poubelle_ville",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/rue2/poubelle_ville",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/rue2/poubelle_ville",
+   "y": 270
+  }
+ }
+}

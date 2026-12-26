@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/douche_murale.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    1.13,
+    -3.38,
+    -1.11
+   ],
+   "scale": [
+    0.471,
+    0.471,
+    0.471
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.12,
+    -1.49,
+    0.57
+   ],
+   "scale": [
+    0.202,
+    0.202,
+    0.202
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.25,
+    -3.02,
+    1.14
+   ],
+   "scale": [
+    0.409,
+    0.409,
+    0.409
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.64,
+    -0.9,
+    -1.78
+   ],
+   "scale": [
+    0.264,
+    0.264,
+    0.264
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.72,
+    -2.2,
+    0.46
+   ],
+   "scale": [
+    0.298,
+    0.298,
+    0.298
+   ]
+  }
+ }
+}

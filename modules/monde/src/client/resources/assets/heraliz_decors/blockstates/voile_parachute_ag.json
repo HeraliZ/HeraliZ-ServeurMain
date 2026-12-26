@@ -1,0 +1,778 @@
+{
+ "variants": {
+  "facing=south,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=2": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=6": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=7": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=8": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=9": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=10": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=11": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=12": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=13": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=14": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=15": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=16": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=17": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=18": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=19": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=20": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=21": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=22": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=23": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=24": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=25": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=26": {
+   "model": "heraliz_decors:block/meubles2/voile_parachute_ag_26"
+  },
+  "facing=south,case=27": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=28": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=29": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=30": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=31": {
+   "model": "heraliz_decors:block/meubles2/voile_parachute_ag_31"
+  },
+  "facing=south,case=32": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=33": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=34": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=35": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=36": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=37": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=38": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=39": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=40": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=41": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=42": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=43": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=44": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=45": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=46": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=47": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=48": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=49": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=50": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=51": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=52": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=53": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=54": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=55": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=56": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=57": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=58": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=59": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=60": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=61": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=62": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=63": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=2": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=6": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=7": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=8": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=9": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=10": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=11": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=12": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=13": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=14": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=15": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=16": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=17": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=18": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=19": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=20": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=21": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=22": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=23": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=24": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=25": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=26": {
+   "model": "heraliz_decors:block/meubles2/voile_parachute_ag_26",
+   "y": 90
+  },
+  "facing=west,case=27": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=28": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=29": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=30": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=31": {
+   "model": "heraliz_decors:block/meubles2/voile_parachute_ag_31",
+   "y": 90
+  },
+  "facing=west,case=32": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=33": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=34": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=35": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=36": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=37": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=38": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=39": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=40": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=41": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=42": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=43": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=44": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=45": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=46": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=47": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=48": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=49": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=50": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=51": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=52": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=53": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=54": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=55": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=56": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=57": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=58": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=59": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=60": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=61": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=62": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=63": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=2": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=6": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=7": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=8": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=9": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=10": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=11": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=12": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=13": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=14": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=15": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=16": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=17": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=18": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=19": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=20": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=21": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=22": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=23": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=24": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=25": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=26": {
+   "model": "heraliz_decors:block/meubles2/voile_parachute_ag_26",
+   "y": 180
+  },
+  "facing=north,case=27": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=28": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=29": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=30": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=31": {
+   "model": "heraliz_decors:block/meubles2/voile_parachute_ag_31",
+   "y": 180
+  },
+  "facing=north,case=32": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=33": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=34": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=35": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=36": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=37": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=38": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=39": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=40": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=41": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=42": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=43": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=44": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=45": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=46": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=47": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=48": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=49": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=50": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=51": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=52": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=53": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=54": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=55": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=56": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=57": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=58": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=59": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=60": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=61": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=62": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=63": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=2": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=6": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=7": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=8": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=9": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=10": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=11": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=12": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=13": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=14": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=15": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=16": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=17": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=18": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=19": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=20": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=21": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=22": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=23": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=24": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=25": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=26": {
+   "model": "heraliz_decors:block/meubles2/voile_parachute_ag_26",
+   "y": 270
+  },
+  "facing=east,case=27": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=28": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=29": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=30": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=31": {
+   "model": "heraliz_decors:block/meubles2/voile_parachute_ag_31",
+   "y": 270
+  },
+  "facing=east,case=32": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=33": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=34": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=35": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=36": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=37": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=38": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=39": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=40": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=41": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=42": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=43": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=44": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=45": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=46": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=47": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=48": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=49": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=50": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=51": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=52": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=53": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=54": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=55": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=56": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=57": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=58": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=59": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=60": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=61": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=62": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=63": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  }
+ }
+}

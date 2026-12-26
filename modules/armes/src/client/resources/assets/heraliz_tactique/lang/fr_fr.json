@@ -111,5 +111,17 @@
   "hud.heraliz_tactique.tir.auto": "Auto",
   "hud.heraliz_tactique.tir.semi": "Semi",
   "hud.heraliz_tactique.tir.burst": "Rafale",
-  "heraliz_tactique.mis_de_cote.rendus": "Objets mis de côté rendus : %s."
+  "heraliz_tactique.mis_de_cote.rendus": "Objets mis de côté rendus : %s.",
+  "heraliz_tactique.dessinarmes.serveur": "Dessin des armes : réglage du serveur.",
+  "heraliz_tactique.dessinarmes.origine": "Dessin des armes : d'origine (TaCZ).",
+  "heraliz_tactique.dessinarmes.maillage": "Dessin des armes : gardées en mémoire, placées par le processeur.",
+  "heraliz_tactique.dessinarmes.auto": "Dessin des armes : gardées en mémoire, placées par le plus rapide des deux sur ce PC.",
+  "heraliz_tactique.dessinarmes.carte": "Dessin des armes : gardées en mémoire, placées par la carte graphique.",
+  "heraliz_tactique.dessinarmes.en_carte": "En ce moment : placées par la carte graphique.",
+  "heraliz_tactique.dessinarmes.en_maillage": "En ce moment : placées par le processeur.",
+  "heraliz_tactique.dessinarmes.en_origine_serveur": "Le serveur garde le dessin d'origine pour tout le monde.",
+  "heraliz_tactique.dessinarmes.en_origine": "En ce moment : dessin d'origine.",
+  "heraliz_tactique.dessinarmes.interrompu": "Le jeu s'est arrêté net au dernier essai de la carte graphique. Pour réessayer : /dessinarmes carte",
+  "heraliz_tactique.dessinarmes.impossible": "Cette carte graphique ne sait pas placer les armes : le processeur s'en charge.",
+  "heraliz_tactique.dessinarmes.mesure": "Mesuré sur ce PC, pour 1 000 sommets d'arme : %s µs par la carte graphique, %s µs par le processeur."
 }

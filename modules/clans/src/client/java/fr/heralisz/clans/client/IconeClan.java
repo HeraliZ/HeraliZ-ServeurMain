@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heralisz.clans.HeraliszClans;
 import fr.heralisz.clans.model.ClanSnapshot;
+import fr.heraliz.noyau.client.NomsCarte;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderType;
@@ -48,6 +49,12 @@ public final class IconeClan {
 
     /** Membres de son clan, soi exclu (fil de rendu). */
     private static final Set<UUID> MEMBRES = new HashSet<>();
+
+    static {
+        // 24/12 : le noyau sait ainsi de qui montrer le nom sur la carte de loot (réglage noms_carte)
+        NomsCarte.brancher(MEMBRES::contains);
+    }
+
     /** Recalculé à chaque tick client : il y a quelqu'un à marquer et on n'est pas en match. */
     private static boolean actif;
 
@@ -102,7 +109,7 @@ public final class IconeClan {
         Player j = e.getEntity();
         LocalPlayer moi = mc.player;
         if (moi == null || j == moi || !MEMBRES.contains(j.getUUID())) return;
-        if (j.isSpectator() || !j.isAlive() || j.isInvisibleTo(moi)) return;
+        if (j.isSpectator() || !j.isAlive() || j.isInvisibleTo(moi) || NomsCarte.iconeCachee(j, true)) return;
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
         ps.translate(0.0, j.getBbHeight() + HAUTEUR, 0.0);

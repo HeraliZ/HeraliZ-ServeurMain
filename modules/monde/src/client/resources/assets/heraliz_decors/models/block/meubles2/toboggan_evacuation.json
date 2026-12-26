@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/toboggan_evacuation.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/white_wool"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    3.0,
+    -4.77,
+    2.85
+   ],
+   "scale": [
+    0.165,
+    0.165,
+    0.165
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.56,
+    -1.16,
+    2.38
+   ],
+   "scale": [
+    0.071,
+    0.071,
+    0.071
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.14,
+    -2.35,
+    4.82
+   ],
+   "scale": [
+    0.143,
+    0.143,
+    0.143
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.68,
+    -3.03,
+    -0.76
+   ],
+   "scale": [
+    0.092,
+    0.092,
+    0.092
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.9,
+    -1.71,
+    3.07
+   ],
+   "scale": [
+    0.104,
+    0.104,
+    0.104
+   ]
+  }
+ }
+}

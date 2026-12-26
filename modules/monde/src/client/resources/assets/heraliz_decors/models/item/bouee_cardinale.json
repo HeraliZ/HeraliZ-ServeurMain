@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/bouee_cardinale",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.427,
+    -2.952,
+    -1.512
+   ],
+   "scale": [
+    0.511,
+    0.511,
+    0.511
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.16,
+    -0.685,
+    -0.114
+   ],
+   "scale": [
+    0.235,
+    0.235,
+    0.235
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.321,
+    -3.369,
+    0.228
+   ],
+   "scale": [
+    0.47,
+    0.47,
+    0.47
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.237,
+    -0.015,
+    -0.319
+   ],
+   "scale": [
+    0.288,
+    0.288,
+    0.288
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.237,
+    -0.015,
+    -0.319
+   ],
+   "scale": [
+    0.288,
+    0.288,
+    0.288
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.267,
+    -0.321,
+    0.045
+   ],
+   "scale": [
+    0.324,
+    0.324,
+    0.324
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.267,
+    -0.321,
+    0.045
+   ],
+   "scale": [
+    0.324,
+    0.324,
+    0.324
+   ]
+  }
+ }
+}

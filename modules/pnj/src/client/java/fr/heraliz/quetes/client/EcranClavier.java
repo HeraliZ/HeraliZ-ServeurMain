@@ -15,7 +15,8 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Clavier d'un coffre à code (point de quête « code ») : on tape le code trouvé ailleurs sur la carte (chiffres et
- * lettres, au clavier ou en cliquant), Entrée pour valider. Le serveur vérifie le code.
+ * lettres, au clavier ou en cliquant), Entrée pour valider. Le serveur vérifie le code. 23/12 : titre et croix de la
+ * charte, panneau à la hauteur des touches.
  */
 public final class EcranClavier extends Screen {
     /** Code tapé à sa vraie taille (police 18). */
@@ -39,12 +40,12 @@ public final class EcranClavier extends Screen {
 
     @Override
     protected void init() {
-        Echelle.forcer(this, 200, 214);
+        Echelle.forcer(this, 200, 206);
         pw = 200;
-        ph = 214;
+        ph = 206;
         px = (width - pw) / 2;
         py = (height - ph) / 2;
-        int t = 40, e = 6, x0 = px + (pw - 3 * t - 2 * e) / 2, y0 = py + 66;
+        int t = 40, e = 6, x0 = px + (pw - 3 * t - 2 * e) / 2, y0 = py + 76;
         for (int i = 0; i < 9; i++) {
             String ch = Integer.toString(i + 1);
             addRenderableWidget(new HzButton(x0 + (i % 3) * (t + e), y0 + (i / 3) * (24 + e), t, 24, Component.literal(ch), Ui.ACCENT_NEUTRE,
@@ -68,6 +69,16 @@ public final class EcranClavier extends Screen {
         if (code.isEmpty()) return;
         Reseau.CANAL.sendToServer(new Reseau.Code(point, code));
         onClose();
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int b) {
+        if (b == 0 && Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
+            SonsUi.clic(0.6F);
+            onClose();
+            return true;
+        }
+        return super.mouseClicked(mx, my, b);
     }
 
     @Override
@@ -108,9 +119,9 @@ public final class EcranClavier extends Screen {
         Font f = font;
         Ui.fond(g, width, height);
         Ui.glass(g, px, py, pw, ph, 225);
-        // titre coupé à la largeur qu'il prend en capitales espacées (comme il est dessiné)
-        Ui.spacedCentered(g, f, Ui.ellipsisEspace(f, titre, Ui.SMALL, 0.8f, pw - 20), Ui.SMALL, px + pw / 2f, py + 12, Ui.argb(Ui.MUTED, 255), 0.8f);
-        int cw = pw - 36, cx = px + 18, cy = py + 28;
+        Ui.titre(g, f, Ui.ellipsis(f, titre, Ui.TITRE, pw - 16 - 32), px + 16, py + 9);
+        Ui.croix(g, f, px + pw - 22, py + 8, Ui.surCroix(mx, my, px + pw - 22, py + 8));
+        int cw = 3 * 40 + 2 * 6, cx = px + (pw - cw) / 2, cy = py + 38;
         Ui.soft(g, cx, cy, cw, 26, Ui.argb(0x000000, 120));
         Ui.softOutline(g, cx + 1, cy + 1, cw - 2, 24, Ui.argb(0xFFFFFF, 40));
         String vu = code.isEmpty() ? "_" : code + ((System.currentTimeMillis() / 500) % 2 == 0 ? "_" : " ");

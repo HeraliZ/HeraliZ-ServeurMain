@@ -54,7 +54,7 @@ final class Kit {
         inv.selected = Cerveau.CASE_ARME;
     }
 
-    private static ItemStack arme(RandomSource r) {
+    static ItemStack arme(RandomSource r) {
         List<ResourceLocation> l = armes();
         for (int i = 0; i < 8 && !l.isEmpty(); i++) {
             ItemStack st = GunItemBuilder.create().setId(l.get(r.nextInt(l.size()))).setAmmoCount(30).setAmmoInBarrel(true).build();

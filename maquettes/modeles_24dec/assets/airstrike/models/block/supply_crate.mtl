@@ -1,0 +1,6 @@
+newmtl corps
+map_Kd airstrike:block/supply_crate
+Ka 0 0 0
+newmtl lumiere
+map_Kd airstrike:block/supply_crate
+Ka 1 1 1

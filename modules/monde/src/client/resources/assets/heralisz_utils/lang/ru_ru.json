@@ -435,5 +435,8 @@
   "heralisz_utils.zombies.cmd.zone.inconnue": "Неизвестная зона: %s",
   "heralisz_utils.zombies.cmd.zone.retiree": "Зона %s удалена.",
   "heralisz_utils.train.bagage": "Багаж · %s",
-  "heralisz_utils.train.bagage.aide": "ПКМ: обыскать багаж"
+  "heralisz_utils.train.bagage.aide": "ПКМ: обыскать багаж",
+  "heralisz_utils.arbres.nouveaux": "Деревья: новые (настоящие ветки и сквозная листва).",
+  "heralisz_utils.arbres.anciens": "Деревья: старые (кубы листвы).",
+  "heralisz_utils.arbres.serveur": "Деревья: старые, сервер оставил их для всех."
 }

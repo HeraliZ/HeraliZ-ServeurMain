@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/balancoire",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -4.342,
+    -2.979,
+    1.47
+   ],
+   "scale": [
+    0.32,
+    0.32,
+    0.32
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.483,
+    -0.203,
+    0.0
+   ],
+   "scale": [
+    0.155,
+    0.155,
+    0.155
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    4.966,
+    -2.406,
+    0.0
+   ],
+   "scale": [
+    0.31,
+    0.31,
+    0.31
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -2.296,
+    0.136,
+    1.988
+   ],
+   "scale": [
+    0.203,
+    0.203,
+    0.203
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -2.296,
+    0.136,
+    1.988
+   ],
+   "scale": [
+    0.203,
+    0.203,
+    0.203
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.588,
+    0.226,
+    2.588
+   ],
+   "scale": [
+    0.229,
+    0.229,
+    0.229
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.588,
+    0.226,
+    2.588
+   ],
+   "scale": [
+    0.229,
+    0.229,
+    0.229
+   ]
+  }
+ }
+}

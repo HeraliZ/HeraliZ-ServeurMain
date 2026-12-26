@@ -1,0 +1,59 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/sol_technique",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/sol_technique",
+    "y": 90,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/sol_technique",
+    "y": 180,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/sol_technique",
+    "y": 270,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/sol_technique_2",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/sol_technique_2",
+    "y": 90,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/sol_technique_2",
+    "y": 180,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/sol_technique_2",
+    "y": 270,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/sol_technique_3"
+   },
+   {
+    "model": "heraliz_decors:block/construction/sol_technique_3",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/construction/sol_technique_3",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/sol_technique_3",
+    "y": 270
+   }
+  ]
+ }
+}

@@ -109,14 +109,12 @@ public final class PlanState {
             out.add(bit1 ? Frag.of("crac.rot.hinge_left", "hinge left") : Frag.of("crac.rot.hinge_right", "hinge right"));
             return out;
         }
-        if (kind == PieceKind.DOUBLE_DOORWAY || kind.isWall()) {
-            boolean door = kind == PieceKind.DOUBLE_DOORWAY;
-            out.add(bit0 ? (door ? Frag.of("crac.rot.opens_toward", "Opens toward you") : Frag.of("crac.rot.inside_toward", "Inside toward you"))
-                : (door ? Frag.of("crac.rot.opens_away", "Opens away") : Frag.of("crac.rot.inside_away", "Inside away")));
-            if (bit1) {
-                out.add(Frag.of("crac.rot.mirrored", "mirrored"));
-            }
+        if (kind == PieceKind.DOUBLE_DOORWAY) {
+            out.add(bit0 ? Frag.of("crac.rot.opens_toward", "Opens toward you") : Frag.of("crac.rot.opens_away", "Opens away"));
             return out;
+        }
+        if (kind.isWall()) {
+            return out;   // HeraliZ (23/12) : ses deux faces sont pareilles, rien ne se verrait
         }
         if (kind == PieceKind.TRI_RAMP) {
             int r = Math.floorMod(rot, 6);
@@ -127,7 +125,9 @@ public final class PlanState {
         }
         int q = rot & 3;
         boolean bit2 = (rot & 4) != 0;
-        if (kind == PieceKind.STAIRS_L) {
+        if (kind == PieceKind.HATCH) {
+            out.add(q == 0 ? Frag.of("crac.rot.ladder", "Ladder facing you") : new Frag("crac.rot.turned_cap", "Turned %s\u00b0", q * 90));
+        } else if (kind == PieceKind.STAIRS_L || kind == PieceKind.STAIRS_U || kind == PieceKind.STAIRS_SPIRAL) {
             out.add(q == 0 ? Frag.of("crac.rot.entry_facing", "Entry facing you") : new Frag("crac.rot.turned_cap", "Turned %s\u00b0", q * 90));
             out.add(bit2 ? Frag.of("crac.rot.turns_left", "turns left") : Frag.of("crac.rot.turns_right", "turns right"));
         } else if (kind == PieceKind.RAMP) {

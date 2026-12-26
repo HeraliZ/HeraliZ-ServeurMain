@@ -129,6 +129,11 @@ public class StructureBlock extends BaseEntityBlock {
     @Override
     public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
         if (level.getBlockEntity(pos) instanceof StructureBlockEntity be) {
+            // 24/12 (nouvelle île) : debout sur la couche de sol restée dans la case (bord d'une base sur une pente) : son bruit
+            BlockState sol = be.solVisible();
+            if (sol != null && entity != null && entity.getY() <= pos.getY() + fr.heraliz.noyau.api.Sols.hauteur(sol) + 0.02) {
+                return sol.getSoundType();
+            }
             Tier tier = PieceSounds.tierOf(be.occupants(), pos, entity != null ? entity.position() : null);
             if (tier != null) {
                 return PieceSounds.of(tier);
@@ -182,9 +187,23 @@ public class StructureBlock extends BaseEntityBlock {
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         if (level.getBlockEntity(pos) instanceof StructureBlockEntity be) {
+            if (ctx instanceof net.minecraft.world.phys.shapes.EntityCollisionContext e && e.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile p
+                && p.getType() == Balle.TYPE) {
+                return be.contreUneBalle(level);   // on tire entre des barreaux (23/12, comme dans Rust)
+            }
             return be.avecObjets(level, false);   // gardée (StructureBlockEntity#avecObjets)
         }
         return fr.heraliz.crac.block.Adosse.morceaux(level, pos);
+    }
+
+    /** La balle de TaCZ (null sans TaCZ), lue à la première balle qui rencontre une base : les registres sont alors remplis. */
+    private static final class Balle {
+        static final net.minecraft.world.entity.EntityType<?> TYPE = lire(new net.minecraft.resources.ResourceLocation("tacz", "bullet"));
+
+        private static net.minecraft.world.entity.EntityType<?> lire(net.minecraft.resources.ResourceLocation id) {
+            var types = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES;
+            return types.containsKey(id) ? types.getValue(id) : null;
+        }
     }
 
     @Override
@@ -224,6 +243,12 @@ public class StructureBlock extends BaseEntityBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).getItem() instanceof fr.heraliz.crac.item.GlassWindowItem
+            && fr.heraliz.crac.item.GlassWindowItem.ouverture(level, player) != null) {
+            // HeraliZ (23/12, audit) : une vitre ou des barreaux en main, une fenêtre vide dans le regard : l'objet s'en occupe
+            // (GlassWindowItem.use, aussitôt après). Avant, toute fenêtre vide de la case visée les prenait, même cachée
+            return InteractionResult.PASS;
+        }
         // clic sur la partie d'un objet adossé (armoire, caisse) qui est dans cette case : c'est l'objet qu'on utilise
         fr.heraliz.crac.block.Adosse.Voisin objet = fr.heraliz.crac.block.Adosse.contenant(level, pos, hit.getLocation());
         if (objet != null) {
@@ -238,13 +263,11 @@ public class StructureBlock extends BaseEntityBlock {
         }
         if (level.isClientSide()) {
             // prédiction : même réponse que le serveur (StructureService.onUse). HeraliZ (23/12, audit) : « fait » seulement
-            // quand il se passe quelque chose (battant visé, vitre ou barreaux à poser). Avant, tout mur à porte ou à fenêtre
+            // quand il se passe quelque chose (battant visé). Avant, tout mur à porte ou à fenêtre
             // répondait « fait » : debout devant lui, on ne pouvait ni manger, ni se soigner, ni lancer une grenade
             if (hand == InteractionHand.MAIN_HAND) {
-                boolean vitre = player.getItemInHand(hand).getItem() instanceof fr.heraliz.crac.item.GlassWindowItem;
                 for (Piece p : ClientMirror.view().occupants(pos)) {
-                    if (p.kind().hasDoor() ? PieceSolids.viseBattant(p.key(), p.isOpen(), hit.getLocation())
-                        : vitre && p.kind() == PieceKind.WINDOW && p.insert() == Piece.INSERT_NONE) {
+                    if (p.kind().hasDoor() && PieceSolids.viseBattant(p.key(), p.isOpen(), hit.getLocation())) {
                         return InteractionResult.SUCCESS;
                     }
                 }
@@ -253,6 +276,33 @@ public class StructureBlock extends BaseEntityBlock {
         }
         Serveur.Moteur m = Serveur.MOTEUR;
         return m != null ? m.structureUtiliser(level, pos, player, hand, hit) : InteractionResult.PASS;
+    }
+
+    /**
+     * HeraliZ (23/12) : on grimpe dans le passage d'une trappe comme à une échelle de Minecraft (le jeu du joueur, le serveur
+     * et l'anticheat posent la même question à ce bloc). Lu seulement pour qui a les pieds dans une case de construction.
+     * Les joueurs seulement : un zombie qui pousse contre une échelle y monte, une trappe oubliée ouverte lui livrait l'étage.
+     * <p>Au serveur, la réponse vaut pour toute la hauteur de la case demandée. L'anticheat la demande pour la place que le
+     * joueur ANNONCE, alors que le serveur vient de le faire tomber ou sauter lui-même (jusqu'à un bloc) : avec sa hauteur
+     * à lui, un joueur qui poussait en haut de l'échelle passait pour quelqu'un qui monte en plein air (fausses alertes
+     * « Vertical » au staff). Le jeu du joueur, qui décide de ses mouvements, garde la hauteur exacte.
+     */
+    @Override
+    public boolean isLadder(BlockState state, LevelReader level, BlockPos pos, net.minecraft.world.entity.LivingEntity entity) {
+        if (!(entity instanceof Player) || !(level.getBlockEntity(pos) instanceof StructureBlockEntity be)) {
+            return false;
+        }
+        double x = entity.getX(), z = entity.getZ();
+        boolean joueur = level.isClientSide();
+        double bas = joueur ? entity.getY() : pos.getY() + 1.0E-3, haut = joueur ? bas : pos.getY() + 1 - 1.0E-3;
+        java.util.List<Occupant> l = be.occupants();
+        for (int i = 0; i < l.size(); i++) {
+            PieceKey k = l.get(i).key();
+            if (k.kind() == PieceKind.HATCH && (PieceSolids.dansEchelle(k, x, bas, z) || !joueur && PieceSolids.dansEchelle(k, x, haut, z))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ standing on a piece
@@ -301,8 +351,7 @@ public class StructureBlock extends BaseEntityBlock {
             if (!k.kind().isWalkableSurface() || Math.abs(16.0 * k.origin().getY() + k.baseY() - top) > 1e-6) continue;
             double x0 = (pos.getX() - k.origin().getX()) * 16.0;
             double z0 = (pos.getZ() - k.origin().getZ()) * 16.0;
-            double[][] c = Poly.clipRect(Footprints.solidPolygon(k), x0, z0, x0 + 16, z0 + 16);
-            covered += c == null ? 0 : Poly.area(c);
+            covered += Footprints.aireSol(k, x0, z0, x0 + 16, z0 + 16);
         }
         return covered;
     }
@@ -368,8 +417,7 @@ public class StructureBlock extends BaseEntityBlock {
                         if (nVues == vues.length) vues = java.util.Arrays.copyOf(vues, nVues * 2);
                         vues[nVues++] = o.pieceId();
                         double ox = 16.0 * k.origin().getX(), oz = 16.0 * k.origin().getZ();
-                        double[][] c = Poly.clipRect(Footprints.solidPolygon(k), x0 - ox, z0 - oz, x1 - ox, z1 - oz);
-                        couvert += c == null ? 0 : Poly.area(c);
+                        couvert += Footprints.aireSol(k, x0 - ox, z0 - oz, x1 - ox, z1 - oz);
                     }
                 }
             }
@@ -400,8 +448,7 @@ public class StructureBlock extends BaseEntityBlock {
             if (!k.kind().isWalkableSurface() || Math.abs(16.0 * k.origin().getY() + k.baseY() - mid) > 1e-6) continue;
             double x0 = (pos.getX() - k.origin().getX()) * 16.0;
             double z0 = (pos.getZ() - k.origin().getZ()) * 16.0;
-            double[][] c = Poly.clipRect(Footprints.solidPolygon(k), x0, z0, x0 + 16, z0 + 16);
-            covered += c == null ? 0 : Poly.area(c);
+            covered += Footprints.aireSol(k, x0, z0, x0 + 16, z0 + 16);
         }
         return covered >= 256.0 - 1e-6;
     }

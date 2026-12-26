@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t4_gilets_pare_balles"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t4_gilets_pare_balles"
+}

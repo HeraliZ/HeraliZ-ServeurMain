@@ -124,16 +124,29 @@ public final class PointsT7 extends SavedData {
                 .findFirst().orElse(null);
         if (b == null) return false;
         BlockState ici = l.getBlockState(pos);
-        if (!ici.canBeReplaced() && !(ici.getBlock() instanceof CoffreBlock)) return false;
+        if (!fr.heraliz.noyau.api.Sols.libre(ici) && !(ici.getBlock() instanceof CoffreBlock)) return false;
         if (!((CoffreBlock) b).placeLibre(l, pos, face, null)) return false;
         l.setBlock(pos, b.defaultBlockState().setValue(CoffreBlock.FACING, face), 3);
         if (l.getBlockEntity(pos) instanceof CoffreBlockEntityServeur be) {
             be.apparaitre(presence, point);
             be.evenement = evenement == null ? "" : evenement;
             be.setChanged();
+            socle(l, pos, face, ((CoffreBlock) b).encombrement());
             return true;
         }
         return false;
+    }
+
+    /**
+     * 24/12 (nouvelle île) : un coffre ou un conteneur qui apparaît sur une pente (couche de sol) ne flotte pas : la couche
+     * sous chacune de ses cases du bas est pleine tant qu'il est là ({@link fr.heraliz.noyau.api.Sols#combler}).
+     */
+    static void socle(ServerLevel l, BlockPos pos, Direction face, Encombrement e) {
+        for (int[] c : e.cells) {
+            if (c[1] != 0) continue;
+            int[] w = Encombrement.rotateCell(c[0], c[1], c[2], face);
+            fr.heraliz.noyau.api.Sols.combler(l, pos.offset(w[0], -1, w[2]));
+        }
     }
 
     /** Déclenche le point nom (carte, boss...) : 1 si le coffre apparaît, 0 s'il est déjà là ou si c'est impossible. */

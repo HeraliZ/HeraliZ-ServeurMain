@@ -1,0 +1,487 @@
+{
+ "_lisez_moi": [
+  "Gisements refaits (24/12) : vrais rochers, quatre étapes, de près, de dos, de dessus, de loin, la nuit, puis sous la pioche (étapes qui changent).",
+  "À jouer avec gisements.patch et les fichiers de maquettes/outils_24dec/gisements/assets posés, et les 12 anciennes images retirées. L'étape est réglée par /data merge entity : pour la photo seulement."
+ ],
+ "options": {
+  "monde": "plat",
+  "vue": 6,
+  "largeur": 1280
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1000.5 -60 800.5 0 14"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1000.5 -60 800.5 0 14"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 995.7 -60 806.5 run recolte placer pierre"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 998.9 -60 806.5 run recolte placer pierre"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 998.9 -60 806.5 run data merge entity @e[type=heraliz_recolte:gisement,sort=nearest,limit=1] {Etape:1}"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1002.1 -60 806.5 run recolte placer pierre"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1002.1 -60 806.5 run data merge entity @e[type=heraliz_recolte:gisement,sort=nearest,limit=1] {Etape:2}"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1005.3 -60 806.5 run recolte placer pierre"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1005.3 -60 806.5 run data merge entity @e[type=heraliz_recolte:gisement,sort=nearest,limit=1] {Etape:3}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    14
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g01_pierre_quatre_etapes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 995.7 -60 804.4 0 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g01_pierre_de_pres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 995.7 -60 808.8 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g01_pierre_de_dos"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 995.7 -58 804.6 0 50"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "g01_pierre_de_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1040.5 -60 800.5 0 14"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1035.7 -60 806.5 run recolte placer metal"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1038.9 -60 806.5 run recolte placer metal"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1038.9 -60 806.5 run data merge entity @e[type=heraliz_recolte:gisement,sort=nearest,limit=1] {Etape:1}"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1042.1 -60 806.5 run recolte placer metal"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1042.1 -60 806.5 run data merge entity @e[type=heraliz_recolte:gisement,sort=nearest,limit=1] {Etape:2}"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1045.3 -60 806.5 run recolte placer metal"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1045.3 -60 806.5 run data merge entity @e[type=heraliz_recolte:gisement,sort=nearest,limit=1] {Etape:3}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    14
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g02_metal_quatre_etapes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1035.7 -60 804.4 0 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g02_metal_de_pres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1035.7 -60 808.8 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g02_metal_de_dos"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1035.7 -58 804.6 0 50"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "g02_metal_de_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1080.5 -60 800.5 0 14"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1075.7 -60 806.5 run recolte placer rare"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1078.9 -60 806.5 run recolte placer rare"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1078.9 -60 806.5 run data merge entity @e[type=heraliz_recolte:gisement,sort=nearest,limit=1] {Etape:1}"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1082.1 -60 806.5 run recolte placer rare"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1082.1 -60 806.5 run data merge entity @e[type=heraliz_recolte:gisement,sort=nearest,limit=1] {Etape:2}"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1085.3 -60 806.5 run recolte placer rare"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1085.3 -60 806.5 run data merge entity @e[type=heraliz_recolte:gisement,sort=nearest,limit=1] {Etape:3}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    14
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g03_rare_quatre_etapes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1075.7 -60 804.4 0 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g03_rare_de_pres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1075.7 -60 808.8 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g03_rare_de_dos"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1075.7 -58 804.6 0 50"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "g03_rare_de_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1140.5 -60 800.5 0 4"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1134.5 -60 820.5 run recolte placer pierre"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1140.5 -60 820.5 run recolte placer metal"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1146.5 -60 820.5 run recolte placer rare"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1148.5 -60 840.5 run recolte placer pierre"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1154.5 -60 840.5 run recolte placer metal"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1160.5 -60 840.5 run recolte placer rare"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    3
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g10_de_loin_20_et_40"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "g10_de_loin_vue_agrandie"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "time set 18000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1134.5 -60 816.5 0 12"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "g11_nuit"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:pioche"
+  },
+  {
+   "case": 0
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1180.5 -60 800.5 0 22"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1180.5 -60 802.5 run recolte placer metal"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    22
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "g12_metal_avant_coups"
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "g12_metal_coup_01"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "g12_metal_coup_02"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "g12_metal_coup_03"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "g12_metal_coup_04"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "g12_metal_coup_05"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "g12_metal_coup_06"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "g12_metal_coup_07"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "g12_metal_coup_08"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1180.5 -60 802.5 run recolte retirer"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "fin": true
+  }
+ ]
+}

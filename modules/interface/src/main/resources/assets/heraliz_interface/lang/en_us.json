@@ -67,7 +67,7 @@
   "gui.heraliz_interface.pause.graphismes.performance": "Performance",
   "gui.heraliz_interface.pause.graphismes.equilibre": "Balanced",
   "gui.heraliz_interface.pause.graphismes.qualite": "Quality",
-  "gui.heraliz_interface.pause.graphismes.aide1": "Performance: fast graphics, view distance 6, no clouds, shadows or smooth lighting.",
+  "gui.heraliz_interface.pause.graphismes.aide1": "Performance: fast graphics, view distance 6, no clouds, no character shadows.",
   "gui.heraliz_interface.pause.graphismes.aide2": "Balanced: fancy graphics, view distance 8, clouds, smooth lighting.",
   "gui.heraliz_interface.pause.graphismes.aide3": "Quality: all particles, shadows, even sharper textures.",
   "gui.heraliz_interface.pause.graphismes.aide4": "Fog never changes.",

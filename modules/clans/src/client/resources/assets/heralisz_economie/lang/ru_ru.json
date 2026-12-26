@@ -48,5 +48,6 @@
   "economie.msg.admin.login": "Сначала войди с помощью /login.",
   "economie.msg.admin.plafond": "Отказано: баланс %s превысит предел (%s).",
   "economie.msg.admin.recu": "Персонал начислил тебе %s (баланс: %s).",
-  "economie.msg.admin.perdu": "Персонал списал у тебя %s (баланс: %s)."
+  "economie.msg.admin.perdu": "Персонал списал у тебя %s (баланс: %s).",
+  "economie.motif.caisse": "Кейс"
 }

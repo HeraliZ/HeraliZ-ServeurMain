@@ -171,6 +171,13 @@ public final class Trace {
         g.flush();
     }
 
+    /** Le monde assombri derrière un panneau (hôtel des ventes, distributeur) : un peu plus en haut et en bas. */
+    public static void voile(GuiGraphics g, int w, int h) {
+        rect(g, 0, 0, w, h, a(0x07080B, 170));
+        gradV(g, 0, 0, w, h * 0.35F, a(0, 80), a(0, 0));
+        gradV(g, 0, h * 0.65F, w, h, a(0, 0), a(0, 110));
+    }
+
     /** Coche dans un carré de côté s (coin haut gauche x, y). */
     public static void coche(GuiGraphics g, float x, float y, float s, float e, int argb) {
         float ax = x, ay = y + s * 0.55F, bx = x + s * 0.38F, by = y + s * 0.9F, cx = x + s, cy = y + s * 0.12F;

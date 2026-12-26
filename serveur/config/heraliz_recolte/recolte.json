@@ -14,7 +14,23 @@
   "neige": {
     "_aide": "Zone de neige : LA zone où l'on va farmer (18/11, choix du propriétaire : « les arbres et les ressources doivent apparaître en plus grand nombre dans la zone de neige »). part : part des arbres et des gisements de chaque sorte posés dans la zone (0,4 : 4 sur 10, alors qu'elle fait bien moins d'un dixième de la carte) ; ils attendent qu'un joueur y aille. Ils ne donnent pas plus qu'ailleurs (« juste plus de points d'apparition : on cherche moins, on mine plus, donc plus de risque, et l'usure des outils compte »). contour : points [x, z] du bord de la zone (l'Île arctique de config/crac/zones_construction.json). Sans contour : pas de zone de neige.",
     "part": 0.2,
-    "contour": [[1231, -1825], [1176, -1689], [791, -1633], [606, -1591], [370, -1610], [241, -1621], [204, -1594], [164, -1576], [115, -1572], [73, -1569], [31, -1575], [0, -1573], [-31, -1574], [-59, -1571], [-86, -1566], [-113, -1565], [-140, -1562], [-168, -1563], [-198, -1562], [-228, -1565], [-263, -1565], [-298, -1569], [-338, -1575], [-371, -1592], [-433, -1592], [-490, -1607], [-562, -1625], [-607, -1664], [-653, -1710], [-1441, -1685], [-1601, -1825], [-1322, -1952], [-977, -2009], [-603, -1984], [-526, -2009], [-463, -2027], [-407, -2039], [-371, -2058], [-332, -2069], [-294, -2074], [-259, -2078], [-225, -2077], [-196, -2080], [-167, -2079], [-139, -2079], [-113, -2077], [-86, -2075], [-59, -2075], [-31, -2076], [-2, -2073], [29, -2071], [66, -2071], [109, -2072], [149, -2060], [185, -2041], [282, -2053], [428, -2066], [591, -2054], [725, -2003], [1160, -1959]]
+    "contour": [[-1262, -1382], [-1234, -1467], [-1196, -1548], [-1122, -1616], [-1088, -1704], [-996, -1754], [-919, -1721], [-842, -1695], [-768, -1711], [-696, -1792], [-639, -1878], [-553, -1909], [-459, -1866], [-353, -1867], [-246, -1880], [-158, -1857], [-77, -1909], [7, -1956], [105, -1966], [189, -2000], [232, -1936], [291, -1857], [344, -1778], [439, -1769], [521, -1785], [608, -1819], [690, -1844], [773, -1883], [839, -1810], [903, -1736], [979, -1711], [1055, -1703], [1145, -1681], [1216, -1608], [1286, -1539], [1358, -1576], [1440, -1600], [1474, -1516], [1425, -1443], [1350, -1447], [1275, -1384], [1181, -1367], [1111, -1298], [1043, -1252], [961, -1272], [876, -1270], [795, -1289], [709, -1243], [623, -1208], [543, -1163], [463, -1225], [374, -1254], [296, -1319], [214, -1380], [126, -1429], [42, -1391], [-39, -1337], [-117, -1345], [-200, -1298], [-296, -1245], [-385, -1204], [-477, -1226], [-530, -1300], [-608, -1376], [-681, -1430], [-749, -1367], [-802, -1284], [-869, -1211], [-971, -1171], [-1077, -1188], [-1155, -1227], [-1230, -1272]]
+  },
+  "arbres_carte": {
+    "_aide": "Vrais arbres de la carte (24/12, nouvelle île ; demande du propriétaire : « qu'on puisse vraiment tous les miner, et qu'ils puissent repousser »). Un coup de hache sur n'importe quel bloc du tronc compte pour l'arbre ; abattu, il laisse sa souche, puis repousse à une autre place tirée au sort autour de la sienne (« un peu à la Rust »), même espèce, même taille : sol naturel comme le sien, couronne entière, jamais sur ou contre une base, une route, un sentier, un bâtiment, de l'eau, une zone d'extraction ou un point d'arrivée, ni collé à un autre arbre ; la vieille souche s'en va. Une forêt rasée puis bâtie reste rasée sous la base : ses arbres repoussent autour. rayon : cherche à moins de … blocs de sa place d'origine, toujours la même (0 : revient exactement à sa place) ; rayon_max : rien de libre, on cherche plus loin, jusque-là ; ecart_troncs : blocs au moins entre deux troncs. mode : auto (une carte boisée, comme la nouvelle île, est reconnue toute seule dès que les joueurs en chargent un bout : les arbres à abattre posés par le serveur, « arbre » ci-dessus, disparaissent alors ; quelques arbres plantés par le staff sur l'ancienne carte se coupent sans rien changer d'autre), carte (toujours les vrais arbres), entites (jamais). coups : coups de hache selon la taille de l'arbre (petit : 8 blocs de haut ou moins, moyen : 13, grand : 21, géant : plus ; 0 : ne se coupe pas) ; le bois suit le barème de « arbre » ci-dessus, PAR COUP (12 coups : 6 bûches ; 26 coups : 13) : même bois à la minute, l'économie des bases ne change pas ; hache-pioche de survie : même réduction que « coups_legendaire ». repousse_minutes : délai avant le retour, à hasard près (0,25 : entre 75 et 125 % du délai) ; un arbre entamé puis laissé se referme après ce même délai. jeune : un petit arbre de la même espèce à la moitié du délai. distance_joueurs : rien ne pousse si un joueur est à moins de … blocs, ni devant les yeux d'un joueur plus loin. marge_base : aucun arbre ne repousse à moins de … blocs d'une pièce de base, couronne comprise ; reessai_minutes : nouvel essai quand aucune place n'est libre. examens_par_tick : arbres regardés au plus par tick. intouchables : cercles [x, z, rayon] où aucun arbre ne se coupe (arbre qui tient un décor) ; un arbre planté sur du bois (houppier d'un arbre géant ou d'un arbre tombé entre deux immeubles) et une forme sans souche (figuier géant) ne se coupent jamais, sans rien écrire ici. Tous les remettre exactement comme sur la carte d'origine : /recolte arbres retablir (fait aussi par /wipe tout).",
+    "mode": "auto",
+    "coups": {"petit": 8, "moyen": 12, "grand": 18, "geant": 26},
+    "repousse_minutes": 45,
+    "hasard": 0.25,
+    "jeune": true,
+    "distance_joueurs": 32,
+    "marge_base": 5,
+    "rayon": 10,
+    "rayon_max": 30,
+    "ecart_troncs": 4,
+    "reessai_minutes": 10,
+    "examens_par_tick": 4,
+    "intouchables": []
   },
   "apparition": {
     "_aide": "Où et quand une ressource apparaît. Le serveur ne charge jamais un coin de carte pour ça : une place tirée au hasard attend qu'un joueur charge son coin de carte, sans personne à moins de distance_joueurs blocs, puis elle est contrôlée (sinon : une autre place au hasard). monde : le monde des ressources (un seul ; après l'avoir changé : /recolte vider) ; loin_du_spawn : blocs autour du point d'apparition du monde ; abords_villes : blocs autour des villes (config/heralisz_clans/zones.json) ; marge_vip : blocs autour des zones VIP (heraliz_grades/zones_vip.json) ; marge_bordure : blocs à éviter près de la bordure du monde ; zone : [x1, z1, x2, z2] pour limiter le tirage (absent : toute la bordure) ; ecart_autres : blocs au moins entre deux ressources de sortes différentes ; ecart_sol : différence de hauteur permise sous la ressource (à plat : 1) ; eau : pas d'eau à moins de … blocs ; non_naturels : aucun bloc qui n'est pas dans sols_naturels ni naturels (route, mur, bâtiment) à moins de … blocs ; troncons_bases : aucune pièce de base de clan (CRac) dans les tronçons de 16 blocs à cette distance (2 : au moins 32 blocs) ; attente_max_minutes : une place qui attend depuis ce temps un coin de carte où personne ne va est tirée ailleurs ; essais : points tirés au plus pour une place ; sols_naturels : sols où une ressource peut être posée (« #… » : une étiquette de blocs de Minecraft) ; naturels : blocs admis autour (terrain, plantes, arbres). pres_joueurs (18/11) : part des tirages faits autour d'un joueur de la carte pris au hasard (0 à 1 ; les autres : partout dans la bordure), dans un anneau de distance_joueurs + 30 à rayon_joueurs blocs : les ressources apparaissent là où l'on joue.",
@@ -49,7 +65,8 @@
       "minecraft:sand",
       "minecraft:red_sand",
       "minecraft:snow_block",
-      "minecraft:snow"
+      "minecraft:snow",
+      "#heraliz_decors:sols_naturels"
     ],
     "naturels": [
       "#minecraft:dirt",
@@ -81,7 +98,10 @@
       "minecraft:big_dripleaf",
       "minecraft:small_dripleaf",
       "minecraft:pointed_dripstone",
-      "minecraft:dripstone_block"
+      "minecraft:dripstone_block",
+      "minecraft:cobblestone",
+      "minecraft:mossy_cobblestone",
+      "#heraliz_decors:sols_naturels"
     ]
   }
 }

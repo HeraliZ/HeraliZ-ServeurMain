@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {
+  "all": "heraliz_decors:block/construction/papier_peint_vert_2"
+ }
+}

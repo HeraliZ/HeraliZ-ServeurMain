@@ -126,6 +126,12 @@ final class Cerveau {
         bot = pilote.joueur;
         if (bot == null) return;
         tick++;
+        if (Bucherons.actif()) {   // bots bûcherons (24/12) : ils ne font que ça
+            bot.setSprinting(false);
+            bot.xxa = bot.zza = 0;
+            Bucherons.tick(bot);
+            return;
+        }
         decompter();
         commandes();
         agressif = Zones.enCombat(pilote.zone.zone());

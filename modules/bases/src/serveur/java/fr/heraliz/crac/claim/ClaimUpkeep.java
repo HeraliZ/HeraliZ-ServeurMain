@@ -36,13 +36,33 @@ public final class ClaimUpkeep {
         recompute(level, StructureService.buildingOfClaim(level, claim.anchor()), be);
     }
 
+    /** Tranches de Rust (HeraliZ, 23/12) : 15 pièces à 10 % du prix, 50 à 15 %, 125 à 20 %, le reste à 33 %. */
+    private static final int[] TRANCHES = {15, 50, 125};
+    private static final double[] COEFFICIENTS = {1.0, 1.5, 2.0, 10.0 / 3.0};
+
+    /** Ce que coûte en moyenne une pièce d'une base de {@code pieces} pièces payantes, par rapport à une petite base (1 : tranches éteintes). */
+    static double coefficient(int pieces) {
+        if (!Config.upkeepBrackets.get() || pieces <= TRANCHES[0]) {
+            return 1.0;
+        }
+        double total = 0;
+        int reste = pieces;
+        for (int i = 0; i < TRANCHES.length; i++) {
+            int n = Math.min(reste, TRANCHES[i]);
+            total += n * COEFFICIENTS[i];
+            reste -= n;
+        }
+        return (total + reste * COEFFICIENTS[TRANCHES.length]) / pieces;
+    }
+
     private static void recompute(ServerLevel level, @Nullable Building b, ClaimBlockEntity be) {
         int[] counts = pieceCounts(level, b);
+        double coefficient = coefficient(java.util.Arrays.stream(counts).sum());
         int[] needed = new int[ClaimBlockEntity.SLOTS];
         for (int i = 0; i < needed.length; i++) {
             UpkeepResource res = ClaimBlockEntity.resourceForSlot(i);
             // a resource whose item id does not resolve costs nothing, rather than making every base decay
-            needed[i] = res.isPayable() ? counts[i] * res.perPiece() : 0;
+            needed[i] = res.isPayable() ? (int) Math.ceil(counts[i] * res.perPiece() * coefficient - 1e-9) : 0;
         }
         be.setNeeded(needed);
     }

@@ -1,0 +1,322 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1246.0 84.08 -166.0 233 -1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    233,
+    -1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_marbois"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -684.0 82.08 978.0 323 -1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    323,
+    -1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_valmont"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 71.0 76.08 864.0 323 -1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    323,
+    -1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_lac"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 36.0 76.08 -818.0 323 -1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    323,
+    -1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_aerodrome"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1139.0 79.08 1120.0 143 -1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    143,
+    -1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_radio"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 646.0 70.08 1158.0 143 -1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    143,
+    -1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_gaz"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -863.3 83.78 1010.6 93 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    93,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_passage_niveau_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1195.2 83.08 -54.5 175 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    175,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_passage_niveau_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1003.0 78.58 -1340.0 8 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1003.0 0 -1340.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 8 6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    8,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_piste_neige"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -704.5 78.38 59.4 99 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    99,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_pont_ravin_bois_noir"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 625.7 78.98 -743.0 105 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    105,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_mur_train_n5"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1062.1 92.98 -352.5 235 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    235,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_lacet_mur"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -272.8 83.08 836.5 270 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_barrage_n1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 653.7 79.78 -552.6 185 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    185,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_barrage_n5"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1428.6 68.68 612.7 358 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    358,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_ruelle_port"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

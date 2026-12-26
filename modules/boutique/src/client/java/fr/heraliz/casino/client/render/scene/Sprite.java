@@ -8,11 +8,7 @@ public enum Sprite {
     FLARE("flare"),
     BEAM("beam"),
     RAY("ray"),
-    RING("ring"),
-    CHEVRON("chevron"),
-    SMOKE("smoke"),
     FLAME("flame"),
-    SWIRL("swirl"),
     SHOCK("shock"),
     GLINT("glint");
 

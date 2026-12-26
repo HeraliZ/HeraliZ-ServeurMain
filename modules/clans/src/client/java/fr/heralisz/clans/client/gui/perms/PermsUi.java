@@ -1,9 +1,9 @@
 package fr.heralisz.clans.client.gui.perms;
 
-import fr.heralisz.clans.client.gui.kit.Icons;
 import fr.heralisz.clans.client.gui.kit.Ui;
 import fr.heralisz.clans.model.Grade;
 import fr.heralisz.clans.model.Perm;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -118,7 +118,7 @@ public final class PermsUi {
 
     // ------------------------------------------------------------------ bascule segmentee (PAR GRADE / PAR JOUEUR)
     /** Hauteur de la bascule. */
-    public static final int H_BASCULE = 13;
+    public static final int H_BASCULE = 15;
 
     /** Largeurs des segments (libelle en capitales espacees + 16). */
     public static int[] largeurs(Font font, String... libelles) {
@@ -144,7 +144,7 @@ public final class PermsUi {
                 Ui.soft(g, sx + 1, y + 1, w - 2, H_BASCULE - 2, Ui.argb(0xFFFFFF, 16));
             }
             int c = i == actif ? Ui.argb(0xFFFFFF, 255) : i == survol ? Ui.argb(Ui.TEXT, 255) : Ui.argb(Ui.MUTED, 255);
-            Ui.spacedCentered(g, font, libelles[i], Ui.SMALL, sx + w / 2f, y + 3.5f, c, 0.8f);
+            Ui.spacedCentered(g, font, libelles[i], Ui.SMALL, sx + w / 2f, y + H_BASCULE / 2f - Ui.milieu(9f), c, 0.8f);
             sx += w;
         }
         return total;
@@ -176,6 +176,6 @@ public final class PermsUi {
 
     /** Petite icone de cadenas attenuee (lecture seule). */
     public static void cadenas(GuiGraphics g, int x, int y, int rgb, int alpha) {
-        Icons.draw(g, Icons.CADENAS, x, y, 8, rgb, alpha);
+        Pictogrammes.dessiner(g, Pictogrammes.CADENAS, x, y, 9, Ui.argb(rgb, alpha));
     }
 }

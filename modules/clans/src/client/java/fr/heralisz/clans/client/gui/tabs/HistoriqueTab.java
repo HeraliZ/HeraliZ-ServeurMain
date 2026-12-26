@@ -7,6 +7,7 @@ import fr.heralisz.clans.model.LigneHistorique;
 import fr.heralisz.clans.model.SaisonLigne;
 import fr.heralisz.clans.network.Packets;
 import fr.heralisz.clans.registry.Sons;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -30,12 +31,15 @@ import java.util.Locale;
  * la liste lit la derniere page recue a chaque image (pas de reconstruction de l'ecran a chaque reponse).
  */
 public final class HistoriqueTab extends Tab {
-    /** Mesures (les memes dans apercu_historique.py) : puces a y + 16, filet a y + 34, liste a y + 38, lignes de 22. */
-    private static final int PUCES_Y = 16, PUCE_H = 12, FILET_Y = 34, LISTE_Y = 38, LIGNE = 22, FLECHE = 12;
+    /** Mesures (23/12 ; apercu_historique.py garde celles du 11/11) : puces a y + 17, filet a y + 37, liste a y + 40, lignes de 25. */
+    private static final int PUCES_Y = 17, PUCE_H = SaisonTab.PUCE_H, FILET_Y = 37, LISTE_Y = 40, LIGNE = 25, FLECHE = 14;
     /** Filtres, dans l'ordre des puces : l'indice moins 1 est la categorie de {@link LigneHistorique} (TOUT = -1). */
     private static final String[] FILTRES = {"tout", "points", "combats", "membres", "base", "clan"};
     /** Couleur de chaque puce, et du point devant chaque ligne de sa categorie. */
     private static final int[] COULEURS = {Ui.TEXT, Ui.OR, Ui.DANGER, Ui.ACCENT_NEUTRE, 0x4FB6C9, 0x9FA8B8};
+    /** Pictogramme d'une ligne, dans l'ordre des filtres. */
+    private static final int[] PICTOS = {Pictogrammes.LISTE, Pictogrammes.ETOILE, Pictogrammes.CRANE, Pictogrammes.MEMBRES, Pictogrammes.BOUCLIER,
+            Pictogrammes.DRAPEAU};
     /** Points de saison d'une ligne : couleurs et noms des categories de l'onglet Saison, plus « toutes » (prise de coeur). */
     private static final int[] COULEURS_SAISON = {SaisonTab.COULEURS[0], SaisonTab.COULEURS[1], SaisonTab.COULEURS[2], Ui.OR};
     private static final String[] NOMS_SAISON = {SaisonTab.CATEGORIES[0], SaisonTab.CATEGORIES[1], SaisonTab.CATEGORIES[2],
@@ -91,12 +95,10 @@ public final class HistoriqueTab extends Tab {
         liste.setContentHeight(recue == null ? 0 : recue.lignes().size() * LIGNE);
         // ---- titre et nombre de lignes du filtre
         String titre = tr("gui.historique.titre");
-        Ui.spaced(g, font, titre, Ui.BOLD, x, y, Ui.argb(Ui.TEXT, 255), 1.2f);
-        int tw = (int) Ui.spacedWidth(font, titre.toUpperCase(Locale.ROOT), Ui.BOLD, 1.2f);
+        float tw = Ui.texte(g, font, titre, Ui.TITRE, x, y + 6, Ui.TEXT);
         if (recue != null) {
             String sous = tr("gui.historique.sous_titre", Ui.nombre(recue.total()));
-            g.drawString(font, Ui.lit(Ui.ellipsis(font, sous, Ui.SMALL, w - tw - 12 - 110), Ui.SMALL), x + tw + 12, y + 1,
-                    Ui.argb(Ui.FAINT, 255), false);
+            Ui.texte(g, font, Ui.ellipsis(font, sous, Ui.SMALL, w - (int) tw - 12 - 110), Ui.SMALL, x + tw + 10, y + 7, Ui.MUTED);
         }
         // ---- puces des categories (meme dessin que celles de l'onglet Saison)
         int px = x;
@@ -104,9 +106,7 @@ public final class HistoriqueTab extends Tab {
             String nom = tr("gui.historique.cat." + FILTRES[i]);
             int pw = puce(nom);
             boolean actif = i == filtre, survol = !actif && dans(mouseX, mouseY, px, y + PUCES_Y, pw, PUCE_H);
-            Ui.soft(g, px, y + PUCES_Y, pw, PUCE_H, Ui.argb(COULEURS[i], actif ? 60 : survol ? 30 : 12));
-            Ui.softOutline(g, px, y + PUCES_Y, pw, PUCE_H, Ui.argb(COULEURS[i], actif ? 200 : 50));
-            Ui.spacedCentered(g, font, nom, Ui.SMALL, px + pw / 2f, y + PUCES_Y + 2, Ui.argb(actif ? Ui.TEXT : Ui.MUTED, 255), 0.8f);
+            SaisonTab.puce(g, nom, px, y + PUCES_Y, pw, COULEURS[i], actif, survol);
             px += pw + 5;
         }
         // ---- pages, a droite : ← 1 / 3 →
@@ -115,11 +115,12 @@ public final class HistoriqueTab extends Tab {
         int nw = font.width(Ui.lit(num, Ui.SMALL)), xd = x + w - FLECHE, xg = xd - 8 - nw - 8 - FLECHE;
         fleche(g, xg, "←", "gui.historique.plus_recentes", page > 0, mouseX, mouseY);
         fleche(g, xd, "→", "gui.historique.plus_anciennes", page < pages - 1, mouseX, mouseY);
-        Ui.centered(g, font, Ui.lit(num, Ui.SMALL), xd - 8 - nw / 2f, y + PUCES_Y + 2.5f, Ui.argb(Ui.MUTED, 255));
+        Ui.texte(g, font, Ui.lit(num, Ui.SMALL), Ui.SMALL, xd - 8 - nw / 2f, y + PUCES_Y + PUCE_H / 2f, Ui.argb(Ui.TEXT, 255), 0);
         Ui.hairline(g, x, x + w, y + FILET_Y, 0xFFFFFF, 22, false, false);
         if (recue == null || recue.lignes().isEmpty()) {
-            Component c = Ui.tr(Ui.SMALL, recue == null ? "gui.historique.chargement" : "gui.historique.vide");
-            Ui.centered(g, font, c, x + w / 2f, y + LISTE_Y + 60, Ui.argb(Ui.FAINT, 255));
+            float cy = y + LISTE_Y + (h - LISTE_Y) / 2f - 8;
+            if (recue == null) Ui.texte(g, font, Ui.tr(Ui.SMALL, "gui.historique.chargement"), Ui.SMALL, x + w / 2f, cy, Ui.argb(Ui.MUTED, 255), 0);
+            else Ui.vide(g, font, PICTOS[filtre], tr("gui.historique.vide"), null, x + w / 2f, cy, w);
         }
     }
 
@@ -136,9 +137,9 @@ public final class HistoriqueTab extends Tab {
     private void fleche(GuiGraphics g, int fx, String sens, String bulle, boolean actif, int mouseX, int mouseY) {
         int fy = y + PUCES_Y;
         boolean survol = actif && dans(mouseX, mouseY, fx, fy, FLECHE, FLECHE);
-        Ui.soft(g, fx, fy, FLECHE, FLECHE, Ui.argb(0xFFFFFF, !actif ? 5 : survol ? 30 : 14));
-        Ui.softOutline(g, fx, fy, FLECHE, FLECHE, Ui.argb(0xFFFFFF, !actif ? 14 : survol ? 90 : 40));
-        Ui.centered(g, font, Ui.lit(sens, Ui.BOLD), fx + FLECHE / 2f, fy + 2, Ui.argb(actif ? Ui.TEXT : Ui.FAINT, 255));
+        Ui.soft(g, fx, fy, FLECHE, FLECHE, Ui.argb(0xFFFFFF, !actif ? 5 : survol ? 34 : 14));
+        Ui.softOutline(g, fx + 1, fy + 1, FLECHE - 2, FLECHE - 2, Ui.argb(0xFFFFFF, !actif ? 18 : survol ? 150 : 60));
+        Ui.texte(g, font, Ui.lit(sens, Ui.BOLD), Ui.BOLD, fx + FLECHE / 2f, fy + FLECHE / 2f, Ui.argb(actif ? Ui.TEXT : Ui.FAINT, 255), 0);
         if (survol) ecran.infobulle(List.of(Ui.lit(tr(bulle), Ui.FONT)));
     }
 
@@ -225,28 +226,29 @@ public final class HistoriqueTab extends Tab {
             if (recue == null) return;
             List<LigneHistorique> l = recue.lignes();
             int premiere = Math.max(0, getScroll() / LIGNE), derniere = Math.min(l.size(), (getScroll() + getHeight()) / LIGNE + 1);
-            int wl = getWidth() - 2;
+            int wl = getWidth() - 4;
             long maintenant = ClientClans.maintenantServeur();
             List<Component> info = null;
             for (int i = premiere; i < derniere; i++) {
                 LigneHistorique li = l.get(i);
                 int ly = getY() + i * LIGNE;
                 boolean survol = dans(mouseX, mouseY, getX(), ly, wl, LIGNE);
-                if (survol) Ui.soft(g, getX(), ly, wl, LIGNE, Ui.argb(0xFFFFFF, 13));
-                Ui.point(g, getX() + 2, ly + 5, COULEURS[Math.max(0, Math.min(COULEURS.length - 1, li.categorie() + 1))], 255);
+                if (survol) Ui.soft(g, getX(), ly, wl, LIGNE - 1, Ui.argb(0xFFFFFF, 14));
+                int cat = Math.max(0, Math.min(COULEURS.length - 1, li.categorie() + 1));
+                Ui.ecusson(g, PICTOS[cat], getX() + 3, ly + 4, 16, COULEURS[cat]);
                 String pts = points(li.centiemes());
                 Component pc = pts.isEmpty() ? null : Ui.lit(pts, Ui.BOLD);
                 String texte = li.texte().getString();
-                int place = wl - 12 - (pc == null ? 0 : font.width(pc) + 34);
-                g.drawString(font, Ui.lit(Ui.ellipsis(font, texte, Ui.FONT, place), Ui.FONT), getX() + 12, ly + 3, Ui.argb(Ui.TEXT, 255), false);
+                int place = wl - 26 - (pc == null ? 4 : font.width(pc) + 34);
+                Ui.texte(g, font, Ui.ellipsis(font, texte, Ui.FONT, place), Ui.FONT, getX() + 26, ly + 8, Ui.TEXT);
                 String sous = Ui.ilYA(Math.max(0, maintenant - li.quand())) + (li.qui().isEmpty() ? "" : " · " + tr("gui.historique.par", li.qui()));
-                g.drawString(font, Ui.lit(Ui.ellipsis(font, sous, Ui.SMALL, wl - 12 - 40), Ui.SMALL), getX() + 12, ly + 13, Ui.argb(Ui.FAINT, 255), false);
+                Ui.texte(g, font, Ui.ellipsis(font, sous, Ui.SMALL, wl - 26 - 60), Ui.SMALL, getX() + 26, ly + 18, Ui.MUTED);
                 if (pc != null) {
-                    int couleur = Ui.argb(couleurPoints(li), 255);
-                    Ui.right(g, font, pc, getX() + wl, ly + 3, couleur);
-                    Ui.right(g, font, Ui.lit(nomSaison(li).toUpperCase(Locale.ROOT), Ui.SMALL), getX() + wl, ly + 13, couleur);
+                    int couleur = couleurPoints(li);
+                    Ui.texte(g, font, pc, Ui.BOLD, getX() + wl - 4, ly + 8, Ui.argb(couleur, 255), 1);
+                    Ui.caps(g, font, nomSaison(li), getX() + wl - 4, ly + 18, couleur, 0.4f, 1);
                 }
-                if (i < l.size() - 1) Ui.hairline(g, getX(), getX() + wl, ly + LIGNE - 1, 0xFFFFFF, 14, false, false);
+                if (i < l.size() - 1) Ui.hairline(g, getX(), getX() + wl, ly + LIGNE - 1, 0xFFFFFF, 16, false, true);
                 if (survol) info = infobulle(li, texte, pts);
             }
             if (info != null) ecran.infobulle(info);

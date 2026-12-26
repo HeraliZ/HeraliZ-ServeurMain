@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/telephone_mural.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/white_concrete"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    3.71,
+    -1.53,
+    3.53
+   ],
+   "scale": [
+    0.935,
+    0.935,
+    0.935
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.04,
+    0.19,
+    2.28
+   ],
+   "scale": [
+    0.401,
+    0.401,
+    0.401
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.07,
+    0.38,
+    4.62
+   ],
+   "scale": [
+    0.811,
+    0.811,
+    0.811
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    2.08,
+    -2.01,
+    0.79
+   ],
+   "scale": [
+    0.525,
+    0.525,
+    0.525
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    2.34,
+    0.28,
+    2.42
+   ],
+   "scale": [
+    0.591,
+    0.591,
+    0.591
+   ]
+  }
+ }
+}

@@ -5,6 +5,7 @@ import fr.heraliz.grades.client.boutique.Trace;
 import fr.heraliz.grades.client.boutique.Trace.P;
 import fr.heraliz.grades.client.kit.Echelle;
 import fr.heraliz.grades.client.kit.SonsUi;
+import fr.heraliz.grades.client.kit.Ui;
 import fr.heraliz.grades.reseau.ReseauBoutique;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -43,16 +44,19 @@ import static fr.heraliz.grades.client.boutique.Trace.mix;
  * dans le pied ; seul le message du dernier achat y reste (6 s), et dans « Mes clés » la page ou le compte indisponible.
  * Le sous-titre des grades ne dit plus comment choisir, mais garde ce qui compte : actif tout de suite, jamais renouvelé
  * tout seul (c'était la note du pied).
+ * <p>
+ * 23/12 : titre et croix de la charte (la croix manquait : seule la touche Échap fermait), le solde passe à gauche de la
+ * croix.
  */
 public final class EcranBoutique extends Screen {
     // ------------------------------------------------------------------ mesures de la maquette
     private static final int GW = 640, GH = 360, M = 16, HAUT = 86, BAS = 336;
-    private static final int ACCENT = 0xE3201B, WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, OPTION = 0xC3C8D0, MUTED = 0x8F95A0, FAINT = 0x5A5F69,
+    private static final int ACCENT = 0xE3201B, WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, OPTION = 0xC3C8D0, MUTED = 0xA3A9B5, FAINT = 0x7E8591,
             PINK = 0xF08A86, NIGHT = 0x050608, GLASS = 0x0D0F14, GOLD = 0xF2C14E, DISCORD = 0x5865F2, OK = 0x6FD08C, DANGER = 0xFF8A80,
             NOIR_BADGE = 0x10131A;
     private static final String LIEN_PB = "https://heraliz.fr/shop", LIEN_DISCORD = "https://discord.gg/heraliz";
 
-    private static final P TITRE = Trace.p("bq_titre", 13, 1.93F), NOM_GRAND = Trace.p("bq_titre", 13, 1.4F), NOM = Trace.p("bq_nom", 11, 1.3F),
+    private static final P NOM_GRAND = Trace.p("bq_titre", 13, 1.4F), NOM = Trace.p("bq_nom", 11, 1.3F),
             BOUTON = Trace.p("bq_bouton", 9, 0.85F), ONGLET = Trace.p("bq_bouton", 9, 1.05F), MINI = Trace.p("bq_mini", 6.5F, 0.56F),
             MINI_NUM = Trace.p("bq_mini", 6.5F, 0.5F), TEXTE = Trace.p("bq_texte", 7.5F, 0), TEXTE_GRAS = Trace.p("bq_bouton", 9, 0),
             PETIT = Trace.p("bq_petit", 6.5F, 0), PETIT_GRAS = Trace.p("bq_mini", 6.5F, 0), MICRO = Trace.p("bq_micro", 5.6F, 0.4F),
@@ -78,12 +82,11 @@ public final class EcranBoutique extends Screen {
      * moins sur les recharges de la base et du /tpa (26/10 : 8 min sans grade).
      */
     private static final Map<String, String[][]> AVANTAGES = Map.of(
-            "rescape", new String[][]{{"coffre_vip", "3"}, {"kit", null}, {"tp", "30"}, {"casino", null}, {"zombies", null}},
-            "traqueur", new String[][]{{"coffre_vip", "6"}, {"kit", null}, {"nick", null}, {"tp", "60"}, {"casino", null}, {"zombies", null}},
-            "roi_de_la_zone", new String[][]{{"coffre_vip", "9"}, {"kit", null}, {"nick", null}, {"chat", null}, {"tp", "90"}, {"casino", null},
-                    {"zombies", null}});
+            "rescape", new String[][]{{"coffre_vip", "3"}, {"kit", null}, {"tp", "30"}, {"casino", null}},
+            "traqueur", new String[][]{{"coffre_vip", "6"}, {"kit", null}, {"nick", null}, {"tp", "60"}, {"casino", null}},
+            "roi_de_la_zone", new String[][]{{"coffre_vip", "9"}, {"kit", null}, {"nick", null}, {"chat", null}, {"tp", "90"}, {"casino", null}});
     private static final String[][] AVANTAGES_BETA = {{"vie", null}, {"cles", "10"}, {"sur_mesure", null}, {"coffre_vip", "9"}, {"kit", null},
-            {"nick", null}, {"chat", null}, {"tp", "90"}, {"casino", null}, {"zombies", null}};
+            {"nick", null}, {"chat", null}, {"tp", "90"}, {"casino", null}};
     /** Cartes « sur mesure » : nom, couleur. */
     private static final String[] SM = {"camo", "finisher", "emote"};
     private static final int[] SM_COULEUR = {0xB57BFF, 0xFF5A4E, 0x7FA8FF};
@@ -104,6 +107,11 @@ public final class EcranBoutique extends Screen {
     private String arme;
     private long armeA;
     private boolean attente;
+    /**
+     * Entrée enfoncée : Minecraft répète la touche tant qu'on la tient. Tenue depuis « /boutique » dans le chat, elle armait puis
+     * confirmait l'achat toute seule : une pression compte une fois, et jamais celle qui a ouvert l'écran.
+     */
+    private boolean entreeTenue;
     private String message = "";
     private boolean messageOk;
     private long messageA;
@@ -156,10 +164,10 @@ public final class EcranBoutique extends Screen {
         return Component.translatable("grade.heraliz_grades." + g).getString();
     }
 
-    /** 12 450 (espace insécable en français), 12,450 sinon. */
+    /** 12 450 (espace insécable en français et en russe), 12,450 en anglais. */
     private static String nombre(long v) {
         String s = String.format(Locale.ROOT, "%,d", v);
-        return fr.heraliz.grades.client.kit.Ui.french() ? s.replace(',', ' ') : s;
+        return Ui.anglais() ? s : s.replace(',', '\u00a0');
     }
 
     private List<ReseauBoutique.Offre> offres(String groupe) {
@@ -191,8 +199,12 @@ public final class EcranBoutique extends Screen {
     // ------------------------------------------------------------------ mise en page
     @Override
     protected void init() {
-        Echelle.forcer(this);
-        // canevas 640 x 360 centré (la fenêtre « 1080p » sans sa barre de titre fait 640 x 352 : 4 unités hors champ en haut et en bas)
+        long fen = Minecraft.getInstance().getWindow().getWindow();
+        entreeTenue = com.mojang.blaze3d.platform.InputConstants.isKeyDown(fen, 257) || com.mojang.blaze3d.platform.InputConstants.isKeyDown(fen, 335);
+        // 23/12 : place prise par l'écran (608 x 338) et un bord de 4 à 5 unités ; avant, la croix et les bords des cartes
+        // sortaient d'une fenêtre basse (1366 x 768, 1800 x 1020)
+        Echelle.forcerPlein(this, 616, 348);
+        // canevas 640 x 360 centré : ce qui dépasse de la fenêtre n'est que du vide
         ox = (width - GW) / 2;
         oy = (height - GH) / 2;
     }
@@ -271,6 +283,12 @@ public final class EcranBoutique extends Screen {
     }
 
     @Override
+    public boolean keyReleased(int key, int scan, int mods) {
+        if (key == 257 || key == 335) entreeTenue = false;
+        return super.keyReleased(key, scan, mods);
+    }
+
+    @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == 256 && succesBeta) {
             succesBeta = false;
@@ -284,6 +302,10 @@ public final class EcranBoutique extends Screen {
                 SonsUi.clic(0.6F);
             }
             return true;
+        }
+        if (key == 257 || key == 335) {
+            if (entreeTenue) return true;
+            entreeTenue = true;
         }
         if ((key == 257 || key == 335) && !succesBeta) {
             ReseauBoutique.Offre o = selection();
@@ -404,10 +426,14 @@ public final class EcranBoutique extends Screen {
     }
 
     private void entete(GuiGraphics g, Font f) {
-        Trace.texte(g, f, Trace.tenir(f, t("titre"), TITRE, 200), M, 20, TITRE, a(LIGHT, 255));
-        Trace.texte(g, f, Trace.tenir(f, t("sous." + onglet), TEXTE, 430), M, 37, TEXTE, a(MUTED, 255));
+        Ui.titre(g, f, t("titre"), M, 17);
+        Trace.texte(g, f, Trace.tenir(f, t("sous." + onglet), TEXTE, 410), M, 34, TEXTE, a(MUTED, 255));
+        // croix de la charte, au bout de la ligne
+        int crx = GW - M - Ui.CROIX;
+        Ui.croix(g, f, crx, 14, !succesBeta && Ui.surCroix(sx - ox, sy - oy, crx, 14));
+        zone(crx - 1, 13, Ui.CROIX + 2, Ui.CROIX + 2, this::onClose);
         // solde de PB, toujours en vue
-        float cw = 158, ch = 30, cx = GW - M - cw, cy = 14;
+        float cw = 158, ch = 30, cx = crx - 8 - cw, cy = 14;
         Trace.gradH(g, cx, cy, cx + cw, cy + ch, a(GOLD, 40), a(GOLD, 12));
         Trace.bord(g, cx, cy, cw, ch, 1 / 3F, a(GOLD, 110));
         Trace.lueur(g, cx + 16, cy + ch / 2, 18, 15, a(GOLD, 60));

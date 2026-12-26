@@ -1,0 +1,131 @@
+{
+ "_lisez_moi": [
+  "Film de la nouvelle île (1 sur 1) : plateforme, prison, pic, labo, radio_roue, belcourt_nuit.",
+  "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 960,
+  "carte": "carte-ile",
+  "taille": "1600x900"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "cycle heure 08:30"
+  },
+  {
+   "travelling": "plateforme",
+   "secondes": 6,
+   "heure": "08:30",
+   "points": [ [ -1834, 79, 401 ], [ -1850, 85, 411 ], [ -1869, 91, 415 ] ],
+   "vers": [ [ -1886, 92, 336 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "images": 6,
+   "pose": 60
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "travelling": "prison",
+   "secondes": 6,
+   "heure": "12:00",
+   "points": [ [ 1566, 81.8, -1111.5, 90, 5.5 ], [ 1550, 81.8, -1111.5, 90, 3 ], [ 1536, 81.8, -1111.5, 90, 1 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "images": 6,
+   "pose": 60
+  },
+  {
+   "console": "cycle heure 13:00"
+  },
+  {
+   "travelling": "pic",
+   "secondes": 8,
+   "heure": "13:00",
+   "pose": 200,
+   "commandes": [ "data merge block 309 132 -586 {state:3b,bunkerJusqua:9999999999999L}" ],
+   "points": [ [ 345, 138.6, -584.2, 90, 7 ], [ 331, 135.4, -585, 90, 2 ], [ 316, 134.1, -585, 90, 0 ], [ 302, 133.9, -585, 90, -2 ], [ 292, 134.4, -585, 90, -5 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "images": 6
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "travelling": "labo",
+   "secondes": 6.5,
+   "heure": "12:00",
+   "luminosite": 1,
+   "points": [ [ 1886, 46, 1773 ], [ 1870, 43, 1762 ], [ 1857, 40.4, 1747 ] ],
+   "vers": [ [ 1838, 33, 1724 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "images": 6,
+   "pose": 60
+  },
+  {
+   "console": "cycle heure 17:30"
+  },
+  {
+   "travelling": "radio_roue",
+   "secondes": 6,
+   "heure": "17:30",
+   "points": [ [ 1286, 78.7, 1356.5, 270, -8.4 ], [ 1298, 80, 1356.5, 270, -10 ], [ 1310, 81.8, 1356.5, 270, -11.8 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "images": 6,
+   "pose": 60
+  },
+  {
+   "console": "cycle heure 19:05"
+  },
+  {
+   "travelling": "belcourt_nuit",
+   "secondes": 6,
+   "heure": [ "19:05", "19:15" ],
+   "points": [ [ -757, 86.4, -949.5 ], [ -775, 83, -946.5 ], [ -793, 80.8, -941 ] ],
+   "vers": [ [ -850, 80, -950 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "images": 6,
+   "pose": 60
+  },
+  {
+   "fin": true
+  }
+ ]
+}

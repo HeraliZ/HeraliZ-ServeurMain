@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/couchette_marin",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.477,
+    -3.255,
+    0.329
+   ],
+   "scale": [
+    0.38,
+    0.38,
+    0.38
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.846,
+    -0.685,
+    -0.012
+   ],
+   "scale": [
+    0.231,
+    0.231,
+    0.231
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.692,
+    -3.369,
+    0.023
+   ],
+   "scale": [
+    0.462,
+    0.462,
+    0.462
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.307,
+    -0.029,
+    1.052
+   ],
+   "scale": [
+    0.246,
+    0.246,
+    0.246
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.307,
+    -0.029,
+    1.052
+   ],
+   "scale": [
+    0.246,
+    0.246,
+    0.246
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.639,
+    -0.256,
+    1.737
+   ],
+   "scale": [
+    0.309,
+    0.309,
+    0.309
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.639,
+    -0.256,
+    1.737
+   ],
+   "scale": [
+    0.309,
+    0.309,
+    0.309
+   ]
+  }
+ }
+}

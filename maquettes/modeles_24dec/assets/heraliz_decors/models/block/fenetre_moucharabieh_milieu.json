@@ -1,0 +1,11 @@
+{
+  "credit": "HeraliZ, atelier des modèles du 24/12",
+  "render_type": "minecraft:cutout",
+  "textures": {"0": "heraliz_decors:block/fenetre_moucharabieh", "particle": "heraliz_decors:block/fenetre_moucharabieh"},
+  "elements": [
+    {"from": [0, 0, 6.5], "to": [16, 16, 6.54], "faces": {"north": {"uv": [0.125, 0.125, 10.375, 10.375], "texture": "#0"}, "south": {"uv": [5.25, 10.625, 0.125, 15.75], "texture": "#0"}}},
+    {"from": [0, 0, 9.46], "to": [16, 16, 9.5], "faces": {"south": {"uv": [10.375, 0.125, 0.125, 10.375], "texture": "#0"}, "north": {"uv": [0.125, 10.625, 5.25, 15.75], "texture": "#0"}}},
+    {"from": [0, 0, 6], "to": [1, 16, 10], "faces": {"north": {"uv": [13.375, 0.125, 14.0, 10.375], "texture": "#0"}, "south": {"uv": [13.375, 0.125, 14.0, 10.375], "texture": "#0"}, "west": {"uv": [10.625, 0.125, 13.125, 10.375], "texture": "#0"}, "east": {"uv": [10.625, 0.125, 13.125, 10.375], "texture": "#0"}}},
+    {"from": [15, 0, 6], "to": [16, 16, 10], "faces": {"north": {"uv": [13.375, 0.125, 14.0, 10.375], "texture": "#0"}, "south": {"uv": [13.375, 0.125, 14.0, 10.375], "texture": "#0"}, "west": {"uv": [10.625, 0.125, 13.125, 10.375], "texture": "#0"}, "east": {"uv": [10.625, 0.125, 13.125, 10.375], "texture": "#0"}}}
+  ]
+}

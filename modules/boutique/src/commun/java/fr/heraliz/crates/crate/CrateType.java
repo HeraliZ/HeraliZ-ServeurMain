@@ -64,6 +64,20 @@ public enum CrateType {
     public float ag() { return ((accent >> 8) & 255) / 255f; }
     public float ab() { return (accent & 255) / 255f; }
 
+    /**
+     * Caisse fermee le 26/10 (outils/caisses.py, DESACTIVEES) que plus aucun joueur ne peut voir : posee dans aucun monde (compte du
+     * 24/12), sa cle n'est donnee nulle part et part a la remise a zero. Rien n'est prepare d'avance pour elle au demarrage du jeu
+     * (images de 1024 px : {@code CrateTextures} ; modeles 3D : {@code ClientSetup}) : tout se fait au premier regard si le staff en
+     * pose une. La caisse des stickers, fermee aussi, n'est pas ici : ses cles restent dans les comptes ({@code GARDEES_AU_WIPE}),
+     * donc a l'ecran dans "Mes cles". Rouvrir une caisse : l'enlever d'ici.
+     */
+    public boolean fermee() {
+        return switch (this) {
+            case SUJET_N07, SYLVORN, MERE_DES_RUINES, PORTEUR_DE_PESTE, BUILD, TRAUMA, LARGAGE -> true;
+            default -> false;
+        };
+    }
+
     public String blockId() { return id + "_crate"; }
     public String keyId() { return id + "_key"; }
 

@@ -1,6 +1,7 @@
 package fr.heraliz.crates.client.render.scene.crates;
 
 import fr.heraliz.crates.block.CrateAnim;
+import fr.heraliz.crates.client.render.mesh.Lustre;
 import fr.heraliz.crates.client.render.mesh.Mat;
 import fr.heraliz.crates.client.render.mesh.Mesh;
 import fr.heraliz.crates.client.render.mesh.MeshBuilder;
@@ -24,16 +25,18 @@ import java.util.Random;
 import static fr.heraliz.crates.client.render.scene.Geo.v;
 
 /**
- * Caisse de quetes : un grimoire geant relie de cuir repousse et de laiton, pose sur un lutrin de gres sculpte
+ * Caisse de quetes : un grimoire geant relie de cuir repousse et de laiton, pose sur un lutrin de noyer tourne
  * et ferme par une sangle a cadenas. Au declic, la boussole du medaillon s'envole au centre de la roue ;
  * la couverture bascule, les pages tournent a toute vitesse et l'aiguille finit par designer l'objet gagne.
  */
 public final class Quete extends Design {
     private static final Mat STONE = Mat.MAIN;
-    private static final Mat LEATHER = Mat.MAIN2;
-    private static final Mat LEATHER_PANEL = Mat.MAIN2.sub(0, 0, 0.5f, 0.5f).asFit();
+    /** MAIN2 (24/12) : le plat de couverture dore aux petits fers, en grand ; dessous, le cuir uni (avant, des bouts de cadre dore
+     *  sortaient sur le dos et les tranches). */
+    private static final Mat LEATHER = Mat.tri(512, 372, 140, 140, 10);
+    private static final Mat LEATHER_PANEL = Mat.fit(512, 0, 512, 372);
     private static final Mat BRASS = Mat.TRIM;
-    private static final Mat BRASS_F = Mat.ACCENT.sub(0, 0, 0.5f, 1);
+    private static final Mat BRASS_F = Mat.ACCENT;
     private static final Mat COMPASS = Mat.EMBLEM;
     private static final Mat PLATE = Mat.LOCK;
     private static final Mat EDGES = Mat.DECAL_A.withWorld(16);
@@ -101,11 +104,15 @@ public final class Quete extends Design {
     @Override
     protected void build() {
         MeshBuilder b = new MeshBuilder();
-        // ---- socle et colonne de gres (verticaux)
+        // ---- socle et colonne de noyer tourne (verticaux)
         float[][] prof = {{13.0f, 0}, {13.3f, 0.6f}, {12.9f, 1.2f}, {12.3f, FLOOR}, {7.4f, FLOOR}, {6.8f, 2.1f}, {5.6f, 2.7f},
                 {4.7f, 3.3f}, {4.3f, 4.1f}, {4.0f, 5.0f}, {3.9f, 7.6f}, {4.4f, 8.0f}, {4.4f, 8.6f}, {3.8f, 8.9f}, {0.05f, 8.9f}};
         b.push().translate(8, 0, 8);
         b.lathe(prof, seg(32), 0, 360, STONE, 1, 1, 0.015f, 0.5f, 3, false);
+        // cercles de laiton : bord du socle et tete de colonne
+        b.push().translate(0, 1.25f, 0);
+        b.torus(12.75f, 0.26f, seg(32), 4, 0, 360, BRASS);
+        b.pop();
         b.pop();
         // ---- chapiteau et plateau inclines
         b.push();
@@ -149,13 +156,18 @@ public final class Quete extends Design {
             });
         }
         for (int k = 0; k < 2; k++) {
-            b.push().translate(-0.5f + k * 0.4f, FLOOR + 0.9f + k * 1.8f, 1.2f).rotateY(-60 + k * 25);
-            b.push().rotateX(-90);
-            b.roundedSlab(7.0f - k, 5.2f - k * 0.6f, 1.8f, 0.6f, 0.25f, 2, LEATHER, LEATHER);
-            b.pop();
-            b.box6(-3.1f + k * 0.5f, -0.7f, -2.2f + k * 0.3f, 3.1f - k * 0.5f, 0.7f, 2.4f - k * 0.3f, null, EDGES, null, null, null, EDGES);
+            // deux plats, un dos et le bloc de pages qui depasse : de vrais livres (avant, deux blocs arrondis sans pages visibles)
+            b.push().translate(-0.5f + k * 0.4f, FLOOR + k * 1.82f, 1.2f).rotateY(-60 + k * 25);
+            float hw = 3.6f - k * 0.5f, hd = 2.6f - k * 0.3f;
+            Mat cuir = k == 0 ? LEATHER : STRAP;
+            b.box(-hw, 0, -hd, hw, 0.32f, hd, cuir);
+            b.box(-hw, 1.48f, -hd, hw, 1.8f, hd, cuir);
+            b.box(-hw, 0.32f, -hd, hw, 1.48f, -hd + 0.4f, cuir);
+            b.box6(-hw + 0.3f, 0.32f, -hd + 0.4f, hw - 0.3f, 1.48f, hd - 0.3f, EDGES, EDGES, null, null, null, EDGES);
             b.pop();
         }
+        Lustre.metal(b, BRASS);
+        Lustre.laque(b, STONE, LEATHER, STRAP);
         Occlusion.bake(b, 0.5f, 5f, 0.5f, 0f);
         base = b.build();
 
@@ -189,13 +201,15 @@ public final class Quete extends Design {
         // signets de velours qui sortent de la tranche
         for (int k = 0; k < 2; k++) {
             float x = -3.5f + k * 5.5f;
-            float[][] path = Geo.spline(new float[][]{v(x, TOP - 0.2f, PZ1 - 2.5f), v(x, TOP - 0.25f, PZ1 + 0.25f), v(x + 0.3f, TOP - 2.6f, PZ1 + 0.55f),
-                    v(x - 0.2f, -1.4f - k * 1.2f, PZ1 + 0.95f)}, 3);
+            float[][] path = Geo.spline(new float[][]{v(x, TOP - 0.2f, PZ1 - 2.5f), v(x, TOP - 0.25f, PZ1 + 0.35f), v(x + 0.3f, TOP - 2.6f, PZ1 + 0.85f),
+                    v(x - 0.2f, -1.4f - k * 1.2f, PZ1 + 1.35f)}, 3);
             bk.ribbon(path, fill(path.length, 1.1f), v(1, 0, 0), RIBBON);
         }
         // sangle basse : sous le livre, remonte sur la tranche jusqu'a l'agrafe
         float[][] strapLo = Geo.spline(new float[][]{v(0, -0.12f, PZ1 - 4f), v(0, -0.12f, D / 2 + 0.2f), v(0, 1.0f, D / 2 + 0.75f), v(0, RING_Y - 0.6f, D / 2 + 0.8f)}, 3);
         bk.ribbon(strapLo, fill(strapLo.length, 2.6f), v(1, 0, 0), STRAP);
+        Lustre.metal(bk, BRASS);
+        Lustre.laque(bk, LEATHER, LEATHER_PANEL);
         Occlusion.bake(bk, 0.4f, 4f, 0.45f, Float.NaN);
         book = bk.build();
 
@@ -233,6 +247,8 @@ public final class Quete extends Design {
         cv.push().translate(0, RING_Y, RING_Z).rotateZ(90);
         cv.torus(0.95f, 0.28f, seg(12), 5, 0, 360, BRASS);
         cv.pop();
+        Lustre.metal(cv, BRASS, BRASS_F);
+        Lustre.laque(cv, LEATHER, LEATHER_PANEL, AMBER);
         Occlusion.bake(cv, 0.4f, 3f, 0.4f, Float.NaN);
         cover = cv.build();
         MeshBuilder tp = new MeshBuilder();
@@ -253,6 +269,7 @@ public final class Quete extends Design {
         cp.push().translate(0, 0.35f, 5.3f).rotateZ(90);
         cp.torus(0.7f, 0.2f, 10, 4, 0, 360, BRASS);
         cp.pop();
+        Lustre.metal(cp, BRASS, BRASS_F);
         compass = cp.build();
         MeshBuilder cg = new MeshBuilder();
         cg.disc(4.35f, 0.72f, seg(28), COMPASS, true);
@@ -267,6 +284,7 @@ public final class Quete extends Design {
         nd.push().translate(0, 0.95f, 0);
         nd.rivet(0.45f, 0.35f, AMBER);
         nd.pop();
+        Lustre.metal(nd, BRASS);
         needle = nd.build();
         MeshBuilder gb = new MeshBuilder();
         gb.torus(5.9f, 0.3f, seg(32), 5, 0, 360, BRASS_F);

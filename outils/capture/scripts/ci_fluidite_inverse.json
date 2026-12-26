@@ -1,0 +1,9 @@
+{
+  "_lisez_moi": [
+    "ci_fluidite.json à l'envers : d'abord AVEC les images proposées, puis sans. Même écart qu'à l'endroit = il vient bien des images."
+  ],
+  "options": {
+    "comme": "ci_fluidite.json",
+    "avant_apres": "inverse"
+  }
+}

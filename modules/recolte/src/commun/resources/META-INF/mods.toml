@@ -22,3 +22,9 @@ description='''Arbres à abattre et gisements de pierre et de métal sur la cart
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+[[dependencies.heraliz_recolte]]
+    modId="heraliz_decors"
+    mandatory=true
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"

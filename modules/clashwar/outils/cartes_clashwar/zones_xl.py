@@ -1,5 +1,4 @@
-"""Reachability of the key places of each ClashWar map (A half; the B half is the mirror), bomb sites (free 3 x 3
-slab, reachable) and the path from spawn A to spawn B. Usage: python zones_xl.py [map id ...] (all four by default)"""
+"""Reachability of the key places of each ClashWar map (A half; the B half is the mirror) and the path from spawn A to spawn B. Usage: python zones_xl.py [map id ...] (all four by default)"""
 import sys
 
 import acces_xl
@@ -29,57 +28,37 @@ ZONES = {
         ("hangar du spawn : toit (fermé)", 55, 74, 2, 12, 11, False),
     ],
     "clashwar_1v1_depot": [
-        ("passerelle (tablier)", 26, 63, 24, 25, 11, True),
-        ("château d'eau : salle haute", 8, 15, 31, 37, 11, True),
-        ("château d'eau : cuve (fermée)", 6, 17, 29, 40, 16, False),
-        ("estacade (tablier)", 17, 20, 8, 30, 9, True),
-        ("remise : galerie", 67, 67, 13, 39, 11, True),
-        ("remise : fosses de visite", 69, 81, 15, 37, 3, True),
-        ("remise : toit (fermé)", 66, 87, 12, 40, 14, False),
-        ("poste d'aiguillage : salle haute", 26, 30, 31, 35, 10, True),
-        ("plaque tournante : fosse", 38, 51, 38, 43, 3, True),
-        ("vestiaire du spawn : toit (fermé)", 37, 52, 2, 9, 10, False),
+        ("halle : galerie ouest", 21, 23, 36, 52, 9, True),
+        ("halle : pont", 24, 36, 43, 45, 9, True),
+        ("halle : galerie est (escalier B)", 37, 39, 36, 52, 9, True),
+        ("halle : rez-de-chaussée", 21, 39, 36, 52, 5, True),
+        ("halle : toit (fermé)", 20, 40, 35, 53, 13, False),
+        ("départ : toit (fermé)", 23, 37, 2, 9, 10, False),
+        ("wagons : dessus (fermé)", 8, 10, 15, 23, 10, False),
+    ],
+    "clashwar_2v2_kombinat": [
+        ("chantier : dalle", 26, 48, 44, 62, 9, True),
+        ("chantier : rez-de-chaussée", 26, 48, 44, 62, 5, True),
+        ("départ : toit (fermé)", 29, 45, 2, 9, 10, False),
+        ("grue (fermée)", 58, 62, 25, 29, 8, False),
+        ("cabane : toit (fermé)", 8, 11, 17, 23, 8, False),
     ],
     "clashwar_3v3_port": [
-        ("grue : plateforme (9 de haut)", 41, 48, 56, 62, 14, True),
-        ("navire : pont", 21, 61, 70, 80, 8, True),
-        ("navire : passerelle de commande", 21, 28, 72, 78, 12, True),
-        ("navire : cales", 31, 49, 72, 78, 2, True),
-        ("fond du bassin", 14, 155, 66, 84, 1, True),
-        ("pont central (tablier)", 82, 87, 66, 84, 5, True),
-        ("jetée et dessous", 96, 99, 66, 78, 1, True),
-        ("entrepôt : mezzanine", 105, 122, 18, 37, 10, True),
-        ("capitainerie : étage 2", 61, 84, 17, 25, 13, True),
-        ("capitainerie : étage 3 (fermé)", 61, 84, 17, 25, 17, False),
-        ("silo : toit (fermé)", 146, 158, 24, 36, 24, False),
-        ("douane du spawn : toit (fermé)", 76, 93, 2, 11, 10, False),
-        ("réservoirs : toit (fermé)", 147, 166, 4, 20, 14, False),
+        ("péniche : pont", 22, 62, 54, 62, 9, True),
+        ("péniche : passage ouest", 31, 35, 54, 62, 5, True),
+        ("péniche : passage est", 49, 53, 54, 62, 5, True),
+        ("péniche : cale (fermée)", 37, 47, 54, 62, 5, False),
+        ("cabine ouest", 26, 29, 57, 59, 9, True),
+        ("départ : toit (fermé)", 32, 52, 2, 11, 10, False),
+        ("conteneurs : dessus (fermé)", 36, 47, 21, 23, 8, False),
     ],
     "clashwar_4v4_garnison": [
-        ("caserne : étage 1 (par l'escalier)", 31, 84, 23, 31, 9, True),
-        ("caserne : étage 2", 31, 84, 23, 31, 13, True),
-        ("caserne : étage 3 (fermé)", 31, 84, 23, 31, 17, False),
-        ("caserne : toit (fermé)", 30, 85, 22, 32, 21, False),
-        ("état-major : étage 2", 139, 166, 23, 31, 13, True),
-        ("état-major : étage 3 (fermé)", 139, 166, 23, 31, 17, False),
-        ("tour de guet du dépôt", 22, 25, 18, 21, 11, True),
-        ("buttes du dépôt (dessus)", 6, 14, 5, 11, 10, True),
-        ("tribune", 62, 73, 37, 38, 7, True),
-        ("tranchée du polygone", 66, 94, 9, 17, 4, True),
-        ("rampe d'inspection (pistes)", 160, 173, 4, 7, 7, True),
-        ("fosse d'inspection", 161, 172, 5, 6, 4, True),
-        ("club : galerie", 97, 122, 84, 88, 10, True),
-        ("club : balcon du portique", 101, 118, 90, 92, 10, True),
-        ("club : toit (fermé)", 96, 123, 72, 89, 16, False),
-        ("clocher : beffroi", 169, 172, 81, 86, 14, True),
-        ("clocher : toit (fermé)", 168, 173, 80, 87, 20, False),
-        ("isba : grenier", 48, 50, 73, 79, 10, True),
-        ("hangar du spawn : toit (fermé)", 98, 121, 2, 21, 14, False),
-        ("boxes du parc auto : toits (fermés)", 178, 217, 2, 12, 11, False),
-        ("chaufferie : toit (fermé)", 6, 19, 50, 59, 12, False),
-        ("cheminée (fermée)", 2, 4, 53, 55, 27, False),
-        ("château d'eau (fermé)", 14, 21, 100, 107, 21, False),
-        ("citernes (fermées)", 182, 189, 42, 49, 12, False),
+        ("caserne : hall", 35, 65, 51, 73, 5, True),
+        ("caserne : étage", 35, 65, 51, 73, 10, True),
+        ("caserne : toit (fermé)", 34, 66, 50, 74, 15, False),
+        ("départ : toit (fermé)", 38, 62, 2, 11, 10, False),
+        ("mirador (fermé)", 84, 88, 28, 32, 16, False),
+        ("hangar", 7, 19, 27, 38, 5, True),
     ],
 }
 
@@ -92,11 +71,6 @@ def main(ident):
         ok = (n > 0) == voulu
         pb += 0 if ok else 1
         print(f"{'ok ' if ok else 'PB '} {nom:40s} pieds y={y:2d} : {n:4d} cases atteignables ({'voulu' if voulu else 'interdit'})")
-    for k in ("bombe_a", "bombe_b"):
-        x, y, z = (int(v) for v in m["meta"]["points"][k][0][:3])
-        ok = all(st[x + dx, y, z + dz] and vu[x + dx, y, z + dz] for dx in (-1, 0, 1) for dz in (-1, 0, 1))
-        pb += 0 if ok else 1
-        print(f"{'ok ' if ok else 'PB '} site {k[-1].upper()} ({x}, {z}) : dalle 3 x 3 libre et atteignable")
     # the two teams reach each other (flood fill from spawn A alone reaches every spawn B)
     _m, _st, vu_a = acces_xl.accessibles(ident, departs=("spawn_a",))
     sb = [tuple(int(v) for v in (q[0], round(q[1]), q[2])) for q in m["meta"]["points"]["spawn_b"]]

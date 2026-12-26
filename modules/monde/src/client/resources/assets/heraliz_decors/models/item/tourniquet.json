@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/tourniquet",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -1.427,
+    -2.712,
+    5.399
+   ],
+   "scale": [
+    0.535,
+    0.535,
+    0.535
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.089,
+    1.035,
+    2.042
+   ],
+   "scale": [
+    0.259,
+    0.259,
+    0.259
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    4.178,
+    0.071,
+    -4.084
+   ],
+   "scale": [
+    0.517,
+    0.517,
+    0.517
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.039,
+    1.278,
+    3.403
+   ],
+   "scale": [
+    0.305,
+    0.305,
+    0.305
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.039,
+    1.278,
+    3.403
+   ],
+   "scale": [
+    0.305,
+    0.305,
+    0.305
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.044,
+    2.047,
+    3.886
+   ],
+   "scale": [
+    0.344,
+    0.344,
+    0.344
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.044,
+    2.047,
+    3.886
+   ],
+   "scale": [
+    0.344,
+    0.344,
+    0.344
+   ]
+  }
+ }
+}

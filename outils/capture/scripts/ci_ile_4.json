@@ -1,0 +1,340 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -218.5 48.18 -1374.5 222 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    222,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "arctique_labo_de_glace"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -172.5 47.98 -1398.0 180 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "arctique_salle_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1603.0 80.20 61.0 140 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1603.0 0 61.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 140 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    140,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "avion_ecrase_arrivee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1662.0 80.70 69.0 186 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1662.0 0 69.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 186 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    186,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "avion_ecrase_cabine_eventree"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1670.5 82.00 49.5 270 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "avion_ecrase_dans_la_cabine"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1677.5 79.00 50.5 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "avion_ecrase_soute"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1688.0 81.25 45.0 160 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1688.0 0 45.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 160 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    160,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "avion_ecrase_queue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1776.0 64.88 64.0 283 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    283,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "avion_ecrase_plage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1632.0 81.66 66.0 190 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1632.0 0 66.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.78 ~ 190 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    190,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "avion_ecrase_toboggan"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 478.0 95.75 -28.0 140 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 478.0 0 -28.0 positioned over motion_blocking_no_leaves run tp @j ~ ~20.38 ~ 140 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    140,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_aval"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 412.0 70.95 -46.0 205 -14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 412.0 0 -46.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 205 -14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    205,
+    -14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_pied"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 412.0 95.58 -97.0 262 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    262,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_crete"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 470.0 100.38 -150.0 35 12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 470.0 0 -150.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.38 ~ 35 12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    35,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_lac"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 432.5 68.98 -67.5 250 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    250,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_usine_dedans"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

@@ -399,10 +399,10 @@ public final class Adosse {
             if (!(s.getBlock() instanceof StructureBlock)) {
                 return false;
             }
-            // jamais devant une porte : son battant ouvert passerait dans l'objet
+            // jamais devant une porte : son battant ouvert passerait dans l'objet (un rideau de garage monte droit : permis)
             if (level.getBlockEntity(c) instanceof fr.heraliz.crac.build.world.StructureBlockEntity be) {
                 for (fr.heraliz.crac.build.world.Occupant o : be.occupants()) {
-                    if (o.key().kind().hasDoor()) {
+                    if (o.key().kind().hasDoor() && !o.key().kind().isFrame()) {
                         return false;
                     }
                 }
@@ -562,7 +562,7 @@ public final class Adosse {
         int x = 0, z = 0;
         for (fr.heraliz.crac.build.world.Occupant o : occ) {
             fr.heraliz.crac.build.model.PieceKey k = o.key();
-            if (!k.kind().isWall() || k.kind().hasDoor() || k.orient() % 3 != 0) {
+            if (!k.kind().isWall() || k.kind().isPassage() || k.orient() % 3 != 0) {
                 return -1;
             }
             // plan du mur : x constant (bord est-ouest de la case) pour une arête vers +z, z constant sinon
@@ -659,7 +659,7 @@ public final class Adosse {
                 BlockPos c = cible.offset(dx, 0, dz);
                 boolean libre = true;
                 for (int h = 0; h < hauteur && libre; h++) {
-                    libre = level.getBlockState(c.above(h)).canBeReplaced();
+                    libre = fr.heraliz.noyau.api.Sols.libre(level.getBlockState(c.above(h)));
                 }
                 // HeraliZ (28/10) : seulement une case qui le porte (fondation, plancher plein) ; avant, un objet visé
                 // sur un plancher de demi-mur sous un autre plancher partait dans une case voisine, parfois en l'air

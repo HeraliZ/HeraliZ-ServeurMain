@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/conteneurs/t5_aide_humanitaire.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/barrel_side"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -4.735,
+    -0.594,
+    2.878
+   ],
+   "scale": [
+    0.532,
+    0.532,
+    0.532
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -3.088,
+    1.028,
+    0.044
+   ],
+   "scale": [
+    0.285,
+    0.285,
+    0.285
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    6.175,
+    0.057,
+    -0.087
+   ],
+   "scale": [
+    0.569,
+    0.569,
+    0.569
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -2.38,
+    1.821,
+    2.492
+   ],
+   "scale": [
+    0.325,
+    0.325,
+    0.325
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -2.38,
+    1.821,
+    2.492
+   ],
+   "scale": [
+    0.325,
+    0.325,
+    0.325
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.683,
+    2.037,
+    2.846
+   ],
+   "scale": [
+    0.366,
+    0.366,
+    0.366
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.683,
+    2.037,
+    2.846
+   ],
+   "scale": [
+    0.366,
+    0.366,
+    0.366
+   ]
+  }
+ }
+}

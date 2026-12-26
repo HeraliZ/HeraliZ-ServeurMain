@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/beton_polaire"
+   },
+   {
+    "model": "heralisz_utils:block/ville/beton_polaire_2"
+   }
+  ]
+ }
+}

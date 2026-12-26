@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 /**
  * Nom affiché au-dessus de la barre d'objets quand on change d'objet en main (11/11, retour du propriétaire : la lunette, le
  * sniper, les composants… n'y avaient pas la couleur de leur rareté) : Minecraft le colore avec SA rareté (blanc pour les
- * armes de TaCZ, rose pour les composants III) ; il prend ici la règle de l'infobulle ({@link NomsRarete#nom}). Seul le nom
+ * armes de TaCZ, rose pour les composants III) ; il prend ici la règle de l'infobulle et la police des écrans
+ * ({@link NomsRarete#enMain}). Seul le nom
  * passé à {@code Component.empty().append(nom)} change : position, fondu, fond et italique d'un objet renommé restent ceux
  * de Minecraft. Corps de la méthode : dans la version de Forge à deux arguments (décalage des barres) ou, sans elle, dans
  * celle de Minecraft ; les deux sont visées. require = 0 : si la cible change, le nom garde ses couleurs, rien ne plante.
@@ -27,6 +28,6 @@ public abstract class NomEnMainMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/MutableComponent;append(Lnet/minecraft/network/chat/Component;)Lnet/minecraft/network/chat/MutableComponent;"),
             require = 0)
     private Component heraliz$nomEnCouleur(Component nom) {
-        return NomsRarete.nom(this.lastToolHighlight, nom);
+        return NomsRarete.enMain(this.lastToolHighlight, nom);
     }
 }

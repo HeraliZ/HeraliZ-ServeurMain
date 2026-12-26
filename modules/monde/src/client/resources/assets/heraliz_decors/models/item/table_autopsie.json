@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/table_autopsie",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -3.127,
+    -0.51,
+    1.266
+   ],
+   "scale": [
+    0.457,
+    0.457,
+    0.457
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.895,
+    0.526,
+    -0.089
+   ],
+   "scale": [
+    0.237,
+    0.237,
+    0.237
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.789,
+    -0.947,
+    0.178
+   ],
+   "scale": [
+    0.474,
+    0.474,
+    0.474
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.627,
+    1.566,
+    1.41
+   ],
+   "scale": [
+    0.284,
+    0.284,
+    0.284
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.627,
+    1.566,
+    1.41
+   ],
+   "scale": [
+    0.284,
+    0.284,
+    0.284
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.835,
+    1.359,
+    1.727
+   ],
+   "scale": [
+    0.32,
+    0.32,
+    0.32
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.835,
+    1.359,
+    1.727
+   ],
+   "scale": [
+    0.32,
+    0.32,
+    0.32
+   ]
+  }
+ }
+}

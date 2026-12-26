@@ -263,7 +263,9 @@ public final class ChatHeraliz {
         float opacite = (float) (double) Minecraft.getInstance().options.chatOpacity().get();
         int largeur = largeur(w);
         // 25/10 (audit en jeu) : au-dessus des cœurs et de l'armure (h - 49) : à h - 44, la dernière ligne passait dessus
-        float x0 = 8, cy = h - 56;
+        // 24/12 (photos du vrai jeu) : aussi au-dessus du nom de l'objet en main et de la barre d'action (h - 59 à h - 72), sur
+        // lesquels une ligne longue passait
+        float x0 = 8, cy = h - 78;
         int rangs = 0;
         Iterator<Ligne> it = LIGNES.descendingIterator();
         while (it.hasNext() && rangs < LIGNES_FERME) {

@@ -1,0 +1,298 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1572.0 67.38 1406.8 80 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    80,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_debarcadere_labo"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1538.8 65.08 1389.7 0 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_debarcadere_labo_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1194.9 89.78 -403.3 185 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    185,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_tunnel_marbois"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1185.3 92.68 -476.6 191 1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    191,
+    1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_tunnel_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 771.5 72.68 -267.2 241 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    241,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_viaduc_train_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1220.5 73.98 37.1 274 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    274,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_viaduc_train_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 795.3 80.58 -381.6 349 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    349,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_viaduc_train_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 896.6 78.18 1085.6 260 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    260,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_tunnel_radio"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -311.0 70.08 1266.0 142 -3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    142,
+    -3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_bellerive"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -317.0 71.08 1210.6 90 1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_quai_bellerive"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -333.0 71.08 1218.5 56 3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    56,
+    3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_hall_bellerive"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -814.0 88.08 -884.0 321 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    321,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_belcourt"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1036.0 73.08 276.0 127 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    127,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_mirage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1166.0 71.08 687.0 233 -1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    233,
+    -1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_port"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

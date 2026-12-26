@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/banc_cantine_fixe",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -4.274,
+    -0.631,
+    2.696
+   ],
+   "scale": [
+    0.315,
+    0.315,
+    0.315
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.41,
+    1.301,
+    0.0
+   ],
+   "scale": [
+    0.151,
+    0.151,
+    0.151
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    4.82,
+    0.603,
+    0.0
+   ],
+   "scale": [
+    0.301,
+    0.301,
+    0.301
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -2.271,
+    1.953,
+    2.306
+   ],
+   "scale": [
+    0.201,
+    0.201,
+    0.201
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -2.271,
+    1.953,
+    2.306
+   ],
+   "scale": [
+    0.201,
+    0.201,
+    0.201
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.56,
+    2.453,
+    2.56
+   ],
+   "scale": [
+    0.226,
+    0.226,
+    0.226
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.56,
+    2.453,
+    2.56
+   ],
+   "scale": [
+    0.226,
+    0.226,
+    0.226
+   ]
+  }
+ }
+}

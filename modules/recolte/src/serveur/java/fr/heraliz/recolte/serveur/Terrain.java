@@ -45,6 +45,8 @@ final class Terrain {
             EAU = 10, CONSTRUIT = 11;
     /** Demi-côté (blocs) de l'emprise au sol autour du bloc de la place : 3 × 3 colonnes (gisement, souche). */
     static final int PIED = 1;
+    /** Le sol voisin peut monter de tant (blocs) sous le pied d'une ressource : une pente douce, jamais une marche pleine. */
+    private static final double MONTEE = 0.5;
     /** Demi-côté de la couronne d'un arbre : 7 × 7 colonnes. */
     static final int COURONNE = 3;
     /** Hauteur libre demandée au-dessus du sol (le plus grand modèle, l'épicéa : 12,7 m). */
@@ -134,17 +136,22 @@ final class Terrain {
         if (!r.sols.contient(dessous)) {
             return SOL;
         }
-        // emprise au sol : sur un sol naturel, à plat, rien au-dessus (pas même une fleur), ciel visible
+        // emprise au sol : sur un sol naturel, à plat, rien au-dessus (pas même une fleur), ciel visible. 24/12 (nouvelle île :
+        // collines en couches de 1/8 de bloc) : écarts mesurés au vrai dessus du sol, pas en cases (une pente douce change de
+        // case tous les quelques blocs : la moitié des places étaient refusées)
+        double pied = sol + hauteurDuDessus(dessous);
         for (int i = -PIED; i <= PIED; i++) {
             for (int k = -PIED; k <= PIED; k++) {
                 int h = lc.dessus(x + i, z + k);
-                if (h > sol) {
+                BlockState s = lc.bloc(x + i, h, z + k);
+                double ecart = h + hauteurDuDessus(s) - pied;
+                if (h > sol && (ecart > MONTEE || !r.sols.contient(s))) {
                     return EMPRISE;
                 }
-                if (h < sol - r.ecartSol) {
+                if (ecart < -r.ecartSol) {
                     return PENTE;
                 }
-                if (!r.sols.contient(lc.bloc(x + i, h, z + k))) {
+                if (!r.sols.contient(s)) {
                     return SOL;
                 }
             }
@@ -179,7 +186,7 @@ final class Terrain {
                 }
             }
         }
-        sortieY[0] = sol + hauteurDuDessus(dessous);
+        sortieY[0] = pied;
         return -1;
     }
 
@@ -191,7 +198,7 @@ final class Terrain {
         return s.isAir() || r.sols.contient(s) || r.naturels.contient(s);
     }
 
-    /** Hauteur du dessus du bloc de sol (1 pour un bloc plein, moins pour une couche de neige). */
+    /** Hauteur du dessus du bloc de sol (1 pour un bloc plein, moins pour une couche de sol ou de neige). */
     private static double hauteurDuDessus(BlockState s) {
         VoxelShape forme = s.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
         return forme.isEmpty() ? 1.0 : Mth.clamp(forme.max(Direction.Axis.Y), 0.0, 1.0);

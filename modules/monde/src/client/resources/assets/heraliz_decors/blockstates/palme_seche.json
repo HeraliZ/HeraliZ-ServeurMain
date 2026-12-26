@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "au_sol=false,facing=north": {
+   "model": "heraliz_decors:block/palmier/palme_seche"
+  },
+  "au_sol=true,facing=north": {
+   "model": "heraliz_decors:block/palmier/palme_au_sol"
+  },
+  "au_sol=false,facing=east": {
+   "model": "heraliz_decors:block/palmier/palme_seche",
+   "y": 90
+  },
+  "au_sol=true,facing=east": {
+   "model": "heraliz_decors:block/palmier/palme_au_sol",
+   "y": 90
+  },
+  "au_sol=false,facing=south": {
+   "model": "heraliz_decors:block/palmier/palme_seche",
+   "y": 180
+  },
+  "au_sol=true,facing=south": {
+   "model": "heraliz_decors:block/palmier/palme_au_sol",
+   "y": 180
+  },
+  "au_sol=false,facing=west": {
+   "model": "heraliz_decors:block/palmier/palme_seche",
+   "y": 270
+  },
+  "au_sol=true,facing=west": {
+   "model": "heraliz_decors:block/palmier/palme_au_sol",
+   "y": 270
+  }
+ }
+}

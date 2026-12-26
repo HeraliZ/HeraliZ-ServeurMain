@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/brique_claire"
+   },
+   {
+    "model": "heraliz_decors:block/construction/brique_claire_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/brique_claire_3"
+   }
+  ]
+ }
+}

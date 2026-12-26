@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/chaise_bois",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.104,
+    -0.549,
+    0.064
+   ],
+   "scale": [
+    0.737,
+    0.737,
+    0.737
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.749,
+    0.178
+   ],
+   "scale": [
+    0.419,
+    0.419,
+    0.419
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.501,
+    -0.357
+   ],
+   "scale": [
+    0.837,
+    0.837,
+    0.837
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.107,
+    1.704,
+    0.09
+   ],
+   "scale": [
+    0.465,
+    0.465,
+    0.465
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.107,
+    1.704,
+    0.09
+   ],
+   "scale": [
+    0.465,
+    0.465,
+    0.465
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.133,
+    1.655,
+    0.174
+   ],
+   "scale": [
+    0.577,
+    0.577,
+    0.577
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.133,
+    1.655,
+    0.174
+   ],
+   "scale": [
+    0.577,
+    0.577,
+    0.577
+   ]
+  }
+ }
+}

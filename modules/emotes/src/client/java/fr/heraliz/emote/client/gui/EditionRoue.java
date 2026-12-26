@@ -47,6 +47,8 @@ import java.util.UUID;
  * (la page est au milieu), de « Choisis une emote » ni d'aide des touches en bas ; « Placer ici » au survol reste.</li>
  * </ul>
  * Polices du mod à leur vraie taille, texte posé sur un point de l'écran (kit {@link Net}) ; canevas de 640 x 360 points.
+ * <p>23/12 (« plus propres, belles, smooth, compréhensibles ») : emotes à débloquer lisibles (elles étaient presque noires,
+ * leur cadenas aussi), survols, défilement et numéro de page en douceur, « Terminé » doré comme les autres validations.
  */
 public final class EditionRoue extends Screen {
     private static final int L = 640, H = 360, PAGES = 10, CASES = 8;
@@ -81,7 +83,12 @@ public final class EditionRoue extends Screen {
     private float ox, oy;
     private int filtre;
     private int page;
-    private float defil;
+    /** Défilement voulu, et celui de l'écran qui le rejoint en douceur. */
+    private float defil, defilVu;
+    private final Net.Horloge horloge = new Net.Horloge();
+    /** Survol de chaque ligne, case et bouton, de 0 à 1. */
+    private final java.util.Map<Object, float[]> survols = new java.util.HashMap<>();
+    private float dt, pageY = -1;
     private boolean modifie;
     @Nullable
     private UUID choisie;
@@ -352,7 +359,7 @@ public final class EditionRoue extends Screen {
             return true;
         }
         if (b == 0 && surListe(mx, my)) {
-            int i = (int) Math.floor((my - (oy + LISTE_Y) + defil) / HL);
+            int i = (int) Math.floor((my - (oy + LISTE_Y) + defilVu) / HL);
             if (i >= 0 && i < montrees.size()) {
                 Ligne l = montrees.get(i);
                 if (l.anim().getUuid().equals(choisie)) {
@@ -399,9 +406,17 @@ public final class EditionRoue extends Screen {
     }
 
     // ------------------------------------------------------------------ rendu
+    private float chaud(Object cle, boolean dessus) {
+        float[] v = survols.computeIfAbsent(cle, k -> new float[1]);
+        v[0] = Net.lisser(v[0], dessus ? 1f : 0f, dt, 16f);
+        return v[0];
+    }
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         zones.clear();
+        dt = horloge.dt();
+        defilVu = Net.lisser(defilVu, defil, dt, 18f);
         Ui.fond(g, width, height);
         int accent = Ui.accent();
 
@@ -410,7 +425,7 @@ public final class EditionRoue extends Screen {
 
         liste(g, mx, my, accent);
         roueDessin(g, mx, my, accent);
-        bas(g, mx, my, accent);
+        bas(g, mx, my);
         super.render(g, mx, my, pt);
     }
 
@@ -433,7 +448,7 @@ public final class EditionRoue extends Screen {
             final int f = i;
             zones.add(new Zone(fx, fy - 6, fx + w, fy + 6, () -> {
                 filtre = f;
-                defil = 0;
+                defil = defilVu = 0;
                 SonsUi.clic(0.5F);
                 refiltrer();
             }));
@@ -445,11 +460,11 @@ public final class EditionRoue extends Screen {
         g.flush();
         g.enableScissor(Math.round(x0), Math.round(lt), Math.round(x1), Math.round(lb));
         if (montrees.isEmpty()) {
-            Net.centre(g, font, Component.translatable("heraliz_emote.menu.empty").getString(), Ui.SMALL, (x0 + x1) / 2, lt + 20, Ui.FAINT);
+            Net.centre(g, font, Component.translatable("heraliz_emote.menu.empty").getString(), Ui.FONT, (x0 + x1) / 2, (lt + lb) / 2, Ui.MUTED);
         }
-        int premiere = (int) Math.floor(defil / HL);
+        int premiere = (int) Math.floor(defilVu / HL);
         for (int i = Math.max(0, premiere); i < montrees.size(); i++) {
-            float ly = lt + i * HL - defil;
+            float ly = lt + i * HL - defilVu;
             if (ly > lb) break;
             ligneDessin(g, montrees.get(i), x0, ly, x1, mx, my, accent);
         }
@@ -459,7 +474,7 @@ public final class EditionRoue extends Screen {
         // barre de défilement
         float total = montrees.size() * HL, vue = hauteurListe();
         if (total > vue) {
-            float bx = x1 - 6, haut = lb - lt, h = Math.max(16, haut * vue / total), y = lt + (haut - h) * (defil / (total - vue));
+            float bx = x1 - 6, haut = lb - lt, h = Math.max(16, haut * vue / total), y = lt + (haut - h) * (defilVu / (total - vue));
             Net.rect(g, bx, lt, bx + 2, lb, Ui.argb(BLANC, 18));
             Net.rect(g, bx, y, bx + 2, y + h, Ui.argb(BLANC, 90));
         }
@@ -473,25 +488,25 @@ public final class EditionRoue extends Screen {
             Net.rect(g, x0 + 6, ly, x1 - 12, ly + HL - 2, Ui.argb(accent, 40));
             Net.cadre(g, x0 + 6, ly, x1 - x0 - 18, HL - 2, Ui.argb(accent, 190));
             Net.rect(g, x0 + 6, ly + 3, x0 + 8, ly + HL - 5, Ui.argb(accent, 255));
-        } else if (sv) {
-            Net.rect(g, x0 + 6, ly, x1 - 12, ly + HL - 2, Ui.argb(BLANC, 10));
         }
+        float k = chaud(id, sv && !choix);
+        if (k > 0.02f) Net.rect(g, x0 + 6, ly, x1 - 12, ly + HL - 2, Ui.argb(BLANC, Math.round(14 * k)));
         // étiquette à droite : case de la page affichée, autre page, ou à débloquer
         int[] o = ou(id);
         String e = verrou ? t("a_debloquer") : o[0] == page ? t("case", o[1] + 1) : o[0] >= 0 ? t("page_court", o[0] + 1) : null;
         float we = e == null ? 0 : Net.largeur(font, e, Ui.SMALL) + 10;
         if (e != null) {
-            int c = verrou ? Ui.FAINT : accent;
+            int c = verrou ? Ui.MUTED : accent;
             float ex = x1 - 18 - we, ey = ly + HL / 2 - 1;
-            Net.rect(g, ex, ey - 6, ex + we, ey + 6, Ui.argb(c, 30));
-            Net.cadre(g, ex, ey - 6, we, 12, Ui.argb(c, 120));
+            Net.rect(g, ex, ey - 6, ex + we, ey + 6, Ui.argb(c, verrou ? 14 : 30));
+            Net.cadre(g, ex, ey - 6, we, 12, Ui.argb(c, verrou ? 60 : 120));
             Net.centre(g, font, e, Ui.SMALL, ex + we / 2, ey, c);
         }
         float tx = x0 + 42, place = x1 - 18 - (e == null ? 0 : we + 6) - tx;
-        Net.texte(g, font, coupe(l.nom(), Ui.BOLD, place), Ui.BOLD, tx, ly + 9, verrou ? Ui.FAINT : Ui.TEXT);
+        Net.texte(g, font, coupe(l.nom(), Ui.BOLD, place), Ui.BOLD, tx, ly + 9, verrou ? Ui.MUTED : Ui.TEXT);
         Net.texte(g, font, coupe(l.desc(), Ui.SMALL, place), Ui.SMALL, tx, ly + 20, verrou ? Ui.FAINT : Ui.MUTED);
-        icone(g, l.anim(), x0 + 12, ly + 2, 24, verrou ? 0.45f : 1f, verrou);
-        if (verrou) cadenas(g, x0 + 28, ly + 17);
+        icone(g, l.anim(), x0 + 12, ly + 2, 24, 1f, verrou);
+        if (verrou) Net.cadenas(g, x0 + 34, ly + 23);
     }
 
     private void roueDessin(GuiGraphics g, int mx, int my, int accent) {
@@ -511,10 +526,12 @@ public final class EditionRoue extends Screen {
             Net.centre(g, font, coupe(l.nom(), Ui.BOLD, 64), Ui.BOLD, cx, cy + 2, Ui.TEXT);
             Net.capsCentre(g, font, t("choisie"), Ui.SMALL, 0.6f, cx, cy + 12, accent);
         }
-        // 18/11 : rien au milieu tant qu'aucune emote n'est choisie (plus de « Choisis une emote »)
-        fleche(g, "←", cx - 20, cy + 24, mx, my, () -> changerPage(-1));
-        Net.centre(g, font, (page + 1) + " / " + PAGES, Ui.SMALL, cx, cy + 24, Ui.TEXT);
-        fleche(g, "→", cx + 20, cy + 24, mx, my, () -> changerPage(1));
+        // 18/11 : rien de plus tant qu'aucune emote n'est choisie ; 23/12 : la page prend alors le milieu, et descend quand
+        // une emote est choisie
+        pageY = pageY < 0 ? (l != null ? 24 : 0) : Net.lisser(pageY, l != null ? 24 : 0, dt, 18f);
+        fleche(g, "←", cx - 20, cy + pageY, mx, my, () -> changerPage(-1));
+        Net.centre(g, font, (page + 1) + " / " + PAGES, Ui.SMALL, cx, cy + pageY, Ui.TEXT);
+        fleche(g, "→", cx + 20, cy + pageY, mx, my, () -> changerPage(1));
     }
 
     private void caseDessin(GuiGraphics g, int k, boolean sv, int accent) {
@@ -524,23 +541,20 @@ public final class EditionRoue extends Screen {
         Ligne l = ligne(id);
         boolean placer = sv && choisie != null;
         Net.rect(g, x, y, x + CASE, y + CASE, Ui.argb(Ui.VERRE, 225));
-        if (sv) {
-            Net.rect(g, x, y, x + CASE, y + CASE, Ui.argb(accent, 46));
-            Net.cadre(g, x, y, CASE, CASE, Ui.argb(accent, 230));
-            Net.rect(g, x + 2, y, x + CASE - 2, y + 2, Ui.argb(accent, 255));
-        } else {
-            Net.cadre(g, x, y, CASE, CASE, Ui.argb(BLANC, 34));
-        }
-        Net.texte(g, font, String.valueOf(k + 1), Ui.SMALL, x + 4, y + 7, Ui.FAINT);
+        float t = chaud(k, sv);
+        if (t > 0.02f) Net.rect(g, x, y, x + CASE, y + CASE, Ui.argb(accent, Math.round(46 * t)));
+        Net.cadre(g, x, y, CASE, CASE, Ui.argb(Ui.mix(BLANC, accent, t), Math.round(34 + 196 * t)));
+        if (t > 0.02f) Net.rect(g, x, y, x + CASE, y + 2, Ui.argb(accent, Math.round(255 * t)));
+        Net.texte(g, font, String.valueOf(k + 1), Ui.SMALL, x + 4, y + 7, Ui.MUTED);
         if (placer) {
             Ligne ch = ligne(choisie);
             if (ch != null) icone(g, ch.anim(), x + CASE / 2 - 14, y + 7, 28, 0.55f, false);
             Net.centre(g, font, t("placer"), Ui.SMALL, x + CASE / 2, y + CASE - 8, accent);
         } else if (l != null) {
             boolean verrou = verrou(l);
-            icone(g, l.anim(), x + CASE / 2 - 14, y + 7, 28, verrou ? 0.45f : 1f, verrou);
-            Net.centre(g, font, coupe(l.nom(), Ui.SMALL, CASE - 6), Ui.SMALL, x + CASE / 2, y + CASE - 8,
-                    sv ? Ui.TEXT : verrou ? Ui.FAINT : Ui.MUTED);
+            icone(g, l.anim(), x + CASE / 2 - 14, y + 7, 28, 1f, verrou);
+            if (verrou) Net.cadenas(g, x + CASE / 2 + 12, y + 32);
+            Net.centre(g, font, coupe(l.nom(), Ui.SMALL, CASE - 6), Ui.SMALL, x + CASE / 2, y + CASE - 8, Ui.mix(verrou ? Ui.MUTED : Ui.TEXT, BLANC, t));
         } else {
             // case vide : carré en pointillés et « + »
             float a = x + 13, b = y + 13, w = CASE - 26;
@@ -551,11 +565,11 @@ public final class EditionRoue extends Screen {
                 Net.rect(g, a, b + i, a + Net.point(), b + Math.min(w, i + 2), pc);
                 Net.rect(g, a + w - Net.point(), b + i, a + w, b + Math.min(w, i + 2), pc);
             }
-            Net.centre(g, font, "+", Ui.BOLD, x + CASE / 2, y + CASE / 2, Ui.FAINT);
+            Net.centre(g, font, "+", Ui.BOLD, x + CASE / 2, y + CASE / 2, Ui.mix(Ui.MUTED, BLANC, t));
         }
     }
 
-    private void bas(GuiGraphics g, int mx, int my, int accent) {
+    private void bas(GuiGraphics g, int mx, int my) {
         float cx = ox + CXR, y = oy + CYR + RAYON + CASE / 2 + 12;
         // un refus seulement ; 18/11 : plus d'aide des touches (CLIC ranger, CLIC DROIT vider, MOLETTE page)
         if (statut != null && System.currentTimeMillis() - statutA < 4000) {
@@ -564,18 +578,13 @@ public final class EditionRoue extends Screen {
         float by = oy + BY;
         bouton(g, t("retour"), cx - BW - 4, by, BLANC, false, mx, my, this::onClose);
         // « Terminé » ferme tout ; « Retour à la roue » revient à la roue (04/11, relecture : les deux faisaient la même chose)
-        bouton(g, t("termine"), cx + 4, by, accent, true, mx, my, () -> Minecraft.getInstance().setScreen(null));
+        bouton(g, t("termine"), cx + 4, by, Ui.OR, true, mx, my, () -> Minecraft.getInstance().setScreen(null));
     }
 
     private void bouton(GuiGraphics g, String txt, float x, float y, int c, boolean plein, int mx, int my, Runnable action) {
-        boolean sv = mx >= x && mx < x + BW && my >= y && my < y + BH;
-        if (plein) {
-            Net.rect(g, x, y, x + BW, y + BH, Ui.argb(c, sv ? 90 : 60));
-            Net.cadre(g, x, y, BW, BH, Ui.argb(c, 220));
-        } else {
-            Net.rect(g, x, y, x + BW, y + BH, Ui.argb(BLANC, sv ? 20 : 6));
-            Net.cadre(g, x, y, BW, BH, Ui.argb(BLANC, sv ? 170 : 90));
-        }
+        float k = chaud(txt, mx >= x && mx < x + BW && my >= y && my < y + BH);
+        Net.rect(g, x, y, x + BW, y + BH, plein ? Ui.argb(c, Math.round(50 + 45 * k)) : Ui.argb(BLANC, Math.round(8 + 14 * k)));
+        Net.cadre(g, x, y, BW, BH, plein ? Ui.argb(Ui.mix(c, BLANC, 0.3f * k), 220) : Ui.argb(BLANC, Math.round(80 + 100 * k)));
         Net.capsCentre(g, font, txt, Ui.SMALL, 1.0f, x + BW / 2, y + BH / 2, Ui.TEXT);
         zones.add(new Zone(x, y, x + BW, y + BH, () -> {
             SonsUi.clic(0.6F);
@@ -602,19 +611,12 @@ public final class EditionRoue extends Screen {
         g.flush();   // les formes d'avant passent dessous
         RenderSystem.enableBlend();
         if (gris) {
-            RenderSystem.setShaderColor(0.42f, 0.44f, 0.48f, alpha);
+            RenderSystem.setShaderColor(0.62f, 0.62f, 0.62f, alpha);
         } else {
             RenderSystem.setShaderColor(1f, 1f, 1f, alpha);
         }
         g.blit(ic.texture(), ix, iy, taille, taille, 0, 0, ic.width(), ic.height(), ic.width(), ic.height());
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-    }
-
-    private static void cadenas(GuiGraphics g, float x, float y) {
-        int c = Ui.argb(0xD8DCE4, 235);
-        Net.rect(g, x - 1, y - 1, x + 9, y + 10, Ui.argb(Ui.VERRE, 210));
-        Net.cadre(g, x + 1.5f, y, 5, 5, c);
-        Net.rect(g, x, y + 4, x + 8, y + 9, c);
     }
 
     private static String t(String cle, Object... args) {

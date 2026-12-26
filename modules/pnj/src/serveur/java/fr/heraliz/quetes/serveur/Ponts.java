@@ -610,6 +610,16 @@ final class Ponts {
                 || m.contains("supressed") || m.contains("sr25s") || m.contains("deagle_golden_long_barrel");
     }
 
+    /** Un vêtement, une armure, un sac ou une arme (arme à feu, ou tout ce qui frappe plus fort que la main) : « Tout vendre » demande avant (26/12). */
+    static boolean tenueOuArme(ItemStack s) {
+        if (s.isEmpty()) return false;
+        if (s.getItem() instanceof net.minecraft.world.item.ArmorItem || gunId(s) != null) return true;
+        net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem());
+        if (id != null && (id.getNamespace().equals("heraliz_armory") || id.getNamespace().equals("backpacked") || id.getPath().equals("melee"))) return true;
+        return s.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND)
+                .containsKey(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+    }
+
     /**
      * L'arme correspond-elle ? « feu » (toute arme TaCZ sauf couteaux), « melee » (mains nues, arme de mêlée, couteau),
      * « couteau », ou le début d'une famille (« pompe », « fusil », « precision », « pistolet », « smg »...).

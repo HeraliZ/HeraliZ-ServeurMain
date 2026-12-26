@@ -7,79 +7,89 @@ import java.util.function.Predicate;
 /**
  * One cube of the detailed player model, in the local space of its bone
  * (vanilla units, +Y down, -Z forward). {@code visible} decides, for a
- * given character, whether the cube is drawn; cubes sharing a {@link Slot}
- * are never visible together.
+ * given character, whether the cube is drawn.
  *
  * @param name     unique part name
+ * @param texU     origine de la boîte dépliée, en unités de texture de Minecraft (carreaux de l'atlas x échelle)
+ * @param texW     taille de la boîte sur la texture (des points entiers) : la vraie taille n'en diffère que de quelques
+ *                 pour cent, la boîte est alors étirée (déformation de Minecraft)
+ * @param faces    faces dessinées ({@link #TOP}...) : celles que rien ne peut montrer ne le sont pas
  * @param rotX     rotation of the cube around its own pivot, in radians (pivot = bone origin unless given)
  */
 public record BoxSpec(String name, Bone bone, Slot slot, Material material, Group group,
                       float x, float y, float z, float w, float h, float d,
+                      int texU, int texV, float texScale, float texW, float texH, float texD, int faces,
                       float pivotX, float pivotY, float pivotZ, float rotX, float rotY, float rotZ,
-                      boolean mirror, Predicate<Appearance> visible) {
+                      Predicate<Appearance> visible) {
 
     /** Families of cubes, for the per-entity visibility rules (helmets hide hair, etc.). */
     public enum Group {
-        BODY, HAIR_HEAD, HAIR_BODY, CLOTH_TORSO, CLOTH_LEGS, SHOES
+        BODY, HAIR_HEAD, CLOTH_TORSO, CLOTH_LEGS, SHOES;
+
+        public static final Group[] VALUES = values();
     }
 
-    public static BoxSpec of(String name, Bone bone, Slot slot, Material material, Group group,
-                             float x, float y, float z, float w, float h, float d, Predicate<Appearance> visible) {
-        return new BoxSpec(name, bone, slot, material, group, x, y, z, w, h, d, 0, 0, 0, 0, 0, 0, false, visible);
+    /** Faces d'une boîte : dessus, dessous, côté droit du joueur, devant, côté gauche, derrière. */
+    public static final int TOP = 1;
+    public static final int BOTTOM = 2;
+    public static final int RIGHT = 4;
+    public static final int FRONT = 8;
+    public static final int LEFT = 16;
+    public static final int BACK = 32;
+    public static final int SIDES = RIGHT | FRONT | LEFT | BACK;
+    public static final int ALL = SIDES | TOP | BOTTOM;
+
+    /** Une boîte dont la texture commence à ({@code du}, {@code dv}) unités du coin de sa place. */
+    public static BoxSpec of(String name, Bone bone, Slot slot, int du, int dv, Material material, Group group,
+                             float x, float y, float z, float w, float h, float d, int faces, Predicate<Appearance> visible) {
+        float s = slot.texScale;
+        return new BoxSpec(name, bone, slot, material, group, x, y, z, w, h, d,
+                Math.round(slot.u * s) + du, Math.round(slot.v * s) + dv, s, texel(w, s), texel(h, s), texel(d, s), faces,
+                0, 0, 0, 0, 0, 0, visible);
+    }
+
+    /** La taille arrondie à des points entiers de l'atlas. */
+    static float texel(float size, float texScale) {
+        int k = Slot.density(texScale);
+        return Math.max(1, Math.round(size * k)) / (float) k;
+    }
+
+    /** La même boîte avec une taille de texture imposée (membres qui partagent un dépliage de Minecraft). */
+    public BoxSpec textured(float texW, float texH, float texD) {
+        return new BoxSpec(name, bone, slot, material, group, x, y, z, w, h, d, texU, texV, texScale, texW, texH, texD, faces,
+                pivotX, pivotY, pivotZ, rotX, rotY, rotZ, visible);
     }
 
     public BoxSpec rotated(float pivotX, float pivotY, float pivotZ, float rotX, float rotY, float rotZ) {
-        return new BoxSpec(name, bone, slot, material, group, x, y, z, w, h, d, pivotX, pivotY, pivotZ, rotX, rotY, rotZ, mirror, visible);
+        return new BoxSpec(name, bone, slot, material, group, x, y, z, w, h, d, texU, texV, texScale, texW, texH, texD, faces,
+                pivotX, pivotY, pivotZ, rotX, rotY, rotZ, visible);
     }
 
-    public BoxSpec mirrored() {
-        return new BoxSpec(name, bone, slot, material, group, x, y, z, w, h, d, pivotX, pivotY, pivotZ, rotX, rotY, rotZ, true, visible);
+    /** La même boîte à une autre place de l'atlas, à une autre finesse. */
+    BoxSpec placed(int texU, int texV, float texScale) {
+        return new BoxSpec(name, bone, slot, material, group, x, y, z, w, h, d, texU, texV, texScale,
+                texel(texW, texScale), texel(texH, texScale), texel(texD, texScale), faces, pivotX, pivotY, pivotZ, rotX, rotY, rotZ, visible);
     }
 
     public boolean isVisible(Appearance appearance) {
         return visible.test(appearance);
     }
 
-    /** Texel column of the unfolded cube in the atlas (the slot's origin). */
-    public int u() {
-        return slot.u();
+    public boolean isRotated() {
+        return rotX != 0 || rotY != 0 || rotZ != 0;
     }
 
-    public int v() {
-        return slot.v();
+    /** Points de l'atlas par unité du modèle. */
+    public int density() {
+        return Slot.density(texScale);
     }
 
-    /** Minecraft's texture scale for this cube (0.5 for the high-definition head). */
-    public float texScale() {
-        return slot.texScale;
+    /** Taille de la boîte dépliée, en unités de texture (entières) : deux largeurs et deux profondeurs, une hauteur et une profondeur. */
+    int unfoldedW() {
+        return (int) Math.ceil(2 * (texW + texD) - 1e-3F);
     }
 
-    /*
-     * Size of the cube's unfolded texture, in texels: the real size rounded to whole atlas
-     * pixels (4 per texel). A face edge falling inside a pixel would share that pixel with the
-     * next face, which shows as a thin line of the wrong colour along the edge. The cube is
-     * still drawn at its real size (Minecraft's cube deformation); its texture is only
-     * stretched by a few percent.
-     */
-
-    public float texW() {
-        return texel(w, slot.maxW);
-    }
-
-    public float texH() {
-        return texel(h, slot.maxH);
-    }
-
-    public float texD() {
-        return texel(d, slot.maxD);
-    }
-
-    private float texel(float size, float max) {
-        if (slot.texScale != 1) {
-            return size;
-        }
-        float rounded = Math.round(size * 4) / 4F;
-        float limit = (float) Math.floor(max * 4 + 1e-3F) / 4F;
-        return Math.max(0.25F, Math.min(rounded, limit));
+    int unfoldedH() {
+        return (int) Math.ceil(texH + texD - 1e-3F);
     }
 }

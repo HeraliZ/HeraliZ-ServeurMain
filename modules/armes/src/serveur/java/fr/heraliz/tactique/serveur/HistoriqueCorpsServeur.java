@@ -50,9 +50,10 @@ public final class HistoriqueCorpsServeur {
    }
 
    /**
-    * {@code /recharger armes} : [balles] places_vues et retard_image_ms relus dans le fichier du monde, sans redémarrer (Forge ne
-    * le relit pas tout seul : ModernFix), pour pouvoir revenir au calcul de TaCZ en pleine partie. Fichier illisible ou valeur
-    * fausse : rien ne change. Le fichier est récrit avec ces deux valeurs, sinon l'arrêt du serveur remettrait les anciennes.
+    * {@code /recharger armes} : [balles] places_vues et retard_image_ms, [affichage] dessin_armes relus dans le fichier
+    * du monde, sans redémarrer (Forge ne le relit pas tout seul : ModernFix), pour pouvoir revenir au calcul de TaCZ en pleine
+    * partie. Fichier illisible ou valeur fausse : rien ne change. Le fichier est récrit avec ces valeurs, sinon l'arrêt du
+    * serveur remettrait les anciennes.
     */
    public static boolean relire() {
       ModConfig fichier = ConfigTracker.INSTANCE.fileMap().get("heralisz_tactical-server.toml");
@@ -63,6 +64,9 @@ public final class HistoriqueCorpsServeur {
          if (!(vues instanceof Boolean v) || !(retard instanceof Integer r) || r < 0 || r > 500) return false;
          if (!v.equals(ServerConfig.BALLES_PLACES_VUES.get())) ServerConfig.BALLES_PLACES_VUES.set(v);
          if (!r.equals(ServerConfig.BALLES_RETARD_IMAGE.get())) ServerConfig.BALLES_RETARD_IMAGE.set(r);
+         // dessin des armes chez les joueurs : même fichier, chaque joueur le reçoit à sa connexion
+         ServerConfig.DessinArmes dessin = lus.getEnumOrElse(ServerConfig.DESSIN_ARMES.getPath(), ServerConfig.DESSIN_ARMES.get());
+         if (dessin != ServerConfig.DESSIN_ARMES.get()) ServerConfig.DESSIN_ARMES.set(dessin);
       } catch (RuntimeException e) {
          LOG.warn("[heraliz_tactique] réglages des balles illisibles : {}", e.toString());
          return false;

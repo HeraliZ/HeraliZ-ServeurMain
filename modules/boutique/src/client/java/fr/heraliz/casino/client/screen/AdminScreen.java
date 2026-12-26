@@ -46,11 +46,15 @@ import net.minecraft.client.resources.language.I18n;
  *   <li>Statistiques : mise, paye, benefice du casino, redistribution reelle, joueurs... par jour, par machine et pour
  *   tout le casino, avec deux graphiques (benefice et volume par jour), un tableau par jour et le classement des joueurs.</li>
  * </ul>
+ * <p>23/12 : titre et croix de la charte, memes marges partout, textes a leur vraie taille (voir {@link UiKit#net}), « Actualiser »
+ * en toutes lettres (son symbole n'existe pas dans la police), « Enregistrer » en dore.
  */
 public class AdminScreen extends Screen {
     // ---- encres et couleurs des graphiques (surface sombre ; palette validee : bleu / rouge / vert d'eau)
-    private static final int INK = 0xFFFFFF, INK2 = 0xC3C2B7, MUTED = 0x898781, GRID = 0x2C2C2A, BASE = 0x4A4A46;
-    private static final int UP = 0x3987E5, DOWN = 0xE66767, VOLUME = 0x199E70, GOOD = 0x0CA30C, WARN = 0xFAB219;
+    private static final int INK = 0xFFFFFF, INK2 = 0xC9CDD6, MUTED = 0xA3A9B5, GRID = 0x2C2C2A, BASE = 0x4A4A46;
+    private static final int UP = 0x3987E5, DOWN = 0xE66767, VOLUME = 0x199E70, GOOD = 0x5FD08A, WARN = 0xFAB219;
+    /** Marge du panneau et haut du contenu, sous le titre. */
+    private static final int MARGE = 12, HAUT = 36;
 
     /** Formats d'affichage des reglages. */
     private static final int NUM = 0, PCT = 1, BOOL = 2, MULT = 3, SEC = 4, CHIPS = 5, MINUTES = 6;
@@ -81,7 +85,9 @@ public class AdminScreen extends Screen {
     private double[] base = new double[0];
     private double base2, base3;
     private int px, py, pw, ph, listW;
-    private static final int KNOB_Y = 50, KNOB_H = 16;
+    /** Statistiques : place du nom, a gauche des periodes. */
+    private int nomMax;
+    private static final int KNOB_Y = HAUT + 24, KNOB_H = 16;
     /**
      * Pages de reglages d'une machine : "main", puis les roues du Loup, puis les probabilites (lecture seule) ; pour la
      * caisse : l'entree du casino (prix, ticket, expulsion des fauches).
@@ -107,11 +113,11 @@ public class AdminScreen extends Screen {
     protected void init() {
         // style des interfaces HeraliZ : echelle forcee (canevas 640 x 360), comme les ecrans des clans
         fr.heraliz.casino.client.screen.kit.Echelle.forcer(this);
-        pw = Math.min(width - 16, 470);
-        ph = Math.min(height - 16, 320);
+        pw = Math.min(width - 16, 502);
+        ph = Math.min(height - 10, 330);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
-        listW = 118;
+        listW = 138;
         rebuild();
         if (tab == TAB_STATS) requestStats();
     }
@@ -150,16 +156,15 @@ public class AdminScreen extends Screen {
             tab = TAB_SETTINGS;
             click();
             rebuild();
-        }).scale(0.85f), px + pw - 190, py + 5);
+        }).scale(0.85f), px + pw - 196, py + 7);
         t1.selected = tab == TAB_SETTINGS;
         UiButton t2 = add(new UiButton(84, 16, Component.translatable("screen.heralizcasino.admin.tab_stats"), UiAtlas.DARK, b -> {
             tab = TAB_STATS;
             click();
             rebuild();
             requestStats();
-        }).scale(0.85f), px + pw - 108, py + 5);
+        }).scale(0.85f), px + pw - 114, py + 7);
         t2.selected = tab == TAB_STATS;
-        add(new UiButton(16, 16, Component.literal("✕"), UiAtlas.DARK, b -> onClose()).round(), px + pw - 21, py + 5);
         if (tab == TAB_SETTINGS) buildSettings();
         else buildStats();
     }
@@ -185,7 +190,7 @@ public class AdminScreen extends Screen {
 
     /** Pas des lignes de reglages : resserre quand la fenetre est petite et la page bien remplie. */
     private int knobPitch() {
-        int room = py + ph - 32 - knobTop();
+        int room = py + ph - 36 - knobTop();
         return Math.max(lights ? 10 : 11, Math.min(KNOB_H, room / Math.max(1, knobs.size())));
     }
 
@@ -211,7 +216,7 @@ public class AdminScreen extends Screen {
         buildKnobs();
         MachineType[] types = java.util.Arrays.stream(MachineType.values()).filter(x -> !x.board() && x != MachineType.ATM).toArray(MachineType[]::new);
         // une ligne de plus en bas de la liste : les lumieres de toutes les machines
-        int rowH = Math.min(18, (ph - 40) / (types.length + 1));
+        int rowH = Math.min(18, (ph - HAUT - 14) / (types.length + 1));
         for (int i = 0; i < types.length; i++) {
             MachineType t = types[i];
             UiButton b = add(new UiButton(listW, rowH - 2, t.displayName(), UiAtlas.DARK, x -> {
@@ -224,7 +229,7 @@ public class AdminScreen extends Screen {
                 work = CasinoConfig.copy();
                 click();
                 rebuild();
-            }).scale(0.7f).color(t.glow), px + 8, py + 26 + i * rowH);
+            }).scale(0.7f).color(t.glow), px + MARGE, py + HAUT + i * rowH);
             b.bold = false;
             b.selected = !lights && t == selected;
         }
@@ -236,17 +241,17 @@ public class AdminScreen extends Screen {
             work = CasinoConfig.copy();
             click();
             rebuild();
-        }).scale(0.7f).color(UiKit.GOLD), px + 8, py + 26 + types.length * rowH + 2);
+        }).scale(0.7f).color(UiKit.GOLD), px + MARGE, py + HAUT + types.length * rowH + 2);
         lb.bold = false;
         lb.selected = lights;
-        int kx = px + listW + 18, kw = px + pw - 10 - kx;
+        int kx = px + MARGE + listW + 14, kw = px + pw - MARGE - kx;
         List<String> pages = pages();
         if (pages.size() > 1) {
             int bx = kx;
             for (int i = 0; i < pages.size(); i++) {
                 final int k = i;
                 Component label = Component.translatable("screen.heralizcasino.admin.page." + pages.get(i));
-                int w = Math.round(font.width(label) * 0.7f) + 14;
+                int w = UiKit.largeur(label, true, 0.7f) + 14;
                 UiButton b = add(new UiButton(w, 13, label, UiAtlas.DARK, x -> {
                     page = k;
                     oddsScroll = 0;
@@ -264,21 +269,21 @@ public class AdminScreen extends Screen {
             add(new UiButton(16, bh, Component.literal("−"), UiAtlas.DARK, x -> change(k, -1)), kx + kw - 72, y);
             add(new UiButton(16, bh, Component.literal("+"), UiAtlas.DARK, x -> change(k, 1)), kx + kw - 16, y);
         }
-        int by = py + ph - 26;
-        add(new UiButton(96, 18, Component.translatable("screen.heralizcasino.admin.save"), UiAtlas.GOLD, x -> save()), px + pw - 104, by);
-        add(new UiButton(84, 18, Component.translatable("screen.heralizcasino.admin.defaults"), UiAtlas.DARK, x -> defaults()).scale(0.85f), px + pw - 194, by);
+        int by = py + ph - MARGE - 18;
+        add(new UiButton(96, 18, Component.translatable("screen.heralizcasino.admin.save"), UiAtlas.GOLD, x -> save()), px + pw - MARGE - 96, by);
+        add(new UiButton(84, 18, Component.translatable("screen.heralizcasino.admin.defaults"), UiAtlas.DARK, x -> defaults()).scale(0.85f), px + pw - MARGE - 96 - 6 - 84, by);
     }
 
     private void buildStats() {
         List<MachineType> list = statTypes();
         int n = list.size() + 1;
-        int rowH = Math.min(18, (ph - 40) / n);
+        int rowH = Math.min(18, (ph - HAUT - 14) / n);
         UiButton g = add(new UiButton(listW, rowH - 2, Component.translatable("screen.heralizcasino.admin.whole"), UiAtlas.DARK, x -> {
             statsSel = null;
             tableOffset = 0;
             click();
             rebuild();
-        }).scale(0.7f).color(UiKit.GOLD), px + 8, py + 26);
+        }).scale(0.7f).color(UiKit.GOLD), px + MARGE, py + HAUT);
         g.bold = false;
         g.selected = statsSel == null;
         for (int i = 0; i < list.size(); i++) {
@@ -288,22 +293,27 @@ public class AdminScreen extends Screen {
                 tableOffset = 0;
                 click();
                 rebuild();
-            }).scale(0.7f).color(t.glow), px + 8, py + 26 + (i + 1) * rowH);
+            }).scale(0.7f).color(t.glow), px + MARGE, py + HAUT + (i + 1) * rowH);
             b.bold = false;
             b.selected = t == statsSel;
         }
-        int kx = px + listW + 18, right = px + pw - 10;
+        int kx = px + MARGE + listW + 14, right = px + pw - MARGE;
         String[] pk = {"today", "d7", "d30", "all"};
-        int bx = right - 4 * 34 + 2;
-        for (int i = 0; i < 4; i++) {
+        int bx = right;
+        for (int i = 3; i >= 0; i--) {
             final int k = i;
-            UiButton b = add(new UiButton(32, 14, Component.translatable("screen.heralizcasino.admin.period." + pk[i]), UiAtlas.DARK, x -> {
+            Component mot = Component.translatable("screen.heralizcasino.admin.period." + pk[i]);
+            int w = Math.max(32, UiKit.largeur(mot, true, 0.7f) + 12);
+            bx -= w;
+            UiButton b = add(new UiButton(w, 14, mot, UiAtlas.DARK, x -> {
                 period = k;
                 click();
                 rebuild();
-            }).scale(0.7f), bx + i * 34, py + 26);
+            }).scale(0.7f), bx, py + HAUT);
             b.selected = period == i;
+            bx -= 2;
         }
+        nomMax = bx - 8 - kx;
         String[] vk = {"overview", "days", "players"};
         int vx = kx;
         for (int i = 0; i < 3; i++) {
@@ -314,14 +324,14 @@ public class AdminScreen extends Screen {
                 tableOffset = 0;
                 click();
                 rebuild();
-            }).scale(0.7f), vx, py + 44);
+            }).scale(0.7f), vx, py + HAUT + 18);
             b.selected = view == i;
             vx += w + 2;
         }
-        add(new UiButton(16, 14, Component.literal("⟳"), UiAtlas.DARK, x -> {
+        add(new UiButton(60, 14, Component.translatable("screen.heralizcasino.admin.refresh"), UiAtlas.DARK, x -> {
             click();
             requestStats();
-        }).tip(() -> Component.translatable("screen.heralizcasino.admin.refresh")), right - 16, py + 44);
+        }).scale(0.7f), right - 60, py + HAUT + 18);
     }
 
     private static List<MachineType> statTypes() {
@@ -639,16 +649,21 @@ public class AdminScreen extends Screen {
         return Math.round(v * 100) / 100.0;
     }
 
+    /** Une decimale, a la virgule sauf en anglais. */
+    private static String decimale(double v) {
+        return fr.heraliz.casino.client.screen.kit.Ui.decimale(v);
+    }
+
     private static String format(Knob k) {
         double v = k.get.getAsDouble();
         return switch (k.format) {
-            case PCT -> String.format(Locale.ROOT, "%.1f %%", v * 100);
+            case PCT -> decimale(v * 100) + " %";
             case BOOL -> I18n.get(v > 0.5 ? "gui.yes" : "gui.no").toUpperCase(Locale.ROOT);
-            case MULT -> String.format(Locale.ROOT, "x%.2f", v);
+            case MULT -> "x" + fr.heraliz.casino.client.screen.kit.Ui.ratio(v);
             case SEC -> (long) v + " s";
             case MINUTES -> (long) v + " min";
             case CHIPS -> UiKit.fmt((long) v);
-            default -> Math.abs(v - Math.round(v)) < 1e-6 ? Long.toString(Math.round(v)) : String.format(Locale.ROOT, "%.2f", v);
+            default -> Math.abs(v - Math.round(v)) < 1e-6 ? Long.toString(Math.round(v)) : fr.heraliz.casino.client.screen.kit.Ui.ratio(v);
         };
     }
 
@@ -660,11 +675,12 @@ public class AdminScreen extends Screen {
         try {
             fr.heraliz.casino.client.screen.kit.Ui.fond(g, width, height);
             UiKit.panel(g, px, py, pw, ph);
-            fr.heraliz.casino.client.screen.kit.Ui.spaced(g, font, title.getString(), fr.heraliz.casino.client.screen.kit.Ui.BOLD, px + 10, py + 9,
-                    0xFFECEEF2, 1.4f);
-            fr.heraliz.casino.client.screen.kit.Ui.hairline(g, px + 8, px + pw - 8, py + 23, 0xFFFFFF, 34, false, true);
-            int kx = px + listW + 18;
-            g.fill(kx - 8, py + 28, kx - 7, py + ph - 10, 0x1CFFFFFF);
+            fr.heraliz.casino.client.screen.kit.Ui.titre(g, font, title.getString(), px + MARGE, py + 9);
+            fr.heraliz.casino.client.screen.kit.Ui.croix(g, font, px + pw - 22, py + 8,
+                    fr.heraliz.casino.client.screen.kit.Ui.surCroix(mx, my, px + pw - 22, py + 8));
+            fr.heraliz.casino.client.screen.kit.Ui.hairline(g, px + MARGE, px + pw - MARGE, py + 29, 0xFFFFFF, 40, false, true);
+            int kx = px + MARGE + listW + 14;
+            g.fill(kx - 8, py + HAUT + 2, kx - 7, py + ph - 10, 0x1CFFFFFF);
             if (tab == TAB_SETTINGS) renderSettings(g);
             super.render(g, mx, my, partial);
             if (tab == TAB_STATS) renderStats(g, mx, my);
@@ -680,25 +696,25 @@ public class AdminScreen extends Screen {
     }
 
     private void renderSettings(GuiGraphics g) {
-        int kx = px + listW + 18, kw = px + pw - 10 - kx;
+        int kx = px + MARGE + listW + 14, kw = px + pw - MARGE - kx;
         if (lights) {
-            UiKit.fitted(g, Component.translatable("screen.heralizcasino.admin.lights_title").withStyle(s -> s.withBold(true)), kx, py + 28, kw * 0.45f,
+            UiKit.fitted(g, Component.translatable("screen.heralizcasino.admin.lights_title").withStyle(s -> s.withBold(true)), kx, py + HAUT + 2, kw * 0.45f,
                     0xFFFFFF, 1f, -1, true);
-            UiKit.fitted(g, Component.translatable("screen.heralizcasino.admin.lights_scale"), px + pw - 10, py + 29, kw * 0.53f, MUTED, 0.7f, 1, false);
+            UiKit.fitted(g, Component.translatable("screen.heralizcasino.admin.lights_scale"), px + pw - MARGE, py + HAUT + 3, kw * 0.53f, MUTED, 0.7f, 1, false);
         }
-        if (!lights) UiKit.fitted(g, selected.displayName().copy().withStyle(s -> s.withBold(true)), kx, py + 28, kw * 0.42f, selected.glow, 1f, -1, true);
+        if (!lights) UiKit.fitted(g, selected.displayName().copy().withStyle(s -> s.withBold(true)), kx, py + HAUT + 2, kw * 0.42f, selected.glow, 1f, -1, true);
         double[] rtp = lights ? null : CasinoConfig.rtp(selected, work);
         if (rtp != null) {
             double worst = rtp[1];
             int col = worst >= 1 ? DOWN : worst >= 0.97 ? WARN : GOOD;
-            String txt = Math.abs(rtp[0] - rtp[1]) < 1e-4 ? String.format(Locale.ROOT, "%.1f %%", rtp[1] * 100)
-                    : String.format(Locale.ROOT, "%.1f - %.1f %%", rtp[0] * 100, rtp[1] * 100);
+            String txt = Math.abs(rtp[0] - rtp[1]) < 1e-4 ? decimale(rtp[1] * 100) + " %"
+                    : decimale(rtp[0] * 100) + " - " + decimale(rtp[1] * 100) + " %";
             // machine a sous : redistribution mesuree par une simulation qui s'affine (marge d'erreur tant qu'elle compte)
-            if (rtp.length > 2 && rtp[2] >= 0.0005) txt += String.format(Locale.ROOT, " (± %.1f)", rtp[2] * 100);
-            UiKit.fitted(g, Component.translatable("screen.heralizcasino.admin.rtp", txt), px + pw - 10, py + 26, kw * 0.56f, col, 0.9f, 1, true);
+            if (rtp.length > 2 && rtp[2] >= 0.0005) txt += " (± " + decimale(rtp[2] * 100) + ")";
+            UiKit.fitted(g, Component.translatable("screen.heralizcasino.admin.rtp", txt), px + pw - MARGE, py + HAUT, kw * 0.56f, col, 0.9f, 1, true);
             Component sub = worst >= 1 ? Component.translatable("screen.heralizcasino.admin.losing")
-                    : Component.translatable("screen.heralizcasino.admin.edge", String.format(Locale.ROOT, "%.1f", (1 - worst) * 100));
-            UiKit.text(g, sub, px + pw - 10, py + 36, worst >= 1 ? DOWN : MUTED, 0.7f, 1, false);
+                    : Component.translatable("screen.heralizcasino.admin.edge", decimale((1 - worst) * 100));
+            UiKit.text(g, sub, px + pw - MARGE, py + HAUT + 11, worst >= 1 ? DOWN : MUTED, 0.7f, 1, false);
         }
         int top = knobTop(), pitch = knobPitch(), bh = Math.min(14, pitch - 1);
         for (int i = 0; i < knobs.size(); i++) {
@@ -729,8 +745,8 @@ public class AdminScreen extends Screen {
             // comment delimiter la salle et poser les videurs
             UiKit.wrapped(g, Component.translatable("screen.heralizcasino.admin.entry_note"), kx, top + knobs.size() * pitch + 6, kw, MUTED, 0.7f);
         }
-        if (dirty) UiKit.text(g, Component.translatable("screen.heralizcasino.admin.unsaved"), kx, py + ph - 20, WARN, 0.75f, -1, true);
-        UiKit.text(g, Component.translatable("screen.heralizcasino.admin.shift"), px + 8, py + ph - 11, MUTED, 0.65f, -1, false);
+        if (dirty) UiKit.text(g, Component.translatable("screen.heralizcasino.admin.unsaved"), kx, py + ph - MARGE - 12, WARN, 0.75f, -1, true);
+        UiKit.text(g, Component.translatable("screen.heralizcasino.admin.shift"), px + MARGE, py + ph - 11, MUTED, 0.65f, -1, false);
     }
 
     /**
@@ -838,8 +854,8 @@ public class AdminScreen extends Screen {
         long a = Math.abs(v);
         String s = v < 0 ? "-" : "";
         if (a < 10_000) return s + UiKit.fmt(a);
-        if (a < 1_000_000) return s + fr.heraliz.casino.client.screen.kit.Ui.decimale(a / 1000.0) + " k";
-        return s + fr.heraliz.casino.client.screen.kit.Ui.decimale(a / 1_000_000.0) + " M";
+        if (a < 1_000_000) return s + decimale(a / 1000.0) + " k";
+        return s + decimale(a / 1_000_000.0) + " M";
     }
 
     private static String signed(long v) {
@@ -848,10 +864,10 @@ public class AdminScreen extends Screen {
 
     // =================================================================== statistiques : rendu
     private void renderStats(GuiGraphics g, int mx, int my) {
-        int kx = px + listW + 18, right = px + pw - 10, kw = right - kx;
+        int kx = px + MARGE + listW + 14, right = px + pw - MARGE, kw = right - kx;
         Component name = statsSel == null ? Component.translatable("screen.heralizcasino.admin.whole") : statsSel.displayName();
-        UiKit.fitted(g, name.copy().withStyle(s -> s.withBold(true)), kx, py + 29, kw - 140, 0xFFFFFF, 1f, -1, true);
-        int top = py + 62;
+        UiKit.fitted(g, name.copy().withStyle(s -> s.withBold(true)), kx, py + HAUT + 3, nomMax, 0xFFFFFF, 1f, -1, true);
+        int top = py + HAUT + 38;
         if (stats == null) {
             UiKit.text(g, Component.translatable(loading ? "screen.heralizcasino.admin.loading" : "screen.heralizcasino.admin.no_stats"),
                     kx + kw / 2f, top + 40, MUTED, 1f, 0, false);
@@ -877,7 +893,7 @@ public class AdminScreen extends Screen {
         }
         String[][] tiles = {
                 {"wagered", compact(s[1])}, {"paid", compact(s[2])}, {"profit", (profit >= 0 ? "▲ " : "▼ ") + compact(Math.abs(profit))},
-                {"rtp", s[1] > 0 ? fr.heraliz.casino.client.screen.kit.Ui.decimale(real * 100) + " %" : "-"},
+                {"rtp", s[1] > 0 ? decimale(real * 100) + " %" : "-"},
                 {"bets", compact(s[0])}, {"players", compact(s[4])}, {"avg", s[0] > 0 ? compact(s[1] / s[0]) : "-"},
                 {"max_win", compact(s[3])}};
         for (int i = 0; i < tiles.length; i++) {
@@ -894,10 +910,6 @@ public class AdminScreen extends Screen {
             if (i == 3 && s[1] > 0 && real > 1) vc = WARN;
             UiKit.fitted(g, Component.literal(tiles[i][1]).withStyle(st -> st.withBold(true)), tx + 5, ty + 13, tw - 10, vc, 1f, -1, true);
         }
-        if (theo >= 0) {
-            UiKit.text(g, Component.translatable("screen.heralizcasino.admin.theo", fr.heraliz.casino.client.screen.kit.Ui.decimale(theo * 100)),
-                    x + 3 * (tw + 4) + tw - 3, top + 3, MUTED, 0.6f, 1, false);
-        }
         // ---- graphiques : benefice (bleu / rouge autour de zero) et volume mise (vert d'eau), un seul axe chacun
         int n = period <= 1 ? 7 : 30;
         long[][] ser = series(n);
@@ -911,6 +923,11 @@ public class AdminScreen extends Screen {
         for (int i = 0; i < n; i++) {
             profits[i] = ser[i][0] - ser[i][1];
             volumes[i] = ser[i][0];
+        }
+        // redistribution theorique de la machine : au bout de la ligne du titre (dans sa case, elle recouvrait le libelle)
+        if (theo >= 0) {
+            UiKit.text(g, Component.translatable("screen.heralizcasino.admin.theo", decimale(theo * 100)), x + w, cy, MUTED, 0.75f,
+                    1, false);
         }
         int hover1 = chart(g, x, cy, w, h1, profits, true, Component.translatable("screen.heralizcasino.admin.chart_profit", n), mx, my);
         int hover2 = chart(g, x, cy + h1 + 25, w, h2, volumes, false, Component.translatable("screen.heralizcasino.admin.chart_volume", n), mx, my);
@@ -1007,7 +1024,7 @@ public class AdminScreen extends Screen {
             if (r % 2 == 1) g.fill(x, y - 1, x + w, y + rowH - 1, 0x10FFFFFF);
             long profit = v[0] - v[1];
             String[] cells = {day(today - n + 1 + i), UiKit.fmt(v[2]), UiKit.fmt(v[0]), UiKit.fmt(v[1]), signed(profit),
-                    v[0] > 0 ? fr.heraliz.casino.client.screen.kit.Ui.decimale(100.0 * v[1] / v[0]) + " %" : "-"};
+                    v[0] > 0 ? decimale(100.0 * v[1] / v[0]) + " %" : "-"};
             for (int c = 0; c < cells.length; c++) {
                 int col = c == 4 && v[0] > 0 ? (profit >= 0 ? GOOD : DOWN) : (v[0] == 0 ? MUTED : INK);
                 if (c == 4 && v[0] > 0) cells[c] = (profit >= 0 ? "▲ " : "▼ ") + cells[c];
@@ -1062,6 +1079,16 @@ public class AdminScreen extends Screen {
         UiKit.pill(g, x, y, tw, 15);
         UiKit.fitted(g, tip, x + tw / 2f, y + 4, tw - 10, INK, 1f, 0, false);
         g.pose().popPose();
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int b) {
+        if (b == 0 && fr.heraliz.casino.client.screen.kit.Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
+            click();
+            onClose();
+            return true;
+        }
+        return super.mouseClicked(mx, my, b);
     }
 
     @Override

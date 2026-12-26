@@ -1,10 +1,10 @@
 package fr.heraliz.clashwar.tournoi.client;
 
 import fr.heraliz.clashwar.tournoi.net.CwPaquets;
+import fr.heraliz.noyau.client.kit.Anim;
 import fr.heraliz.noyau.client.kit.Echelle;
 import fr.heraliz.noyau.client.kit.Hold;
 import fr.heraliz.noyau.client.kit.HzButton;
-import fr.heraliz.noyau.client.kit.HzIcon;
 import fr.heraliz.noyau.client.kit.Icons;
 import fr.heraliz.noyau.client.kit.SonsUi;
 import fr.heraliz.noyau.client.kit.Ui;
@@ -36,6 +36,8 @@ import java.util.UUID;
  * CLASHWAR_INSCRIRE : lecture seule et « ME RETIRER » si l'on est inscrit.
  * <p>Brouillon garde a l'arrivee d'une mise a jour du serveur ; textes prepares aux changements (aucune allocation par
  * image hors survols).
+ * <p>23/12 : titre et croix de la charte, panneau a la hauteur des equipes possibles, bouton dore, equipes completes en vert (tout prenait la
+ * couleur du clan), survols en douceur, textes en retrait plus lisibles.
  */
 public class EcranInscription extends Screen {
     private CwPaquets.InscriptionS2C donnees;
@@ -62,7 +64,7 @@ public class EcranInscription extends Screen {
     private Component pied = Component.empty();
     /** Texte et couleur du pied tels que demandes, et place libre avant les boutons du pied. */
     private String piedSource = "";
-    private int piedCouleur = Ui.FAINT, piedMax = 200;
+    private int piedCouleur = Ui.MUTED, piedMax = 200;
     /** Noms coupes a la largeur des cartes d'equipe (la croix de retrait reste libre). */
     private final Map<UUID, Component> nomsCartes = new HashMap<>();
 
@@ -78,6 +80,10 @@ public class EcranInscription extends Screen {
 
     private HzButton enregistrer;
     private Hold retirerClan, meRetirer;
+    /** Survol de chaque membre et de chaque equipe, de 0 a 1, en temps reel. */
+    private final Anim.Horloge horloge = new Anim.Horloge();
+    private final float[] chaudMembres = new float[64], chaudCartes = new float[33];
+    private float dt;
 
     public EcranInscription(CwPaquets.InscriptionS2C p) {
         // titre lu par le narrateur : avec son numero d'edition (sans lui, le texte brut "ClashWar #%s")
@@ -118,7 +124,7 @@ public class EcranInscription extends Screen {
                 p.clansInscrits(), p.equipesTotal());
         titreMembres = PeintreTableau.tr("clashwar.inscription.membres", p.membres().size());
         piedLecture = PeintreTableau.tr("clashwar.inscription.lecture_seule");
-        piedAide = PeintreTableau.tr("clashwar.inscription.aide", p.taille());
+        piedAide = PeintreTableau.tr("clashwar.inscription.aide");
         texteAucun = PeintreTableau.tr("clashwar.inscription.aucun");
         titreEcran = PeintreTableau.tr("clashwar.inscription.titre", p.edition());
         compteurs.clear();
@@ -151,7 +157,11 @@ public class EcranInscription extends Screen {
     protected void init() {
         Echelle.forcer(this);
         pw = Math.min(600, width - 16);
-        ph = Math.min(332, height - 10);
+        carteH = 24 + donnees.taille() * 17 + 4;
+        // de quoi voir tous les membres et toutes les equipes completes, plus la carte « Nouvelle equipe »
+        int membres = donnees.membres().size(), completes = (membres + donnees.taille() - 1) / Math.max(1, donnees.taille());
+        int rangs = (Math.max(completes, brouillon.size()) + 1 + 2) / 3;
+        ph = Math.min(Math.min(332, height - 10), 56 + 40 + Math.max(124, Math.max(14 + membres * 17, 14 + rangs * (carteH + 8))));
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         lx = px + 16;
@@ -163,14 +173,10 @@ public class EcranInscription extends Screen {
         ew = pw - 216;
         eh = ph - 70 - 40;
         carteL = (ew - 16) / 3;
-        carteH = 24 + donnees.taille() * 17 + 4;
-        addRenderableWidget(new HzIcon(px + pw - 24, py + 9, 14, Icons.CROIX, Component.translatable("clashwar.ecran.fermer"), this::onClose)
-                .couleurs(Ui.MUTED, Ui.TEXT));
         int fy = py + ph - 30;
-        int accent = donnees.couleur();
         if (donnees.peutModifier()) {
             enregistrer = addRenderableWidget(new HzButton(px + pw - 16 - 140, fy, 140, 18,
-                    Component.translatable(serveur.isEmpty() ? "clashwar.inscription.inscrire" : "clashwar.inscription.enregistrer"), accent,
+                    Component.translatable(serveur.isEmpty() ? "clashwar.inscription.inscrire" : "clashwar.inscription.enregistrer"), Ui.OR,
                     this::envoyer).look(HzButton.Look.PRIMARY));
             if (!serveur.isEmpty()) {
                 retirerClan = addRenderableWidget(new Hold(px + pw - 16 - 140 - 8 - 130, fy, 130, 18,
@@ -234,7 +240,7 @@ public class EcranInscription extends Screen {
             couleur = messageErreur ? Ui.DANGER : Ui.OK;
         } else {
             texte = donnees.peutModifier() ? piedAide : piedLecture;
-            couleur = Ui.FAINT;
+            couleur = Ui.MUTED;
         }
         if (!texte.equals(piedSource) || couleur != piedCouleur) {
             piedSource = texte;
@@ -252,35 +258,38 @@ public class EcranInscription extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         Ui.fond(g, width, height);
         Ui.glass(g, px, py, pw, ph);
-        int accent = donnees.couleur();
+        dt = horloge.dt();
+        int accent = Ui.ACCENT_NEUTRE;   // bleu : information et selection (la couleur du clan reste a sa banniere)
         // en-tete
-        PeintreTableau.banniere(g, donnees.banniere(), px + 16, py + 10, 18, 27, (float) Minecraft.getInstance().getWindow().getGuiScale());
-        Ui.spaced(g, font, titreEcran, Ui.BOLD, px + 42, py + 13, 0xFFFFFFFF, 1.4f);
+        PeintreTableau.banniere(g, donnees.banniere(), px + 16, py + 9, 18, 27, (float) Minecraft.getInstance().getWindow().getGuiScale());
+        Ui.titre(g, font, titreEcran, px + 42, py + 9);
         Ui.spaced(g, font, sousTitre, Ui.SMALL, px + 42, py + 28, Ui.argb(Ui.MUTED, 255), 0.8f);
+        Ui.croix(g, font, px + pw - 22, py + 8, Ui.surCroix(mx, my, px + pw - 22, py + 8));
         long reste = finMs - Util.getMillis();
         int cc = reste < 60_000 ? Ui.AMBRE : Ui.OK;
         float cw = Ui.spacedWidth(font, compte, Ui.SMALL, 0.8f);
-        int chipX = (int) (px + pw - 34 - cw - 12);
-        Ui.soft(g, chipX, py + 11, (int) cw + 12, 12, Ui.argb(cc, 30));
-        Ui.softOutline(g, chipX + 1, py + 12, (int) cw + 10, 10, Ui.argb(cc, 110));
-        Ui.spaced(g, font, compte, Ui.SMALL, chipX + 6, py + 14, Ui.argb(Ui.mix(cc, 0xFFFFFF, 0.4f), 255), 0.8f);
+        int chipX = (int) (px + pw - 30 - cw - 14);
+        Ui.soft(g, chipX, py + 8, (int) cw + 14, 14, Ui.argb(cc, 30));
+        Ui.softOutline(g, chipX + 1, py + 9, (int) cw + 12, 12, Ui.argb(cc, 110));
+        Ui.spaced(g, font, compte, Ui.SMALL, chipX + 7, py + 11.5f, Ui.argb(Ui.mix(cc, 0xFFFFFF, 0.4f), 255), 0.8f);
         Ui.hairline(g, px + 16, px + pw - 16, py + 46, 0xFFFFFF, 40, false, true);
         // membres
         Ui.section(g, font, titreMembres, lx, ly, lw);
-        int y = ly + 14;
+        int y = ly + 14, rang = 0;
         for (CwPaquets.Membre m : donnees.membres()) {
             if (y + 16 > ly + lh) break;
             int eq = equipeDe(m.uuid());
             boolean survol = donnees.peutModifier() && mx >= lx && mx < lx + lw && my >= y && my < y + 16 && glisse == null;
             boolean enCours = m.uuid().equals(glisse) && glisserActif;
-            if (survol) Ui.soft(g, lx, y, lw, 16, Ui.argb(0xFFFFFF, 12));
-            int alpha = eq >= 0 || enCours ? 110 : 255;
+            float k = chaud(chaudMembres, rang++, survol);
+            if (k > 0.03f) Ui.soft(g, lx, y, lw, 16, Ui.argb(0xFFFFFF, Math.round(18 * k)));
+            int alpha = eq >= 0 || enCours ? 165 : 255;
             tete(g, m.uuid(), lx + 3, y + 2, 12, alpha);
             g.drawString(font, noms.get(m.uuid()), lx + 20, y + 4, Ui.argb(Ui.TEXT, alpha), false);
             if (eq >= 0) {
                 Ui.chip(g, font, puces.get(Math.min(eq, puces.size() - 1)), lx + lw - 26, y + 2, accent);
             } else {
-                Ui.right(g, font, grades.get(m.uuid()), lx + lw - 4, y + 5, Ui.argb(Ui.FAINT, 255));
+                Ui.right(g, font, grades.get(m.uuid()), lx + lw - 4, y + 5, Ui.argb(Ui.MUTED, 255));
             }
             y += 17;
         }
@@ -319,10 +328,11 @@ public class EcranInscription extends Screen {
     private void carteEquipe(GuiGraphics g, int i, int cx, int cy, int mx, int my, int accent) {
         List<UUID> e = brouillon.get(i);
         boolean cible = glisse != null && glisserActif && dans(mx, my, cx, cy, carteL, carteH) && (e.size() < donnees.taille() || origine == i);
-        Ui.soft(g, cx, cy, carteL, carteH, Ui.argb(cible ? accent : 0xFFFFFF, cible ? 30 : 8));
-        Ui.softOutline(g, cx + 1, cy + 1, carteL - 2, carteH - 2, cible ? Ui.argb(accent, 220) : Ui.argb(0xFFFFFF, e.isEmpty() ? 22 : 34));
+        float t = chaud(chaudCartes, Math.min(i, 31), cible);
+        Ui.soft(g, cx, cy, carteL, carteH, Ui.argb(Ui.mix(0xFFFFFF, accent, t), Math.round(8 + 26 * t)));
+        Ui.softOutline(g, cx + 1, cy + 1, carteL - 2, carteH - 2, Ui.argb(Ui.mix(0xFFFFFF, accent, t), Math.round((e.isEmpty() ? 26 : 38) + 180 * t)));
         g.drawString(font, titresEquipes.get(Math.min(i, 31)), cx + 8, cy + 7, Ui.argb(e.isEmpty() ? Ui.FAINT : Ui.TEXT, 255), false);
-        Ui.right(g, font, compteurs.get(Math.min(e.size(), compteurs.size() - 1)), cx + carteL - 8, cy + 8, Ui.argb(e.size() == donnees.taille() ? accent : Ui.MUTED, 255));
+        Ui.right(g, font, compteurs.get(Math.min(e.size(), compteurs.size() - 1)), cx + carteL - 8, cy + 8, Ui.argb(e.size() == donnees.taille() ? Ui.OK : Ui.MUTED, 255));
         for (int s = 0; s < donnees.taille(); s++) {
             int sy = cy + 22 + s * 17;
             if (s < e.size()) {
@@ -338,7 +348,7 @@ public class EcranInscription extends Screen {
                 // emplacement vide
                 for (int k = cx + 8; k < cx + carteL - 8; k += 6) g.fill(k, sy + 14, k + 3, sy + 15, Ui.argb(0xFFFFFF, 26));
                 if (s == e.size() && donnees.peutModifier()) {
-                    g.drawString(font, deposer, cx + 10, sy + 5, Ui.argb(Ui.FAINT, 255), false);
+                    g.drawString(font, deposer, cx + 10, sy + 5, Ui.argb(Ui.MUTED, 255), false);
                 }
             }
         }
@@ -347,7 +357,9 @@ public class EcranInscription extends Screen {
     private void carteAjout(GuiGraphics g, int cx, int cy, int mx, int my) {
         boolean survol = glisse == null && dans(mx, my, cx, cy, carteL, carteH);
         boolean cible = glisse != null && glisserActif && dans(mx, my, cx, cy, carteL, carteH);
-        int c = survol || cible ? Ui.TEXT : Ui.FAINT;
+        float t = chaud(chaudCartes, 32, survol || cible);
+        int c = Ui.mix(Ui.MUTED, 0xFFFFFF, t);
+        if (t > 0.03f) Ui.soft(g, cx, cy, carteL, carteH, Ui.argb(0xFFFFFF, Math.round(12 * t)));
         for (int k = cx + 2; k < cx + carteL - 2; k += 6) {
             g.fill(k, cy, k + 3, cy + 1, Ui.argb(0xFFFFFF, 40));
             g.fill(k, cy + carteH - 1, k + 3, cy + carteH, Ui.argb(0xFFFFFF, 40));
@@ -358,6 +370,12 @@ public class EcranInscription extends Screen {
         }
         Icons.draw(g, Icons.PLUS, cx + carteL / 2 - 6, cy + carteH / 2 - 14, 12, c, 255);
         Ui.spacedCentered(g, font, nouvelle, Ui.SMALL, cx + carteL / 2f, cy + carteH / 2f + 2, Ui.argb(c, 255), 0.8f);
+    }
+
+    private float chaud(float[] t, int i, boolean dessus) {
+        if (i >= t.length) return dessus ? 1 : 0;
+        t[i] = Anim.lisser(t[i], dessus ? 1 : 0, dt, 18f);
+        return t[i];
     }
 
     /** Tete du joueur (peau connue du client, sinon peau par defaut). */
@@ -397,6 +415,11 @@ public class EcranInscription extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int bouton) {
+        if (bouton == 0 && Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
+            SonsUi.clic(0.5f);
+            onClose();
+            return true;
+        }
         if (super.mouseClicked(mx, my, bouton)) return true;
         if (bouton != 0 || !donnees.peutModifier()) return false;
         // membre de la liste

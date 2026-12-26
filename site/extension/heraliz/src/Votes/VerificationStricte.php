@@ -122,7 +122,8 @@ final class VerificationStricte
             return false;
         }
 
-        return $reponse->successful() && $reponse->json($api[2]) !== null ? true : null;
+        // l'adresse d'essai n'a jamais voté : Top-Serveurs le dit par une réponse « 404 » à son format, il n'est pas muet
+        return ($reponse->successful() || $reponse->status() === 404) && $reponse->json($api[2]) !== null ? true : null;
     }
 
     /** L'adresse de la requête et celles qu'ipv6-adapter.com lui a liées (même réglage que l'extension Vote). */

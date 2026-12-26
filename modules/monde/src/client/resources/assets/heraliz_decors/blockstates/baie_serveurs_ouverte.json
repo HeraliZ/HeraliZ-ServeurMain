@@ -1,0 +1,31 @@
+{
+ "variants": {
+  "case=0,facing=south": {
+   "model": "heraliz_decors:block/meubles/baie_serveurs_ouverte"
+  },
+  "case=0,facing=west": {
+   "model": "heraliz_decors:block/meubles/baie_serveurs_ouverte",
+   "y": 90
+  },
+  "case=0,facing=north": {
+   "model": "heraliz_decors:block/meubles/baie_serveurs_ouverte",
+   "y": 180
+  },
+  "case=0,facing=east": {
+   "model": "heraliz_decors:block/meubles/baie_serveurs_ouverte",
+   "y": 270
+  },
+  "case=1,facing=south": {
+   "model": "heraliz_decors:block/meubles/vide_metal"
+  },
+  "case=1,facing=west": {
+   "model": "heraliz_decors:block/meubles/vide_metal"
+  },
+  "case=1,facing=north": {
+   "model": "heraliz_decors:block/meubles/vide_metal"
+  },
+  "case=1,facing=east": {
+   "model": "heraliz_decors:block/meubles/vide_metal"
+  }
+ }
+}

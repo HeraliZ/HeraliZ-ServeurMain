@@ -23,6 +23,9 @@ import fr.heralisz.camo.client.kit.HzField;
 import fr.heralisz.camo.client.kit.SonsUi;
 import fr.heralisz.camo.client.kit.Ui;
 import fr.heralisz.camo.mixin.GunSmithTableScreenAccessor;
+import fr.heraliz.noyau.client.kit.CaseVerre;
+import fr.heraliz.noyau.client.kit.Formes;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -61,6 +64,10 @@ import java.util.regex.Pattern;
  * catégories à gauche, objets en cartes au centre (« Fabricable » / « Il manque 2 »), à droite l'objet choisi en 3D,
  * ses caractéristiques, ses matériaux (« 9 / 16 ») et le bouton Fabriquer.
  * <p>
+ * 23/12 (retour du propriétaire : noms coupés, « Balle de .3… ») : cartes couchées, l'image à gauche et le nom entier à côté,
+ * sur deux lignes s'il le faut, à la couleur de sa rareté ; 14 objets visibles au lieu de 12. En-tête de la charte (titre,
+ * recherche, filtres et croix sur une ligne), bouton Fabriquer doré.
+ * <p>
  * Sous-classe de GunSmithTableScreen qui PILOTE l'écran de TaCZ au lieu de le refaire : TaCZ classe toujours les
  * recettes (onglets de la table, filtre « arme en main »), compte les matériaux, et son bouton de fabrication (caché) est
  * celui qu'on presse : TaCZ Addon garde ainsi ses fonctions (matériaux des coffres proches, Maj + clic pour fabriquer en
@@ -79,28 +86,27 @@ public final class TableArmurier extends GunSmithTableScreen {
    private static Method stocksAddon;
    private static boolean stocksCherches;
 
-   /** Polices à leur vraie taille (DM Sans) : gras 16 (titre, chiffres des tuiles), gras 14 (nom de l'objet), 8 (petites légendes). */
+   /** Polices à leur vraie taille (DM Sans) : gras 16 (chiffres des tuiles), gras 14 (nom de l'objet), 8 (petites légendes). */
    static final ResourceLocation GROS = Ui.GROS, NOM = Ui.NOM, MINI = Ui.MINI;
 
    // ------------------------------------------------------------------ constantes de mise en page (= outils/apercu_table_armurier.py)
    static final int PANNEAU_L = 600, PANNEAU_H = 326, MARGE = 12;
-   static final int CAT_X = 8, CAT_W = 104, GRILLE_X = 120;
-   static final int CARTE_W = 60, CARTE_H = 62, ECART = 4, COLONNES = 4;
+   static final int CAT_X = 8, CAT_W = 112, GRILLE_X = 128;
+   static final int CARTE_W = 123, CARTE_H = 34, ECART = 4, COLONNES = 2;
+   /** Titre (haut des lettres), bord de la croix de fermeture (haut et droite), côté de la croix (Ui.CROIX). */
+   static final int TITRE_Y = 9, CROIX_BORD = 8, CROIX_L = 14;
    /** Hauteur de l'en-tête sur une ligne / sur deux lignes (filtres sous la recherche). */
-   static final int ENTETE_1 = 38, ENTETE_2 = 52;
-   static final int RECHERCHE_Y = 15, RECHERCHE_H = 16, RECHERCHE_MIN = 150, LIGNE2_Y = 36, LIGNE2_H = 12;
-   /**
-    * Case à cocher : côté, écart case-texte, écart entre filtres, écart recherche-filtres, écart avant la croix de fermeture,
-    * largeur de la croix (18/11 : « × » au lieu de la touche « Échap » et de « Fermer » ; 15 : encre centrée au point
-    * d'écran près aux échelles 2 et 3, vérifié par l'aperçu).
-    */
-   static final int CASE = 9, CASE_TEXTE = 6, FILTRE_ECART = 12, APRES_RECHERCHE = 12, AVANT_FERMER = 14, FERMER_L = 15;
+   static final int ENTETE_1 = 30, ENTETE_2 = 46;
+   static final int RECHERCHE_Y = 7, RECHERCHE_H = 16, RECHERCHE_MIN = 140, LIGNE2_Y = 28, LIGNE2_H = 14;
+   /** Case à cocher : côté, écart case-texte, écart entre filtres, écart recherche-filtres, écart avant la croix de fermeture. */
+   static final int CASE = 9, CASE_TEXTE = 6, FILTRE_ECART = 12, APRES_RECHERCHE = 12, AVANT_FERMER = 12;
    static final int DETAIL_PAD = 8, TUILE_H = 36, TUILE_ECART = 4, TUILE_PAD = 6, TUILE_INTER = 6, BOUTON_H = 19;
-   /** Milieux des capitales : petit titre, grand titre (= milieu du champ de recherche), croix de fermeture (haut). */
-   static final int TITRE_PETIT_CY = 11, TITRE_CY = 23, FERMER_Y = 18;
-   /** Cartes : milieu des capitales du nom et de l'état, sous le haut de la carte. */
-   static final int CARTE_NOM_CY = 44, CARTE_ETAT_CY = 55;
-   static final float ESP_TITRE_PETIT = 1.4f, ESP_TITRE = 1.0f, ESP_NOM = 0.9f, ESP_CHIP = 0.6f, ESP_SECTION = 1.0f, ESP_BOUTON = 1.2f;
+   /**
+    * Cartes : côté de l'image, début et fin des textes ; milieu des capitales du nom et de l'état quand le nom tient sur une
+    * ligne, puis quand il en prend deux (écart entre elles).
+    */
+   static final int CARTE_IMAGE = 28, CARTE_TEXTE = 35, CARTE_FIN = 5, CARTE_NOM_CY = 11, CARTE_ETAT_CY = 24, CARTE_NOM2_CY = 8, CARTE_ETAT2_CY = 27, CARTE_LIGNE = 9;
+   static final float ESP_CHIP = 0.6f, ESP_SECTION = 1.0f, ESP_BOUTON = 1.2f;
 
    /** État d'une recette pour une carte : matériaux qui manquent (0 : fabricable). */
    private record Etat(int manquants) {}
@@ -121,6 +127,9 @@ public final class TableArmurier extends GunSmithTableScreen {
    private List<ResourceLocation> affichees = List.of();
    @Nullable
    private List<Component> infobulle;
+   /** Nom de chaque carte affichée, sur une ligne en 11 ou deux en 9 ; nom de l'objet choisi, sur deux lignes au plus. */
+   private final Map<ResourceLocation, List<Component>> noms = new HashMap<>();
+   private List<Component> nomChoisi = List.of();
    /** Nos éléments, les seuls dessinés (ceux de TaCZ restent dans l'écran, cachés et inactifs). */
    private final List<AbstractWidget> nos = new ArrayList<>();
    // géométrie
@@ -360,10 +369,9 @@ public final class TableArmurier extends GunSmithTableScreen {
       this.cx = this.px + GRILLE_X;
       this.cw = COLONNES * CARTE_W + (COLONNES - 1) * ECART;
 
-      // en-tête : titre à gauche, recherche, deux filtres, croix « × » à droite ; chaque place est mesurée
-      int fw = FERMER_L;
-      int fx = this.px + this.pw - MARGE - fw;
-      int titreW = (int) Math.ceil(Math.max(this.largeurCaps(tr("titre_petit"), Ui.SMALL, ESP_TITRE_PETIT), this.largeurCaps(tr("titre"), GROS, ESP_TITRE)));
+      // en-tête : titre à gauche, recherche, deux filtres, croix à droite ; chaque place est mesurée
+      int fx = this.px + this.pw - CROIX_BORD - CROIX_L;
+      int titreW = this.largeur(tr("titre"), Ui.TITRE);
       int sx = Math.max(this.cx, this.px + MARGE + titreW + AVANT_FERMER);
       String enMain = tr("en_main"), dispo = tr("dispo");
       int ew = CASE + CASE_TEXTE + this.largeur(enMain, Ui.FONT), dw2 = CASE + CASE_TEXTE + this.largeur(dispo, Ui.FONT);
@@ -409,9 +417,7 @@ public final class TableArmurier extends GunSmithTableScreen {
       this.recherche.setY(this.py + RECHERCHE_Y);
       this.recherche.setWidth(rechercheW);
       this.ajouter(this.recherche);
-      this.ajouter(new Zone(fx, this.py + FERMER_Y, fw, 11, (g, z, mx, my, pt) ->
-         Ui.centre(g, this.font, Ui.lit("×", Ui.BOLD), Ui.BOLD, z.getX() + fw / 2f, z.getY() + 5.5f, Ui.argb(z.survol() ? Ui.TEXT : Ui.MUTED, 255)),
-         this::onClose, null));
+      this.ajouter(new Zone(fx, this.py + CROIX_BORD, CROIX_L, CROIX_L, (g, z, mx, my, pt) -> Ui.croix(g, this.font, z.getX(), z.getY(), z.survol()), this::onClose, null));
 
       // catégories, à gauche
       this.gx = this.px + CAT_X;
@@ -435,11 +441,15 @@ public final class TableArmurier extends GunSmithTableScreen {
       int rangs = (this.affichees.size() + COLONNES - 1) / COLONNES;
       this.defil = Math.max(0, Math.min(this.defil, rangs - this.rangsVisibles));
       GunSmithTableRecipe choisie = t.heralisz$recette();
+      this.noms.clear();
       for (int k = this.defil * COLONNES; k < Math.min(this.affichees.size(), (this.defil + this.rangsVisibles) * COLONNES); k++) {
          int n = k - this.defil * COLONNES;
          ResourceLocation id = this.affichees.get(k);
          GunSmithTableRecipe g = this.recettes.get(id);
          if (g == null) continue;
+         String nom = brut(g.getOutput().getHoverName().getString());
+         int place = CARTE_W - CARTE_TEXTE - CARTE_FIN;
+         this.noms.put(id, this.largeur(nom, Ui.FONT) <= place ? List.of(Ui.lit(nom, Ui.FONT)) : Dessins.deuxLignes(this.font, nom, Ui.SMALL, place));
          int x0 = this.cx + (n % COLONNES) * (CARTE_W + ECART), y0 = this.cy + (n / COLONNES) * (CARTE_H + ECART);
          this.ajouter(new Zone(x0, y0, CARTE_W, CARTE_H, (gg, z, mx, my, pt) -> this.dessinerCarte(gg, z, id, g),
             () -> this.choisirRecette(g), null));
@@ -453,23 +463,28 @@ public final class TableArmurier extends GunSmithTableScreen {
       if (choisie != null) {
          Etat e = this.etatChoisie(choisie, p);
          int bw = this.dw - 2 * DETAIL_PAD;
+         this.nomChoisi = Dessins.deuxLignes(this.font, brut(choisie.getOutput().getHoverName().getString()), NOM, bw);
          String texte = e.manquants() == 0 ? tr("fabriquer") : this.texteManque(choisie, p);
          String vu = Dessins.couperEspace(this.font, texte, Ui.BOLD, ESP_BOUTON, bw - 12);
          boolean coupe = !vu.equals(texte);
          HzButton fabriquer = new HzButton(this.dx + DETAIL_PAD, this.dy + this.dh - 9 - BOUTON_H, bw, BOUTON_H,
-            Component.literal(vu), Ui.accent(), this::fabriquer) {
+            Component.literal(vu), Ui.OR, this::fabriquer) {
             @Override
             protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-               super.renderWidget(g, mouseX, mouseY, partialTick);
+               if (this.active) super.renderWidget(g, mouseX, mouseY, partialTick);
+               else {
+                  // ce qui manque : en rouge lisible, pas un bouton éteint
+                  Ui.soft(g, this.getX(), this.getY(), this.getWidth(), this.getHeight(), Ui.argb(Ui.DANGER, 24));
+                  Ui.softOutline(g, this.getX() + 1, this.getY() + 1, this.getWidth() - 2, this.getHeight() - 2, Ui.argb(Ui.DANGER, 120));
+                  Ui.spacedCentre(g, TableArmurier.this.font, vu, Ui.BOLD, this.getX() + this.getWidth() / 2f, this.getY() + this.getHeight() / 2f,
+                     Ui.argb(Ui.mix(Ui.DANGER, 0xFFFFFF, 0.25f), 255), ESP_BOUTON);
+               }
                if (!this.isHovered()) return;
                if (coupe) TableArmurier.this.infobulle = List.of(Ui.lit(texte, Ui.FONT));
                else if (this.active && addonPresent()) TableArmurier.this.infobulle = List.of(Ui.lit(tr("serie"), Ui.FONT));
             }
          }.look(HzButton.Look.PRIMARY);
-         if (e.manquants() > 0) {
-            fabriquer.look(HzButton.Look.OUTLINE).danger();
-            fabriquer.active = false;
-         }
+         fabriquer.active = e.manquants() == 0;
          this.ajouter(fabriquer);
       }
    }
@@ -695,8 +710,7 @@ public final class TableArmurier extends GunSmithTableScreen {
    private void dessinerCadre(GuiGraphics g) {
       GunSmithTableScreenAccessor t = this.tacz();
       Ui.glass(g, this.px, this.py, this.pw, this.ph);
-      Ui.spacedMilieu(g, this.font, tr("titre_petit"), Ui.SMALL, this.px + MARGE, this.py + TITRE_PETIT_CY, Ui.argb(Ui.MUTED, 255), ESP_TITRE_PETIT);
-      Ui.spacedMilieu(g, this.font, tr("titre"), GROS, this.px + MARGE, this.py + TITRE_CY, Ui.argb(Ui.TEXT, 255), ESP_TITRE);
+      Ui.titre(g, this.font, tr("titre"), this.px + MARGE, this.py + TITRE_Y);
       Ui.hairline(g, this.px + 8, this.px + this.pw - 8, this.py + this.entete, 0xFFFFFF, 34, true, true);
       // titre de la grille et nombre d'objets
       ResourceLocation type = t.heralisz$type();
@@ -759,61 +773,49 @@ public final class TableArmurier extends GunSmithTableScreen {
 
    /** Filtre « avec les composants disponibles » (gardé tant que le jeu tourne). */
    private static boolean dispoSeulement;
-   private static java.lang.reflect.Method couleurRarete;
-   private static boolean couleurCherchee;
-
-   /** Couleur RVB de la rareté (HeraliZ Loot, par réflexion), -1 : aucune. */
-   private static int couleurRarete(ItemStack st) {
-      if (!couleurCherchee) {
-         couleurCherchee = true;
-         try {
-            couleurRarete = Class.forName("fr.heraliz.loot.client.RaretesClient").getMethod("couleur", ItemStack.class);
-         } catch (ReflectiveOperationException | LinkageError ex) {
-            couleurRarete = null;
-         }
-      }
-      if (couleurRarete == null) return -1;
-      try {
-         return ((Number) couleurRarete.invoke(null, st)).intValue();
-      } catch (ReflectiveOperationException | RuntimeException ex) {
-         return -1;
-      }
-   }
-
+   /** Un objet : son image et le nombre fabriqué, son nom entier à la couleur de sa rareté, « Fabricable » ou ce qui manque. */
    private void dessinerCarte(GuiGraphics g, Zone z, ResourceLocation id, GunSmithTableRecipe r) {
       int x = z.getX(), y = z.getY(), w = z.getWidth(), h = z.getHeight();
       GunSmithTableRecipe choisie = this.tacz().heralisz$recette();
-      boolean sel = choisie != null && choisie.getId().equals(id);
-      int accent = Ui.accent();
-      Ui.soft(g, x, y, w, h, Ui.argb(0xFFFFFF, z.survol() ? 14 : 7));
+      boolean sel = choisie != null && choisie.getId().equals(id), survol = z.survol();
       ItemStack sortie = r.getOutput();
-      // rareté de l'objet : dégradé très léger de sa couleur, du haut de la carte vers le bas
-      int rarete = couleurRarete(sortie);
-      if (rarete >= 0) g.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, Ui.argb(rarete, 46), Ui.argb(rarete, 0));
-      Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, sel ? Ui.argb(accent, 230) : Ui.argb(0xFFFFFF, z.survol() ? 50 : 18));
-      g.pose().pushPose();
-      g.pose().translate(x + w / 2f - 16, y + 4, 0);
-      g.pose().scale(2.0f, 2.0f, 1);
-      g.renderItem(sortie, 0, 0);
-      g.pose().popPose();
-      if (sortie.getCount() > 1) {
-         g.pose().pushPose();
-         g.pose().translate(0, 0, 300);
-         Ui.gauche(g, this.font, Ui.lit("×" + sortie.getCount(), Ui.SMALL), Ui.SMALL, x + 4, y + 7, Ui.argb(Ui.MUTED, 255));
-         g.pose().popPose();
-      }
-      String complet = brut(sortie.getHoverName().getString());
-      String nom = Ui.ellipsis(this.font, complet, Ui.FONT, w - 8);
-      Ui.gauche(g, this.font, Ui.lit(nom, Ui.FONT), Ui.FONT, x + 4, y + CARTE_NOM_CY, Ui.argb(Ui.TEXT, 255));
       Etat e = this.etats.get(id);
       boolean ok = e != null && e.manquants() == 0;
+      Ui.soft(g, x, y, w, h, sel ? Ui.argb(Ui.accent(), 46) : Ui.argb(0xFFFFFF, survol ? 20 : 9));
+      // rareté de l'objet : sa couleur, légère, derrière l'image
+      int rarete = CaseVerre.couleurRarete(sortie);
+      if (rarete >= 0) {
+         Formes.degradeH(Formes.tampon(g), g.pose().last().pose(), x + 1, y + 1, x + w * 0.6f, y + h - 1, Ui.argb(rarete, ok ? 66 : 36), Ui.argb(rarete, 0));
+         g.flush();
+      }
+      Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, sel ? Ui.argb(Ui.accent(), 255) : Ui.argb(0xFFFFFF, survol ? 90 : 22));
+      int ix = x + 3, iy = y + (h - CARTE_IMAGE) / 2;
+      g.pose().pushPose();
+      g.pose().translate(ix, iy, 0);
+      g.pose().scale(CARTE_IMAGE / 16f, CARTE_IMAGE / 16f, 1);
+      g.renderItem(sortie, 0, 0);
+      g.pose().popPose();
+      g.pose().pushPose();
+      g.pose().translate(0, 0, 300);   // devant l'image
+      if (!ok) g.fill(ix, iy, ix + CARTE_IMAGE, iy + CARTE_IMAGE, Ui.argb(0x0D0F14, 120));
+      if (sortie.getCount() > 1) {
+         Component n = Ui.lit("×" + sortie.getCount(), Ui.BOLD);
+         Ui.droite(g, this.font, n, Ui.BOLD, ix + CARTE_IMAGE + 1.5f, iy + CARTE_IMAGE - 4.5f, Ui.argb(0, 220));
+         Ui.droite(g, this.font, n, Ui.BOLD, ix + CARTE_IMAGE + 1f, iy + CARTE_IMAGE - 5f, 0xFFFFFFFF);
+      }
+      g.pose().popPose();
+      List<Component> nom = this.noms.getOrDefault(id, List.of());
+      boolean deux = nom.size() > 1;
+      int couleur = Ui.argb(rarete < 0 ? Ui.TEXT : Ui.mix(rarete, 0xFFFFFF, 0.3f), 255), tx = x + CARTE_TEXTE;
+      for (int i = 0; i < nom.size(); i++) {
+         Component l = nom.get(i);
+         Ui.gauche(g, this.font, l, l.getStyle().getFont(), tx, y + (deux ? CARTE_NOM2_CY + i * CARTE_LIGNE : CARTE_NOM_CY), couleur);
+      }
+      float cye = y + (deux ? CARTE_ETAT2_CY : CARTE_ETAT_CY);
       String st = ok ? tr("fabricable") : tr("manque", e == null ? "?" : String.valueOf(e.manquants()));
-      int c = ok ? Ui.OK : Ui.FAINT;
-      int pt = y + CARTE_ETAT_CY - 3;
-      Ui.point(g, x + 4, pt, c, 255);
-      Ajuste a = this.ajuster(st, Ui.SMALL, ESP_CHIP, w - 11 - 4, true);
-      this.dessiner(g, a, x + 11, pt + 2.5f, Ui.argb(ok ? Ui.OK : Ui.MUTED, 255));
-      if (z.survol()) this.infobulle = List.of(Ui.lit(complet, Ui.BOLD));
+      int c = Ui.argb(ok ? Ui.OK : Ui.DANGER, 255);
+      Pictogrammes.dessiner(g, ok ? Pictogrammes.COCHE : Pictogrammes.RETIRER, tx - 1, cye - 4.5f, 9, c);
+      this.dessiner(g, this.ajuster(st, Ui.SMALL, ESP_CHIP, w - CARTE_TEXTE - 10 - CARTE_FIN, true), tx + 10, cye, c);
    }
 
    /** À droite : l'objet choisi en 3D, ses caractéristiques et ses matériaux. */
@@ -827,11 +829,12 @@ public final class TableArmurier extends GunSmithTableScreen {
       int modeleH = Math.max(56, Math.min(74, this.dh - 190));
       this.modele(g, sortie, this.dx + 4, this.dy + 4, this.dw - 8, modeleH);
       int y = this.dy + modeleH + 8;
-      String complet = brut(sortie.getHoverName().getString());
-      String nom = Dessins.couperEspace(this.font, complet, NOM, ESP_NOM, w);
-      Ui.spacedMilieu(g, this.font, nom, NOM, x, y + 5, Ui.argb(Ui.TEXT, 255), ESP_NOM);
-      if (!nom.equals(complet) && mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 14) this.infobulle = List.of(Ui.lit(complet, Ui.BOLD));
-      y += 16;
+      int rarete = CaseVerre.couleurRarete(sortie);
+      for (Component l : this.nomChoisi) {
+         Ui.gauche(g, this.font, l, NOM, x, y + 5, Ui.argb(rarete < 0 ? Ui.TEXT : Ui.mix(rarete, 0xFFFFFF, 0.3f), 255));
+         y += 15;
+      }
+      y += 1;
       // pastilles : catégorie, calibre (chacune coupée pour tenir sur la ligne)
       TabConfig cfg = this.tacz().heralisz$onglets().get(r.getResult().getGroup());
       String cat = cfg == null ? "" : brut(cfg.getName().getString());

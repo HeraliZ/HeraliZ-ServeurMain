@@ -2,7 +2,7 @@
   "parent": "minecraft:block/door_bottom_left",
   "render_type": "minecraft:cutout",
   "textures": {
-    "bottom": "heralisz_bunker:block/metal_door_bottom",
-    "top": "heralisz_bunker:block/metal_door_top"
+    "bottom": "heralisz_bunker:block/portes/porte_metal_bas",
+    "top": "heralisz_bunker:block/portes/porte_metal_haut"
   }
 }

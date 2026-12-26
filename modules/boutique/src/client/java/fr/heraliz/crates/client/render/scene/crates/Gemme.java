@@ -1,6 +1,7 @@
 package fr.heraliz.crates.client.render.scene.crates;
 
 import fr.heraliz.crates.block.CrateAnim;
+import fr.heraliz.crates.client.render.mesh.Lustre;
 import fr.heraliz.crates.client.render.mesh.Mat;
 import fr.heraliz.crates.client.render.mesh.Mesh;
 import fr.heraliz.crates.client.render.mesh.MeshBuilder;
@@ -68,6 +69,8 @@ public final class Gemme extends Design {
     private static final float HEART_R = 3.3f, HEART_CROWN = 1.7f, HEART_PAV = 3.6f, HEART_UP_Y = 26.5f;
     /** Duree d'une couleur du Coeur au repos (ticks), dont le fondu vers la suivante. */
     private static final float GEM_CYCLE = 60f, GEM_FADE = 14f;
+    /** Part des coques lumineuses gardee au repos : la pierre taillee se lit, sans contour lumineux autour. */
+    private static final float REPOS = 0.12f;
 
     private Mesh base = Mesh.EMPTY, channel = Mesh.EMPTY, collar = Mesh.EMPTY, gemGlow = Mesh.EMPTY;
     private final Mesh[] gems = new Mesh[4];
@@ -121,6 +124,8 @@ public final class Gemme extends Design {
             b.pop();
         }
         for (int k = 0; k < 4; k++) pylon(b, k);
+        Lustre.metal(b, GOLD, GOLD_F);
+        Lustre.laque(b, LACQUER, PLAQUE);
         Occlusion.bake(b, 0.5f, 5f, 0.5f, 0f);
         base = b.build();
 
@@ -128,7 +133,7 @@ public final class Gemme extends Design {
         ch.box(4.1f, 0.03f, -0.2f, R2 * 0.924f - 0.45f, 0.09f, 0.2f, Mat.WHITE);
         channel = ch.build();
         MeshBuilder co = new MeshBuilder();
-        co.torus(1.02f, 0.13f, seg(14), 4, 0, 360, Mat.WHITE);
+        co.torus(1.02f, 0.13f, seg(12), 3, 0, 360, Mat.WHITE);
         collar = co.build();
 
         // ---- gemmes taillees des pylones
@@ -136,6 +141,7 @@ public final class Gemme extends Design {
             MeshBuilder g = new MeshBuilder();
             g.colorRgb(GEM_TINT[k]);
             g.gem(1.75f, 0.95f, 2.1f, 8, CRYSTAL);
+            Lustre.gemme(g, CRYSTAL);
             gems[k] = g.build();
         }
         MeshBuilder gg = new MeshBuilder();
@@ -157,6 +163,8 @@ public final class Gemme extends Design {
         cl.sphere(0.3f, 8, 5, CRYSTAL);
         cl.color(1f);
         cl.pop();
+        Lustre.metal(cl, GOLD, GOLD_F);
+        Lustre.laque(cl, CRYSTAL);
         Occlusion.bake(cl, 0.3f, 2f, 0.35f, Float.NaN);
         claw = cl.build();
 
@@ -166,6 +174,7 @@ public final class Gemme extends Design {
         MeshBuilder dm = new MeshBuilder();
         dm.colorRgb(0xF2FAFF);
         dm.gem(1.35f, 0.7f, 1.6f, 8, CRYSTAL);
+        Lustre.gemme(dm, CRYSTAL);
         diamond = dm.build();
         MeshBuilder dg = new MeshBuilder();
         dg.scale(1.3f);
@@ -175,6 +184,7 @@ public final class Gemme extends Design {
         // ---- Coeur : gemme taillee (16 facettes), blanche (teinte a chaque image), et sa coque lumineuse
         MeshBuilder hb = new MeshBuilder();
         hb.gem(HEART_R, HEART_CROWN, HEART_PAV, 16, CRYSTAL);
+        Lustre.gemme(hb, CRYSTAL);
         heart = hb.build();
         MeshBuilder hg = new MeshBuilder();
         hg.scale(1.18f);
@@ -258,7 +268,7 @@ public final class Gemme extends Design {
         b.lathe(new float[][]{{1.1f, 1.3f}, {0.86f, 4.5f}, {0.74f, hy - 1.8f}}, n, 0, 360, LACQUER, 1, 1, 0, 0, 0, false);
         for (float y : new float[]{4.6f, hy - 3.6f}) {
             b.push().translate(0, y, 0);
-            b.torus(0.92f, 0.2f, n, 5, 0, 360, GOLD);
+            b.torus(0.92f, 0.2f, n, 4, 0, 360, GOLD);
             b.pop();
         }
         b.lathe(new float[][]{{0.74f, hy - 1.8f}, {1.25f, hy - 0.9f}, {1.5f, hy - 0.2f}, {1.25f, hy}, {0.2f, hy}}, n, 0, 360, GOLD_F, 1, 1, 0, 0, 0, false);
@@ -294,7 +304,7 @@ public final class Gemme extends Design {
             MeshBuilder e = new MeshBuilder();
             float r = 0.07f;
             for (float[][] sg : new float[][][]{{T, t0}, {t0, b0}, {b0, B}}) {
-                e.tube(new float[][]{sg[0], sg[1]}, new float[]{r, r}, 4, Mat.WHITE, false, false, 0, false);
+                e.tube(new float[][]{sg[0], sg[1]}, new float[]{r, r}, 3, Mat.WHITE, false, false, 0, false);
             }
             shellEdge[k] = e.build();
             // cerclages d'or au bas et au haut du fut, gemme sertie a chaque angle du cerclage bas
@@ -312,6 +322,8 @@ public final class Gemme extends Design {
             band.color(1f);
             band.pop();
             band.pop();
+            Lustre.metal(band, GOLD);
+            Lustre.laque(band, CRYSTAL);
             shellBand[k] = band.build();
             // fissures : deux marches aleatoires sur la face du fut, legerement decollees, construites segment par segment
             float[] fn = Geo.norm(Geo.cross(Geo.sub(b1, b0), Geo.sub(t0, b0)));
@@ -514,7 +526,7 @@ public final class Gemme extends Design {
         heartPose(s, p);
         // gemme claire teintee : on remonte un peu les couleurs sombres (perle noire) pour garder les facettes lisibles
         out.solidTinted(p, heart, 0.9f, 0.12f + 0.88f * r, 0.12f + 0.88f * g, 0.12f + 0.88f * b);
-        out.additive(p, heartGlow, c, 0.32f + 0.18f * pulse + 0.5f * Seq.stopFlash(s) + 0.35f * lift(s));
+        out.additive(p, heartGlow, c, (0.32f + 0.18f * pulse) * (s.active ? 1 : REPOS) + 0.5f * Seq.stopFlash(s) + 0.35f * lift(s));
         p.pop();
     }
 
@@ -562,7 +574,7 @@ public final class Gemme extends Design {
             }
             p.push().translate(c[0], gemY(s0, k), c[2]).rotY(s0.time * 2.2f + k * 40 + 500f * fire).scale(1 + 0.25f * fire);
             out.solid(p, gems[k], 0.9f);
-            out.additive(p, gemGlow, GEM_RGB[k], 0.22f + 0.12f * pulse + 0.6f * fire);
+            out.additive(p, gemGlow, GEM_RGB[k], (0.22f + 0.12f * pulse) * (s0.active ? 1 : REPOS) + 0.6f * fire);
             p.pop();
         }
 
@@ -583,7 +595,7 @@ public final class Gemme extends Design {
         float dy = DIAMOND_Y + 0.4f * (float) Math.sin(s0.time * 0.05f) + 3f * aw;
         p.push().translate(8, dy, 8).rotY(s0.time * 2.5f + 400f * aw);
         out.solid(p, diamond, 1f);
-        out.additive(p, diamondGlow, 0xDFF6FF, 0.3f + 0.25f * (float) Math.sin(s0.time * 0.08f) + 0.4f * aw);
+        out.additive(p, diamondGlow, 0xDFF6FF, (0.3f + 0.25f * (float) Math.sin(s0.time * 0.08f)) * (s0.active ? 1 : REPOS) + 0.4f * aw);
         p.pop();
 
         // griffes d'or (la griffe avant porte le cadenas)
@@ -602,7 +614,7 @@ public final class Gemme extends Design {
         // cristal : quartiers (respirent et se fissurent a la charge, eclatent, tournent, se ressoudent)
         int tint = Ease.mix(0xFFFFFF, gemCycle(s.time), 0.04f + 0.3f * ch);
         int edgeCol = Ease.mix(0xFFFFFF, gemCycle(s.time + 20), 0.12f + 0.65f * ch);
-        float edgeA = (0.28f + 0.08f * (float) Math.sin(s.time * 0.1f)) * (1 + 2.2f * ch) * (1 - 0.3f * E) + 0.9f * Seq.slam(s);
+        float edgeA = (0.28f + 0.08f * (float) Math.sin(s.time * 0.1f)) * (s.active ? 1 : 0.55f) * (1 + 2.2f * ch) * (1 - 0.3f * E) + 0.9f * Seq.slam(s);
         int crackStep = Math.min(CRACK_STEPS, (int) Math.ceil(ch * CRACK_STEPS * 1.15f));
         int crackCol = Ease.mix(0xFFFFFF, gemCycle(s.time + 40), 0.45f);
         for (int k = 0; k < N; k++) {

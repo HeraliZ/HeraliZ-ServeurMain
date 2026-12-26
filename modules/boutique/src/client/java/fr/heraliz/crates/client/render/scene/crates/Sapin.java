@@ -1,5 +1,6 @@
 package fr.heraliz.crates.client.render.scene.crates;
 
+import fr.heraliz.crates.client.render.mesh.Lustre;
 import fr.heraliz.crates.client.render.mesh.Mat;
 import fr.heraliz.crates.client.render.mesh.Mesh;
 import fr.heraliz.crates.client.render.mesh.MeshBuilder;
@@ -63,6 +64,8 @@ public final class Sapin extends Design {
             {0.25f, 0.82f, 0.1f},
             {0.04f, 1.00f, 0f},
     };
+    /** Place de chaque ligne du profil dans la tuile des aiguilles (0 = dessous, 0,14 = bord des branches, 1 = sommet de l'etage). */
+    private static final float[] PLACE = {0f, 0.08f, 0.14f, 0.50f, 0.72f, 0.90f, 1f};
     /** Affaissement des pointes (px) et part des pointes dans le rayon. */
     private static final float DROOP = 1.4f, TIP_OUT = 0.18f;
     private static final float STAR_Y = 39.4f, STAR_R = 3.4f, STAR_IN = 1.45f;
@@ -144,18 +147,21 @@ public final class Sapin extends Design {
         for (float[] g : GIFTS) {
             gift(b, g);
         }
+        Lustre.metal(b, GOLD);
+        Lustre.laque(b, GLASS, RIBBON, PAPER_RED, PAPER_GREEN, PAPER_BLUE, PAPER_STRIPES);
         Occlusion.bake(b, 0.5f, 5f, 0.5f, 0f);
         scene = b.build();
+        Lustre.laque(lb, GLASS);
         bulbs = lb.build();
         for (int c = 0; c < gb.length; c++) bulbsGlow[c] = gb[c].build();
         // halo de l'étoile : étoile plate un peu plus grande, des deux côtés
         MeshBuilder sg = new MeshBuilder();
         sg.push().translate(8, STAR_Y, 8);
-        flatStar(sg, STAR_R * 1.45f, STAR_IN * 1.7f, 0.62f);
-        flatStar(sg, STAR_R * 1.45f, STAR_IN * 1.7f, -0.62f);
+        flatStar(sg, STAR_R * 1.22f, STAR_IN * 1.4f, 0.1f);
+        flatStar(sg, STAR_R * 1.22f, STAR_IN * 1.4f, -0.1f);
         sg.rotateY(90);
-        flatStar(sg, STAR_R * 1.3f, STAR_IN * 1.55f, 0.5f);
-        flatStar(sg, STAR_R * 1.3f, STAR_IN * 1.55f, -0.5f);
+        flatStar(sg, STAR_R * 1.14f, STAR_IN * 1.32f, 0.1f);
+        flatStar(sg, STAR_R * 1.14f, STAR_IN * 1.32f, -0.1f);
         sg.pop();
         starGlow = sg.build();
         buildLock();
@@ -192,6 +198,7 @@ public final class Sapin extends Design {
         float[] t = TIERS[ti];
         float R = t[2];
         int nu = segs(t[3] * 7), ni = PROFILE.length;
+        nu += nu & 1;   // pair : le repli de l'image tombe sur une ligne de sommets, sans bande etiree
         float[][][] P = new float[ni][nu + 1][];
         float[][] S = new float[ni][nu + 1], T = new float[ni][nu + 1];
         for (int j = 0; j <= nu; j++) {
@@ -199,15 +206,15 @@ public final class Sapin extends Design {
             float tip = tipAt(t, phi);
             float c = (float) Math.cos(phi), s = (float) Math.sin(phi);
             float n = Noise.fbm(c * 1.7f + ti * 3.1f, ti * 0.7f, s * 1.7f, 3) - 0.5f;
-            float len = 0;
             for (int i = 0; i < ni; i++) {
                 float[] q = PROFILE[i];
                 float r = R * q[0] * (1 + TIP_OUT * tip * q[2] + 0.06f * n);
                 float y = profY(t, q, tip, i);
                 P[i][j] = v(8 + c * r, y, 8 + s * r);
-                if (i > 0) len += (float) Math.hypot(R * (PROFILE[i][0] - PROFILE[i - 1][0]), y - P[i - 1][j][1]);
-                S[i][j] = (float) j / nu * (float) (2 * Math.PI * R / 32f);
-                T[i][j] = len / 32f;
+                // 24/12 : deux largeurs de tuile par tour (la couture se referme) et une place fixe par ligne du profil : la neige,
+                // peinte juste au-dessus du bord des branches, tombe au bon endroit sur chaque etage
+                S[i][j] = 2f * j / nu;
+                T[i][j] = PLACE[i];
             }
         }
         b.grid(P, null, S, T, true, NEEDLES, MeshBuilder.Orient.OUT, true);
@@ -215,15 +222,6 @@ public final class Sapin extends Design {
         for (int k = 0; k < tips; k++) {
             double phi = (2 * Math.PI * k - t[4]) / t[3];
             float c = (float) Math.cos(phi), s = (float) Math.sin(phi);
-            float deg = (float) -Math.toDegrees(phi);
-            // neige posée sur la branche, le long de la pente
-            float rIn = R * 0.74f, rOut = R * 0.98f * (1 + TIP_OUT * 0.8f);
-            float yIn = tierY(t, 0.74f, 1), yOut = tierY(t, 0.98f, 1);
-            float slope = (float) Math.toDegrees(Math.atan2(yOut - yIn, rOut - rIn));
-            float rm = (rIn + rOut) / 2;
-            b.push().translate(8 + c * rm, (yIn + yOut) / 2 + 0.12f, 8 + s * rm).rotateY(deg).rotateZ(slope);
-            b.blob((rOut - rIn) * 0.5f, 0.3f, 0.45f + R * 0.05f, 0.8f, 0.35f, 2.2f, ti * 17 + k, segs(9), SNOW);
-            b.pop();
             // boule au bout d'une branche sur deux (pas sur l'étage du haut)
             if (ti < TIERS.length - 1 && (k + ti) % 2 == 0) {
                 int col = BAUBLES[(k * 3 + ti) % BAUBLES.length];
@@ -259,7 +257,7 @@ public final class Sapin extends Design {
                 float r = R * (1 + TIP_OUT * 0.85f) + 0.2f;
                 float y = yTip - sag * (float) Math.sin(Math.PI * u);
                 path[k * per + i] = v(8 + (float) Math.cos(phi) * r, y, 8 + (float) Math.sin(phi) * r);
-                radii[k * per + i] = 0.12f;
+                radii[k * per + i] = 0.08f;
             }
             for (int q = 1; q <= 3; q++) {
                 float u = q / 4f;
@@ -271,17 +269,17 @@ public final class Sapin extends Design {
                 // ampoule de verre teinté (sans calque lumineux : sa lumière est le halo de sa couleur)
                 lb.push().translate(x, y, z);
                 lb.colorRgb(BULBS[ci]);
-                lb.blob(0.34f, 0.46f, 0.34f, 1f, 0f, 1f, 0, segs(8), GLASS);
+                lb.blob(0.36f, 0.50f, 0.36f, 1f, 0f, 1f, 0, 6, GLASS);
                 lb.pop();
                 gb[ci].push().translate(x, y, z);
-                gb[ci].blob(0.6f, 0.74f, 0.6f, 1f, 0f, 1f, 0, segs(8), LIGHT);
+                gb[ci].blob(0.50f, 0.66f, 0.50f, 1f, 0f, 1f, 0, 6, LIGHT);
                 gb[ci].pop();
             }
         }
         path[path.length - 1] = path[0];
         radii[radii.length - 1] = radii[0];
         wire.colorRgb(0x1E4A26);
-        wire.tube(path, radii, segs(5), DARK, false, false, 0, false);
+        wire.tube(path, radii, 4, RIBBON, false, false, 0, false);
         wire.color(1);
     }
 
@@ -384,10 +382,10 @@ public final class Sapin extends Design {
         lock.build(detail);
         Mesh[] k = KeySmith.build(GOLD, GOLD, 0.5f, (kb, kg) -> {
             // tête de clé : petite étoile d'or facettée, son halo
-            kb.push().translate(0, 2.1f, 0);
+            kb.push().translate(0, 1.3f, 0);
             star(kb, 2.1f, 0.9f, 0.6f, GOLD);
             kb.pop();
-            kg.push().translate(0, 2.1f, 0);
+            kg.push().translate(0, 1.3f, 0);
             flatStar(kg, 2.8f, 1.3f, 0.4f);
             flatStar(kg, 2.8f, 1.3f, -0.4f);
             kg.pop();
@@ -403,9 +401,9 @@ public final class Sapin extends Design {
         out.solid(p, scene, gl);
         out.solid(p, bulbs, gl);
         for (int c = 0; c < BULBS.length; c++) {
-            out.additive(p, bulbsGlow[c], BULBS[c], 0.5f);
+            out.additive(p, bulbsGlow[c], BULBS[c], 0.42f);
         }
-        out.additive(p, starGlow, 0xFFD98A, 0.6f);
+        out.additive(p, starGlow, 0xFFD98A, 0.45f);
     }
 
     @Override

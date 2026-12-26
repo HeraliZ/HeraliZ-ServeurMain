@@ -53,6 +53,7 @@ public class HzButton extends AbstractButton {
 
     @Override
     public void onPress() {
+        eclat = 1f;
         action.run();
     }
 
@@ -61,23 +62,38 @@ public class HzButton extends AbstractButton {
         SonsUi.clic(0.6F);
     }
 
+    /** Survol (0 à 1) et éclat du clic, en temps réel : même rythme à 30 ou 240 images par seconde, rien d'alloué. */
+    private float survol, eclat;
+    private long vu;
+
+    private float survoler(boolean dessus) {
+        long m = net.minecraft.Util.getMillis();
+        float dt = vu == 0 ? 1f : Math.min(0.1f, (m - vu) / 1000f), cible = dessus ? 1f : 0f;
+        vu = m;
+        survol += (cible - survol) * (1f - (float) Math.exp(-16f * dt));
+        if (Math.abs(survol - cible) < 0.01f) survol = cible;
+        eclat = Math.max(0f, eclat - dt * 5f);
+        return survol;
+    }
+
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         boolean hover = active && isHovered;
+        float k = survoler(hover);
         Font font = Minecraft.getInstance().font;
         String label = getMessage().getString();
         switch (look) {
             case LINK -> {
                 int base = danger ? Ui.DANGER : Ui.MUTED;
-                int c = !active ? Ui.argb(Ui.FAINT, 255) : hover ? Ui.argb(danger ? Ui.DANGER : Ui.TEXT, 255) : Ui.argb(base, 255);
+                int c = Ui.argb(!active ? Ui.FAINT : Ui.mix(base, danger ? Ui.mix(Ui.DANGER, 0xFFFFFF, 0.3f) : Ui.TEXT, k), 255);
                 Ui.spacedMilieu(g, font, label, Ui.SMALL, x, y + h / 2f, c, 0.8f);
                 float tw = Ui.spacedWidth(font, label.toUpperCase(java.util.Locale.ROOT), Ui.SMALL, 0.8f);
-                if (hover) g.fill(x, y + h - 1, x + (int) tw, y + h, Ui.argb(accent, 160));
+                if (k > 0f) g.fill(x, y + h - 1, x + Math.round(tw * k), y + h, Ui.argb(accent, 160));
             }
             case PILL -> {
-                Ui.soft(g, x, y, w, h, Ui.argb(accent, hover ? 44 : 26));
-                Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, Ui.argb(accent, hover ? 150 : 70));
+                Ui.soft(g, x, y, w, h, Ui.argb(accent, (int) (26 + 18 * k)));
+                Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, Ui.argb(accent, (int) (70 + 80 * k)));
                 int c = Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.25f), 255);
                 Ui.spacedCentre(g, font, label, Ui.SMALL, x + w / 2f, y + h / 2f, c, 0.6f);
             }
@@ -86,18 +102,20 @@ public class HzButton extends AbstractButton {
                 if (!active) {
                     fill = Ui.argb(0xFFFFFF, 4);
                     edge = Ui.argb(0xFFFFFF, 20);
-                    text = Ui.argb(0xFFFFFF, 70);
+                    text = Ui.argb(0xFFFFFF, 105);
                 } else if (look == Look.PRIMARY) {
-                    fill = Ui.argb(accent, hover ? 70 : 34);
-                    edge = Ui.argb(Ui.mix(accent, 0xFFFFFF, hover ? 0.3f : 0f), hover ? 255 : 170);
+                    fill = Ui.argb(accent, (int) (46 + 50 * k));
+                    edge = Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.3f * k), (int) (185 + 70 * k));
                     text = 0xFFFFFFFF;
                 } else {
-                    fill = Ui.argb(0xFFFFFF, hover ? 18 : 7);
-                    edge = hover ? Ui.argb(accent, 230) : Ui.argb(0xFFFFFF, 46);
-                    text = hover ? 0xFFFFFFFF : Ui.argb(Ui.TEXT, 230);
+                    fill = Ui.argb(0xFFFFFF, (int) (9 + 14 * k));
+                    edge = Ui.argb(Ui.mix(0xFFFFFF, accent, k), (int) (52 + 178 * k));
+                    text = Ui.argb(Ui.mix(Ui.TEXT, 0xFFFFFF, k), (int) (235 + 20 * k));
                 }
                 Ui.soft(g, x, y, w, h, fill);
                 Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, edge);
+                if (active && look == Look.PRIMARY) g.fill(x + 2, y + 1, x + w - 2, y + 2, Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.5f), (int) (50 + 60 * k)));
+                if (eclat > 0f) Ui.soft(g, x, y, w, h, Ui.argb(0xFFFFFF, (int) (46 * eclat)));
                 Ui.spacedCentre(g, font, label, Ui.BOLD, x + w / 2f, y + h / 2f, text, 1.2f);
             }
         }

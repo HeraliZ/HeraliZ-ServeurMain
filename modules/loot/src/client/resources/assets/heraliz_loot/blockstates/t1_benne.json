@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t1_benne"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t1_benne"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t1_benne"
+   "model": "heraliz_loot:block/conteneurs/t1_benne"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t1_benne"
+   "model": "heraliz_loot:block/conteneurs/t1_benne",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t1_benne",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t1_benne",
+   "y": 270
   }
  }
 }

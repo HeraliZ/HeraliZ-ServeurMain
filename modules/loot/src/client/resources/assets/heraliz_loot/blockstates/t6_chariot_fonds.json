@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_chariot_fonds"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_chariot_fonds"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_chariot_fonds"
+   "model": "heraliz_loot:block/conteneurs/t6_chariot_fonds"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_chariot_fonds"
+   "model": "heraliz_loot:block/conteneurs/t6_chariot_fonds",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_chariot_fonds",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_chariot_fonds",
+   "y": 270
   }
  }
 }

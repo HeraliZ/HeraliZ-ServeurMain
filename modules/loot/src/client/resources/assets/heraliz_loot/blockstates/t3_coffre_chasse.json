@@ -1,18 +1,18 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/t3_coffre_chasse"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/t3_coffre_chasse",
-   "y": 90
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/t3_coffre_chasse",
-   "y": 180
+   "model": "heraliz_loot:block/conteneurs/t3_coffre_chasse"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/t3_coffre_chasse",
+   "model": "heraliz_loot:block/conteneurs/t3_coffre_chasse",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_coffre_chasse",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_coffre_chasse",
    "y": 270
   }
  }

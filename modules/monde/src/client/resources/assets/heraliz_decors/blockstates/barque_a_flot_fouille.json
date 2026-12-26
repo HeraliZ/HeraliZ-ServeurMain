@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles2/barque_a_flot_fouille"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles2/barque_a_flot_fouille",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles2/barque_a_flot_fouille",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles2/barque_a_flot_fouille",
+   "y": 270
+  }
+ }
+}

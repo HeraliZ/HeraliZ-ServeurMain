@@ -1,0 +1,310 @@
+{
+ "_lisez_moi": [
+  "Vues de la page de présentation qui ne sont dans aucune série ci_ile, et endroits retouchés le 24/12 au soir (butte du château, flanc de l'observatoire, gares de Belcourt et de Mirage, sapins enneigés, chêne à deux troncs)."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 462.0 70.83 254.0 190 -28"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 462.0 0 254.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 190 -28"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    190,
+    -28
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_grue_vue_du_quai"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -595.3 85.08 1188.8 127 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -595.3 0 1188.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 127 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    127,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_foret_chenes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -33.8 94.95 -177.4 87 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -33.8 0 -177.4 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 87 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    87,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_foret_pins"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 520.1 79.08 -1297.1 65 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 520.1 0 -1297.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 65 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    65,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_sapins_enneiges"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 920.5 76.58 1389.7 302 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 920.5 0 1389.7 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 302 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    302,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_arbres_morts"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1077.8 63.08 -1287.9 308 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1077.8 0 -1287.9 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 308 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    308,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "nature_vues_iceberg"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1011.0 98.58 1218.0 92 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1011.0 0 1218.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 92 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    92,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "chateau_chateau_passage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -306.6 158.38 -456.0 171 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    171,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_chevalets_observatoire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -814.0 88.08 -884.0 321 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    321,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_belcourt"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1036.0 73.08 276.0 127 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    127,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_mirage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -690.0 68.33 -1060.0 215 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -690.0 0 -1060.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 215 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    215,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_chapelle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 40.0 74.33 440.0 60 3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 40.0 0 440.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 3"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    60,
+    3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_rue_des_jardins"
+  },
+  {
+   "fin": true
+  }
+ ]
+}

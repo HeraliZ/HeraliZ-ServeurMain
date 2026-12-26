@@ -94,6 +94,33 @@ public final class Net {
         return n <= 0 ? "" : s.substring(0, n).stripTrailing() + "…";
     }
 
+    /** Secondes passées depuis l'image d'avant (0,1 au plus). */
+    public static final class Horloge {
+        private long avant;
+
+        public float dt() {
+            long m = net.minecraft.Util.getMillis();
+            float dt = avant == 0 ? 0f : Math.min(0.1f, (m - avant) / 1000f);
+            avant = m;
+            return dt;
+        }
+    }
+
+    /** Rapproche {@code v} de {@code cible} : même allure à 30 et à 240 images par seconde. */
+    public static float lisser(float v, float cible, float dt, float vitesse) {
+        float r = v + (cible - v) * (1f - (float) Math.exp(-vitesse * dt));
+        return Math.abs(r - cible) < 0.004f ? cible : r;
+    }
+
+    /** Cadenas d'une emote à débloquer, milieu en ({@code x}, {@code y}), sur un disque sombre : lisible sur toute image. */
+    public static void cadenas(GuiGraphics g, float x, float y) {
+        int c = Ui.argb(Ui.TEXT, 255), fond = Ui.argb(Ui.VERRE, 235);
+        disque(g, x, y, 7, fond);
+        anneau(g, x, y - 1.4f, 2.7f, 1.1f, c);
+        rect(g, x - 3.5f, y - 1, x + 3.5f, y + 4, c);
+        rect(g, x - 0.6f, y + 0.4f, x + 0.6f, y + 2.6f, fond);
+    }
+
     /** Rectangle plein, bords posés sur les points de l'écran (au moins un point). */
     public static void rect(GuiGraphics g, float x0, float y0, float x1, float y1, int argb) {
         if (x1 <= x0 || y1 <= y0) return;

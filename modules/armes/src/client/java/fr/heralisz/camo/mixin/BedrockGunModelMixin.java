@@ -40,8 +40,6 @@ public abstract class BedrockGunModelMixin {
       KnifeSkins.Skin skin = camo == null ? KnifeSkins.of(gun) : null;
       if (camo == null && skin == null) {
          // arme sans skin (la plupart) : rien d'autre à lire pour elle, à chaque image et pour chaque joueur visible
-         fr.heralisz.camo.client.CamoFx.pendingLocal = false;
-         fr.heralisz.camo.client.CamoFx.pendingReveal = -1;
          return original;
       }
       if (camo != null) {
@@ -59,11 +57,6 @@ public abstract class BedrockGunModelMixin {
          parts = 15 | ((skin.knife().ordinal() + 1) << 4);
          knife = skin.knife();
       }
-      // apparition (sortie de l'arme, 1re personne) : lue par le rendu camo (front de matérialisation) et par les effets
-      net.minecraft.client.Minecraft mcl = net.minecraft.client.Minecraft.getInstance();
-      fr.heralisz.camo.client.CamoFx.pendingLocal = mcl.player != null && gun == mcl.player.getMainHandItem();
-      fr.heralisz.camo.client.CamoFx.pendingReveal = camo != null && ctx.firstPerson() && fr.heralisz.camo.client.SkinReveal.activeFor(gun)
-         ? fr.heralisz.camo.client.SkinReveal.front(gun) : -1;
       if (CamoShaders.get(shaderId) == null) {
          return original;
       }

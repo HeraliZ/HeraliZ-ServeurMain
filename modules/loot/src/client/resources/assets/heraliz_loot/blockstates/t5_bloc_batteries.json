@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t5_bloc_batteries"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t5_bloc_batteries"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t5_bloc_batteries"
+   "model": "heraliz_loot:block/conteneurs/t5_bloc_batteries"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t5_bloc_batteries"
+   "model": "heraliz_loot:block/conteneurs/t5_bloc_batteries",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t5_bloc_batteries",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t5_bloc_batteries",
+   "y": 270
   }
  }
 }

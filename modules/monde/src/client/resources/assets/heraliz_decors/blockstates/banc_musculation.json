@@ -1,0 +1,31 @@
+{
+ "variants": {
+  "facing=south,case=0": {
+   "model": "heraliz_decors:block/meubles2/banc_musculation"
+  },
+  "facing=south,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=west,case=0": {
+   "model": "heraliz_decors:block/meubles2/banc_musculation",
+   "y": 90
+  },
+  "facing=west,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=north,case=0": {
+   "model": "heraliz_decors:block/meubles2/banc_musculation",
+   "y": 180
+  },
+  "facing=north,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=east,case=0": {
+   "model": "heraliz_decors:block/meubles2/banc_musculation",
+   "y": 270
+  },
+  "facing=east,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  }
+ }
+}

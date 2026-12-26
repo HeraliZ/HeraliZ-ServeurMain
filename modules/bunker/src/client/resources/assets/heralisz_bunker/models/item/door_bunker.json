@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "heralisz_bunker:item/door_bunker"
+    "layer0": "heralisz_bunker:item/portes/porte_bunker"
   }
 }

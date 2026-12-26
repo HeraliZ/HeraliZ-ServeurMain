@@ -1,6 +1,7 @@
 package fr.heralisz.utils.ambiance;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -24,8 +25,14 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
 
 /**
  * Ciel du monde principal : même structure que le ciel vanilla (fond, lueur du lever/coucher, soleil, lune, disque
@@ -40,11 +47,34 @@ import org.joml.Vector3f;
  * <li>halo autour de la lune (plus large quand le ciel est voilé), étoiles filantes de temps en temps.</li>
  * </ul>
  * Tout est en tampons statiques construits une fois (deux appels de dessin pour le ciel étoilé) : coût négligeable.
+ * <p>
+ * 24/12 : le fond d'une seule couleur devient un vrai dégradé ({@link PaletteCiel}, shaders/core/ciel_degrade) avec la lueur du
+ * soleil, des couchers de soleil et des nuages doux jusqu'à l'horizon, en un seul dessin (à la place du disque et de la lueur du
+ * lever). S'il ne se charge pas ou se trompe, le fond d'avant revient ; la nuit, il redonne exactement le ciel d'avant.
+ * <p>
+ * 24/12, fluidité : le ciel est dessiné APRÈS le terrain ({@link #apresLeTerrain}), donc seulement là où on le voit. Avant, tout l'écran était
+ * peint en ciel, puis recouvert par le sol et les arbres : en forêt ou en ville, neuf points sur dix pour rien. Même image, au point près.
  */
 public final class Ciel {
     static ShaderInstance shEtoiles;
     static ShaderInstance shVoie;
     static ShaderInstance shNuages;
+    /** Ciel en dégradé (24/12) ; null : fond d'une seule couleur, comme avant. */
+    static ShaderInstance shDegrade;
+    /** Tout couper d'un coup (retour au ciel d'avant) : false. */
+    private static final boolean DEGRADE = true;
+    private static final ResourceLocation TEX_NUAGES_CIEL = new ResourceLocation(HeraliszUtils.MODID, "textures/environment/nuages_ciel.png");
+    /** Dôme du dégradé : sommets autour de l'horizon, et hauteurs des anneaux (serrés près de l'horizon). */
+    private static final int DOME_TOUR = 64;
+    private static final float[] DOME_HAUTEURS = {-0.03f, 0f, 0.012f, 0.03f, 0.05f, 0.075f, 0.105f, 0.14f, 0.18f, 0.225f, 0.275f, 0.33f, 0.39f,
+            0.455f, 0.525f, 0.6f, 0.675f, 0.75f, 0.82f, 0.885f, 0.94f, 0.98f, 1f};
+    private static VertexBuffer dome;
+    private static boolean degradeEnPanne;
+    private static final float[] NUANCES = new float[3];
+    private static final float[] BRUME = new float[3];
+    /** Couleur du ciel de Minecraft à cette image (biome, heure, pluie), lue une seule fois ; palettePrete : couleurs déjà calculées. */
+    private static final float[] BRUT = new float[3];
+    private static boolean palettePrete;
     private static final ResourceLocation TEX_NUAGES = new ResourceLocation(HeraliszUtils.MODID, "textures/environment/nuages.png");
     /** Altitude de la couche de nuages (au-dessus des plus hauts sommets de la map). */
     private static final float ALTITUDE = 250f;
@@ -75,13 +105,75 @@ public final class Ciel {
     private static float fLong;
     private static float fEclat;
 
+    /** Fin du terrain opaque : le premier de tous, avant ce que les autres mods dessinent à ce moment. */
+    @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, value = Dist.CLIENT)
+    public static final class FinDuTerrain {
+        private FinDuTerrain() {}
+
+        @SubscribeEvent(priority = EventPriority.HIGHEST)
+        public static void terrain(RenderLevelStageEvent e) {
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) apresLeTerrain(e.getPoseStack(), e.getProjectionMatrix());
+        }
+    }
+
+    /** Ciel dessiné après le terrain ; coupé tout seul si la fin du terrain n'est pas annoncée (autre moteur de rendu). */
+    private static boolean apresTerrain = true;
+    /** Ciel de l'image en cours, en attente de la fin du terrain. */
+    private static boolean enAttente, attenteBrume;
+    private static ClientLevel attenteMonde;
+    private static float attentePt;
+    private static Runnable attenteFog;
+
     private Ciel() {}
 
-    /** Dessine le ciel ; false = laisser vanilla le faire (autre dimension, Oculus, erreur). */
+    /** Dessine le ciel, ou le garde pour la fin du terrain ; false = laisser vanilla le faire (autre dimension, Oculus, erreur). */
     static boolean dessiner(ClientLevel level, float pt, PoseStack ps, Camera camera, Matrix4f proj, boolean isFoggy, Runnable setupFog) {
         if (enPanne || !Ambiance.actif || shEtoiles == null || FiltreImage.irisActif()) {
+            enAttente = false;
             return false;                                            // ciel vanilla
         }
+        if (enAttente) {
+            apresTerrain = false;
+            HeraliszUtils.LOG.warn("Ciel HeraliZ : la fin du terrain n'est pas annoncée, il est de nouveau dessiné avant");
+        }
+        enAttente = apresTerrain && camera.getFluidInCamera() == FogType.NONE;
+        if (enAttente) {
+            attenteMonde = level;
+            attentePt = pt;
+            attenteBrume = isFoggy;
+            attenteFog = setupFog;
+            return true;
+        }
+        return dessinerIci(level, pt, ps, camera, proj, isFoggy, setupFog);
+    }
+
+    /**
+     * Le terrain opaque est dessiné : le ciel, tout au fond (profondeur 1), ne passe que là où rien n'a été peint. L'eau, les vitres, les entités et les
+     * particules viennent après, sur lui. La brume du terrain est rendue telle quelle à la suite de l'image.
+     */
+    static void apresLeTerrain(PoseStack ps, Matrix4f proj) {
+        if (!enAttente) {
+            return;
+        }
+        enAttente = false;
+        float debut = RenderSystem.getShaderFogStart(), fin = RenderSystem.getShaderFogEnd();
+        FogShape forme = RenderSystem.getShaderFogShape();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        GL11.glDepthRange(1.0, 1.0);
+        try {
+            dessinerIci(attenteMonde, attentePt, ps, Minecraft.getInstance().gameRenderer.getMainCamera(), proj, attenteBrume, attenteFog);
+        } finally {
+            GL11.glDepthRange(0.0, 1.0);
+            RenderSystem.setShaderFogStart(debut);
+            RenderSystem.setShaderFogEnd(fin);
+            RenderSystem.setShaderFogShape(forme);
+            attenteMonde = null;
+            attenteFog = null;
+        }
+    }
+
+    private static boolean dessinerIci(ClientLevel level, float pt, PoseStack ps, Camera camera, Matrix4f proj, boolean isFoggy, Runnable setupFog) {
         try {
             if (disque == null) {
                 construire();
@@ -100,6 +192,70 @@ public final class Ciel {
         }
     }
 
+    /** Le ciel en dégradé est-il en service (programme chargé, pas de panne, pas de shaders d'un autre) ? */
+    static boolean degradeActif() {
+        return DEGRADE && !enPanne && !degradeEnPanne && shDegrade != null && shEtoiles != null && !FiltreImage.irisActif();
+    }
+
+    /** Couleurs du ciel de l'image en cours ({@link PaletteCiel}) ; appelé par la brume, avant le dessin du ciel. */
+    static boolean palette(Camera camera, float pt) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return false;
+        float jour = Mth.clamp(Ambiance.soleil * 2f + 0.5f, 0f, 1f);
+        Vec3 sc = level.getSkyColor(camera.getPosition(), pt);
+        BRUT[0] = (float) sc.x;
+        BRUT[1] = (float) sc.y;
+        BRUT[2] = (float) sc.z;
+        // nuance du biome (désert plus turquoise, neige plus lavande) : son ciel comparé à celui des plaines, même heure
+        float pluie = Ambiance.pluie, r = 120f / 255f * jour, g = 167f / 255f * jour, b = jour;
+        float gris = (r * 0.30f + g * 0.59f + b * 0.11f) * 0.6f, k = pluie * 0.75f;
+        NUANCES[0] = nuance(BRUT[0], Mth.lerp(k, r, gris), jour);
+        NUANCES[1] = nuance(BRUT[1], Mth.lerp(k, g, gris), jour);
+        NUANCES[2] = nuance(BRUT[2], Mth.lerp(k, b, gris), jour);
+        float eclair = level.getSkyFlashTime() > 0 ? Math.min(1f, level.getSkyFlashTime() - pt) : 0f;
+        PaletteCiel.calculer(Ambiance.heure, Ambiance.nuages, pluie, level.getThunderLevel(pt), Math.max(0f, eclair), Ambiance.nuit, NUANCES);
+        palettePrete = true;
+        return true;
+    }
+
+    private static float nuance(float biome, float plaines, float jour) {
+        return jour < 0.01f ? 1f : Mth.clamp(biome / Math.max(plaines, 1e-3f), 0.85f, 1.15f);
+    }
+
+    /** Fond du ciel en dégradé : un seul dessin. TEINTE = couleur du ciel d'avant (nuit et zones colorées). */
+    private static void degrade(ClientLevel level, float pt, PoseStack ps, Matrix4f proj) {
+        if (dome == null) {
+            dome = construireDome();
+        }
+        float[] f = RenderSystem.getShaderFogColor();
+        BRUME[0] = f[0];
+        BRUME[1] = f[1];
+        BRUME[2] = f[2];
+        float avant = Math.max(Ambiance.nuit, Brouillard.ecart);
+        PaletteCiel.versAvant(avant, Brouillard.ecart, TEINTE, BRUME);
+        double t = (level.getGameTime() + pt) / 20.0 * PaletteCiel.NUAGES_VENT;
+        ShaderInstance s = shDegrade;
+        s.safeGetUniform("Haut").set(PaletteCiel.haut[0], PaletteCiel.haut[1], PaletteCiel.haut[2]);
+        s.safeGetUniform("Milieu").set(PaletteCiel.milieu[0], PaletteCiel.milieu[1], PaletteCiel.milieu[2]);
+        s.safeGetUniform("Bas").set(PaletteCiel.bas[0], PaletteCiel.bas[1], PaletteCiel.bas[2]);
+        s.safeGetUniform("BasSoleil").set(PaletteCiel.basSoleil[0], PaletteCiel.basSoleil[1], PaletteCiel.basSoleil[2]);
+        s.safeGetUniform("Halo").set(PaletteCiel.halo[0], PaletteCiel.halo[1], PaletteCiel.halo[2]);
+        s.safeGetUniform("Soleil").set(PaletteCiel.soleilX, PaletteCiel.soleilY, 0f, PaletteCiel.haloForce);
+        s.safeGetUniform("Brume").set(PaletteCiel.epaisseur(Brouillard.debut, Brouillard.fin, Brouillard.vue), PaletteCiel.BRUME_FORME, avant,
+                Ambiance.brume);
+        s.safeGetUniform("Nuages").set((float) frac(t), (float) frac(t * 0.25), PaletteCiel.nuagesForce);
+        s.safeGetUniform("NuageClair").set(PaletteCiel.nuageClair[0], PaletteCiel.nuageClair[1], PaletteCiel.nuageClair[2]);
+        s.safeGetUniform("NuageOmbre").set(PaletteCiel.nuageOmbre[0], PaletteCiel.nuageOmbre[1], PaletteCiel.nuageOmbre[2]);
+        s.safeGetUniform("Seuil").set(PaletteCiel.nuagesSeuil, PaletteCiel.nuagesSeuil + PaletteCiel.nuagesBord);
+        RenderSystem.setShaderTexture(0, TEX_NUAGES_CIEL);
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        RenderSystem.disableCull();
+        dome.bind();
+        dome.drawWithShader(ps.last().pose(), proj, s);
+        VertexBuffer.unbind();
+        RenderSystem.enableCull();
+    }
+
     private static void rendu(ClientLevel level, float pt, PoseStack ps, Camera camera, Matrix4f proj, boolean isFoggy, Runnable setupFog) {
         setupFog.run();
         if (isFoggy) {
@@ -109,21 +265,41 @@ public final class Ciel {
         if (ft == FogType.POWDER_SNOW || ft == FogType.LAVA || aveugle(camera)) {
             return;
         }
-        Vec3 sc = level.getSkyColor(camera.getPosition(), pt);
-        TEINTE[0] = (float) sc.x;
-        TEINTE[1] = (float) sc.y;
-        TEINTE[2] = (float) sc.z;
+        boolean degrade = degradeActif() && ft == FogType.NONE;        // sous l'eau : le ciel d'avant, noyé dans la couleur de l'eau
+        if (degrade && (palettePrete || palette(camera, pt))) {
+            System.arraycopy(BRUT, 0, TEINTE, 0, 3);                   // déjà lue pour la brume de cette image
+        } else {
+            degrade = false;
+            Vec3 sc = level.getSkyColor(camera.getPosition(), pt);
+            TEINTE[0] = (float) sc.x;
+            TEINTE[1] = (float) sc.y;
+            TEINTE[2] = (float) sc.z;
+        }
+        palettePrete = false;
         Ambiance.teinte(TEINTE);
         FogRenderer.levelFogColor();
         RenderSystem.depthMask(false);
-        RenderSystem.setShaderColor(TEINTE[0], TEINTE[1], TEINTE[2], 1f);
         ShaderInstance pos = GameRenderer.getPositionShader();
-        disque.bind();
-        disque.drawWithShader(ps.last().pose(), proj, pos);
-        VertexBuffer.unbind();
+        if (degrade) {
+            try {
+                degrade(level, pt, ps, proj);
+            } catch (Throwable t) {                                    // le fond d'avant reprend aussitôt, le reste du ciel continue
+                degradeEnPanne = true;
+                degrade = false;
+                VertexBuffer.unbind();
+                RenderSystem.enableCull();
+                HeraliszUtils.LOG.error("Ciel en dégradé HeraliZ désactivé, retour au ciel d'une seule couleur", t);
+            }
+        }
+        if (!degrade) {
+            RenderSystem.setShaderColor(TEINTE[0], TEINTE[1], TEINTE[2], 1f);
+            disque.bind();
+            disque.drawWithShader(ps.last().pose(), proj, pos);
+            VertexBuffer.unbind();
+        }
         RenderSystem.enableBlend();
         BufferBuilder bb = Tesselator.getInstance().getBuilder();
-        float[] lever = level.effects().getSunriseColor(level.getTimeOfDay(pt), pt);
+        float[] lever = degrade ? null : level.effects().getSunriseColor(level.getTimeOfDay(pt), pt);
         if (lever != null) {                                           // lueur du lever/coucher, ternie par les nuages
             float a = lever[3] * (1f - 0.55f * Ambiance.nuages);
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
@@ -181,7 +357,11 @@ public final class Ciel {
         float solA = sansPluie * (1f - 0.9f * Ambiance.nuages);
         if (solA > 0.01f) {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1f, 1f, 1f, solA);
+            if (degrade) {                                             // disque doré puis orangé quand il descend
+                RenderSystem.setShaderColor(PaletteCiel.disque[0], PaletteCiel.disque[1], PaletteCiel.disque[2], solA);
+            } else {
+                RenderSystem.setShaderColor(1f, 1f, 1f, solA);
+            }
             RenderSystem.setShaderTexture(0, SOLEIL);
             quad(bb, m, 34f, 100f, 0f, 0f, 1f, 1f);                     // soleil rond (texture du mod)
         }
@@ -243,6 +423,9 @@ public final class Ciel {
     static boolean nuages(ClientLevel level, float pt, PoseStack ps, double camX, double camY, double camZ, Matrix4f proj) {
         if (enPanne || !Ambiance.actif || shNuages == null || FiltreImage.irisActif()) {
             return false;
+        }
+        if (degradeActif()) {
+            return true;                                             // nuages déjà dessinés avec le ciel, jusqu'à l'horizon
         }
         try {
             if (plan == null) {
@@ -391,6 +574,26 @@ public final class Ciel {
         disqueSombre = disque(-16f);
         etoiles = construireEtoiles();
         voie = construireVoie();
+    }
+
+    /** Dôme du ciel en dégradé : directions de longueur 1, un peu sous l'horizon jusqu'au zénith. */
+    private static VertexBuffer construireDome() {
+        BufferBuilder bb = Tesselator.getInstance().getBuilder();
+        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        for (int k = 0; k + 1 < DOME_HAUTEURS.length; k++) {
+            for (int i = 0; i < DOME_TOUR; i++) {
+                sommetDome(bb, i, DOME_HAUTEURS[k]);
+                sommetDome(bb, i + 1, DOME_HAUTEURS[k]);
+                sommetDome(bb, i + 1, DOME_HAUTEURS[k + 1]);
+                sommetDome(bb, i, DOME_HAUTEURS[k + 1]);
+            }
+        }
+        return televerser(bb.end());
+    }
+
+    private static void sommetDome(BufferBuilder bb, int i, float h) {
+        float a = (i % DOME_TOUR) * Mth.TWO_PI / DOME_TOUR, r = Mth.sqrt(Math.max(0f, 1f - h * h));
+        bb.vertex(r * (float) Math.cos(a), h, r * (float) Math.sin(a)).endVertex();
     }
 
     /** Disque du ciel vanilla (éventail de rayon 512 à la hauteur y). */

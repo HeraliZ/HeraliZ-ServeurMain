@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/douche",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.0,
+    -2.423,
+    -1.313
+   ],
+   "scale": [
+    0.436,
+    0.436,
+    0.436
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.73,
+    0.0
+   ],
+   "scale": [
+    0.234,
+    0.234,
+    0.234
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -3.46,
+    0.0
+   ],
+   "scale": [
+    0.468,
+    0.468,
+    0.468
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.258,
+    -0.349
+   ],
+   "scale": [
+    0.271,
+    0.271,
+    0.271
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.258,
+    -0.349
+   ],
+   "scale": [
+    0.271,
+    0.271,
+    0.271
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.383,
+    0.0
+   ],
+   "scale": [
+    0.322,
+    0.322,
+    0.322
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.383,
+    0.0
+   ],
+   "scale": [
+    0.322,
+    0.322,
+    0.322
+   ]
+  }
+ }
+}

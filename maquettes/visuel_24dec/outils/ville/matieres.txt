@@ -1,0 +1,21 @@
+Photos de matières utilisées par ces programmes : ambientCG (ambientcg.com), licence CC0, taille 1K-JPG.
+Elles servent de grain (écarts de clarté) ; aucune photo n'est copiée telle quelle dans une texture.
+À télécharger dans un dossier par matière (option --matieres de fabriquer_ville.py) : https://ambientcg.com/get?file=<nom>_1K-JPG.zip
+
+Bricks076A
+Bricks097
+Bricks101
+Bricks102
+Concrete032
+Concrete035
+Concrete036
+Concrete048
+CorrugatedSteel003
+PaintedPlaster012
+PaintedPlaster015
+PavingStones153
+Planks037A
+RoofingTiles003
+Tiles139
+WoodFloor040
+WoodSiding011

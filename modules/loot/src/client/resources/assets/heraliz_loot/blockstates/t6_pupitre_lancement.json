@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_pupitre_lancement"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_pupitre_lancement"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_pupitre_lancement"
+   "model": "heraliz_loot:block/conteneurs/t6_pupitre_lancement"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_pupitre_lancement"
+   "model": "heraliz_loot:block/conteneurs/t6_pupitre_lancement",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_pupitre_lancement",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_pupitre_lancement",
+   "y": 270
   }
  }
 }

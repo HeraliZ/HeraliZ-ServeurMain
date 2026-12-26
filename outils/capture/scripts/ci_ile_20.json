@@ -1,0 +1,352 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1803.5 29.08 1705.0 180 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_porte_bleue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1803.5 29.08 1699.8 215 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    215,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_chambre_forte"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1408.0 81.33 1522.0 70 -14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1408.0 0 1522.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 70 -14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    70,
+    -14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_phare"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -880.0 63.96 1640.0 70 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -880.0 0 1640.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 70 -8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    70,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_cargo"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1152.0 69.58 285.0 270 -5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1152.0 0 285.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 -5"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    -5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_porte_ouest"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1202.0 71.70 281.0 270 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1202.0 0 281.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_grande_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1229.2 85.00 287.0 185 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    185,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_passage_terrasse"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1300.0 71.33 289.0 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1300.0 0 289.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_place_du_puits"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1300.5 71.00 237.0 180 -3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_souk_allee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1322.5 71.00 239.4 180 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_cafe"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1242.5 81.00 242.5 270 18"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    18
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_medina_toits"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1388.6 74.00 238.4 230 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    230,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_palais_bibliotheque"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1424.0 73.83 418.0 290 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1424.0 0 418.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 290 -8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    290,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_fort_porterie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1514.0 80.00 455.4 240 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    240,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_fort_reserve"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1525.4 75.00 417.4 200 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    200,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "mirage_fort_poudriere"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

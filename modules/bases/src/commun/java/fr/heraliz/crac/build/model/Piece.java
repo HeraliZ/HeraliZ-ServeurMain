@@ -53,6 +53,8 @@ public final class Piece {
 
     /** Recomputed, not saved: support value 0..100 and the neighbour-dependent shape variant (posts, roofs). */
     public transient int stability;
+    /** Recalculée avec {@link #stability}, en centièmes de pour cent (0 à 10 000) : c'est elle qui sert aux calculs (23/12). */
+    public transient int solidite;
     public transient long variant;
 
     /** Derived from the immutable key on first use. */

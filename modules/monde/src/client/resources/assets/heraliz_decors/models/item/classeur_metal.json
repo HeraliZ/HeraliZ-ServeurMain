@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/classeur_metal",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.124,
+    -2.425,
+    -1.026
+   ],
+   "scale": [
+    0.467,
+    0.467,
+    0.467
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.467,
+    0.013
+   ],
+   "scale": [
+    0.267,
+    0.267,
+    0.267
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -2.933,
+    -0.027
+   ],
+   "scale": [
+    0.533,
+    0.533,
+    0.533
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.104,
+    0.387,
+    -0.271
+   ],
+   "scale": [
+    0.295,
+    0.295,
+    0.295
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.104,
+    0.387,
+    -0.271
+   ],
+   "scale": [
+    0.295,
+    0.295,
+    0.295
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.13,
+    -0.021,
+    0.013
+   ],
+   "scale": [
+    0.367,
+    0.367,
+    0.367
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.13,
+    -0.021,
+    0.013
+   ],
+   "scale": [
+    0.367,
+    0.367,
+    0.367
+   ]
+  }
+ }
+}

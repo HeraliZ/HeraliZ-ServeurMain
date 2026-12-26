@@ -158,7 +158,7 @@ public final class IconesArmes {
       return true;
    }
 
-   /** Relevé des sommets en cours (cadrage d'une photo, voir BedrockModelFxMixin), sinon null. */
+   /** Relevé des sommets en cours (cadrage d'une photo, voir BedrockModelRenduMixin), sinon null. */
    @Nullable
    public static VertexConsumer cadre() {
       return cadre;
@@ -234,8 +234,10 @@ public final class IconesArmes {
       if (camo == null && lame == null) {
          return false;
       }
-      if (CamoShaders.get(camo != null ? camo.shaderId : lame.finish().shaderId) == null) {
-         return false;
+      int dessin = camo != null ? camo.shaderId : lame.finish().shaderId;
+      if (CamoShaders.get(dessin) == null) {
+         // dessin du skin en cours de fabrication (24/12 : il passe devant) : la photo attend ; sinon arme sans skin
+         return CamoShaders.attendu(dessin);
       }
       KnifeType couteau = camo != null ? null : lame.knife();
       PosMapCache.get(modele, couteau, texture);
@@ -378,7 +380,7 @@ public final class IconesArmes {
          try {
             modele.render(pose, stack, ItemDisplayContext.GUI, type, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
          } finally {
-            // effets 3D des skins et tout reste éventuel : dessinés dans la photo, pas à l'écran
+            // tout reste éventuel : dessiné dans la photo, pas à l'écran
             mc.renderBuffers().bufferSource().endBatch();
          }
          RenderSystem.bindTexture(cible.getColorTextureId());

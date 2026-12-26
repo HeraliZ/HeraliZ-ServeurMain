@@ -1,0 +1,36 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/marquage_jaune"
+   },
+   {
+    "model": "heraliz_decors:block/marquage_jaune",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/marquage_jaune",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/marquage_jaune",
+    "y": 270
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_jaune_2"
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_jaune_2",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_jaune_2",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_jaune_2",
+    "y": 270
+   }
+  ]
+ }
+}

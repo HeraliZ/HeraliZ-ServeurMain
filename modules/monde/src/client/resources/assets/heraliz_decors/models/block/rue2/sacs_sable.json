@@ -1,0 +1,13 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/rue2/sacs_sable.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/gray_wool"
+ }
+}

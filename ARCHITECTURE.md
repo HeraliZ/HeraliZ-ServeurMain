@@ -304,8 +304,8 @@ Rien de tout cela n'a été testé en jeu.
 - **Recycleur** : bloc `heraliz_quetes:recycleur` (2 × 1, modèle écrit par `modules/pnj/outils/recycleur_modele.py
   --installer`), mêmes règles que le PNJ recycleur, incassable en survie.
 - **Soins** : Bandage (Commun : saignement + 2 cœurs) et Attelle (Peu commun : jambe cassée), modèles en main écrits par
-  `modules/armes/outils/soins_rendus.py --installer` (squelette et animations d'« Attelle et bandage ») ; « Attelle et
-  bandage » passe Rare ; dans les conteneurs de soins et chez Jacqueline ; anciens pansements d'ArkaniaZ changés en Bandage.
+  `modules/armes/outils/objets_main/fabriquer.py` (tous les soins et les grenades depuis le 24/12 ; animations :
+  `animations_soins.py`) ; « Attelle et bandage » passe Rare ; dans les conteneurs de soins et chez Jacqueline ; anciens pansements d'ArkaniaZ changés en Bandage.
 - **Faim** : deux fois plus lente (`[survie] faim_facteur` = 0,5, `FaimMixin` de `noyau`).
 - **Clans** : 4 membres au départ, 8 au plus (paliers aux niveaux 10/20/30/40, 455 000 hérals) ; aucune alliance.
 - **Réapparition et /home** : écran de mort « Au camp » / « À la base » ; `/home` automatique devant l'armoire ; délai
@@ -324,8 +324,8 @@ Rien de tout cela n'a été testé en jeu.
   HzButton). Infobulle du kit d'interface corrigée aussi dans le kit de référence (`noyau`), recopié par
   `outils/copier_kit_ui.py`.
 - Nouveaux aperçus « rien ne déborde » : `modules/boutique/outils/apercu_staff.py` (panel du staff) et
-  `modules/bases/outils/apercu_mort.py` (écran de mort), en plus de ceux de la boutique, des caisses et de la Table
-  d'armurier.
+  `apercu_mort.py` (écran de mort ; retiré le 23/12, l'écran a été refait), en plus de ceux de la boutique, des caisses et
+  de la Table d'armurier.
 - Reste (chantier à part) : beaucoup d'anciens écrans agrandissent encore leurs textes avec `pose().scale` au lieu d'une
   police à la bonne taille (règle des interfaces) : `Ui.gros` / `Ui.tile` des kits, carte du monde (`Texte`), roue des
   frappes, HUD des matchs, quêtes (dialogue, journal, marchand, radio), atelier d'arme, emotes, joueur à terre.
@@ -535,8 +535,8 @@ Rien de tout cela n'a été testé en jeu.
   retirer 100 / 1 000 / 5 000 / un nombre tapé) ; le serveur décide de tout (`AtmBlockEntityServeur` ->
   `CompteCapsules.deposer|retirer(..., borne)`), résultat écrit dans l'écran (jamais dans le chat), une opération par
   joueur toutes les 250 ms ; l'écran 3D de la borne montre le solde du joueur qui la regarde ; capsules animées dans
-  l'entonnoir ou le bac pour tous. Modèle `AtmDesign` (rendus : `outils/apercu_atm.py`), textures dans la moitié basse de
-  l'atlas du guichet, **écrites** par `outils/textures_atm.py --installer`, jamais à la main. Les 30 derniers mouvements
+  l'entonnoir ou le bac pour tous. Modèle `AtmDesign` (refait le 24/12), textures dans la moitié basse de l'atlas du
+  guichet, **écrites** par `outils/tables/guichet.py`, jamais à la main. Les 30 derniers mouvements
   sont gardés dans le fichier du compte (clé `mouvements`). `/capsules` marche aussi à 6 blocs d'un distributeur. Canal
   du casino version 6 (`ComptePacket` : solde, mouvements, résultat d'une opération) : jars joueurs et serveur de la même
   fabrication.
@@ -613,3 +613,69 @@ Rien de tout cela n'a été testé en jeu.
   carte. » au lieu de « seul /tpa marche ici ».
 
 Rien de tout cela n'a été testé en jeu.
+
+## 7. La nouvelle île (décision du propriétaire du 24/12)
+
+Toute la carte de loot (4096 × 4096, mer à y 62) est **écrite par des programmes** : `outils/ile/`. Rien ne se retouche à la main dans le
+monde ; on change un programme et l'île est refabriquée par GitHub.
+
+| Étape | Où | Résultat |
+|---|---|---|
+| Terrain (relief, biomes, rivières, matières) | `terrain/terrain.py`, calculé une fois et rangé : `coffre.py ranger` ou `sortir` (`terrain.xz`) | hauteur au huitième de bloc |
+| Routes, rails, ponts, gares | `routes/appliquer.py`, `routes/reseau.json` | terrain retouché + tracés pour le mod |
+| Villes et lieux | `villes/<lieu>.py` : `VOIES`, `POSES`, `amenager()`, `VUES` (photos) | où va chaque bâtiment |
+| Bâtiments | `batiments/<thème>_*.py`, un programme par bâtiment (`registre.py`, `volume.py`) ; aides `_scenes.py` (pièces meublées), `_salles.py` (salles à carte), `_degats.py`, `_arbres3d.py` | 650 bâtiments différents environ |
+| Pièces garnies et lumière, sur chaque bâtiment, toutes seules (`registre.construire`) | `batiments/_garnir.py` (meubles d'usage dans les pièces pauvres, passages et portes à carte dégagés), puis `batiments/_lumiere.py` : `eclairer` (lampes manquantes) et `adoucir` (points invisibles `minecraft:light` : 9 au moins dans une pièce, 8 en souterrain, 7 en ruine) | aucune pièce vide ni noire |
+| Végétation | `terrain/vegetation.py`, `arbres.py` | arbres modelés, herbes |
+| Assemblage | `assembler.py plan`, puis `regions` ; montée de niveau de quelques meubles : `niveaux.py` ; dernière passe `finitions` (lianes et mousses sans support retirées, lumières invisibles sous l'eau remplies d'eau) | `region/*.mca` |
+| Données de jeu | `jeu.py` (zones de loot, territoires, extractions, arrivées, masque des bases, commandes) | `sorties/jeu/`, dont `depot/` (mis dans le dépôt par `outils/reglages_carte.py`) |
+
+- Règles communes, goûts du propriétaire et mode d'emploi : `outils/ile/LISEZMOI.md` ; catalogue : `CATALOGUE.md`. Aperçu hors du jeu : `apercu.py`, `villes/_essai.py`.
+- **Fabrication** : un envoi qui touche `outils/ile/` (branche de travail) lance « Nouvelle carte » (`.github/workflows/ile.yml`) : Release `carte-ile`
+  (`carte_ile.zip`, `pour_le_mod.tar.gz`). `[lumière]` dans le message d'envoi : lumière calculée d'avance par un vrai serveur (`eclairer.py`), à faire
+  pour la version livrée.
+- **À mettre dans le dépôt à chaque version livrée** : `python outils/reglages_carte.py` (télécharge la Release ; réglages du serveur morceau par
+  morceau, fond de la carte M, tracés de `pour_le_mod.tar.gz`), jamais à la main. Tracés : `ile.json` (lignes et bordures de route :
+  `modules/monde/src/client/resources/assets/heralisz_utils/routes/`) et `reseau_v4.json` (voie ferrée : `…/commun/…/train/`). Les lignes de route ne sont
+  dessinées que là où les blocs du monde correspondent encore ; les rails suivent toujours leur fichier.
+- **Atelier GitHub** (`outils/ile/atelier_github.py`, tâche « atelier » de `analyse_statique.yml`) : lance n'importe quelle commande de l'île (essai, aperçu, plan complet) sur
+  une machine de GitHub, 2 à 4 minutes, sans rien fabriquer ; à utiliser quand plusieurs essais tournent en même temps.
+- **Contrôles qui arrêtent la fabrication** : un lieu ou un bâtiment manquant ; `routes/controle_marches.py` (marches sur la chaussée, ponts fermés aux voitures) ;
+  `jeu.py --apres-regions` écrit le reste dans `controle.txt` (rails enterrés, salle à carte ouverte, voitures bloquées, warps du staff mal posés, meuble qui flotte, sans mur ou
+  coupé : `poses_meubles.py`), à lire à chaque fabrication.
+- **Photos et mesures dans le vrai jeu** : option `"carte": "carte-ile"` des scripts de `outils/capture/scripts/` ; `"carte_avant"` compare deux cartes sur la même
+  machine (`ci_deux_cartes.json` ; « en ligne aujourd'hui » contre « demain », interface affichée : `ci_deux_cartes_final.json`). Mesuré le 24/12 sur l'île de 14 h 41 : plus
+  fluide que l'ancienne carte aux onze endroits, 57 → 40 ms par image en moyenne (−9 % à la rivière, −45 % en grande ville) ; refait à brume égale : −31 % aussi. Banc de 150 joueurs simulés sur l'île : champ
+  « carte » de « Banc de charge » : 20 TPS, 26 à 27 ms par tick sur les processeurs rapides de GitHub (EPYC 9V74 et 9V45), 33 à 35 sur les lents (Xeon 8573C,
+  EPYC 7763 ; sur ce dernier, la version en ligne donnait 38,6 le 21/11). Limite d'un tick : 50. Ne comparer que deux bancs au même processeur (écrit dans le relevé).
+- **Film de visite** : `outils/film_ile.py` (les plans, leur contrôle dans les vrais blocs, les scripts, le montage) et l'étape « travelling » de HeraliZ Capture
+  (image par image : fluide même sur une machine sans carte graphique). Le refaire sur une nouvelle île : `verifier` puis `ecrire`, envoyer, lancer « Vrai jeu
+  automatique » avec chaque `ci_film_<n>.json`, puis une dernière fois avec les numéros de ces parties dans « montage ».
+  Défauts d'une demi-seconde qu'une photo ne montre pas (arbre qui perd un morceau, objet qui disparaît) : `outils/capture/changements_film.py`, 0 attendu.
+- **Bascule sur le serveur** : `docs/NOUVELLE_CARTE.md` et `outils/carte_loot.py` (renommages seulement, essai à blanc par défaut, accord du propriétaire exigé).
+
+Ce que l'île a apporté aux mods :
+- **Lumière des lampes** (`fr.heralisz.utils.ambiance.Lumiere`) : blanc un peu chaud au lieu de l'orange de Minecraft, et intérieurs 18 % plus clairs ; `carrelage_damier`
+  s'appelle « à cabochons » (le propriétaire refuse les damiers). Dans notre pack, `black_concrete` et `coal_block` ne sont pas noirs : regarder la couleur dans
+  l'aperçu, pas dans le nom.
+- **Sols en couches** `heraliz_decors:couche_*` (niveau 1 à 8, écrits par `modules/monde/outils/couches.py`) : pentes au huitième de bloc, sans côté sombre ; niveau 8 =
+  bloc plein. Les bases s'y posent (`fr.heraliz.noyau.api.Sols`, étiquettes `couches_naturelles` et `couches_construites`, `heraliz_socles.dat`).
+- **Versions légères** (`fr.heraliz.noyau.client.leger`) : au loin, un meuble devient quelques images et un arbre passe à ses modèles `_loin` puis `_horizon` ;
+  `/legers oui|non`, `heraliz_noyau-client.toml`. Un nouvel objet modelé d'un de nos mods y passe tout seul (liste `MODS` de `Legers`).
+  Un arbre à cheval sur deux morceaux de carte dessine ses deux versions pendant le changement et ne quitte l'ancienne que quand Embeddium affiche la
+  nouvelle partout (`leger/Moteur`, lu par réflexion ; « Moteur Embeddium illisible » dans le journal = délai fixe à la place) : sinon il perd un bout une demi-seconde.
+- **Foule** (`fr.heraliz.noyau.client.EnvoisGroupes`, `armory/client/Lod`) : envois groupés dès le premier joueur ; au-delà de vingt tenues à l'écran, version lointaine
+  dès 10 blocs, sauf pour les dix plus proches. Une nouvelle couche dessinée sur un joueur passe par `EnvoisGroupes.tampon`, sinon le gain est perdu. 60 joueurs complets : 66 ms par image → 51 ; 100 joueurs : 86 → 57 (24/12, `ci_foule_dense.json`). Retour : `foule_groupee = false`.
+- **Arbres modelés** `heraliz_decors:arbre_<espèce>_<n>[facing, case]` : une forme par bloc, tronc solide, couronne libre ; la même forêt se dessine 40 à 44 % plus vite que
+  les mêmes arbres en blocs (24/12, `ci_foret.json`). Tous s'abattent à la hache, laissent leur souche (`arbre_souche_<forme>`) et repoussent à une autre place, à moins de 10 blocs de la leur (`recolte/serveur/arbres/Ailleurs`), 45 min plus tard
+  (HeraliZ Récolte : `modules/recolte/A_FAIRE.md` section 9, `arbres_carte` de `recolte.json`) ; les arbres-entités n'existent plus que sur l'ancienne carte.
+- **Rochers, roseaux, troncs moussus, arbustes de neige** (`arbre_<nom>` aussi, même bloc) : semés par `terrain/vegetation.py` et `paysage.py` ; un rocher arrête les
+  balles, un roseau non ; aucun ne se coupe. Barque sur l'eau : `barque_a_flot`, jamais `barque_peche` (posée au ras de la surface).
+- **Véhicules** (`fr.heraliz.vehicules`) : roues posées sur le vrai sol (`RouesAuSol`, `RouesSurRoute` : hauteur calculée là où la voiture arrive), tableau de bord à la place
+  de la barre d'objets (`TableauDeBord`). Avec une arme en main, la touche « Interagir » de TaCZ (O) fait monter à bord : liste `data/tacz/tags/entity_types` du module monde, à
+  compléter pour un nouveau véhicule. Essais : `ci_conduite.json`, `ci_conduite_manoeuvres.json`, `ci_monter_arme.json`, `ci_tableau_bord_vues.json`.
+- **Réglages d'affichage de tous les joueurs** : `serveur/defaultconfigs/heraliz_affichage-server.toml` (`AffichageConfig`), le seul fichier d'affichage envoyé aux joueurs ; chaque
+  nouveauté visuelle y a son interrupteur de retour. Le nom d'un joueur est déjà caché au-delà de 2 blocs par `geckolib222` : ne pas chercher à le cacher ailleurs.
+- **Conteneurs de loot** : les 246 anciens, dessinés en Java, sont devenus des modèles (184 599 faces → 15 559) ; programmes : `modules/monde/outils/rue2/conteneurs_*.py`.
+- **Meubles à fouiller** `heraliz_loot:<niveau>_<meuble>` : même modèle que le meuble, écrits par `python modules/loot/outils/meubles_fouillables.py` (à relancer après
+  chaque nouveau meuble).

@@ -29,7 +29,7 @@ public abstract class Tab {
         this.y = y;
         this.w = w;
         this.h = h;
-        this.accent = s.accent();
+        this.accent = Ui.vif(s.banniere());
         construire();
     }
 
@@ -53,6 +53,11 @@ public abstract class Tab {
 
     protected static String tr(String cle, Object... args) {
         return Component.translatable(cle, args).getString();
+    }
+
+    /** « 1 point », « 2 points » : cle + « .un » ou « .n » (0 est au singulier en francais). */
+    protected static String pluriel(String cle, long n) {
+        return tr(cle + (n == 1 || n == 0 && Ui.french() ? ".un" : ".n"), Ui.nombre(n));
     }
 
     /** Envoie un paquet au serveur (journal seulement hors connexion : banc d'essai). */

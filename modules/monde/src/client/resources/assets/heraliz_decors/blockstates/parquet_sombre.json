@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/parquet_sombre"
+   },
+   {
+    "model": "heraliz_decors:block/construction/parquet_sombre_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/parquet_sombre_3"
+   }
+  ]
+ }
+}

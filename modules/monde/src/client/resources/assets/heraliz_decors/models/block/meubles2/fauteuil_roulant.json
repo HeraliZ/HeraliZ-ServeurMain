@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/fauteuil_roulant.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -0.19,
+    0.38,
+    0.0
+   ],
+   "scale": [
+    0.661,
+    0.661,
+    0.661
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    0.14,
+    -0.11
+   ],
+   "scale": [
+    0.283,
+    0.283,
+    0.283
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    0.29,
+    -0.23
+   ],
+   "scale": [
+    0.573,
+    0.573,
+    0.573
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.1,
+    0.15,
+    0.15
+   ],
+   "scale": [
+    0.371,
+    0.371,
+    0.371
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.12,
+    0.21,
+    -0.12
+   ],
+   "scale": [
+    0.418,
+    0.418,
+    0.418
+   ]
+  }
+ }
+}

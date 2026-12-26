@@ -1,0 +1,124 @@
+{
+ "variants": {
+  "facing=east,partie=0": {
+   "model": "heraliz_decors:block/pente/croix_jaune_4"
+  },
+  "facing=south,partie=0": {
+   "model": "heraliz_decors:block/pente/croix_jaune_4",
+   "y": 90
+  },
+  "facing=west,partie=0": {
+   "model": "heraliz_decors:block/pente/croix_jaune_4",
+   "y": 180
+  },
+  "facing=north,partie=0": {
+   "model": "heraliz_decors:block/pente/croix_jaune_4",
+   "y": 270
+  },
+  "facing=east,partie=1": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide"
+  },
+  "facing=south,partie=1": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 90
+  },
+  "facing=west,partie=1": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 180
+  },
+  "facing=north,partie=1": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 270
+  },
+  "facing=east,partie=2": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide"
+  },
+  "facing=south,partie=2": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 90
+  },
+  "facing=west,partie=2": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 180
+  },
+  "facing=north,partie=2": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 270
+  },
+  "facing=east,partie=3": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide"
+  },
+  "facing=south,partie=3": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 90
+  },
+  "facing=west,partie=3": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 180
+  },
+  "facing=north,partie=3": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 270
+  },
+  "facing=east,partie=4": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide"
+  },
+  "facing=south,partie=4": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 90
+  },
+  "facing=west,partie=4": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 180
+  },
+  "facing=north,partie=4": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 270
+  },
+  "facing=east,partie=5": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide"
+  },
+  "facing=south,partie=5": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 90
+  },
+  "facing=west,partie=5": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 180
+  },
+  "facing=north,partie=5": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 270
+  },
+  "facing=east,partie=6": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide"
+  },
+  "facing=south,partie=6": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 90
+  },
+  "facing=west,partie=6": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 180
+  },
+  "facing=north,partie=6": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 270
+  },
+  "facing=east,partie=7": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide"
+  },
+  "facing=south,partie=7": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 90
+  },
+  "facing=west,partie=7": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 180
+  },
+  "facing=north,partie=7": {
+   "model": "heraliz_decors:block/pente/croix_jaune_vide",
+   "y": 270
+  }
+ }
+}

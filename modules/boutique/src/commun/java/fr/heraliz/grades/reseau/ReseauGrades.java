@@ -31,7 +31,7 @@ public final class ReseauGrades {
             () -> VERSION, VERSION::equals, VERSION::equals);
 
     /** Bornes de lecture (un paquet trafiqué ne fait pas exploser la mémoire). */
-    private static final int MAX_KITS = 16, MAX_OBJETS = 36, MAX_ID = 32, MAX_LIGNES = 500, MAX_WARPS = 32, MAX_TEXTE = 200;
+    private static final int MAX_KITS = 16, MAX_OBJETS = 36, MAX_ID = 32, MAX_LIGNES = 500, MAX_WARPS = 96, MAX_TEXTE = 200;
 
     /** État reçu par le joueur : branché par la partie client (ouvre ou met à jour le menu). */
     public static final Crochet<EtatKits> RECEPTION_CLIENT = new Crochet<>();
@@ -95,9 +95,10 @@ public final class ReseauGrades {
 
     /**
      * Un warp tel qu'affiché : identifiant, nom et description (écrits par le staff), monde, rang de grade boutique demandé
-     * (0 : tous), permis = ce joueur peut y aller, icône.
+     * (0 : tous ; {@link #STAFF} : le staff seulement, jamais envoyé aux joueurs), permis = ce joueur peut y aller, icône.
      */
     public record VueWarp(String id, String nom, String description, String monde, int rang, boolean permis, ItemStack icone) {
+        public static final int STAFF = 100;
     }
 
     /** Menu des warps (serveur -> joueur) ; utilisable = le joueur est au spawn (sinon les boutons sont éteints). */

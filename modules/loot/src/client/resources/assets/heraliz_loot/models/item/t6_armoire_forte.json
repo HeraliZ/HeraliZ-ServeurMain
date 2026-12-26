@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t6_armoire_forte"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t6_armoire_forte"
+}

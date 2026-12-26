@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/carrelage_vert",
+    "weight": 6
+   },
+   {
+    "model": "heraliz_decors:block/construction/carrelage_vert_2",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/carrelage_vert_3"
+   }
+  ]
+ }
+}

@@ -22,7 +22,8 @@ public final class PeintreClassement {
     private PeintreClassement() {
     }
 
-    private static final int L = PeintreTableau.L, H = PeintreTableau.H;
+    /** Canevas de cette maquette (celui du tableau du tournoi est plus petit depuis le 23/12). */
+    static final int L = 1024, H = 512;
     private static final int MARGE = 56, HAUT_LIGNES = 128, LIGNE = 33;
     /** Colonnes : centre du rang, debut du clan, bords droits des chiffres. */
     private static final int X_RANG = MARGE + 22, X_CLAN = MARGE + 56, X_TITRES = 640, X_MATCHS = 780, X_EM = 884, X_KD = L - MARGE - 12;

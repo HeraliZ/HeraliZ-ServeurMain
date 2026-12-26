@@ -350,7 +350,7 @@ public final class Sockets {
             return kind.isFoundation() ? onTerrain(view, kind, rot, aim) : null;
         }
         return switch (kind.family) {
-            case SURFACE -> kind.isFoundation() ? foundationOn(view, kind, aim, p) : floorOn(view, kind, aim, p);
+            case SURFACE -> kind.isFoundation() ? foundationOn(view, kind, aim, p) : floorOn(view, kind, rot, aim, p);
             case WALL -> wallOn(view, kind, rot, aim, p);
             case VOLUME -> volumeOn(view, kind, rot, aim, p);
         };
@@ -396,7 +396,7 @@ public final class Sockets {
     }
 
     @Nullable
-    private static PieceKey floorOn(StructureView view, PieceKind kind, Aim aim, Piece p) {
+    private static PieceKey floorOn(StructureView view, PieceKind kind, int rot, Aim aim, Piece p) {
         PieceKey pk = p.key();
         Vec3 hit = aim.hit();
         List<PieceKey> keys = new ArrayList<>();
@@ -431,7 +431,9 @@ public final class Sockets {
                 keys.add(Topology.across(pk, e, kind, pk.h()));
             }
         }
-        return preferFree(view, keys, p.buildingId);
+        PieceKey k = preferFree(view, keys, p.buildingId);
+        // HeraliZ (23/12) : l'échelle d'une trappe se met devant le joueur, la touche R la tourne
+        return k != null && kind == PieceKind.HATCH ? k.withRot(volumeRot(k, rot, aim.look())) : k;
     }
 
     @Nullable
@@ -535,9 +537,10 @@ public final class Sockets {
 
     /**
      * Hauteur d'une fondation posée à côté de {@code voisine} en visant le bloc de terrain {@code sol} (marches façon
-     * Rust, 06/11, choix du propriétaire « en visant ») : le cran d'un demi-mur le plus bas dont la dalle ne s'enfonce pas
-     * dans ce bloc (le vide en dessous est comblé par la jupe), au plus {@link PieceKind#MARCHE_FONDATION} crans au-dessus
-     * ou au-dessous de la voisine. Sans terrain visé : le niveau de la voisine. Une marche trop haute ou trop basse pour le
+     * Rust, 06/11, choix du propriétaire « en visant ») : le cran d'un demi-mur le plus bas dont la dalle ne s'enfonce pas de
+     * plus d'un bloc dans le terrain (le vide en dessous est comblé par la jupe), au plus {@link PieceKind#MARCHE_FONDATION} crans
+     * au-dessus ou au-dessous de la voisine. 24/12 : un bloc d'enfoncement permis ({@code PlacementRules.entaille}) : sur une pente douce,
+     * la fondation d'à côté reste au niveau de la première au lieu de monter d'un demi-mur pour un huitième de bloc. Sans terrain visé : le niveau de la voisine. Une marche trop haute ou trop basse pour le
      * sol est refusée ensuite par les règles (fantôme rouge).
      */
     static int marche(PieceKey voisine, @Nullable BlockPos sol) {
@@ -547,6 +550,8 @@ public final class Sockets {
         // dalle (16 px) sous la surface h : bas à origine + 1,5 h - 1 bloc, posé sur le dessus du bloc visé (y + 1)
         double besoin = (sol.getY() + 1 - voisine.origin().getY() + 1) / 1.5;
         int h = (int) Math.ceil(besoin - 1e-9);
+        int avecEntaille = (int) Math.ceil(besoin - 1.0 / 1.5 - 1e-9);
+        h = Math.max(avecEntaille, Math.min(h, voisine.h()));
         int m = PieceKind.MARCHE_FONDATION;
         return Math.max(voisine.h() - m, Math.min(voisine.h() + m, h));
     }
@@ -724,14 +729,16 @@ public final class Sockets {
 
     /**
      * The edge (footprint index) where stairs or a ramp lead to the next level: the L stairs exit (east side at rot 0,
-     * west when mirrored), the high end of a ramp (+v side), turned by the quarter turns.
+     * west when mirrored), the high end of a ramp (+v side), the entry side for the U and spiral stairs (+v side, one
+     * floor up; HeraliZ, 23/12), turned by the quarter turns.
      */
     public static int exitEdge(PieceKey volume) {
         if (volume.kind().isRamp()) {
             return fr.heraliz.crac.build.geom.Rampes.coteHaut(volume);
         }
         int r = volume.rot();
-        int base = volume.kind() == PieceKind.RAMP ? 2 : (r & 4) != 0 ? 3 : 1;
+        boolean retour = volume.kind() == PieceKind.STAIRS_U || volume.kind() == PieceKind.STAIRS_SPIRAL;
+        int base = retour ? 2 : (r & 4) != 0 ? 3 : 1;
         return (base + (r & 3)) & 3;
     }
 

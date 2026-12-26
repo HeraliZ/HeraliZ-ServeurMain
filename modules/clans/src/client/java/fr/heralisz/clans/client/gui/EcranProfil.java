@@ -3,12 +3,11 @@ package fr.heralisz.clans.client.gui;
 import fr.heralisz.clans.HeraliszClans;
 import fr.heralisz.clans.client.gui.kit.BannerArt;
 import fr.heralisz.clans.client.gui.kit.Echelle;
-import fr.heralisz.clans.client.gui.kit.HzIcon;
-import fr.heralisz.clans.client.gui.kit.Icons;
 import fr.heralisz.clans.client.gui.kit.Ui;
 import fr.heralisz.clans.client.gui.tabs.SaisonTab;
 import fr.heralisz.clans.profil.ProfilVue;
 import fr.heralisz.clans.registry.Sons;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
@@ -31,7 +30,8 @@ import java.util.Locale;
 /**
  * Écran du profil d'un joueur ({@code /profil}, {@code /stats} ; 19/11, maquettes validées par le propriétaire) : le même
  * cadre que l'écran du clan (échelle forcée, canevas 640 x 360, panneau min(560, l-32) x min(320, h-24), en-tête 44,
- * marge 16), sans onglets ; pied comme les Quêtes du jour.
+ * marge 16), sans onglets. 23/12 : un pictogramme par statistique, la croix de la charte (plus de « Échap Fermer » au pied,
+ * la croix et Échap ferment déjà), textes éclaircis.
  * <ul>
  * <li>en-tête : tête du joueur, pseudo (DM Sans gras 14 à sa vraie taille), grade de la boutique, arrivée sur le serveur et
  * temps de jeu ; à droite, son solde (seulement sur son propre profil) ;</li>
@@ -43,7 +43,7 @@ import java.util.Locale;
  * Rien n'est demandé au serveur : tout arrive avec {@link ProfilVue} ; l'écran ne fait que dessiner.
  */
 public class EcranProfil extends Screen {
-    private static final int ENTETE = 44, MARGE = Ui.MARGE;
+    private static final int ENTETE = 44, MARGE = Ui.MARGE, TUILE_H = 44;
     /** DM Sans gras 14 à sa vraie taille (pseudo de l'en-tête). */
     private static final ResourceLocation TITRE = HeraliszClans.id("ui_titre");
     private static final int ROUGE_CLAIR = 0xFF8A82;
@@ -63,7 +63,6 @@ public class EcranProfil extends Screen {
         ph = Math.min(320, height - 24);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
-        addRenderableWidget(new HzIcon(px + pw - 24, py + 10, 12, Icons.CROIX, Component.translatable("gui.fermer"), this::onClose));
     }
 
     // ------------------------------------------------------------------ textes
@@ -132,7 +131,7 @@ public class EcranProfil extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         Ui.fond(g, width, height);
         Ui.glass(g, px, py, pw, ph);
-        int accent = v.clan() != null ? v.clan().banniere().accent() : Ui.ACCENT_NEUTRE;
+        int accent = Ui.vif(v.clan() == null ? null : v.clan().banniere());
         Ui.hairline(g, px + 14, px + pw - 14, py, accent, 170, true, true);
         entete(g);
         int contenu = pw - 2 * MARGE;
@@ -142,6 +141,16 @@ public class EcranProfil extends Screen {
         droite(g, dx, dl);
         pied(g);
         super.render(g, mouseX, mouseY, partialTick);
+        Ui.croix(g, font, px + pw - 22, py + 8, Ui.surCroix(mouseX, mouseY, px + pw - 22, py + 8));
+    }
+
+    /** Tuile étroite : valeur en gras 17 à gauche, pictogramme à droite, légende dessous. */
+    private void tuile(GuiGraphics g, int x, int y, int w, int picto, int teinte, String valeur, String cle) {
+        Ui.carte(g, x, y, w, TUILE_H, false);
+        ResourceLocation police = Ui.ajuster(font, Ui.lit(valeur, Ui.GROS), w - 36);
+        texte(g, valeur, police, x + 10, y + 16, Ui.TEXT);
+        Ui.ecusson(g, picto, x + w - 25, y + 7, 18, teinte);
+        Ui.caps(g, font, Ui.spacedEllipsis(font, tr(cle), Ui.SMALL, 0.6f, w - 16), x + 10, y + TUILE_H - 11, Ui.MUTED, 0.6f, -1);
     }
 
     private void entete(GuiGraphics g) {
@@ -155,7 +164,7 @@ public class EcranProfil extends Screen {
         PlayerFaceRenderer.draw(g, peau, px + MARGE, py + 8, 28);
 
         int tx = px + MARGE + 38;
-        int bord = px + pw - 40;
+        int bord = px + pw - 32;
         int largeurSolde = 0;
         if (v.moi() && v.solde() >= 0) {
             MutableComponent solde = Ui.lit(Ui.jetonsTexte(v.solde()), Ui.BOLD);
@@ -178,15 +187,15 @@ public class EcranProfil extends Screen {
     /** Colonne de gauche : tuiles de combat et de survie, lignes des quêtes et des records. */
     private void statistiques(GuiGraphics g, int x, int w) {
         ProfilVue.Compteurs c = v.compteurs();
-        int tw = (w - 18) / 3, th = 44;
+        int tw = (w - 18) / 3;
         Ui.section(g, font, tr("gui.profil.section.combat"), x, py + 54, w);
-        Ui.tile(g, font, x, py + 64, tw, th, Ui.nombre(c.kills()), tr("gui.profil.tuile.kills"));
-        Ui.tile(g, font, x + tw + 9, py + 64, tw, th, Ui.nombre(c.morts()), tr("gui.profil.tuile.morts"));
-        Ui.tile(g, font, x + 2 * (tw + 9), py + 64, tw, th, Ui.ratio(c.kd()), tr("gui.profil.tuile.kd"));
+        tuile(g, x, py + 64, tw, Pictogrammes.VISEUR, Ui.DANGER, Ui.nombre(c.kills()), "gui.profil.tuile.kills");
+        tuile(g, x + tw + 9, py + 64, tw, Pictogrammes.CRANE, Ui.MUTED, Ui.nombre(c.morts()), "gui.profil.tuile.morts");
+        tuile(g, x + 2 * (tw + 9), py + 64, tw, Pictogrammes.ECLAIR, Ui.OR, Ui.ratio(c.kd()), "gui.profil.tuile.kd");
         Ui.section(g, font, tr("gui.profil.section.survie"), x, py + 120, w);
-        Ui.tile(g, font, x, py + 130, tw, th, Ui.nombre(c.zombies()), tr("gui.profil.tuile.zombies"));
-        Ui.tile(g, font, x + tw + 9, py + 130, tw, th, Ui.nombre(c.extractions()), tr("gui.profil.tuile.extractions"));
-        Ui.tile(g, font, x + 2 * (tw + 9), py + 130, tw, th, Ui.nombre(c.conteneurs()), tr("gui.profil.tuile.conteneurs"));
+        tuile(g, x, py + 130, tw, Pictogrammes.CRANE, Ui.OK, Ui.nombre(c.zombies()), "gui.profil.tuile.zombies");
+        tuile(g, x + tw + 9, py + 130, tw, Pictogrammes.REPERE, Ui.ACCENT_NEUTRE, Ui.nombre(c.extractions()), "gui.profil.tuile.extractions");
+        tuile(g, x + 2 * (tw + 9), py + 130, tw, Pictogrammes.COFFRE, Ui.OR, Ui.nombre(c.conteneurs()), "gui.profil.tuile.conteneurs");
         Ui.section(g, font, tr("gui.profil.section.records"), x, py + 186, w);
         int y = py + 196, h = 24;
         // quêtes de Varga et dernier titre gagné
@@ -242,7 +251,7 @@ public class EcranProfil extends Screen {
             String nom = Ui.ellipsis(font, c.nom(), Ui.BOLD, Math.max(30, iw - 26 - tagW - 5));
             int nw = texte(g, Ui.lit(nom, Ui.BOLD), Ui.BOLD, cx, py + 75.5f, Ui.argb(Ui.TEXT, 255), -1);
             texte(g, Ui.lit(tag, Ui.FONT), Ui.FONT, cx + nw + 5, py + 75.5f, Ui.argb(Ui.MUTED, 255), -1);
-            int chipW = Ui.chip(g, font, tr(c.grade().libelle()), cx, py + 83, c.banniere().accent());
+            int chipW = Ui.chip(g, font, tr(c.grade().libelle()), cx, py + 83, Ui.vif(c.banniere()));
             if (c.depuis() > 0) {
                 long anc = Math.max(0, System.currentTimeMillis() - c.depuis());
                 texte(g, Ui.lit(tr("gui.profil.clan.depuis", anciennete(anc)), Ui.SMALL), Ui.SMALL, cx + chipW + 6, py + 88.6f,
@@ -330,28 +339,26 @@ public class EcranProfil extends Screen {
         }
     }
 
-    /** Pied : touche Échap, aide (son profil), note à droite. */
+    /** Pied : la commande pour voir un autre joueur (son profil), note à droite. */
     private void pied(GuiGraphics g) {
-        int yp = py + ph - 12;
-        Ui.hairline(g, px + 8, px + pw - 8, yp - 8, 0xFFFFFF, 22, false, false);
-        int x = px + MARGE;
-        String touche = tr("gui.profil.pied.echap").toUpperCase(Locale.ROOT);
-        int tw = (int) Ui.spacedWidth(font, touche, Ui.SMALL, 0.8f) + 8;
-        Ui.soft(g, x, yp - 5, tw, 10, Ui.argb(0xFFFFFF, 18));
-        Ui.softOutline(g, x + 1, yp - 4, tw - 2, 8, Ui.argb(0xFFFFFF, 60));
-        capitales(g, touche, x + 4, yp, Ui.TEXT, 0.8f, false);
-        x += tw + 4;
-        x += texte(g, tr("gui.fermer"), Ui.SMALL, x, yp, Ui.MUTED) + 12;
-        String note = tr("gui.profil.pied.note");
+        int yp = py + ph - 12, x = px + MARGE, fin = px + pw - MARGE;
+        Ui.hairline(g, px + 8, px + pw - 8, yp - 9, 0xFFFFFF, 26, true, true);
+        String note = tr("gui.profil.pied.note"), autre = tr("gui.profil.pied.autre");
         int noteW = font.width(Ui.lit(note, Ui.SMALL));
-        int fin = px + pw - MARGE;
-        if (v.moi() && x + font.width(Ui.lit(tr("gui.profil.pied.autre"), Ui.SMALL)) + 12 <= fin - noteW) {
-            texte(g, tr("gui.profil.pied.autre"), Ui.SMALL, x, yp, Ui.MUTED);
-        }
-        if (x + 12 <= fin - noteW) texte(g, Ui.lit(note, Ui.SMALL), Ui.SMALL, fin, yp, Ui.argb(Ui.FAINT, 255), 1);
+        if (v.moi() && x + font.width(Ui.lit(autre, Ui.SMALL)) + 12 <= fin - noteW) texte(g, autre, Ui.SMALL, x, yp, Ui.MUTED);
+        texte(g, Ui.lit(note, Ui.SMALL), Ui.SMALL, fin, yp, Ui.argb(Ui.MUTED, 255), 1);
     }
 
     // ------------------------------------------------------------------ fermeture
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 0 && Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
+            onClose();
+            return true;
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == GLFW.GLFW_KEY_ESCAPE) {

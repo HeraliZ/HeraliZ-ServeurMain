@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/tableau_liege.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/oak_planks"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    4.69,
+    -2.58,
+    3.93
+   ],
+   "scale": [
+    0.897,
+    0.897,
+    0.897
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -0.12,
+    2.84
+   ],
+   "scale": [
+    0.384,
+    0.384,
+    0.384
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -0.23,
+    5.75
+   ],
+   "scale": [
+    0.778,
+    0.778,
+    0.778
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    2.63,
+    -2.58,
+    0.54
+   ],
+   "scale": [
+    0.504,
+    0.504,
+    0.504
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    2.97,
+    -0.17,
+    2.97
+   ],
+   "scale": [
+    0.568,
+    0.568,
+    0.568
+   ]
+  }
+ }
+}

@@ -104,6 +104,12 @@ public final class ClientSolde {
         if (brut == null || brut.isEmpty()) return "";
         int i = brut.indexOf(':');
         String prefixe = (i < 0 ? brut : brut.substring(0, i)).trim().toLowerCase(Locale.ROOT);
+        // « admin:Server:Caisse » (gain d'une caisse, versé par la console) : sa vraie raison si elle a un nom, pas « Administration » (26/12)
+        int libre = i < 0 ? -1 : brut.indexOf(':', i + 1);
+        if (prefixe.equals("admin") && libre > 0) {
+            String raison = "economie.motif." + brut.substring(libre + 1).trim().toLowerCase(Locale.ROOT);
+            if (I18n.exists(raison)) return I18n.get(raison);
+        }
         String cle = "economie.motif." + prefixe;
         if (I18n.exists(cle)) return I18n.get(cle);
         String reste = i < 0 ? brut : brut.substring(i + 1);

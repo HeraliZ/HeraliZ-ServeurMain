@@ -4,7 +4,7 @@ Réécrit les tables modules/loot/src/serveur/resources/data/heraliz_loot/coffre
 - quatre familles, chacune avec son nombre moyen pour 100 conteneurs ouverts (POUR_100) :
   armes TaCZ (raretés : section « armes » de serveur/config/heraliz_loot/raretes.json),
   accessoires TaCZ (section « accessoires »), pièces de l'Armurerie (section « objets » ; jamais les
-  tenues complètes kit_*, les combinaisons intégrales *_suit ni les ensembles Unique) et composants de
+  tenues complètes kit_*, les combinaisons intégrales *_suit, les ensembles Unique ni les tenues retirées) et composants de
   HeraliZ Composants (rareté = couleur du nom, lue dans ComponentDefs.java ; jamais les Mythiques) ;
 - PARTS : part de chaque rareté dans une famille, par palier. Tout peut sortir partout, mais le haut
   de gamme est très rare dans les petits paliers ; Unique (armes : les couteaux) seulement en T7 ;
@@ -151,11 +151,22 @@ ARMES_EXCLUES = {"cis:at_rpg_7_lvd",  # jamais dans le loot (choix du propriéta
 # armes retirées du jeu (outils/donnees/objets_retires.json, identifiants figés) : plus dans aucun loot (conteneurs,
 # hélicoptère, zombies, largage), 03/11 : Deagle .12g et Thunderbird Short
 ARMES_EXCLUES |= set(json.loads((RACINE / "outils/donnees/objets_retires.json").read_text(encoding="utf-8"))["armes"])
+# 24/12 (choix du propriétaire) : dix tenues au lieu de vingt-trois ; les pièces des autres ne sortent plus nulle part. La part
+# de chaque rareté ne change pas (PARTS) : les pièces qui restent sont tirées plus souvent
+TENUES_RETIREES = set(json.loads((RACINE / "outils/donnees/objets_retires.json").read_text(encoding="utf-8"))["tenues"])
+# pièces des 23 tenues d'avant, par rareté : la part de toutes les tenues ensemble reste celle-là, quel que soit leur nombre
+PIECES_AVANT = {"commun": 24, "peu_commun": 29, "rare": 28, "epique": 29, "legendaire": 39}
 # 18/11 : la tenue de plongée n'est plus exclue ; comme les autres combinaisons intégrales (*_suit), elle sort par EXTRAS
 ARMURES_EXCLUES = set()
 # couteaux (skins heralisz_skins) : seulement ceux de 1, 2 ou 3 étoiles dans le loot, jamais les 4 étoiles (choix du
 # propriétaire, 23/10) ; rangs lus dans ETOILES de modules/armes/outils/skins_couteaux.py (non cité = 4)
 SKINS_COUTEAUX = RACINE / "modules/armes/outils/skins_couteaux.py"
+
+
+def tenue(i):
+    """« vipere » pour heraliz_armory:vipere_head ; None pour ce qui n'est pas une pièce de tenue (masque, brassard, vision nocturne)."""
+    nom, _, piece = i[len(ARMURE):].rpartition("_") if i.startswith(ARMURE) else ("", "", "")
+    return nom if piece in ("head", "face", "chest", "vest", "hands", "legs", "knees", "feet") and not nom.startswith("nocturne_") else None
 
 
 def etoiles_couteaux():
@@ -263,6 +274,8 @@ RARETES_IMPOSEES = {
     # coffres de base par rareté (27/10) : fabrication seulement (Table d'armurier, onglet Rangement), jamais dans le loot
     "crac:metal_crate": "commun", "crac:malle_chantier": "peu_commun", "crac:casier_metallique": "rare",
     "crac:caisse_armes": "epique", "crac:coffre_fort": "legendaire",
+    # fenêtre de base (23/12) : barreaux et vitre, vendus par le Bâtisseur, jamais dans le loot
+    "crac:metal_window": "peu_commun", "crac:glass_window": "rare",
     # Table d'armurier de TaCZ à poser dans sa base (31/10) : fabrication seulement (Table d'armurier, onglet Divers)
     "tacz:gun_smith_table": "legendaire",
     # cartes d'accès entières (26/10) : même rareté que leurs fragments (19/11 : verte Épique, bleue Légendaire, rouge Unique)
@@ -291,7 +304,8 @@ RARETE_FRAGMENTS = {"green": "epique", "blue": "legendaire", "red": "unique"}
 # la 1re carte verte ne soit pas au bout de 3 jours ») : toutes les chances x 1 000 / 850 (850, 1 700 et 3 825 conteneurs).
 HAUSSE_FRAGMENTS = 1000 / 850
 FRAGMENTS_POUR_100 = {c: {t: round(v * HAUSSE_FRAGMENTS, 4) for t, v in p.items()} for c, p in {
-    "green": {2: 0.7, 3: 0.85, 4: 0.9, 5: 0.8},
+    # 26/12 (choix du propriétaire) : morceaux de carte verte deux fois plus fréquents, partout (0,7 0,85 0,9 0,8 avant)
+    "green": {2: 1.4, 3: 1.7, 4: 1.8, 5: 1.6},
     "blue": {4: 0.35, 5: 0.42, 6: 0.5},
     "red": {5: 0.15, 6: 0.2, 7: 1.2},
 }.items()}
@@ -347,7 +361,7 @@ EXTRAS.update({ARMURE + i: ("epique", TENUES_RENFORCEES) for i in ("arctique_ren
 # charge explosive Épique (par 1 ou 2), pour 100 conteneurs AVANT le réglage « bêta » du loot, qui multiplie le nombre
 # d'objets et les chances des raretés hautes. Après lui (python outils/loot_armes.py --explosifs), un conteneur en donne :
 # T5 environ 1 sur 200, T6 1 sur 50, T7 1 sur 12. Fabriqués comme avant (heraliz_crafts : poudre, scotch, corde...) ;
-# raid d'un mur blindé (2 000 points) : 7 C4.
+# raid d'un mur blindé (2 000 points) : 8 C4 (285 dégâts chacun depuis le 23/12, comme dans Rust ; 7 avant).
 EXTRAS.update({
     "crac:c4": ("legendaire", {5: 0.045, 6: 0.22, 7: 1.55}),
     "crac:explosive_charge": ("epique", {5: 0.16, 6: 0.65, 7: 3.25}, [1, 2]),
@@ -476,9 +490,14 @@ def familles():
         if aid in accessoires and aid not in ACCESSOIRES_RETIRES:
             ajouter("accessoires", r, {"item": ACCESSOIRE, "nombre": [1, 1], "nbt": f'{{AttachmentId:"{aid}"}}',
                                        "_cat": "accessoires"})
+    # les tenues gardées prennent la part des tenues retirées de leur rareté ; brassards, masques, ghillies et casques à vision
+    # nocturne gardent la leur (sans cela, un brassard sortait presque deux fois plus souvent)
+    tenues = {i: tenue(i) for i in tout["objets"] if tenue(i)}
+    gardees = Counter(tout["objets"][i] for i, s in tenues.items() if s not in TENUES_RETIREES)
     for i, r in sorted(tout["objets"].items()):
-        if i.startswith(ARMURE) and not i.startswith(ARMURE + "kit_") and not i.endswith("_suit") and r != "unique" and i not in ARMURES_EXCLUES:
-            ajouter("armures", r, {"item": i, "nombre": [1, 1], "_cat": "armures"})
+        if i.startswith(ARMURE) and not i.startswith(ARMURE + "kit_") and not i.endswith("_suit") and r != "unique" and i not in ARMURES_EXCLUES \
+                and tenues.get(i) not in TENUES_RETIREES:
+            ajouter("armures", r, {"item": i, "nombre": [1, 1], "_cat": "armures"}, PIECES_AVANT[r] / gardees[r] if i in tenues else 1)
     for i, r in sacs().items():
         if i not in SACS_HORS_LOOT:
             ajouter("sacs", r, {"item": "backpacked:" + i, "nombre": [1, 1], "_cat": "sacs"})

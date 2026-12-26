@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/fauteuil_spectacle_casse.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/white_wool"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -0.0,
+    0.06,
+    0.03
+   ],
+   "scale": [
+    0.586,
+    0.586,
+    0.586
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    0.03,
+    -0.0
+   ],
+   "scale": [
+    0.251,
+    0.251,
+    0.251
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    0.06,
+    -0.01
+   ],
+   "scale": [
+    0.508,
+    0.508,
+    0.508
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.0,
+    0.01,
+    0.03
+   ],
+   "scale": [
+    0.329,
+    0.329,
+    0.329
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.0,
+    0.04,
+    -0.0
+   ],
+   "scale": [
+    0.371,
+    0.371,
+    0.371
+   ]
+  }
+ }
+}

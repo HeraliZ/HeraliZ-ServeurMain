@@ -1,0 +1,13 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles/chariot_soins_renverse.obj",
+ "flip_v": false,
+ "automatic_culling": true,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ }
+}

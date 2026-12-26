@@ -6,8 +6,11 @@
 # Résultat : artefact « jeu-captures-<script> » (images, journal du script, journaux du serveur et du client), et les images
 # en petit dans le journal de la tâche (étape « Images dans le journal »).
 # Lancement : « Run workflow » (un script), ou un envoi sur une branche de travail (jamais main) qui change ce fichier, l'outil,
-# ou un script ci_*.json : alors tous les scripts de ci_liste.json, en parallèle, chacun sur sa machine.
+# ou un des scripts de ci_liste.json : alors tous ceux de la liste, en parallèle, chacun sur sa machine (24/12 : les autres
+# scripts ci_*.json, joués à la main, ne relancent plus tout).
 name: Vrai jeu automatique
+# le script joué se lit dans la liste des parties (24/12 : une partie du film avait été prise pour des photos)
+run-name: "${{ inputs.montage && 'Montage du film' || inputs.script && format('Vrai jeu : {0}', inputs.script) || 'Vrai jeu automatique' }}"
 
 on:
   workflow_dispatch:
@@ -20,23 +23,69 @@ on:
         description: "Taille de la fenêtre du jeu (un script peut donner la sienne)"
         type: string
         default: "1920x1080"
+      montage:
+        description: "Film de l'île (outils/film_ile.py) : numéros des parties qui l'ont tourné, à monter au lieu de jouer un script"
+        type: string
+        default: ""
   push:
     branches-ignore: [main]
     paths:
       - ".github/workflows/jeu_essai.yml"
       - "outils/jeu_essai.py"
-      - "outils/capture/scripts/ci_*.json"
+      - "outils/capture/scripts/ci_liste.json"
+      - "outils/capture/scripts/ci_clics.json"
+      - "outils/capture/scripts/ci_ecrans_*.json"
 
 permissions:
   contents: read
+  actions: read     # montage du film : reprendre les plans rendus par les autres parties
 
 concurrency:
   # un lancement à la main a son propre groupe : il n'arrête pas les essais d'un envoi (ni l'inverse)
-  group: jeu-${{ github.ref }}-${{ inputs.script || 'envoi' }}
+  group: jeu-${{ github.ref }}-${{ inputs.montage && 'montage' || inputs.script || 'envoi' }}
   cancel-in-progress: true
 
 jobs:
+  # film de l'île (24/12) : les plans tournés par d'autres parties, montés sur une machine qui n'a que ça à faire ; rien n'est publié
+  montage:
+    if: inputs.montage != ''
+    name: montage du film
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Plans tournés et île vue du ciel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARTIES: ${{ inputs.montage }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q numpy pillow
+          for p in $PARTIES; do gh run download "$p" --dir "_film/plans/$p"; done
+          # la vue du ciel de la carte M, un point par bloc : les bunkers y sont cachés (jamais refaite d'ici, ils s'y verraient)
+          gh release download carte-ile --pattern "fond_carte.tar.gz" --output _film/fond.tar.gz
+          mkdir -p _film/ciel && tar -xzf _film/fond.tar.gz -C _film/ciel
+
+      - name: Montage
+        run: |
+          mkdir -p "$RUNNER_TEMP/film"
+          python outils/film_ile.py monter _film/plans "$RUNNER_TEMP/film/film_ile.mp4" --carte _film/ciel --son
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film
+          path: ${{ runner.temp }}/film
+          retention-days: 7
+
   choix:
+    if: inputs.montage == ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -119,7 +168,12 @@ jobs:
           JAR=$(cut -d' ' -f3 serveur/mohist.sha256)
           gh release download base-serveur --pattern "$JAR" --dir "$ESSAI" --clobber
           (cd "$ESSAI" && sha256sum -c "$GITHUB_WORKSPACE/serveur/mohist.sha256")
-          gh release download carte-loot --pattern "*.zip" --output _jeu/carte.zip --clobber
+          # option « carte » du script : « carte-ile » pour la nouvelle carte (workflow « Nouvelle carte »)
+          CARTE=$(python3 -c "import json,os; print(json.load(open('outils/capture/scripts/' + os.path.basename(os.environ['SCRIPT']), encoding='utf-8')).get('options', {}).get('carte', 'carte-loot'))")
+          gh release download "$CARTE" --pattern "*.zip" --output _jeu/carte.zip --clobber
+          # option « carte_avant » : une autre carte jouée d'abord sur la même machine (comparer la fluidité de deux cartes)
+          AVANT=$(python3 -c "import json,os; print(json.load(open('outils/capture/scripts/' + os.path.basename(os.environ['SCRIPT']), encoding='utf-8')).get('options', {}).get('carte_avant', ''))")
+          if [ -n "$AVANT" ]; then gh release download "$AVANT" --pattern "*.zip" --output _jeu/carte_avant.zip --clobber; fi
 
       - name: Minecraft et Forge des joueurs (cache)
         id: lanceur
@@ -133,6 +187,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libopenal1 libflite1 mesa-utils > /dev/null
           pip install -q pillow
+          # étape « travelling » (film) : les images de chaque plan deviennent une vidéo
+          if grep -q '"travelling"' "outils/capture/scripts/$(basename "$SCRIPT")"; then sudo apt-get install -y -qq ffmpeg > /dev/null; fi
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B | grep -E "renderer|core profile version" || true
           echo "Machine : $(nproc) cœurs, $(free -m | awk '/^Mem:/{print $2}') Mo de mémoire"
 

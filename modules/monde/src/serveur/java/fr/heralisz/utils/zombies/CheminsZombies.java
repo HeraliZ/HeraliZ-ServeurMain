@@ -1,9 +1,11 @@
 package fr.heralisz.utils.zombies;
 
+import fr.heraliz.noyau.api.Sols;
 import fr.heralisz.utils.HeraliszUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -108,23 +111,55 @@ public final class CheminsZombies {
     /**
      * Ligne droite au sol du zombie à sa cible, case par case : de quoi marcher (place libre aux pieds et à la tête, sol
      * dessous qui porte). Seulement à la même hauteur (une marche au plus) et de près : sinon le vrai calcul.
+     * <p>24/12 (nouvelle île : collines en couches de 1/8 de bloc) : le sol est suivi à sa vraie hauteur, avec la marche que
+     * le zombie monte sans sauter. Avant, toute couche de sol comptait comme un mur : sur une pente, chaque zombie proche de
+     * sa cible refaisait un calcul complet, et le budget de chemins y passait.
      */
     private static boolean ligneLibre(Mob mob, LivingEntity c) {
         if (!mob.onGround() || mob.isInWaterOrBubble() || Math.abs(c.getY() - mob.getY()) > 1.0) return false;
         double dx = c.getX() - mob.getX(), dz = c.getZ() - mob.getZ(), d2 = dx * dx + dz * dz;
         if (d2 > DIRECT * DIRECT) return false;
         int pas = Mth.ceil(Math.sqrt(d2) * 2);
-        int y = Mth.floor(mob.getY() + 0.01);
+        double haut = mob.getY(), marche = mob.getStepHeight();   // hauteur des pieds, suivie de case en case
+        int px = mob.getBlockX(), pz = mob.getBlockZ();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         Level lv = mob.level();
         for (int i = 1; i <= pas; i++) {
             double f = (double) i / pas;
             int x = Mth.floor(mob.getX() + dx * f), z = Mth.floor(mob.getZ() + dz * f);
-            if (!libre(lv, m.set(x, y, z)) || !libre(lv, m.set(x, y + 1, z))) return false;
-            BlockState sol = lv.getBlockState(m.set(x, y - 1, z));
-            if (sol.getCollisionShape(lv, m).isEmpty() || !sol.getFluidState().isEmpty()) return false;
+            if (x == px && z == pz) continue;
+            px = x;
+            pz = z;
+            haut = solSuivant(lv, m, x, z, haut, marche);
+            if (Double.isNaN(haut)) return false;
         }
         return true;
+    }
+
+    /**
+     * Hauteur des pieds dans la colonne (x, z) en venant de {@code haut} : la couche de sol de la case des pieds, ou de celle du
+     * dessus (la pente change de rang de blocs), sinon le bloc du dessous. NaN : mur, vide, eau ou marche plus haute que
+     * {@code marche}.
+     */
+    private static double solSuivant(Level lv, BlockPos.MutableBlockPos m, int x, int z, double haut, double marche) {
+        int y = Mth.floor(haut + 0.01);
+        BlockState pieds = lv.getBlockState(m.set(x, y, z));
+        if (!Sols.couche(pieds) && !libre(lv, m)) {
+            // un bloc plein à hauteur des pieds : la case du dessus, si la marche est petite (dessus d'une couche presque pleine)
+            y++;
+            pieds = lv.getBlockState(m.set(x, y, z));
+            if (!Sols.couche(pieds) && !libre(lv, m)) return Double.NaN;
+        }
+        double sol;
+        if (Sols.couche(pieds)) {
+            sol = y + Sols.hauteur(pieds);
+        } else {
+            BlockState dessous = lv.getBlockState(m.set(x, y - 1, z));
+            VoxelShape forme = dessous.getCollisionShape(lv, m);
+            if (forme.isEmpty() || !dessous.getFluidState().isEmpty()) return Double.NaN;
+            sol = y - 1 + forme.max(Direction.Axis.Y);   // clôture : 1,5 bloc, trop haut
+        }
+        return sol - haut <= marche && libre(lv, m.set(x, y + 1, z)) && (sol < y + 0.05 || libre(lv, m.set(x, y + 2, z))) ? sol : Double.NaN;
     }
 
     private static boolean libre(Level lv, BlockPos p) {

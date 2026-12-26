@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/table_tactique",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.985,
+    -2.949,
+    0.633
+   ],
+   "scale": [
+    0.433,
+    0.433,
+    0.433
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.876,
+    -0.308,
+    -0.047
+   ],
+   "scale": [
+    0.233,
+    0.233,
+    0.233
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.753,
+    -2.617,
+    0.093
+   ],
+   "scale": [
+    0.466,
+    0.466,
+    0.466
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.588,
+    0.208,
+    1.231
+   ],
+   "scale": [
+    0.274,
+    0.274,
+    0.274
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.588,
+    0.208,
+    1.231
+   ],
+   "scale": [
+    0.274,
+    0.274,
+    0.274
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.816,
+    0.241,
+    1.74
+   ],
+   "scale": [
+    0.313,
+    0.313,
+    0.313
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.816,
+    0.241,
+    1.74
+   ],
+   "scale": [
+    0.313,
+    0.313,
+    0.313
+   ]
+  }
+ }
+}

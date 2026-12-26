@@ -1,49 +1,43 @@
 {
  "variants": {
   "facing=north,partie=pied": {
-   "model": "heraliz_decors:block/lampadaire_tombe_pied"
+   "model": "heraliz_decors:block/lampadaire_tombe",
+   "y": 180
   },
   "facing=north,partie=fut": {
-   "model": "heraliz_decors:block/lampadaire_tombe_fut"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,partie=tete": {
-   "model": "heraliz_decors:block/lampadaire_tombe_tete"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=pied": {
-   "model": "heraliz_decors:block/lampadaire_tombe_pied",
-   "y": 90
+   "model": "heraliz_decors:block/lampadaire_tombe",
+   "y": 270
   },
   "facing=east,partie=fut": {
-   "model": "heraliz_decors:block/lampadaire_tombe_fut",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=tete": {
-   "model": "heraliz_decors:block/lampadaire_tombe_tete",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=pied": {
-   "model": "heraliz_decors:block/lampadaire_tombe_pied",
-   "y": 180
+   "model": "heraliz_decors:block/lampadaire_tombe"
   },
   "facing=south,partie=fut": {
-   "model": "heraliz_decors:block/lampadaire_tombe_fut",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=tete": {
-   "model": "heraliz_decors:block/lampadaire_tombe_tete",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=pied": {
-   "model": "heraliz_decors:block/lampadaire_tombe_pied",
-   "y": 270
+   "model": "heraliz_decors:block/lampadaire_tombe",
+   "y": 90
   },
   "facing=west,partie=fut": {
-   "model": "heraliz_decors:block/lampadaire_tombe_fut",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=tete": {
-   "model": "heraliz_decors:block/lampadaire_tombe_tete",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   }
  }
 }

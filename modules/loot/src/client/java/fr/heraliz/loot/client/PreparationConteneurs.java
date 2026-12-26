@@ -40,7 +40,9 @@ final class PreparationConteneurs {
         for (String nom : Conteneurs.noms()) {
             travaux.add(() -> {
                 Mesh[] m = Conteneurs.maillages(nom);
-                if (m != null) Allegement.de(nom, m[0]);
+                if (m != null) {
+                    Allegement.de(nom, m[0]);
+                }
             });
         }
         for (String nom : Designs.noms()) travaux.add(() -> Designs.get(nom));

@@ -254,7 +254,7 @@ public class CoffreBlock extends Block implements EntityBlock, Adosse.Adossable 
         if (level.getBlockState(autre).getBlock() instanceof StructureBlock) {
             return Adosse.dansMur(level, autre, s.setValue(ANNEXE, true), this.large) == w ? w : -1;
         }
-        return !this.large && level.getBlockState(autre).canBeReplaced() && !level.isOutsideBuildHeight(autre) ? w : -1;
+        return !this.large && fr.heraliz.noyau.api.Sols.libre(level.getBlockState(autre)) && !level.isOutsideBuildHeight(autre) ? w : -1;
     }
 
     /**
@@ -329,7 +329,7 @@ public class CoffreBlock extends Block implements EntityBlock, Adosse.Adossable 
                 }
                 if (level.getBlockEntity(c) instanceof StructureBlockEntity be) {
                     for (Occupant o : be.occupants()) {
-                        if (o.key().kind().hasDoor()) {
+                        if (o.key().kind().hasDoor() && !o.key().kind().isFrame()) {
                             return false;
                         }
                     }

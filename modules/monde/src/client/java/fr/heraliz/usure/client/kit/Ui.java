@@ -30,7 +30,7 @@ public final class Ui {
     /** DM Sans Medium (texte courant), Bold (titres, boutons), Medium petit corps (legendes). */
     public static final ResourceLocation FONT = new ResourceLocation("heraliz_usure", "ui"), BOLD = new ResourceLocation("heraliz_usure", "ui_bold"), SMALL = new ResourceLocation("heraliz_usure", "ui_small");
 
-    public static final int TEXT = 0xECEEF2, MUTED = 0x8F95A0, FAINT = 0x5A5F69, DANGER = 0xFF6B6B, OK = 0x5FD08A;
+    public static final int TEXT = 0xECEEF2, MUTED = 0xA3A9B5, FAINT = 0x7E8591, DANGER = 0xFF6B6B, OK = 0x5FD08A;
     public static final int ACCENT_NEUTRE = 0x6FA8FF, OR = 0xE8C36A, AMBRE = 0xE8B34A;
     /** Fond des panneaux verre et son opacite. */
     public static final int VERRE = 0x0D0F14, VERRE_ALPHA = 200;
@@ -150,6 +150,12 @@ public final class Ui {
     public static boolean french() {
         String code = Minecraft.getInstance().getLanguageManager().getSelected();
         return code != null && code.startsWith("fr");
+    }
+
+    /** Nombres à l'anglaise (1,240 et 2.48) ; en français et en russe : 1 240 et 2,48. */
+    public static boolean anglais() {
+        String code = Minecraft.getInstance().getLanguageManager().getSelected();
+        return code == null || code.startsWith("en");
     }
 
     public static MutableComponent lit(String s, ResourceLocation font) {
@@ -405,7 +411,7 @@ public final class Ui {
     /** Nombre avec separateur de milliers (espace fine en francais, virgule en anglais) : 12 450. */
     public static String nombre(long v) {
         String s = String.format(Locale.ROOT, "%,d", v);
-        return french() ? s.replace(',', ' ') : s;
+        return anglais() ? s : s.replace(',', ' ');
     }
 
     /** Montant avec symbole : « 12 450 $ ». */
@@ -421,7 +427,7 @@ public final class Ui {
     /** Ratio a 2 decimales (virgule en francais) : 2,31. */
     public static String ratio(double v) {
         String s = String.format(Locale.ROOT, "%.2f", v);
-        return french() ? s.replace('.', ',') : s;
+        return anglais() ? s : s.replace('.', ',');
     }
 
     /** Pourcentage lisible : 50, 12,5, 3,33, 0,25, 0,005 (virgule en francais). */
@@ -435,7 +441,7 @@ public final class Ui {
             s = s.replaceAll("0+$", "");
             if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
         }
-        if (french()) s = s.replace('.', ',');
+        if (!anglais()) s = s.replace('.', ',');
         return s + " %";
     }
 
@@ -456,5 +462,32 @@ public final class Ui {
     /** Temps de jeu en ticks -> « 34 h » / « 2 j 3 h ». */
     public static String tempsJeu(long ticks) {
         return duree(ticks * 50L);
+    }
+
+    // ------------------------------------------------------------------ en-tete commun (charte du 23/12)
+    /** Titre d'ecran : DM Sans gras 14, une seule police (celle du noyau) pour tous nos mods. */
+    public static final ResourceLocation TITRE = new ResourceLocation("heraliz_noyau", "ui_titre");
+    /** Cote de la croix de fermeture, en unites d'interface. */
+    public static final int CROIX = 14;
+
+    /** Titre d'un ecran : meme police, meme taille, meme couleur partout. */
+    public static void titre(GuiGraphics g, Font font, String texte, int x, int y) {
+        g.drawString(font, lit(texte, TITRE), x, y, argb(TEXT, 255), false);
+    }
+
+    /** Croix de fermeture ({@link #CROIX} de cote), la meme partout ; s'eclaire au survol. */
+    public static void croix(GuiGraphics g, Font font, int x, int y, boolean survol) {
+        soft(g, x, y, CROIX, CROIX, argb(0xFFFFFF, survol ? 30 : 10));
+        softOutline(g, x + 1, y + 1, CROIX - 2, CROIX - 2, argb(0xFFFFFF, survol ? 130 : 40));
+        Component c = lit("\u00D7", TITRE);
+        g.pose().pushPose();
+        g.pose().translate(x + CROIX / 2f - 3.11f, y + CROIX / 2f - 6.55f, 0);
+        g.drawString(font, c, 0, 0, argb(survol ? 0xFFFFFF : MUTED, 255), false);
+        g.pose().popPose();
+    }
+
+    /** La souris est-elle sur la croix posee en (x, y) ? Un pixel de marge : facile a viser. */
+    public static boolean surCroix(double mx, double my, int x, int y) {
+        return mx >= x - 1 && mx < x + CROIX + 1 && my >= y - 1 && my < y + CROIX + 1;
     }
 }

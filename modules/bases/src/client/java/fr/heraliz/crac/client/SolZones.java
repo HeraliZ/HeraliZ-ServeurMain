@@ -1,5 +1,6 @@
 package fr.heraliz.crac.client;
 
+import fr.heraliz.noyau.api.Sols;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
@@ -24,17 +25,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 final class SolZones {
     /** Descente au plus (blocs) sous le haut de la carte des hauteurs : un grand arbre fait une vingtaine de blocs. */
     static final int DESCENTE = 32;
-    /** Valeur rendue hors du terrain chargé. */
-    static final int INCONNU = Integer.MIN_VALUE;
+    /** Valeur rendue hors du terrain chargé (plus petite que toute hauteur). */
+    static final double INCONNU = Double.NEGATIVE_INFINITY;
 
     private SolZones() {
     }
 
     /**
-     * Hauteur du dessus du terrain de la colonne (x, z), comme une carte des hauteurs (le bloc du sol est en y - 1) ;
-     * {@link #INCONNU} si son tronçon n'est pas chargé. {@code curseur} : position de travail de l'appelant.
+     * Hauteur exacte du dessus du terrain de la colonne (x, z) : le dessus du bloc de sol, au huitième près sur une couche de
+     * sol (24/12, nouvelle île : la zone flottait jusqu'à 7/8 de bloc au-dessus des pentes) ; {@link #INCONNU} si son tronçon
+     * n'est pas chargé. {@code curseur} : position de travail de l'appelant.
      */
-    static int dessus(Level lvl, int x, int z, BlockPos.MutableBlockPos curseur) {
+    static double dessus(Level lvl, int x, int z, BlockPos.MutableBlockPos curseur) {
         if (!lvl.hasChunk(x >> 4, z >> 4)) {
             return INCONNU;
         }
@@ -42,8 +44,9 @@ final class SolZones {
         int bas = Math.max(lvl.getMinBuildHeight(), haut - DESCENTE);
         for (int y = haut; y > bas; y--) {
             curseur.set(x, y - 1, z);
-            if (terrain(lvl, curseur, lvl.getBlockState(curseur))) {
-                return y;
+            BlockState s = lvl.getBlockState(curseur);
+            if (terrain(lvl, curseur, s)) {
+                return y - 1 + Sols.hautVisible(lvl, curseur, s);
             }
         }
         return haut;
@@ -57,7 +60,7 @@ final class SolZones {
         if (s.isAir() || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS)) {
             return false;
         }
-        if (s.is(BlockTags.ICE) || s.isSolidRender(lvl, pos)) {
+        if (s.is(BlockTags.ICE) || s.is(Sols.COUCHES) || s.isSolidRender(lvl, pos)) {
             return true;
         }
         // un objet posé n'est ni plein ni opaque ; un bloc bas qui couvre toute la case (chemin, dalle du bas) reste du sol

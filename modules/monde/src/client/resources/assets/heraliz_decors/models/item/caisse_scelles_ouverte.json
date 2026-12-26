@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/caisse_scelles_ouverte",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.148,
+    2.48,
+    1.094
+   ],
+   "scale": [
+    0.81,
+    0.81,
+    0.81
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.171,
+    2.452,
+    -0.07
+   ],
+   "scale": [
+    0.459,
+    0.459,
+    0.459
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.342,
+    2.905,
+    0.14
+   ],
+   "scale": [
+    0.917,
+    0.917,
+    0.917
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.199,
+    3.539,
+    0.329
+   ],
+   "scale": [
+    0.469,
+    0.469,
+    0.469
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.199,
+    3.539,
+    0.329
+   ],
+   "scale": [
+    0.469,
+    0.469,
+    0.469
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.224,
+    3.672,
+    0.082
+   ],
+   "scale": [
+    0.528,
+    0.528,
+    0.528
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.224,
+    3.672,
+    0.082
+   ],
+   "scale": [
+    0.528,
+    0.528,
+    0.528
+   ]
+  }
+ }
+}

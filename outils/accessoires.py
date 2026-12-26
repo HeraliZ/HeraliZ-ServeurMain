@@ -65,8 +65,6 @@ PROPRES = {
     "tacz:bayonet_6h3": "baïonnette d'AK (arme de corps à corps)",
     "tacz:bayonet_m9": "baïonnette d'AR (arme de corps à corps)",
     "tacz:deagle_golden_long_barrel": "canon long du Desert Eagle doré",
-    "arkaniaz:sr25s": "silencieux intégré du SR-25 (arme retirée) : il enveloppe tout le canon et traverse le "
-                      "garde-main des autres armes",
 }
 
 # Armes laissées telles quelles (espace de noms ou identifiant d'arme).
@@ -80,8 +78,6 @@ ARMES_A_PART = {
 # d'origine de l'arme (son gunpack) donne déjà l'accessoire : TaCZ additionne les listes, on ne peut rien y retirer
 # d'ici (--verifier le signale).
 EXCLUS = {
-    "gucci_attachments:laser_hs507c": ("modèle décalé de 10 px au-dessus de son point de montage : flotte à côté de "
-                                       "toutes les armes", "*"),
     "gucci_attachments:grip_bipod": (
         "bipied dessiné 8 à 12 px devant son point de montage : flotte devant le garde-main des armes courtes",
         ["arkaniaz:9a91", "arkaniaz:aks74u", "arkaniaz:evo3", "arkaniaz:gm6_lynx", "arkaniaz:negev", "arkaniaz:tec9",

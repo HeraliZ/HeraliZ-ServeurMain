@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/cartons_medicaux_eventres",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.606,
+    2.853,
+    1.252
+   ],
+   "scale": [
+    0.715,
+    0.715,
+    0.715
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.375,
+    2.482,
+    -0.07
+   ],
+   "scale": [
+    0.417,
+    0.417,
+    0.417
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.75,
+    2.964,
+    0.141
+   ],
+   "scale": [
+    0.834,
+    0.834,
+    0.834
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.25,
+    3.701,
+    0.471
+   ],
+   "scale": [
+    0.418,
+    0.418,
+    0.418
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.25,
+    3.701,
+    0.471
+   ],
+   "scale": [
+    0.418,
+    0.418,
+    0.418
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.282,
+    3.676,
+    0.244
+   ],
+   "scale": [
+    0.472,
+    0.472,
+    0.472
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.282,
+    3.676,
+    0.244
+   ],
+   "scale": [
+    0.472,
+    0.472,
+    0.472
+   ]
+  }
+ }
+}

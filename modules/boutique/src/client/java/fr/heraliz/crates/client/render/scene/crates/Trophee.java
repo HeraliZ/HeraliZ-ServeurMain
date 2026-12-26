@@ -1,6 +1,7 @@
 package fr.heraliz.crates.client.render.scene.crates;
 
 import fr.heraliz.crates.block.CrateAnim;
+import fr.heraliz.crates.client.render.mesh.Lustre;
 import fr.heraliz.crates.client.render.mesh.Mat;
 import fr.heraliz.crates.client.render.mesh.Mesh;
 import fr.heraliz.crates.client.render.mesh.MeshBuilder;
@@ -28,7 +29,7 @@ import static fr.heraliz.crates.client.render.scene.Geo.v;
  * Caisse Evenement : le Trophee. Une scene ronde laquee de noir cerclee de LED d'or, un tapis rouge, un podium de marbre
  * blanc (2 - 1 - 3) : la grande coupe d'or du champion trone sur la premiere marche sous une vitrine de verre (le
  * cadenas la ferme), la coupe d'argent et la coupe de bronze a ses cotes. Deux tours d'eclairage de stade encadrent la
- * scene, reliees par une poutre ou pend la banderole EVENT et une guirlande de fanions ; deux canons a confettis devant.
+ * scene, reliees par un fronton lumineux EVENT ; deux canons a confettis devant.
  * <p>A l'ouverture : roulement de tambour, les projecteurs balaient la scene puis se braquent tous sur la coupe ; coup de
  * cymbale : la vitrine s'envole, les canons crachent confettis et serpentins, la foule acclame, fanfare. La coupe s'eleve
  * en tournant, son couvercle s'ouvre et la lumiere d'or en jaillit (la roue sort de la coupe). Feux d'artifice pendant
@@ -36,13 +37,15 @@ import static fr.heraliz.crates.client.render.scene.Geo.v;
  */
 public final class Trophee extends Design {
     private static final Mat MARBLE = Mat.MAIN;
-    private static final Mat STAGE = Mat.MAIN2;
+    /** MAIN2 (24/12) : fronton de la scene en haut, plancher laque dessous. */
+    private static final Mat STAGE = Mat.fit(512, 112, 400, 400), BANNER = Mat.fit(512, 0, 512, 104);
     private static final Mat GOLD = Mat.TRIM;
     private static final Mat VELVET = Mat.ACCENT;
     private static final Mat NUMBERS = Mat.EMBLEM;
     private static final Mat LOCKFACE = Mat.LOCK;
     private static final Mat PLATE = Mat.DECAL_A;
-    private static final Mat BANNER = Mat.DECAL_B;
+    /** Pilier de treillis (ajoure) : une face texturee au lieu d'une vingtaine de tubes fins qui scintillaient de loin. */
+    private static final Mat PILIER = Mat.fit(256, 768, 64, 256);
     private static final Mat TRUSS = Mat.INTERIOR;
     private static final Mat SILVER = Mat.GEM;
     private static final Mat BLACK = Mat.DARK;
@@ -57,11 +60,11 @@ public final class Trophee extends Design {
     private static final float TX = 8, TZ = 6.5f, PLINTH_H = 2.4f, RIM_Y = PLINTH_H + 7.7f, RIM_R = 2.95f;
     private static final float CASE_X0 = 4.8f, CASE_X1 = 11.2f, CASE_Z0 = 3.3f, CASE_Z1 = 9.7f, CASE_H = 14.5f;
     private static final float[][] TOWER = {{-4f, -3f}, {20f, -3f}};
-    private static final float TOWER_H = 26f;
+    private static final float TOWER_H = 24f, FRONTON_Y = 22.4f;
     private static final float[][] CANNON = {{-2.5f, 16f}, {18.5f, 16f}};
 
     private Mesh site = Mesh.EMPTY, cup = Mesh.EMPTY, lid = Mesh.EMPTY, cupGlow = Mesh.EMPTY, silverCup = Mesh.EMPTY, bronzeCup = Mesh.EMPTY;
-    private Mesh caseGlass = Mesh.EMPTY, caseFrame = Mesh.EMPTY, lamp = Mesh.EMPTY, beamCone = Mesh.EMPTY, leds = Mesh.EMPTY, pennants = Mesh.EMPTY;
+    private Mesh caseGlass = Mesh.EMPTY, caseFrame = Mesh.EMPTY, lamp = Mesh.EMPTY, beamCone = Mesh.EMPTY, leds = Mesh.EMPTY, treillis = Mesh.EMPTY;
     private final float[][] ledAt = new float[28][];
 
     public Trophee() {
@@ -85,7 +88,7 @@ public final class Trophee extends Design {
     /** Coupe a deux anses (repere : bas du socle au centre) ; socle noir a plaque. */
     private static void trophy(MeshBuilder b, Mat metal, boolean plate) {
         b.bevelBox(-1.7f, 0, -1.7f, 1.7f, PLINTH_H, 1.7f, 0.2f, BLACK);
-        if (plate) b.face(PLATE, v(0, 0, 1), v(-1.5f, 0.6f, 1.8f), v(1.5f, 0.6f, 1.8f), v(1.5f, 1.8f, 1.8f), v(-1.5f, 1.8f, 1.8f));
+        if (plate) b.face(PLATE, v(0, 0, 1), v(-1.5f, 0.98f, 1.8f), v(1.5f, 0.98f, 1.8f), v(1.5f, 2.14f, 1.8f), v(-1.5f, 2.14f, 1.8f));
         b.box(-1.8f, PLINTH_H - 0.2f, -1.8f, 1.8f, PLINTH_H, 1.8f, metal);
         b.push().translate(0, PLINTH_H, 0);
         b.lathe(new float[][]{{1.5f, 0}, {1.55f, 0.35f}, {0.55f, 0.7f}, {0.42f, 1.9f}, {0.85f, 2.3f}, {0.45f, 2.7f}, {0.7f, 3.0f},
@@ -113,6 +116,8 @@ public final class Trophee extends Design {
         b.box(5.6f, 0, 20.3f, 10.4f, 0.12f, 22.5f, VELVET);
         // podium : trois blocs de marbre, liseres d'or, plaques numerotees (2, 1, 3)
         float[][] blocks = {{-2.5f, 4.5f, 4f, 10f, P2_TOP}, {4.5f, 11.5f, 3f, 10f, P1_TOP}, {11.5f, 18.5f, 4f, 10f, P3_TOP}};
+        // tapis borde d'or
+        for (float x : new float[]{5.72f, 10.0f}) b.box(x, STAGE_H - 0.1f, 9.8f, x + 0.28f, STAGE_H + 0.30f, 20.3f, GOLD);
         for (int i = 0; i < 3; i++) {
             float[] q = blocks[i];
             b.bevelBox(q[0], STAGE_H, q[2], q[1], q[4], q[3], 0.15f, MARBLE);
@@ -125,47 +130,60 @@ public final class Trophee extends Design {
         // tours d'eclairage (treillis), poutre, banderole
         for (float[] t : TOWER) {
             for (int i = 0; i < 4; i++) {
-                float sx = i % 2 == 0 ? -0.6f : 0.6f, sz = i / 2 == 0 ? -0.6f : 0.6f;
-                bar(b, v(t[0] + sx, 0, t[1] + sz), v(t[0] + sx, TOWER_H, t[1] + sz), 0.13f, TRUSS);
-            }
-            for (float y = 1.2f; y < TOWER_H; y += 2.4f) {
-                bar(b, v(t[0] - 0.6f, y, t[1] + 0.6f), v(t[0] + 0.6f, y + 1.2f, t[1] + 0.6f), 0.06f, TRUSS);
-                bar(b, v(t[0] + 0.6f, y + 1.2f, t[1] + 0.6f), v(t[0] - 0.6f, y + 2.4f, t[1] + 0.6f), 0.06f, TRUSS);
+                float sx = i % 2 == 0 ? -0.8f : 0.8f, sz = i / 2 == 0 ? -0.8f : 0.8f;
+                bar(b, v(t[0] + sx, 0, t[1] + sz), v(t[0] + sx, TOWER_H - 0.4f, t[1] + sz), 0.15f, TRUSS);
             }
             b.push().translate(t[0], 0, t[1]);
             b.bevelBox(-1.4f, 0, -1.4f, 1.4f, 0.8f, 1.4f, 0.15f, BLACK);
             b.pop();
         }
-        bar(b, v(TOWER[0][0], TOWER_H - 1, TOWER[0][1]), v(TOWER[1][0], TOWER_H - 1, TOWER[1][1]), 0.25f, TRUSS);
-        bar(b, v(TOWER[0][0], TOWER_H - 2.6f, TOWER[0][1]), v(TOWER[1][0], TOWER_H - 2.6f, TOWER[1][1]), 0.2f, TRUSS);
-        float bz = TOWER[0][1] + 0.3f;
-        b.face(BANNER, v(0, 0, 1), v(0, 18.2f, bz), v(16, 18.2f, bz), v(16, 21.6f, bz), v(0, 21.6f, bz));
-        bar(b, v(0.5f, 21.6f, bz), v(0.5f, TOWER_H - 2.6f, bz), 0.05f, BLACK);
-        bar(b, v(15.5f, 21.6f, bz), v(15.5f, TOWER_H - 2.6f, bz), 0.05f, BLACK);
+        // fronton lumineux EVENT, au-dessus de la vitrine (il etait derriere la coupe, on lisait « VENT »)
+        float bz = TOWER[0][1] + 1.25f, bx0 = TOWER[0][0] - 1.2f, bx1 = TOWER[1][0] + 1.2f;
+        b.box(bx0, FRONTON_Y, TOWER[0][1] - 1.2f, bx1, FRONTON_Y + 5.0f, bz, GOLD);
+        b.face(BANNER, v(0, 0, 1), v(bx0 + 0.25f, FRONTON_Y + 0.25f, bz + 0.03f), v(bx1 - 0.25f, FRONTON_Y + 0.25f, bz + 0.03f),
+                v(bx1 - 0.25f, FRONTON_Y + 4.75f, bz + 0.03f), v(bx0 + 0.25f, FRONTON_Y + 4.75f, bz + 0.03f));
         // canons a confettis
         for (float[] c : CANNON) {
             float yaw = (float) Math.toDegrees(Math.atan2(TX - c[0], TZ - c[1]));
             b.push().translate(c[0], STAGE_H * 0, c[1]);
-            b.bevelBox(-1.2f, 0, -1.2f, 1.2f, 1.0f, 1.2f, 0.15f, BLACK);
-            b.push().translate(0, 1.0f, 0).rotateY(yaw).rotateX(40);
-            b.cylinder(0.7f, 0, 4.2f, 12, BLACK, BLACK, BLACK);
-            b.push().translate(0, 3.6f, 0);
-            b.torus(0.72f, 0.12f, 12, 4, 0, 360, GOLD);
+            b.bevelBox(-1.1f, 0, -1.1f, 1.1f, 0.9f, 1.1f, 0.15f, GOLD);
+            b.push().translate(0, 0.9f, 0).rotateY(yaw).rotateX(40);
+            b.cylinder(0.7f, 0, 3.4f, 12, VELVET, BLACK, BLACK);
+            b.push().translate(0, 3.3f, 0);
+            b.torus(0.72f, 0.16f, 12, 4, 0, 360, GOLD);
             b.pop();
             b.pop();
             b.pop();
         }
         // coupes d'argent (marche 2) et de bronze (marche 3)
+        Lustre.metal(b, GOLD, TRUSS);
+        Lustre.laque(b, BLACK, VELVET, MARBLE);
         Occlusion.bake(b, 0.5f, 5f, 0.5f, 0f);
         site = b.build();
+        // treillis ajoure des deux tours : quatre faces par tour
+        MeshBuilder tr = new MeshBuilder();
+        for (float[] t : TOWER) {
+            for (int f = -1; f <= 1; f += 2) {
+                float z = t[1] + f * 0.8f, x = t[0] + f * 0.8f;
+                tr.face(PILIER, v(0, 0, f), v(t[0] - 0.8f, 0.8f, z), v(t[0] + 0.8f, 0.8f, z), v(t[0] + 0.8f, FRONTON_Y, z), v(t[0] - 0.8f, FRONTON_Y, z));
+                tr.face(PILIER, v(f, 0, 0), v(x, 0.8f, t[1] - 0.8f), v(x, 0.8f, t[1] + 0.8f), v(x, FRONTON_Y, t[1] + 0.8f), v(x, FRONTON_Y, t[1] - 0.8f));
+            }
+        }
+        treillis = tr.build();
         MeshBuilder sc = new MeshBuilder();
         trophy(sc, SILVER, false);
+        Lustre.metal(sc, SILVER);
+        Lustre.laque(sc, BLACK);
         silverCup = sc.build();
         MeshBuilder bc = new MeshBuilder();
         trophy(bc, BRONZE, false);
+        Lustre.metal(bc, BRONZE);
+        Lustre.laque(bc, BLACK);
         bronzeCup = bc.build();
         MeshBuilder tc = new MeshBuilder();
         trophy(tc, GOLD, true);
+        Lustre.metal(tc, GOLD);
+        Lustre.laque(tc, BLACK);
         cup = tc.build();
         // couvercle (repere : charniere arriere au bord de la coupe) avec etoile
         MeshBuilder ld = new MeshBuilder();
@@ -184,6 +202,7 @@ public final class Trophee extends Design {
         ld.pop();
         ld.pop();
         ld.pop();
+        Lustre.metal(ld, GOLD);
         lid = ld.build();
         MeshBuilder cg = new MeshBuilder();
         cg.push().translate(0, PLINTH_H + 5.0f, 0).scale(1f, 1.35f, 1f);
@@ -207,12 +226,15 @@ public final class Trophee extends Design {
         cf.sphere(0.6f, 10, 6, GOLD);
         cf.pop();
         cf.box(TX - 0.6f, 0.4f, CASE_Z1 - 0.05f, TX + 0.6f, 1.4f, CASE_Z1 + 0.25f, GOLD);
+        Lustre.metal(cf, GOLD);
+        Lustre.laque(cf, BLACK);
         caseFrame = cf.build();
         // projecteur (repere : centre, faisceau vers +Z)
         MeshBuilder lp = new MeshBuilder();
         lp.push().rotateX(90);
         lp.cylinder(0.9f, -0.9f, 0.6f, 12, BLACK, BLACK, Mat.WHITE);
         lp.pop();
+        Lustre.metal(lp, BLACK);
         lamp = lp.build();
         MeshBuilder bcn = new MeshBuilder();
         Geo.cone(bcn, v(0, 0, 0), v(0, 0, -1), 1f, 1f, 16, Mat.WHITE);
@@ -222,23 +244,10 @@ public final class Trophee extends Design {
         for (int i = 0; i < ledAt.length; i++) {
             ledAt[i] = Geo.polar(8, 8, i * 360f / ledAt.length, STAGE_R - 0.5f, STAGE_H + 0.05f);
             le.push().translate(ledAt[i][0], ledAt[i][1], ledAt[i][2]);
-            le.sphere(0.25f, 6, 4, Mat.WHITE);
+            le.sphere(0.27f, 5, 3, Mat.WHITE);
             le.pop();
         }
         leds = le.build();
-        // guirlande de fanions entre les tours
-        MeshBuilder pn = new MeshBuilder();
-        Mat[] pm = {GOLD, VELVET, SILVER, BRONZE};
-        int np = 14;
-        for (int i = 0; i < np; i++) {
-            float u0 = i / (float) np, u1 = (i + 0.8f) / np;
-            float x0 = Ease.lerp(TOWER[0][0], TOWER[1][0], u0), x1 = Ease.lerp(TOWER[0][0], TOWER[1][0], u1);
-            float y0 = TOWER_H - 1.2f - 3f * (float) Math.sin(Math.PI * u0), y1 = TOWER_H - 1.2f - 3f * (float) Math.sin(Math.PI * u1);
-            float xm = (x0 + x1) / 2, ym = (y0 + y1) / 2 - 1.8f;
-            for (int f = -1; f <= 1; f += 2) pn.face(pm[i % 4], v(0, 0, f), v(x0, y0, TOWER[0][1] + 0.5f), v(x1, y1, TOWER[0][1] + 0.5f), v(xm, ym, TOWER[0][1] + 0.5f));
-        }
-        pennants = pn.build();
-
         // cadenas et cle
         Padlock.Style ps = new Padlock.Style();
         ps.shape = Padlock.Shape.DISC;
@@ -256,11 +265,11 @@ public final class Trophee extends Design {
         lock = new Padlock(ps);
         lock.build(detail);
         Mesh[] k = KeySmith.build(GOLD, GOLD, 0.5f, (kb, kg) -> {
-            // tete de cle : petite coupe d'or
-            kb.push().translate(0, 1.2f, 0).scale(0.55f);
+            // tete de cle : petite coupe d'or, posee sur la bague
+            kb.push().translate(0, 0.15f, 0).scale(0.55f);
             trophy(kb, GOLD, false);
             kb.pop();
-            kg.push().translate(0, 1.2f + 0.55f * (PLINTH_H + 7.7f), 0);
+            kg.push().translate(0, 0.15f + 0.55f * (PLINTH_H + 7.7f), 0);
             kg.torus(0.55f * RIM_R, 0.2f, 16, 4, 0, 360, Mat.WHITE);
             kg.pop();
         });
@@ -351,9 +360,9 @@ public final class Trophee extends Design {
         float gl = glowLevel(s);
         float aw = Seq.awaken(s);
         out.solid(p, site, gl);
-        out.solid(p, pennants, gl);
-        // LED : chenille doree, s'emballe a l'ouverture
-        for (int i = 0; i < ledAt.length; i++) {
+        out.translucent(p, treillis, 0xFFFFFF, 1f);
+        // LED : chenille doree a l'ouverture ; au repos, les ampoules allumees suffisent (28 halos de moins a chaque image)
+        for (int i = 0; s.active && i < ledAt.length; i++) {
             float wave = 0.5f + 0.5f * (float) Math.sin(s.time * (0.06f + 0.25f * aw) - i * 0.45f);
             float[] q = ledAt[i];
             out.billboard(p, Sprite.HALO, q[0], q[1] + 0.3f, q[2], 0.9f, 0, i % 2 == 0 ? GOLD_RGB : 0xFFFFFF, 0.2f + 0.35f * wave * wave);
@@ -378,7 +387,7 @@ public final class Trophee extends Design {
         p.push().translate(0, lidY, 0).rotY(25f * lo).rotX(-9f * Math.min(1, lo)).translate(0, 0, -RIM_R);
         out.solid(p, lid, gl);
         p.pop();
-        out.additive(p, cupGlow, GOLD_RGB, 0.06f + 0.16f * lo + 0.25f * Seq.stopFlash(s));
+        if (s.active) out.additive(p, cupGlow, GOLD_RGB, 0.06f + 0.16f * lo + 0.25f * Seq.stopFlash(s));
         p.pop();
         // vitrine
         float cl = caseLift(s);
@@ -386,7 +395,7 @@ public final class Trophee extends Design {
         if (fade > 0.01f) {
             p.push().translate(0, P1_TOP + cl, 0).rotY(0);
             out.solid(p, caseFrame, gl);
-            out.translucent(p, caseGlass, 0xD8F4FF, 0.14f * fade);
+            out.translucent(p, caseGlass, 0xD8F4FF, 0.09f * fade);
             p.pop();
         }
         // projecteurs orientes vers leur cible
@@ -412,8 +421,8 @@ public final class Trophee extends Design {
     protected void effects(CrateState s, Pose p, DrawList out) {
         if (s.item) return;
         float aw = Seq.awaken(s);
-        // faisceaux de projecteurs (cones) et taches au sol
-        for (int a = 0; a < 2; a++) {
+        // faisceaux de projecteurs (cones) et taches au sol : pendant l'ouverture seulement (au repos, des triangles gris au sol)
+        for (int a = 0; s.active && a < 2; a++) {
             for (int i = 0; i < 3; i++) {
                 float[] l = lampPos(a, i), t = beamTarget(s, a, i);
                 float[] d = Geo.sub(l, t);

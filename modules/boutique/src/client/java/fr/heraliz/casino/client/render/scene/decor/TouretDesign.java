@@ -9,16 +9,15 @@ import fr.heraliz.casino.client.render.scene.FxSink;
 import fr.heraliz.casino.client.render.scene.Pose;
 import fr.heraliz.casino.client.render.scene.Scene;
 import fr.heraliz.casino.client.render.scene.Sprite;
-import fr.heraliz.casino.client.render.scene.machines.Recup;
 
 import java.util.Random;
 
 import static fr.heraliz.casino.client.render.scene.decor.DecorAtlas.*;
 
 /**
- * Le Trou : touret de cable debout en guise de table de jeu. Flasques de contreplaque marquees au pochoir, restes de
- * cable autour du noyau ; dessus, des cartes jetees, des piles de jetons sales, un quart en fer, une bougie plantee
- * dans le goulot d'une bouteille (elle eclaire la table et coule).
+ * Touret de cable debout en guise de table de jeu : flasques de bois verni cerclees de laiton, restes de cable autour du
+ * noyau ; dessus, un petit tapis vert, des cartes, des piles de jetons, un quart en fer, une bougie plantee dans le goulot
+ * d'une bouteille (elle eclaire la table et coule).
  */
 public final class TouretDesign extends DecorDesign {
     static final float CX = 8, CZ = 8, TOP = 12.5f;
@@ -96,7 +95,7 @@ public final class TouretDesign extends DecorDesign {
 
     /** Pile de n jetons de la valeur k, un peu de travers. */
     private static void chipStack(MeshBuilder c, float x, float z, int k, int n) {
-        Mat face = Recup.chipFace(k), edge = Recup.chipEdge(k);
+        Mat face = chipFace(k), edge = chipEdge(k);
         for (int i = 0; i < n; i++) {
             c.push().translate(x + (i % 2) * 0.06f, TOP + i * 0.24f, z - (i % 3) * 0.05f).rotateY(i * 47 + k * 13);
             c.cylinder(0.78f, 0, 0.23f, 12, edge, null, face);
@@ -107,7 +106,7 @@ public final class TouretDesign extends DecorDesign {
     @Override
     protected void body(Pose p, DrawList out) {
         out.solid(p, body, 0);
-        out.sheet(Recup.SHEET);
+        out.sheet(CHIPS);
         out.solid(p, chips, 0);
         out.sheet(null);
     }

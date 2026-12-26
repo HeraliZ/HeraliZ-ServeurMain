@@ -13,16 +13,28 @@ public final class Eclairage {
     private Eclairage() {}
 
     private static float demande;
+    /** Réglettes allumées autour du joueur à ce tick : leur poids en tout, et la part de ce poids coupée à cet instant. */
+    private static float lampes, coupees;
 
     /** Pendant le tick du client : la plus forte demande du tick l'emporte. */
     public static void demander(float part) {
         if (part > demande) demande = Math.min(1.0F, part);
     }
 
+    /**
+     * Pendant le tick du client : une réglette allumée près du joueur, de poids {@code poids} (1 tout près, 0 au loin), coupée pour {@code part} (0 :
+     * elle éclaire). La lumière retirée est la part des réglettes coupées, pas la pire d'entre elles : dans un bâtiment qui en a dix, une qui saute ne
+     * laisse plus tout le monde dans le noir (24/12, poste de police de Bellerive : noir plus de la moitié du temps).
+     */
+    public static void lampe(float poids, float part) {
+        lampes += poids;
+        coupees += poids * part;
+    }
+
     /** Fin du tick du client : la demande du tick, remise à zéro pour le suivant. */
     public static float lire() {
-        float d = demande;
-        demande = 0.0F;
+        float d = Math.max(demande, coupees / Math.max(1.0F, lampes));
+        demande = lampes = coupees = 0.0F;
         return d;
     }
 }

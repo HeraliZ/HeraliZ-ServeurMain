@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/semi_remorque_couche_tracteur.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    0.08,
+    -5.14,
+    3.89
+   ],
+   "scale": [
+    0.167,
+    0.167,
+    0.167
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.78,
+    -1.07,
+    1.82
+   ],
+   "scale": [
+    0.071,
+    0.071,
+    0.071
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -3.6,
+    -2.17,
+    3.69
+   ],
+   "scale": [
+    0.144,
+    0.144,
+    0.144
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.04,
+    -3.58,
+    -0.5
+   ],
+   "scale": [
+    0.093,
+    0.093,
+    0.093
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.05,
+    -1.59,
+    3.76
+   ],
+   "scale": [
+    0.105,
+    0.105,
+    0.105
+   ]
+  }
+ }
+}

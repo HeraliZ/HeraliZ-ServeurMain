@@ -10,8 +10,7 @@ import fr.heraliz.casino.client.render.scene.Scene;
 import static fr.heraliz.casino.client.render.scene.decor.DecorAtlas.*;
 
 /**
- * Le Coffre : fauteuil club recupere dans un mess d'officiers. Cuir craquele, accoudoirs roules, rangs de clous de
- * laiton, petits pieds tournes ; une dechirure de l'accoudoir rafistolee au chatterton.
+ * Le Coffre : fauteuil club de cuir brun, accoudoirs roules, rangs de clous de laiton, petits pieds tournes.
  */
 public final class FauteuilDesign extends DecorDesign {
     private Mesh body = Mesh.EMPTY;
@@ -65,11 +64,6 @@ public final class FauteuilDesign extends DecorDesign {
             b.rivet(0.15f, 0.09f, POLISHED);
             b.pop();
         }
-        // dechirure rafistolee au chatterton sur l'accoudoir droit
-        b.push().translate(13.9f + 0.3f, 9.96f, 9.0f).rotateX(-90);
-        tape(b, TAPE, 0, 0, 0, 3.2f, 0.9f, 30);
-        tape(b, TAPE, 0, 0, 0.01f, 3.0f, 0.9f, -35);
-        b.pop();
         Occlusion.bake(b, 0.35f, 2.4f, 0.5f, 0f);
         body = b.build();
     }

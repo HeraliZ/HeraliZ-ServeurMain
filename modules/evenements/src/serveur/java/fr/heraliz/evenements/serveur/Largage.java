@@ -15,6 +15,7 @@ import fr.heralisz.utils.spawn.DepartServeur;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
@@ -106,6 +108,9 @@ final class Largage implements Evenement {
         @Nullable
         CompletableFuture<Optional<CompoundTag>> lecture;
         boolean ticket;
+        /** Contrôlé et bon, en attente de ceux tirés avant lui. */
+        @Nullable
+        BlockPos bon;
         long limiteMs;
 
         Candidat(int x, int z, long limiteMs) {
@@ -350,15 +355,18 @@ final class Largage implements Evenement {
     /**
      * Un pas de la recherche (au lancement, puis chaque seconde) : avance les candidats en cours (lecture du disque faite ?
      * tronçon chargé ?), contrôle ceux qui sont prêts, en tire de nouveaux. Rien n'est lu sur le disque par ce fil.
+     * 24/12 : le premier TIRÉ gagne, plus le premier lu. Un tronçon de neige, presque vide, se lit bien plus vite qu'une forêt ou une
+     * ville : à l'essai, 7 largages sur 16 tombaient en Arctique, pour 12 places bonnes sur 100.
      */
     private void chercher(MinecraftServer server) {
         ServerLevel level = server.overworld();
         long maintenant = System.currentTimeMillis();
+        boolean devant = false;   // un point tiré avant celui-ci n'est pas encore lu
         for (Iterator<Candidat> it = candidats.iterator(); it.hasNext(); ) {
             Candidat c = it.next();
-            boolean fini = false;
-            BlockPos p = null;
-            if (!c.ticket && c.lecture != null) {
+            boolean fini = c.bon != null;
+            BlockPos p = c.bon;
+            if (!fini && !c.ticket && c.lecture != null) {
                 if (c.lecture.isDone()) {
                     if (completSurDisque(c.lecture)) {
                         level.getChunkSource().addRegionTicket(TICKET, c.cp, 0, c.cp);
@@ -383,7 +391,14 @@ final class Largage implements Evenement {
                     fini = true;
                 }
             }
-            if (!fini) continue;
+            if (!fini) {
+                devant = true;
+                continue;
+            }
+            if (p != null && devant) {
+                c.bon = p;   // bon, mais pas son tour : ceux d'avant ont au plus ATTENTE_MS pour répondre
+                continue;
+            }
             it.remove();
             if (c.ticket) level.getChunkSource().removeRegionTicket(TICKET, c.cp, 0, c.cp);
             if (p != null) {
@@ -473,17 +488,39 @@ final class Largage implements Evenement {
     /**
      * Contrôle d'un point dont le tronçon est chargé (rien d'autre n'est chargé : tous les relevés sont dans ce tronçon) :
      * sol à ciel ouvert, ni eau, ni lave, ni feuillage, terrain à peu près plat sur 3 blocs autour (pas un bord de toit ni
-     * une falaise), loin des bases des clans. Null s'il ne passe pas.
+     * une falaise), ni arbre ni rocher modelé de la nouvelle île au-dessus ou contre la caisse (24/12), loin des bases des
+     * clans. Null s'il ne passe pas.
      */
     @Nullable
     private static BlockPos controler(ServerLevel level, int x, int z) {
         BlockPos haut = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
         if (haut.getY() <= level.getMinBuildHeight() + 2) return null;
         BlockState sol = level.getBlockState(haut.below());
-        if (!sol.getFluidState().isEmpty() || sol.is(BlockTags.LEAVES) || sol.isAir()) return null;
+        if (!sol.getFluidState().isEmpty() || sol.is(BlockTags.LEAVES) || sol.is(BlockTags.LOGS) || sol.isAir()) return null;   // ni cime, ni tronc
         if (!plat(level, haut)) return null;
+        if (modele(level, haut)) return null;
         if (procheDUneBase(level, haut)) return null;
         return haut;
+    }
+
+    /**
+     * Un arbre, un buisson ou un rocher modelé (blocs « arbre_… » de HeraliZ Décors) dans les colonnes de la caisse et à 3 blocs autour. La
+     * couronne d'un arbre n'arrête rien : la carte des hauteurs « qui bloquent » passe dessous, celle de la surface la voit.
+     */
+    private static boolean modele(ServerLevel level, BlockPos haut) {
+        for (int dx = -3; dx <= 3; dx += 3) {
+            for (int dz = -3; dz <= 3; dz += 3) {
+                int x = haut.getX() + dx, z = haut.getZ() + dz;
+                if (arbre(level, x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z)
+                        || arbre(level, x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean arbre(ServerLevel level, int x, int y, int z) {
+        ResourceLocation id = ForgeRegistries.BLOCKS.getKey(level.getBlockState(new BlockPos(x, y, z)).getBlock());
+        return id != null && id.getNamespace().equals("heraliz_decors") && id.getPath().startsWith("arbre_");
     }
 
     private static boolean plat(ServerLevel level, BlockPos haut) {

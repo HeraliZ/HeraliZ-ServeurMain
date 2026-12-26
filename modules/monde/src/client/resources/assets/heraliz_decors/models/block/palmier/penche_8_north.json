@@ -1,0 +1,14 @@
+{
+ "credit": "HeraliZ, props d'extérieur (modules/monde/outils/rue)",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/palmier/penche_8_north.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": false,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "heraliz_decors:block/palmier"
+ }
+}

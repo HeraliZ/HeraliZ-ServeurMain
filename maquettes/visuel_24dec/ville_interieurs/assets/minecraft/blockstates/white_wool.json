@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/white_wool"
+   },
+   {
+    "model": "heralisz_utils:block/ville/white_wool_2"
+   }
+  ]
+ }
+}

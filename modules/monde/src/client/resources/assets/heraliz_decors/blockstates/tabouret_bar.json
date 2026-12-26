@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles2/tabouret_bar"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles2/tabouret_bar",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles2/tabouret_bar",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles2/tabouret_bar",
+   "y": 270
+  }
+ }
+}

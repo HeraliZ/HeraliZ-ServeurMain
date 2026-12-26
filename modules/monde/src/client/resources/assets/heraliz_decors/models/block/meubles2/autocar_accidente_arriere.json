@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/autocar_accidente_arriere.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    1.43,
+    -4.36,
+    2.91
+   ],
+   "scale": [
+    0.147,
+    0.147,
+    0.147
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.99,
+    -0.99,
+    1.86
+   ],
+   "scale": [
+    0.063,
+    0.063,
+    0.063
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.0,
+    -2.01,
+    3.76
+   ],
+   "scale": [
+    0.127,
+    0.127,
+    0.127
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.8,
+    -2.89,
+    -0.58
+   ],
+   "scale": [
+    0.082,
+    0.082,
+    0.082
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.91,
+    -1.47,
+    2.97
+   ],
+   "scale": [
+    0.093,
+    0.093,
+    0.093
+   ]
+  }
+ }
+}

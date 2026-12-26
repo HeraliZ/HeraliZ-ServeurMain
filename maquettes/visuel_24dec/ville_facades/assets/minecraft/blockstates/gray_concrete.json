@@ -1,0 +1,66 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_1na"
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_1nb"
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_1ea",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_1eb",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_1sa",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_1sb",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_1wa",
+    "y": 270
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_1wb",
+    "y": 270
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2na"
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2nb"
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2ea",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2eb",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2sa",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2sb",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2wa",
+    "y": 270
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2wb",
+    "y": 270
+   }
+  ]
+ }
+}

@@ -8,9 +8,22 @@
     "BarreActionMixin",
     "CaseAcces",
     "CaseVideMixin",
+    "ClicGrosBlocMixin",
+    "CompteObjetMixin",
+    "ContoursUtilesMixin",
+    "CorpsVideMixin",
+    "EntitesTrieesMixin",
+    "EnvoisGroupesMixin",
+    "EtatNomAcces",
+    "InfobulleTexteMixin",
     "MesureBlocRenduMixin",
     "MesureEntiteRenduMixin",
-    "SurvolCaseMixin"
+    "NomsCarteMixin",
+    "NomsGroupesMixin",
+    "OmbresGroupeesMixin",
+    "SurvolCaseMixin",
+    "TamponAcces",
+    "TamponsAcces"
   ],
   "injectors": {
     "defaultRequire": 1

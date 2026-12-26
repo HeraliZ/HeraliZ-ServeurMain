@@ -36,7 +36,7 @@ public final class NetworkHandler {
     // 30 (31/10) : coffres par rareté dans la rangée des murs (état dans_mur des coffres) : même fabrication des deux côtés
     // 31 (02/11) : console admin retirée (5 paquets en moins, numéros décalés) : même fabrication des deux côtés
     // 32 (11/11) : plus de touche R pour tourner les objets posés (paquet C2SRotationObjet retiré) : même fabrication
-    private static final String PROTOCOL = "32";
+    private static final String PROTOCOL = "33";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation("crac", "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
     private NetworkHandler() {

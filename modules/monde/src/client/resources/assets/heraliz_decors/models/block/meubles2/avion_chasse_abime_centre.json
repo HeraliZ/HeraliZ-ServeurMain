@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/avion_chasse_abime_centre.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    0.5,
+    -4.13,
+    4.43
+   ],
+   "scale": [
+    0.149,
+    0.149,
+    0.149
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.64,
+    -0.58,
+    1.94
+   ],
+   "scale": [
+    0.064,
+    0.064,
+    0.064
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -3.31,
+    -1.18,
+    3.92
+   ],
+   "scale": [
+    0.129,
+    0.129,
+    0.129
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.28,
+    -3.39,
+    0.12
+   ],
+   "scale": [
+    0.083,
+    0.083,
+    0.083
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.32,
+    -0.86,
+    3.73
+   ],
+   "scale": [
+    0.094,
+    0.094,
+    0.094
+   ]
+  }
+ }
+}

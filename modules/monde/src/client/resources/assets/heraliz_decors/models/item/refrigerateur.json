@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/refrigerateur",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.176,
+    -2.982,
+    -1.121
+   ],
+   "scale": [
+    0.443,
+    0.443,
+    0.443
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.641,
+    0.061
+   ],
+   "scale": [
+    0.245,
+    0.245,
+    0.245
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -3.282,
+    -0.122
+   ],
+   "scale": [
+    0.49,
+    0.49,
+    0.49
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.145,
+    0.129,
+    -0.271
+   ],
+   "scale": [
+    0.274,
+    0.274,
+    0.274
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.145,
+    0.129,
+    -0.271
+   ],
+   "scale": [
+    0.274,
+    0.274,
+    0.274
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.179,
+    -0.261,
+    0.06
+   ],
+   "scale": [
+    0.337,
+    0.337,
+    0.337
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.179,
+    -0.261,
+    0.06
+   ],
+   "scale": [
+    0.337,
+    0.337,
+    0.337
+   ]
+  }
+ }
+}

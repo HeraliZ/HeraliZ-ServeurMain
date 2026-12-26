@@ -81,7 +81,7 @@ public final class ModItems {
     public static final RegistryObject<Item> CIBLE = ITEMS.register("cible_essai", () -> CIBLE_USINE.apply(new Item.Properties()));
 
     /**
-     * Onglet « HeraliZ Armurerie » : tenues completes NV1..NV23, combinaisons, pieces par niveau, puis la section des
+     * Onglet « HeraliZ Armurerie » : tenues completes (sans les tenues retirees), combinaisons, pieces par niveau, puis la section des
      * accessoires repris de HeralisZ Armor (masques a gaz, ghillies, brassards), et le mannequin.
      */
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("armory", () -> CreativeModeTab.builder()
@@ -93,10 +93,10 @@ public final class ModItems {
             .displayItems((params, out) -> {
                 // tenues completes NV1..NV23, puis les combinaisons, puis les pieces par niveau d'ensemble (ordre du
                 // catalogue dans un ensemble ; les casques thermiques a part se rangent a leur niveau)
-                SetCatalog.SETS.stream().filter(set -> set.kit() && !set.pieces().isEmpty()).sorted(Comparator.comparingInt(SetDef::level))
+                SetCatalog.SETS.stream().filter(set -> set.kit() && !SetDef.retiree(set.set()) && !set.pieces().isEmpty()).sorted(Comparator.comparingInt(SetDef::level))
                         .forEach(set -> out.accept(KITS.get(set.set()).get()));
                 SUITS.values().forEach(ro -> out.accept(ro.get()));
-                ArmorCatalog.PIECES.stream().filter(def -> def.tier() > 0).sorted(Comparator.comparingInt(def -> SetDef.sortKey(def.set())))
+                ArmorCatalog.PIECES.stream().filter(def -> def.tier() > 0 && !SetDef.retiree(def.set())).sorted(Comparator.comparingInt(def -> SetDef.sortKey(def.set())))
                         .forEach(def -> out.accept(PIECES.get(def.itemId()).get()));
                 GearCatalog.GEAR.stream().filter(g -> !g.event()).forEach(g -> out.accept(GEAR.get(g.id()).get()));
                 out.accept(MANNEQUIN.get());

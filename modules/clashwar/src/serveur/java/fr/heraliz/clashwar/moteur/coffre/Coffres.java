@@ -549,8 +549,9 @@ public final class Coffres {
     @Nullable
     public static Coffre.Refus refus(ServerPlayer p) {
         if (p.isDeadOrDying() || p.isRemoved()) return Coffre.Refus.MORT;
-        if (CombatTag.estTague(p)) return Coffre.Refus.COMBAT;
+        // à terre d'abord : un joueur à terre est aussi en combat, et c'est « à terre » qui lui explique (26/12)
         if (ATerre.aTerre(p)) return Coffre.Refus.A_TERRE;
+        if (CombatTag.estTague(p)) return Coffre.Refus.COMBAT;
         if (Coffre.aUnDepot(p.getUUID()) || occupe(p.getUUID())) return Coffre.Refus.DEPOT_EXISTANT;
         if (Coffre.dossier() == null) return Coffre.Refus.ERREUR;
         return null;
@@ -1017,7 +1018,7 @@ public final class Coffres {
         try {
             Inventory inv = p.getInventory();
             inv.load(t.getList("inventaire", Tag.TAG_COMPOUND));
-            inv.selected = Math.max(0, Math.min(8, t.getInt("selection")));
+            fr.heraliz.clashwar.moteur.kits.Distribution.tenir(p, Math.max(0, Math.min(8, t.getInt("selection"))));
             if (t.contains("curios")) ok = Compat.chargerCurios(p, t.getList("curios", Tag.TAG_COMPOUND));
             p.inventoryMenu.broadcastChanges();
         } catch (RuntimeException | LinkageError ex) {
@@ -1143,7 +1144,7 @@ public final class Coffres {
         // recharger
         Inventory inv = p.getInventory();
         inv.load(t.getList("inventaire", Tag.TAG_COMPOUND));
-        inv.selected = Math.max(0, Math.min(8, t.getInt("selection")));
+        fr.heraliz.clashwar.moteur.kits.Distribution.tenir(p, Math.max(0, Math.min(8, t.getInt("selection"))));
         boolean curiosOk = true;
         if (t.contains("curios")) {
             ListTag c = t.getList("curios", Tag.TAG_COMPOUND);

@@ -1,0 +1,170 @@
+{
+ "_lisez_moi": [
+  "Où passe le temps d'un vrai jeu au milieu de quarante bûcherons (24/12) : même forêt et mêmes bots que ci_arbres_quarante.json, relevé du fil de rendu (profil_cpu) sans couper, en coupant, puis après. Le Java est comparable chez un joueur ; les appels à la carte graphique sont exagérés sur la machine d'essai, qui n'en a pas."
+ ],
+ "options": {
+  "monde": "plat",
+  "banc": true,
+  "vue": 8,
+  "largeur": 1280
+ },
+ "depart": 200,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 11:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1600.5 -58.4 800.5 35 -4"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1600.5 -60 800.5 run bots foret 300"
+  },
+  {
+   "attendre": 400
+  },
+  {
+   "regard": [
+    35,
+    -4
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "bots bucherons attendre"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1600.5 -60 800.5 run bots lancer 40 40"
+  },
+  {
+   "attendre": 700
+  },
+  {
+   "regard": [
+    35,
+    -4
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "profil_cpu": "arbres_1_sans_couper",
+   "secondes": 15
+  },
+  {
+   "mesurer": "arbres_1_sans_couper",
+   "secondes": 16
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "bots etat"
+  },
+  {
+   "console": "bots bucherons couper"
+  },
+  {
+   "attendre": 400
+  },
+  {
+   "regard": [
+    35,
+    -4
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "profil_cpu": "arbres_2_en_coupant",
+   "secondes": 15
+  },
+  {
+   "mesurer": "arbres_2_en_coupant",
+   "secondes": 16
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "en_coupant"
+  },
+  {
+   "console": "bots etat"
+  },
+  {
+   "console": "bots bucherons attendre"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    35,
+    -4
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "profil_cpu": "arbres_3_apres",
+   "secondes": 15
+  },
+  {
+   "mesurer": "arbres_3_apres",
+   "secondes": 16
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "bots etat"
+  },
+  {
+   "console": "recolte info"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "fin": true
+  }
+ ]
+}

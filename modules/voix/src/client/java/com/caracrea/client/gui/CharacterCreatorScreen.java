@@ -1,7 +1,6 @@
 package com.caracrea.client.gui;
 
 import com.caracrea.character.Appearance;
-import com.caracrea.character.AppearanceRandomizer;
 import com.caracrea.character.Catalog;
 import com.caracrea.character.Option;
 import com.caracrea.character.Scar;
@@ -9,73 +8,92 @@ import com.caracrea.character.Swatch;
 import com.caracrea.character.Trait;
 import com.caracrea.client.CompositeSkins;
 import com.caracrea.client.gui.kit.Echelle;
+import com.caracrea.client.gui.kit.Pictos;
+import com.caracrea.client.gui.kit.SonsUi;
 import com.caracrea.client.gui.kit.Ui;
 import com.caracrea.network.CaraCreaNetwork;
 import com.caracrea.network.CaraCreaNetwork.SaveAppearance;
 import com.caracrea.paint.Colors;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import org.joml.Quaternionf;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+
+import com.caracrea.client.gui.Vignettes.Rond;
 
 import static com.caracrea.client.gui.CreatorUi.*;
 
 /**
- * The character creator (validated mock-up): numbered categories on the left with what is chosen in each, the character in
- * the middle (drag to turn, wheel to zoom), the choices of the category in a glass panel on the right, and the actions at the
- * bottom. Every change shows on the character within a frame or two; nothing is sent to the server until "Confirm".
+ * The character creator, the first screen of a new player: categories on the left with what is chosen in each, the character
+ * in the middle (drag to turn, wheel to zoom), the choices of the category in a glass panel on the right, and the actions at
+ * the bottom. Every change shows on the character within a frame or two; nothing is sent to the server until "Confirm".
  * Laid out on the 640 x 360 canvas of our full screens ({@link Echelle}).
- * <p>18/11 (owner's feedback: "no need for so much text, it's intuitive"): no subtitle under the title (the first-time
- * welcome stays; the categories move up under the title otherwise), no sentence under the category title in the panel
- * (content starts higher), no "drag / wheel" hint (turn buttons side by side), no "Enter" chip on Confirm, no keyboard
- * shortcuts row; the scar hint only says it shows on bare skin.
+ * <p>18/11 (owner's feedback: "no need for so much text, it's intuitive"): no subtitle (the first-time welcome stays), no
+ * sentence under the category title, no hints, no keyboard shortcuts row.
+ * <p>23/12 (charte des interfaces ; colonne de gauche minuscule et grise) : chaque catégorie a son pictogramme, son nom en
+ * grand et ce qui est choisi ; options et couleurs plus grandes ; bleu pour ce qui est choisi, or pour valider ; croix de
+ * fermeture à la place du bouton « Annuler » (jamais à la première connexion : il faut un personnage).
+ * <p>24/12 (« le rendre plus beau ») : le personnage se tient dans une clairière au petit matin ({@link Decor}), éclairé comme
+ * elle ({@link StudioRender}) ; les choix sont des images de ce personnage ({@link Vignettes}) au lieu de petits mots ; la vue
+ * s'approche et recule en douceur ; retour en arrière ; « Au hasard » donne toujours une tenue qui va ({@link Allures}).
  */
 public class CharacterCreatorScreen extends Screen {
-    private static final int CAT_W = 133;
-    private static final int CAT_H = 24;
-    private static final int PANEL_W = 178;
-    private static final float OPT_H = 18;
-    private static final float OPT_GAP = 3;
-    /** From the top of a section to its content (title capitals 10 px below the top). */
-    private static final float SECTION = 22;
-    private static final float SLIDER_H = 13.33F;
-    private static final float BAR_H = 18;
+    private static final int CAT_W = 146;
+    private static final int PANEL_W = 226;
+    private static final float OPT_H = 20;
+    private static final float OPT_GAP = 4;
+    /** From the top of a section to its content (middle of the title's capitals 9 px below the top). */
+    private static final float SECTION = 18;
+    private static final float SLIDER_H = 17;
+    /** Under the last section of the panel. */
+    private static final float BOTTOM_GAP = 6;
+    private static final float BAR_H = 20;
+    /** « Valider » : un peu plus haut que les autres boutons du bas. */
+    private static final float CONFIRM_H = 24;
+    /** Changements que « retour en arrière » peut défaire. */
+    private static final int HISTORY = 60;
 
     /** Groups of traits shown together, with where the camera looks. */
     enum Category {
-        BODY("body", 0.95F, 2.0F, Trait.SKIN_TONE),
-        FACE("face", 1.72F, 0.82F, Trait.NOSE_STYLE, Trait.MOUTH_STYLE, Trait.MOUTH_WIDTH, Trait.BROW_STYLE, Trait.FACIAL_HAIR, Trait.LIP_COLOR),
-        EYES("eyes", 1.74F, 0.66F, Trait.EYE_SHAPE, Trait.EYE_COLOR, Trait.EYE_SIZE, Trait.EYE_SPACING, Trait.EYE_HEIGHT, Trait.IRIS_SIZE),
-        HAIR("hair", 1.66F, 1.1F, Trait.HAIR_STYLE, Trait.HAIR_COLOR),
-        TOP("top", 0.95F, 2.0F, Trait.SHIRT_STYLE, Trait.SHIRT_COLOR, Trait.SHIRT_COLOR2),
-        BOTTOM("bottom", 0.55F, 1.3F, Trait.PANTS_STYLE, Trait.PANTS_COLOR),
-        SHOES("shoes", 0.2F, 0.8F, Trait.SHOES_STYLE, Trait.SHOES_COLOR),
-        DETAILS("details", 0.95F, 2.0F, Trait.MARKS, Trait.WEAR);
+        BODY("body", "CORPS", 0.95F, 2.0F, -18, 0, Trait.SKIN_TONE),
+        FACE("face", "VISAGE", 1.645F, 0.95F, -18, 0, Trait.NOSE_STYLE, Trait.MOUTH_STYLE, Trait.MOUTH_WIDTH, Trait.BROW_STYLE, Trait.FACIAL_HAIR, Trait.LIP_COLOR),
+        EYES("eyes", "OEIL", 1.655F, 0.84F, -14, 0, Trait.EYE_SHAPE, Trait.EYE_COLOR, Trait.EYE_SIZE, Trait.EYE_SPACING, Trait.EYE_HEIGHT, Trait.IRIS_SIZE),
+        HAIR("hair", "CHEVEUX", 1.66F, 1.06F, -28, 7, Trait.HAIR_STYLE, Trait.HAIR_COLOR),
+        TOP("top", "TSHIRT", 1.12F, 1.60F, -18, 0, Trait.SHIRT_STYLE, Trait.SHIRT_COLOR, Trait.SHIRT_COLOR2),
+        BOTTOM("bottom", "PANTALON", 0.55F, 1.26F, -22, 3, Trait.PANTS_STYLE, Trait.PANTS_COLOR),
+        SHOES("shoes", "CHAUSSURE", 0.27F, 1.0F, -34, 14, Trait.SHOES_STYLE, Trait.SHOES_COLOR),
+        DETAILS("details", "CICATRICE", 0.95F, 2.0F, -18, 0, Trait.MARKS, Trait.WEAR);
 
         final String id;
+        /** Pictogram of the HeraliZ core ({@link Pictos}). */
+        final String picto;
         /** Height (in blocks above the feet) the camera centres on. */
         final float focus;
         /** How much of the character fits in the stage, in blocks. */
         final float frame;
+        /** Side the character shows, and how far above the camera stands, in degrees (the player can still turn it). */
+        final float yaw, pitch;
         final Trait[] traits;
 
-        Category(String id, float focus, float frame, Trait... traits) {
+        Category(String id, String picto, float focus, float frame, float yaw, float pitch, Trait... traits) {
             this.id = id;
+            this.picto = picto;
             this.focus = focus;
             this.frame = frame;
+            this.yaw = yaw;
+            this.pitch = pitch;
             this.traits = traits;
         }
 
@@ -84,35 +102,89 @@ public class CharacterCreatorScreen extends Screen {
         }
     }
 
+    /** Une valeur qui rejoint sa cible en douceur : elle démarre et s'arrête sans à-coup, à la même allure à 30 ou 240 images par seconde. */
+    private static final class Eased {
+        float value;
+        float target;
+        private float speed;
+
+        Eased(float value) {
+            this.value = value;
+            this.target = value;
+        }
+
+        /** {@code seconds} : à peu près le temps pour faire les deux tiers du chemin. */
+        void update(float seconds, float dt) {
+            float w = 2 / seconds;
+            float x = w * dt;
+            float decay = 1 / (1 + x + 0.48F * x * x + 0.235F * x * x * x);
+            float gap = value - target;
+            float push = (speed + w * gap) * dt;
+            speed = (speed - w * push) * decay;
+            value = target + (gap + push) * decay;
+        }
+
+        void jump() {
+            value = target;
+            speed = 0;
+        }
+    }
+
     private final Appearance original;
     private final boolean firstTime;
     private final Random random = new Random();
     private Appearance current;
+    /** Les personnages d'avant, le plus récent en tête ({@link #undo}). */
+    private final Deque<Appearance> history = new ArrayDeque<>();
+    /** Le prochain changement ouvre une étape de l'historique : tout un glissement de souris n'en fait qu'une. */
+    private boolean newStep = true;
     private PreviewPlayer preview;
+    private Decor decor;
+    private Vignettes thumbnails;
+    /** Échelle et hauteur pour lesquelles les vignettes sont faites ; celles à refaire après un changement de taille, ou null. */
+    private String thumbnailsFor;
+    private String thumbnailsDue;
+    private long resizedAt;
+    /** La fenêtre a fini de changer de taille au bout de ce temps, en millisecondes. */
+    private static final long SETTLED = 200;
     private Category category = Category.BODY;
-    private final List<Row> rows = new ArrayList<>();
+    private List<Row> rows = new ArrayList<>();
+    /** La page « Haut » montre la seconde couleur. */
+    private boolean twoShown;
 
-    // Layout, in pixels of the canvas; px = one screen pixel (the thin borders of the mock-up).
+    // Layout, in pixels of the canvas; px = one screen pixel (the thin borders).
     private float px = 1 / 3F;
     private int margin;
     private int catX, catY;
+    /** Le mot de bienvenue de la première connexion, sur la largeur de la colonne. */
+    private List<FormattedCharSequence> welcome = List.of();
+    /** Height of a category, with the gap under it. */
+    private float catH;
     private int stageX, stageY, stageW, stageH;
     private float stageCX;
     private int panelX, panelY, panelW, panelH;
     private int contentX, contentY, contentW, contentH;
     private int barY;
-    private float randomW;
+    /** Widths of the two random buttons. */
+    private float randomW, allW;
+    /** Tallest panel that fits, and the shown height: the panel is as tall as its content, up to that. */
+    private int panelMax;
+    private float panelShown = -1;
+    /** Widths of the label and value columns of the sliders of the category: their tracks all start and end together. */
+    private float labelW, valueW;
+    /** Hauteur des vignettes de chaque page, de 0,75 à 1 : sur un écran moins haut, la page tient quand même sans défiler. */
+    private final float[] squeeze = new float[Category.values().length];
 
     // Camera of the preview, eased towards its targets.
-    private float yaw = -18;
-    private float yawTarget = -18;
-    private float pitch;
-    private float frame = 2.0F;
-    private float frameTarget = 2.0F;
-    private float focus = 0.95F;
-    private float focusTarget = 0.95F;
+    private final Eased yaw = new Eased(-18);
+    private final Eased frame = new Eased(2.0F);
+    private final Eased focus = new Eased(0.95F);
+    private final Eased pitch = new Eased(0);
     private float headTurn;
     private float headTilt;
+    /** Petit mouvement du personnage après un choix (il regarde ce qui change), de 1 à 0. */
+    private float gesture;
+    private Category gestureOf = Category.BODY;
     // Minecraft puts the cursor in the middle of the screen on opening, often over the
     // character: the head only starts following it once the mouse has really moved.
     private double openMouseX = Double.NaN;
@@ -121,6 +193,7 @@ public class CharacterCreatorScreen extends Screen {
     // Animations follow time, not frames, so they run at the same speed at any frame rate.
     private long lastFrame;
     private float step = 1;
+    private float time;
     private boolean dragging;
     private double lastDragX;
 
@@ -151,51 +224,131 @@ public class CharacterCreatorScreen extends Screen {
         if (preview == null && minecraft.level != null) {
             preview = new PreviewPlayer(minecraft.level, current);
         }
-        margin = Mth.clamp(Math.round(width * 0.05F), 16, 32);
-        barY = height - 44;
+        if (decor == null) {
+            decor = new Decor();
+        }
+        margin = Mth.clamp(Math.round(width * 0.035F), 14, 28);
+        barY = height - 46;
         catX = margin;
-        // 18/11 : sans sous-titre (hors première connexion), les catégories montent sous le titre
-        catY = firstTime ? 79 : 52;
+        welcome = firstTime ? font.split(Ui.tr(TEXT_9, "caracrea.screen.first_time"), CAT_W + 18) : List.of();
+        catY = firstTime ? 43 + 10 * welcome.size() : 38;
+        catH = Math.min(32, (barY - 8 - catY) / (float) Category.values().length);
         panelW = PANEL_W;
         panelX = width - margin - panelW;
-        panelY = 22;
-        panelH = barY - 10 - panelY;
+        panelY = 14;
+        panelMax = barY - 8 - panelY;
         stageX = catX + CAT_W + 4;
         stageW = panelX - 4 - stageX;
-        stageY = 64;
+        stageY = 26;
         stageH = barY - stageY;
         stageCX = stageX + stageW / 2F;
-        contentX = panelX + 10;
-        contentW = panelW - 21;
-        // 18/11 : en-tête du panneau sans la phrase de la catégorie : le titre seul, le contenu monte
-        contentY = panelY + 26;
-        contentH = panelY + panelH - 1 - contentY;
+        contentX = panelX + 12;
+        contentW = panelW - 26;
+        contentY = panelY + 7;
         // The Random button keeps one width whatever the category.
-        randomW = 110;
+        randomW = 0;
         for (Category c : Category.values()) {
-            randomW = Math.max(randomW, 11.33F + capsWidth(font, randomLabel(c), BOUTON_BOLD, 0.85F) + 12);
+            randomW = Math.max(randomW, capsWidth(font, randomLabel(c), TEXT_BOLD, 0.7F) + 30);
         }
-        randomW = Math.min(randomW, 128);
+        allW = capsWidth(font, tr("caracrea.screen.random_all"), TEXT_BOLD, 0.7F) + 30;
+        for (Category c : Category.values()) {
+            squeeze[c.ordinal()] = 1;
+            float all = 0, images = 0;
+            for (Row row : rowsOf(c, true)) {
+                all += row.height();
+                images += row instanceof ImageRow r ? r.imagesHeight() : 0;
+            }
+            float over = all + BOTTOM_GAP - (panelMax - (contentY - panelY) - 1);
+            if (over > 0 && images > 0) {
+                squeeze[c.ordinal()] = Mth.clamp(1 - over / images, 0.75F, 1);
+            }
+        }
+        String wanted = px + " " + height;
+        if (thumbnails == null) {
+            makeThumbnails(wanted);
+        } else {
+            // fenêtre agrandie en tirant son bord : une nouvelle taille à chaque image. Celles d'avant s'étirent, et les bonnes
+            // ne sont refaites qu'une fois, quand la taille ne bouge plus (voir render)
+            thumbnailsDue = wanted.equals(thumbnailsFor) ? null : wanted;
+            resizedAt = Util.getMillis();
+        }
         setCategory(category, true);
+    }
+
+    private void makeThumbnails(String wanted) {
+        closeThumbnails();
+        thumbnails = new Vignettes(1 / px, new Vignettes.Taille() {
+            @Override
+            public float largeur(Vue vue) {
+                return imageW(vue);
+            }
+
+            @Override
+            public float hauteur(Vue vue) {
+                return imageH(vue);
+            }
+        });
+        thumbnailsFor = wanted;
+        thumbnailsDue = null;
+    }
+
+    private float imageW(Vue vue) {
+        return (contentW - (vue.colonnes - 1) * OPT_GAP) / vue.colonnes;
+    }
+
+    private float imageH(Vue vue) {
+        for (Category c : Category.values()) {
+            for (Trait trait : c.traits) {
+                if (trait == vue.trait) {
+                    return Mth.floor(vue.hauteur * squeeze[c.ordinal()]);
+                }
+            }
+        }
+        return vue.hauteur;
     }
 
     private void setCategory(Category category, boolean instant) {
         boolean changed = this.category != category;
         this.category = category;
-        focusTarget = category.focus;
-        frameTarget = category.frame;
+        focus.target = category.focus;
+        frame.target = category.frame;
         if (instant) {
-            focus = focusTarget;
-            frame = frameTarget;
+            focus.jump();
+            frame.jump();
+        }
+        if (changed) {
+            contentFade = 0;
+            // chaque page a son angle ; et un personnage tourné de dos revient de face : on choisit un visage en le voyant
+            faceFront();
+            pitch.target = category.pitch;
         }
         if (changed || instant) {
             scroll = 0;
             scrollTarget = 0;
-            if (changed) {
-                contentFade = 0;
-            }
         }
-        rows.clear();
+        rebuild();
+    }
+
+    /** Tourne le personnage vers l'angle de la page, par le plus court chemin. */
+    private void faceFront() {
+        yaw.target = Math.round((yaw.target - category.yaw) / 360F) * 360F + category.yaw;
+    }
+
+    /** Les lignes de la page : elles changent avec le choix (la seconde couleur seulement pour un haut qui en a deux). */
+    private void rebuild() {
+        labelW = 50;
+        valueW = 30;
+        twoShown = twoColours();
+        rows = rowsOf(category, twoShown);
+        relayoutContent();
+        if (thumbnails != null) {
+            thumbnails.montrer(current, category.traits);
+        }
+    }
+
+    /** {@code two}: with the second colour of the tops. */
+    private List<Row> rowsOf(Category category, boolean two) {
+        List<Row> rows = new ArrayList<>();
         // Scars first on their page: placing them is the main thing there.
         if (category == Category.DETAILS) {
             rows.add(new ScarRow());
@@ -209,25 +362,51 @@ public class CharacterCreatorScreen extends Screen {
             } else if (trait.kind() == Trait.Kind.FLAGS) {
                 rows.add(new ToggleRow(trait));
             } else if (Catalog.isColor(trait)) {
-                rows.add(new SwatchRow(trait));
+                if (trait != Trait.SHIRT_COLOR2 || two) {
+                    // Alone on its page (skin tone): bigger swatches.
+                    rows.add(new SwatchRow(trait, category.traits.length == 1));
+                }
             } else {
-                rows.add(new ChipRow(trait));
+                rows.add(new ImageRow(trait));
             }
             previous = trait;
         }
-        relayoutContent();
+        return rows;
+    }
+
+    /** Les hauts qui se voient en deux couleurs ({@code LimbPainter}). */
+    private boolean twoColours() {
+        return switch (Catalog.optionId(current, Trait.SHIRT_STYLE)) {
+            case "flannel", "jacket", "striped", "camo" -> true;
+            default -> false;
+        };
     }
 
     private void relayoutContent() {
-        contentHeight = 12;
+        contentHeight = BOTTOM_GAP;
         for (Row row : rows) {
             contentHeight += row.height();
         }
         scrollTarget = Mth.clamp(scrollTarget, 0, maxScroll());
+        if (panelShown < 0) {
+            panelShown = panelTarget();
+        }
+        sizePanel();
+    }
+
+    /** Height of the panel for the current content: content, and the border at the bottom. */
+    private float panelTarget() {
+        return Math.min(panelMax, contentY - panelY + contentHeight + 1);
+    }
+
+    private void sizePanel() {
+        panelH = Math.round(Math.min(panelShown, panelMax));
+        contentH = panelY + panelH - 1 - contentY;
     }
 
     private float maxScroll() {
-        return Math.max(0, contentHeight - contentH);
+        float over = contentHeight - (panelY + panelMax - 1 - contentY);
+        return over < 1 ? 0 : over;
     }
 
     // ------------------------------------------------------------------ state
@@ -238,36 +417,77 @@ public class CharacterCreatorScreen extends Screen {
 
     private void set(Appearance appearance) {
         if (!appearance.equals(current)) {
-            current = appearance;
-            if (preview != null) {
-                preview.setAppearance(appearance);
+            if (newStep) {
+                newStep = false;
+                history.push(current);
+                if (history.size() > HISTORY) {
+                    history.removeLast();
+                }
             }
+            show(appearance);
+        }
+    }
+
+    private void show(Appearance appearance) {
+        current = appearance;
+        if (preview != null) {
+            preview.setAppearance(appearance);
+        }
+        gesture = 1;
+        gestureOf = category;
+        if (category == Category.TOP && twoColours() != twoShown) {
+            rebuild();
+        } else {
             relayoutContent();
+            if (thumbnails != null) {
+                thumbnails.montrer(current, category.traits);
+            }
+        }
+    }
+
+    /** Le personnage d'avant le dernier changement. */
+    private void undo() {
+        if (!history.isEmpty()) {
+            SonsUi.clic(0.5F);
+            show(history.pop());
         }
     }
 
     /** New random values for the current category only: the rest of the character stays as it is. */
     private void randomizeCategory() {
-        Appearance sample = AppearanceRandomizer.random(random, current.bodyType());
-        Appearance next = current;
-        for (Trait trait : category.traits) {
-            next = next.with(trait, sample.get(trait));
-        }
-        set(next);
+        randomize(category);
     }
 
     /** A whole new character of the same body type; placed scars are kept. */
     private void randomizeAll() {
-        Appearance next = AppearanceRandomizer.random(random, current.bodyType());
-        for (int i = 0; i < Scar.COUNT; i++) {
-            for (Trait trait : Scar.traits(i)) {
-                next = next.with(trait, current.get(trait));
-            }
+        randomize(null);
+    }
+
+    private void randomize(Category c) {
+        newStep = true;
+        Appearance next = current;
+        // un autre personnage à chaque appui, jamais « rien ne se passe »
+        for (int i = 0; i < 8 && next.equals(current); i++) {
+            next = c == null ? Allures.tout(random, current) : switch (c) {
+                case BODY -> Allures.corps(random, current);
+                case FACE -> Allures.visage(random, current);
+                case EYES -> Allures.yeux(random, current);
+                case HAIR -> Allures.cheveux(random, current);
+                case TOP -> Allures.haut(random, current);
+                case BOTTOM -> Allures.bas(random, current);
+                case SHOES -> Allures.chaussures(random, current);
+                case DETAILS -> Allures.details(random, current);
+            };
         }
         set(next);
+        newStep = true;
+        if (Math.abs(Mth.wrapDegrees(yaw.target)) > 100) {
+            faceFront();                               // tourné de dos : le nouveau venu se montre
+        }
     }
 
     private void confirm() {
+        SonsUi.clic(0.8F);
         CaraCreaNetwork.CHANNEL.sendToServer(new SaveAppearance(current));
         close();
     }
@@ -278,16 +498,29 @@ public class CharacterCreatorScreen extends Screen {
     }
 
     private void close() {
-        disposePreview();
+        dispose();
         if (minecraft != null) {
             minecraft.setScreen(null);
         }
     }
 
-    private void disposePreview() {
+    private void dispose() {
         if (preview != null) {
             preview.dispose();
             preview = null;
+        }
+        if (decor != null) {
+            decor.fermer();
+            decor = null;
+        }
+        closeThumbnails();
+    }
+
+    private void closeThumbnails() {
+        if (thumbnails != null) {
+            thumbnails.fermer();
+            thumbnails = null;
+            thumbnailsFor = null;
         }
     }
 
@@ -300,7 +533,7 @@ public class CharacterCreatorScreen extends Screen {
 
     @Override
     public void removed() {
-        disposePreview();
+        dispose();
         Echelle.restaurer();
     }
 
@@ -349,47 +582,51 @@ public class CharacterCreatorScreen extends Screen {
         long now = System.nanoTime();
         step = lastFrame == 0 ? 1 : Mth.clamp((now - lastFrame) / 16_666_667F, 0.05F, 6);
         lastFrame = now;
-        yaw += (yawTarget - yaw) * ease(0.25F);
-        frame += (frameTarget - frame) * ease(0.2F);
-        focus += (focusTarget - focus) * ease(0.2F);
+        float dt = step / 60;
+        time += dt;
+        yaw.update(0.24F, dt);
+        pitch.update(0.30F, dt);
+        frame.update(0.34F, dt);
+        focus.update(0.34F, dt);
+        gesture = Math.max(0, gesture - dt / 1.1F);
         scroll += (scrollTarget - scroll) * ease(0.4F);
         contentFade = Math.min(1, contentFade + 0.12F * step);
-
-        renderBackdrop(g);
-        renderStage(g, mouseX, mouseY);
-        renderHeader(g);
-        renderCategories(g, mouseX, mouseY);
-        renderPanel(g, mouseX, mouseY);
-        renderBar(g, mouseX, mouseY);
-        if (tooltip != null) {
-            Ui.tooltip(g, font, List.of(Ui.lit(tooltip, Ui.SMALL)), mouseX, mouseY, ACCENT);
+        panelShown += (panelTarget() - panelShown) * ease(0.35F);
+        sizePanel();
+        if (decor == null || thumbnails == null) {
+            return;                                    // l'écran vient d'être fermé
         }
+        if (thumbnailsDue != null && Util.getMillis() - resizedAt >= SETTLED) {
+            makeThumbnails(thumbnailsDue);
+            thumbnails.montrer(current, category.traits);
+        }
+        decor.avancer(step);
+        thumbnails.recevoir(step);
+        grouper(g, () -> {
+            renderStage(g, mouseX, mouseY, partialTick);
+            renderVeil(g);
+            renderHeader(g, mouseX, mouseY);
+            renderCategories(g, mouseX, mouseY);
+            renderPanel(g, mouseX, mouseY);
+            renderBar(g, mouseX, mouseY);
+            if (tooltip != null) {
+                Ui.tooltip(g, font, List.of(Ui.lit(tooltip, Ui.SMALL)), mouseX, mouseY, SELECT);
+            }
+        });
     }
 
-    /** The world stays visible behind a dark veil (darker at the sides, where the text is) and a soft vignette. */
-    private void renderBackdrop(GuiGraphics g) {
-        float[] at = {0, 0.24F, 0.46F, 0.62F, 1};
-        int[] alpha = {235, 209, 153, 173, 230};
-        for (int i = 0; i < at.length - 1; i++) {
-            gradientH(g, width * at[i], 0, width * at[i + 1], height, a(NIGHT, alpha[i]), a(NIGHT, alpha[i + 1]));
-        }
-        gradientV(g, 0, 0, width, height * 0.3F, a(0, 90), a(0, 0));
-        gradientV(g, 0, height * 0.6F, width, height, a(0, 0), a(0, 120));
-    }
-
-    private void renderStage(GuiGraphics g, int mouseX, int mouseY) {
+    /** Le décor, puis le personnage dedans. */
+    private void renderStage(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         // Fit the framed part of the character to the stage, in height and in width.
-        float fit = Math.min((stageH - 8) / frame, (stageW - 16) / Math.min(frame, 1.05F));
-        int scale = Math.max(12, Math.round(fit));
-        int cx = Math.round(stageCX);
-        int feetY = Math.round(stageY + stageH / 2F + focus * scale);
-        // A faint red light behind the character, and its shadow on the floor.
-        glow(g, stageCX, stageY + stageH * 0.47F, Math.min(stageW * 0.36F, 95), stageH * 0.46F, a(ACCENT, 26));
-        if (feetY < stageY + stageH + scale / 4) {
-            glow(g, cx, feetY, scale * 0.62F, Math.max(2, scale * 0.075F), a(0, 150));
+        float shown = frame.value;
+        float scale = Math.max(12, Math.min((stageH - 8) / shown, (stageW - 16) / Mth.clamp(shown * 0.72F, 0.5F, 1.05F)));
+        float full = Math.min((stageH - 8) / 2.0F, (stageW - 16) / 1.05F);
+        float middle = stageY + stageH / 2F;
+        float feetY = middle + focus.value * scale;
+        decor.fond(g, width, height, stageCX, middle, scale / full, focus.value, pitch.value);
+        if (feetY < height + scale / 4) {
+            decor.ombre(g, stageCX, feetY, scale);
         }
-        int clipBottom = stageY + stageH + 2;
-        g.enableScissor(stageX, 0, panelX + 2, clipBottom);
         if (preview != null && CompositeSkins.isPainted(preview.getUUID())) {
             // The character looks at you; the head glances at the mouse only while it is over
             // the stage, a little, and less when the camera is close to the face.
@@ -402,91 +639,114 @@ public class CharacterCreatorScreen extends Screen {
                 mouseMovedSinceOpen = true;
             }
             if (mouseMovedSinceOpen && inside(mouseX, mouseY, stageX, stageY, stageW, stageH) && !dragging) {
-                float reach = Mth.clamp((frame - 0.6F) / 1.6F, 0.25F, 1);
+                float reach = Mth.clamp((shown - 0.6F) / 1.6F, 0.25F, 1);
                 float headY = feetY - 1.75F * scale;
-                turnTarget = Mth.clamp((float) Math.atan((cx - mouseX) / 80F) * 24, -12, 12) * reach;
+                turnTarget = Mth.clamp((float) Math.atan((stageCX - mouseX) / 80F) * 24, -12, 12) * reach;
                 tiltTarget = Mth.clamp((float) Math.atan((mouseY - headY) / 80F) * 10, -4, 7) * reach;
+            }
+            // il regarde ce qui vient de changer, puis revient ; pour les cheveux, il tourne un peu la tête
+            float glance = gesture > 0 ? Mth.sin((float) Math.PI * Mth.clamp((1 - gesture) * 1.15F, 0, 1)) : 0;
+            switch (gestureOf) {
+                case TOP -> tiltTarget += 15 * glance;
+                case BOTTOM, SHOES -> tiltTarget += 24 * glance;
+                case HAIR -> turnTarget += 16 * Mth.sin((1 - gesture) * 2 * (float) Math.PI) * (gesture > 0 ? 1 : 0);
+                default -> {
+                }
             }
             headTurn += (turnTarget - headTurn) * ease(0.15F);
             headTilt += (tiltTarget - headTilt) * ease(0.15F);
-            float bodyYaw = 180 + yaw;
-            preview.face(bodyYaw, bodyYaw + headTurn, headTilt);
-            Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI);
-            Quaternionf camera = new Quaternionf().rotateX((float) Math.toRadians(pitch));
-            pose.mul(camera);
-            InventoryScreen.renderEntityInInventory(g, cx, feetY, scale, pose, camera, preview);
+            // il respire, et son poids passe doucement d'une jambe à l'autre
+            float breath = 1 + 0.0032F * Mth.sin(time * 1.55F);
+            float bodyYaw = 180 + yaw.value + 0.8F * Mth.sin(time * 0.43F);
+            preview.face(bodyYaw, bodyYaw + headTurn + 1.3F * Mth.sin(time * 0.61F + 1), headTilt + 0.7F * Mth.sin(time * 0.52F));
+            StudioRender.dessiner(g, preview, stageCX, feetY, scale, breath, pitch.value, partialTick);
         }
-        g.disableScissor();
-        // Close-ups: the body fades into a dark band at the bottom, and into the dark left side, instead of being cut.
-        float below = Mth.clamp((feetY - clipBottom) / 24F, 0, 1);
+        decor.poussieres(g, width, height, stageCX, true);
+        // Vu de près, le corps se perd dans l'ombre du bas au lieu d'être coupé net.
+        float below = Mth.clamp((feetY - barY) / 60F, 0, 1);
         if (below > 0) {
-            gradientV(g, 0, clipBottom - 42, width, clipBottom, a(NIGHT, 0), a(NIGHT, 225 * below));
-            gradientV(g, 0, clipBottom, width, clipBottom + 18, a(NIGHT, 225 * below), a(NIGHT, 0));
-        }
-        float side = Mth.clamp((scale * 0.5F - (stageCX - stageX) + 6) / 12F, 0, 1);
-        if (side > 0) {
-            gradientH(g, stageX, 0, stageX + 26, clipBottom, a(NIGHT, 215 * side), a(NIGHT, 0));
+            gradientV(g, 0, barY - 62, width, barY + 4, a(NIGHT, 0), a(NIGHT, 190 * below));
+            rect(g, 0, barY + 4, width, height, a(NIGHT, 190 * below));
         }
     }
 
-    private void renderHeader(GuiGraphics g) {
-        float capTop = 24.33F;
+    /** Les bords s'assombrissent sous les panneaux et les textes ; le milieu garde toute sa lumière. */
+    private void renderVeil(GuiGraphics g) {
+        gradientH(g, 0, 0, stageX - 10, height, a(NIGHT, 165), a(NIGHT, 110));
+        gradientH(g, stageX - 10, 0, stageX + 46, height, a(NIGHT, 110), a(NIGHT, 0));
+        gradientH(g, panelX - 50, 0, panelX + 6, height, a(NIGHT, 0), a(NIGHT, 100));
+        gradientH(g, panelX + 6, 0, width, height, a(NIGHT, 100), a(NIGHT, 150));
+        coin(g, 0, 0, stageX + 110, 80, a(NIGHT, 170));
+        gradientV(g, 0, barY - 26, width, height, a(NIGHT, 0), a(NIGHT, 175));
+    }
+
+    private void renderHeader(GuiGraphics g, int mouseX, int mouseY) {
+        Ui.titre(g, font, title.getString(), margin, 12);
         if (firstTime) {
-            String chip = tr("caracrea.screen.first_chip");
-            float w = capsWidth(font, chip, MINI, 0.56F) + 6;
-            rect(g, margin, 22, margin + w, 30, a(ACCENT, 34));
-            border(g, margin, 22, w, 8, px, a(ACCENT, 90));
-            caps(g, font, chip, MINI, margin + 3, 26 - 4.21F, 0.56F, a(mix(ACCENT, WHITE, 0.3F), 255));
-            capTop = 42.67F;
+            // 18/11 (retour du propriétaire : pas de phrase d'explication) : le mot de bienvenue de la première connexion seulement
+            float y = 33;
+            for (FormattedCharSequence line : welcome) {
+                line(g, font, line, TEXT_9, margin, y, a(LIGHT, 255));
+                y += 10;
+            }
+        } else {
+            Ui.croix(g, font, crossX(), CROSS_Y, Ui.surCroix(mouseX, mouseY, crossX(), CROSS_Y));
         }
-        caps(g, font, title.getString(), TITLE, margin, capTop - 4.44F, 1.135F, 1.93F, a(LIGHT, 255));
-        // 18/11 (retour du propriétaire : pas de phrase d'explication) : le mot de bienvenue de la première connexion
-        // seulement, plus de « Choisis ton apparence : elle sera la même pour tout le monde »
-        if (firstTime) {
-            Component line = Component.translatable("caracrea.screen.first_time");
-            text(g, font, Ui.in(line, TEXT), margin, capTop + 17.33F - 2.95F, 1.1F, a(WELCOME, 255));
-        }
+    }
+
+    /** La croix, dans le coin de l'écran, à côté du panneau. */
+    private static final int CROSS_Y = 4;
+
+    private int crossX() {
+        return width - Ui.CROIX - 4;
     }
 
     private void renderCategories(GuiGraphics g, int mouseX, int mouseY) {
         Category[] all = Category.values();
-        float target = catY + category.ordinal() * CAT_H;
-        tabY = tabY < 0 ? target : tabY + (target - tabY) * ease(0.3F);
-        // The selection slides from one category to the next.
-        float sy = tabY;
-        gradientH(g, catX, sy, catX + CAT_W * 0.75F, sy + CAT_H, a(ACCENT, 51), a(ACCENT, 10));
-        gradientH(g, catX + CAT_W * 0.75F, sy, catX + CAT_W, sy + CAT_H, a(ACCENT, 10), a(ACCENT, 0));
-        border(g, catX, sy, CAT_W, CAT_H, px, a(ACCENT, 92));
-        rect(g, catX, sy + 4, catX + 1.33F, sy + CAT_H - 4, a(ACCENT, 255));
+        float h = catH - 3;
         for (int i = 0; i < all.length; i++) {
-            float y = catY + i * CAT_H;
-            boolean selected = all[i] == category;
-            float h = hover("cat" + i, !selected && inside(mouseX, mouseY, catX, y, CAT_W, CAT_H));
-            if (h > 0.01F) {
-                rect(g, catX, y, catX + CAT_W, y + CAT_H, a(WHITE, 9 * h));
+            float y = catY + i * catH;
+            float over = hover("cat" + i, all[i] != category && inside(mouseX, mouseY, catX, y, CAT_W, catH));
+            rect(g, catX, y, catX + CAT_W, y + h, a(mix(GLASS, WHITE, 0.09F * over), 196));
+            border(g, catX, y, CAT_W, h, px, a(WHITE, 26 + 60 * over));
+        }
+        // The selection slides from one category to the next.
+        float target = catY + category.ordinal() * catH;
+        tabY = tabY < 0 ? target : tabY + (target - tabY) * ease(0.3F);
+        gradientH(g, catX, tabY, catX + CAT_W, tabY + h, a(SELECT, 225), a(SELECT, 120));
+        border(g, catX, tabY, CAT_W, h, px, a(SELECT_EDGE, 220));
+        rect(g, catX, tabY, catX + 2, tabY + h, a(SELECT_EDGE, 255));
+        // Les couleurs choisies, en pastilles : elles se voient, elles ne se lisent pas.
+        thumbnails.commencer(g);
+        for (int i = 0; i < all.length; i++) {
+            float x = catX + CAT_W - 11, cy = catY + i * catH + h / 2;
+            for (int color : colours(all[i])) {
+                thumbnails.rond(g, Rond.POINT, Vignettes.DISQUE, x, cy, 1, a(color, 255));
+                thumbnails.rond(g, Rond.POINT, Vignettes.BORD, x, cy, 1, a(WHITE, 150));
+                x -= 11.5F;
             }
-            caps(g, font, String.format(Locale.ROOT, "%02d", i + 1), MINI_BOLD, catX + 6.67F, y + 7.79F, 0.5F,
-                    a(selected ? PINK : mix(FAINT, MUTED, h), 255));
-            caps(g, font, all[i].title().getString(), BOLD_9, catX + 21.33F, y + 2.28F, 1.05F, a(selected ? WHITE : mix(OPTION, WHITE, h), 255));
-            String value = Ui.ellipsis(font, summary(all[i]), MINI, CAT_W - 27);
-            text(g, font, lit(value, MINI), catX + 21.33F, y + 13.24F, a(selected ? BUTTON : mix(MUTED, OPTION, h), 255));
+        }
+        thumbnails.finir();
+        for (int i = 0; i < all.length; i++) {
+            Pictos.dessiner(g, all[i].picto, catX + 8, catY + i * catH + h / 2 - 8, 16, a(all[i] == category ? WHITE : OPTION, 255));
+        }
+        for (int i = 0; i < all.length; i++) {
+            text(g, font, all[i].title().getString(), NAME, catX + 32, catY + i * catH + h / 2 - 5.6F, a(WHITE, 255), LEFT);
+        }
+        for (int i = 0; i < all.length; i++) {
+            int room = CAT_W - 38 - (colours(all[i]).length == 0 ? 0 : 6 + 11 * colours(all[i]).length);
+            text(g, font, Ui.ellipsis(font, summary(all[i]), TEXT_9, room), TEXT_9, catX + 32, catY + i * catH + h / 2 + 6.4F,
+                    a(all[i] == category ? LIGHT : MUTED, 255), LEFT);
         }
     }
 
     private void renderPanel(GuiGraphics g, int mouseX, int mouseY) {
-        glass(g, panelX, panelY, panelW, panelH, px);
-        // Red line at the top, fading at both ends.
-        float mid = panelX + panelW / 2F;
-        gradientH(g, panelX + 10, panelY, mid, panelY + 2 * px, a(ACCENT, 0), a(ACCENT, 255));
-        gradientH(g, mid, panelY, panelX + panelW - 10, panelY + 2 * px, a(ACCENT, 255), a(ACCENT, 0));
-        caps(g, font, category.title().getString(), TITLE, contentX, panelY + 7.8F, 1.6F, a(WHITE, 255));
-        // 18/11 : plus de phrase sous le titre de la catégorie (« Teint de peau. »…) : le filet remonte sous le titre
-        rect(g, contentX, contentY - 0.33F, contentX + contentW + 1, contentY - 0.33F + px, a(WHITE, 23));
+        Ui.glass(g, panelX, panelY, panelW, panelH, 218);
 
         boolean inContent = inside(mouseX, mouseY, contentX - 4, contentY, contentW + 8, contentH);
         int mx = inContent ? mouseX : -10000;
         int my = inContent ? mouseY : -10000;
-        g.enableScissor(contentX - 6, contentY, contentX + contentW + 6, contentY + contentH);
+        g.enableScissor(contentX - 6, contentY - 1, contentX + contentW + 6, contentY + contentH);
         float y = contentY - scroll + (1 - contentFade) * 8;
         for (Row row : rows) {
             float h = row.height();
@@ -499,15 +759,16 @@ public class CharacterCreatorScreen extends Screen {
         // Fades where the content goes on, and a thin scrollbar.
         float max = maxScroll();
         if (scroll > 1) {
-            gradientV(g, panelX + px, contentY, panelX + panelW - px, contentY + 8, a(GLASS, 200), a(GLASS, 0));
+            gradientV(g, panelX + 2, contentY - 1, panelX + panelW - 2, contentY + 8, a(GLASS, 220), a(GLASS, 0));
         }
         if (max > 0) {
             if (scroll < max - 1) {
-                gradientV(g, panelX + px, panelY + panelH - 23, panelX + panelW - px, panelY + panelH - px, a(GLASS, 0), a(GLASS, 242));
+                gradientV(g, panelX + 2, panelY + panelH - 23, panelX + panelW - 2, panelY + panelH - 2, a(GLASS, 0), a(GLASS, 242));
             }
             float thumbH = Math.max(14, contentH * contentH / contentHeight);
-            float thumbY = contentY + (contentH - thumbH) * scroll / max;
-            rect(g, panelX + panelW - 5, thumbY, panelX + panelW - 4, thumbY + thumbH, a(WHITE, 56));
+            float thumbY = contentY + (contentH - 4 - thumbH) * scroll / max;
+            rect(g, panelX + panelW - 7, contentY, panelX + panelW - 5, contentY + contentH - 4, a(WHITE, 20));
+            rect(g, panelX + panelW - 7, thumbY, panelX + panelW - 5, thumbY + thumbH, a(WHITE, 110));
         }
     }
 
@@ -518,28 +779,28 @@ public class CharacterCreatorScreen extends Screen {
     }
 
     private float allX() {
-        return margin + randomW + 4;
+        return margin + randomW + 5;
     }
 
-    private float allW() {
-        return capsWidth(font, tr("caracrea.screen.random_all"), BOUTON_BOLD, 0.85F) + 14.67F;
-    }
-
-    private float cancelW() {
-        return firstTime ? 0 : (panelW - 4) / 2.4F;
-    }
-
-    private float confirmX() {
-        return firstTime ? panelX : panelX + cancelW() + 4;
+    private float undoX() {
+        return allX() + allW + 5;
     }
 
     private float turnY() {
-        return barY + 13;
+        return barY + BAR_H / 2;
     }
 
-    /** Distance from the stage centre to the turn buttons (18/11: no hint between them any more, side by side). */
+    /** Distance from the stage centre to the turn buttons, side by side; they step aside for the random buttons in a narrow window. */
     private float turnOffset() {
-        return 13.33F;
+        return 13;
+    }
+
+    private float turnX() {
+        return Math.max(stageCX, undoX() + BAR_H + 6 + turnOffset() + 10);
+    }
+
+    private float confirmY() {
+        return barY + (BAR_H - CONFIRM_H) / 2;
     }
 
     /** {x, y, w, h} of the "back to my current look" link, or null when there is nothing to undo. */
@@ -547,64 +808,61 @@ public class CharacterCreatorScreen extends Screen {
         if (firstTime || current.equals(original)) {
             return null;
         }
-        float w = capsWidth(font, tr("caracrea.screen.reset"), MINI, 0.43F);
-        return new float[]{panelX + (panelW - w) / 2, barY + 26 - 5, w, 10};
+        float w = width(font, tr("caracrea.screen.reset"), TEXT_9);
+        return new float[]{panelX + (panelW - w) / 2, barY + BAR_H + 5, w, 13};
     }
 
     private void renderBar(GuiGraphics g, int mx, int my) {
-        float y = barY;
-        float cy = y + BAR_H / 2;
         // Random: this category, or everything.
-        float h = hover("rand", inside(mx, my, margin, y, randomW, BAR_H));
-        button(g, margin, y, randomW, BAR_H, false, h, px);
-        String label = randomLabel(category);
-        float content = 11.33F + capsWidth(font, label, BOUTON_BOLD, 0.85F);
-        float x = margin + (randomW - content) / 2;
-        int color = a(mix(BUTTON, WHITE, h), 255);
-        die(g, x, cy - 3.67F, color);
-        caps(g, font, label, BOUTON_BOLD, x + 11.33F, cy - 4.55F, 0.85F, color);
-        float ax = allX(), aw = allW();
-        h = hover("randAll", inside(mx, my, ax, y, aw, BAR_H));
-        button(g, ax, y, aw, BAR_H, false, h, px);
-        caps(g, font, tr("caracrea.screen.random_all"), BOUTON_BOLD, ax + 7.33F, cy - 4.55F, 0.85F, a(mix(BUTTON, WHITE, h), 255));
-
-        // Turn buttons under the character (18/11: no "drag: turn · wheel: zoom" hint between them).
-        float ty = turnY();
-        turnButton(g, stageCX - turnOffset(), ty, true, mx, my);
-        turnButton(g, stageCX + turnOffset(), ty, false, mx, my);
-
-        // Cancel (not on the first time) and Confirm.
-        if (!firstTime) {
-            float cw = cancelW();
-            h = hover("cancel", inside(mx, my, panelX, y, cw, BAR_H));
-            button(g, panelX, y, cw, BAR_H, false, h, px);
-            String cancel = tr("caracrea.screen.cancel");
-            caps(g, font, cancel, TEXT_BOLD, panelX + (cw - capsWidth(font, cancel, TEXT_BOLD, 0.96F)) / 2, cy - 4.7F, 0.96F,
-                    a(mix(BUTTON, WHITE, h), 255));
+        randomButton(g, "rand", margin, randomW, randomLabel(category), mx, my);
+        randomButton(g, "randAll", allX(), allW, tr("caracrea.screen.random_all"), mx, my);
+        // Retour en arrière, à côté : on essaie sans rien perdre.
+        boolean can = !history.isEmpty();
+        boolean overUndo = inside(mx, my, undoX(), barY, BAR_H, BAR_H);
+        float u = hover("undo", can && overUndo);
+        barBack(g, undoX(), BAR_H, u, can ? 1 : 0.45F);
+        retour(g, undoX() + BAR_H / 2 + 0.4F, barY + BAR_H / 2 + 0.6F, 4.2F, 1.4F, a(can ? mix(LIGHT, WHITE, u) : FAINT, can ? 255 : 150));
+        if (can && overUndo) {
+            tooltip = tr("caracrea.screen.undo");
         }
-        float vx = confirmX(), vw = panelX + panelW - vx;
-        h = hover("confirm", inside(mx, my, vx, y, vw, BAR_H));
-        button(g, vx, y, vw, BAR_H, true, h, px);
-        // 18/11: the label alone, centred (no "Enter" key chip)
-        String confirm = tr("caracrea.screen.confirm");
-        float tw = capsWidth(font, confirm, TEXT_BOLD, 0.96F);
-        caps(g, font, confirm, TEXT_BOLD, vx + (vw - tw) / 2, cy - 4.7F, 0.96F, a(WHITE, 255));
+
+        // Turn buttons under the character.
+        turnButton(g, turnX() - turnOffset(), turnY(), true, mx, my);
+        turnButton(g, turnX() + turnOffset(), turnY(), false, mx, my);
+
+        // Confirm, under the panel; "back to my current look" when something changed.
+        float y = confirmY();
+        float h = hover("confirm", inside(mx, my, panelX, y, panelW, CONFIRM_H));
+        golden(g, panelX, y, panelW, CONFIRM_H, h, px);
+        caps(g, font, tr("caracrea.screen.confirm"), NAME, panelX + panelW / 2F, y + CONFIRM_H / 2, 1.4F, a(ON_GOLD, 255), CENTRE);
         float[] reset = resetRect();
         if (reset != null) {
-            boolean hovered = inside(mx, my, reset[0] - 2, reset[1], reset[2] + 4, reset[3]);
-            int col = a(hovered ? WHITE : GREY, 255);
-            float ry = reset[1] + 5;
-            caps(g, font, tr("caracrea.screen.reset"), MINI, reset[0], ry - 4.21F, 0.43F, col);
-            rect(g, reset[0], ry + 3.08F, reset[0] + reset[2], ry + 3.08F + px, col);
+            boolean hovered = inside(mx, my, reset[0] - 3, reset[1], reset[2] + 6, reset[3]);
+            int col = a(hovered ? WHITE : OPTION, 255);
+            text(g, font, tr("caracrea.screen.reset"), TEXT_9, reset[0], reset[1] + 6, col, LEFT);
+            rect(g, reset[0], reset[1] + 11.5F, reset[0] + reset[2], reset[1] + 11.5F + px, col);
         }
-        // 18/11 (owner's feedback): no keyboard shortcuts row under the bar any more (the keys still work).
+    }
+
+    private void barBack(GuiGraphics g, float x, float w, float h, float force) {
+        rect(g, x, barY, x + w, barY + BAR_H, a(mix(GLASS, WHITE, 0.12F * h), 205 * force));
+        border(g, x, barY, w, BAR_H, px, a(WHITE, (66 + 90 * h) * force));
+    }
+
+    private void randomButton(GuiGraphics g, String key, float x, float w, String label, int mx, int my) {
+        float h = hover(key, inside(mx, my, x, barY, w, BAR_H));
+        barBack(g, x, w, h, 1);
+        float content = 16 + capsWidth(font, label, TEXT_BOLD, 0.7F), cx = x + (w - content) / 2, cy = barY + BAR_H / 2;
+        int color = a(mix(LIGHT, WHITE, h), 255);
+        Pictos.dessiner(g, "DE", cx - 1, cy - 6, 12, color);
+        caps(g, font, label, TEXT_BOLD, cx + 16, cy, 0.7F, color, LEFT);
     }
 
     private void turnButton(GuiGraphics g, float cx, float cy, boolean left, int mx, int my) {
-        float h = hover(left ? "turnL" : "turnR", inside(mx, my, cx - 9, cy - 9, 18, 18));
-        disc(g, cx, cy, 9, a(GLASS, 153 + 40 * h));
-        ring(g, cx, cy, 9 - px, 9, a(WHITE, 41 + 50 * h));
-        chevron(g, cx, cy, 2.6F, left, 1.0F, a(mix(0xD9DDE3, WHITE, h), 255));
+        float h = hover(left ? "turnL" : "turnR", inside(mx, my, cx - 10, cy - 10, 20, 20));
+        disc(g, cx, cy, 10, a(mix(GLASS, WHITE, 0.12F * h), 205));
+        ring(g, cx, cy, 10 - px, 10, a(WHITE, 80 + 100 * h));
+        chevron(g, cx, cy, 3F, left, 1.3F, a(mix(OPTION, WHITE, h), 255));
     }
 
     // -------------------------------------------------------------- summaries
@@ -617,34 +875,42 @@ public class CharacterCreatorScreen extends Screen {
         return Catalog.id(trait, current.get(trait));
     }
 
-    private static String lower(String s) {
-        return s.isEmpty() ? s : s.substring(0, 1).toLowerCase(Locale.ROOT) + s.substring(1);
-    }
-
-    private static String join(String first, String second) {
-        return first + " · " + second;
-    }
-
-    /** What is chosen in a category, under its name on the left ("Hoodie · olive"). */
+    /** What is chosen in a category, under its name on the left ("Hoodie"); its colours are dots ({@link #colours}). */
     private String summary(Category c) {
-        return switch (c) {
-            case BODY -> tr("caracrea.summary.body", lower(name(Trait.SKIN_TONE)));
-            case FACE -> join("none".equals(id(Trait.FACIAL_HAIR)) ? tr("caracrea.summary.no_beard") : name(Trait.FACIAL_HAIR),
-                    tr("caracrea.summary.brows", lower(name(Trait.BROW_STYLE))));
-            case EYES -> join(name(Trait.EYE_COLOR), lower(name(Trait.EYE_SHAPE)));
-            case HAIR -> "bald".equals(id(Trait.HAIR_STYLE)) ? name(Trait.HAIR_STYLE)
-                    : join(name(Trait.HAIR_STYLE), lower(name(Trait.HAIR_COLOR)));
-            case TOP -> join(name(Trait.SHIRT_STYLE), lower(name(Trait.SHIRT_COLOR)));
-            case BOTTOM -> join(name(Trait.PANTS_STYLE), lower(name(Trait.PANTS_COLOR)));
-            case SHOES -> "barefoot".equals(id(Trait.SHOES_STYLE)) ? name(Trait.SHOES_STYLE)
-                    : join(name(Trait.SHOES_STYLE), lower(name(Trait.SHOES_COLOR)));
+        String s = switch (c) {
+            case BODY -> name(Trait.SKIN_TONE);
+            case FACE -> "none".equals(id(Trait.FACIAL_HAIR)) ? tr("caracrea.summary.no_beard") : name(Trait.FACIAL_HAIR);
+            case EYES -> name(Trait.EYE_SHAPE);
+            case HAIR -> name(Trait.HAIR_STYLE);
+            case TOP -> name(Trait.SHIRT_STYLE);
+            case BOTTOM -> name(Trait.PANTS_STYLE);
+            case SHOES -> name(Trait.SHOES_STYLE);
             case DETAILS -> {
                 int scars = Scar.of(current).size();
-                String s = scars == 0 ? tr("caracrea.summary.scars.none") : scars == 1 ? tr("caracrea.summary.scars.one")
+                yield scars == 0 ? tr("caracrea.summary.scars.none") : scars == 1 ? tr("caracrea.summary.scars.one")
                         : tr("caracrea.summary.scars.many", scars);
-                yield join(s, lower(name(Trait.WEAR)));
             }
         };
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+
+    private static final int[] NONE = {};
+
+    /** The colours chosen in a category, the main one last to the right. */
+    private int[] colours(Category c) {
+        return switch (c) {
+            case BODY -> new int[]{colour(Trait.SKIN_TONE)};
+            case EYES -> new int[]{colour(Trait.EYE_COLOR)};
+            case HAIR -> "bald".equals(id(Trait.HAIR_STYLE)) ? NONE : new int[]{colour(Trait.HAIR_COLOR)};
+            case TOP -> twoColours() ? new int[]{colour(Trait.SHIRT_COLOR2), colour(Trait.SHIRT_COLOR)} : new int[]{colour(Trait.SHIRT_COLOR)};
+            case BOTTOM -> new int[]{colour(Trait.PANTS_COLOR)};
+            case SHOES -> "barefoot".equals(id(Trait.SHOES_STYLE)) ? NONE : new int[]{colour(Trait.SHOES_COLOR)};
+            default -> NONE;
+        };
+    }
+
+    private int colour(Trait trait) {
+        return Catalog.swatch(current, trait).argb();
     }
 
     // ------------------------------------------------------------------ input
@@ -654,10 +920,12 @@ public class CharacterCreatorScreen extends Screen {
         if (button != 0) {
             return super.mouseClicked(mx, my, button);
         }
+        newStep = true;
         // Categories.
         for (Category c : Category.values()) {
-            if (inside(mx, my, catX, catY + c.ordinal() * CAT_H, CAT_W, CAT_H)) {
+            if (inside(mx, my, catX, catY + c.ordinal() * catH, CAT_W, catH)) {
                 if (c != category) {
+                    SonsUi.clic(0.5F);
                     setCategory(c, false);
                 }
                 return true;
@@ -665,34 +933,41 @@ public class CharacterCreatorScreen extends Screen {
         }
         // Bottom bar.
         if (inside(mx, my, margin, barY, randomW, BAR_H)) {
+            SonsUi.clic(0.6F);
             randomizeCategory();
             return true;
         }
-        if (inside(mx, my, allX(), barY, allW(), BAR_H)) {
+        if (inside(mx, my, allX(), barY, allW, BAR_H)) {
+            SonsUi.clic(0.6F);
             randomizeAll();
             return true;
         }
-        if (inside(mx, my, confirmX(), barY, panelX + panelW - confirmX(), BAR_H)) {
+        if (inside(mx, my, undoX(), barY, BAR_H, BAR_H)) {
+            undo();
+            return true;
+        }
+        if (inside(mx, my, panelX, confirmY(), panelW, CONFIRM_H)) {
             confirm();
             return true;
         }
-        if (!firstTime && inside(mx, my, panelX, barY, cancelW(), BAR_H)) {
+        if (!firstTime && Ui.surCroix(mx, my, crossX(), CROSS_Y)) {
             close();
             return true;
         }
         float[] reset = resetRect();
-        if (reset != null && inside(mx, my, reset[0] - 2, reset[1], reset[2] + 4, reset[3])) {
+        if (reset != null && inside(mx, my, reset[0] - 3, reset[1], reset[2] + 6, reset[3])) {
+            SonsUi.clic(0.5F);
             set(original);
             return true;
         }
         // Turn buttons, then drag the character to turn it.
         float ty = turnY();
-        if (inside(mx, my, stageCX - turnOffset() - 9, ty - 9, 18, 18)) {
-            yawTarget -= 45;
+        if (inside(mx, my, turnX() - turnOffset() - 10, ty - 10, 20, 20)) {
+            yaw.target -= 45;
             return true;
         }
-        if (inside(mx, my, stageCX + turnOffset() - 9, ty - 9, 18, 18)) {
-            yawTarget += 45;
+        if (inside(mx, my, turnX() + turnOffset() - 10, ty - 10, 20, 20)) {
+            yaw.target += 45;
             return true;
         }
         if (inside(mx, my, stageX, 0, stageW, barY)) {
@@ -706,8 +981,12 @@ public class CharacterCreatorScreen extends Screen {
             for (Row row : rows) {
                 float h = row.height();
                 if (my >= y && my < y + h) {
+                    Appearance before = current;
                     if (row.click(mx, my, contentX, y)) {
                         activeRow = row;
+                        if (!before.equals(current)) {
+                            SonsUi.clic(0.4F);
+                        }
                         return true;
                     }
                     return false;
@@ -723,9 +1002,10 @@ public class CharacterCreatorScreen extends Screen {
         if (dragging) {
             float delta = (float) (mx - lastDragX) * 1.6F;
             lastDragX = mx;
-            yawTarget -= delta;
-            yaw -= delta;
-            pitch = Mth.clamp(pitch + (float) dy * 0.5F, -20, 20);
+            yaw.target -= delta;
+            yaw.value -= delta;                        // il tourne avec la souris, sans retard
+            pitch.target = Mth.clamp(pitch.target + (float) dy * 0.5F, -20, 20);
+            pitch.value = pitch.target;
             return true;
         }
         if (activeRow != null) {
@@ -751,9 +1031,9 @@ public class CharacterCreatorScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
         if (inside(mx, my, stageX, 0, stageW, barY)) {
-            frameTarget = Mth.clamp(frameTarget * (1 - (float) delta * 0.12F), 0.55F, 2.6F);
+            frame.target = Mth.clamp(frame.target * (1 - (float) delta * 0.12F), 0.55F, 2.6F);
             // Zoomed in, look at the face; zoomed out, at the whole body.
-            focusTarget = Mth.lerp(Mth.clamp((2.0F - frameTarget) / 1.15F, 0, 1), 0.95F, 1.76F);
+            focus.target = Mth.lerp(Mth.clamp((2.0F - frame.target) / 1.15F, 0, 1), 0.95F, 1.67F);
             return true;
         }
         if (inside(mx, my, panelX, panelY, panelW, panelH)) {
@@ -773,12 +1053,16 @@ public class CharacterCreatorScreen extends Screen {
             randomizeCategory();
             return true;
         }
+        if (key == GLFW.GLFW_KEY_Z && (modifiers & GLFW.GLFW_MOD_CONTROL) != 0) {
+            undo();
+            return true;
+        }
         if (key == GLFW.GLFW_KEY_LEFT) {
-            yawTarget -= 45;
+            yaw.target -= 45;
             return true;
         }
         if (key == GLFW.GLFW_KEY_RIGHT) {
-            yawTarget += 45;
+            yaw.target += 45;
             return true;
         }
         if (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_DOWN) {
@@ -805,94 +1089,57 @@ public class CharacterCreatorScreen extends Screen {
         return Component.translatable("caracrea.trait." + trait.key());
     }
 
-    /** Section title: spaced capitals, a hairline, and the current value on the right in pink. */
+    /** Section title: spaced capitals, a hairline, and the current value on the right. */
     private void section(GuiGraphics g, String label, String value, float x, float y, float alpha) {
-        float capTop = y + 10;
-        float lw = caps(g, font, label, TEXT, x, capTop - 3.06F, 0.8F, a(MUTED, 255 * alpha));
+        section(g, label, value, false, x, y, alpha);
+    }
+
+    /** {@code pointed}: the value is the one under the mouse, not the chosen one. */
+    private void section(GuiGraphics g, String label, String value, boolean pointed, float x, float y, float alpha) {
+        float cy = y + 8.5F;
+        float lw = caps(g, font, label, TEXT_BOLD, x, cy, 0.8F, a(MUTED, 255 * alpha), LEFT);
         float right = x + contentW;
         if (value != null) {
-            String v = Ui.ellipsis(font, value, TEXT_BOLD, Math.max(20, Math.round(contentW - lw - 20)));
-            right -= width(font, v, TEXT_BOLD);
-            text(g, font, lit(v, TEXT_BOLD), right, capTop - 3.06F, a(VALUE, 255 * alpha));
-            right -= 4.67F;
+            String v = Ui.ellipsis(font, value, BOLD_9, Math.max(20, Math.round(contentW - lw - 20)));
+            text(g, font, v, BOLD_9, right, cy, a(pointed ? SELECT_EDGE : WHITE, 255 * alpha), RIGHT);
+            right -= width(font, v, BOLD_9) + 5;
         }
-        gradientH(g, x + lw + 4.67F, capTop + 1.75F, right, capTop + 1.75F + px, a(WHITE, 41 * alpha), a(WHITE, 0));
-    }
-
-    /** Background of an option (the mock-up's .opt): discreet grey, red when chosen. */
-    private void optionBack(GuiGraphics g, float x, float y, float w, float h, boolean on, float hover, float alpha) {
-        if (on) {
-            gradientV(g, x, y, x + w, y + h, a(ACCENT, 87 * alpha), a(ACCENT, 51 * alpha));
-            border(g, x, y, w, h, px, a(0xF05A50, 191 * alpha));
-        } else {
-            rect(g, x, y, x + w, y + h, a(WHITE, (9 + 10 * hover) * alpha));
-            border(g, x, y, w, h, px, a(WHITE, (23 + 33 * hover) * alpha));
-        }
-    }
-
-    /**
-     * An option with its centred label, ticked and bold when chosen (without the tick, then without the bold, when the
-     * label would not fit). Returns true when the label had to be cut.
-     */
-    private boolean option(GuiGraphics g, float x, float y, float w, float h, String label, boolean on, float hover, float alpha) {
-        optionBack(g, x, y, w, h, on, hover, alpha);
-        float room = w - 3;
-        ResourceLocation f = on ? TEXT_BOLD : TEXT;
-        float tick = on ? 4.33F : 0;
-        if (on && width(font, label, f) + tick > room) {
-            tick = 0;
-            if (width(font, label, f) > room) {
-                f = TEXT;
-            }
-        }
-        String s = Ui.ellipsis(font, label, f, Math.max(8, (int) (room - tick)));
-        float tx = x + (w - width(font, s, f) - tick) / 2 + tick;
-        int color = a(on ? WHITE : mix(OPTION, WHITE, hover), 255 * alpha);
-        if (tick > 0) {
-            check(g, tx - tick, y + h / 2 - 1.33F, 2.67F, 0.5F, color);
-        }
-        text(g, font, lit(s, f), tx, y + h / 2 - 4.9F, color);
-        return !s.equals(label);
+        gradientH(g, x + lw + 5, cy, right, cy + px, a(WHITE, 44 * alpha), a(WHITE, value == null ? 0 : 16 * alpha));
     }
 
     /** Track of a slider line: {start, end}, between the label column and the value column. */
-    private float[] track(float x, String label, float valueW) {
-        float lw = Math.max(50, width(font, label, TEXT) + 4);
-        return new float[]{x + lw + 6, x + contentW - Math.max(30, valueW) - 6};
+    private float[] track(float x) {
+        return new float[]{x + labelW + 8, x + contentW - valueW - 9};
     }
 
-    /** A slider line: label, track filled in red up to the knob (or from the middle), notches, knob, value on the right. */
-    private void slider(GuiGraphics g, float x, float y, String label, String value, float valueW, int v, int min, int max,
+    /** Widens the columns of the sliders for this label and this value. */
+    private void columns(String label, String value) {
+        labelW = Math.max(labelW, width(font, label, TEXT_9));
+        valueW = Math.max(valueW, width(font, value, TEXT_BOLD));
+    }
+
+    /** A slider line: label, track filled up to the knob (or from the middle), notches, knob, value on the right. */
+    private void slider(GuiGraphics g, float x, float y, String label, String value, int v, int min, int max,
                         boolean fromMiddle, boolean enabled, float hover, float alpha) {
         float cy = y + SLIDER_H / 2;
-        text(g, font, lit(label, TEXT), x, cy - 4.9F, a(enabled ? OPTION : FAINT, 255 * alpha));
-        float[] t = track(x, label, valueW);
-        rect(g, t[0], cy - 0.67F, t[1], cy + 0.67F, a(WHITE, 31 * alpha));
+        text(g, font, label, TEXT_9, x, cy, a(enabled ? LIGHT : FAINT, 255 * alpha), LEFT);
+        float[] t = track(x);
         float knob = t[0] + (t[1] - t[0]) * (max > min ? (v - min) / (float) (max - min) : 0);
-        if (enabled) {
-            float from = fromMiddle ? (t[0] + t[1]) / 2 : t[0];
-            rect(g, Math.min(from, knob), cy - 0.67F, Math.max(from, knob), cy + 0.67F, a(ACCENT, 255 * alpha));
-        }
+        slide(g, t[0], t[1], cy, fromMiddle ? (t[0] + t[1]) / 2 : t[0], knob, enabled, alpha);
         int steps = max - min + 1;
         if (steps <= 9) {
             for (int i = 0; i < steps; i++) {
                 float sx = t[0] + (t[1] - t[0]) * i / (steps - 1);
-                rect(g, sx - 0.33F, cy - 1.33F, sx + 0.33F, cy + 1.33F, a(WHITE, 56 * alpha));
+                rect(g, sx - 0.33F, cy - 2, sx + 0.33F, cy + 2, a(WHITE, 80 * alpha));
             }
         }
-        if (enabled) {
-            disc(g, knob, cy + 0.67F, 4.33F, a(0, 70 * alpha));
-            ring(g, knob, cy, 3.33F, 4.67F + 0.5F * hover, a(ACCENT, 115 * alpha));
-            disc(g, knob, cy, 3.33F, a(WHITE, 255 * alpha));
-        } else {
-            disc(g, knob, cy, 2.67F, a(FAINT, 255 * alpha));
-        }
-        text(g, font, lit(value, TEXT_BOLD), x + contentW - width(font, value, TEXT_BOLD), cy - 4.9F, a(enabled ? VALUE : FAINT, 255 * alpha));
+        knob(g, knob, cy, enabled, hover, alpha);
+        text(g, font, value, TEXT_BOLD, x + contentW, cy, a(enabled ? WHITE : FAINT, 255 * alpha), RIGHT);
     }
 
     /** Value of a slider from the mouse position. */
-    private int sliderValue(double mx, float x, String label, float valueW, int min, int max) {
-        float[] t = track(x, label, valueW);
+    private int sliderValue(double mx, float x, int min, int max) {
+        float[] t = track(x);
         float f = Mth.clamp((float) (mx - t[0]) / (t[1] - t[0]), 0, 1);
         return min + Math.round(f * (max - min));
     }
@@ -910,103 +1157,134 @@ public class CharacterCreatorScreen extends Screen {
         }
     }
 
-    /** Presets as a grid of options (only those that can still be chosen: the retired ones are not shown). */
-    private final class ChipRow extends Row {
+    /**
+     * Presets as a grid of pictures of the player's own character ({@link Vignettes}), only those that can still be chosen
+     * (the retired ones are not shown). The name of the pointed one shows in the title of the section.
+     */
+    private final class ImageRow extends Row {
         private final Trait trait;
+        private final Vue vue;
         private final List<Integer> values = new ArrayList<>();
-        private final int cols;
 
-        ChipRow(Trait trait) {
+        ImageRow(Trait trait) {
             this.trait = trait;
+            this.vue = Vue.de(trait);
             for (int i = 0; i < Catalog.count(trait); i++) {
                 if (Catalog.offered(trait, i)) {
                     values.add(i);
                 }
             }
-            cols = columns();
         }
 
-        /** One line when the few options fit side by side, otherwise three columns (two for long names). */
-        private int columns() {
-            int n = values.size();
-            int[] tries = n <= 5 ? new int[]{n, 3, 2} : new int[]{3, 2};
-            for (int c : tries) {
-                if (c < 1 || c > n) {
-                    continue;
-                }
-                float cw = (contentW - (c - 1) * OPT_GAP) / c;
-                boolean fits = true;
-                for (int v : values) {
-                    if (width(font, valueName(trait, v).getString(), TEXT) + 3 > cw) {
-                        fits = false;
-                        break;
-                    }
-                }
-                if (fits) {
-                    return c;
-                }
-            }
-            return Math.max(1, Math.min(n, 2));
+        private int lines() {
+            return (values.size() + vue.colonnes - 1) / vue.colonnes;
         }
 
-        private float cellW() {
-            return (contentW - (cols - 1) * OPT_GAP) / cols;
+        float imagesHeight() {
+            return lines() * vue.hauteur;
         }
 
         @Override
         float height() {
-            int lines = (values.size() + cols - 1) / cols;
-            return SECTION + lines * (OPT_H + OPT_GAP) - OPT_GAP;
+            return SECTION + lines() * (imageH(vue) + OPT_GAP) - OPT_GAP;
+        }
+
+        private float cellX(float x, int n) {
+            return x + n % vue.colonnes * (imageW(vue) + OPT_GAP);
+        }
+
+        private float cellY(float y, int n) {
+            return y + SECTION + n / vue.colonnes * (imageH(vue) + OPT_GAP);
+        }
+
+        private int at(double mx, double my, float x, float y) {
+            for (int n = 0; n < values.size(); n++) {
+                if (inside(mx, my, cellX(x, n), cellY(y, n), imageW(vue), imageH(vue))) {
+                    return n;
+                }
+            }
+            return -1;
         }
 
         @Override
         void render(GuiGraphics g, float x, float y, int mx, int my, float alpha) {
-            section(g, traitName(trait).getString(), name(trait), x, y, alpha);
-            float cw = cellW();
+            int pointed = at(mx, my, x, y);
+            section(g, traitName(trait).getString(), pointed < 0 ? name(trait) : valueName(trait, values.get(pointed)).getString(),
+                    pointed >= 0 && values.get(pointed) != current.get(trait), x, y, alpha);
+            float w = imageW(vue), h = imageH(vue);
             for (int n = 0; n < values.size(); n++) {
-                int v = values.get(n);
-                float cx = x + (n % cols) * (cw + OPT_GAP);
-                float cy = y + SECTION + (n / cols) * (OPT_H + OPT_GAP);
-                boolean on = current.get(trait) == v;
-                boolean hovered = inside(mx, my, cx, cy, cw, OPT_H);
-                String label = valueName(trait, v).getString();
-                if (option(g, cx, cy, cw, OPT_H, label, on, hover(trait.key() + v, hovered && !on), alpha) && hovered) {
-                    tooltip = label;
+                boolean on = current.get(trait) == values.get(n);
+                float over = hover(trait.key() + values.get(n), n == pointed && !on);
+                imageBack(g, cellX(x, n), cellY(y, n), w, h, on, over, alpha);
+            }
+            thumbnails.commencer(g);
+            for (int n = 0; n < values.size(); n++) {
+                float cx = snapX(g, cellX(x, n)), cy = snapY(g, cellY(y, n));
+                thumbnails.dessiner(vue, n, cx, cy, cx + w, cy + h, alpha);
+            }
+            thumbnails.finir();
+            for (int n = 0; n < values.size(); n++) {
+                boolean on = current.get(trait) == values.get(n);
+                imageFrame(g, cellX(x, n), cellY(y, n), w, h, px, on, hover(trait.key() + values.get(n), n == pointed && !on), alpha);
+            }
+            // une coche sur les grandes vignettes ; sur les petites, elle cacherait ce qu'on compare : le cadre bleu suffit
+            for (int n = 0; h >= 30 && n < values.size(); n++) {
+                if (current.get(trait) == values.get(n)) {
+                    float bx = cellX(x, n) + w - 6.5F, by = cellY(y, n) + 6.5F;
+                    disc(g, bx, by, 4.6F, a(SELECT, 255 * alpha));
+                    Pictos.dessiner(g, "COCHE", bx - 3, by - 3, 6, a(WHITE, 255 * alpha));
                 }
             }
         }
 
         @Override
         boolean click(double mx, double my, float x, float y) {
-            float cw = cellW();
-            for (int n = 0; n < values.size(); n++) {
-                if (inside(mx, my, x + (n % cols) * (cw + OPT_GAP), y + SECTION + (n / cols) * (OPT_H + OPT_GAP), cw, OPT_H)) {
-                    change(trait, values.get(n));
-                    return true;
-                }
+            int n = at(mx, my, x, y);
+            if (n < 0) {
+                return false;
             }
-            return false;
+            change(trait, values.get(n));
+            return true;
         }
     }
 
     /** Colour swatches. */
     private final class SwatchRow extends Row {
-        private static final float SIZE = 13;
-        private static final float STEP = 17;
         private final Trait trait;
+        private final Rond rond;
+        /** Diameter, how many per line (from one edge of the panel to the other), and the distance between two centres. */
+        private final float size;
+        private final int perLine;
+        private final float step;
 
-        SwatchRow(Trait trait) {
+        SwatchRow(Trait trait, boolean big) {
             this.trait = trait;
+            rond = big ? Rond.GRAND : Rond.PETIT;
+            size = rond.diametre;
+            perLine = big ? 6 : 10;
+            step = (contentW - size) / (perLine - 1);
         }
 
-        private int perLine() {
-            return Math.max(1, (int) ((contentW - SIZE) / STEP) + 1);
+        /** Between two lines: closer than two neighbours when the swatches are big. */
+        private float lineStep() {
+            return Math.min(step, size + 7);
+        }
+
+        private int at(double mx, double my, float x, float y) {
+            for (int i = 0; i < Catalog.count(trait); i++) {
+                float cx = x + size / 2 + (i % perLine) * step;
+                float cy = y + SECTION + size / 2 + (i / perLine) * lineStep();
+                if (inside(mx, my, cx - size / 2 - 1.5F, cy - size / 2 - 1.5F, size + 3, size + 3)) {
+                    return i;
+                }
+            }
+            return -1;
         }
 
         @Override
         float height() {
-            int lines = (Catalog.count(trait) + perLine() - 1) / perLine();
-            return SECTION + (lines - 1) * STEP + SIZE + 3;
+            int lines = (Catalog.count(trait) + perLine - 1) / perLine;
+            return SECTION + (lines - 1) * lineStep() + size + 4;
         }
 
         private int color(int index) {
@@ -1019,40 +1297,34 @@ public class CharacterCreatorScreen extends Screen {
 
         @Override
         void render(GuiGraphics g, float x, float y, int mx, int my, float alpha) {
-            section(g, traitName(trait).getString(), name(trait), x, y, alpha);
             List<Swatch> palette = Catalog.palette(trait);
-            int per = perLine();
             int selected = current.get(trait);
+            int pointed = at(mx, my, x, y);
+            section(g, traitName(trait).getString(), pointed < 0 ? name(trait) : valueName(trait, pointed).getString(), pointed >= 0 && pointed != selected, x, y, alpha);
+            thumbnails.commencer(g);
             for (int i = 0; i < palette.size(); i++) {
-                float cx = x + SIZE / 2 + (i % per) * STEP;
-                float cy = y + SECTION + SIZE / 2 + (i / per) * STEP;
-                boolean hovered = inside(mx, my, cx - SIZE / 2 - 1, cy - SIZE / 2 - 1, SIZE + 2, SIZE + 2);
-                float h = hover(trait.key() + "s" + i, hovered);
-                float r = SIZE / 2 + 0.5F * h;
-                disc(g, cx, cy + 0.67F, r + 0.33F, a(0, 90 * alpha));
-                disc(g, cx, cy, r, a(color(i), 255 * alpha));
-                ring(g, cx, cy, r - px, r, a(WHITE, 41 * alpha));
+                float cx = x + size / 2 + (i % perLine) * step;
+                float cy = y + SECTION + size / 2 + (i / perLine) * lineStep();
+                float h = hover(trait.key() + "s" + i, i == pointed);
+                float big = h < 0.01F ? 1 : 1 + 0.09F * h;
+                thumbnails.rond(g, rond, Vignettes.DISQUE, cx, cy + 0.67F, big, a(0, 90 * alpha));
+                thumbnails.rond(g, rond, Vignettes.DISQUE, cx, cy, big, a(color(i), 255 * alpha));
+                thumbnails.rond(g, rond, Vignettes.BORD, cx, cy, big, a(WHITE, 48 * alpha));
                 if (i == selected) {
-                    ring(g, cx, cy, SIZE / 2 + 2, SIZE / 2 + 2 + 2 * px, a(WHITE, 255 * alpha));
-                }
-                if (hovered) {
-                    tooltip = valueName(trait, i).getString();
+                    thumbnails.rond(g, rond, Vignettes.ANNEAU, cx, cy, 1, a(WHITE, 255 * alpha));
                 }
             }
+            thumbnails.finir();
         }
 
         @Override
         boolean click(double mx, double my, float x, float y) {
-            int per = perLine();
-            for (int i = 0; i < Catalog.count(trait); i++) {
-                float cx = x + SIZE / 2 + (i % per) * STEP;
-                float cy = y + SECTION + SIZE / 2 + (i / per) * STEP;
-                if (inside(mx, my, cx - SIZE / 2 - 1, cy - SIZE / 2 - 1, SIZE + 2, SIZE + 2)) {
-                    change(trait, i);
-                    return true;
-                }
+            int i = at(mx, my, x, y);
+            if (i < 0) {
+                return false;
             }
-            return false;
+            change(trait, i);
+            return true;
         }
     }
 
@@ -1060,16 +1332,13 @@ public class CharacterCreatorScreen extends Screen {
     private final class SliderRow extends Row {
         private final Trait trait;
         private final boolean titled;
-        private final float valueW;
 
         SliderRow(Trait trait, boolean titled) {
             this.trait = trait;
             this.titled = titled;
-            float w = 0;
             for (int i = 0; i < Trait.SLIDER_STEPS; i++) {
-                w = Math.max(w, width(font, word(i), TEXT_BOLD));
+                columns(traitName(trait).getString(), word(i));
             }
-            valueW = w;
         }
 
         private String word(int value) {
@@ -1077,7 +1346,7 @@ public class CharacterCreatorScreen extends Screen {
         }
 
         private float top() {
-            return titled ? SECTION - 4 : 3.33F;
+            return titled ? SECTION - 3 : 3;
         }
 
         @Override
@@ -1092,7 +1361,7 @@ public class CharacterCreatorScreen extends Screen {
             }
             int value = current.get(trait);
             boolean hovered = inside(mx, my, x, y + top(), contentW, SLIDER_H) || activeRow == this;
-            slider(g, x, y + top(), traitName(trait).getString(), word(value), valueW, value, 0, Trait.SLIDER_STEPS - 1, false, true,
+            slider(g, x, y + top(), traitName(trait).getString(), word(value), value, 0, Trait.SLIDER_STEPS - 1, false, true,
                     hover(trait.key() + "k", hovered), alpha);
         }
 
@@ -1107,7 +1376,7 @@ public class CharacterCreatorScreen extends Screen {
 
         @Override
         void drag(double mx, double my, float x, float y) {
-            change(trait, sliderValue(mx, x, traitName(trait).getString(), valueW, 0, Trait.SLIDER_STEPS - 1));
+            change(trait, sliderValue(mx, x, 0, Trait.SLIDER_STEPS - 1));
         }
     }
 
@@ -1151,18 +1420,17 @@ public class CharacterCreatorScreen extends Screen {
                 boolean on = current.hasMark(1 << bit);
                 boolean hovered = inside(mx, my, cx, cy, cw, OPT_H);
                 float h = hover("mark" + bit, hovered && !on);
-                optionBack(g, cx, cy, cw, OPT_H, on, h, alpha);
-                float bx = cx + 4.67F, by = cy + OPT_H / 2 - 2.67F;
+                optionBack(g, cx, cy, cw, OPT_H, px, on, h, alpha);
+                float bx = cx + 5, by = cy + OPT_H / 2 - 4;
+                rect(g, bx, by, bx + 8, by + 8, on ? a(WHITE, 255 * alpha) : a(0, 60 * alpha));
+                border(g, bx, by, 8, 8, px, a(WHITE, (on ? 255 : 120) * alpha));
                 if (on) {
-                    rect(g, bx, by, bx + 5.33F, by + 5.33F, a(WHITE, 255 * alpha));
-                    check(g, bx + 1.2F, by + 1.1F, 2.93F, 0.6F, a(0xB3201B, 255 * alpha));
-                } else {
-                    border(g, bx, by, 5.33F, 5.33F, px, a(WHITE, 89 * alpha));
+                    Pictos.dessiner(g, "COCHE", bx, by, 8, a(0x2A5FC0, 255 * alpha));
                 }
                 String s = label(bit);
-                String shown = Ui.ellipsis(font, s, on ? TEXT_BOLD : TEXT, Math.round(cw - 16));
-                text(g, font, lit(shown, on ? TEXT_BOLD : TEXT), cx + 12.67F, cy + OPT_H / 2 - 4.9F,
-                        a(on ? WHITE : mix(OPTION, WHITE, h), 255 * alpha));
+                ResourceLocation f = width(font, s, on ? BOLD_9 : TEXT_9) <= cw - 20 ? on ? BOLD_9 : TEXT_9 : on ? TEXT_BOLD : TEXT;
+                String shown = Ui.ellipsis(font, s, f, Math.round(cw - 20));
+                text(g, font, shown, f, cx + 17, cy + OPT_H / 2, a(on ? WHITE : mix(OPTION, WHITE, h), 255 * alpha), LEFT);
                 if (hovered && !shown.equals(s)) {
                     tooltip = s;
                 }
@@ -1190,43 +1458,52 @@ public class CharacterCreatorScreen extends Screen {
     private final class ScarRow extends Row {
         /** How long the "too close" warning stays, in milliseconds. */
         private static final long WARNING_MS = 2500;
-        private static final float GAP = 23.33F;
-        private static final float LINE = 6.67F;
+        private static final float GAP = 26;
+        private static final float LINE = 9;
         /** The three settings of the selected scar: trait field, first and last value. */
         private static final int[][] SETTINGS = {{Scar.SIZE, 1, Scar.SIZES}, {Scar.BEND, 0, 2 * Scar.BENDS}, {Scar.ANGLE, 0, Scar.ANGLES - 1}};
         private static final String[] SETTING_KEYS = {"caracrea.scar.size", "caracrea.scar.bend", "caracrea.scar.angle"};
         /** What the mouse drags: -1 nothing, 0 the scar on a silhouette, 1 + i the slider i. */
         private int dragging = -1;
         private long refusedAt;
-        private final float[] valueW = new float[SETTINGS.length];
+        private boolean warned;
 
         ScarRow() {
             for (int i = 0; i < SETTINGS.length; i++) {
                 for (int v = SETTINGS[i][1]; v <= SETTINGS[i][2]; v++) {
-                    valueW[i] = Math.max(valueW[i], width(font, settingValue(i, v), TEXT_BOLD));
+                    columns(tr(SETTING_KEYS[i]), settingValue(i, v));
                 }
             }
         }
 
-        /** Pixel size of one model unit on the silhouettes. */
+        /** Pixel size of one model unit on the silhouettes: the whole page fits without scrolling while there is no scar. */
         private int unit() {
-            return Mth.clamp((contentW - 24) / 34, 2, 5);
+            return 3;
         }
 
         private float mapTop(float y) {
-            return y + SECTION + OPT_H + 6.67F;
+            return y + SECTION + OPT_H + 7;
         }
 
         private float slidersTop(float y) {
-            return mapTop(y) + unit() * 32 + 9.33F + 2.67F;
+            return mapTop(y) + unit() * 32 + 14;
         }
 
         private float hintTop(float y) {
-            return slidersTop(y) + 3 * SLIDER_H + 3.33F;
+            return slidersTop(y) + (placed() ? 3 * SLIDER_H + 4 : 0);
+        }
+
+        /** The selected scar is on the body: its settings show. */
+        private boolean placed() {
+            return current.get(Scar.traits(selectedScar)[Scar.ZONE]) != 0;
+        }
+
+        private boolean warning() {
+            return System.currentTimeMillis() - refusedAt < WARNING_MS;
         }
 
         private float removeW() {
-            return capsWidth(font, tr("caracrea.scar.remove"), TEXT_BOLD, 0.6F) + 10.67F;
+            return capsWidth(font, tr("caracrea.scar.remove"), TEXT_BOLD, 0.6F) + 14;
         }
 
         private List<FormattedCharSequence> lines(String key) {
@@ -1234,8 +1511,7 @@ public class CharacterCreatorScreen extends Screen {
         }
 
         private float hintH() {
-            int n = Math.max(lines("caracrea.scar.hint").size(), lines("caracrea.scar.too_close").size());
-            return Math.max(n * LINE, SLIDER_H);
+            return Math.max(warning() ? lines("caracrea.scar.too_close").size() * LINE : 0, placed() ? SLIDER_H : 0);
         }
 
         @Override
@@ -1308,13 +1584,12 @@ public class CharacterCreatorScreen extends Screen {
                 boolean on = i == selectedScar;
                 boolean placed = current.get(Scar.traits(i)[Scar.ZONE]) != 0;
                 float h = hover("scarTab" + i, !on && inside(mx, my, tx, ty, tw, OPT_H));
-                optionBack(g, tx, ty, tw, OPT_H, on, h, alpha);
-                ResourceLocation f = on ? TEXT_BOLD : TEXT;
+                optionBack(g, tx, ty, tw, OPT_H, px, on, h, alpha);
                 String name = tr("caracrea.scar.slot", i + 1);
-                float nw = width(font, name, f);
-                float lx = tx + (tw - nw - 4.33F) / 2 + 4.33F;
-                disc(g, lx - 3, ty + OPT_H / 2, 1.33F, a(placed ? DANGER : WHITE, (placed ? 255 : 56) * alpha));
-                text(g, font, lit(name, f), lx, ty + OPT_H / 2 - 4.9F, a(on ? WHITE : mix(OPTION, WHITE, h), 255 * alpha));
+                ResourceLocation f = width(font, name, on ? BOLD_9 : TEXT_9) + 10 <= tw ? on ? BOLD_9 : TEXT_9 : on ? TEXT_BOLD : TEXT;
+                float nw = width(font, name, f), lx = tx + (tw - nw - 6) / 2 + 6;
+                disc(g, lx - 4, ty + OPT_H / 2, 1.6F, a(placed ? DANGER : WHITE, (placed ? 255 : 90) * alpha));
+                text(g, font, name, f, lx, ty + OPT_H / 2, a(on ? WHITE : mix(OPTION, WHITE, h), 255 * alpha), LEFT);
             }
             // Silhouettes.
             int u = unit();
@@ -1323,8 +1598,7 @@ public class CharacterCreatorScreen extends Screen {
             int skin = Catalog.swatch(current, Trait.SKIN_TONE).argb();
             for (int view = 0; view < 2; view++) {
                 String caption = tr(view == 0 ? "caracrea.scar.front" : "caracrea.scar.back");
-                float cw = capsWidth(font, caption, TEXT, 0.43F);
-                caps(g, font, caption, TEXT, origins[view] + 8 * u - cw / 2, top + 32 * u + 5 - 3.06F, 0.43F, a(MUTED, 255 * alpha));
+                caps(g, font, caption, TEXT_BOLD, origins[view] + 8 * u, top + 32 * u + 7, 0.5F, a(MUTED, 255 * alpha), CENTRE);
                 for (Scar.Part part : Scar.Part.values()) {
                     float[] r = partRect(part, view, origins[view], top, u);
                     boolean hovered = inside(mx, my, r[0], r[1], r[2], r[3]);
@@ -1359,38 +1633,40 @@ public class CharacterCreatorScreen extends Screen {
                 }
                 if (selected && p.length >= 2) {
                     int m = (p.length / 2) / 2 * 2;
-                    dashedRing(g, onMapX(p[m], cube, r, scar.zone().back), onMapY(p[m + 1], cube, r), 4.33F, 0.5F, 12, a(WHITE, 230 * alpha));
+                    dashedRing(g, onMapX(p[m], cube, r, scar.zone().back), onMapY(p[m + 1], cube, r), 5.5F, 1, 12, a(SELECT, 255 * alpha));
                 }
             }
             // Settings of the selected scar.
             Appearance shown = modern(current);
             Trait[] t = Scar.traits(selectedScar);
-            boolean placed = current.get(t[Scar.ZONE]) != 0;
-            for (int i = 0; i < SETTINGS.length; i++) {
+            boolean placed = placed();
+            for (int i = 0; placed && i < SETTINGS.length; i++) {
                 float sy = slidersTop(y) + i * SLIDER_H;
-                int min = SETTINGS[i][1];
-                int max = SETTINGS[i][2];
-                int value = placed ? shown.get(t[SETTINGS[i][0]]) : SETTINGS[i][0] == Scar.BEND ? Scar.BENDS : min;
-                boolean hovered = placed && (inside(mx, my, x, sy, contentW, SLIDER_H) || dragging == 1 + i);
-                slider(g, x, sy, tr(SETTING_KEYS[i]), placed ? settingValue(i, value) : "–", valueW[i], value, min, max,
-                        SETTINGS[i][0] == Scar.BEND, placed, hover("scarSet" + i, hovered), alpha);
+                int value = shown.get(t[SETTINGS[i][0]]);
+                boolean hovered = inside(mx, my, x, sy, contentW, SLIDER_H) || dragging == 1 + i;
+                slider(g, x, sy, tr(SETTING_KEYS[i]), settingValue(i, value), value, SETTINGS[i][1], SETTINGS[i][2],
+                        SETTINGS[i][0] == Scar.BEND, true, hover("scarSet" + i, hovered), alpha);
             }
-            // Hint (or the "too close" warning) and Remove.
+            // Remove, and the "too close" warning when a change was refused.
             float hy = hintTop(y);
             float rowH = hintH();
-            float bw = removeW();
-            float bx = x + contentW - bw;
-            float by = hy + (rowH - SLIDER_H) / 2;
-            float h = hover("scarRemove", placed && inside(mx, my, bx, by, bw, SLIDER_H));
-            float dim = placed ? 1 : 0.45F;
-            rect(g, bx, by, bx + bw, by + SLIDER_H, a(WHITE, (13 + 9 * h) * alpha * dim));
-            border(g, bx, by, bw, SLIDER_H, px, a(DANGER, (102 + 60 * h) * alpha * dim));
-            caps(g, font, tr("caracrea.scar.remove"), TEXT_BOLD, bx + 5.33F, by + SLIDER_H / 2 - 4.9F, 0.6F,
-                    a(placed ? mix(0xFF9A94, WHITE, h) : FAINT, 255 * alpha));
-            boolean warning = System.currentTimeMillis() - refusedAt < WARNING_MS;
-            List<FormattedCharSequence> hint = lines(warning ? "caracrea.scar.too_close" : "caracrea.scar.hint");
-            float ly = hy + (rowH - hint.size() * LINE) / 2 + LINE / 2 - 4.9F;
-            int color = a(warning ? DANGER : MUTED, 255 * alpha);
+            if (placed) {
+                float bw = removeW();
+                float bx = x + contentW - bw;
+                float by = hy + (rowH - SLIDER_H) / 2;
+                float h = hover("scarRemove", inside(mx, my, bx, by, bw, SLIDER_H));
+                rect(g, bx, by, bx + bw, by + SLIDER_H, a(DANGER, (24 + 30 * h) * alpha));
+                border(g, bx, by, bw, SLIDER_H, px, a(DANGER, (130 + 110 * h) * alpha));
+                caps(g, font, tr("caracrea.scar.remove"), TEXT_BOLD, bx + bw / 2, by + SLIDER_H / 2, 0.6F, a(mix(0xFFB0AB, WHITE, h), 255 * alpha), CENTRE);
+            }
+            boolean warning = warning();
+            if (warned != warning) {
+                warned = warning;
+                relayoutContent();                     // la page fait de la place à l'avertissement, puis la reprend
+            }
+            List<FormattedCharSequence> hint = warning ? lines("caracrea.scar.too_close") : List.of();
+            float ly = hy + (rowH - hint.size() * LINE) / 2 + LINE / 2 - 2.7F;
+            int color = a(DANGER, 255 * alpha);
             if (color >>> 24 >= 4) {
                 for (FormattedCharSequence line : hint) {
                     g.pose().pushPose();
@@ -1419,6 +1695,7 @@ public class CharacterCreatorScreen extends Screen {
             for (int i = 0; i < Scar.COUNT; i++) {
                 if (inside(mx, my, x + i * (tw + OPT_GAP), y + SECTION, tw, OPT_H)) {
                     selectedScar = i;
+                    relayoutContent();
                     return true;
                 }
             }
@@ -1455,7 +1732,7 @@ public class CharacterCreatorScreen extends Screen {
                 place(mx, my, x, y, false);
             } else if (dragging > 0) {
                 int i = dragging - 1;
-                int value = sliderValue(mx, x, tr(SETTING_KEYS[i]), valueW[i], SETTINGS[i][1], SETTINGS[i][2]);
+                int value = sliderValue(mx, x, SETTINGS[i][1], SETTINGS[i][2]);
                 Trait trait = Scar.traits(selectedScar)[SETTINGS[i][0]];
                 Appearance next = modern(current);
                 if (next.get(trait) != value || next != current) {
@@ -1490,7 +1767,7 @@ public class CharacterCreatorScreen extends Screen {
                     if (turn) {
                         // Show the side where the scar went.
                         float facing = view == 1 ? 180 : 0;
-                        yawTarget = facing + Math.round((yawTarget - facing) / 360F) * 360F;
+                        yaw.target = facing + Math.round((yaw.target - facing) / 360F) * 360F;
                     }
                     return true;
                 }

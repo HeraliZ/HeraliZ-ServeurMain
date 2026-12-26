@@ -1,0 +1,79 @@
+{
+ "variants": {
+  "facing=south,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=south,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=south,case=2": {
+   "model": "heraliz_decors:block/meubles2/helicoptere_pose_pale_droite_2"
+  },
+  "facing=south,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=south,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=south,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=west,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=west,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=west,case=2": {
+   "model": "heraliz_decors:block/meubles2/helicoptere_pose_pale_droite_2",
+   "y": 90
+  },
+  "facing=west,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=west,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=west,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=north,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=north,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=north,case=2": {
+   "model": "heraliz_decors:block/meubles2/helicoptere_pose_pale_droite_2",
+   "y": 180
+  },
+  "facing=north,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=north,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=north,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=east,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=east,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=east,case=2": {
+   "model": "heraliz_decors:block/meubles2/helicoptere_pose_pale_droite_2",
+   "y": 270
+  },
+  "facing=east,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=east,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  },
+  "facing=east,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_metal"
+  }
+ }
+}

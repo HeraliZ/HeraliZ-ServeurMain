@@ -1,0 +1,6 @@
+{
+ "parent": "heraliz_decors:block/couche/gabarit_plante_teinte_7",
+ "textures": {
+  "cross": "minecraft:block/grass4"
+ }
+}

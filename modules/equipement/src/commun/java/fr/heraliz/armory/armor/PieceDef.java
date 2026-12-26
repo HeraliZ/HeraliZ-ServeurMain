@@ -96,10 +96,10 @@ public record PieceDef(String set, String piece, int tier, int durability, doubl
     }
 
     public String texturePath() {
-        return "textures/models/armor/" + set + ".png";
+        return "textures/models/armor/" + SetDef.fichiers(set) + ".png";
     }
 
     public String modelPath() {
-        return "armor/" + set + "/" + piece + ".json";
+        return "armor/" + SetDef.fichiers(set) + "/" + piece + ".json";
     }
 }

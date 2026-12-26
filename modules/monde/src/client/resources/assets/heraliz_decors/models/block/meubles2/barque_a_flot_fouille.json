@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/barque_a_flot_fouille.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/oak_planks"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    2.89,
+    -2.67,
+    5.15
+   ],
+   "scale": [
+    0.132,
+    0.132,
+    0.132
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.88,
+    0.11,
+    2.63
+   ],
+   "scale": [
+    0.057,
+    0.057,
+    0.057
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.79,
+    0.23,
+    5.33
+   ],
+   "scale": [
+    0.115,
+    0.115,
+    0.115
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.62,
+    -3.1,
+    0.98
+   ],
+   "scale": [
+    0.074,
+    0.074,
+    0.074
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.83,
+    0.17,
+    3.67
+   ],
+   "scale": [
+    0.084,
+    0.084,
+    0.084
+   ]
+  }
+ }
+}

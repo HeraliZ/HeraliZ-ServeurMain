@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t1_palette_cartons"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t1_palette_cartons"
+}

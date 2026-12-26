@@ -18,5 +18,8 @@
   "heraliz_vehicules.coffre.refus.a_terre": "You can't open storage while downed.",
   "heraliz_vehicules.coffre.refus.match": "You can't open a vehicle's storage during a match.",
   "heraliz_vehicules.coffre.refus.roule": "The vehicle must be stopped to open its storage.",
-  "heraliz_vehicules.coffre.refus.loin": "Too far from the vehicle."
+  "heraliz_vehicules.coffre.refus.loin": "Too far from the vehicle.",
+  "heraliz_vehicules.bord.kmh": "km/h",
+  "heraliz_vehicules.bord.moteur_coupe": "Engine off",
+  "heraliz_vehicules.bord.reservoir_vide": "Empty tank"
 }

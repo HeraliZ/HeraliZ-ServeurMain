@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/tole_larmee"
+   },
+   {
+    "model": "heralisz_utils:block/ville/tole_larmee_2"
+   }
+  ]
+ }
+}

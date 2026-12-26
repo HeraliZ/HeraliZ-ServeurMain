@@ -1,0 +1,129 @@
+{
+ "_lisez_moi": [
+  "Les arbres à abattre au milieu de la vraie forêt : un épicéa et un bouleau devant, un épicéa plus loin. On doit voir la même famille, et les reconnaître à leur marque claire.",
+  "Même endroit et mêmes images que ci_feuilles_24.json. /recolte retirer (trois fois) enlève les arbres posés pour la photo."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1920,
+  "textures": [
+   "paysage_teintes",
+   "paysage_feuilles",
+   "paysage_herbes",
+   "paysage_sols",
+   "paysage_pluie",
+   "paysage_troncs",
+   "paysage_branches",
+   "ville_rues",
+   "ville_facades",
+   "ville_toits",
+   "ville_industrie"
+  ],
+  "modeles": [
+   "maquettes/bases_v4/assets",
+   "maquettes/modeles_24dec/assets"
+  ]
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 560.5 73 440.5 200 -4"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 563.7 73 431.5 positioned over motion_blocking_no_leaves run recolte placer epicea"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 558.9 73 429.0 positioned over motion_blocking_no_leaves run recolte placer bouleau"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 570.0 73 425.5 positioned over motion_blocking_no_leaves run recolte placer epicea"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    200,
+    -4
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "f1_foret_midi"
+  },
+  {
+   "regard": [
+    200,
+    -28
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "f2_foret_cimes"
+  },
+  {
+   "regard": [
+    172,
+    -6
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "f3_foret_bouleau"
+  },
+  {
+   "console": "cycle heure 18:30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    200,
+    -4
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "f4_foret_soir"
+  },
+  {
+   "fin": true
+  }
+ ]
+}

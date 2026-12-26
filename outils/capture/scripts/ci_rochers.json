@@ -1,0 +1,1648 @@
+{
+ "_lisez_moi": [
+  "Rochers, troncs moussus, roseaux et arbustes sous la neige (24/12) : on marche contre chacun, on tire dessus, on regarde les roseaux dans l'eau. Écrit par outils/capture/rochers.py, jamais à la main.",
+  "Après la partie : python outils/capture/rochers.py --lire <journal du jeu ou de la capture>"
+ ],
+ "options": {
+  "monde": "plat",
+  "banc": true,
+  "reseau": true,
+  "carte_locale": "outils/capture/parcelles/rochers.zip",
+  "vue": 10,
+  "largeur": 1280
+ },
+ "depart": 200,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule randomTickSpeed 0"
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 130.00 -58.00 130.00 180 0"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 122.50 -51.00 94.00 180 14"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "rangee_1_rochers"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 122.50 -51.00 134.00 180 14"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "rangee_2_gres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 122.50 -51.00 174.00 180 14"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "rangee_3_neige"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 176.50 -59.00 46.00 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    176.5,
+    -58.4,
+    60
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_14"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 176.50 -59.00 30.00 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    176.5,
+    -58.4,
+    60
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_30"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 176.50 -59.00 10.00 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    176.5,
+    -58.4,
+    60
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_50"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 176.50 -59.00 -30.00 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    176.5,
+    -58.4,
+    60
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_90"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 306.50 -60.00 104.50 180 8"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "capture": "roseaux_berge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 306.50 -57.00 101.50 180 38"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "roseaux_surface"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 306.50 -62.30 98.50 180 -6"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "roseaux_sous_l_eau"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance infinite 4 true"
+  },
+  {
+   "console": "effect give @j minecraft:saturation infinite 4 true"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 50.50 -60.00 64.38 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_1"
+  },
+  {
+   "capture": "marche_rocher_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 68.50 -60.00 64.75 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 86.50 -60.00 64.62 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 104.50 -60.00 65.00 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 122.50 -60.00 65.00 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_5"
+  },
+  {
+   "capture": "marche_rocher_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 140.50 -60.00 65.75 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_6"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 158.50 -60.00 65.62 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_7"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 176.50 -60.00 65.88 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_8"
+  },
+  {
+   "capture": "marche_rocher_8"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 194.50 -60.00 65.62 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_9"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 50.50 -60.00 104.25 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_sable_1"
+  },
+  {
+   "capture": "marche_rocher_sable_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 68.50 -60.00 104.88 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_sable_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 86.50 -60.00 104.50 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_sable_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 104.50 -60.00 105.00 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_sable_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 122.50 -60.00 105.38 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_sable_5"
+  },
+  {
+   "capture": "marche_rocher_sable_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 140.50 -60.00 105.75 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_sable_6"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 158.50 -60.00 105.88 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_sable_7"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 176.50 -60.00 106.00 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_sable_8"
+  },
+  {
+   "capture": "marche_rocher_sable_8"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 194.50 -60.00 106.00 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_sable_9"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 50.50 -60.00 144.00 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_neige_1"
+  },
+  {
+   "capture": "marche_rocher_neige_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 68.50 -60.00 144.62 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_neige_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 86.50 -60.00 144.50 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_neige_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 104.50 -60.00 145.00 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_neige_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 122.50 -60.00 145.38 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_neige_5"
+  },
+  {
+   "capture": "marche_rocher_neige_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 140.50 -60.00 145.88 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_neige_6"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 158.50 -60.00 145.75 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_neige_7"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 176.50 -60.00 145.88 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_neige_8"
+  },
+  {
+   "capture": "marche_rocher_neige_8"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 194.50 -60.00 145.75 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche rocher_neige_9"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 50.50 -60.00 183.95 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche tronc_couche_1"
+  },
+  {
+   "capture": "marche_tronc_couche_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 68.50 -60.00 183.87 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche tronc_couche_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 86.50 -60.00 183.84 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche tronc_couche_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 104.50 -60.00 184.00 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche roseau_1"
+  },
+  {
+   "capture": "marche_roseau_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 122.50 -60.00 184.00 180 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 60
+  },
+  {
+   "attendre": 72
+  },
+  {
+   "position": "marche arbuste_neige_1"
+  },
+  {
+   "capture": "marche_arbuste_neige_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 68.50 -60.00 62.45 180 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "maintenir": [
+    "key.sneak"
+   ],
+   "ticks": 40
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "position": "accroupi rocher_2"
+  },
+  {
+   "capture": "accroupi_derriere_rocher_2"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 122.50 -60.00 62.70 180 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "maintenir": [
+    "key.sneak"
+   ],
+   "ticks": 40
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "position": "accroupi rocher_5"
+  },
+  {
+   "capture": "accroupi_derriere_rocher_5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "scoreboard objectives add balles dummy"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 200.50 -60.00 260.50 180 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute as @e[type=!minecraft:player] at @s run kill @s"
+  },
+  {
+   "case": 0
+  },
+  {
+   "reseau": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "bots cible ping @j 0"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.00 -60 239.00 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 190.50 -60.00 246.00 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 140
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "temoin",
+   "tirs": 10,
+   "hauteur": 1.1,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_temoin"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur temoin : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 208.00 -60 238.25 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 208.50 -60.00 246.75 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "rocher_2",
+   "tirs": 10,
+   "hauteur": 0.55,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_2"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_2 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 226.00 -60 238.00 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 226.50 -60.00 247.38 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "rocher_5",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_5"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_5 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 244.00 -60 237.25 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 244.50 -60.00 247.88 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "rocher_8",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_8"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_8 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 262.00 -60 238.50 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 262.50 -60.00 246.50 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "rocher_sable_2",
+   "tirs": 10,
+   "hauteur": 0.55,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_sable_2"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_sable_2 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 280.00 -60 238.00 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 280.50 -60.00 247.00 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "rocher_sable_5",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_sable_5"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_sable_5 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 298.00 -60 237.00 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 298.50 -60.00 248.00 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "rocher_sable_8",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_sable_8"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_sable_8 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 316.00 -60 238.38 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 316.50 -60.00 246.62 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "rocher_neige_2",
+   "tirs": 10,
+   "hauteur": 0.55,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_neige_2"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_neige_2 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 334.00 -60 237.62 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 334.50 -60.00 247.38 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "rocher_neige_5",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_neige_5"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_neige_5 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 352.00 -60 237.12 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 352.50 -60.00 247.88 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "rocher_neige_8",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_neige_8"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_neige_8 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 370.00 -60 239.07 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 370.50 -60.00 245.93 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "chene_2",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_chene_2"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur chene_2 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 388.00 -60 239.01 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 388.50 -60.00 245.98 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "epicea_1",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_epicea_1"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur epicea_1 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 406.00 -60 239.00 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 406.50 -60.00 246.00 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "buisson_4",
+   "tirs": 10,
+   "hauteur": 1.1,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_buisson_4"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur buisson_4 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "bots cible stop"
+  },
+  {
+   "fin": true
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "credit": "HeraliZ, atelier des modèles du 24/12",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {"0": "heraliz_loot:block/boites/munitions", "particle": "heraliz_loot:block/boites/munitions"},
+  "elements": [
+    {"from": [6.35, 0.0, 3.27], "to": [10.35, 1.5, 6.27], "rotation": {"origin": [8.35, 0.0, 4.77], "axis": "y", "angle": -22.5}, "faces": {"north": {"uv": [0.125, 12.125, 2.375, 13.0], "texture": "#0"}, "south": {"uv": [2.625, 12.125, 4.875, 13.0], "texture": "#0"}, "east": {"uv": [14.125, 12.125, 15.875, 13.0], "texture": "#0"}, "west": {"uv": [0.125, 13.25, 1.875, 14.125], "texture": "#0"}, "up": {"uv": [0.125, 8.875, 2.375, 10.625], "texture": "#0"}}},
+    {"from": [6.35, 1.5, 3.27], "to": [10.35, 3.2, 3.41], "rotation": {"origin": [8.35, 0.0, 4.77], "axis": "y", "angle": -22.5}, "faces": {"south": {"uv": [0.125, 10.875, 2.375, 11.875], "texture": "#0"}, "north": {"uv": [2.625, 10.875, 4.875, 11.875], "texture": "#0"}, "up": {"uv": [8.625, 13.875, 10.875, 14.125], "texture": "#0"}}}
+  ],
+  "display": {"gui": {"rotation": [90, 1, 0], "translation": [-0.5, 0, 0], "scale": [0.67, 0.69, 0.69]}}
+}

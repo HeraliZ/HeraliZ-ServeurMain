@@ -790,7 +790,8 @@ public class HelicopterServeur extends Helicopter {
             return;
         }
         chuteA = position();
-        chuteB = Vec3.atBottomCenterOf(crash);
+        // 24/12 (nouvelle île) : l'épave se pose sur le vrai sol (couche de 1/8 de bloc d'une pente), pas jusqu'à 7/8 au-dessus
+        chuteB = new Vec3(crash.getX() + 0.5, fr.heraliz.noyau.api.Sols.dessus(level, crash.getX(), crash.getY(), crash.getZ()), crash.getZ() + 0.5);
         double d = Math.sqrt((chuteB.x - chuteA.x) * (chuteB.x - chuteA.x) + (chuteB.z - chuteA.z) * (chuteB.z - chuteA.z));
         // point de crash plus loin que prévu (le plus proche valide) : chute un peu plus longue, 8 s au plus
         chuteDuree = Mth.clamp((int) Math.round(d / Math.max(0.15, vitesse * 0.5)), duree, 160);

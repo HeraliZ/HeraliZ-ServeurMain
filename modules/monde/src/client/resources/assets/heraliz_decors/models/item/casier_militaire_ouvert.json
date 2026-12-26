@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/casier_militaire_ouvert",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.442,
+    -2.927,
+    -1.442
+   ],
+   "scale": [
+    0.442,
+    0.442,
+    0.442
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.181,
+    -0.647,
+    -0.049
+   ],
+   "scale": [
+    0.244,
+    0.244,
+    0.244
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.362,
+    -3.295,
+    0.099
+   ],
+   "scale": [
+    0.488,
+    0.488,
+    0.488
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.276,
+    0.084,
+    -0.505
+   ],
+   "scale": [
+    0.276,
+    0.276,
+    0.276
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.276,
+    0.084,
+    -0.505
+   ],
+   "scale": [
+    0.276,
+    0.276,
+    0.276
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.336,
+    -0.27,
+    -0.225
+   ],
+   "scale": [
+    0.336,
+    0.336,
+    0.336
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.336,
+    -0.27,
+    -0.225
+   ],
+   "scale": [
+    0.336,
+    0.336,
+    0.336
+   ]
+  }
+ }
+}

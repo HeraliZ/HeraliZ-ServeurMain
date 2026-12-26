@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t2_tonneau"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t2_tonneau"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t2_tonneau"
+   "model": "heraliz_loot:block/conteneurs/t2_tonneau"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t2_tonneau"
+   "model": "heraliz_loot:block/conteneurs/t2_tonneau",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t2_tonneau",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t2_tonneau",
+   "y": 270
   }
  }
 }

@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t2_congelateur_coffre"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t2_congelateur_coffre"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t2_congelateur_coffre"
+   "model": "heraliz_loot:block/conteneurs/t2_congelateur_coffre"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t2_congelateur_coffre"
+   "model": "heraliz_loot:block/conteneurs/t2_congelateur_coffre",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t2_congelateur_coffre",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t2_congelateur_coffre",
+   "y": 270
   }
  }
 }

@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune_2",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune_3",
+    "weight": 2
+   }
+  ]
+ }
+}

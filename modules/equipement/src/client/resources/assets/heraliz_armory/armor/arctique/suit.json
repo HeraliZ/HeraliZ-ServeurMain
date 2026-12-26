@@ -30,7 +30,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "face_cagoule",
@@ -56,7 +57,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "face_lunettes",
@@ -81,7 +82,7 @@
      "EAST",
      "NORTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "face_lunettes_sangle",
@@ -105,7 +106,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "face_cache_cou",
@@ -131,7 +132,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    }
   ],
   "body": [
@@ -159,7 +160,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_boudin0",
@@ -185,7 +186,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_boudin1",
@@ -211,7 +212,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_boudin2",
@@ -237,7 +238,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_boudin3",
@@ -263,7 +264,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_boudin4",
@@ -289,7 +290,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_boudin5",
@@ -315,7 +316,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_boudin6",
@@ -341,7 +342,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_bas_parka",
@@ -366,7 +367,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_bas_boudin0",
@@ -392,7 +393,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_bas_boudin1",
@@ -418,7 +419,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_rabat",
@@ -443,7 +444,7 @@
      "EAST",
      "NORTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_poche_d",
@@ -468,7 +469,7 @@
      "EAST",
      "NORTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_poche_g",
@@ -493,7 +494,7 @@
      "EAST",
      "NORTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_ceinture",
@@ -519,7 +520,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_ceinture_boucle",
@@ -544,7 +545,8 @@
      "EAST",
      "NORTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "vest_housse_gourde",
@@ -569,7 +571,7 @@
      "EAST",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_poche_dos",
@@ -594,7 +596,7 @@
      "EAST",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_poche_dos_rabat",
@@ -619,7 +621,8 @@
      "EAST",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "legs_jambe_ceinture",
@@ -644,7 +647,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    }
   ],
   "right_arm": [
@@ -672,7 +675,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin0",
@@ -698,7 +701,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin1",
@@ -724,7 +727,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin2",
@@ -750,7 +753,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin3",
@@ -776,7 +779,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin4",
@@ -802,7 +805,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin5",
@@ -828,7 +831,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_poche_epaule",
@@ -853,7 +856,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "chest_coude",
@@ -878,7 +882,7 @@
      "EAST",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_main",
@@ -904,7 +908,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_coque",
@@ -929,7 +933,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "hands_gant_manchette",
@@ -955,7 +960,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_fourrure",
@@ -981,7 +986,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_sangle",
@@ -1007,7 +1012,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    }
   ],
   "left_arm": [
@@ -1035,7 +1041,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin0_m",
@@ -1061,7 +1067,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin1_m",
@@ -1087,7 +1093,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin2_m",
@@ -1113,7 +1119,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin3_m",
@@ -1139,7 +1145,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin4_m",
@@ -1165,7 +1171,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin5_m",
@@ -1191,7 +1197,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_poche_epaule_m",
@@ -1216,7 +1222,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "chest_coude_m",
@@ -1241,7 +1248,7 @@
      "WEST",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_main_m",
@@ -1267,7 +1274,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_coque_m",
@@ -1292,7 +1299,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "hands_gant_manchette_m",
@@ -1318,7 +1326,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_fourrure_m",
@@ -1344,7 +1352,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_sangle_m",
@@ -1370,7 +1378,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    }
   ],
   "right_leg": [
@@ -1398,7 +1407,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_jambe_boudin0",
@@ -1424,7 +1433,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_jambe_boudin1",
@@ -1450,7 +1459,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_jambe_boudin2",
@@ -1476,7 +1485,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_jambe_boudin3",
@@ -1502,7 +1511,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_jambe_boudin4",
@@ -1528,7 +1537,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_genou",
@@ -1553,7 +1562,7 @@
      "EAST",
      "NORTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_cargo",
@@ -1578,7 +1587,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_cargo_rabat",
@@ -1603,7 +1612,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "feet_botte_tige",
@@ -1628,7 +1638,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "feet_botte_bout",
@@ -1652,7 +1662,7 @@
      "EAST",
      "NORTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "feet_botte_semelle",
@@ -1678,7 +1688,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "feet_botte_talon",
@@ -1702,7 +1712,8 @@
      "EAST",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "feet_botte_pare_pierres",
@@ -1726,7 +1737,7 @@
      "EAST",
      "NORTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "feet_botte_sangle",
@@ -1752,7 +1763,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "feet_botte_boucle",
@@ -1777,7 +1789,8 @@
      "EAST",
      "NORTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "feet_botte_fourrure",
@@ -1803,7 +1816,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    }
   ],
   "left_leg": [
@@ -1831,7 +1844,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_jambe_boudin0_m",
@@ -1857,7 +1870,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_jambe_boudin1_m",
@@ -1883,7 +1896,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_jambe_boudin2_m",
@@ -1909,7 +1922,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_jambe_boudin3_m",
@@ -1935,7 +1948,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_jambe_boudin4_m",
@@ -1961,7 +1974,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_genou_m",
@@ -1986,7 +1999,7 @@
      "WEST",
      "NORTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_cargo_m",
@@ -2011,7 +2024,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "legs_cargo_rabat_m",
@@ -2036,7 +2049,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "feet_botte_tige_m",
@@ -2061,7 +2075,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "feet_botte_bout_m",
@@ -2085,7 +2099,7 @@
      "WEST",
      "NORTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "feet_botte_semelle_m",
@@ -2111,7 +2125,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "feet_botte_talon_m",
@@ -2135,7 +2149,8 @@
      "WEST",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "feet_botte_pare_pierres_m",
@@ -2159,7 +2174,7 @@
      "WEST",
      "NORTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "feet_botte_sangle_m",
@@ -2185,7 +2200,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "feet_botte_boucle_m",
@@ -2210,7 +2226,8 @@
      "WEST",
      "NORTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "feet_botte_fourrure_m",
@@ -2236,7 +2253,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    }
   ]
  },
@@ -2266,7 +2283,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin0_slim",
@@ -2292,7 +2309,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin1_slim",
@@ -2318,7 +2335,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin2_slim",
@@ -2344,7 +2361,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin3_slim",
@@ -2370,7 +2387,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin4_slim",
@@ -2396,7 +2413,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin5_slim",
@@ -2422,7 +2439,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_poche_epaule_slim",
@@ -2447,7 +2464,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "chest_coude_slim",
@@ -2472,7 +2490,7 @@
      "EAST",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_main_slim",
@@ -2498,7 +2516,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_coque_slim",
@@ -2523,7 +2541,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "hands_gant_manchette_slim",
@@ -2549,7 +2568,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_fourrure_slim",
@@ -2575,7 +2594,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_sangle_slim",
@@ -2601,7 +2620,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    }
   ],
   "left_arm": [
@@ -2629,7 +2649,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin0_m_slim",
@@ -2655,7 +2675,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin1_m_slim",
@@ -2681,7 +2701,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin2_m_slim",
@@ -2707,7 +2727,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin3_m_slim",
@@ -2733,7 +2753,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin4_m_slim",
@@ -2759,7 +2779,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_manche_boudin5_m_slim",
@@ -2785,7 +2805,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chest_poche_epaule_m_slim",
@@ -2810,7 +2830,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "chest_coude_m_slim",
@@ -2835,7 +2856,7 @@
      "WEST",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_main_m_slim",
@@ -2861,7 +2882,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_coque_m_slim",
@@ -2886,7 +2907,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "hands_gant_manchette_m_slim",
@@ -2912,7 +2934,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_fourrure_m_slim",
@@ -2938,7 +2960,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "hands_gant_sangle_m_slim",
@@ -2964,7 +2986,8 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    }
   ]
  },
@@ -2993,7 +3016,7 @@
      4.75,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_0_0",
@@ -3017,7 +3040,7 @@
      4.625,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_0_0",
@@ -3041,7 +3064,7 @@
      4.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_h_0_0",
@@ -3065,7 +3088,7 @@
      4.625,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_0_3",
@@ -3089,7 +3112,7 @@
      4.625,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_0_3",
@@ -3113,7 +3136,7 @@
      4.625,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_0_4",
@@ -3137,7 +3160,7 @@
      3.75,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_0_5",
@@ -3161,7 +3184,7 @@
      2.25,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_0",
@@ -3185,7 +3208,7 @@
      0.75,
      1.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_1_0",
@@ -3209,7 +3232,7 @@
      2.5,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_1_0",
@@ -3233,7 +3256,7 @@
      2.375,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_1_0",
@@ -3257,7 +3280,7 @@
      2.5,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_h_1_0",
@@ -3281,7 +3304,7 @@
      2.375,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_1_3",
@@ -3305,7 +3328,7 @@
      2.5,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_1_3",
@@ -3329,7 +3352,7 @@
      2.375,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_1_4",
@@ -3353,7 +3376,7 @@
      2.0,
      2.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_1_5",
@@ -3377,7 +3400,7 @@
      1.125,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_1",
@@ -3401,7 +3424,7 @@
      0.375,
      1.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_2_0",
@@ -3425,7 +3448,7 @@
      2.5,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_2_0",
@@ -3449,7 +3472,7 @@
      2.375,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_2_0",
@@ -3473,7 +3496,7 @@
      2.375,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_2_1",
@@ -3497,7 +3520,7 @@
      2.5,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_d_2_1",
@@ -3521,7 +3544,7 @@
      0.375,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_2_2",
@@ -3545,7 +3568,7 @@
      2.5,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_d_2_2",
@@ -3569,7 +3592,7 @@
      0.375,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_2_3",
@@ -3593,7 +3616,7 @@
      2.5,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_2_4",
@@ -3617,7 +3640,7 @@
      2.0,
      2.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_2_5",
@@ -3641,7 +3664,7 @@
      1.125,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_2",
@@ -3665,7 +3688,7 @@
      0.375,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_3_0",
@@ -3689,7 +3712,7 @@
      3.5,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_3_0",
@@ -3713,7 +3736,7 @@
      3.5,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_3_0",
@@ -3737,7 +3760,7 @@
      3.5,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_3_1",
@@ -3761,7 +3784,7 @@
      3.5,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_3_2",
@@ -3785,7 +3808,7 @@
      3.5,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_3_3",
@@ -3809,7 +3832,7 @@
      3.375,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_3_4",
@@ -3833,7 +3856,7 @@
      2.75,
      2.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_3_5",
@@ -3857,7 +3880,7 @@
      1.625,
      2.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_3",
@@ -3881,7 +3904,7 @@
      0.5,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_4_0",
@@ -3905,7 +3928,7 @@
      3.75,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_4_0",
@@ -3929,7 +3952,7 @@
      3.625,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_4_0",
@@ -3953,7 +3976,7 @@
      3.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_4_1",
@@ -3977,7 +4000,7 @@
      3.75,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_4_2",
@@ -4001,7 +4024,7 @@
      3.75,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_4_3",
@@ -4025,7 +4048,7 @@
      3.75,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_4_4",
@@ -4049,7 +4072,7 @@
      3.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_4_5",
@@ -4073,7 +4096,7 @@
      1.75,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_4",
@@ -4097,7 +4120,7 @@
      0.625,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_5_0",
@@ -4121,7 +4144,7 @@
      2.875,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_5_0",
@@ -4145,7 +4168,7 @@
      2.625,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_5_0",
@@ -4169,7 +4192,7 @@
      2.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_5_1",
@@ -4193,7 +4216,7 @@
      2.75,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_5_2",
@@ -4217,7 +4240,7 @@
      2.75,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_5_3",
@@ -4241,7 +4264,7 @@
      2.75,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_5_4",
@@ -4265,7 +4288,7 @@
      2.25,
      2.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_5_5",
@@ -4289,7 +4312,7 @@
      1.375,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_5",
@@ -4313,7 +4336,7 @@
      0.5,
      1.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_6_0",
@@ -4337,7 +4360,7 @@
      4.25,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_6_0",
@@ -4361,7 +4384,7 @@
      4.25,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_6_0",
@@ -4385,7 +4408,7 @@
      4.375,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_6_1",
@@ -4409,7 +4432,7 @@
      4.25,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_6_2",
@@ -4433,7 +4456,7 @@
      4.25,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_6_3",
@@ -4457,7 +4480,7 @@
      4.125,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_6_4",
@@ -4481,7 +4504,7 @@
      3.375,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_6_5",
@@ -4505,7 +4528,7 @@
      2.0,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_6",
@@ -4529,7 +4552,7 @@
      0.625,
      1.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_7_0",
@@ -4553,7 +4576,7 @@
      2.875,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_7_0",
@@ -4577,7 +4600,7 @@
      2.625,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_7_0",
@@ -4601,7 +4624,7 @@
      2.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_7_1",
@@ -4625,7 +4648,7 @@
      2.75,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_7_2",
@@ -4649,7 +4672,7 @@
      2.75,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_7_3",
@@ -4673,7 +4696,7 @@
      2.75,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_7_4",
@@ -4697,7 +4720,7 @@
      2.25,
      2.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_7_5",
@@ -4721,7 +4744,7 @@
      1.375,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_7",
@@ -4745,7 +4768,7 @@
      0.5,
      1.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_8_0",
@@ -4769,7 +4792,7 @@
      3.75,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_8_0",
@@ -4793,7 +4816,7 @@
      3.625,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_8_0",
@@ -4817,7 +4840,7 @@
      3.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_8_1",
@@ -4841,7 +4864,7 @@
      3.75,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_8_2",
@@ -4865,7 +4888,7 @@
      3.75,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_8_3",
@@ -4889,7 +4912,7 @@
      3.75,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_8_4",
@@ -4913,7 +4936,7 @@
      3.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_8_5",
@@ -4937,7 +4960,7 @@
      1.75,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_8",
@@ -4961,7 +4984,7 @@
      0.625,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_9_0",
@@ -4985,7 +5008,7 @@
      3.5,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_9_0",
@@ -5009,7 +5032,7 @@
      3.5,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_9_0",
@@ -5033,7 +5056,7 @@
      3.5,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_9_1",
@@ -5057,7 +5080,7 @@
      3.5,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_9_2",
@@ -5081,7 +5104,7 @@
      3.5,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_9_3",
@@ -5105,7 +5128,7 @@
      3.375,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_9_4",
@@ -5129,7 +5152,7 @@
      2.75,
      2.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_9_5",
@@ -5153,7 +5176,7 @@
      1.625,
      2.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_9",
@@ -5177,7 +5200,7 @@
      0.5,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_10_0",
@@ -5201,7 +5224,7 @@
      2.5,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_10_0",
@@ -5225,7 +5248,7 @@
      2.375,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_10_0",
@@ -5249,7 +5272,7 @@
      2.375,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_10_1",
@@ -5273,7 +5296,7 @@
      2.5,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_g_10_1",
@@ -5297,7 +5320,7 @@
      0.375,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_10_2",
@@ -5321,7 +5344,7 @@
      2.5,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_g_10_2",
@@ -5345,7 +5368,7 @@
      0.375,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_10_3",
@@ -5369,7 +5392,7 @@
      2.5,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_10_4",
@@ -5393,7 +5416,7 @@
      2.0,
      2.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_10_5",
@@ -5417,7 +5440,7 @@
      1.125,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_10",
@@ -5441,7 +5464,7 @@
      0.375,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_11_0",
@@ -5465,7 +5488,7 @@
      2.5,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_int_11_0",
@@ -5489,7 +5512,7 @@
      2.375,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_11_0",
@@ -5513,7 +5536,7 @@
      2.5,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_h_11_0",
@@ -5537,7 +5560,7 @@
      2.375,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_11_3",
@@ -5561,7 +5584,7 @@
      2.5,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_tr_b_11_3",
@@ -5585,7 +5608,7 @@
      2.375,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_11_4",
@@ -5609,7 +5632,7 @@
      2.0,
      2.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_11_5",
@@ -5633,7 +5656,7 @@
      1.125,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_pole_11",
@@ -5657,7 +5680,7 @@
      0.375,
      1.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_0_0",
@@ -5681,7 +5704,7 @@
      2.125,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0932,
      -0.9433,
@@ -5719,7 +5742,7 @@
      2.375,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.1632,
      -0.7904,
@@ -5757,7 +5780,7 @@
      1.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_0",
@@ -5781,7 +5804,7 @@
      2.375,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_1_0",
@@ -5805,7 +5828,7 @@
      2.125,
      1.75
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2289,
      -0.9509,
@@ -5843,7 +5866,7 @@
      2.5,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.4279,
      -0.816,
@@ -5881,7 +5904,7 @@
      1.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_1",
@@ -5905,7 +5928,7 @@
      2.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_2_0",
@@ -5929,7 +5952,7 @@
      2.125,
      1.75
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.3328,
      -0.9397,
@@ -5967,7 +5990,7 @@
      2.5,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.6176,
      -0.7746,
@@ -6005,7 +6028,7 @@
      1.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_2",
@@ -6029,7 +6052,7 @@
      2.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_3_0",
@@ -6053,7 +6076,7 @@
      2.0,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.3641,
      -0.9314,
@@ -6091,7 +6114,7 @@
      2.25,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.6665,
      -0.7455,
@@ -6129,7 +6152,7 @@
      1.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_3",
@@ -6153,7 +6176,7 @@
      2.25,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_4_0",
@@ -6177,7 +6200,7 @@
      2.0,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.3328,
      -0.9397,
@@ -6215,7 +6238,7 @@
      2.25,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.617,
      -0.7751,
@@ -6253,7 +6276,7 @@
      1.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_4",
@@ -6277,7 +6300,7 @@
      2.25,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_5_0",
@@ -6301,7 +6324,7 @@
      2.125,
      1.75
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2289,
      -0.9509,
@@ -6339,7 +6362,7 @@
      2.5,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.4267,
      -0.8172,
@@ -6377,7 +6400,7 @@
      1.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_5",
@@ -6401,7 +6424,7 @@
      2.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_6_0",
@@ -6425,7 +6448,7 @@
      2.125,
      1.75
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0932,
      -0.9433,
@@ -6463,7 +6486,7 @@
      2.5,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.1625,
      -0.7924,
@@ -6501,7 +6524,7 @@
      1.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_6",
@@ -6525,7 +6548,7 @@
      2.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_7_0",
@@ -6549,7 +6572,7 @@
      2.125,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0,
      -0.9344,
@@ -6587,7 +6610,7 @@
      2.375,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0,
      -0.7641,
@@ -6625,7 +6648,7 @@
      1.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_7",
@@ -6649,7 +6672,7 @@
      2.375,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_8_0",
@@ -6673,7 +6696,7 @@
      2.125,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0932,
      -0.9433,
@@ -6711,7 +6734,7 @@
      2.375,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.1625,
      -0.7924,
@@ -6749,7 +6772,7 @@
      1.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_8",
@@ -6773,7 +6796,7 @@
      2.375,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_9_0",
@@ -6797,7 +6820,7 @@
      2.125,
      1.75
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2289,
      -0.9509,
@@ -6835,7 +6858,7 @@
      2.5,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.4267,
      -0.8172,
@@ -6873,7 +6896,7 @@
      1.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_9",
@@ -6897,7 +6920,7 @@
      2.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_10_0",
@@ -6921,7 +6944,7 @@
      2.125,
      1.75
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.3328,
      -0.9397,
@@ -6959,7 +6982,7 @@
      2.5,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.617,
      -0.7751,
@@ -6997,7 +7020,7 @@
      1.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_10",
@@ -7021,7 +7044,7 @@
      2.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_11_0",
@@ -7045,7 +7068,7 @@
      2.0,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.3641,
      -0.9314,
@@ -7083,7 +7106,7 @@
      2.25,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.6665,
      -0.7455,
@@ -7121,7 +7144,7 @@
      1.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_11",
@@ -7145,7 +7168,7 @@
      2.25,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_12_0",
@@ -7169,7 +7192,7 @@
      2.0,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.3328,
      -0.9397,
@@ -7207,7 +7230,7 @@
      2.25,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.6176,
      -0.7746,
@@ -7245,7 +7268,7 @@
      1.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_12",
@@ -7269,7 +7292,7 @@
      2.25,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_13_0",
@@ -7293,7 +7316,7 @@
      2.125,
      1.75
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2289,
      -0.9509,
@@ -7331,7 +7354,7 @@
      2.5,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.4279,
      -0.816,
@@ -7369,7 +7392,7 @@
      1.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_13",
@@ -7393,7 +7416,7 @@
      2.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_14_0",
@@ -7417,7 +7440,7 @@
      2.125,
      1.75
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0932,
      -0.9433,
@@ -7455,7 +7478,7 @@
      2.5,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.1632,
      -0.7904,
@@ -7493,7 +7516,7 @@
      1.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_14",
@@ -7517,7 +7540,7 @@
      2.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_15_0",
@@ -7541,7 +7564,7 @@
      2.125,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0248,
      -0.9342,
@@ -7579,7 +7602,7 @@
      2.375,
      0.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0375,
      -0.7612,
@@ -7617,7 +7640,7 @@
      1.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin0_trb_15",
@@ -7641,7 +7664,7 @@
      2.375,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_0_0",
@@ -7665,7 +7688,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8396,
      -0.539,
@@ -7703,7 +7726,7 @@
      1.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9931,
      -0.0825,
@@ -7741,7 +7764,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trb_0",
@@ -7765,7 +7788,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_1_0",
@@ -7789,7 +7812,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8364,
      -0.5385,
@@ -7827,7 +7850,7 @@
      3.625,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9887,
      -0.0852,
@@ -7865,7 +7888,7 @@
      3.375,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trb_1",
@@ -7889,7 +7912,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_2_0",
@@ -7913,7 +7936,7 @@
      3.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.6602,
      -0.5794,
@@ -7951,7 +7974,7 @@
      4.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8056,
      -0.1021,
@@ -7989,7 +8012,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trb_2",
@@ -8013,7 +8036,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_3_0",
@@ -8037,7 +8060,7 @@
      2.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2142,
      -0.5846,
@@ -8075,7 +8098,7 @@
      2.875,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2667,
      -0.1241,
@@ -8113,7 +8136,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trb_3",
@@ -8137,7 +8160,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_4_0",
@@ -8161,7 +8184,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0,
      -0.5954,
@@ -8199,7 +8222,7 @@
      2.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0,
      -0.1391,
@@ -8237,7 +8260,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trb_4",
@@ -8261,7 +8284,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_5_0",
@@ -8285,7 +8308,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2142,
      -0.5846,
@@ -8323,7 +8346,7 @@
      2.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2667,
      -0.1241,
@@ -8361,7 +8384,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trb_5",
@@ -8385,7 +8408,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_6_0",
@@ -8409,7 +8432,7 @@
      2.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.6602,
      -0.5794,
@@ -8447,7 +8470,7 @@
      2.875,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8056,
      -0.1021,
@@ -8485,7 +8508,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trb_6",
@@ -8509,7 +8532,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_7_0",
@@ -8533,7 +8556,7 @@
      3.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8364,
      -0.5385,
@@ -8571,7 +8594,7 @@
      4.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9887,
      -0.0852,
@@ -8609,7 +8632,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trb_7",
@@ -8633,7 +8656,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_8_0",
@@ -8657,7 +8680,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8396,
      -0.539,
@@ -8695,7 +8718,7 @@
      3.625,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9931,
      -0.0825,
@@ -8733,7 +8756,7 @@
      3.375,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trb_8",
@@ -8757,7 +8780,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_9_0",
@@ -8781,7 +8804,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8288,
      -0.5241,
@@ -8819,7 +8842,7 @@
      1.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9693,
      -0.0673,
@@ -8857,7 +8880,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trb_9",
@@ -8881,7 +8904,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trd_0",
@@ -8905,7 +8928,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trd_1",
@@ -8929,7 +8952,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trg_0",
@@ -8953,7 +8976,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin1_trg_1",
@@ -8977,7 +9000,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_0_0",
@@ -9001,7 +9024,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8718,
      -0.4838,
@@ -9039,7 +9062,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9958,
      -0.0228,
@@ -9077,7 +9100,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trb_0",
@@ -9101,7 +9124,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_1_0",
@@ -9125,7 +9148,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8684,
      -0.4834,
@@ -9163,7 +9186,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9916,
      -0.0251,
@@ -9201,7 +9224,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trb_1",
@@ -9225,7 +9248,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_2_0",
@@ -9249,7 +9272,7 @@
      4.0,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.6924,
      -0.5176,
@@ -9287,7 +9310,7 @@
      4.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8087,
      -0.032,
@@ -9325,7 +9348,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trb_2",
@@ -9349,7 +9372,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_3_0",
@@ -9373,7 +9396,7 @@
      3.0,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2382,
      -0.5059,
@@ -9411,7 +9434,7 @@
      3.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2766,
      -0.0375,
@@ -9449,7 +9472,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trb_3",
@@ -9473,7 +9496,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_4_0",
@@ -9497,7 +9520,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0,
      -0.502,
@@ -9535,7 +9558,7 @@
      2.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0,
      -0.0398,
@@ -9573,7 +9596,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trb_4",
@@ -9597,7 +9620,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_5_0",
@@ -9621,7 +9644,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2382,
      -0.5059,
@@ -9659,7 +9682,7 @@
      2.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2766,
      -0.0375,
@@ -9697,7 +9720,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trb_5",
@@ -9721,7 +9744,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_6_0",
@@ -9745,7 +9768,7 @@
      3.0,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.6924,
      -0.5176,
@@ -9783,7 +9806,7 @@
      3.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8087,
      -0.032,
@@ -9821,7 +9844,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trb_6",
@@ -9845,7 +9868,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_7_0",
@@ -9869,7 +9892,7 @@
      4.0,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8684,
      -0.4834,
@@ -9907,7 +9930,7 @@
      4.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9916,
      -0.0251,
@@ -9945,7 +9968,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trb_7",
@@ -9969,7 +9992,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_8_0",
@@ -9993,7 +10016,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8718,
      -0.4838,
@@ -10031,7 +10054,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9958,
      -0.0228,
@@ -10069,7 +10092,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trb_8",
@@ -10093,7 +10116,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_9_0",
@@ -10117,7 +10140,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8481,
      -0.4827,
@@ -10155,7 +10178,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9678,
      -0.0186,
@@ -10193,7 +10216,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trb_9",
@@ -10217,7 +10240,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trd_0",
@@ -10241,7 +10264,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trd_1",
@@ -10265,7 +10288,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trg_0",
@@ -10289,7 +10312,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin2_trg_1",
@@ -10313,7 +10336,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_0_0",
@@ -10337,7 +10360,7 @@
      1.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8878,
      -0.453,
@@ -10375,7 +10398,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9956,
      0.0192,
@@ -10413,7 +10436,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trb_0",
@@ -10437,7 +10460,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_1_0",
@@ -10461,7 +10484,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.884,
      -0.4534,
@@ -10499,7 +10522,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9916,
      0.0157,
@@ -10537,7 +10560,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trb_1",
@@ -10561,7 +10584,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_2_0",
@@ -10585,7 +10608,7 @@
      4.0,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.7067,
      -0.4862,
@@ -10623,7 +10646,7 @@
      4.0,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8086,
      0.0112,
@@ -10661,7 +10684,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trb_2",
@@ -10685,7 +10708,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_3_0",
@@ -10709,7 +10732,7 @@
      3.0,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2456,
      -0.4777,
@@ -10747,7 +10770,7 @@
      2.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2805,
      0.0006,
@@ -10785,7 +10808,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trb_3",
@@ -10809,7 +10832,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_4_0",
@@ -10833,7 +10856,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0,
      -0.4755,
@@ -10871,7 +10894,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0,
      -0.0048,
@@ -10909,7 +10932,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trb_4",
@@ -10933,7 +10956,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_5_0",
@@ -10957,7 +10980,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2456,
      -0.4777,
@@ -10995,7 +11018,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2805,
      0.0006,
@@ -11033,7 +11056,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trb_5",
@@ -11057,7 +11080,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_6_0",
@@ -11081,7 +11104,7 @@
      3.0,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.7067,
      -0.4862,
@@ -11119,7 +11142,7 @@
      2.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8086,
      0.0112,
@@ -11157,7 +11180,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trb_6",
@@ -11181,7 +11204,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_7_0",
@@ -11205,7 +11228,7 @@
      4.0,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.884,
      -0.4534,
@@ -11243,7 +11266,7 @@
      4.0,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9916,
      0.0157,
@@ -11281,7 +11304,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trb_7",
@@ -11305,7 +11328,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_8_0",
@@ -11329,7 +11352,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8878,
      -0.453,
@@ -11367,7 +11390,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9956,
      0.0192,
@@ -11405,7 +11428,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trb_8",
@@ -11429,7 +11452,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_9_0",
@@ -11453,7 +11476,7 @@
      1.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8632,
      -0.4502,
@@ -11491,7 +11514,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9659,
      0.0266,
@@ -11529,7 +11552,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trb_9",
@@ -11553,7 +11576,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trd_0",
@@ -11577,7 +11600,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trd_1",
@@ -11601,7 +11624,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trg_0",
@@ -11625,7 +11648,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin3_trg_1",
@@ -11649,7 +11672,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_0_0",
@@ -11673,7 +11696,7 @@
      1.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8929,
      -0.4424,
@@ -11711,7 +11734,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9953,
      0.0187,
@@ -11749,7 +11772,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trb_0",
@@ -11773,7 +11796,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_1_0",
@@ -11797,7 +11820,7 @@
      3.625,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8892,
      -0.4425,
@@ -11835,7 +11858,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9913,
      0.0176,
@@ -11873,7 +11896,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trb_1",
@@ -11897,7 +11920,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_2_0",
@@ -11921,7 +11944,7 @@
      4.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.7123,
      -0.4729,
@@ -11959,7 +11982,7 @@
      3.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8081,
      0.0185,
@@ -11997,7 +12020,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trb_2",
@@ -12021,7 +12044,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_3_0",
@@ -12045,7 +12068,7 @@
      2.875,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2515,
      -0.4651,
@@ -12083,7 +12106,7 @@
      2.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2853,
      0.0111,
@@ -12121,7 +12144,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trb_3",
@@ -12145,7 +12168,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_4_0",
@@ -12169,7 +12192,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0,
      -0.4635,
@@ -12207,7 +12230,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0,
      0.0049,
@@ -12245,7 +12268,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trb_4",
@@ -12269,7 +12292,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_5_0",
@@ -12293,7 +12316,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2515,
      -0.4651,
@@ -12331,7 +12354,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2853,
      0.0111,
@@ -12369,7 +12392,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trb_5",
@@ -12393,7 +12416,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_6_0",
@@ -12417,7 +12440,7 @@
      2.875,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.7123,
      -0.4729,
@@ -12455,7 +12478,7 @@
      2.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8081,
      0.0185,
@@ -12493,7 +12516,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trb_6",
@@ -12517,7 +12540,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_7_0",
@@ -12541,7 +12564,7 @@
      4.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8892,
      -0.4425,
@@ -12579,7 +12602,7 @@
      3.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9913,
      0.0176,
@@ -12617,7 +12640,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trb_7",
@@ -12641,7 +12664,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_8_0",
@@ -12665,7 +12688,7 @@
      3.625,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8929,
      -0.4424,
@@ -12703,7 +12726,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9953,
      0.0187,
@@ -12741,7 +12764,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trb_8",
@@ -12765,7 +12788,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_9_0",
@@ -12789,7 +12812,7 @@
      1.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8666,
      -0.4394,
@@ -12827,7 +12850,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9638,
      0.0256,
@@ -12865,7 +12888,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trb_9",
@@ -12889,7 +12912,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trd_0",
@@ -12913,7 +12936,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trd_1",
@@ -12937,7 +12960,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trg_0",
@@ -12961,7 +12984,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin4_trg_1",
@@ -12985,7 +13008,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_0_0",
@@ -13009,7 +13032,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8588,
      -0.505,
@@ -13047,7 +13070,7 @@
      1.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9903,
      -0.0942,
@@ -13085,7 +13108,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trb_0",
@@ -13109,7 +13132,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_1_0",
@@ -13133,7 +13156,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8576,
      -0.5012,
@@ -13171,7 +13194,7 @@
      3.75,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9868,
      -0.09,
@@ -13209,7 +13232,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trb_1",
@@ -13233,7 +13256,7 @@
      3.625,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_2_0",
@@ -13257,7 +13280,7 @@
      3.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.6885,
      -0.521,
@@ -13295,7 +13318,7 @@
      4.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8027,
      -0.0829,
@@ -13333,7 +13356,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trb_2",
@@ -13357,7 +13380,7 @@
      3.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_3_0",
@@ -13381,7 +13404,7 @@
      2.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2507,
      -0.5056,
@@ -13419,7 +13442,7 @@
      3.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2916,
      -0.0758,
@@ -13457,7 +13480,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trb_3",
@@ -13481,7 +13504,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_4_0",
@@ -13505,7 +13528,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0,
      -0.503,
@@ -13543,7 +13566,7 @@
      2.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0,
      -0.0798,
@@ -13581,7 +13604,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trb_4",
@@ -13605,7 +13628,7 @@
      2.25,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_5_0",
@@ -13629,7 +13652,7 @@
      2.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2507,
      -0.5056,
@@ -13667,7 +13690,7 @@
      2.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2916,
      -0.0758,
@@ -13705,7 +13728,7 @@
      2.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trb_5",
@@ -13729,7 +13752,7 @@
      2.25,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_6_0",
@@ -13753,7 +13776,7 @@
      2.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.6885,
      -0.521,
@@ -13791,7 +13814,7 @@
      3.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8027,
      -0.0829,
@@ -13829,7 +13852,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trb_6",
@@ -13853,7 +13876,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_7_0",
@@ -13877,7 +13900,7 @@
      3.875,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8576,
      -0.5012,
@@ -13915,7 +13938,7 @@
      4.0,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9868,
      -0.09,
@@ -13953,7 +13976,7 @@
      3.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trb_7",
@@ -13977,7 +14000,7 @@
      3.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_8_0",
@@ -14001,7 +14024,7 @@
      3.625,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8588,
      -0.505,
@@ -14039,7 +14062,7 @@
      3.75,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9903,
      -0.0942,
@@ -14077,7 +14100,7 @@
      3.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trb_8",
@@ -14101,7 +14124,7 @@
      3.625,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_9_0",
@@ -14125,7 +14148,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8304,
      -0.5029,
@@ -14163,7 +14186,7 @@
      1.25,
      0.875
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9554,
      -0.0862,
@@ -14201,7 +14224,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trb_9",
@@ -14225,7 +14248,7 @@
      1.125,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trd_0",
@@ -14249,7 +14272,7 @@
      0.25,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trd_1",
@@ -14273,7 +14296,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trg_0",
@@ -14297,7 +14320,7 @@
      0.25,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_capuche_boudin5_trg_1",
@@ -14321,7 +14344,7 @@
      0.25,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_0_0",
@@ -14345,7 +14368,7 @@
      1.25,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.7665,
      -0.2791,
@@ -14383,7 +14406,7 @@
      1.25,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.7743,
      -0.2442,
@@ -14421,7 +14444,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_0",
@@ -14445,7 +14468,7 @@
      1.25,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_1_0",
@@ -14469,7 +14492,7 @@
      1.25,
      1.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.544,
      -0.2988,
@@ -14507,7 +14530,7 @@
      1.25,
      1.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.5649,
      -0.2607,
@@ -14545,7 +14568,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_1",
@@ -14569,7 +14592,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_2_0",
@@ -14593,7 +14616,7 @@
      1.25,
      1.375
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.3039,
      -0.3382,
@@ -14631,7 +14654,7 @@
      1.25,
      1.375
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.3302,
      -0.291,
@@ -14669,7 +14692,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_2",
@@ -14693,7 +14716,7 @@
      1.25,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_3_0",
@@ -14717,7 +14740,7 @@
      1.125,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.1358,
      -0.3799,
@@ -14755,7 +14778,7 @@
      1.25,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.1555,
      -0.3226,
@@ -14793,7 +14816,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_3",
@@ -14817,7 +14840,7 @@
      1.25,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_4_0",
@@ -14841,7 +14864,7 @@
      1.125,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0451,
      -0.4089,
@@ -14879,7 +14902,7 @@
      1.25,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0545,
      -0.3456,
@@ -14917,7 +14940,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_4",
@@ -14941,7 +14964,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_5_0",
@@ -14965,7 +14988,7 @@
      1.125,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0,
      -0.4189,
@@ -15003,7 +15026,7 @@
      1.125,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0,
      -0.3539,
@@ -15041,7 +15064,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_5",
@@ -15065,7 +15088,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_6_0",
@@ -15089,7 +15112,7 @@
      1.125,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0451,
      -0.4089,
@@ -15127,7 +15150,7 @@
      1.125,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0545,
      -0.3456,
@@ -15165,7 +15188,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_6",
@@ -15189,7 +15212,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_7_0",
@@ -15213,7 +15236,7 @@
      1.125,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.1358,
      -0.3799,
@@ -15251,7 +15274,7 @@
      1.25,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.1555,
      -0.3226,
@@ -15289,7 +15312,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_7",
@@ -15313,7 +15336,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_8_0",
@@ -15337,7 +15360,7 @@
      1.125,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.3039,
      -0.3382,
@@ -15375,7 +15398,7 @@
      1.25,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.3302,
      -0.291,
@@ -15413,7 +15436,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_8",
@@ -15437,7 +15460,7 @@
      1.25,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_9_0",
@@ -15461,7 +15484,7 @@
      1.25,
      1.375
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.544,
      -0.2988,
@@ -15499,7 +15522,7 @@
      1.25,
      1.375
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.5649,
      -0.2607,
@@ -15537,7 +15560,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_9",
@@ -15561,7 +15584,7 @@
      1.25,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_10_0",
@@ -15585,7 +15608,7 @@
      1.25,
      1.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.7665,
      -0.2791,
@@ -15623,7 +15646,7 @@
      1.25,
      1.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.7743,
      -0.2442,
@@ -15661,7 +15684,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_10",
@@ -15685,7 +15708,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_11_0",
@@ -15709,7 +15732,7 @@
      1.25,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8488,
      -0.2735,
@@ -15747,7 +15770,7 @@
      1.25,
      1.625
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8521,
      -0.2389,
@@ -15785,7 +15808,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trb_11",
@@ -15809,7 +15832,7 @@
      1.25,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trd_0",
@@ -15833,7 +15856,7 @@
      1.0,
      1.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trd_1",
@@ -15857,7 +15880,7 @@
      1.0,
      1.5
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trg_0",
@@ -15881,7 +15904,7 @@
      1.0,
      1.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_haut_trg_1",
@@ -15905,7 +15928,7 @@
      1.0,
      1.5
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_0_0",
@@ -15929,7 +15952,7 @@
      1.25,
      1.375
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.7681,
      0.2564,
@@ -15967,7 +15990,7 @@
      1.25,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.772,
      0.2178,
@@ -16005,7 +16028,7 @@
      1.25,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_0",
@@ -16029,7 +16052,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_1_0",
@@ -16053,7 +16076,7 @@
      1.25,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.5827,
      0.2687,
@@ -16091,7 +16114,7 @@
      1.25,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.58,
      0.2316,
@@ -16129,7 +16152,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_1",
@@ -16153,7 +16176,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_2_0",
@@ -16177,7 +16200,7 @@
      1.25,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.3666,
      0.2775,
@@ -16215,7 +16238,7 @@
      1.25,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.3611,
      0.242,
@@ -16253,7 +16276,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_2",
@@ -16277,7 +16300,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_3_0",
@@ -16301,7 +16324,7 @@
      1.25,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.1873,
      0.2834,
@@ -16339,7 +16362,7 @@
      1.25,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.1816,
      0.2496,
@@ -16377,7 +16400,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_3",
@@ -16401,7 +16424,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_4_0",
@@ -16425,7 +16448,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0695,
      0.2891,
@@ -16463,7 +16486,7 @@
      1.125,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0655,
      0.2566,
@@ -16501,7 +16524,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_4",
@@ -16525,7 +16548,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_5_0",
@@ -16549,7 +16572,7 @@
      1.125,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0,
      0.2919,
@@ -16587,7 +16610,7 @@
      1.125,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.0,
      0.2598,
@@ -16625,7 +16648,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_5",
@@ -16649,7 +16672,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_6_0",
@@ -16673,7 +16696,7 @@
      1.125,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0695,
      0.2891,
@@ -16711,7 +16734,7 @@
      1.125,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.0655,
      0.2566,
@@ -16749,7 +16772,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_6",
@@ -16773,7 +16796,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_7_0",
@@ -16797,7 +16820,7 @@
      1.25,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.1873,
      0.2834,
@@ -16835,7 +16858,7 @@
      1.125,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.1816,
      0.2496,
@@ -16873,7 +16896,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_7",
@@ -16897,7 +16920,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_8_0",
@@ -16921,7 +16944,7 @@
      1.25,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.3666,
      0.2775,
@@ -16959,7 +16982,7 @@
      1.25,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.3611,
      0.242,
@@ -16997,7 +17020,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_8",
@@ -17021,7 +17044,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_9_0",
@@ -17045,7 +17068,7 @@
      1.25,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.5827,
      0.2687,
@@ -17083,7 +17106,7 @@
      1.25,
      1.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.58,
      0.2316,
@@ -17121,7 +17144,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_9",
@@ -17145,7 +17168,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_10_0",
@@ -17169,7 +17192,7 @@
      1.25,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.7681,
      0.2564,
@@ -17207,7 +17230,7 @@
      1.25,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.772,
      0.2178,
@@ -17245,7 +17268,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_10",
@@ -17269,7 +17292,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_11_0",
@@ -17293,7 +17316,7 @@
      1.25,
      1.375
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8391,
      0.2482,
@@ -17331,7 +17354,7 @@
      1.25,
      1.25
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8462,
      0.2089,
@@ -17369,7 +17392,7 @@
      1.25,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trb_11",
@@ -17393,7 +17416,7 @@
      1.125,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trd_0",
@@ -17417,7 +17440,7 @@
      1.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trd_1",
@@ -17441,7 +17464,7 @@
      1.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trg_0",
@@ -17465,7 +17488,7 @@
      1.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_bas_trg_1",
@@ -17489,7 +17512,7 @@
      1.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_d_0_0",
@@ -17513,7 +17536,7 @@
      1.125,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8363,
      -0.025,
@@ -17551,7 +17574,7 @@
      1.125,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8352,
      0.0029,
@@ -17589,7 +17612,7 @@
      1.125,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.8319,
      0.0324,
@@ -17627,7 +17650,7 @@
      0.875,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_d_trb_0",
@@ -17651,7 +17674,7 @@
      0.875,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_d_1_0",
@@ -17675,7 +17698,7 @@
      1.25,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9996,
      -0.0276,
@@ -17713,7 +17736,7 @@
      1.25,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9999,
      -0.0063,
@@ -17751,7 +17774,7 @@
      1.25,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9998,
      0.0178,
@@ -17789,7 +17812,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_d_trb_1",
@@ -17813,7 +17836,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_d_trd_0",
@@ -17837,7 +17860,7 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_d_trd_1",
@@ -17861,7 +17884,7 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_d_trd_2",
@@ -17885,7 +17908,7 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_d_trg_0",
@@ -17909,7 +17932,7 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_d_trg_1",
@@ -17933,7 +17956,7 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_d_trg_2",
@@ -17957,7 +17980,7 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_g_0_0",
@@ -17981,7 +18004,7 @@
      1.25,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8363,
      -0.025,
@@ -18019,7 +18042,7 @@
      1.25,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8352,
      0.0029,
@@ -18057,7 +18080,7 @@
      1.25,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.8319,
      0.0324,
@@ -18095,7 +18118,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_g_trb_0",
@@ -18119,7 +18142,7 @@
      1.0,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_g_1_0",
@@ -18143,7 +18166,7 @@
      1.125,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.3378,
      -0.0127,
@@ -18181,7 +18204,7 @@
      1.125,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.3374,
      0.012,
@@ -18219,7 +18242,7 @@
      1.125,
      2.125
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.3347,
      0.0364,
@@ -18257,7 +18280,7 @@
      0.875,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_g_trb_1",
@@ -18281,7 +18304,7 @@
      0.875,
      1.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_g_trd_0",
@@ -18305,7 +18328,7 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_g_trd_1",
@@ -18329,7 +18352,7 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_g_trd_2",
@@ -18353,7 +18376,7 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_g_trg_0",
@@ -18377,7 +18400,7 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_g_trg_1",
@@ -18401,7 +18424,7 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "head_fourrure_cote_g_trg_2",
@@ -18425,7 +18448,1688 @@
      1.0,
      2.125
     ],
-    "detail": false
+    "detail": true
+   },
+   {
+    "v": [
+     1.096,
+     -10.12,
+     -1.226,
+     -1.096,
+     -10.12,
+     -1.226,
+     -3.562,
+     -8.49,
+     -5.869,
+     3.562,
+     -8.49,
+     -5.869
+    ],
+    "uv": [
+     91.75,
+     156.0,
+     95.25,
+     156.0,
+     95.25,
+     158.75,
+     91.75,
+     158.75
+    ],
+    "n": [
+     0.148,
+     -0.979,
+     -0.141,
+     -0.148,
+     -0.979,
+     -0.141,
+     -0.263,
+     -0.728,
+     -0.634,
+     0.263,
+     -0.728,
+     -0.634
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     1.096,
+     -10.12,
+     -1.226,
+     1.096,
+     -10.12,
+     -1.226,
+     3.562,
+     -8.49,
+     -5.869,
+     5.325,
+     -8.49,
+     -4.105
+    ],
+    "uv": [
+     46.5,
+     168.0,
+     47.75,
+     168.0,
+     47.75,
+     170.75,
+     46.5,
+     170.75
+    ],
+    "n": [
+     0.148,
+     -0.979,
+     -0.141,
+     0.148,
+     -0.979,
+     -0.141,
+     0.263,
+     -0.728,
+     -0.634,
+     0.478,
+     -0.809,
+     -0.342
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.096,
+     -10.12,
+     -1.226,
+     -1.096,
+     -10.12,
+     -1.226,
+     -5.325,
+     -8.49,
+     -4.105,
+     -3.562,
+     -8.49,
+     -5.869
+    ],
+    "uv": [
+     60.0,
+     168.0,
+     61.25,
+     168.0,
+     61.25,
+     170.75,
+     60.0,
+     170.75
+    ],
+    "n": [
+     -0.148,
+     -0.979,
+     -0.141,
+     -0.148,
+     -0.979,
+     -0.141,
+     -0.478,
+     -0.809,
+     -0.342,
+     -0.263,
+     -0.728,
+     -0.634
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.777,
+     -5.89,
+     -4.188,
+     -5.777,
+     -5.89,
+     -4.188,
+     -3.51,
+     -1.89,
+     -6.514,
+     3.51,
+     -1.89,
+     -6.514
+    ],
+    "uv": [
+     60.0,
+     151.625,
+     65.75,
+     151.625,
+     65.75,
+     154.25,
+     60.0,
+     154.25
+    ],
+    "n": [
+     0.522,
+     -0.103,
+     -0.846,
+     -0.522,
+     -0.103,
+     -0.846,
+     -0.398,
+     0.01,
+     -0.917,
+     0.398,
+     0.01,
+     -0.917
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     1.096,
+     -10.12,
+     1.415,
+     1.096,
+     -10.12,
+     -1.226,
+     5.325,
+     -8.49,
+     -4.105,
+     5.325,
+     -8.49,
+     3.782
+    ],
+    "uv": [
+     78.25,
+     151.625,
+     82.25,
+     151.625,
+     82.25,
+     154.25,
+     78.25,
+     154.25
+    ],
+    "n": [
+     0.152,
+     -0.977,
+     0.151,
+     0.148,
+     -0.979,
+     -0.141,
+     0.478,
+     -0.809,
+     -0.342,
+     0.299,
+     -0.947,
+     0.118
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.096,
+     -10.12,
+     -1.226,
+     -1.096,
+     -10.12,
+     1.415,
+     -5.325,
+     -8.49,
+     3.782,
+     -5.325,
+     -8.49,
+     -4.105
+    ],
+    "uv": [
+     82.5,
+     151.625,
+     86.5,
+     151.625,
+     86.5,
+     154.25,
+     82.5,
+     154.25
+    ],
+    "n": [
+     -0.148,
+     -0.979,
+     -0.141,
+     -0.152,
+     -0.977,
+     0.151,
+     -0.299,
+     -0.947,
+     0.118,
+     -0.478,
+     -0.809,
+     -0.342
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.096,
+     -10.12,
+     1.415,
+     1.096,
+     -10.12,
+     1.415,
+     3.407,
+     -8.49,
+     5.7,
+     -3.407,
+     -8.49,
+     5.7
+    ],
+    "uv": [
+     99.25,
+     151.625,
+     102.625,
+     151.625,
+     102.625,
+     154.25,
+     99.25,
+     154.25
+    ],
+    "n": [
+     -0.152,
+     -0.977,
+     0.151,
+     0.152,
+     -0.977,
+     0.151,
+     0.118,
+     -0.948,
+     0.297,
+     -0.118,
+     -0.948,
+     0.297
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.777,
+     -5.89,
+     -4.188,
+     5.777,
+     -5.89,
+     -4.188,
+     3.51,
+     -1.89,
+     -6.514,
+     5.744,
+     -1.89,
+     -4.281
+    ],
+    "uv": [
+     71.875,
+     168.125,
+     73.5,
+     168.125,
+     73.5,
+     170.75,
+     71.875,
+     170.75
+    ],
+    "n": [
+     0.801,
+     -0.206,
+     -0.562,
+     0.801,
+     -0.206,
+     -0.562,
+     0.398,
+     0.01,
+     -0.917,
+     0.922,
+     0.085,
+     -0.378
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.777,
+     -5.89,
+     -4.188,
+     -5.777,
+     -5.89,
+     -4.188,
+     -5.744,
+     -1.89,
+     -4.281,
+     -3.51,
+     -1.89,
+     -6.514
+    ],
+    "uv": [
+     80.75,
+     168.125,
+     82.375,
+     168.125,
+     82.375,
+     170.75,
+     80.75,
+     170.75
+    ],
+    "n": [
+     -0.801,
+     -0.206,
+     -0.562,
+     -0.801,
+     -0.206,
+     -0.562,
+     -0.922,
+     0.085,
+     -0.378,
+     -0.398,
+     0.01,
+     -0.917
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     1.096,
+     -10.12,
+     1.415,
+     1.096,
+     -10.12,
+     1.415,
+     5.325,
+     -8.49,
+     3.782,
+     3.407,
+     -8.49,
+     5.7
+    ],
+    "uv": [
+     46.5,
+     165.125,
+     47.875,
+     165.125,
+     47.875,
+     167.75,
+     46.5,
+     167.75
+    ],
+    "n": [
+     0.152,
+     -0.977,
+     0.151,
+     0.152,
+     -0.977,
+     0.151,
+     0.299,
+     -0.947,
+     0.118,
+     0.118,
+     -0.948,
+     0.297
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.096,
+     -10.12,
+     1.415,
+     -1.096,
+     -10.12,
+     1.415,
+     -3.407,
+     -8.49,
+     5.7,
+     -5.325,
+     -8.49,
+     3.782
+    ],
+    "uv": [
+     53.625,
+     165.125,
+     55.0,
+     165.125,
+     55.0,
+     167.75,
+     53.625,
+     167.75
+    ],
+    "n": [
+     -0.152,
+     -0.977,
+     0.151,
+     -0.152,
+     -0.977,
+     0.151,
+     -0.118,
+     -0.948,
+     0.297,
+     -0.299,
+     -0.947,
+     0.118
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.777,
+     -5.89,
+     3.972,
+     5.777,
+     -5.89,
+     -4.188,
+     5.744,
+     -1.89,
+     -4.281,
+     5.744,
+     -1.89,
+     3.95
+    ],
+    "uv": [
+     67.5,
+     156.0,
+     71.625,
+     156.0,
+     71.625,
+     158.0,
+     67.5,
+     158.0
+    ],
+    "n": [
+     0.879,
+     -0.306,
+     0.365,
+     0.914,
+     -0.093,
+     -0.395,
+     0.922,
+     0.085,
+     -0.378,
+     0.923,
+     0.045,
+     0.382
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.777,
+     -5.89,
+     -4.188,
+     -5.777,
+     -5.89,
+     3.972,
+     -5.744,
+     -1.89,
+     3.95,
+     -5.744,
+     -1.89,
+     -4.281
+    ],
+    "uv": [
+     60.0,
+     149.375,
+     64.125,
+     149.375,
+     64.125,
+     151.375,
+     60.0,
+     151.375
+    ],
+    "n": [
+     -0.914,
+     -0.093,
+     -0.395,
+     -0.879,
+     -0.306,
+     0.365,
+     -0.923,
+     0.045,
+     0.382,
+     -0.922,
+     0.085,
+     -0.378
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.468,
+     -5.89,
+     6.281,
+     3.468,
+     -5.89,
+     6.281,
+     3.364,
+     -1.89,
+     6.33,
+     -3.364,
+     -1.89,
+     6.33
+    ],
+    "uv": [
+     64.375,
+     149.375,
+     67.875,
+     149.375,
+     67.875,
+     151.375,
+     64.375,
+     151.375
+    ],
+    "n": [
+     -0.366,
+     -0.318,
+     0.875,
+     0.366,
+     -0.318,
+     0.875,
+     0.382,
+     0.044,
+     0.923,
+     -0.382,
+     0.044,
+     0.923
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.468,
+     -5.89,
+     6.281,
+     5.777,
+     -5.89,
+     3.972,
+     5.744,
+     -1.89,
+     3.95,
+     3.364,
+     -1.89,
+     6.33
+    ],
+    "uv": [
+     0.5,
+     168.75,
+     2.125,
+     168.75,
+     2.125,
+     170.75,
+     0.5,
+     170.75
+    ],
+    "n": [
+     0.366,
+     -0.318,
+     0.875,
+     0.879,
+     -0.306,
+     0.365,
+     0.923,
+     0.045,
+     0.382,
+     0.382,
+     0.044,
+     0.923
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.777,
+     -5.89,
+     3.972,
+     -3.468,
+     -5.89,
+     6.281,
+     -3.364,
+     -1.89,
+     6.33,
+     -5.744,
+     -1.89,
+     3.95
+    ],
+    "uv": [
+     7.5,
+     168.75,
+     9.125,
+     168.75,
+     9.125,
+     170.75,
+     7.5,
+     170.75
+    ],
+    "n": [
+     -0.879,
+     -0.306,
+     0.365,
+     -0.366,
+     -0.318,
+     0.875,
+     -0.382,
+     0.044,
+     0.923,
+     -0.923,
+     0.045,
+     0.382
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.567,
+     -6.49,
+     -6.605,
+     -3.567,
+     -6.49,
+     -6.605,
+     -5.777,
+     -5.89,
+     -4.188,
+     5.777,
+     -5.89,
+     -4.188
+    ],
+    "uv": [
+     71.875,
+     166.125,
+     77.625,
+     166.125,
+     77.625,
+     167.75,
+     71.875,
+     167.75
+    ],
+    "n": [
+     0.0,
+     0.971,
+     -0.241,
+     0.0,
+     0.971,
+     -0.241,
+     0.0,
+     0.971,
+     -0.241,
+     0.0,
+     0.971,
+     -0.241
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.369,
+     -6.49,
+     -4.803,
+     3.567,
+     -6.49,
+     -6.605,
+     5.777,
+     -5.89,
+     -4.188,
+     5.777,
+     -5.89,
+     -4.188
+    ],
+    "uv": [
+     88.75,
+     169.125,
+     90.0,
+     169.125,
+     90.0,
+     170.75,
+     88.75,
+     170.75
+    ],
+    "n": [
+     0.866,
+     -0.014,
+     -0.501,
+     0.506,
+     -0.133,
+     -0.852,
+     0.725,
+     -0.081,
+     -0.684,
+     0.725,
+     -0.081,
+     -0.684
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.567,
+     -6.49,
+     -6.605,
+     -5.369,
+     -6.49,
+     -4.803,
+     -5.777,
+     -5.89,
+     -4.188,
+     -5.777,
+     -5.89,
+     -4.188
+    ],
+    "uv": [
+     94.375,
+     169.125,
+     95.625,
+     169.125,
+     95.625,
+     170.75,
+     94.375,
+     170.75
+    ],
+    "n": [
+     -0.506,
+     -0.133,
+     -0.852,
+     -0.866,
+     -0.014,
+     -0.501,
+     -0.725,
+     -0.081,
+     -0.684,
+     -0.725,
+     -0.081,
+     -0.684
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.744,
+     -1.89,
+     3.95,
+     5.744,
+     -1.89,
+     -4.281,
+     5.548,
+     1.015,
+     -3.417,
+     5.548,
+     1.015,
+     3.807
+    ],
+    "uv": [
+     36.25,
+     149.625,
+     40.375,
+     149.625,
+     40.375,
+     151.125,
+     36.25,
+     151.125
+    ],
+    "n": [
+     0.923,
+     0.045,
+     0.382,
+     0.922,
+     0.085,
+     -0.378,
+     0.912,
+     0.172,
+     -0.371,
+     0.921,
+     0.081,
+     0.381
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.744,
+     -1.89,
+     -4.281,
+     -5.744,
+     -1.89,
+     3.95,
+     -5.548,
+     1.015,
+     3.807,
+     -5.548,
+     1.015,
+     -3.417
+    ],
+    "uv": [
+     40.625,
+     149.625,
+     44.75,
+     149.625,
+     44.75,
+     151.125,
+     40.625,
+     151.125
+    ],
+    "n": [
+     -0.922,
+     0.085,
+     -0.378,
+     -0.923,
+     0.045,
+     0.382,
+     -0.921,
+     0.081,
+     0.381,
+     -0.912,
+     0.172,
+     -0.371
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.51,
+     -1.89,
+     -6.514,
+     -3.51,
+     -1.89,
+     -6.514,
+     -3.361,
+     1.015,
+     -5.605,
+     3.361,
+     1.015,
+     -5.605
+    ],
+    "uv": [
+     65.0,
+     166.25,
+     68.5,
+     166.25,
+     68.5,
+     167.75,
+     65.0,
+     167.75
+    ],
+    "n": [
+     0.398,
+     0.01,
+     -0.917,
+     -0.398,
+     0.01,
+     -0.917,
+     -0.368,
+     0.295,
+     -0.882,
+     0.368,
+     0.295,
+     -0.882
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.364,
+     -1.89,
+     6.33,
+     3.364,
+     -1.89,
+     6.33,
+     3.263,
+     1.015,
+     6.092,
+     -3.263,
+     1.015,
+     6.092
+    ],
+    "uv": [
+     18.75,
+     149.5,
+     22.125,
+     149.5,
+     22.125,
+     151.0,
+     18.75,
+     151.0
+    ],
+    "n": [
+     -0.382,
+     0.044,
+     0.923,
+     0.382,
+     0.044,
+     0.923,
+     0.381,
+     0.089,
+     0.92,
+     -0.381,
+     0.089,
+     0.92
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.744,
+     -1.89,
+     -4.281,
+     3.51,
+     -1.89,
+     -6.514,
+     3.361,
+     1.015,
+     -5.605,
+     5.548,
+     1.015,
+     -3.417
+    ],
+    "uv": [
+     95.875,
+     169.25,
+     97.5,
+     169.25,
+     97.5,
+     170.75,
+     95.875,
+     170.75
+    ],
+    "n": [
+     0.922,
+     0.085,
+     -0.378,
+     0.398,
+     0.01,
+     -0.917,
+     0.368,
+     0.295,
+     -0.882,
+     0.912,
+     0.172,
+     -0.371
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.364,
+     -1.89,
+     6.33,
+     5.744,
+     -1.89,
+     3.95,
+     5.548,
+     1.015,
+     3.807,
+     3.263,
+     1.015,
+     6.092
+    ],
+    "uv": [
+     124.625,
+     169.25,
+     126.25,
+     169.25,
+     126.25,
+     170.75,
+     124.625,
+     170.75
+    ],
+    "n": [
+     0.382,
+     0.044,
+     0.923,
+     0.923,
+     0.045,
+     0.382,
+     0.921,
+     0.081,
+     0.381,
+     0.381,
+     0.089,
+     0.92
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.744,
+     -1.89,
+     3.95,
+     -3.364,
+     -1.89,
+     6.33,
+     -3.263,
+     1.015,
+     6.092,
+     -5.548,
+     1.015,
+     3.807
+    ],
+    "uv": [
+     115.75,
+     165.875,
+     117.375,
+     165.875,
+     117.375,
+     167.375,
+     115.75,
+     167.375
+    ],
+    "n": [
+     -0.923,
+     0.045,
+     0.382,
+     -0.382,
+     0.044,
+     0.923,
+     -0.381,
+     0.089,
+     0.92,
+     -0.921,
+     0.081,
+     0.381
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.51,
+     -1.89,
+     -6.514,
+     -5.744,
+     -1.89,
+     -4.281,
+     -5.548,
+     1.015,
+     -3.417,
+     -3.361,
+     1.015,
+     -5.605
+    ],
+    "uv": [
+     58.625,
+     165.625,
+     60.25,
+     165.625,
+     60.25,
+     167.125,
+     58.625,
+     167.125
+    ],
+    "n": [
+     -0.398,
+     0.01,
+     -0.917,
+     -0.922,
+     0.085,
+     -0.378,
+     -0.912,
+     0.172,
+     -0.371,
+     -0.368,
+     0.295,
+     -0.882
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.096,
+     -10.12,
+     -1.226,
+     1.096,
+     -10.12,
+     -1.226,
+     1.096,
+     -10.12,
+     1.415,
+     -1.096,
+     -10.12,
+     1.415
+    ],
+    "uv": [
+     125.375,
+     178.625,
+     126.5,
+     178.625,
+     126.5,
+     180.0,
+     125.375,
+     180.0
+    ],
+    "n": [
+     -0.148,
+     -0.979,
+     -0.141,
+     0.148,
+     -0.979,
+     -0.141,
+     0.152,
+     -0.977,
+     0.151,
+     -0.152,
+     -0.977,
+     0.151
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.562,
+     -8.49,
+     -5.869,
+     -3.562,
+     -8.49,
+     -5.869,
+     -3.567,
+     -6.49,
+     -6.605,
+     3.567,
+     -6.49,
+     -6.605
+    ],
+    "uv": [
+     102.25,
+     144.375,
+     105.875,
+     144.375,
+     105.875,
+     145.5,
+     102.25,
+     145.5
+    ],
+    "n": [
+     0.263,
+     -0.728,
+     -0.634,
+     -0.263,
+     -0.728,
+     -0.634,
+     -0.506,
+     -0.133,
+     -0.852,
+     0.506,
+     -0.133,
+     -0.852
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.325,
+     -8.49,
+     -4.105,
+     3.562,
+     -8.49,
+     -5.869,
+     3.567,
+     -6.49,
+     -6.605,
+     5.369,
+     -6.49,
+     -4.803
+    ],
+    "uv": [
+     37.125,
+     166.625,
+     38.375,
+     166.625,
+     38.375,
+     167.75,
+     37.125,
+     167.75
+    ],
+    "n": [
+     0.695,
+     -0.664,
+     -0.277,
+     0.263,
+     -0.728,
+     -0.634,
+     0.506,
+     -0.133,
+     -0.852,
+     0.906,
+     -0.17,
+     -0.388
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.562,
+     -8.49,
+     -5.869,
+     -5.325,
+     -8.49,
+     -4.105,
+     -5.369,
+     -6.49,
+     -4.803,
+     -3.567,
+     -6.49,
+     -6.605
+    ],
+    "uv": [
+     38.625,
+     166.625,
+     39.875,
+     166.625,
+     39.875,
+     167.75,
+     38.625,
+     167.75
+    ],
+    "n": [
+     -0.263,
+     -0.728,
+     -0.634,
+     -0.695,
+     -0.664,
+     -0.277,
+     -0.906,
+     -0.17,
+     -0.388,
+     -0.506,
+     -0.133,
+     -0.852
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.325,
+     -8.49,
+     3.782,
+     5.325,
+     -8.49,
+     -4.105,
+     5.369,
+     -6.49,
+     -4.803,
+     5.369,
+     -6.49,
+     3.829
+    ],
+    "uv": [
+     17.875,
+     143.5,
+     22.25,
+     143.5,
+     22.25,
+     144.5,
+     17.875,
+     144.5
+    ],
+    "n": [
+     0.924,
+     -0.029,
+     0.382,
+     0.916,
+     -0.15,
+     -0.372,
+     0.906,
+     -0.17,
+     -0.388,
+     0.874,
+     -0.324,
+     0.363
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.325,
+     -8.49,
+     -4.105,
+     -5.325,
+     -8.49,
+     3.782,
+     -5.369,
+     -6.49,
+     3.829,
+     -5.369,
+     -6.49,
+     -4.803
+    ],
+    "uv": [
+     22.5,
+     143.5,
+     26.875,
+     143.5,
+     26.875,
+     144.5,
+     22.5,
+     144.5
+    ],
+    "n": [
+     -0.916,
+     -0.15,
+     -0.372,
+     -0.924,
+     -0.029,
+     0.382,
+     -0.874,
+     -0.324,
+     0.363,
+     -0.906,
+     -0.17,
+     -0.388
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.407,
+     -8.49,
+     5.7,
+     3.407,
+     -8.49,
+     5.7,
+     3.349,
+     -6.49,
+     5.849,
+     -3.349,
+     -6.49,
+     5.849
+    ],
+    "uv": [
+     105.0,
+     163.625,
+     108.375,
+     163.625,
+     108.375,
+     164.625,
+     105.0,
+     164.625
+    ],
+    "n": [
+     -0.382,
+     -0.058,
+     0.922,
+     0.382,
+     -0.058,
+     0.922,
+     0.362,
+     -0.344,
+     0.866,
+     -0.362,
+     -0.344,
+     0.866
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.407,
+     -8.49,
+     5.7,
+     5.325,
+     -8.49,
+     3.782,
+     5.369,
+     -6.49,
+     3.829,
+     3.349,
+     -6.49,
+     5.849
+    ],
+    "uv": [
+     17.875,
+     165.25,
+     19.25,
+     165.25,
+     19.25,
+     166.25,
+     17.875,
+     166.25
+    ],
+    "n": [
+     0.382,
+     -0.058,
+     0.922,
+     0.924,
+     -0.029,
+     0.382,
+     0.874,
+     -0.324,
+     0.363,
+     0.362,
+     -0.344,
+     0.866
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.325,
+     -8.49,
+     3.782,
+     -3.407,
+     -8.49,
+     5.7,
+     -3.349,
+     -6.49,
+     5.849,
+     -5.369,
+     -6.49,
+     3.829
+    ],
+    "uv": [
+     34.5,
+     165.25,
+     35.875,
+     165.25,
+     35.875,
+     166.25,
+     34.5,
+     166.25
+    ],
+    "n": [
+     -0.924,
+     -0.029,
+     0.382,
+     -0.382,
+     -0.058,
+     0.922,
+     -0.362,
+     -0.344,
+     0.866,
+     -0.874,
+     -0.324,
+     0.363
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.369,
+     -6.49,
+     3.829,
+     5.369,
+     -6.49,
+     -4.803,
+     5.777,
+     -5.89,
+     -4.188,
+     5.777,
+     -5.89,
+     3.972
+    ],
+    "uv": [
+     61.5,
+     170.25,
+     65.875,
+     170.25,
+     65.875,
+     170.75,
+     61.5,
+     170.75
+    ],
+    "n": [
+     0.874,
+     -0.324,
+     0.363,
+     0.918,
+     -0.306,
+     -0.25,
+     0.942,
+     -0.21,
+     -0.263,
+     0.879,
+     -0.306,
+     0.365
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.369,
+     -6.49,
+     -4.803,
+     -5.369,
+     -6.49,
+     3.829,
+     -5.777,
+     -5.89,
+     3.972,
+     -5.777,
+     -5.89,
+     -4.188
+    ],
+    "uv": [
+     73.75,
+     170.25,
+     78.125,
+     170.25,
+     78.125,
+     170.75,
+     73.75,
+     170.75
+    ],
+    "n": [
+     -0.918,
+     -0.306,
+     -0.25,
+     -0.874,
+     -0.324,
+     0.363,
+     -0.879,
+     -0.306,
+     0.365,
+     -0.942,
+     -0.21,
+     -0.263
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.349,
+     -6.49,
+     5.849,
+     3.349,
+     -6.49,
+     5.849,
+     3.468,
+     -5.89,
+     6.281,
+     -3.468,
+     -5.89,
+     6.281
+    ],
+    "uv": [
+     114.5,
+     176.25,
+     118.0,
+     176.25,
+     118.0,
+     176.625,
+     114.5,
+     176.625
+    ],
+    "n": [
+     -0.362,
+     -0.344,
+     0.866,
+     0.362,
+     -0.344,
+     0.866,
+     0.366,
+     -0.318,
+     0.875,
+     -0.366,
+     -0.318,
+     0.875
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.349,
+     -6.49,
+     5.849,
+     5.369,
+     -6.49,
+     3.829,
+     5.777,
+     -5.89,
+     3.972,
+     3.468,
+     -5.89,
+     6.281
+    ],
+    "uv": [
+     125.0,
+     183.875,
+     126.625,
+     183.875,
+     126.625,
+     184.25,
+     125.0,
+     184.25
+    ],
+    "n": [
+     0.362,
+     -0.344,
+     0.866,
+     0.874,
+     -0.324,
+     0.363,
+     0.879,
+     -0.306,
+     0.365,
+     0.366,
+     -0.318,
+     0.875
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.369,
+     -6.49,
+     3.829,
+     -3.349,
+     -6.49,
+     5.849,
+     -3.468,
+     -5.89,
+     6.281,
+     -5.777,
+     -5.89,
+     3.972
+    ],
+    "uv": [
+     118.25,
+     176.25,
+     119.875,
+     176.25,
+     119.875,
+     176.625,
+     118.25,
+     176.625
+    ],
+    "n": [
+     -0.874,
+     -0.324,
+     0.363,
+     -0.362,
+     -0.344,
+     0.866,
+     -0.366,
+     -0.318,
+     0.875,
+     -0.879,
+     -0.306,
+     0.365
+    ],
+    "loin": true
    }
   ],
   "body": [
@@ -18451,7 +20155,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9659,
      0.0,
@@ -18489,7 +20193,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.7071,
      0.0,
@@ -18527,7 +20231,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2588,
      0.0,
@@ -18565,7 +20269,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2588,
      0.0,
@@ -18603,7 +20307,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.7071,
      0.0,
@@ -18641,7 +20345,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9659,
      0.0,
@@ -18679,7 +20383,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9659,
      0.0,
@@ -18717,7 +20421,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.7071,
      0.0,
@@ -18755,7 +20459,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2588,
      0.0,
@@ -18793,7 +20497,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2588,
      0.0,
@@ -18831,7 +20535,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.7071,
      0.0,
@@ -18869,7 +20573,7 @@
      0.5,
      1.0
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9659,
      0.0,
@@ -18907,7 +20611,7 @@
      0.5,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_gourde_avant1",
@@ -18931,7 +20635,7 @@
      0.875,
      1.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_gourde_avant2",
@@ -18955,7 +20659,7 @@
      1.125,
      1.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_gourde_avant3",
@@ -18979,7 +20683,7 @@
      1.125,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_gourde_avant4",
@@ -19003,7 +20707,7 @@
      0.875,
      0.5
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_gourde_bouchon_pan0",
@@ -19027,7 +20731,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9659,
      0.0,
@@ -19065,7 +20769,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.7071,
      0.0,
@@ -19103,7 +20807,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2588,
      0.0,
@@ -19141,7 +20845,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2588,
      0.0,
@@ -19179,7 +20883,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.7071,
      0.0,
@@ -19217,7 +20921,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9659,
      0.0,
@@ -19255,7 +20959,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.9659,
      0.0,
@@ -19293,7 +20997,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.7071,
      0.0,
@@ -19331,7 +21035,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      -0.2588,
      0.0,
@@ -19369,7 +21073,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.2588,
      0.0,
@@ -19407,7 +21111,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.7071,
      0.0,
@@ -19445,7 +21149,7 @@
      0.375,
      0.5
     ],
-    "detail": false,
+    "detail": true,
     "n": [
      0.9659,
      0.0,
@@ -19483,7 +21187,7 @@
      0.375,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_gourde_bouchon_avant1",
@@ -19507,7 +21211,7 @@
      0.625,
      0.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_gourde_bouchon_avant2",
@@ -19531,7 +21235,7 @@
      0.75,
      0.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_gourde_bouchon_avant3",
@@ -19555,7 +21259,7 @@
      0.75,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "vest_gourde_bouchon_avant4",
@@ -19579,8 +21283,4855 @@
      0.625,
      0.375
     ],
-    "detail": false
+    "detail": true
+   },
+   {
+    "v": [
+     0.885,
+     -0.24,
+     -3.707,
+     -0.865,
+     -0.24,
+     -3.707,
+     -0.865,
+     15.01,
+     -3.707,
+     0.885,
+     15.01,
+     -3.707
+    ],
+    "uv": [
+     126.75,
+     169.0,
+     127.625,
+     169.0,
+     127.625,
+     176.625,
+     126.75,
+     176.625
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.865,
+     -0.24,
+     -3.615,
+     -0.865,
+     -0.24,
+     -3.24,
+     -0.865,
+     15.01,
+     -3.24,
+     -0.865,
+     15.01,
+     -3.615
+    ],
+    "uv": [
+     48.125,
+     163.125,
+     48.375,
+     163.125,
+     48.375,
+     170.75,
+     48.125,
+     170.75
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     0.885,
+     -0.24,
+     -3.24,
+     0.885,
+     -0.24,
+     -3.615,
+     0.885,
+     15.01,
+     -3.615,
+     0.885,
+     15.01,
+     -3.24
+    ],
+    "uv": [
+     56.25,
+     163.125,
+     56.5,
+     163.125,
+     56.5,
+     170.75,
+     56.25,
+     170.75
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.361,
+     9.385,
+     -3.611,
+     5.389,
+     9.385,
+     -3.611,
+     5.389,
+     9.385,
+     3.639,
+     -5.361,
+     9.385,
+     3.639
+    ],
+    "uv": [
+     15.25,
+     157.625,
+     20.625,
+     157.625,
+     20.625,
+     161.25,
+     15.25,
+     161.25
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.361,
+     11.889,
+     3.639,
+     5.389,
+     11.889,
+     3.639,
+     5.389,
+     11.889,
+     -3.611,
+     -5.361,
+     11.889,
+     -3.611
+    ],
+    "uv": [
+     20.875,
+     157.625,
+     26.25,
+     157.625,
+     26.25,
+     161.25,
+     20.875,
+     161.25
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.115,
+     15.0,
+     3.385,
+     5.135,
+     15.0,
+     3.385,
+     5.135,
+     15.0,
+     -3.365,
+     -5.115,
+     15.0,
+     -3.365
+    ],
+    "uv": [
+     50.25,
+     158.125,
+     55.375,
+     158.125,
+     55.375,
+     161.5,
+     50.25,
+     161.5
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.99,
+     2.635,
+     3.26,
+     5.01,
+     2.635,
+     3.26,
+     5.01,
+     2.635,
+     -3.24,
+     -4.99,
+     2.635,
+     -3.24
+    ],
+    "uv": [
+     12.625,
+     163.0,
+     17.625,
+     163.0,
+     17.625,
+     166.25,
+     12.625,
+     166.25
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.99,
+     2.885,
+     -3.24,
+     5.01,
+     2.885,
+     -3.24,
+     5.01,
+     2.885,
+     3.26,
+     -4.99,
+     2.885,
+     3.26
+    ],
+    "uv": [
+     29.25,
+     163.0,
+     34.25,
+     163.0,
+     34.25,
+     166.25,
+     29.25,
+     166.25
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.99,
+     5.885,
+     3.26,
+     5.01,
+     5.885,
+     3.26,
+     5.01,
+     5.885,
+     -3.24,
+     -4.99,
+     5.885,
+     -3.24
+    ],
+    "uv": [
+     67.5,
+     158.25,
+     72.5,
+     158.25,
+     72.5,
+     161.5,
+     67.5,
+     161.5
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.99,
+     6.135,
+     -3.24,
+     5.01,
+     6.135,
+     -3.24,
+     5.01,
+     6.135,
+     3.26,
+     -4.99,
+     6.135,
+     3.26
+    ],
+    "uv": [
+     0.125,
+     158.0,
+     5.125,
+     158.0,
+     5.125,
+     161.25,
+     0.125,
+     161.25
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.99,
+     9.135,
+     3.26,
+     5.01,
+     9.135,
+     3.26,
+     5.01,
+     9.135,
+     -3.24,
+     -4.99,
+     9.135,
+     -3.24
+    ],
+    "uv": [
+     36.25,
+     158.0,
+     41.25,
+     158.0,
+     41.25,
+     161.25,
+     36.25,
+     161.25
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.75,
+     -0.5,
+     -3.0,
+     4.75,
+     -0.5,
+     -3.0,
+     4.75,
+     -0.5,
+     3.0,
+     -4.75,
+     -0.5,
+     3.0
+    ],
+    "uv": [
+     18.75,
+     151.25,
+     23.5,
+     151.25,
+     23.5,
+     154.25,
+     18.75,
+     154.25
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     4.014,
+     9.8,
+     3.639,
+     -3.986,
+     9.8,
+     3.639,
+     -3.986,
+     14.264,
+     3.639,
+     4.014,
+     14.264,
+     3.639
+    ],
+    "uv": [
+     14.5,
+     168.5,
+     18.5,
+     168.5,
+     18.5,
+     170.75,
+     14.5,
+     170.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.986,
+     9.8,
+     5.389,
+     4.014,
+     9.8,
+     5.389,
+     4.014,
+     14.264,
+     5.389,
+     -3.986,
+     14.264,
+     5.389
+    ],
+    "uv": [
+     25.5,
+     168.5,
+     29.5,
+     168.5,
+     29.5,
+     170.75,
+     25.5,
+     170.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.986,
+     9.8,
+     3.639,
+     -3.986,
+     9.8,
+     5.389,
+     -3.986,
+     14.264,
+     5.389,
+     -3.986,
+     14.264,
+     3.639
+    ],
+    "uv": [
+     127.0,
+     182.0,
+     127.875,
+     182.0,
+     127.875,
+     184.25,
+     127.0,
+     184.25
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     4.014,
+     9.8,
+     5.389,
+     4.014,
+     9.8,
+     3.639,
+     4.014,
+     14.264,
+     3.639,
+     4.014,
+     14.264,
+     5.389
+    ],
+    "uv": [
+     127.0,
+     179.5,
+     127.875,
+     179.5,
+     127.875,
+     181.75,
+     127.0,
+     181.75
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     4.385,
+     4.385,
+     -3.865,
+     -4.365,
+     4.385,
+     -3.865,
+     -4.365,
+     7.635,
+     -3.865,
+     4.385,
+     7.635,
+     -3.865
+    ],
+    "uv": [
+     77.875,
+     166.125,
+     82.25,
+     166.125,
+     82.25,
+     167.75,
+     77.875,
+     167.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.365,
+     4.385,
+     -3.865,
+     -4.365,
+     4.385,
+     -3.24,
+     -4.365,
+     7.635,
+     -3.24,
+     -4.365,
+     7.635,
+     -3.865
+    ],
+    "uv": [
+     125.625,
+     175.0,
+     125.875,
+     175.0,
+     125.875,
+     176.625,
+     125.625,
+     176.625
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     4.385,
+     4.385,
+     -3.24,
+     4.385,
+     4.385,
+     -3.865,
+     4.385,
+     7.635,
+     -3.865,
+     4.385,
+     7.635,
+     -3.24
+    ],
+    "uv": [
+     126.125,
+     175.0,
+     126.375,
+     175.0,
+     126.375,
+     176.625,
+     126.125,
+     176.625
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.135,
+     11.885,
+     -3.365,
+     -5.115,
+     11.885,
+     -3.365,
+     -5.115,
+     15.0,
+     -3.365,
+     5.135,
+     15.0,
+     -3.365
+    ],
+    "uv": [
+     89.25,
+     166.25,
+     94.375,
+     166.25,
+     94.375,
+     167.75,
+     89.25,
+     167.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.115,
+     11.885,
+     3.385,
+     5.135,
+     11.885,
+     3.385,
+     5.135,
+     15.0,
+     3.385,
+     -5.115,
+     15.0,
+     3.385
+    ],
+    "uv": [
+     108.75,
+     161.25,
+     113.875,
+     161.25,
+     113.875,
+     162.75,
+     108.75,
+     162.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.01,
+     -0.365,
+     -3.24,
+     -4.99,
+     -0.365,
+     -3.24,
+     -4.99,
+     2.635,
+     -3.24,
+     5.01,
+     2.635,
+     -3.24
+    ],
+    "uv": [
+     114.125,
+     161.25,
+     119.125,
+     161.25,
+     119.125,
+     162.75,
+     114.125,
+     162.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.99,
+     -0.365,
+     3.26,
+     5.01,
+     -0.365,
+     3.26,
+     5.01,
+     2.635,
+     3.26,
+     -4.99,
+     2.635,
+     3.26
+    ],
+    "uv": [
+     50.125,
+     156.375,
+     55.125,
+     156.375,
+     55.125,
+     157.875,
+     50.125,
+     157.875
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.01,
+     2.885,
+     -3.24,
+     -4.99,
+     2.885,
+     -3.24,
+     -4.99,
+     5.885,
+     -3.24,
+     5.01,
+     5.885,
+     -3.24
+    ],
+    "uv": [
+     0.125,
+     156.25,
+     5.125,
+     156.25,
+     5.125,
+     157.75,
+     0.125,
+     157.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.99,
+     2.885,
+     3.26,
+     5.01,
+     2.885,
+     3.26,
+     5.01,
+     5.885,
+     3.26,
+     -4.99,
+     5.885,
+     3.26
+    ],
+    "uv": [
+     36.25,
+     156.25,
+     41.25,
+     156.25,
+     41.25,
+     157.75,
+     36.25,
+     157.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.01,
+     6.135,
+     -3.24,
+     -4.99,
+     6.135,
+     -3.24,
+     -4.99,
+     9.135,
+     -3.24,
+     5.01,
+     9.135,
+     -3.24
+    ],
+    "uv": [
+     81.5,
+     149.875,
+     86.5,
+     149.875,
+     86.5,
+     151.375,
+     81.5,
+     151.375
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.99,
+     6.135,
+     3.26,
+     5.01,
+     6.135,
+     3.26,
+     5.01,
+     9.135,
+     3.26,
+     -4.99,
+     9.135,
+     3.26
+    ],
+    "uv": [
+     99.25,
+     149.875,
+     104.25,
+     149.875,
+     104.25,
+     151.375,
+     99.25,
+     151.375
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.115,
+     11.885,
+     -3.365,
+     -5.115,
+     11.885,
+     3.385,
+     -5.115,
+     15.0,
+     3.385,
+     -5.115,
+     15.0,
+     -3.365
+    ],
+    "uv": [
+     22.375,
+     149.5,
+     25.75,
+     149.5,
+     25.75,
+     151.0,
+     22.375,
+     151.0
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.135,
+     11.885,
+     3.385,
+     5.135,
+     11.885,
+     -3.365,
+     5.135,
+     15.0,
+     -3.365,
+     5.135,
+     15.0,
+     3.385
+    ],
+    "uv": [
+     0.125,
+     149.375,
+     3.5,
+     149.375,
+     3.5,
+     150.875,
+     0.125,
+     150.875
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.99,
+     -0.365,
+     -3.24,
+     -4.99,
+     -0.365,
+     3.26,
+     -4.99,
+     2.635,
+     3.26,
+     -4.99,
+     2.635,
+     -3.24
+    ],
+    "uv": [
+     15.25,
+     149.375,
+     18.5,
+     149.375,
+     18.5,
+     150.875,
+     15.25,
+     150.875
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.01,
+     -0.365,
+     3.26,
+     5.01,
+     -0.365,
+     -3.24,
+     5.01,
+     2.635,
+     -3.24,
+     5.01,
+     2.635,
+     3.26
+    ],
+    "uv": [
+     81.25,
+     145.75,
+     84.5,
+     145.75,
+     84.5,
+     147.25,
+     81.25,
+     147.25
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.99,
+     2.885,
+     -3.24,
+     -4.99,
+     2.885,
+     3.26,
+     -4.99,
+     5.885,
+     3.26,
+     -4.99,
+     5.885,
+     -3.24
+    ],
+    "uv": [
+     84.75,
+     145.75,
+     88.0,
+     145.75,
+     88.0,
+     147.25,
+     84.75,
+     147.25
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.01,
+     2.885,
+     3.26,
+     5.01,
+     2.885,
+     -3.24,
+     5.01,
+     5.885,
+     -3.24,
+     5.01,
+     5.885,
+     3.26
+    ],
+    "uv": [
+     88.25,
+     145.75,
+     91.5,
+     145.75,
+     91.5,
+     147.25,
+     88.25,
+     147.25
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.99,
+     6.135,
+     -3.24,
+     -4.99,
+     6.135,
+     3.26,
+     -4.99,
+     9.135,
+     3.26,
+     -4.99,
+     9.135,
+     -3.24
+    ],
+    "uv": [
+     102.25,
+     145.75,
+     105.5,
+     145.75,
+     105.5,
+     147.25,
+     102.25,
+     147.25
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.01,
+     6.135,
+     3.26,
+     5.01,
+     6.135,
+     -3.24,
+     5.01,
+     9.135,
+     -3.24,
+     5.01,
+     9.135,
+     3.26
+    ],
+    "uv": [
+     116.5,
+     144.5,
+     119.75,
+     144.5,
+     119.75,
+     146.0,
+     116.5,
+     146.0
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.389,
+     9.385,
+     -3.611,
+     -5.361,
+     9.385,
+     -3.611,
+     -5.361,
+     11.889,
+     -3.611,
+     5.389,
+     11.889,
+     -3.611
+    ],
+    "uv": [
+     84.5,
+     144.25,
+     89.875,
+     144.25,
+     89.875,
+     145.5,
+     84.5,
+     145.5
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.361,
+     9.385,
+     3.639,
+     5.389,
+     9.385,
+     3.639,
+     5.389,
+     11.889,
+     3.639,
+     -5.361,
+     11.889,
+     3.639
+    ],
+    "uv": [
+     0.125,
+     143.875,
+     5.5,
+     143.875,
+     5.5,
+     145.125,
+     0.125,
+     145.125
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.361,
+     9.385,
+     -3.611,
+     -5.361,
+     9.385,
+     3.639,
+     -5.361,
+     11.889,
+     3.639,
+     -5.361,
+     11.889,
+     -3.611
+    ],
+    "uv": [
+     90.25,
+     169.5,
+     93.875,
+     169.5,
+     93.875,
+     170.75,
+     90.25,
+     170.75
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.389,
+     9.385,
+     3.639,
+     5.389,
+     9.385,
+     -3.611,
+     5.389,
+     11.889,
+     -3.611,
+     5.389,
+     11.889,
+     3.639
+    ],
+    "uv": [
+     24.25,
+     163.0,
+     27.875,
+     163.0,
+     27.875,
+     164.25,
+     24.25,
+     164.25
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.986,
+     9.8,
+     3.639,
+     4.014,
+     9.8,
+     3.639,
+     4.014,
+     9.8,
+     5.389,
+     -3.986,
+     9.8,
+     5.389
+    ],
+    "uv": [
+     39.25,
+     143.625,
+     43.25,
+     143.625,
+     43.25,
+     144.5,
+     39.25,
+     144.5
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.986,
+     14.264,
+     5.389,
+     4.014,
+     14.264,
+     5.389,
+     4.014,
+     14.264,
+     3.639,
+     -3.986,
+     14.264,
+     3.639
+    ],
+    "uv": [
+     43.5,
+     143.625,
+     47.5,
+     143.625,
+     47.5,
+     144.5,
+     43.5,
+     144.5
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.365,
+     4.385,
+     -3.865,
+     4.385,
+     4.385,
+     -3.865,
+     4.385,
+     4.385,
+     -3.24,
+     -4.365,
+     4.385,
+     -3.24
+    ],
+    "uv": [
+     109.875,
+     176.375,
+     114.25,
+     176.375,
+     114.25,
+     176.625,
+     109.875,
+     176.625
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.365,
+     7.635,
+     -3.24,
+     4.385,
+     7.635,
+     -3.24,
+     4.385,
+     7.635,
+     -3.865,
+     -4.365,
+     7.635,
+     -3.865
+    ],
+    "uv": [
+     120.125,
+     176.375,
+     124.5,
+     176.375,
+     124.5,
+     176.625,
+     120.125,
+     176.625
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.865,
+     15.01,
+     -3.365,
+     0.885,
+     15.01,
+     -3.365,
+     0.885,
+     15.01,
+     -3.615,
+     -0.865,
+     15.01,
+     -3.615
+    ],
+    "uv": [
+     125.25,
+     182.25,
+     126.125,
+     182.25,
+     126.125,
+     182.5,
+     125.25,
+     182.5
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   }
+  ],
+  "right_leg": [
+   {
+    "v": [
+     2.4,
+     -0.5,
+     -2.5,
+     -3.229,
+     -0.5,
+     -2.5,
+     -3.229,
+     11.25,
+     -2.5,
+     2.4,
+     11.25,
+     -2.5
+    ],
+    "uv": [
+     105.0,
+     164.875,
+     107.875,
+     164.875,
+     107.875,
+     170.75,
+     105.0,
+     170.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.229,
+     -0.5,
+     2.5,
+     2.4,
+     -0.5,
+     2.5,
+     2.4,
+     11.25,
+     2.5,
+     -3.229,
+     11.25,
+     2.5
+    ],
+    "uv": [
+     109.5,
+     164.875,
+     112.375,
+     164.875,
+     112.375,
+     170.75,
+     109.5,
+     170.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.229,
+     -0.5,
+     -2.5,
+     -3.229,
+     -0.5,
+     2.5,
+     -3.229,
+     11.25,
+     2.5,
+     -3.229,
+     11.25,
+     -2.5
+    ],
+    "uv": [
+     83.25,
+     164.875,
+     85.75,
+     164.875,
+     85.75,
+     170.75,
+     83.25,
+     170.75
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.4,
+     -0.5,
+     2.5,
+     2.4,
+     -0.5,
+     -2.5,
+     2.4,
+     11.25,
+     -2.5,
+     2.4,
+     11.25,
+     2.5
+    ],
+    "uv": [
+     121.25,
+     156.875,
+     123.75,
+     156.875,
+     123.75,
+     162.75,
+     121.25,
+     162.75
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.1,
+     7.5,
+     -3.5,
+     2.779,
+     7.5,
+     -3.5,
+     2.779,
+     7.5,
+     3.0,
+     -3.1,
+     7.5,
+     3.0
+    ],
+    "uv": [
+     24.75,
+     164.5,
+     27.75,
+     164.5,
+     27.75,
+     167.75,
+     24.75,
+     167.75
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.1,
+     12.5,
+     3.0,
+     2.779,
+     12.5,
+     3.0,
+     2.779,
+     12.5,
+     -3.5,
+     -3.1,
+     12.5,
+     -3.5
+    ],
+    "uv": [
+     86.0,
+     164.5,
+     89.0,
+     164.5,
+     89.0,
+     167.75,
+     86.0,
+     167.75
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.096,
+     5.646,
+     -3.096,
+     2.904,
+     5.646,
+     -3.096,
+     2.904,
+     5.646,
+     3.029,
+     -3.096,
+     5.646,
+     3.029
+    ],
+    "uv": [
+     117.25,
+     156.25,
+     120.25,
+     156.25,
+     120.25,
+     159.25,
+     117.25,
+     159.25
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.854,
+     -0.354,
+     -3.104,
+     2.146,
+     -0.354,
+     -3.104,
+     2.146,
+     -0.354,
+     2.771,
+     -2.854,
+     -0.354,
+     2.771
+    ],
+    "uv": [
+     84.5,
+     159.75,
+     87.0,
+     159.75,
+     87.0,
+     162.75,
+     84.5,
+     162.75
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.854,
+     5.396,
+     2.771,
+     2.146,
+     5.396,
+     2.771,
+     2.146,
+     5.396,
+     -3.104,
+     -2.854,
+     5.396,
+     -3.104
+    ],
+    "uv": [
+     98.5,
+     159.75,
+     101.0,
+     159.75,
+     101.0,
+     162.75,
+     98.5,
+     162.75
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.854,
+     -0.354,
+     -3.104,
+     -2.854,
+     -0.354,
+     2.771,
+     -2.854,
+     5.396,
+     2.771,
+     -2.854,
+     5.396,
+     -3.104
+    ],
+    "uv": [
+     77.25,
+     156.125,
+     80.25,
+     156.125,
+     80.25,
+     159.0,
+     77.25,
+     159.0
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.146,
+     -0.354,
+     2.771,
+     2.146,
+     -0.354,
+     -3.104,
+     2.146,
+     5.396,
+     -3.104,
+     2.146,
+     5.396,
+     2.771
+    ],
+    "uv": [
+     36.25,
+     151.375,
+     39.25,
+     151.375,
+     39.25,
+     154.25,
+     36.25,
+     154.25
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.146,
+     -0.354,
+     -3.104,
+     -2.854,
+     -0.354,
+     -3.104,
+     -2.854,
+     5.396,
+     -3.104,
+     2.146,
+     5.396,
+     -3.104
+    ],
+    "uv": [
+     23.75,
+     151.375,
+     26.25,
+     151.375,
+     26.25,
+     154.25,
+     23.75,
+     154.25
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.854,
+     -0.354,
+     2.771,
+     2.146,
+     -0.354,
+     2.771,
+     2.146,
+     5.396,
+     2.771,
+     -2.854,
+     5.396,
+     2.771
+    ],
+    "uv": [
+     39.5,
+     151.375,
+     42.0,
+     151.375,
+     42.0,
+     154.25,
+     39.5,
+     154.25
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.1,
+     7.5,
+     -3.5,
+     -3.1,
+     7.5,
+     3.0,
+     -3.1,
+     12.5,
+     3.0,
+     -3.1,
+     12.5,
+     -3.5
+    ],
+    "uv": [
+     0.125,
+     145.375,
+     3.375,
+     145.375,
+     3.375,
+     147.875,
+     0.125,
+     147.875
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.779,
+     7.5,
+     3.0,
+     2.779,
+     7.5,
+     -3.5,
+     2.779,
+     12.5,
+     -3.5,
+     2.779,
+     12.5,
+     3.0
+    ],
+    "uv": [
+     17.875,
+     145.375,
+     21.125,
+     145.375,
+     21.125,
+     147.875,
+     17.875,
+     147.875
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.779,
+     7.5,
+     -3.5,
+     -3.1,
+     7.5,
+     -3.5,
+     -3.1,
+     12.5,
+     -3.5,
+     2.779,
+     12.5,
+     -3.5
+    ],
+    "uv": [
+     46.0,
+     144.75,
+     49.0,
+     144.75,
+     49.0,
+     147.25,
+     46.0,
+     147.25
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.229,
+     -0.5,
+     -2.5,
+     2.4,
+     -0.5,
+     -2.5,
+     2.4,
+     -0.5,
+     2.5,
+     -3.229,
+     -0.5,
+     2.5
+    ],
+    "uv": [
+     66.75,
+     144.75,
+     69.625,
+     144.75,
+     69.625,
+     147.25,
+     66.75,
+     147.25
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.1,
+     8.404,
+     3.0,
+     2.779,
+     8.404,
+     3.0,
+     2.779,
+     12.5,
+     3.0,
+     -3.1,
+     12.5,
+     3.0
+    ],
+    "uv": [
+     78.25,
+     149.375,
+     81.25,
+     149.375,
+     81.25,
+     151.375,
+     78.25,
+     151.375
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.904,
+     5.646,
+     -3.096,
+     -3.096,
+     5.646,
+     -3.096,
+     -3.096,
+     8.404,
+     -3.096,
+     2.904,
+     8.404,
+     -3.096
+    ],
+    "uv": [
+     18.75,
+     156.0,
+     21.75,
+     156.0,
+     21.75,
+     157.375,
+     18.75,
+     157.375
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.096,
+     5.646,
+     3.029,
+     2.904,
+     5.646,
+     3.029,
+     2.904,
+     8.404,
+     3.029,
+     -3.096,
+     8.404,
+     3.029
+    ],
+    "uv": [
+     22.0,
+     156.0,
+     25.0,
+     156.0,
+     25.0,
+     157.375,
+     22.0,
+     157.375
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.904,
+     5.646,
+     3.029,
+     2.904,
+     5.646,
+     -3.096,
+     2.904,
+     8.404,
+     -3.096,
+     2.904,
+     8.404,
+     3.029
+    ],
+    "uv": [
+     120.0,
+     144.25,
+     123.0,
+     144.25,
+     123.0,
+     145.625,
+     120.0,
+     145.625
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.096,
+     5.646,
+     -3.096,
+     -3.096,
+     5.646,
+     3.029,
+     -3.096,
+     7.5,
+     3.029,
+     -3.096,
+     7.5,
+     -3.096
+    ],
+    "uv": [
+     109.5,
+     163.75,
+     112.5,
+     163.75,
+     112.5,
+     164.625,
+     109.5,
+     164.625
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   }
+  ],
+  "left_leg": [
+   {
+    "v": [
+     3.229,
+     -0.625,
+     -2.625,
+     -2.4,
+     -0.625,
+     -2.625,
+     -2.4,
+     11.125,
+     -2.625,
+     3.229,
+     11.125,
+     -2.625
+    ],
+    "uv": [
+     118.5,
+     164.875,
+     121.375,
+     164.875,
+     121.375,
+     170.75,
+     118.5,
+     170.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.4,
+     -0.625,
+     2.625,
+     3.229,
+     -0.625,
+     2.625,
+     3.229,
+     11.125,
+     2.625,
+     -2.4,
+     11.125,
+     2.625
+    ],
+    "uv": [
+     41.75,
+     156.875,
+     44.625,
+     156.875,
+     44.625,
+     162.75,
+     41.75,
+     162.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.4,
+     -0.625,
+     -2.625,
+     -2.4,
+     -0.625,
+     2.625,
+     -2.4,
+     11.125,
+     2.625,
+     -2.4,
+     11.125,
+     -2.625
+    ],
+    "uv": [
+     87.75,
+     156.875,
+     90.375,
+     156.875,
+     90.375,
+     162.75,
+     87.75,
+     162.75
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.229,
+     -0.625,
+     2.625,
+     3.229,
+     -0.625,
+     -2.625,
+     3.229,
+     11.125,
+     -2.625,
+     3.229,
+     11.125,
+     2.625
+    ],
+    "uv": [
+     101.75,
+     156.875,
+     104.375,
+     156.875,
+     104.375,
+     162.75,
+     101.75,
+     162.75
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.779,
+     7.375,
+     -3.658,
+     3.1,
+     7.375,
+     -3.658,
+     3.1,
+     7.375,
+     3.125,
+     -2.779,
+     7.375,
+     3.125
+    ],
+    "uv": [
+     43.25,
+     167.375,
+     46.25,
+     167.375,
+     46.25,
+     170.75,
+     43.25,
+     170.75
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.779,
+     12.375,
+     3.125,
+     3.1,
+     12.375,
+     3.125,
+     3.1,
+     12.375,
+     -3.658,
+     -2.779,
+     12.375,
+     -3.658
+    ],
+    "uv": [
+     56.75,
+     167.375,
+     59.75,
+     167.375,
+     59.75,
+     170.75,
+     56.75,
+     170.75
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.904,
+     5.459,
+     -3.283,
+     3.096,
+     5.459,
+     -3.283,
+     3.096,
+     5.459,
+     3.217,
+     -2.904,
+     5.459,
+     3.217
+    ],
+    "uv": [
+     4.25,
+     163.0,
+     7.25,
+     163.0,
+     7.25,
+     166.25,
+     4.25,
+     166.25
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.146,
+     -0.541,
+     -3.291,
+     2.854,
+     -0.541,
+     -3.291,
+     2.854,
+     -0.541,
+     2.959,
+     -2.146,
+     -0.541,
+     2.959
+    ],
+    "uv": [
+     115.75,
+     167.625,
+     118.25,
+     167.625,
+     118.25,
+     170.75,
+     115.75,
+     170.75
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.146,
+     5.209,
+     2.959,
+     2.854,
+     5.209,
+     2.959,
+     2.854,
+     5.209,
+     -3.291,
+     -2.146,
+     5.209,
+     -3.291
+    ],
+    "uv": [
+     76.875,
+     159.625,
+     79.375,
+     159.625,
+     79.375,
+     162.75,
+     76.875,
+     162.75
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.146,
+     -0.541,
+     -3.291,
+     -2.146,
+     -0.541,
+     2.959,
+     -2.146,
+     5.209,
+     2.959,
+     -2.146,
+     5.209,
+     -3.291
+    ],
+    "uv": [
+     124.625,
+     165.875,
+     127.75,
+     165.875,
+     127.75,
+     168.75,
+     124.625,
+     168.75
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.854,
+     -0.541,
+     2.959,
+     2.854,
+     -0.541,
+     -3.291,
+     2.854,
+     5.209,
+     -3.291,
+     2.854,
+     5.209,
+     2.959
+    ],
+    "uv": [
+     72.75,
+     156.125,
+     75.875,
+     156.125,
+     75.875,
+     159.0,
+     72.75,
+     159.0
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.854,
+     -0.541,
+     -3.291,
+     -2.146,
+     -0.541,
+     -3.291,
+     -2.146,
+     5.209,
+     -3.291,
+     2.854,
+     5.209,
+     -3.291
+    ],
+    "uv": [
+     42.25,
+     151.375,
+     44.75,
+     151.375,
+     44.75,
+     154.25,
+     42.25,
+     154.25
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.146,
+     -0.541,
+     2.959,
+     2.854,
+     -0.541,
+     2.959,
+     2.854,
+     5.209,
+     2.959,
+     -2.146,
+     5.209,
+     2.959
+    ],
+    "uv": [
+     57.25,
+     151.375,
+     59.75,
+     151.375,
+     59.75,
+     154.25,
+     57.25,
+     154.25
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.4,
+     -0.625,
+     -2.625,
+     3.229,
+     -0.625,
+     -2.625,
+     3.229,
+     -0.625,
+     2.625,
+     -2.4,
+     -0.625,
+     2.625
+    ],
+    "uv": [
+     102.875,
+     151.625,
+     105.75,
+     151.625,
+     105.75,
+     154.25,
+     102.875,
+     154.25
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.779,
+     7.375,
+     -3.658,
+     -2.779,
+     7.375,
+     3.125,
+     -2.779,
+     12.375,
+     3.125,
+     -2.779,
+     12.375,
+     -3.658
+    ],
+    "uv": [
+     96.0,
+     163.625,
+     99.375,
+     163.625,
+     99.375,
+     166.125,
+     96.0,
+     166.125
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.325,
+     7.375,
+     3.125,
+     3.325,
+     7.375,
+     -3.658,
+     3.325,
+     12.375,
+     -3.658,
+     3.325,
+     12.375,
+     3.125
+    ],
+    "uv": [
+     106.0,
+     151.75,
+     109.375,
+     151.75,
+     109.375,
+     154.25,
+     106.0,
+     154.25
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.1,
+     7.375,
+     -3.658,
+     -2.779,
+     7.375,
+     -3.658,
+     -2.779,
+     12.375,
+     -3.658,
+     3.1,
+     12.375,
+     -3.658
+    ],
+    "uv": [
+     60.25,
+     144.75,
+     63.25,
+     144.75,
+     63.25,
+     147.25,
+     60.25,
+     147.25
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.779,
+     7.375,
+     3.125,
+     3.1,
+     7.375,
+     3.125,
+     3.1,
+     12.375,
+     3.125,
+     -2.779,
+     12.375,
+     3.125
+    ],
+    "uv": [
+     63.5,
+     144.75,
+     66.5,
+     144.75,
+     66.5,
+     147.25,
+     63.5,
+     147.25
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.904,
+     5.459,
+     -3.283,
+     -2.904,
+     5.459,
+     3.217,
+     -2.904,
+     8.217,
+     3.217,
+     -2.904,
+     8.217,
+     -3.283
+    ],
+    "uv": [
+     94.625,
+     166.375,
+     97.875,
+     166.375,
+     97.875,
+     167.75,
+     94.625,
+     167.75
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.096,
+     5.459,
+     3.217,
+     3.096,
+     5.459,
+     -3.283,
+     3.096,
+     8.217,
+     -3.283,
+     3.096,
+     8.217,
+     3.217
+    ],
+    "uv": [
+     15.25,
+     156.0,
+     18.5,
+     156.0,
+     18.5,
+     157.375,
+     15.25,
+     157.375
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.096,
+     5.459,
+     -3.283,
+     -2.904,
+     5.459,
+     -3.283,
+     -2.904,
+     8.217,
+     -3.283,
+     3.096,
+     8.217,
+     -3.283
+    ],
+    "uv": [
+     123.25,
+     144.25,
+     126.25,
+     144.25,
+     126.25,
+     145.625,
+     123.25,
+     145.625
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.904,
+     5.459,
+     3.217,
+     3.096,
+     5.459,
+     3.217,
+     3.096,
+     8.217,
+     3.217,
+     -2.904,
+     8.217,
+     3.217
+    ],
+    "uv": [
+     81.25,
+     144.125,
+     84.25,
+     144.125,
+     84.25,
+     145.5,
+     81.25,
+     145.5
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   }
+  ],
+  "right_arm": [
+   {
+    "v": [
+     -3.75,
+     -2.75,
+     -2.5,
+     -3.75,
+     -2.75,
+     3.01,
+     -3.75,
+     8.5,
+     3.01,
+     -3.75,
+     8.5,
+     -2.5
+    ],
+    "uv": [
+     124.75,
+     157.125,
+     127.5,
+     157.125,
+     127.5,
+     162.75,
+     124.75,
+     162.75
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     1.5,
+     -2.75,
+     3.01,
+     1.5,
+     -2.75,
+     -2.5,
+     1.5,
+     8.5,
+     -2.5,
+     1.5,
+     8.5,
+     3.01
+    ],
+    "uv": [
+     120.25,
+     148.625,
+     123.0,
+     148.625,
+     123.0,
+     154.25,
+     120.25,
+     154.25
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.75,
+     -2.75,
+     3.01,
+     1.5,
+     -2.75,
+     3.01,
+     1.5,
+     8.5,
+     3.01,
+     -3.75,
+     8.5,
+     3.01
+    ],
+    "uv": [
+     110.75,
+     143.125,
+     113.375,
+     143.125,
+     113.375,
+     148.75,
+     110.75,
+     148.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     1.76,
+     -2.865,
+     -2.74,
+     -3.99,
+     -2.865,
+     -2.74,
+     -3.99,
+     5.885,
+     -2.74,
+     1.76,
+     5.885,
+     -2.74
+    ],
+    "uv": [
+     68.75,
+     166.375,
+     71.625,
+     166.375,
+     71.625,
+     170.75,
+     68.75,
+     170.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.99,
+     -2.865,
+     2.76,
+     1.76,
+     -2.865,
+     2.76,
+     1.76,
+     5.885,
+     2.76,
+     -3.99,
+     5.885,
+     2.76
+    ],
+    "uv": [
+     98.375,
+     166.375,
+     101.25,
+     166.375,
+     101.25,
+     170.75,
+     98.375,
+     170.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.99,
+     -2.865,
+     -2.74,
+     -3.99,
+     -2.865,
+     2.76,
+     -3.99,
+     5.885,
+     2.76,
+     -3.99,
+     5.885,
+     -2.74
+    ],
+    "uv": [
+     121.625,
+     166.375,
+     124.375,
+     166.375,
+     124.375,
+     170.75,
+     121.625,
+     170.75
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     1.76,
+     -2.865,
+     2.76,
+     1.76,
+     -2.865,
+     -2.74,
+     1.76,
+     5.885,
+     -2.74,
+     1.76,
+     5.885,
+     2.76
+    ],
+    "uv": [
+     21.25,
+     163.625,
+     24.0,
+     163.625,
+     24.0,
+     168.0,
+     21.25,
+     168.0
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.357,
+     5.643,
+     -3.107,
+     2.143,
+     5.643,
+     -3.107,
+     2.143,
+     5.643,
+     3.143,
+     -4.357,
+     5.643,
+     3.143
+    ],
+    "uv": [
+     37.25,
+     163.125,
+     40.5,
+     163.125,
+     40.5,
+     166.25,
+     37.25,
+     166.25
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.357,
+     10.625,
+     3.143,
+     2.143,
+     10.625,
+     3.143,
+     2.143,
+     10.625,
+     -3.107,
+     -4.357,
+     10.625,
+     -3.107
+    ],
+    "uv": [
+     46.625,
+     156.25,
+     49.875,
+     156.25,
+     49.875,
+     159.375,
+     46.625,
+     159.375
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.99,
+     -2.865,
+     -2.74,
+     1.76,
+     -2.865,
+     -2.74,
+     1.76,
+     -2.865,
+     2.76,
+     -3.99,
+     -2.865,
+     2.76
+    ],
+    "uv": [
+     80.5,
+     156.0,
+     83.375,
+     156.0,
+     83.375,
+     158.75,
+     80.5,
+     158.75
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.75,
+     -2.75,
+     -2.5,
+     1.5,
+     -2.75,
+     -2.5,
+     1.5,
+     -2.75,
+     3.01,
+     -3.75,
+     -2.75,
+     3.01
+    ],
+    "uv": [
+     84.75,
+     156.0,
+     87.375,
+     156.0,
+     87.375,
+     158.75,
+     84.75,
+     158.75
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.143,
+     5.643,
+     -3.107,
+     -4.357,
+     5.643,
+     -3.107,
+     -4.357,
+     10.625,
+     -3.107,
+     2.143,
+     10.625,
+     -3.107
+    ],
+    "uv": [
+     106.0,
+     149.0,
+     109.25,
+     149.0,
+     109.25,
+     151.5,
+     106.0,
+     151.5
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.357,
+     5.643,
+     3.143,
+     2.143,
+     5.643,
+     3.143,
+     2.143,
+     10.625,
+     3.143,
+     -4.357,
+     10.625,
+     3.143
+    ],
+    "uv": [
+     116.5,
+     146.25,
+     119.75,
+     146.25,
+     119.75,
+     148.75,
+     116.5,
+     148.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.357,
+     5.643,
+     -3.107,
+     -4.357,
+     5.643,
+     3.143,
+     -4.357,
+     10.625,
+     3.143,
+     -4.357,
+     10.625,
+     -3.107
+    ],
+    "uv": [
+     21.375,
+     144.75,
+     24.5,
+     144.75,
+     24.5,
+     147.25,
+     21.375,
+     147.25
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.143,
+     5.643,
+     3.143,
+     2.143,
+     5.643,
+     -3.107,
+     2.143,
+     10.625,
+     -3.107,
+     2.143,
+     10.625,
+     3.143
+    ],
+    "uv": [
+     24.75,
+     144.75,
+     27.875,
+     144.75,
+     27.875,
+     147.25,
+     24.75,
+     147.25
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   }
+  ],
+  "left_arm": [
+   {
+    "v": [
+     -1.5,
+     -2.75,
+     -2.5,
+     -1.5,
+     -2.75,
+     3.01,
+     -1.5,
+     8.5,
+     3.01,
+     -1.5,
+     8.5,
+     -2.5
+    ],
+    "uv": [
+     123.25,
+     148.625,
+     126.0,
+     148.625,
+     126.0,
+     154.25,
+     123.25,
+     154.25
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.75,
+     -2.75,
+     3.01,
+     3.75,
+     -2.75,
+     -2.5,
+     3.75,
+     8.5,
+     -2.5,
+     3.75,
+     8.5,
+     3.01
+    ],
+    "uv": [
+     107.75,
+     143.125,
+     110.5,
+     143.125,
+     110.5,
+     148.75,
+     107.75,
+     148.75
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.5,
+     -2.75,
+     3.01,
+     3.75,
+     -2.75,
+     3.01,
+     3.75,
+     8.5,
+     3.01,
+     -1.5,
+     8.5,
+     3.01
+    ],
+    "uv": [
+     113.625,
+     143.125,
+     116.25,
+     143.125,
+     116.25,
+     148.75,
+     113.625,
+     148.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.99,
+     -2.865,
+     -2.74,
+     -1.76,
+     -2.865,
+     -2.74,
+     -1.76,
+     5.885,
+     -2.74,
+     3.99,
+     5.885,
+     -2.74
+    ],
+    "uv": [
+     101.5,
+     166.375,
+     104.375,
+     166.375,
+     104.375,
+     170.75,
+     101.5,
+     170.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.76,
+     -2.865,
+     2.76,
+     3.99,
+     -2.865,
+     2.76,
+     3.99,
+     5.885,
+     2.76,
+     -1.76,
+     5.885,
+     2.76
+    ],
+    "uv": [
+     112.625,
+     166.375,
+     115.5,
+     166.375,
+     115.5,
+     170.75,
+     112.625,
+     170.75
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.76,
+     -2.865,
+     -2.74,
+     -1.76,
+     -2.865,
+     2.76,
+     -1.76,
+     5.885,
+     2.76,
+     -1.76,
+     5.885,
+     -2.74
+    ],
+    "uv": [
+     0.125,
+     163.375,
+     2.875,
+     163.375,
+     2.875,
+     167.75,
+     0.125,
+     167.75
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.99,
+     -2.865,
+     2.76,
+     3.99,
+     -2.865,
+     -2.74,
+     3.99,
+     5.885,
+     -2.74,
+     3.99,
+     5.885,
+     2.76
+    ],
+    "uv": [
+     7.75,
+     163.375,
+     10.5,
+     163.375,
+     10.5,
+     167.75,
+     7.75,
+     167.75
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.143,
+     5.643,
+     -3.107,
+     4.357,
+     5.643,
+     -3.107,
+     4.357,
+     5.643,
+     3.143,
+     -2.143,
+     5.643,
+     3.143
+    ],
+    "uv": [
+     0.125,
+     151.125,
+     3.375,
+     151.125,
+     3.375,
+     154.25,
+     0.125,
+     154.25
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.143,
+     10.625,
+     3.143,
+     4.357,
+     10.625,
+     3.143,
+     4.357,
+     10.625,
+     -3.107,
+     -2.143,
+     10.625,
+     -3.107
+    ],
+    "uv": [
+     15.25,
+     151.125,
+     18.5,
+     151.125,
+     18.5,
+     154.25,
+     15.25,
+     154.25
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.76,
+     -2.865,
+     -2.74,
+     3.99,
+     -2.865,
+     -2.74,
+     3.99,
+     -2.865,
+     2.76,
+     -1.76,
+     -2.865,
+     2.76
+    ],
+    "uv": [
+     105.75,
+     156.0,
+     108.625,
+     156.0,
+     108.625,
+     158.75,
+     105.75,
+     158.75
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.5,
+     -2.75,
+     -2.5,
+     3.75,
+     -2.75,
+     -2.5,
+     3.75,
+     -2.75,
+     3.01,
+     -1.5,
+     -2.75,
+     3.01
+    ],
+    "uv": [
+     98.75,
+     156.0,
+     101.375,
+     156.0,
+     101.375,
+     158.75,
+     98.75,
+     158.75
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     4.357,
+     5.643,
+     -3.107,
+     -2.143,
+     5.643,
+     -3.107,
+     -2.143,
+     10.625,
+     -3.107,
+     4.357,
+     10.625,
+     -3.107
+    ],
+    "uv": [
+     120.0,
+     145.875,
+     123.25,
+     145.875,
+     123.25,
+     148.375,
+     120.0,
+     148.375
+    ],
+    "n": [
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.143,
+     5.643,
+     3.143,
+     4.357,
+     5.643,
+     3.143,
+     4.357,
+     10.625,
+     3.143,
+     -2.143,
+     10.625,
+     3.143
+    ],
+    "uv": [
+     123.5,
+     145.875,
+     126.75,
+     145.875,
+     126.75,
+     148.375,
+     123.5,
+     148.375
+    ],
+    "n": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.143,
+     5.643,
+     -3.107,
+     -2.143,
+     5.643,
+     3.143,
+     -2.143,
+     10.625,
+     3.143,
+     -2.143,
+     10.625,
+     -3.107
+    ],
+    "uv": [
+     39.25,
+     144.75,
+     42.375,
+     144.75,
+     42.375,
+     147.25,
+     39.25,
+     147.25
+    ],
+    "n": [
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     4.357,
+     5.643,
+     3.143,
+     4.357,
+     5.643,
+     -3.107,
+     4.357,
+     10.625,
+     -3.107,
+     4.357,
+     10.625,
+     3.143
+    ],
+    "uv": [
+     42.625,
+     144.75,
+     45.75,
+     144.75,
+     45.75,
+     147.25,
+     42.625,
+     147.25
+    ],
+    "n": [
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "loin": true
    }
   ]
- }
+ },
+ "loin_de": "adeb4e02b14de89c"
 }

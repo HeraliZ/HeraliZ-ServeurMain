@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles/cartons_eventres"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles/cartons_eventres",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles/cartons_eventres",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles/cartons_eventres",
+   "y": 270
+  }
+ }
+}

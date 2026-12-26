@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/conteneurs/t6_coffre_sol.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.05,
+    0.877,
+    0.418
+   ],
+   "scale": [
+    0.772,
+    0.772,
+    0.772
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.103,
+    1.674,
+    -0.059
+   ],
+   "scale": [
+    0.514,
+    0.514,
+    0.514
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.206,
+    1.347,
+    0.117
+   ],
+   "scale": [
+    1.029,
+    1.029,
+    1.029
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.013,
+    2.58,
+    0.128
+   ],
+   "scale": [
+    0.446,
+    0.446,
+    0.446
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.013,
+    2.58,
+    0.128
+   ],
+   "scale": [
+    0.446,
+    0.446,
+    0.446
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.014,
+    2.658,
+    0.031
+   ],
+   "scale": [
+    0.502,
+    0.502,
+    0.502
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.014,
+    2.658,
+    0.031
+   ],
+   "scale": [
+    0.502,
+    0.502,
+    0.502
+   ]
+  }
+ }
+}

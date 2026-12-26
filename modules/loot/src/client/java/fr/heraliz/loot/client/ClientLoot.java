@@ -1,10 +1,15 @@
 package fr.heraliz.loot.client;
 
+import com.mojang.math.Transformation;
 import fr.heraliz.loot.ConteneurBlock;
 import fr.heraliz.loot.HeralizLoot;
+import fr.heraliz.loot.MeubleFouillable;
 import fr.heraliz.loot.Rarete;
 import fr.heraliz.loot.RaretesObjets;
+import fr.heraliz.noyau.client.leger.Famille;
+import fr.heraliz.noyau.client.leger.Legers;
 import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -12,10 +17,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraftforge.api.distmarker.Dist;
 import fr.heraliz.loot.client.rendu.conteneurs.Conteneurs;
+import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -24,6 +33,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import org.joml.Quaternionf;
 
 /** Côté client : écran des coffres, rendu animé, modèles des pièces, rareté dans l'infobulle, titre des conteneurs. */
 public final class ClientLoot {
@@ -53,7 +63,9 @@ public final class ClientLoot {
                     ModelResourceLocation cle = new ModelResourceLocation(rl, "facing=" + d.getName());
                     BakedModel ancien = e.getModels().get(cle);
                     if (ancien != null) {
-                        e.getModels().put(cle, new ModeleConteneur(ancien, nom, -d.toYRot(), false));
+                        ModeleConteneur m = new ModeleConteneur(ancien, nom, -d.toYRot(), false);
+                        Transformation tour = new Transformation(null, new Quaternionf().rotationY((float) Math.toRadians(-d.toYRot())), null, null);
+                        e.getModels().put(cle, Legers.envelopper(nom, m, tour, m::pourPhoto, Famille.DECOR));
                         n++;
                     }
                 }
@@ -62,6 +74,15 @@ public final class ClientLoot {
                 if (ancien != null) e.getModels().put(objet, new ModeleConteneur(ancien, nom, -Direction.NORTH.toYRot(), true));
             }
             HeralizLoot.LOG.info("{} vues de conteneurs remplacées par les modèles HD", n);
+            // les autres (véhicules, conteneurs à modèle de bloc ordinaire) : leur photo de loin aussi, sauf si l'atelier en a livré une
+            for (Block b : BuiltInRegistries.BLOCK) {
+                if (!(b instanceof ConteneurBlock) || b instanceof MeubleFouillable) continue;
+                for (BlockState s : b.getStateDefinition().getPossibleStates()) {
+                    ResourceLocation cle = BlockModelShaper.stateToModelLocation(s);
+                    e.getModels().computeIfPresent(cle, (c, m) -> Legers.calculee(e, c, m));
+                }
+            }
+            ModelesMeubles.poser(e.getModels());
             // maillages faits en fond tout de suite (une fois par lancement), plus à la première vue (audit du 19/11)
             PreparationConteneurs.lancer();
         }
@@ -87,6 +108,7 @@ public final class ClientLoot {
             // 21/10 : un viseur Légendaire s'affichait en violet ; 11/11 : aussi les noms à codes § des packs d'armes et
             // ceux qui ont leur propre couleur, plus jamais le rose de Minecraft)
             if (!l.isEmpty()) l.set(0, NomsRarete.nom(e.getItemStack(), l.get(0)));
+            etatNourriture(l);
             // rareté choisie pour l'objet : inscrite sur l'objet (coffres T7), sinon celle de sa sorte (raretes.json, /rarete).
             // 14/11 (retour du propriétaire : « sur beaucoup d'accessoires il n'y a pas écrit de rareté, exemple Bipod V9
             // Grip ») : Commun aussi. Avant, Commun n'était jamais rappelé : 47 accessoires, 5 armes, 2 munitions, 6 armes
@@ -98,6 +120,21 @@ public final class ClientLoot {
                 if (Rarete.estBadge(l.get(i))) l.remove(i);
             }
             l.add(Math.min(1, l.size()), r.badge());
+        }
+
+        /**
+         * Nourriture (24/12) : son mod écrit « État: » en français pour tout le monde, puis un dessin où il est marqué « GOOD », « ROTTEN » ou
+         * « EXPIRED ». À la place, une ligne dans la langue du joueur.
+         */
+        private static void etatNourriture(List<Component> l) {
+            for (int i = 1; i < l.size(); i++) {
+                String t = l.get(i).getString();
+                if (t.length() < 7 || !t.startsWith("État: ")) continue;
+                int etat = t.charAt(6) - '\ue091';
+                if (etat < 0 || etat > 2) continue;
+                l.set(i, Component.translatable("heraliz_loot.nourriture." + (etat == 0 ? "bonne" : etat == 1 ? "pourrie" : "perimee"))
+                    .withStyle(etat == 0 ? ChatFormatting.GREEN : etat == 1 ? ChatFormatting.RED : ChatFormatting.YELLOW));
+            }
         }
 
         /**
@@ -117,7 +154,9 @@ public final class ClientLoot {
                 return;
             }
             String nom = s.getTitle().getString().replaceFirst("^\\[[^\\]]*\\]\\s*", "");
-            int palier = ConteneurBlock.palier(tc.getKey().substring(PREFIXE_BLOC.length()));
+            // meuble à fouiller : son niveau est la valeur jointe au titre (un seul nom pour tous ses niveaux)
+            String nomBloc = tc.getArgs().length == 1 ? String.valueOf(tc.getArgs()[0]) : tc.getKey().substring(PREFIXE_BLOC.length());
+            int palier = ConteneurBlock.palier(nomBloc);
             e.setNewScreen(new EcranConteneur(s.getMenu(), mc.player.getInventory(), Component.literal(nom), palier));
         }
 

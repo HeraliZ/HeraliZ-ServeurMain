@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t5_mitrailleuse_trepied"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t5_mitrailleuse_trepied"
+}

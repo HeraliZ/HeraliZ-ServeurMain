@@ -7,13 +7,13 @@ import java.util.List;
 import java.util.UUID;
 import fr.heraliz.crac.Config;
 import fr.heraliz.crac.Crac;
-import fr.heraliz.crac.build.BuildConfig;
 import fr.heraliz.crac.build.geom.Footprints;
 import fr.heraliz.crac.build.geom.PieceSolids;
 import fr.heraliz.crac.build.geom.Poly;
 import fr.heraliz.crac.build.geom.Prism;
 import fr.heraliz.crac.build.logic.PieceIndex;
 import fr.heraliz.crac.build.logic.PlacementRules;
+import fr.heraliz.crac.build.logic.Supports;
 import fr.heraliz.crac.build.logic.Topology;
 import fr.heraliz.crac.build.model.EdgeKey;
 import fr.heraliz.crac.build.model.LPoint;
@@ -240,12 +240,12 @@ public final class LatticeGameTests {
             if (f0.key().edges().contains(triKey.edges().get(i))) continue;
             halves.add(place(h, Topology.wallOn(triKey, i, PieceKind.HALF_WALL, 0, 0), Tier.WOOD));
         }
-        int vertical = BuildConfig.verticalLoss.get();
+        int vertical = GT.stabilite(Supports.Link.VERTICAL);
 
         // a wall on the west half wall: its base is the half wall's top
         Piece west = halves.get(3);
         Piece onHalf = place(h, west.key().with(PieceKind.WALL, 0).withH(1), Tier.WOOD);
-        check(onHalf.stability == 100 - vertical, "a wall on a half wall has stability " + onHalf.stability);
+        check(onHalf.stability == vertical, "a wall on a half wall has stability " + onHalf.stability);
         Vec3 joint = GT.wallPoint(onHalf.key(), 24, 0, 0);
         check(Math.abs(joint.y - (baseY(f0.key()) + 1.5)) < 1e-9, "the wall on the half wall does not start 24 px up: " + joint.y);
         for (double dy : new double[]{-0.5, -0.1, 0.1, 0.5}) {
@@ -260,7 +260,7 @@ public final class LatticeGameTests {
         Piece floor = place(h, PieceKey.on(PieceKind.FLOOR, o, f0.key().footprint(), 1, 0), Tier.WOOD);
         Piece triFloor = place(h, PieceKey.on(PieceKind.TRI_FLOOR, o, triKey.footprint(), 1, 0), Tier.WOOD);
         for (Piece p : List.of(floor, triFloor)) {
-            check(p.stability == 100 - vertical, p.kind().id + " on half walls has stability " + p.stability);
+            check(p.stability == vertical, p.kind().id + " on half walls has stability " + p.stability);
             check(p.key().baseY() == 24.0, p.kind().id + " does not sit half a wall up");
             assertInWorld(h, p);
             Vec3 c = p.key().centreWorld();

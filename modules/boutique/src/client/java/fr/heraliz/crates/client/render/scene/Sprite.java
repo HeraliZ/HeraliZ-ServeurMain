@@ -12,7 +12,6 @@ public enum Sprite {
     RUNE("rune_circle"),
     CHEVRON("chevron"),
     SMOKE("smoke"),
-    FLAME("flame"),
     SWIRL("swirl"),
     SHOCK("shock"),
     GLINT("glint");

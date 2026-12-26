@@ -1,6 +1,4 @@
 {
-  "credit": "HeraliZ, modules/bases/outils/coffres_modeles.py",
-  "textures": {
-    "particle": "crac:block/casier_metallique"
-  }
+  "credit": "HeraliZ, modules/bases/outils/objets_v4",
+  "textures": {"particle": "crac:block/casier_metallique"}
 }

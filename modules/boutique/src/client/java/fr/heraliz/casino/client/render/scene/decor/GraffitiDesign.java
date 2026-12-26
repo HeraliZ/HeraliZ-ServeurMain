@@ -83,7 +83,6 @@ public final class GraffitiDesign extends DecorDesign {
             for (float x : new float[]{-8.6f, 23.6f}) hw.bevelBox(x, 27.6f, 0.4f, x + 1.0f, 29.2f, 2.8f, 0.15f, DARK);
             hw.tube(new float[][]{p(25, 29.4f, 0.5f), p(27.5f, 28.6f, 0.4f), p(28.6f, 20, 0.35f), p(28.2f, 9, 0.35f), p(29.2f, 0.4f, 0.35f)},
                     new float[]{0.16f, 0.16f, 0.16f, 0.16f, 0.16f}, 5, CABLE, true, true, 0, false);
-            for (float y : new float[]{22, 12}) tape(hw, TAPE, 28.5f, y, 0.55f, 2.6f, 0.8f, 75);
             lp.push().translate(-7.6f, 28.6f, 1.9f).rotateZ(-90);
             lp.cylinder(0.62f, 0, 31.2f, 12, UV_TUBE, UV_TUBE, UV_TUBE);
             lp.pop();

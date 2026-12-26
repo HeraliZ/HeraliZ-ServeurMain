@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/chariot_soins_renverse",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    2.057,
+    0.304,
+    3.963
+   ],
+   "scale": [
+    0.585,
+    0.585,
+    0.585
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.204,
+    1.881,
+    3.273
+   ],
+   "scale": [
+    0.442,
+    0.442,
+    0.442
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.409,
+    1.763,
+    -6.547
+   ],
+   "scale": [
+    0.884,
+    0.884,
+    0.884
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.4,
+    2.494,
+    1.797
+   ],
+   "scale": [
+    0.309,
+    0.309,
+    0.309
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.4,
+    2.494,
+    1.797
+   ],
+   "scale": [
+    0.309,
+    0.309,
+    0.309
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.578,
+    2.694,
+    1.935
+   ],
+   "scale": [
+    0.348,
+    0.348,
+    0.348
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.578,
+    2.694,
+    1.935
+   ],
+   "scale": [
+    0.348,
+    0.348,
+    0.348
+   ]
+  }
+ }
+}

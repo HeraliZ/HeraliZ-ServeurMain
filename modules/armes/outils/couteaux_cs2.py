@@ -49,15 +49,15 @@ def renommer(texte, k):
 def main():
     src = Path(sys.argv[1]) / "assets" / "cs2_wt"
     data_src = Path(sys.argv[1]) / "data" / "cs2_wt" / "index" / "melee"
-    modele_aff = lire(ASSETS / "display" / "melee" / "tac_dagger.json")
+    # 24/12 : modèle, texture et affichage d'origine rangés à côté des fiches (melee_base), hors du jeu : seuls les skins sont livrés
+    modele_aff = lire(DATA / "affichage" / "tac_dagger.json")
     langues = {l: lire(ASSETS / "lang" / (l + ".json")) for l in ("fr_fr", "en_us", "ru_ru")}
     sons = set()
     for k, noms in COUTEAUX.items():
         cid = "cs2_" + k
         aff = lire(src / "display" / "melee" / (k + ".json"))
-        shutil.copyfile(src / "geo_models" / "melee" / (k + "_geo.json"), ASSETS / "geo_models" / "melee" / (cid + "_geo.json"))
-        shutil.copyfile(src / "textures" / "melee" / (k + "_uv.png"), ASSETS / "textures" / "melee" / (cid + "_uv.png"))
-        shutil.copyfile(src / "textures" / "melee" / "slot" / (k + ".png"), ASSETS / "textures" / "melee" / "slot" / (cid + ".png"))
+        shutil.copyfile(src / "geo_models" / "melee" / (k + "_geo.json"), DATA / "geo" / (cid + "_geo.json"))
+        shutil.copyfile(src / "textures" / "melee" / (k + "_uv.png"), DATA / "uv" / (cid + "_uv.png"))
         anim = (src / "animations" / "melee" / (k + ".animation.json")).read_text(encoding="utf-8-sig")
         sons.update(re.findall(r"cs2_wt:melee/knife/([\w.]+)", anim))
         (ASSETS / "animations" / "melee" / (cid + ".animation.json")).write_text(renommer(anim, k), encoding="utf-8")
@@ -82,7 +82,7 @@ def main():
             ("transforms", aff["transforms"]),
             ("third_person_animation", modele_aff["third_person_animation"]),
         ])
-        ecrire(ASSETS / "display" / "melee" / (cid + ".json"), nouvel)
+        ecrire(DATA / "affichage" / (cid + ".json"), nouvel)
         fiche = lire(data_src / (k + ".json"))
         fiche["name"] = "item.heralisz_melee.%s" % cid
         fiche = OrderedDict([("name", fiche["name"]), ("tooltip", "item.heralisz_melee.%s.desc" % cid)]

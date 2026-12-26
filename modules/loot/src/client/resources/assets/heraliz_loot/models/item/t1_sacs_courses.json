@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t1_sacs_courses"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t1_sacs_courses"
+}

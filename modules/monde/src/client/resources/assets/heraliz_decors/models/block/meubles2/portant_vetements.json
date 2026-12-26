@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/portant_vetements.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -2.36,
+    -2.86,
+    0.47
+   ],
+   "scale": [
+    0.371,
+    0.371,
+    0.371
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.27,
+    -0.96,
+    -0.16
+   ],
+   "scale": [
+    0.159,
+    0.159,
+    0.159
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.58,
+    -1.95,
+    -0.32
+   ],
+   "scale": [
+    0.322,
+    0.322,
+    0.322
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.33,
+    -1.32,
+    -0.95
+   ],
+   "scale": [
+    0.208,
+    0.208,
+    0.208
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.49,
+    -1.42,
+    1.16
+   ],
+   "scale": [
+    0.235,
+    0.235,
+    0.235
+   ]
+  }
+ }
+}

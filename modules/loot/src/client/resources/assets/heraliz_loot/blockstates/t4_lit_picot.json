@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t4_lit_picot"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t4_lit_picot"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t4_lit_picot"
+   "model": "heraliz_loot:block/conteneurs/t4_lit_picot"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t4_lit_picot"
+   "model": "heraliz_loot:block/conteneurs/t4_lit_picot",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t4_lit_picot",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t4_lit_picot",
+   "y": 270
   }
  }
 }

@@ -5,6 +5,7 @@ import fr.heralisz.utils.HeraliszUtils;
 import fr.heralisz.utils.zombies.ZombieSurvie;
 import fr.heralisz.utils.zombies.ZombiesSurvie;
 import fr.heralisz.utils.zombies.ZombiesSurvie.Tenue;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.AnimationUtils;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
@@ -24,6 +25,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
@@ -32,9 +34,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Rendu des zombies de la survie : corps de joueur (64 x 64, calques du dessus compris), bras tendus du zombie de
- * Minecraft, et machoire 3D (6 x 2 x 3, texture 32 x 32 a part, dents du bas) accrochee sous la tete : entrouverte au
- * repos, grogne quand il chasse, grande ouverte quand il frappe. Textures : textures/entity/zombies/.
+ * Rendu des zombies de la survie : corps de joueur (decoupage 64 x 64, calques du dessus compris), bras tendus du zombie de
+ * Minecraft, et machoire 3D (6 x 2 x 3, decoupage 32 x 32 a part, dents du bas) accrochee sous la tete : entrouverte au
+ * repos, grogne quand il chasse, grande ouverte quand il frappe. Textures : textures/entity/zombies/, 4 points par unite,
+ * ecrites par outils/zombies/tenues.py ({@link PeauZombie} : images reduites pour le lointain).
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ZombiesSurvieClient {
@@ -85,9 +88,21 @@ public final class ZombiesSurvieClient {
         }
     }
 
+    private static boolean peauxInstallees;
+
+    /** Peaux chargees une fois avec leurs images reduites, avant le premier zombie (rechargees ensuite avec les ressources). */
+    private static void installerPeaux() {
+        if (peauxInstallees) return;
+        peauxInstallees = true;
+        TextureManager textures = Minecraft.getInstance().getTextureManager();
+        for (ResourceLocation l : PEAUX) textures.register(l, new PeauZombie(l));
+        for (ResourceLocation l : MACHOIRES) textures.register(l, new PeauZombie(l));
+    }
+
     static final class Rendu extends HumanoidMobRenderer<ZombieSurvie, Modele> {
         Rendu(EntityRendererProvider.Context ctx) {
             super(ctx, new Modele(ctx.bakeLayer(CORPS)), 0.5f);
+            installerPeaux();
             addLayer(new HumanoidArmorLayer<>(this, new HumanoidModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_INNER_ARMOR)),
                     new HumanoidModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_OUTER_ARMOR)), ctx.getModelManager()));
             addLayer(new Machoire(this, ctx.bakeLayer(MACHOIRE).getChild("machoire")));

@@ -1,0 +1,251 @@
+{
+ "_lisez_moi": [
+  "Machines du casino : vues de la salle (face, trois quarts, loin), puis écran de jeu ouvert. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "banc": true,
+  "largeur": 1920
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -61 275 2 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -72 264 -8 -50 264 14 minecraft:dark_oak_planks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -72 265 -8 -50 272 13 minecraft:air"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -72 265 14 -50 272 14 minecraft:polished_blackstone_bricks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -72 270 -8 -50 270 13 minecraft:light[level=13]"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -61 265 2 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -70 265 4 -52 269 12 minecraft:air"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:blackjack"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 1.4 0 14"
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "regard": [
+    0,
+    14
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "blackjack_1_face"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -63.9 265 2.2 -38 16"
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "regard": [
+    -38,
+    16
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "blackjack_1_cote"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -55.4 265 -3.4 30 8"
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "regard": [
+    30,
+    8
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "blackjack_1_loin"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 2 0 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "bloc": [
+    -61,
+    265,
+    6
+   ]
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "capture": "blackjack_2_jeu"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -70 265 4 -52 269 12 minecraft:air"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:roulette"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 1.4 0 14"
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "regard": [
+    0,
+    14
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "roulette_1_face"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -63.9 265 2.2 -38 16"
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "regard": [
+    -38,
+    16
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "roulette_1_cote"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -55.4 265 -3.4 30 8"
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "regard": [
+    30,
+    8
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "roulette_1_loin"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 2 0 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "bloc": [
+    -61,
+    265,
+    6
+   ]
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "capture": "roulette_2_jeu"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fin": true
+  }
+ ]
+}

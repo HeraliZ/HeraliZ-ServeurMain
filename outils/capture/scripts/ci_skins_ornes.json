@@ -1,0 +1,184 @@
+{
+ "_lisez_moi": [
+  "Skins d'armes avec cinq autocollants et un StatTrack : les deux côtés de l'arme sur un mur, puis en main. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "monde": "plat",
+  "vue": 6,
+  "largeur": 1920
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance infinite 4 true"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 160 -60 200 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 160 -60 200 0 0"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 164.40 -56.35 205.40 {Rotation:[180f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"gold\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 164.40 -58.75 205.40 {Rotation:[0f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"gold\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 160.00 -56.35 205.40 {Rotation:[180f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"phenix\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 160.00 -58.75 205.40 {Rotation:[0f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"phenix\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 155.60 -56.35 205.40 {Rotation:[180f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"dark_matter\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 155.60 -58.75 205.40 {Rotation:[0f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"dark_matter\"}}}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "o0_gold_phenix_dark_matter"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 160 -60 200 run kill @e[type=minecraft:item_display,distance=..30]"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 164.40 -56.35 205.40 {Rotation:[180f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"black_ice\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 164.40 -58.75 205.40 {Rotation:[0f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"black_ice\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 160.00 -56.35 205.40 {Rotation:[180f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"pull_noel\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 160.00 -58.75 205.40 {Rotation:[0f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"pull_noel\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 155.60 -56.35 205.40 {Rotation:[180f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"liquid_chrome\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 155.60 -58.75 205.40 {Rotation:[0f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"liquid_chrome\"}}}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "o1_black_ice_pull_noel_liquid_chrome"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 160 -60 200 run kill @e[type=minecraft:item_display,distance=..30]"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 164.40 -56.35 205.40 {Rotation:[180f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"seraphin\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 164.40 -58.75 205.40 {Rotation:[0f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"seraphin\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 160.00 -56.35 205.40 {Rotation:[180f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"singularity\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 160.00 -58.75 205.40 {Rotation:[0f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"singularity\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 155.60 -56.35 205.40 {Rotation:[180f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"sakura\"}}}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:item_display 155.60 -58.75 205.40 {Rotation:[0f,0f],item_display:\"fixed\",brightness:{block:15,sky:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.9f,1.9f,1.9f]},item:{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"sakura\"}}}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "o2_seraphin_singularity_sakura"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 160 -60 200 run kill @e[type=minecraft:item_display,distance=..30]"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"gold\"}"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "capture": "m_gold"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"phenix\"}"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "capture": "m_phenix"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"sakura\"}"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "capture": "m_sakura"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszDecor:{StatTrack:{B:\"lower2\",R:0f,S:0.5f,nx:1f,ny:0f,nz:0f,px:0.54f,py:-15.23f,pz:8.05f,ux:0f,uy:-1f,uz:0f},Stickers:[{At:{B:\"lower2\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.67f,py:-14.76f,pz:4.33f,ux:0f,uy:-1f,uz:0f},F:1,Id:\"wolf\"},{At:{B:\"upper2\",R:0f,S:0.9f,nx:1f,ny:0f,nz:0f,px:0.79f,py:-16.53f,pz:6.57f,ux:0f,uy:-1f,uz:0f},F:3,Id:\"phoenix\"},{At:{B:\"win_mag\",R:0f,S:1.2f,nx:1f,ny:0f,nz:0f,px:-2.5f,py:20.53f,pz:0.4f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"skull_king\"},{At:{B:\"octagon3\",R:0f,S:1f,nx:1f,ny:0f,nz:0f,px:0.69f,py:-1.53f,pz:13.86f,ux:0f,uy:-1f,uz:0f},F:0,Id:\"diamond\"},{At:{B:\"bone7\",R:0f,S:0.8f,nx:1f,ny:0f,nz:-0.014f,px:2.3f,py:-18.27f,pz:-1.97f,ux:0f,uy:-1f,uz:0f},F:2,Id:\"volt\"}]},HeraliszKills:1337,HeraliszCamo:\"singularity\"}"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "capture": "m_singularity"
+  },
+  {
+   "fin": true
+  }
+ ]
+}

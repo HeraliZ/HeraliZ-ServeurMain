@@ -38,15 +38,17 @@ public final class ZonesConstruction {
     private ZonesConstruction() {
     }
 
-    /** Pourquoi on ne construit pas en {@code pos}, ou null (permis, autre monde, créatif). */
+    /**
+     * Le refus de construire en {@code pos}, ou null (permis, autre monde, créatif). Le même partout et sans dire pourquoi (24/12) : il ne doit pas trahir un
+     * lieu que la carte ne montre pas (bunkers).
+     */
     @Nullable
     public static Component refus(ServerLevel level, BlockPos pos, @Nullable Player joueur) {
         if (joueur != null && joueur.getAbilities().instabuild || !MondeBases.estBases(level) || !interdit(pos.getX(), pos.getZ())) {
             return null;
         }
         return Component.translatableWithFallback("crac.zone.interdite",
-            "On ne construit pas ici : trop près d'une ville, d'un lieu à loot, des rails, ou dans une zone dangereuse ou enneigée.")
-            .withStyle(ChatFormatting.RED);
+            "Terrain protégé : on ne construit pas ici.").withStyle(ChatFormatting.RED);
     }
 
     /** Case interdite (hors du masque : permis). */
@@ -57,6 +59,48 @@ public final class ZonesConstruction {
         }
         int i = Math.floorDiv(x - x0, pas), j = Math.floorDiv(z - z0, pas);
         return i >= 0 && j >= 0 && i < largeur && j < hauteur && masque[j * largeur + i];
+    }
+
+    /** Une première base : un carré de 13 blocs, trouvé au plus à tant de blocs de l'arrivée. */
+    private static final int COTE_BASE = 13, LOIN_BASE = 40;
+
+    /**
+     * Place d'arrivée d'un joueur (borne de départ de HeraliZ Utils, lue par réflexion : ne pas renommer ; 24/12) : 0 interdite à la construction,
+     * 1 constructible, 2 constructible avec un carré libre de 13 blocs à moins de 40. Masque seul : aucun tronçon lu. Sans masque : 2.
+     */
+    public static synchronized int placeDArrivee(ServerLevel level, int x, int z) {
+        charger();
+        if (masque == null || !MondeBases.estBases(level)) {
+            return 2;
+        }
+        int ci = Math.floorDiv(x - x0, pas), cj = Math.floorDiv(z - z0, pas);
+        if (!carreLibre(ci, cj, 1)) {
+            return 0;
+        }
+        int cote = (COTE_BASE + pas - 1) / pas, loin = LOIN_BASE / pas;
+        for (int r = 0; r <= loin; r++) {                          // du plus près au plus loin : presque toujours trouvé tout de suite
+            for (int dj = -r; dj <= r; dj++) {
+                int saut = Math.abs(dj) == r ? 1 : 2 * r;
+                for (int di = -r; di <= r; di += saut) {
+                    if (di * di + dj * dj <= loin * loin && carreLibre(ci + di - cote / 2, cj + dj - cote / 2, cote)) {
+                        return 2;
+                    }
+                }
+            }
+        }
+        return 1;
+    }
+
+    /** Aucune case interdite dans ce carré du masque (hors du masque : permis). */
+    private static boolean carreLibre(int i0, int j0, int cote) {
+        for (int j = Math.max(0, j0); j < Math.min(hauteur, j0 + cote); j++) {
+            for (int i = Math.max(0, i0); i < Math.min(largeur, i0 + cote); i++) {
+                if (masque[j * largeur + i]) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**

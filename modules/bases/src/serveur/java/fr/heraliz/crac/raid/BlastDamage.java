@@ -47,9 +47,38 @@ public final class BlastDamage {
     private BlastDamage() {
     }
 
+    /**
+     * La pièce à laquelle un explosif est collé ({@link StructureService#pieceAt}). HeraliZ (23/12, audit) : le défenseur qui
+     * ouvre (ou ferme) sa porte pendant la mèche en retire le battant, et l'explosif reste en l'air : dans une case partagée
+     * (porte ou garage sur un plancher à mi-bloc), il abîmait le demi-mur ou le plancher à sa place. S'il ne touche plus
+     * rien, c'est la porte dont l'autre position le touche.
+     */
+    @Nullable
+    private static Piece colle(ServerLevel level, BlockPos pos, Vec3 hit) {
+        Piece p = StructureService.pieceAt(level, pos, hit);
+        if (p == null || touche(p, p.state, pos, hit)) {
+            return p;
+        }
+        for (Piece q : StructureStore.get(level).index.occupants(pos)) {
+            if (q.kind().hasDoor() && touche(q, q.state ^ Piece.STATE_OPEN, pos, hit)) {
+                return q;
+            }
+        }
+        return p;
+    }
+
+    private static boolean touche(Piece p, int state, BlockPos pos, Vec3 hit) {
+        for (AABB b : PieceShapes.shape(p.key(), Piece.etatVisible(p.kind(), state), p.variant, pos).toAabbs()) {
+            if (b.move(pos).inflate(1e-3).contains(hit)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** C4: only the piece the charge is stuck to (the shape closest to the hit point), else the placable there. */
     public static boolean stuck(ServerLevel level, BlockPos pos, Vec3 hit, int damage) {
-        Piece p = StructureService.pieceAt(level, pos, hit);
+        Piece p = colle(level, pos, hit);
         if (p != null) {
             StructureService.damage(level, p, damage, true);
             return true;
@@ -155,7 +184,7 @@ public final class BlastDamage {
         if (damage <= 0) {
             return 0;
         }
-        Piece stuckOn = StructureService.pieceAt(level, pos, hit);
+        Piece stuckOn = colle(level, pos, hit);
         return hit(level, visibleTargets(level, origin, cross(pos), stuckOn, 0), damage, true);
     }
 

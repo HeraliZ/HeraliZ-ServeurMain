@@ -10,8 +10,7 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.scene.decor.DecorAtlas.*;
 
 /**
- * Le Trou : chaise de jardin en plastique blanc (monobloc), grisee et tachee de vert, le dossier a fentes, un pied
- * fendu rafistole au chatterton. On s'y assoit.
+ * Le Trou : chaise de jardin en plastique blanc (monobloc), dossier a fentes. On s'y assoit.
  */
 public final class ChaiseDesign extends DecorDesign {
     private Mesh body = Mesh.EMPTY, bodyS = Mesh.EMPTY;
@@ -46,10 +45,6 @@ public final class ChaiseDesign extends DecorDesign {
             s.tube(new float[][]{p(x, 11.6f, 3.9f), p(x, 10.9f, 8.4f), p(x, 10.2f, 12.2f), p(x + (x < 8 ? 0.6f : -0.6f), 7.0f, 12.8f)}, new float[]{0.42f, 0.42f, 0.42f, 0.5f}, 7,
                     PLASTIC_W, true, false, 0, false);
         }
-        // pied fendu, chatterton
-        b.push().translate(12.95f, 2.8f, 13.45f).rotateY(-30);
-        b.cylinder(0.72f, -0.9f, 0.9f, 10, TAPE, TAPE, TAPE);
-        b.pop();
         Mesh[] m = bakePair(b, s, 0.25f, 2.0f, 0.4f, 0f);
         body = m[0];
         bodyS = m[1];

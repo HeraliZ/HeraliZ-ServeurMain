@@ -107,11 +107,11 @@ public class InvitationsScreen extends EcranGroupe {
             float room = acc[0] - 6 - tx;
             String inviter = Ui.ellipsis(this.font, e.inviterName(), GRAS_9, Math.round(room));
             float iw = largeur(this.font, inviter, GRAS_9);
-            texte(g, this.font, lit(inviter, GRAS_9), tx, y + 13 - 5.44F, a(BLANC, 255));
+            texte(g, this.font, lit(inviter, GRAS_9), tx, y + 13 - 3.44F, a(BLANC, 255));
             String invited = Ui.ellipsis(this.font, " " + Component.translatable("crac.gui.invited_you").getString(), MINI, Math.round(room - iw));
-            texte(g, this.font, lit(invited, MINI), tx + iw, y + 13 - 4.21F, a(ATTENUE, 255));
+            texte(g, this.font, lit(invited, MINI), tx + iw, y + 13 - 2.21F, a(ATTENUE, 255));
             String group = Ui.ellipsis(this.font, e.groupName() + "  [" + e.groupTag() + "]", MOYEN_GRAS, Math.round(room));
-            texte(g, this.font, lit(group, MOYEN_GRAS), tx, y + 26 - 4.7F, a(mix(e.groupColor() & 0xFFFFFF, BLANC, 0.45F), 255));
+            texte(g, this.font, lit(group, MOYEN_GRAS), tx, y + 26 - 2.7F, a(mix(e.groupColor() & 0xFFFFFF, BLANC, 0.45F), 255));
             float[] d = this.declineRect(i);
             this.petitBouton(g, acc[0], acc[1], acc[2], acc[3], Component.translatable("crac.gui.accept").getString(), VERT, dansListe && dans(mx, my, acc[0], acc[1], acc[2], acc[3]), false);
             this.petitBouton(g, d[0], d[1], d[2], d[3], Component.translatable("crac.gui.decline").getString(), 0xFF6B6B, dansListe && dans(mx, my, d[0], d[1], d[2], d[3]), false);

@@ -14,12 +14,16 @@ import java.util.List;
 /**
  * Conteneur defilant simple : les enfants sont places en coordonnees de contenu (y a partir du haut du conteneur,
  * sans tenir compte du defilement) ; le conteneur les decale et les coupe (scissor). Barre de 2 px a droite quand le
- * contenu depasse. Molette = 12 px. Pour des listes dessinees a la main, surcharger {@link #renderContent}.
+ * contenu depasse. Molette = 20 px, avec un glissement doux (en temps reel). Pour des listes dessinees a la main,
+ * surcharger {@link #renderContent}. {@link #getScroll()} est toujours ce qui est affiche : clics et lignes restent justes.
  */
 public class HzScroll extends AbstractWidget implements ContainerEventHandler {
     private final List<AbstractWidget> enfants = new ArrayList<>();
     private int contentHeight;
-    private int scroll;
+    /** Defilement voulu (molette) et defilement affiche, qui le rejoint en douceur. */
+    private int cible;
+    private float vue;
+    private long dernier;
     private int accent = 0xFFFFFF;
     @Nullable
     private GuiEventListener focused;
@@ -44,7 +48,8 @@ public class HzScroll extends AbstractWidget implements ContainerEventHandler {
     public void clear() {
         enfants.clear();
         contentHeight = 0;
-        scroll = 0;
+        cible = 0;
+        vue = 0;
         focused = null;
     }
 
@@ -58,12 +63,13 @@ public class HzScroll extends AbstractWidget implements ContainerEventHandler {
     }
 
     public int getScroll() {
-        return scroll;
+        return Math.round(vue);
     }
 
     public void setScroll(int s) {
-        scroll = s;
+        cible = s;
         borner();
+        vue = cible;
     }
 
     private int maxScroll() {
@@ -71,7 +77,16 @@ public class HzScroll extends AbstractWidget implements ContainerEventHandler {
     }
 
     private void borner() {
-        scroll = Math.max(0, Math.min(maxScroll(), scroll));
+        cible = Math.max(0, Math.min(maxScroll(), cible));
+        vue = Math.max(0, Math.min(maxScroll(), vue));
+    }
+
+    private void glisser() {
+        long m = net.minecraft.Util.getMillis();
+        float dt = Math.min(0.1f, (m - dernier) / 1000f);
+        dernier = m;
+        vue += (cible - vue) * (1f - (float) Math.exp(-20f * dt));
+        if (Math.abs(vue - cible) < 0.5f) vue = cible;
     }
 
     public boolean dansZone(double mx, double my) {
@@ -80,6 +95,7 @@ public class HzScroll extends AbstractWidget implements ContainerEventHandler {
 
     /** Contenu : par defaut, les enfants. mouseY est deja en coordonnees de contenu. */
     protected void renderContent(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        int scroll = getScroll();
         for (AbstractWidget w : enfants) {
             if (w.getY() + w.getHeight() < getY() + scroll || w.getY() > getY() + scroll + getHeight()) continue;
             w.render(g, mouseX, mouseY, partialTick);
@@ -89,7 +105,8 @@ public class HzScroll extends AbstractWidget implements ContainerEventHandler {
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         borner();
-        int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+        glisser();
+        int x = getX(), y = getY(), w = getWidth(), h = getHeight(), scroll = getScroll();
         g.enableScissor(x, y, x + w, y + h);
         g.pose().pushPose();
         g.pose().translate(0, -scroll, 0);
@@ -109,7 +126,7 @@ public class HzScroll extends AbstractWidget implements ContainerEventHandler {
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
         if (!dansZone(mx, my)) return false;
-        scroll -= (int) (delta * 12);
+        cible -= (int) (delta * 20);
         borner();
         return true;
     }
@@ -120,7 +137,7 @@ public class HzScroll extends AbstractWidget implements ContainerEventHandler {
             setFocused((GuiEventListener) null);
             return false;
         }
-        double cy = my + scroll;
+        double cy = my + getScroll();
         for (AbstractWidget w : enfants) {
             if (w.mouseClicked(mx, cy, button)) {
                 setFocused(w);
@@ -136,13 +153,13 @@ public class HzScroll extends AbstractWidget implements ContainerEventHandler {
     public boolean mouseReleased(double mx, double my, int button) {
         dragging = false;
         boolean any = false;
-        for (AbstractWidget w : enfants) any |= w.mouseReleased(mx, my + scroll, button);
+        for (AbstractWidget w : enfants) any |= w.mouseReleased(mx, my + getScroll(), button);
         return any;
     }
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        return focused != null && focused.mouseDragged(mx, my + scroll, button, dx, dy);
+        return focused != null && focused.mouseDragged(mx, my + getScroll(), button, dx, dy);
     }
 
     @Override

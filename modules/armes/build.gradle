@@ -100,9 +100,8 @@ tasks.named('processResources', ProcessResources).configure {
     }
 }
 
-// Dessins des skins (21/11, docs/SKINS_PROTEGES.md) : les sources des programmes des camos, des effets 3D et des finitions
-// des couteaux (shaders camo* et fx* de heralisz_camo, et l'include heralisz_camo.glsl qu'ils sont seuls à importer ; pas le
-// sticker, resté dans les assets) sont à UN seul endroit, dessins/<espace>/<chemin>, hors des assets du jeu. Étape 2 (21/11) :
+// Dessins des skins (21/11, docs/SKINS_PROTEGES.md) : les sources des programmes des camos et des finitions des couteaux
+// (shaders camo* de heralisz_camo ; pas le sticker, resté dans les assets) sont à UN seul endroit, dessins/<espace>/<chemin>, hors des assets du jeu. Étape 2 (21/11) :
 // le jar -client n'en a plus aucun ; la fabrication les met seulement dans les jars -serveur et -complet, sous
 // heralisz_camo_dessins/ (hors des assets : jamais lus comme ressources du jeu). Le serveur les envoie aux joueurs à leur
 // connexion (fr.heralisz.camo.serveur.DessinsServeur) et le jeu fabrique ses programmes depuis cette copie

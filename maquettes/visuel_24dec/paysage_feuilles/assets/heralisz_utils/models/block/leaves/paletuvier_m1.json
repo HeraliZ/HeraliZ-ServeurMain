@@ -1,0 +1,9 @@
+{
+ "parent": "heralisz_utils:block/leaves/feuillage",
+ "textures": {
+  "a": "minecraft:block/mangrove_leaves",
+  "b": "minecraft:block/mangrove_leaves",
+  "c": "minecraft:block/mangrove_leaves",
+  "haut": "minecraft:block/mangrove_leaves"
+ }
+}

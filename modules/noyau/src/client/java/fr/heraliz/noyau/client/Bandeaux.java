@@ -36,8 +36,11 @@ public final class Bandeaux {
     private static final float MARGE = 5f, ECART = 2f, LARGEUR_MIN = 120f, GLISSE = 12f;
     private static final long ENTREE = 200, SORTIE = 500, DUREE = 4500, DUREE_BARRE = 3000;
     private static final int VISIBLES = 4, ATTENTE_MAX = 10;
-    /** Milieu des messages au-dessus de la barre, sous le bas de l'écran (celui du texte du jeu). */
-    private static final float BARRE_MILIEU = 68f, BARRE_MAX = 300f;
+    /**
+     * Milieu des messages au-dessus de la barre, depuis le bas de l'écran, et écart au-dessus du nom de l'objet : ceux du texte du jeu, qui remonte
+     * quand les rangées s'empilent (armure et cœurs dorés, 24/12).
+     */
+    private static final float BARRE_MILIEU = 68f, BARRE_NOM = 9f, BARRE_MAX = 300f;
 
     private static final class Message {
         final Bandeau bandeau = new Bandeau();
@@ -197,12 +200,12 @@ public final class Bandeaux {
         long maintenant = Util.getMillis();
         float dt = derniereImage == 0 ? 0f : Math.min(0.1f, (maintenant - derniereImage) / 1000f);
         derniereImage = maintenant;
-        if (barreActive) barre(g, w, h, maintenant);
+        if (barreActive) barre(g, w, h - Math.max(BARRE_MILIEU, Math.max(gui.leftHeight, gui.rightHeight) + BARRE_NOM), maintenant);
         if (PILE.isEmpty() || (mc.screen != null && !(mc.screen instanceof ChatScreen))) return;
         pile(g, w, maintenant, dt);
     }
 
-    private static void barre(GuiGraphics g, int w, int h, long maintenant) {
+    private static void barre(GuiGraphics g, int w, float milieu, long maintenant) {
         long age = maintenant - barreDebut;
         if (age >= DUREE_BARRE) {
             barreActive = false;
@@ -210,7 +213,7 @@ public final class Bandeaux {
         }
         float a = age > DUREE_BARRE - SORTIE ? (DUREE_BARRE - age) / (float) SORTIE : 1f;
         float bw = BARRE.largeur(), bh = BARRE.hauteur();
-        BARRE.dessiner(g, Formes.caler((w - bw) / 2f), Formes.caler(h - BARRE_MILIEU - bh / 2f), bw, a);
+        BARRE.dessiner(g, Formes.caler((w - bw) / 2f), Formes.caler(milieu - bh / 2f), bw, a);
     }
 
     private static void pile(GuiGraphics g, int w, long maintenant, float dt) {

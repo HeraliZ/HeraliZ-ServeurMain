@@ -14,7 +14,13 @@ from xl_lib import dalle, etat, feuilles, marche, oriente, trappe, tronc
 import xl_formes as F
 from xl_formes import C, D, G, M, S, U, LUMIERE, LUMIERE_F, garde_corps
 
-from chemins_cartes import DONNEES
+from chemins_cartes import DEPOT, DONNEES
+# materials of the props, one per role (24/12)
+FER = M + "wet_sponge"                      # dark steel plates
+PLAQUES = M + "sponge"                      # grey steel plates: flat roofs, decks
+SOCLE = D + "beton_banche"                  # base course of the walls
+BLANC = D + "panneau_polaire_blanc"         # riveted white panels
+CABANON = D + "bardage_blanc"               # huts and kiosks
 SX = SZ = SY = 0
 g = None
 W = None
@@ -78,87 +84,83 @@ def lampadaire(x, z, facing, allume=True):
     W.set(x, S + 4, z, oriente(U + ("lampadaire_tete_allumee" if allume else "lampadaire_tete"), facing))
 
 
+# ---- trees and hedges (24/12: modelled trees of the new island, no more cubes of leaves)
+# shapes by kind, changed by a generator; the twin in the other half has the same shape: nobody is better hidden on one side
+ESSENCES = {"large": ("chene_2", "platane_2"), "haut": ("epicea_1",)}
+HAIE = M + "moss_block"          # trimmed hedge: a full cube, it stops bullets like the old one
+_FORMES = {}
+_PLANTES = []
+
+
+def _forme(nom):
+    if not _FORMES:
+        f = DEPOT / "outils" / "ile" / "donnees" / "arbres3d.json"
+        for l in json.loads(f.read_text(encoding="utf-8")).values():
+            _FORMES.update({d["nom"]: d for d in l})
+    return _FORMES[nom]
+
+
+def planter(x, z, genre="large", y=S):
+    """A modelled tree (trunk about one block wide, bare up to head height or more), and its twin in the other half. Planted once
+    everything else is built (planter_tout). Only the trunk stops players and bullets, exactly where it is drawn."""
+    _PLANTES.append((x, y, z, ESSENCES[genre][h(x, z, 21) % len(ESSENCES[genre])], h(x, z, 22) % 4))
+
+
+def planter_tout():
+    # a crown is drawn in large pieces, one cell out of two or three: neighbours are looked for up to three cells away
+    d3 = range(-3, 4)
+    voisins = [(i, j, k) for i in d3 for j in d3 for k in d3 if i or j or k]
+    for x, y, z, nom_f, q in _PLANTES:
+        f = _forme(nom_f)
+        for px, pz, sens in ((x, z, q), (SX - 1 - x, SZ - 1 - z, (q + 2) % 4)):
+            tronc_, couronne = {}, {}
+            for k, (dx, dy, dz, b) in enumerate(f["blocs"][sens]):
+                c = (px + dx, y + dy, pz + dz)
+                if k < f["troncs"]:
+                    tronc_[c] = b
+                # crown: only in the open air, never in a room or through a wall
+                elif 1 < c[0] < SX - 2 and 1 < c[2] < SZ - 2 and g.get(*c) is None and all(
+                        g.get(c[0], yy, c[2]) is None or "arbre_" in g.get(c[0], yy, c[2]) for yy in range(c[1], SY)):
+                    couronne[c] = b
+            # only what still holds to the trunk once the walls have cut the crown
+            tenu, pile = set(tronc_), list(tronc_)
+            while pile:
+                c = pile.pop()
+                for i, j, k in voisins:
+                    v = (c[0] + i, c[1] + j, c[2] + k)
+                    if v in couronne and v not in tenu:
+                        tenu.add(v)
+                        pile.append(v)
+            for c, b in list(tronc_.items()) + [(c, b) for c, b in couronne.items() if c in tenu]:
+                g.set(*c, b)
+    _PLANTES.clear()
+
+
 def arbre_bouleau(x, z, haut=7, mat="birch"):
-    """Birch (A) / oak (B, via the palette): trunk, two short branches and an irregular, lumpy crown (leaves
-    persistent). The crown is an ellipsoid with random bites and bumps, so no two trees look alike."""
-    for y in range(S, S + haut):
-        W.set(x, y, z, tronc(M + mat + "_log"))
-    top = S + haut
-    # branches at the crown base
-    for i, (dx, dz) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))):
-        if h(x, z, i) % 3 == 0:
-            W.set(x + dx, top - 2, z + dz, tronc(M + mat + "_log", "x" if dx else "z"))
-    rx = 2.3 + (h(x, z, 7) % 10) / 20.0
-    rz = 2.3 + (h(x, z, 8) % 10) / 20.0
-    ry = 2.2
-    cy = top - 0.5
-    pose = set()
-    for y in range(top - 4, top + 3):
-        for dx in range(-3, 4):
-            for dz in range(-3, 4):
-                d = (dx / rx) ** 2 + (dz / rz) ** 2 + ((y - cy) / ry) ** 2
-                bruit = (h(x + dx, y, z + dz, 3) % 100) / 100.0
-                if d > 0.75 + 0.45 * bruit:
-                    continue
-                if d > 0.55 and bruit < 0.18:
-                    continue          # bites in the crown
-                if W.get(x + dx, y, z + dz) is None:
-                    W.set(x + dx, y, z + dz, feuilles(M + mat))
-                    pose.add((x + dx, y, z + dz))
-    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        if W.get(x + dx, top - 1, z + dz) is None:
-            W.set(x + dx, top - 1, z + dz, feuilles(M + mat))
-            pose.add((x + dx, top - 1, z + dz))
-    W.set(x, top, z, feuilles(M + mat))
-    pose.add((x, top, z))
-    # remove leaves that the bites cut off from the tree (no floating leaves)
-    tenu = {(x, top - 1, z), (x, top, z)}
-    pile = [(x, top - 1, z)]
-    while pile:
-        c = pile.pop()
-        for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
-            n = (c[0] + d[0], c[1] + d[1], c[2] + d[2])
-            if n in pose and n not in tenu:
-                tenu.add(n)
-                pile.append(n)
-    for c in pose - tenu:
-        W.set(c[0], c[1], c[2], None)
+    planter(x, z, "large")
 
 
 def peuplier(x, z, haut=10):
-    """Tall narrow poplar (spruce log + dark oak leaves column)."""
-    for y in range(S, S + haut - 2):
-        W.set(x, y, z, tronc(M + "dark_oak_log"))
-    for y in range(S + 3, S + haut + 1):
-        r = 1 if S + 4 < y < S + haut - 1 else 0
-        for dx in range(-r, r + 1):
-            for dz in range(-r, r + 1):
-                if abs(dx) + abs(dz) > 1 and h(x, y, z, dx) % 2:
-                    continue
-                if W.get(x + dx, y, z + dz) is None:
-                    W.set(x + dx, y, z + dz, feuilles(M + "dark_oak"))
-        if r == 0 and W.get(x, y, z) is None:
-            W.set(x, y, z, feuilles(M + "dark_oak"))
+    planter(x, z, "haut")
 
 
 def haie(x0, z0, x1, z1, haut=1, mat="spruce"):
     for x in range(min(x0, x1), max(x0, x1) + 1):
         for z in range(min(z0, z1), max(z0, z1) + 1):
             for y in range(S, S + haut):
-                W.set(x, y, z, feuilles(M + mat))
+                W.set(x, y, z, HAIE)
 
 
 def caisses(x, z, motif, y=S):
-    """Stack of crates from a small pattern: list of strings, digits = height."""
-    mats = [M + "iron_block", M + "orange_wool", M + "terracotta", M + "melon", M + "barrel"]
+    """Stack of crates from a small pattern: list of strings, digits = height. One kind of crate per stack (24/12, no
+    patchwork); sometimes a barrel on top of a stack two high."""
+    mat = (M + "iron_block", M + "orange_wool")[(h(x, z, 11) // 7) % 2]
     for j, ligne in enumerate(motif):
         for i, c in enumerate(ligne):
             if c.isdigit():
                 for k in range(int(c)):
-                    m = mats[(h(x + i, z + j, k) // 7) % len(mats)]
-                    if m == M + "barrel":
-                        m = etat(M + "barrel", facing="up", open="false")
-                    W.set(x + i, y + k, z + j, m)
+                    fut = k and k == int(c) - 1 and h(x + i, z + j, k) % 5 == 0
+                    W.set(x + i, y + k, z + j, etat(M + "barrel", facing="up", open="false") if fut else mat)
 
 
 def pneus(x, z, n=2):
@@ -175,7 +177,7 @@ def benne(x, z, axe="x"):
     for i in range(2):
         xx, zz = (x + i, z) if axe == "x" else (x, z + i)
         W.set(xx, S, zz, M + "lapis_block")
-        W.set(xx, S + 1, zz, dalle(M + "smooth_stone", "bottom") if i == 0 else M + "green_concrete")
+        W.set(xx, S + 1, zz, dalle(M + "smooth_stone", "bottom") if i == 0 else D + "carlingue_kaki")
 
 
 def beton_bloc(x, z, axe="x", n=2):
@@ -198,32 +200,43 @@ def sol():
             W.set(x, G, z, M + "coarse_dirt")
 
 
-def surface(x0, z0, x1, z1, mats, graine=0):
-    """Paint the surface with a weighted list [(block, weight), ...] (patchy, deterministic)."""
-    tot = sum(p for _, p in mats)
-    for x in range(min(x0, x1), max(x0, x1) + 1):
-        for z in range(min(z0, z1), max(z0, z1) + 1):
-            # patches of 2x2 so that the noise looks like wear rather than pixels
-            v = h(x // 2 + graine, z // 2, graine) % tot
-            if h(x, z, graine + 3) % 5 == 0:
-                v = h(x, z, graine) % tot
-            for b, p in mats:
-                if v < p:
-                    W.set(x, G, z, b)
-                    break
-                v -= p
+def _bruit(x, z, echelle, graine):
+    """Smooth value noise in 0..1 (cells of `echelle` blocks)."""
+    fx, fz = x / echelle, z / echelle
+    ix, iz = math.floor(fx), math.floor(fz)
+    u, v = fx - ix, fz - iz
+    u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
+    a, b, c, d = (h(ix + i, iz + j, graine) / 9999.0 for j in (0, 1) for i in (0, 1))
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v
 
 
-ASPHALTE = [(M + "gray_concrete", 9), (M + "black_concrete", 4), (M + "cyan_terracotta", 2), (M + "gravel", 1)]
+def surface(x0, z0, x1, z1, mats, graine=0, y=None, echelle=9, pente=None):
+    """Paint a ground with large soft patches (24/12: the owner refuses speckled grounds). `mats` is an ordered range of
+    neighbouring materials [(block, weight), ...]: each one only ever touches the next one in the list, and covers its exact
+    share. `pente(x, z)`, 0..1, pushes a cell toward the end of the list (wet middle of a basin, worn edge of a yard)."""
+    y = G if y is None else y
+    cases = [(x, z) for x in range(min(x0, x1), max(x0, x1) + 1) for z in range(min(z0, z1), max(z0, z1) + 1)]
+    n = {c: _bruit(c[0], c[1], echelle, graine) + 0.45 * _bruit(c[0], c[1], echelle / 2.6, graine + 50)
+         + (3 * pente(*c) if pente else 0) for c in cases}
+    cases.sort(key=lambda c: n[c])
+    tot, k, somme = float(sum(p for _, p in mats)), 0, mats[0][1]
+    for i, (x, z) in enumerate(cases):
+        while k < len(mats) - 1 and i >= somme / tot * len(cases):
+            k += 1
+            somme += mats[k][1]
+        W.set(x, y, z, mats[k][0])
 
 
-TROTTOIR = [(M + "stone_bricks", 8), (M + "cracked_stone_bricks", 2), (M + "andesite", 1), (M + "gravel", 1)]
+ASPHALTE = [(M + "black_wool", 11), (M + "green_wool", 4)]
 
 
-PELOUSE = [(M + "grass_block", 7), (M + "podzol", 3), (M + "coarse_dirt", 3), (M + "moss_block", 1), (M + "dirt_path", 1)]
+TROTTOIR = [(M + "stone_bricks", 9), (M + "cracked_stone_bricks", 2)]
 
 
-TERRE = [(M + "coarse_dirt", 5), (M + "dirt_path", 2), (M + "gravel", 2), (M + "podzol", 2), (M + "rooted_dirt", 1)]
+PELOUSE = [(M + "grass_block", 10), (M + "podzol", 2), (M + "coarse_dirt", 2)]
+
+
+TERRE = [(M + "grass_block", 2), (M + "podzol", 2), (M + "coarse_dirt", 6), (M + "gravel", 2)]
 
 
 def herbes_partout(dens=13):
@@ -266,6 +279,10 @@ HAUT_ENCEINTE = {}   # (x, z) -> top block y of the fence column (default S + 3:
 PASSE1 = {"actif": False}
 
 
+# look of the fence, one per map (a generator changes it after init())
+ENCEINTE = {"mur": D + "beton_banche", "poteau": M + "smooth_stone", "socle": M + "smooth_stone", "chaperon": D + "beton_banche_dalle"}
+
+
 def enceinte():
     """Concrete fence (PO-2 like panels between posts) on the outer 2-block ring; 4 high by default, higher where a
     reachable surface is near (first pass: a tall fence nobody can climb, reachability, then the needed heights)."""
@@ -273,18 +290,8 @@ def enceinte():
         top = S + 14 if PASSE1["actif"] else HAUT_ENCEINTE.get((x, z), S + 3)
         poteau = (x + z) % 4 == 0
         for y in range(S, top + 1):
-            if poteau:
-                b = M + "stone_bricks"
-            elif y == S:
-                b = M + "andesite"
-            elif y == top:
-                b = M + "smooth_stone"
-            elif y > S + 3:
-                b = M + "cracked_stone_bricks" if h(x, y, z) % 3 else M + "stone_bricks"
-            else:
-                b = M + ("chiseled_stone_bricks" if (y - S) == 1 and (x + z) % 4 == 2 else "smooth_stone")
-            W.set(x, y, z, b)
-        W.set(x, top + 1, z, dalle(M + "stone_brick", "bottom") if poteau else None)
+            W.set(x, y, z, ENCEINTE["poteau" if poteau else "socle" if y == S else "mur"])
+        W.set(x, top + 1, z, dalle(ENCEINTE["chaperon"], "bottom"))
 
     for x in range(SX):
         for z in (0, 1):
@@ -328,20 +335,20 @@ def bus_couche(x0, z0):
     x1 = x0 + 10
     for x in range(x0, x1 + 1):
         for y in range(S, S + 3):
-            W.set(x, y, z0 + 2, M + "lime_terracotta" if h(x, y) % 3 else M + "black_concrete")   # roof (rust)
-            W.set(x, y, z0, M + "black_concrete" if (x + y) % 3 else M + "coal_block")             # underside
+            W.set(x, y, z0 + 2, BLANC)                                 # roof
+            W.set(x, y, z0, FER)                                       # underside
         for z in (z0 + 1,):
-            W.set(x, S, z, M + "lime_terracotta")                         # lower side (was the right side)
-            W.set(x, S + 1, z, M + "black_concrete" if x in (x0, x1) else None)
+            W.set(x, S, z, M + "lapis_block")                         # lower side (was the right side)
+            W.set(x, S + 1, z, FER if x in (x0, x1) else None)
             fen = (x - x0) % 3 != 0 and x not in (x0, x1)
-            W.set(x, S + 2, z, M + "iron_bars" if fen else M + "lime_terracotta")   # window side, now on top
+            W.set(x, S + 2, z, M + "iron_bars" if fen else M + "lapis_block")   # window side, now on top
     for x in (x0, x1):
         for y in range(S, S + 3):
-            W.set(x, y, z0 + 1, M + "black_concrete")
+            W.set(x, y, z0 + 1, BLANC)
     # wheels sticking out of the underside
     for x in (x0 + 1, x0 + 2, x1 - 2, x1 - 1):
         W.set(x, S + 1, z0 - 1, etat(D + "pneu", axis="z"))
-        W.set(x, S, z0 - 1, M + "black_concrete") if x in (x0 + 1, x1 - 1) else None
+        W.set(x, S, z0 - 1, FER) if x in (x0 + 1, x1 - 1) else None
     W.set(x0 + 5, S + 1, z0 + 1, LUMIERE_F)
     caisses(x0 - 1, z0, ["1", "2", "1"])
 
@@ -352,14 +359,17 @@ def camion(x0, z0, sens):
     cab = xs[-2:] if sens == "east" else xs[:2]
     for x in xs:
         for z in range(z0, z0 + 3):
-            W.set(x, S, z, etat(D + "pneu", axis="z") if (z != z0 + 1 and x in (xs[0], xs[2], xs[-1])) else M + "coal_block")
+            W.set(x, S, z, etat(D + "pneu", axis="z") if (z != z0 + 1 and x in (xs[0], xs[2], xs[-1])) else FER)
             if x in cab:
-                W.set(x, S + 1, z, M + "green_concrete" if not (x == cab[-1 if sens == "east" else 0] and z == z0 + 1) else M + "glass_pane")
-                W.set(x, S + 2, z, M + "green_concrete" if x != cab[-1 if sens == "east" else 0] else M + "gray_stained_glass")
+                W.set(x, S + 1, z, D + "carlingue_kaki" if not (x == cab[-1 if sens == "east" else 0] and z == z0 + 1) else M + "glass_pane")
+                W.set(x, S + 2, z, D + "carlingue_kaki" if x != cab[-1 if sens == "east" else 0] else M + "gray_stained_glass")
             else:
                 bord = z in (z0, z0 + 2) or x in (xs[0], cab[0] - 1 if sens == "east" else cab[-1] + 1)
                 W.set(x, S + 1, z, D + "bache_kaki" if bord else None)
                 W.set(x, S + 2, z, D + "bache_kaki")
+
+
+SACS = "heralizcasino:sacs_sable"        # sandbags, full cube
 
 
 def barrage(x0, z0, x1, z1):
@@ -369,20 +379,20 @@ def barrage(x0, z0, x1, z1):
     for x in range(min(x0, x1), max(x0, x1) + 1):
         for z in range(min(z0, z1), max(z0, z1) + 1):
             W.set(x, S, z, M + "smooth_stone")
-            W.set(x, S + 1, z, D + "bache_kaki" if i % 3 else M + "smooth_stone")
+            W.set(x, S + 1, z, SACS)
             if i % 4 == 1:
                 W.set(x, S + 2, z, dalle(D + "bache_kaki_dalle", "bottom"))
             i += 1
 
 
 def cabine_tel(x, z, facing):
-    W.set(x, S, z, M + "red_wool")
-    W.set(x, S + 1, z, M + "red_wool")
+    W.set(x, S, z, D + "panneau_polaire_rouge")
+    W.set(x, S + 1, z, D + "panneau_polaire_rouge")
     W.set(x, S + 2, z, dalle(M + "smooth_stone", "bottom"))
 
 
 def colonne_affiche(x, z):
-    W.set(x, S, z, M + "stone")
+    W.set(x, S, z, SOCLE)
     W.set(x, S + 1, z, etat(M + "quartz_pillar", axis="y"))
     W.set(x, S + 2, z, etat(M + "quartz_pillar", axis="y"))
     W.set(x, S + 3, z, dalle(M + "smooth_stone", "bottom"))
@@ -402,7 +412,7 @@ def citerne_kvas(x0, z0):
 def abribus_nord_sud(x0, z0, sens):
     """Bus shelter oriented along z (7 long), open toward `sens` (east/west)."""
     xb = x0 if sens == "east" else x0 + 2
-    mos = [M + "light_blue_glazed_terracotta", M + "white_glazed_terracotta", M + "orange_glazed_terracotta"]
+    mos = [D + "enduit_blanc"] * 3
     for z in range(z0, z0 + 7):
         for y in range(S, S + 3):
             W.set(xb, y, z, mos[(z + y) % 3] if y > S else M + "smooth_stone")
@@ -422,11 +432,11 @@ def pavillon(x0, z0):
     x1, z1 = x0 + 5, z0 + 4
     for y in range(S, S + 3):
         for x in range(x0, x1 + 1):
-            W.set(x, y, z0, M + "yellow_concrete")
-            W.set(x, y, z1, M + "yellow_concrete")
+            W.set(x, y, z0, CABANON)
+            W.set(x, y, z1, CABANON)
         for z in range(z0, z1 + 1):
-            W.set(x0, y, z, M + "yellow_concrete")
-            W.set(x1, y, z, M + "yellow_concrete")
+            W.set(x0, y, z, CABANON)
+            W.set(x1, y, z, CABANON)
     W.fill(x0, S + 3, z0, x1, S + 3, z1, M + "lapis_block")
     for x in range(x0 - 1, x1 + 2):
         W.set(x, S + 3, z1 + 1, dalle(M + "smooth_stone", "top"))
@@ -456,15 +466,14 @@ def bois_empile(x0, z0, n=3):
     for z in range(z0, z0 + n):
         W.set(x0, S, z, tronc(M + "stripped_oak_log", "x"))
         W.set(x0, S + 1, z, tronc(M + "oak_log", "x") if z % 2 else tronc(M + "stripped_oak_log", "x"))
-        W.set(x0, S + 2, z, dalle(D + "tole_toit_rouille_dalle", "bottom"))
+        W.set(x0, S + 2, z, dalle(D + "tole_grise_dalle", "bottom"))
 
 
-PORTES_GARAGE = [M + "lapis_block", M + "netherite_block", M + "green_concrete", M + "lime_terracotta", M + "red_wool",
-                 M + "light_blue_wool", M + "brown_wool"]
+PORTES_GARAGE = [M + "lapis_block", M + "netherite_block", D + "carlingue_kaki", M + "lapis_block", M + "brown_terracotta",
+                 M + "light_blue_wool", M + "brown_terracotta"]
 
 
-TOITS_GARAGE = [M + "black_concrete", D + "tole_toit_rouille", M + "gray_concrete", D + "tole_toit_bleue", M + "black_concrete",
-                M + "cyan_terracotta", D + "tole_toit_rouille"]
+TOITS_GARAGE = [M + "sponge"]             # one roof for the whole row (24/12: no more patchwork)
 
 
 def garage(x0, z0, sens, ouvert=False, graine=0):
@@ -510,7 +519,7 @@ def abribus(x0, z0):
     """Soviet concrete bus shelter with a mosaic back wall: 7 wide x 3 deep, roof slab at y = S + 3."""
     for x in range(x0, x0 + 7):
         for y in range(S, S + 3):
-            mos = [M + "light_blue_glazed_terracotta", M + "white_glazed_terracotta", M + "orange_glazed_terracotta"]
+            mos = [D + "enduit_blanc"] * 3
             W.set(x, y, z0, mos[(x + y) % 3] if y > S else M + "smooth_stone")
         W.set(x, S + 3, z0, M + "smooth_stone")
         W.set(x, S + 3, z0 + 1, dalle(M + "smooth_stone", "top"))
@@ -529,7 +538,7 @@ def kiosque(x0, z0, sens):
             for y in range(S, S + 3):
                 bord = x in (x0, x0 + 2) or z in (z0, z0 + 2)
                 if bord:
-                    W.set(x, y, z, M + "yellow_concrete")
+                    W.set(x, y, z, CABANON)
             W.set(x, S + 3, z, M + "lapis_block")
     zf = z0 + 2 if sens == "south" else z0
     W.set(x0 + 1, S + 1, zf, M + "glass_pane")
@@ -546,24 +555,24 @@ def transfo(x0, z0):
     for y in range(S, S + 4):
         for x in range(x0, x1 + 1):
             for z in (z0, z1):
-                W.set(x, y, z, M + "bricks" if y > S else M + "stone")
+                W.set(x, y, z, M + "bricks" if y > S else SOCLE)
         for z in range(z0, z1 + 1):
             for x in (x0, x1):
-                W.set(x, y, z, M + "bricks" if y > S else M + "stone")
-    W.fill(x0, S + 4, z0, x1, S + 4, z1, M + "light_gray_concrete")
+                W.set(x, y, z, M + "bricks" if y > S else SOCLE)
+    W.fill(x0, S + 4, z0, x1, S + 4, z1, M + "smooth_stone")
     for x in range(x0, x1 + 1):
-        W.set(x, S + 5, z0, marche(D + "tole_toit_bleue_escalier", "south"))
-        W.set(x, S + 5, z1, marche(D + "tole_toit_bleue_escalier", "north"))
+        W.set(x, S + 5, z0, marche(D + "tole_grise_escalier", "south"))
+        W.set(x, S + 5, z1, marche(D + "tole_grise_escalier", "north"))
     for z in range(z0 + 1, z1):
         for x in range(x0 + 1, x1):
-            W.set(x, S + 5, z, D + "tole_toit_bleue")
-        W.set(x0, S + 5, z, marche(D + "tole_toit_bleue_escalier", "east"))
-        W.set(x1, S + 5, z, marche(D + "tole_toit_bleue_escalier", "west"))
+            W.set(x, S + 5, z, D + "tole_grise")
+        W.set(x0, S + 5, z, marche(D + "tole_grise_escalier", "east"))
+        W.set(x1, S + 5, z, marche(D + "tole_grise_escalier", "west"))
     for x in range(x0 + 1, x1):
-        W.set(x, S + 6, z0 + 1, marche(D + "tole_toit_bleue_escalier", "south"))
-        W.set(x, S + 6, z1 - 1, marche(D + "tole_toit_bleue_escalier", "north"))
+        W.set(x, S + 6, z0 + 1, marche(D + "tole_grise_escalier", "south"))
+        W.set(x, S + 6, z1 - 1, marche(D + "tole_grise_escalier", "north"))
         for z in range(z0 + 2, z1 - 1):
-            W.set(x, S + 6, z, dalle(D + "tole_toit_bleue_dalle", "bottom"))
+            W.set(x, S + 6, z, dalle(D + "tole_grise_dalle", "bottom"))
     W.fill(x0 + 1, S, z0, x0 + 2, S + 2, z0, M + "lapis_block")
     W.fill(x0 + 4, S, z0, x0 + 5, S + 2, z0, M + "lapis_block")
     W.set(x0 + 3, S + 2, z0 - 1, oriente(D + "panneau_danger", "north"))
@@ -581,12 +590,12 @@ def cabane(x0, z0, i):
             W.set(x1, y, z, M + "gold_block")
     for z in range(z0 - 1, z1 + 2):
         for x in range(x0, x1 + 1):
-            W.set(x, S + 3, z, D + "tole_toit_rouille" if x > x0 + 1 else dalle(D + "tole_toit_rouille_dalle", "top"))
+            W.set(x, S + 3, z, D + "tole_grise" if x > x0 + 1 else dalle(D + "tole_grise_dalle", "top"))
     if i != 1:
         W.clear(x0, S, z0 + 2, x0, S + 1, z0 + 2)
         W.set(x0 + 2, S, z0 + 3, etat(M + "barrel", facing="up", open="false"))
     else:
-        W.set(x0, S, z0 + 2, M + "coal_block")
+        W.set(x0, S, z0 + 2, M + "gold_block")
 
 
 def pigeonnier(x0, z0):
@@ -602,7 +611,7 @@ def pigeonnier(x0, z0):
                 W.set(x, S + 6, z, M + "iron_bars" if (x + z) % 2 else M + "gold_block")
     for x in range(x0 - 1, x0 + 5):
         for z in range(z0 - 1, z0 + 5):
-            W.set(x, S + 7, z, dalle(D + "tole_toit_rouille_dalle", "bottom"))
+            W.set(x, S + 7, z, dalle(D + "tole_grise_dalle", "bottom"))
     W.clear(x0, S + 5, z0 + 1, x0, S + 6, z0 + 2)
     # stairs going up westward to the platform's west side, on fence supports
     for k in range(5):
@@ -636,6 +645,40 @@ def etendoir(x0, z0):
         W.set(x0 + 1, S + 3, z, etat(M + "chain", axis="z", waterlogged="false"))
 
 
+TOMBENT = (M + "gravel", M + "sand", M + "red_sand")
+
+
+def soutenir():
+    """No sand nor gravel over nothing (24/12: in the real game they fell out of the arena as soon as it was placed, 74 holes in the
+    turntable pit of the depot, 130 in the pit of the estate, 1278 in the basin of the harbour): a block of stone goes underneath, and at
+    the very bottom of the structure the gravel becomes coarse dirt."""
+    n = 0
+    for (x, y, z), b in list(g.b.items()):
+        if xl.nom(b) in TOMBENT and (g.get(x, y - 1, z) is None or xl.nom(g.get(x, y - 1, z)) == "minecraft:light"):
+            n += 1
+            if y > 0:
+                g.set(x, y - 1, z, M + "stone")
+            else:
+                g.set(x, y, z, M + "coarse_dirt")
+    return n
+
+
+def lampes():
+    """Every invisible light with a ceiling at most 4 above gets a visible tube lamp under that ceiling (24/12, same white
+    lamps as the new island); the invisible light stays where the tube is higher, so the room keeps its brightness."""
+    for (x, y, z), b in list(g.b.items()):
+        if xl.nom(b) != "minecraft:light" or 'level=15' in b:     # level 15: clear light on purpose without a lamp
+            continue
+        for yc in range(y + 1, min(y + 5, SY)):
+            c = g.get(x, yc, z)
+            if c is None or xl.nom(c) == "minecraft:light":
+                continue
+            if xl.plein(c) and g.get(x, yc - 1, z) in (None, b):
+                # the tube of the other half is turned around like everything else
+                g.set(x, yc - 1, z, oriente(D + "neon_plafonnier", "east" if 2 * z < SZ - 1 or (2 * z == SZ - 1 and 2 * x <= SX - 1) else "west"))
+            break
+
+
 def construire_carte(ident, construire, meta, dossier=str(DONNEES)):
     """Two passes: build with an unclimbable fence, flood-fill what players can reach, set each fence column just high
     enough, build again and write structures/<ident>.nbt and cartes/<ident>.json. Returns (blocks, states)."""
@@ -655,6 +698,7 @@ def construire_carte(ident, construire, meta, dossier=str(DONNEES)):
     PASSE1["actif"] = True
     g.b.clear()
     construire()
+    planter_tout()
     ecrire(tmp)
     _m, _st, vu = acces_xl.accessibles(tmp)
     ch = ajuster_enceinte(vu)
@@ -666,6 +710,9 @@ def construire_carte(ident, construire, meta, dossier=str(DONNEES)):
             pass
     g.b.clear()
     construire()
+    planter_tout()
+    lampes()
+    poses = soutenir()
     n, npal = ecrire(ident)
-    print(f"{ident}: {n} blocs, {npal} états, taille {SX}x{SY}x{SZ}, {ch} colonnes d'enceinte rehaussées")
+    print(f"{ident}: {n} blocs, {npal} états, taille {SX}x{SY}x{SZ}, {ch} colonnes d'enceinte rehaussées, {poses} blocs soutenus")
     return n, npal

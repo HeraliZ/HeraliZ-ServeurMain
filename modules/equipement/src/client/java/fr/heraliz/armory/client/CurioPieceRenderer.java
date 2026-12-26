@@ -3,6 +3,7 @@ package fr.heraliz.armory.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.armory.armor.PieceDef;
+import fr.heraliz.noyau.client.EnvoisGroupes;
 import fr.heraliz.noyau.client.TexturesDouces;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
@@ -32,12 +33,14 @@ public class CurioPieceRenderer implements ICurioRenderer {
         ArmorModels.Variants v = ArmorModels.INSTANCE.get(def);
         if (v == null || !TexturesDouces.prete(v.texture()) || !(parent.getModel() instanceof HumanoidModel parentModel)) return;
         HumanoidModel<LivingEntity> model = ArmorModels.INSTANCE.modelFor(def, slotContext.entity());
+        if (!stack.hasFoil() && SetArmorLayer.ecrire(v, model, slotContext.entity(), poseStack, parentModel, SetArmorLayer.TOUT, buffers, light)) return;
         parentModel.copyPropertiesTo((HumanoidModel) model);
         model.setAllVisible(true);
         // 0.9.0 : superposition avec une ghillie (gilet agrandi par-dessus, genouilleres cachees sous une integrale...)
         if (!GearLayering.fitPiece(slotContext.entity(), def, model)) return;
         try {
-            VertexConsumer vc = ItemRenderer.getArmorFoilBuffer(buffers, v.renderType(), false, stack.hasFoil());
+            VertexConsumer vc = stack.hasFoil() ? ItemRenderer.getArmorFoilBuffer(buffers, v.renderType(), false, true)
+                    : EnvoisGroupes.tampon(buffers, v.renderType(), v.translucent() ? EnvoisGroupes.VERRE : EnvoisGroupes.PLEIN);
             model.renderToBuffer(poseStack, vc, light, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f);
         } finally {
             if (model instanceof MeshArmorModel mesh) mesh.clearFit();

@@ -173,7 +173,7 @@ def tex_desert():
         use *= (1 - 0.08 * np.clip((sale - 0.55) * 3, 0, 1))[..., None]
         TX[nom + "_use"] = (use, None)
     TX["brique_crue"] = (briques_crues(40), None)
-    TX["brique_crue_usee"] = (briques_crues(41, usure=1.0), None)
+    TX["brique_crue_usee"] = (briques_crues(41, usure=0.68), None)
     # --- pisé : terre damée par levées horizontales (banches), cailloux, trous de boulin
     x, y = grille_xy()
     ond = (bruit(2.6, 50) - 0.5) * 2.0
@@ -365,16 +365,16 @@ def tex_desert():
         TX[nom] = (rgb, None)
     rgb = rampe(0.3 + 0.5 * bruit(2.0, 162), [(0, (186, 120, 30)), (1, (226, 164, 52))]) * tissage(163)[..., None]
     TX["toile_safran"] = (rgb, None)
-    # --- tapis berbère : losanges crème / noir / orange sur fond rouge
+    # --- tapis berbère : losanges crème / brun / ocre sur fond rouge (teintes passées : en noir, blanc et orange vif, il grésillait de loin)
     lx = np.abs((x % 16) - 7.5)
     ly = np.abs((y % 16) - 7.5)
     l1 = lx + ly
     rgb = np.zeros((T, T, 3))
-    rgb[:] = (146, 34, 30)
-    rgb[(l1 > 5) & (l1 < 7)] = (232, 214, 180)
-    rgb[l1 <= 3] = (30, 26, 28)
-    rgb[l1 <= 1.2] = (222, 128, 36)
-    rgb[(np.abs(l1 - 11) < 0.8)] = (222, 128, 36)
+    rgb[:] = (138, 44, 38)
+    rgb[(l1 > 5) & (l1 < 7)] = (201, 172, 130)
+    rgb[l1 <= 3] = (78, 34, 32)
+    rgb[l1 <= 1.2] = (188, 112, 50)
+    rgb[(np.abs(l1 - 11) < 0.8)] = (176, 92, 48)
     rgb *= tissage(170, 0.08)[..., None]
     TX["tapis_berbere"] = (rgb, None)
     return TX

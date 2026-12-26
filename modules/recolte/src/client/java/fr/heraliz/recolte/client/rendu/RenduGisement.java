@@ -30,7 +30,7 @@ import java.util.WeakHashMap;
  * l'étape est créé une fois par gisement vu).
  */
 public final class RenduGisement extends EntityRenderer<Gisement> {
-    private static final ResourceLocation SECOURS = new ResourceLocation(HeralizRecolte.MODID, "textures/entity/gisement_pierre_1.png");
+    private static final ResourceLocation SECOURS = new ResourceLocation(HeralizRecolte.MODID, "textures/entity/gisement_pierre.png");
     private static final float DEG = (float) (Math.PI / 180.0);
     /** Tremblement après un coup, « pop » après un changement d'étape (ticks). */
     private static final float SECOUSSE = 6.0F, POP = 6.0F;
@@ -61,12 +61,10 @@ public final class RenduGisement extends EntityRenderer<Gisement> {
         int etape = g.etape();
         ModeleCuit mc = ModelesRecolte.gisement(g.type(), etape);
         this.shadowRadius = Math.max(0.3F, g.getBbWidth() * 0.55F);
-        if (mc == null || !mc.prete()) {
+        // une seule texture pour les quatre étapes : lue une fois, en arrière-plan ; c'est le modèle de la première qui la suit
+        ModeleCuit premiere = ModelesRecolte.gisement(g.type(), 0);
+        if (mc == null || premiere == null || !premiere.prete()) {
             return;
-        }
-        ModeleCuit suivant = ModelesRecolte.gisement(g.type(), etape + 1);
-        if (suivant != null) {
-            suivant.prete(); // lue d'avance : il change de modèle sous les coups, sans clignoter
         }
         long heure = g.level().getGameTime();
         float echelle = pop(g, etape, heure, partiel);
@@ -93,7 +91,8 @@ public final class RenduGisement extends EntityRenderer<Gisement> {
         if (echelle != 1.0F) {
             m.scale(echelle);
         }
-        Maillage.dessiner(mc.tout, m, n, tampons.getBuffer(mc.decoupe()), 1.0F, lumiere, OverlayTexture.NO_OVERLAY);
+        // roche fermée : les faces qui tournent le dos ne sont pas dessinées
+        Maillage.dessiner(mc.tout, m, n, tampons.getBuffer(mc.decoupeFaces()), 1.0F, lumiere, OverlayTexture.NO_OVERLAY);
     }
 
     /**

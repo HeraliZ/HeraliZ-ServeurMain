@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/plaque_egout",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.0,
+    5.959,
+    2.653
+   ],
+   "scale": [
+    0.853,
+    0.853,
+    0.853
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    5.303,
+    0.0
+   ],
+   "scale": [
+    0.562,
+    0.562,
+    0.562
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    8.606,
+    0.0
+   ],
+   "scale": [
+    1.125,
+    1.125,
+    1.125
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    5.662,
+    0.646
+   ],
+   "scale": [
+    0.486,
+    0.486,
+    0.486
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    5.662,
+    0.646
+   ],
+   "scale": [
+    0.486,
+    0.486,
+    0.486
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    6.192,
+    0.0
+   ],
+   "scale": [
+    0.548,
+    0.548,
+    0.548
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    6.192,
+    0.0
+   ],
+   "scale": [
+    0.548,
+    0.548,
+    0.548
+   ]
+  }
+ }
+}

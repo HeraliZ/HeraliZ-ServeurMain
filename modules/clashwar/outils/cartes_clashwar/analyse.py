@@ -11,7 +11,7 @@ import numpy as np
 import scipy.ndimage as ndi
 
 import blocs as bl
-from chemins_cartes import CARTES
+from chemins_cartes import CARTES, DEPOT
 from rendu import charger, niveau_sol
 
 PASSABLES = ("carpet", "rail", "torch", "lantern", "ladder", "button", "pressure_plate", "dead_bush", "fern",
@@ -19,6 +19,20 @@ PASSABLES = ("carpet", "rail", "torch", "lantern", "ladder", "button", "pressure
              "manche_a_air", "newspapers", "lampadaire_mat", "lampadaire_pied")
 PASSABLES_EXACTS = {"light", "snow", "grass", "short_grass", "tall_grass", "bell", "air"}
 VOIT_A_TRAVERS = ("_pane", "iron_bars", "glass", "_fence", "chain", "ladder", "barbeles", "herisson", "filet")
+
+
+_TRONCS = {}
+
+
+def est_tronc(etat):
+    """True for the trunk cells of a modelled tree (cells 0 to troncs - 1, outils/ile/donnees/arbres3d.json)."""
+    if not _TRONCS:
+        f = DEPOT / "outils" / "ile" / "donnees" / "arbres3d.json"
+        for l in json.loads(f.read_text(encoding="utf-8")).values():
+            _TRONCS.update({"heraliz_decors:arbre_" + d["nom"]: d["troncs"] for d in l})
+    n, _, p = etat.partition("[")
+    p = dict(kv.split("=") for kv in p.rstrip("]").split(",") if kv)
+    return int(p.get("case", 0)) + 10 * int(p.get("dizaine", 0)) < _TRONCS.get(n, 0)
 
 
 def masques(ident):
@@ -29,9 +43,15 @@ def masques(ident):
     occ = np.array([b.plein or b.occ for b in bs] + [False])
     court = [b.nom.split(":")[1] for b in bs]
     passable = np.array([any(k in c for k in PASSABLES) or c in PASSABLES_EXACTS for c in court] + [True])
+    # modelled trees (24/12): only the trunk stops players and bullets; nobody stands on a tree
+    arbre = np.array([c.startswith("arbre_") for c in court] + [False])
+    couronne = np.array([c.startswith("arbre_") and not est_tronc(e) for c, e in zip(court, palette)] + [False])
+    passable = passable | couronne
     transparent = np.array([any(k in c for k in VOIT_A_TRAVERS) for c in court] + [True])
     support = np.array([b.plein or b.occ or any(k in c for k in ("_slab", "_stairs", "_fence", "_wall", "iron_bars", "_pane"))
                         for b, c in zip(bs, court)] + [False])
+    occ = (occ | arbre) & ~couronne
+    support = support & ~arbre
     idx = np.where(ids >= 0, ids, n)
     present = vis[idx]
     m = {
@@ -195,29 +215,12 @@ def analyser(ident):
     pts = meta["points"]
     sa = np.array([q[:3] for q in pts["spawn_a"]]).mean(0)
     sb = np.array([q[:3] for q in pts["spawn_b"]]).mean(0)
-    ba = pts["bombe_a"][0][:3]
-    bb = pts["bombe_b"][0][:3]
-    res["vue_spawnA_siteA"] = ligne_vue(m, sa, ba)
-    res["vue_spawnA_siteB"] = ligne_vue(m, sa, bb)
     res["vue_spawnA_spawnB"] = ligne_vue(m, sa, sb)
-    res["vue_spawnB_siteA"] = ligne_vue(m, sb, ba)
-    res["vue_spawnB_siteB"] = ligne_vue(m, sb, bb)
     sa_l = [q[:3] for q in pts["spawn_a"]]
     sb_l = [q[:3] for q in pts["spawn_b"]]
     res["paires_spawnA_voit_spawnB"] = f"{sum(ligne_vue(m, a, b) for a in sa_l for b in sb_l)}/{len(sa_l) * len(sb_l)}"
-    res["spawnA_voit_siteA"] = f"{sum(ligne_vue(m, a, ba) for a in sa_l)}/{len(sa_l)}"
-    res["spawnA_voit_siteB"] = f"{sum(ligne_vue(m, a, bb) for a in sa_l)}/{len(sa_l)}"
-    res["dist_spawnA_siteA"] = round(float(math.dist((sa[0], sa[2]), (ba[0], ba[2]))), 1)
-    res["dist_spawnA_siteB"] = round(float(math.dist((sa[0], sa[2]), (bb[0], bb[2]))), 1)
-    res["dist_spawnB_sites"] = round(float(min(math.dist((sb[0], sb[2]), (ba[0], ba[2])), math.dist((sb[0], sb[2]), (bb[0], bb[2])))), 1)
+    res["dist_spawnA_spawnB"] = round(float(math.dist((sa[0], sa[2]), (sb[0], sb[2]))), 1)
     res["visible_depuis_spawnA_pct"] = round(100 * visibilite(m, sa, y_oeil, sol_ext, x0, x1, z0, z1), 1)
-    res["visible_depuis_siteA_pct"] = round(100 * visibilite(m, ba, y_oeil, sol_ext, x0, x1, z0, z1), 1)
-    res["visible_depuis_siteB_pct"] = round(100 * visibilite(m, bb, y_oeil, sol_ext, x0, x1, z0, z1), 1)
-    # cover near sites: sight-blocking columns within 10 blocks
-    for cle, p in (("siteA", ba), ("siteB", bb)):
-        xx, zz = np.meshgrid(np.arange(sx), np.arange(sz), indexing="ij")
-        disque = (xx + 0.5 - p[0]) ** 2 + (zz + 0.5 - p[2]) ** 2 <= 100
-        res[f"couvert_autour_{cle}_pct"] = round(100.0 * np.mean(couvert[disque]), 1)
     # material variety on surfaces (blocks with an exposed face above floor)
     pres = m["present"]
     pl = np.pad(m["occ"], 1)

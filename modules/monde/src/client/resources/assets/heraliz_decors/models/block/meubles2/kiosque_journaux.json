@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/kiosque_journaux.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -0.1,
+    -4.77,
+    2.12
+   ],
+   "scale": [
+    0.191,
+    0.191,
+    0.191
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.31,
+    -1.32,
+    1.25
+   ],
+   "scale": [
+    0.082,
+    0.082,
+    0.082
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.65,
+    -2.66,
+    2.53
+   ],
+   "scale": [
+    0.166,
+    0.166,
+    0.166
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.06,
+    -2.74,
+    -1.05
+   ],
+   "scale": [
+    0.107,
+    0.107,
+    0.107
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.06,
+    -1.94,
+    2.67
+   ],
+   "scale": [
+    0.121,
+    0.121,
+    0.121
+   ]
+  }
+ }
+}

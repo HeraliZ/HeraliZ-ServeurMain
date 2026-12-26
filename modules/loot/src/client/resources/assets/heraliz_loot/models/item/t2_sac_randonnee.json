@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t2_sac_randonnee"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t2_sac_randonnee"
+}

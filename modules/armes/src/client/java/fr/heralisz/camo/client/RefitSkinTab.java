@@ -56,7 +56,7 @@ public final class RefitSkinTab {
 
    private static final int COLONNES = 6, CASE = 18, MAX_INVENTAIRE = 12;
    /** Couleurs du kit des écrans de clan : or (camos à vie), gris (textes secondaires), rouge (délai). */
-   private static final int OR = 0xFFE8C36A, OR_TEXTE = 0xE8C36A, GRIS_TEXTE = 0x8F95A0, ROUGE = 0xFFFF6B6B;
+   private static final int OR = 0xFFE8C36A, OR_TEXTE = 0xE8C36A, GRIS_TEXTE = 0xA3A9B5, ROUGE = 0xFFFF6B6B;
 
    public static void addWidgets(GunRefitScreen screen, Consumer<AbstractWidget> add) {
       Minecraft mc = Minecraft.getInstance();

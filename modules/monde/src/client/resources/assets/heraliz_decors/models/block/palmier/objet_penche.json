@@ -1,0 +1,91 @@
+{
+ "credit": "HeraliZ, props d'extérieur (modules/monde/outils/rue)",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/palmier/objet_penche.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": false,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "heraliz_decors:block/palmier"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.94,
+    -5.13,
+    0
+   ],
+   "scale": [
+    0.2081,
+    0.2081,
+    0.2081
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.0485,
+    0.0485,
+    0.0485
+   ]
+  },
+  "fixed": {
+   "translation": [
+    -0.97,
+    -2.81,
+    -0.0
+   ],
+   "scale": [
+    0.097,
+    0.097,
+    0.097
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.0727,
+    0.0727,
+    0.0727
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    1,
+    0
+   ],
+   "scale": [
+    0.0776,
+    0.0776,
+    0.0776
+   ]
+  }
+ }
+}

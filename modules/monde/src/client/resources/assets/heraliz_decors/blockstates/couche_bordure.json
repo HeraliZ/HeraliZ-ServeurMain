@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "niveau=1": {
+   "model": "heraliz_decors:block/couche/bordure_1"
+  },
+  "niveau=2": {
+   "model": "heraliz_decors:block/couche/bordure_2"
+  },
+  "niveau=3": {
+   "model": "heraliz_decors:block/couche/bordure_3"
+  },
+  "niveau=4": {
+   "model": "heraliz_decors:block/couche/bordure_4"
+  },
+  "niveau=5": {
+   "model": "heraliz_decors:block/couche/bordure_5"
+  },
+  "niveau=6": {
+   "model": "heraliz_decors:block/couche/bordure_6"
+  },
+  "niveau=7": {
+   "model": "heraliz_decors:block/couche/bordure_7"
+  },
+  "niveau=8": {
+   "model": "heraliz_decors:block/couche/bordure_8"
+  }
+ }
+}

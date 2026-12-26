@@ -1,5 +1,5 @@
 {
-  "model": "heralisz_heal:consumable/carfak_geo",
+  "model": "heralisz_heal:consumable/attelle_bandage_geo",
   "animation": "heralisz_heal:consumable/attelle_bandage",
   "state_machine": "heralisz_heal:consumable_state_machine",
   "texture": "heralisz_heal:consumable/attelle_bandage_uv",

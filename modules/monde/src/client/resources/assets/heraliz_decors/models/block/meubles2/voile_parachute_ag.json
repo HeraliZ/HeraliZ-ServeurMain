@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/voile_parachute_ag.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/white_wool"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    0.17,
+    -5.66,
+    8.67
+   ],
+   "scale": [
+    0.21,
+    0.21,
+    0.21
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -3.08,
+    -0.24,
+    3.19
+   ],
+   "scale": [
+    0.09,
+    0.09,
+    0.09
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -6.23,
+    -0.49,
+    6.45
+   ],
+   "scale": [
+    0.182,
+    0.182,
+    0.182
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.1,
+    -5.69,
+    1.2
+   ],
+   "scale": [
+    0.118,
+    0.118,
+    0.118
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.11,
+    -0.36,
+    6.54
+   ],
+   "scale": [
+    0.133,
+    0.133,
+    0.133
+   ]
+  }
+ }
+}

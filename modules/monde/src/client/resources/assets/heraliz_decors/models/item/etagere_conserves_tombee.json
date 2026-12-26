@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/etagere_conserves_tombee",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -1.18,
+    -1.759,
+    4.627
+   ],
+   "scale": [
+    0.415,
+    0.415,
+    0.415
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.962,
+    0.933,
+    1.993
+   ],
+   "scale": [
+    0.221,
+    0.221,
+    0.221
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.924,
+    -0.134,
+    -3.985
+   ],
+   "scale": [
+    0.442,
+    0.442,
+    0.442
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.043,
+    1.508,
+    2.996
+   ],
+   "scale": [
+    0.242,
+    0.242,
+    0.242
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.043,
+    1.508,
+    2.996
+   ],
+   "scale": [
+    0.242,
+    0.242,
+    0.242
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.048,
+    1.918,
+    3.443
+   ],
+   "scale": [
+    0.272,
+    0.272,
+    0.272
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.048,
+    1.918,
+    3.443
+   ],
+   "scale": [
+    0.272,
+    0.272,
+    0.272
+   ]
+  }
+ }
+}

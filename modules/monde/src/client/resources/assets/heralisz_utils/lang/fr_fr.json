@@ -152,7 +152,7 @@
   "msg.heralisz_utils.train.assis": "%s : se lever",
   "msg.heralisz_utils.train.a_bord": "%s devant une banquette : s'asseoir · %s : s'allonger · on descend par une porte ouverte, en gare",
   "msg.heralisz_utils.train.allonge": "%s ou %s : se relever",
-  "msg.heralisz_utils.train.descente_quai": "Pas de sortie sûre ici : vous descendez sur le quai de %s",
+  "msg.heralisz_utils.train.descente_quai": "Pas de sortie sûre ici : tu descends sur le quai de %s",
   "block.heralisz_utils.chevalet_pompage": "Chevalet de pompage pétrolier",
   "block.heralisz_utils.grue_tour": "Grue à tour",
   "block.heralisz_utils.phare_lanterne": "Lanterne de phare",
@@ -435,5 +435,8 @@
   "heralisz_utils.zombies.cmd.zone.inconnue": "Zone inconnue : %s",
   "heralisz_utils.zombies.cmd.zone.retiree": "Zone %s retiree.",
   "heralisz_utils.train.bagage": "Bagage · %s",
-  "heralisz_utils.train.bagage.aide": "Clic droit : fouiller le bagage"
+  "heralisz_utils.train.bagage.aide": "Clic droit : fouiller le bagage",
+  "heralisz_utils.arbres.nouveaux": "Arbres : nouveaux (vraies branches et feuilles ajourées).",
+  "heralisz_utils.arbres.anciens": "Arbres : anciens (cubes de feuilles).",
+  "heralisz_utils.arbres.serveur": "Arbres : anciens, le serveur les garde pour tout le monde."
 }

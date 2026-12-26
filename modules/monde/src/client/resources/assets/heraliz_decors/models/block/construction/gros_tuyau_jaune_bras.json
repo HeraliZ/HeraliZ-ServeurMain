@@ -1,0 +1,6 @@
+{
+ "parent": "heraliz_decors:block/construction/gabarit_tuyau_bras",
+ "textures": {
+  "t": "heraliz_decors:block/construction/gros_tuyau_jaune"
+ }
+}

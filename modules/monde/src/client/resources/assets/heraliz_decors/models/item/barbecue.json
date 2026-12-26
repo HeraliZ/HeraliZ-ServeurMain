@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/barbecue",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -1.745,
+    0.933,
+    -0.34
+   ],
+   "scale": [
+    0.934,
+    0.934,
+    0.934
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.6,
+    1.592,
+    -0.893
+   ],
+   "scale": [
+    0.441,
+    0.441,
+    0.441
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    1.2,
+    1.184,
+    1.787
+   ],
+   "scale": [
+    0.882,
+    0.882,
+    0.882
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.063,
+    2.806,
+    -0.125
+   ],
+   "scale": [
+    0.545,
+    0.545,
+    0.545
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.063,
+    2.806,
+    -0.125
+   ],
+   "scale": [
+    0.545,
+    0.545,
+    0.545
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.198,
+    2.824,
+    -0.289
+   ],
+   "scale": [
+    0.614,
+    0.614,
+    0.614
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.198,
+    2.824,
+    -0.289
+   ],
+   "scale": [
+    0.614,
+    0.614,
+    0.614
+   ]
+  }
+ }
+}

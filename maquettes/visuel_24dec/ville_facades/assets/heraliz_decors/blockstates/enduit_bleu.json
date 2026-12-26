@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/enduit_bleu",
+    "weight": 6
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_bleu_2",
+    "weight": 6
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_bleu_3"
+   }
+  ]
+ }
+}

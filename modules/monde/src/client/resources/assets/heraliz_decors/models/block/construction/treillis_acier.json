@@ -1,0 +1,6 @@
+{
+ "parent": "heraliz_decors:block/construction/gabarit_treillis",
+ "textures": {
+  "t": "heraliz_decors:block/construction/treillis_acier"
+ }
+}

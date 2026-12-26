@@ -1,0 +1,8 @@
+{
+  "credit": "HeraliZ, atelier des modèles du 24/12",
+  "render_type": "minecraft:cutout",
+  "textures": {"0": "heraliz_decors:block/grillage", "particle": "heraliz_decors:block/grillage"},
+  "elements": [
+    {"from": [7.25, 0, 7.25], "to": [8.75, 16, 8.75], "faces": {"north": {"uv": [6.1875, 0.125, 6.875, 14.375], "texture": "#0"}, "south": {"uv": [6.1875, 0.125, 6.875, 14.375], "texture": "#0"}, "east": {"uv": [7.0, 0.125, 7.6875, 14.375], "texture": "#0"}, "west": {"uv": [7.0, 0.125, 7.6875, 14.375], "texture": "#0"}, "up": {"uv": [7.8125, 9.25, 8.5, 10.625], "texture": "#0"}}}
+  ]
+}

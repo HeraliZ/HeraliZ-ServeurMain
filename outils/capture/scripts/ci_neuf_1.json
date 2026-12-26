@@ -1,0 +1,322 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 478.0 95.75 -28.0 140 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 478.0 0 -28.0 positioned over motion_blocking_no_leaves run tp @j ~ ~20.38 ~ 140 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    140,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_aval"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 412.0 70.70 -46.0 205 -14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 412.0 0 -46.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 205 -14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    205,
+    -14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_pied"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 402.0 94.18 -92.0 250 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    250,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_crete"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 470.0 100.38 -150.0 35 12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 470.0 0 -150.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.38 ~ 35 12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    35,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_lac"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 430.0 69.08 -70.0 262 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    262,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_usine_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 496.0 94.08 -296.0 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 496.0 0 -296.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_gardien"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 392.0 95.38 -76.0 262 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    262,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_vannes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -274.5 101.00 180.5 90 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_entree"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -310.5 97.00 180.5 90 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_ecluse"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -327.6 97.00 180.5 90 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_hall"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -330.8 97.00 149.4 75 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    75,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_armurerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -346.4 97.00 156.6 260 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    260,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_armurerie_allee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -374.6 97.00 179.6 125 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    125,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_labo"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -371.6 91.00 154.5 272 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    272,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_serveurs"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

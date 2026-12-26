@@ -1,0 +1,28 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "heraliz_noyau:oswald_bold.ttf",
+      "size": 27.0,
+      "oversample": 8.0,
+      "shift": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "type": "ttf",
+      "file": "heraliz_noyau:cyrillique_bold.ttf",
+      "size": 26.576,
+      "oversample": 8.0,
+      "shift": [
+        0.0,
+        0.758
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

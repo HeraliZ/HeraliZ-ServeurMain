@@ -261,18 +261,38 @@ final class Marchands {
             Moteur.notif(p, Texte.cle("heraliz_quetes.notif.economie_absente"), 0xFF6B6B);
             return;
         }
+        // 26/12 (accord du propriétaire) : « Tout vendre » ne part pas avec la tenue et les armes sans l'avoir demandé ; ce sont les objets du serveur
+        // qui comptent, jamais ce que dit le jeu du joueur
+        List<Integer> cases = v.cases();
+        if (v.mode() == Reseau.VENTE_TOUT || v.mode() == Reseau.VENTE_SAUF_TENUE) {
+            List<Integer> reste = new ArrayList<>();
+            int personnels = 0;
+            Map<String, Long> prix = SaisonQuetes.ventes();
+            for (int c : new LinkedHashSet<>(cases)) {
+                if (c < 0 || c >= Reseau.CASES) continue;
+                ItemStack s = p.getInventory().items.get(c);
+                if (s.isEmpty()) continue;
+                if (Ponts.tenueOuArme(s) && prixRachat(def.marchand, s, prix) > 0) personnels += s.getCount();
+                else reste.add(c);
+            }
+            if (v.mode() == Reseau.VENTE_TOUT && personnels > 0) {
+                Reseau.envoyer(p, new Reseau.DemandeVente(v.entite(), cases, personnels, prevu(p, def.marchand, cases, prix), prevu(p, def.marchand, reste, prix)));
+                return;
+            }
+            if (v.mode() == Reseau.VENTE_SAUF_TENUE) cases = reste;
+        }
         long total = 0, horsBoutique = 0, pointsEvenement = 0;
         int nombre = 0, essais = 0, sansPoints = 0, boursesRefusees = 0;
         Map<String, Long> ventes = SaisonQuetes.ventes();
         // 21/11 (validation de l'audit) : un compte ne dépasse jamais son plafond (10 000 000 hérals) et l'économie coupait le
         // dépôt sans rien dire : Mila prenait tous les objets sans tout payer. Le total est maintenant compté d'abord, sans rien
         // changer (bourses, objets d'événement, rachat) ; s'il ne tient pas sur le compte, rien n'est pris
-        if (prevu(p, def.marchand, v.cases(), ventes) > Ponts.place(p.getUUID())) {
+        if (prevu(p, def.marchand, cases, ventes) > Ponts.place(p.getUUID())) {
             Moteur.notif(p, Texte.cle("heraliz_quetes.notif.compte_plein", Texte.brut(Ponts.nombre(Math.max(0, Ponts.plafond())))), 0xFF6B6B);
             envoyerA(p, v.entite(), def);
             return;
         }
-        for (int c : new LinkedHashSet<>(v.cases())) {
+        for (int c : new LinkedHashSet<>(cases)) {
             if (c < 0 || c >= Reseau.CASES) continue;
             ItemStack s = p.getInventory().items.get(c);
             if (s.getItem() instanceof Bourse) {

@@ -1,0 +1,31 @@
+{
+ "variants": {
+  "facing=south,case=0": {
+   "model": "heraliz_decors:block/meubles2/rideau_droit"
+  },
+  "facing=south,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=0": {
+   "model": "heraliz_decors:block/meubles2/rideau_droit",
+   "y": 90
+  },
+  "facing=west,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=0": {
+   "model": "heraliz_decors:block/meubles2/rideau_droit",
+   "y": 180
+  },
+  "facing=north,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=0": {
+   "model": "heraliz_decors:block/meubles2/rideau_droit",
+   "y": 270
+  },
+  "facing=east,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  }
+ }
+}

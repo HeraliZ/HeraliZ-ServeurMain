@@ -6,7 +6,7 @@ du pack, rien n'est photographié en jeu.
 
 Rendu : géométrie reconstruite comme TaCZ par modules/armes/outils/apercu_camos/prep.py (mêmes pièces cachées :
 variantes de chargeur, lunettes « scope_ », mains, douilles…), même cadrage que l'icône validée (vue « icone » de
-apercu.html : profil droit, canon vers la droite, penchée de ROULIS degrés, sans perspective), éclairage des objets de
+rendre.py : profil droit, canon vers la droite, penchée de ROULIS degrés, sans perspective), éclairage des objets de
 Minecraft. Moteur logiciel (numpy) : rendu en TAILLE x SUR, réduit en moyenne -> bords lisses, aucun escalier.
 
 Couteaux (fiche arkaniaz:knife_data) jamais touchés : chaque skin garde l'image de son gunpack.
@@ -26,7 +26,7 @@ TACZ = os.path.join(RACINE, 'serveur', 'tacz')
 PREP = os.path.join(RACINE, 'modules', 'armes', 'outils', 'apercu_camos', 'prep.py')
 TAILLE = 128          # icône finale (px) ; le jeu la réduit lui-même avec ses niveaux de détail (IconesPack)
 SUR = 4               # rendu 4 fois plus grand, puis moyenne : bords lisses
-ROULIS = -34.0        # comme l'icône validée (IconesArmes.ROULIS, vue « icone » de apercu.html)
+ROULIS = -34.0        # comme l'icône validée (IconesArmes.ROULIS, vue « icone » de rendre.py)
 MARGE = 0.04
 COUTEAU = 'arkaniaz:knife_data'
 # Armes dessinées sans rien de ce qui est sous l'os « attachment_adapter » (prep.py --sans-adaptateurs). TaCZ n'en montre
@@ -112,7 +112,7 @@ def T(x, y, z):
 
 
 def canon(d):
-    """Axe du canon dans le repère du rendu (même calcul que chargerArme de apercu.html)."""
+    """Axe du canon dans le repère du rendu (même calcul que chargerArme de rendre.py)."""
     pos = np.array(d['pos']).reshape(-1, 3)[::7]
     cam = np.array(d['cam']).reshape(-1, 3)[::7, 0]
     best, bestc = 0, 0.0
@@ -127,7 +127,7 @@ def canon(d):
 
 
 def rendre(d, tex, taille=TAILLE, sur=SUR):
-    """Icône RGBA (taille x taille) : la vue « icone » de apercu.html, en logiciel."""
+    """Icône RGBA (taille x taille) : la vue « icone » de rendre.py, en logiciel."""
     W = taille * sur
     P = np.array(d['pos']).reshape(-1, 3, 3)
     N = np.array(d['nrm']).reshape(-1, 3, 3)[:, 0]
@@ -135,7 +135,7 @@ def rendre(d, tex, taille=TAILLE, sur=SUR):
     c = d['center']
     k = canon(d)
     yaw = (90 if k[0] > 0 else -90) if k[0] else (180 if k[2] > 0 else 0)
-    # mêmes matrices que la vue « icone » de apercu.html
+    # mêmes matrices que la vue « icone » de rendre.py
     R = RZ(ROULIS) @ RY(-90) @ RY(-yaw) @ T(-c[0], -c[1], -c[2])
     v = np.einsum('ij,tkj->tki', R[:3, :3], P) + R[:3, 3]
     n = N @ R[:3, :3].T

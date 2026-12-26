@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t2_cuisiniere_bois"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t2_cuisiniere_bois"
+}

@@ -1,5 +1,6 @@
 package fr.heraliz.tactique.mixin.client;
 
+import fr.heraliz.tactique.client.impacts.ImpactBalle;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
@@ -24,7 +25,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * « Performance », posé par défaut chez tout le monde (Interface, {@code Qualite}), met les particules au minimum : presque
  * personne ne voyait d'impact. Ici, un trou de balle est toujours dessiné, quel que soit ce réglage, jusqu'à 32 blocs de
  * la caméra comme les autres particules (le serveur ne les envoie de toute façon qu'aux joueurs à 32 blocs). Les autres
- * particules suivent toujours le réglage du joueur. Chez le joueur seulement ; {@code require = 0} : si Minecraft change
+ * particules suivent toujours le réglage du joueur. Depuis le 24/12, c'est un vrai impact ({@link ImpactBalle}) à la place du
+ * carré noir de TaCZ, qui ne sert plus que de secours. Chez le joueur seulement ; {@code require = 0} : si Minecraft change
  * cette fonction, rien ne plante (les trous redeviennent ceux de TaCZ).
  */
 @Mixin(LevelRenderer.class)
@@ -47,6 +49,12 @@ public abstract class TrousDeBalleMixin {
         if (!camera.isInitialized() || this.minecraft.particleEngine == null) return;
         if (camera.getPosition().distanceToSqr(x, y, z) > 1024.0D) {
             cir.setReturnValue(null);
+            return;
+        }
+        ImpactBalle impact = ImpactBalle.creer(this.minecraft, options, x, y, z);
+        if (impact != null) {
+            this.minecraft.particleEngine.add(impact);
+            cir.setReturnValue(impact);
             return;
         }
         cir.setReturnValue(this.minecraft.particleEngine.createParticle(options, x, y, z, vx, vy, vz));

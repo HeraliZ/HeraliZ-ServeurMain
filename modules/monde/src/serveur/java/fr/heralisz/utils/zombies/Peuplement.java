@@ -374,12 +374,12 @@ public final class Peuplement {
         m.set(x, y - 1, z);
         BlockState s = sl.getBlockState(m);
         if (s.isAir() || !s.getFluidState().isEmpty() || s.getRenderShape() == RenderShape.INVISIBLE   // barrière, voie du train
-                || s.is(BlockTags.LEAVES) || s.is(BlockTags.FIRE) || s.is(BlockTags.CAMPFIRES) || s.is(Blocks.MAGMA_BLOCK)
+                || s.is(BlockTags.LEAVES) || s.is(fr.heraliz.noyau.api.Sols.ARBRES) || s.is(BlockTags.FIRE) || s.is(BlockTags.CAMPFIRES) || s.is(Blocks.MAGMA_BLOCK)
                 || s.is(Blocks.CACTUS) || s.is(Blocks.SWEET_BERRY_BUSH)) return null;
         VoxelShape forme = s.getCollisionShape(sl, m);
         if (forme.isEmpty()) return null;
         double h = forme.max(Direction.Axis.Y);
-        if (h <= 0 || h > 1.0) return null;   // clôtures, murets : non
+        if (h <= 0 || h > 1.0 || !fr.heraliz.noyau.api.Sols.assezLarge(forme)) return null;   // clôtures, murets, tronc de palmier, poteau : non
         double fy = y - 1 + h;
         AABB bb = ZombiesSurvie.ZOMBIE.get().getAABB(x + 0.5, fy, z + 0.5);
         if (!sl.noCollision(bb) || sl.containsAnyLiquid(bb)) return null;

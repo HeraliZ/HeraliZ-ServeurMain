@@ -67,7 +67,7 @@ herbe = charger(TERRAIN / "minecraft/textures/block/grass_block_top.png")
 herbe2 = charger(TERRAIN / "heralisz_utils/textures/block/sol/herbe_2.png")
 details = {n: charger(TERRAIN / ("heralisz_utils/textures/block/sol/%s.png" % n)) for n in ("fleurs", "feuilles", "cailloux", "terre")}
 gravier = charger(PACK / "block/gravel.png")
-carte_couleurs = np.asarray(Image.open(PACK / "colormap/grass.png").convert("RGB"), np.float64) / 255.0
+carte_couleurs = np.asarray(Image.open(TERRAIN / "minecraft/textures/colormap/grass.png").convert("RGB"), np.float64) / 255.0
 # plaine : température 0,8, humidité 0,4 (ColorResolver de Minecraft)
 TEINTE = carte_couleurs[int((1 - 0.4 * 0.8) * 255), int((1 - 0.8) * 255)]
 

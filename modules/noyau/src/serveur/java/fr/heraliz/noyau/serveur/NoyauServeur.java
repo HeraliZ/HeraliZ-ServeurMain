@@ -52,6 +52,7 @@ public final class NoyauServeur implements Partie {
       fr.heraliz.noyau.serveur.perf.EnvoisGroupes.enregistrer();   // paquets poussés ensemble vers internet, coupé (23/12)
       fr.heraliz.noyau.serveur.perf.EntitesToujoursActives.enregistrer();   // hélicoptère, caisses, grenades jamais figés (23/12)
       fr.heraliz.noyau.serveur.interactions.ClicObjetBukkit.enregistrer();
+      fr.heraliz.noyau.serveur.sols.Socles.enregistrer();   // objets posés pour un temps sur une couche de sol (24/12)
       fr.heraliz.noyau.serveur.sons.PasEntendus.enregistrer();   // pas des autres joueurs et des monstres (03/11)
       fr.heraliz.noyau.serveur.survie.RegenLente.enregistrer();   // vie qui remonte lentement (04/11)
       fr.heraliz.noyau.serveur.combat.PingGarde.enregistrer();   // ping juste après une réapparition ou une connexion (23/12)

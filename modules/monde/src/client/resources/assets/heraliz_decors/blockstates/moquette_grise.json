@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/moquette_grise"
+   },
+   {
+    "model": "heraliz_decors:block/construction/moquette_grise_2"
+   }
+  ]
+ }
+}

@@ -7,6 +7,7 @@ import fr.heraliz.grades.client.kit.SonsUi;
 import fr.heraliz.grades.client.kit.Ui;
 import fr.heraliz.grades.reseau.ReseauBoutique;
 import fr.heraliz.grades.reseau.ReseauBoutique.ActionEchange;
+import fr.heraliz.noyau.client.kit.Anim;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,12 +28,18 @@ import java.util.Locale;
  * 18/11 (retour du propriétaire : « pas besoin d'avoir autant de texte, c'est très intuitif ») : plus de sous-titre ni
  * d'aide à droite de l'inventaire (clic, reclic, « Prêt »…) ; l'inventaire est centré sous les deux côtés. La taxe de 10 %
  * reste dite sous les PB, avec ce qu'elle retire.
+ * <p>
+ * 23/12 : titre et croix de la charte (la croix annule l'échange, comme Échap et « Annuler »), cases plus grandes et panneau
+ * à la hauteur de son contenu (il restait un grand vide sous l'inventaire), survols en douceur.
  */
 public final class EcranEchange extends Screen {
-    private static final int PB = 0xFFC23A, CASE = 22, ECART = 3, INV = 20;
-    /** Polices grasses à leur vraie taille : titre 18, PB reçus 13, compte à rebours 33. */
-    private static final ResourceLocation TITRE = new ResourceLocation("heraliz_grades", "ui_titre"),
-            MONTANT = new ResourceLocation("heraliz_grades", "ui_montant"), COMPTE = new ResourceLocation("heraliz_grades", "ui_compte");
+    private static final int PB = 0xFFC23A, CASE = 24, ECART = 4, INV = 22;
+    /** Hauteurs depuis le haut du panneau : les deux côtés, leurs cases et leurs PB, l'inventaire, le message, les boutons. */
+    private static final int COTES = 40, COTE_H = 98, OFFRE = COTES + 23, LIGNE_PB = COTES + 62, NOTE = COTES + 84, INVENTAIRE = COTES + 124,
+            MESSAGE = INVENTAIRE + 4 * INV + 16, BOUTONS = MESSAGE + 8, HAUTEUR = BOUTONS + 20 + 14;
+    /** Polices grasses à leur vraie taille : PB reçus 13, compte à rebours 33. */
+    private static final ResourceLocation MONTANT = new ResourceLocation("heraliz_grades", "ui_montant"),
+            COMPTE = new ResourceLocation("heraliz_grades", "ui_compte");
 
     private ReseauBoutique.EtatEchange etat;
     private boolean fermeParServeur;
@@ -41,6 +48,9 @@ public final class EcranEchange extends Screen {
     private HzField champPb;
     private String message = "";
     private long messageA;
+    /** Survol de chaque case de l'inventaire (0 à 35), en temps réel. */
+    private final Anim.Horloge horloge = new Anim.Horloge();
+    private final float[] chaud = new float[36];
 
     private EcranEchange(ReseauBoutique.EtatEchange e) {
         super(Component.translatable("gui.heraliz_grades.trade.titre"));
@@ -95,21 +105,21 @@ public final class EcranEchange extends Screen {
     @Override
     protected void init() {
         Echelle.forcer(this);
-        pw = Math.min(600, width - 32);
-        ph = Math.min(334, height - 20);
+        pw = Math.min(600, width - 16);
+        ph = HAUTEUR;
         px = (width - pw) / 2;
-        py = (height - ph) / 2;
-        cw = (pw - 28 - 10) / 2;
-        int bas = py + ph - 30;
-        pret = addRenderableWidget(new HzButton(px + pw / 2 - 124, bas, 120, 20, Component.empty(), Ui.OK, () -> action(ActionEchange.Genre.PRET, 0))
+        py = Math.max(0, (height - ph) / 2);
+        cw = (pw - 2 * Ui.MARGE - 12) / 2;
+        int bas = py + BOUTONS;
+        pret = addRenderableWidget(new HzButton(px + pw / 2 - 134, bas, 130, 20, Component.empty(), Ui.OK, () -> action(ActionEchange.Genre.PRET, 0))
                 .look(HzButton.Look.PRIMARY));
-        annuler = addRenderableWidget(new HzButton(px + pw / 2 + 4, bas, 120, 20, Component.literal(t("annuler")), Ui.DANGER, () -> {
+        annuler = addRenderableWidget(new HzButton(px + pw / 2 + 4, bas, 130, 20, Component.literal(t("annuler")), Ui.DANGER, () -> {
             action(ActionEchange.Genre.ANNULER, 0);
         }).danger());
-        int fy = py + 104;
-        champPb = addRenderableWidget(new HzField(px + 24, fy, 110, 16, 9, HzField.NOMBRE).suffix("PB").placeholder("0").accent(PB));
+        int fy = py + LIGNE_PB - 8, fin = px + Ui.MARGE + cw - 12;
+        champPb = addRenderableWidget(new HzField(fin - 60 - 6 - 84, fy, 84, 16, 9, HzField.NOMBRE).suffix("PB").placeholder("0").accent(PB));
         champPb.setValue(etat.mesPb() > 0 ? String.valueOf(etat.mesPb()) : "");
-        validerPb = addRenderableWidget(new HzButton(px + 140, fy, 70, 16, Component.literal(t("valider")), PB, this::envoyerPb).look(HzButton.Look.OUTLINE));
+        validerPb = addRenderableWidget(new HzButton(fin - 60, fy, 60, 16, Component.literal(t("valider")), PB, this::envoyerPb).look(HzButton.Look.OUTLINE));
         majBoutons();
     }
 
@@ -150,17 +160,22 @@ public final class EcranEchange extends Screen {
     }
 
     private int[] posInventaire(int n) {
-        int x0 = inventaireX(), y0 = py + 168;
+        int x0 = inventaireX(), y0 = py + INVENTAIRE;
         return new int[]{x0 + (n % 9) * INV, y0 + (n / 9) * INV + (n >= 27 ? 4 : 0)};
     }
 
     private int[] posOffre(int cote, int i) {
-        int x0 = px + 14 + cote * (cw + 10) + (cw - 9 * (CASE + ECART) + ECART) / 2;
-        return new int[]{x0 + i * (CASE + ECART), py + 68};
+        int x0 = px + Ui.MARGE + cote * (cw + 12) + (cw - 9 * (CASE + ECART) + ECART) / 2;
+        return new int[]{x0 + i * (CASE + ECART), py + OFFRE};
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
+        if (b == 0 && Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
+            SonsUi.clic(0.6F);
+            onClose();
+            return true;
+        }
         if (etat.phase() < 2 && !champPb.isMouseOver(mx, my)) {
             for (int n = 0; n < 36; n++) {
                 int[] p = posInventaire(n);
@@ -211,30 +226,31 @@ public final class EcranEchange extends Screen {
         Ui.fond(g, width, height);
         Ui.glass(g, px, py, pw, ph);
 
-        // titre en gras 18 : même milieu des capitales que l'ancien texte 11 agrandi 1,6 fois depuis py + 12
-        Component titre = Ui.lit(t("titre").toUpperCase(Locale.ROOT), TITRE);
-        net(g, f, titre, px + 14, py + 12 + 1.6f * milieu(11) - milieu(18), Ui.argb(Ui.TEXT, 255));
-        Component cs = Ui.in(Component.literal(etat.monSolde() < 0 ? "— PB" : Ui.nombre(etat.monSolde()) + " PB"), Ui.BOLD);
-        int sw = f.width(cs) + 22, sx = px + pw - 14 - sw;
-        Ui.soft(g, sx, py + 10, sw, 18, Ui.argb(PB, 30));
-        Ui.softOutline(g, sx + 1, py + 11, sw - 2, 16, Ui.argb(PB, 110));
-        g.drawString(f, cs, sx + 11, py + 15, Ui.argb(PB, 255), false);
-        Ui.hairline(g, px + 14, px + pw - 14, py + 32, 0xFFFFFF, 50, false, true);
+        float dt = horloge.dt();
+        Ui.titre(g, f, title.getString(), px + Ui.MARGE, py + 9);
+        // mon solde et la croix
+        Ui.croix(g, f, px + pw - 22, py + 8, Ui.surCroix(mx, my, px + pw - 22, py + 8));
+        Component cs = Ui.lit(etat.monSolde() < 0 ? "— PB" : Ui.nombre(etat.monSolde()) + " PB", Ui.BOLD);
+        int sw = f.width(cs) + 16, sx = px + pw - 30 - sw;
+        Ui.soft(g, sx, py + 8, sw, 14, Ui.argb(PB, 30));
+        Ui.softOutline(g, sx + 1, py + 9, sw - 2, 12, Ui.argb(PB, 110));
+        g.drawString(f, cs, sx + 8, py + 11, Ui.argb(PB, 255), false);
+        Ui.hairline(g, px + Ui.MARGE, px + pw - Ui.MARGE, py + 31, 0xFFFFFF, 40, false, true);
 
         ItemStack survole = ItemStack.EMPTY;
         // deux côtés
         for (int cote = 0; cote < 2; cote++) {
             boolean moi = cote == 0;
-            int x = px + 14 + cote * (cw + 10), y = py + 40;
-            Ui.soft(g, x, y, cw, 116, Ui.argb(0x000000, 60));
-            Ui.softOutline(g, x + 1, y + 1, cw - 2, 114, Ui.argb(0xFFFFFF, 20));
+            int x = px + Ui.MARGE + cote * (cw + 12), y = py + COTES;
+            Ui.soft(g, x, y, cw, COTE_H, Ui.argb(0xFFFFFF, 7));
+            Ui.softOutline(g, x + 1, y + 1, cw - 2, COTE_H - 2, Ui.argb(0xFFFFFF, 26));
             String nom = moi ? t("toi") : etat.autre();
             boolean p = moi ? etat.monPret() : etat.sonPret();
             String chip = t(p ? "etat_pret" : "etat_attend");
             int chw = (int) Ui.spacedWidth(f, chip.toUpperCase(Locale.ROOT), Ui.SMALL, 0.6f) + 10;
             // nom coupe avant la pastille d'etat
-            g.drawString(f, Ui.in(Component.literal(Ui.ellipsis(f, nom, Ui.BOLD, cw - 26 - chw)), Ui.BOLD), x + 10, y + 9, Ui.argb(Ui.TEXT, 255), false);
-            Ui.chip(g, f, chip, x + cw - 10 - chw, y + 7, p ? Ui.OK : Ui.MUTED);
+            g.drawString(f, Ui.in(Component.literal(Ui.ellipsis(f, nom, Ui.BOLD, cw - 30 - chw)), Ui.BOLD), x + 12, y + 8, Ui.argb(Ui.TEXT, 255), false);
+            Ui.chip(g, f, chip, x + cw - 12 - chw, y + 6, p ? Ui.OK : Ui.MUTED);
             java.util.List<ItemStack> objets = moi ? etat.mesObjets() : etat.sesObjets();
             for (int i = 0; i < ReseauBoutique.CASES_ECHANGE; i++) {
                 int[] q = posOffre(cote, i);
@@ -242,58 +258,59 @@ public final class EcranEchange extends Screen {
                 Ui.soft(g, q[0], q[1], CASE, CASE, Ui.argb(0xFFFFFF, sur && i < objets.size() ? 18 : 8));
                 Ui.softOutline(g, q[0] + 1, q[1] + 1, CASE - 2, CASE - 2, Ui.argb(p ? Ui.OK : 0xFFFFFF, p ? 70 : 22));
                 if (i < objets.size()) {
-                    g.renderItem(objets.get(i), q[0] + 3, q[1] + 3);
-                    g.renderItemDecorations(f, objets.get(i), q[0] + 3, q[1] + 3);
+                    g.renderItem(objets.get(i), q[0] + 4, q[1] + 4);
+                    g.renderItemDecorations(f, objets.get(i), q[0] + 4, q[1] + 4);
                     if (sur) survole = objets.get(i);
                 }
             }
+            // PB : le champ (et son bouton) de mon côté, le nombre de l'autre ; dessous, ce que la taxe laisse
             long donnes = moi ? etat.mesPb() : etat.sesPb();
-            if (moi) {
-                Ui.spaced(g, f, t("pb_donnes"), Ui.SMALL, x + 10, y + 56, Ui.argb(Ui.MUTED, 255), 0.6f);
-                String note = etat.sesPb() > 0 ? t("un_seul") : donnes > 0
-                        ? t("taxe_toi", etat.autre(), Ui.nombre(donnes - donnes / 10), Ui.nombre(donnes / 10)) : t("taxe_info");
-                // mesure comme le dessin : capitales espacees de 0.4
-                Ui.spaced(g, f, Ui.ellipsisSpaced(f, note, Ui.SMALL, 0.4f, cw - 20), Ui.SMALL, x + 10, y + 86, Ui.argb(donnes > 0 ? PB : Ui.FAINT, 255), 0.4f);
-            } else {
-                Ui.spaced(g, f, t("pb_donnes"), Ui.SMALL, x + 10, y + 56, Ui.argb(Ui.MUTED, 255), 0.6f);
-                // gras 13 : même place que l'ancien texte 11 agrandi 1,2 fois depuis y + 66
-                net(g, f, Ui.lit(Ui.nombre(donnes) + " PB", MONTANT), x + 10, y + 66 + 1.2f * milieu(11) - milieu(13),
-                        Ui.argb(donnes > 0 ? PB : Ui.MUTED, 255));
-                Ui.spaced(g, f, Ui.ellipsisSpaced(f, t("tu_recevras", Ui.nombre(donnes - donnes / 10)), Ui.SMALL, 0.4f, cw - 20), Ui.SMALL, x + 10, y + 86,
-                        Ui.argb(donnes > 0 ? PB : Ui.FAINT, 255), 0.4f);
+            g.drawString(f, Ui.lit(t("pb_donnes"), Ui.FONT), x + 12, y + LIGNE_PB - COTES - 4, Ui.argb(Ui.MUTED, 255), false);
+            if (!moi) {
+                Component n = Ui.lit(Ui.nombre(donnes) + " PB", MONTANT);
+                net(g, f, n, x + cw - 12 - f.width(n), y + LIGNE_PB - COTES - milieu(13), Ui.argb(donnes > 0 ? PB : Ui.MUTED, 255));
             }
+            String note = !moi ? t("tu_recevras", Ui.nombre(donnes - donnes / 10)) : etat.sesPb() > 0 ? t("un_seul")
+                    : donnes > 0 ? t("taxe_toi", etat.autre(), Ui.nombre(donnes - donnes / 10), Ui.nombre(donnes / 10)) : t("taxe_info");
+            Component cn = Ui.lit(Ui.ellipsis(f, note, Ui.SMALL, cw - 24), Ui.SMALL);
+            g.drawString(f, cn, moi ? x + 12 : x + cw - 12 - f.width(cn), y + NOTE - COTES - 3, Ui.argb(donnes > 0 ? PB : Ui.MUTED, 255), false);
         }
 
         // mon inventaire, centré
-        Ui.section(g, f, t("inventaire"), inventaireX(), py + 160 - 2, 9 * INV - 1);
+        Ui.section(g, f, t("inventaire"), inventaireX(), py + INVENTAIRE - 15, 9 * INV - 1);
         java.util.List<Integer> cases = etat.mesCases();
         net.minecraft.world.entity.player.Inventory inv = Minecraft.getInstance().player.getInventory();
         for (int n = 0; n < 36; n++) {
             int[] q = posInventaire(n);
             int c = caseInventaire(n);
             boolean propose = cases.contains(c), sur = mx >= q[0] && mx < q[0] + INV - 1 && my >= q[1] && my < q[1] + INV - 1;
-            Ui.soft(g, q[0], q[1], INV - 1, INV - 1, Ui.argb(propose ? PB : 0xFFFFFF, propose ? 40 : sur ? 16 : 7));
+            chaud[n] = Anim.lisser(chaud[n], sur ? 1 : 0, dt, 18f);
+            Ui.soft(g, q[0], q[1], INV - 1, INV - 1, Ui.argb(propose ? PB : 0xFFFFFF, Math.round((propose ? 40 : 9) + 14 * chaud[n])));
             if (propose) Ui.softOutline(g, q[0] + 1, q[1] + 1, INV - 3, INV - 3, Ui.argb(PB, 140));
             ItemStack st = inv.getItem(c);
             if (!st.isEmpty()) {
-                g.renderItem(st, q[0] + 1, q[1] + 1);
-                g.renderItemDecorations(f, st, q[0] + 1, q[1] + 1);
+                g.renderItem(st, q[0] + 2, q[1] + 2);
+                g.renderItemDecorations(f, st, q[0] + 2, q[1] + 2);
                 if (sur) survole = st;
             }
         }
         // message, compte à rebours
         long age = System.currentTimeMillis() - messageA;
         if (!message.isEmpty() && age < 5000) {
-            Ui.spacedCentered(g, f, Ui.ellipsisSpaced(f, texte(message).getString(), Ui.SMALL, 0.6f, pw - 28), Ui.SMALL, px + pw / 2f, py + ph - 44, Ui.argb(Ui.DANGER, 255), 0.6f);
+            Ui.centered(g, f, Ui.lit(Ui.ellipsis(f, texte(message).getString(), Ui.FONT, pw - 32), Ui.FONT), px + pw / 2f, py + MESSAGE - 7, Ui.argb(Ui.DANGER, 255));
         }
         super.render(g, mx, my, pt);
         if (etat.phase() == 1 || etat.phase() == 2) {
-            g.fill(px, py + 40, px + pw, py + ph - 36, Ui.argb(0x000000, 120));
+            // voile au-dessus des objets, que le jeu dessine plus près de l'écran
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 300);
+            g.fill(px + 1, py + COTES - 4, px + pw - 1, py + BOUTONS - 6, Ui.argb(Ui.VERRE, 200));
             String gros = etat.phase() == 1 ? String.valueOf(Math.max(1, (etat.reste() + 19) / 20)) : "…";
-            // gras 33, centré : même place que l'ancien texte 11 agrandi 3 fois depuis py + 110
             Component compte = Ui.lit(gros, COMPTE);
-            net(g, f, compte, px + pw / 2f - f.width(compte) / 2f, py + 110 + 3f * milieu(11) - milieu(33), Ui.argb(PB, 255));
-            Ui.spacedCentered(g, f, t(etat.phase() == 1 ? "compte" : "execution"), Ui.SMALL, px + pw / 2f, py + 150, Ui.argb(Ui.TEXT, 255), 0.8f);
+            float milieu = py + (COTES + BOUTONS - 10) / 2f;
+            Ui.centered(g, f, Ui.lit(t(etat.phase() == 1 ? "compte" : "execution"), Ui.BOLD), px + pw / 2f, milieu - 26, Ui.argb(Ui.TEXT, 255));
+            net(g, f, compte, px + pw / 2f - f.width(compte) / 2f, milieu + 8 - milieu(33), Ui.argb(PB, 255));
+            g.pose().popPose();
         }
         if (!survole.isEmpty()) g.renderTooltip(f, survole, mx, my);
     }

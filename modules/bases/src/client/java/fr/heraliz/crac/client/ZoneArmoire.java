@@ -145,7 +145,7 @@ public final class ZoneArmoire {
      * objets posés : {@link SolZones}), borné à la zone ; NaN si le terrain n'est pas chargé.
      */
     private static double sol(Level lvl, int xb, int zb, int ymin, int ymax) {
-        int best = SolZones.INCONNU;
+        double best = SolZones.INCONNU;
         for (int x = xb - 1; x <= xb; x++) {
             for (int z = zb - 1; z <= zb; z++) {
                 best = Math.max(best, SolZones.dessus(lvl, x, z, CURSEUR));

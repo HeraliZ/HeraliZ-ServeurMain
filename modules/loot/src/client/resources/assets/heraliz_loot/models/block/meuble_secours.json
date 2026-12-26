@@ -1,0 +1,44 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/barrel_side",
+  "cote": "minecraft:block/barrel_side",
+  "dessus": "minecraft:block/barrel_top"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    13,
+    15
+   ],
+   "faces": {
+    "down": {
+     "texture": "#dessus",
+     "cullface": "down"
+    },
+    "up": {
+     "texture": "#dessus"
+    },
+    "north": {
+     "texture": "#cote"
+    },
+    "south": {
+     "texture": "#cote"
+    },
+    "west": {
+     "texture": "#cote"
+    },
+    "east": {
+     "texture": "#cote"
+    }
+   }
+  }
+ ]
+}

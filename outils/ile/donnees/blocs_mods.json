@@ -1,0 +1,15471 @@
+{
+"cfm:arkaniaz_crate": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:arkaniaz_oil_drum": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:arkaniaz_traffic_cone": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:century_long_table": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:century_table": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:chaise_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:chaise_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:chaise_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:chaise_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:chaise_7": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:model_239": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:model_240": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:model_241": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:wooden_pallet_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"cfm:wooden_pallet_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"crac:caisse_armes": {
+"p": {
+"adosse": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"annexe": [
+"false",
+"true"
+],
+"open": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"crac:casier_metallique": {
+"p": {
+"adosse": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"annexe": [
+"false",
+"true"
+],
+"open": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"crac:claim_block": {
+"p": {
+"adosse": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"tier": [
+"1",
+"2",
+"3"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"crac:claim_block_haut": {
+"p": {
+"adosse": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"crac:coeur_clan": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"crac:coffre_fort": {
+"p": {
+"adosse": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"annexe": [
+"false",
+"true"
+],
+"open": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"crac:echelle": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"crac:malle_chantier": {
+"p": {
+"adosse": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"annexe": [
+"false",
+"true"
+],
+"open": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"crac:metal_crate": {
+"p": {
+"adosse": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"crac:structure": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:card_reader_blue": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"powered": [
+"false",
+"true"
+],
+"status": [
+"idle",
+"reading_ok",
+"reading_ko",
+"granted",
+"denied"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:card_reader_bunker_bois": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"powered": [
+"false",
+"true"
+],
+"status": [
+"idle",
+"reading_ok",
+"reading_ko",
+"granted",
+"denied"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:card_reader_bunker_pic": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"powered": [
+"false",
+"true"
+],
+"status": [
+"idle",
+"reading_ok",
+"reading_ko",
+"granted",
+"denied"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:card_reader_green": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"powered": [
+"false",
+"true"
+],
+"status": [
+"idle",
+"reading_ok",
+"reading_ko",
+"granted",
+"denied"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:card_reader_red": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"powered": [
+"false",
+"true"
+],
+"status": [
+"idle",
+"reading_ok",
+"reading_ko",
+"granted",
+"denied"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:cargo_door": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:door_bunker": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:door_office": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:fire_door": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:large_vehicle_door": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:metal_door": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:qe_containment_door": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:qe_sliding_door": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:round_airlock_door": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:secure_access_door": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:silo_hatch": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:silo_hatch_large": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:sliding_blast_door": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:sliding_seal_door": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:transition_seal": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:universal_machine_part": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:vault_door": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_bunker:water_door": {
+"p": {
+"door_moving": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"open": [
+"false",
+"true"
+],
+"part_role": [
+"controller",
+"default",
+"energy_connector",
+"fluid_connector",
+"item_input",
+"item_output",
+"ladder",
+"universal_connector"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:ascenseur_machine": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:ascenseur_palier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:barbeles": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:barbeles_piquet": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:borne_depart": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:chateau_eau": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:chevalet_pompage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:collision_invisible": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:corbeaux": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:corde": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:corps": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:decanteur": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:drapeau_armee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:drapeau_heraliz": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:drapeau_quarantaine": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:echaf_croix": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:echaf_diagonale": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:eolienne": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:eolienne_moderne": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:eolienne_moderne_usee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:eolienne_usee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:epave_bleue": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:epave_brulee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:epave_retournee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:epave_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:filet_camouflage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:generateur": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:grue_tour": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:gyrophare": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:herisson": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:lampadaire_mat": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:lampadaire_pied": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:lampadaire_tete": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:lampadaire_tete_allumee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:lanterne_corde": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:liquide_radioactif": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralisz_utils:manche_a_air": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:mat_antenne": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:melangeur": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:moulin_ailes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:moulin_ailes_usees": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:moulin_corps_0": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:moulin_corps_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:moulin_corps_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:moulin_corps_use_0": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:moulin_corps_use_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:moulin_corps_use_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:noeud_corde": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:panneau_radiation": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:phare_lanterne": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:pont_corde": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:pont_corde_tete": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:poulie": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:radar_antenne": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:roue_aubes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:sable_caillouteux": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralisz_utils:sable_desert": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralisz_utils:sable_desert_ombre": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralisz_utils:seau_corde": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:tableau_gare": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"genre": [
+"horaire",
+"nom"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:terre_craquelee": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralisz_utils:tuyau": {
+"p": {
+"axis": [
+"y",
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:vanne": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:ventilateur": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:voie_pleine": {
+"p": {
+"hauteur": [
+"0",
+"3",
+"5",
+"11",
+"12",
+"8",
+"9",
+"14",
+"15",
+"1",
+"6",
+"7",
+"13",
+"10",
+"2",
+"4"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralisz_utils:voiture_couchee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:aiguillage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"cote": [
+"gauche",
+"droite"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:ambiance": {
+"p": {
+"genre": [
+"brume"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:antenne_parabolique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:arc_blanc": {
+"p": {
+"axis": [
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:arc_blanc_droit": {
+"p": {
+"axis": [
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:arc_blanc_gauche": {
+"p": {
+"axis": [
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:arc_sable": {
+"p": {
+"axis": [
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:arc_sable_droit": {
+"p": {
+"axis": [
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:arc_sable_gauche": {
+"p": {
+"axis": [
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:arcade_blanc": {
+"p": {
+"axis": [
+"x",
+"z"
+],
+"cote": [
+"gauche",
+"droite"
+],
+"rang": [
+"haut",
+"milieu",
+"bas"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:arcade_sable": {
+"p": {
+"axis": [
+"x",
+"z"
+],
+"cote": [
+"gauche",
+"droite"
+],
+"rang": [
+"haut",
+"milieu",
+"bas"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:armoire_combinaisons": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:auto_tamponneuse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:bache_kaki": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:bache_kaki_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:bache_kaki_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:balustrade_bois": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:balustrade_bois_basse": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:balustrade_fer": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:banc_parc": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:banc_parc_casse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:barbele": {
+"p": {
+"axis": [
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:barque_buche": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:barrage_routier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:barre_carrousel": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:barre_navire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:barreaux": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:barricade": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:barriere_file_attente": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:berline_charbon": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:berline_charbon_pente": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:berline_fer": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:berline_fer_pente": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:berline_renversee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:berline_vide": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:berline_vide_pente": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:beton_banche": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:beton_banche_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:beton_banche_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:beton_banche_mur": {
+"p": {
+"up": [
+"true",
+"false"
+],
+"north": [
+"none",
+"low",
+"tall"
+],
+"east": [
+"none",
+"low",
+"tall"
+],
+"south": [
+"none",
+"low",
+"tall"
+],
+"west": [
+"none",
+"low",
+"tall"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:beton_piste": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:beton_piste_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:beton_polaire": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:beton_polaire_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:beton_polaire_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:beton_polaire_mur": {
+"p": {
+"up": [
+"true",
+"false"
+],
+"north": [
+"none",
+"low",
+"tall"
+],
+"east": [
+"none",
+"low",
+"tall"
+],
+"south": [
+"none",
+"low",
+"tall"
+],
+"west": [
+"none",
+"low",
+"tall"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:bois_cedre": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:bois_cedre_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:bois_cedre_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:bois_palmier": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:bois_palmier_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:bois_palmier_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:bouee_sauvetage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:bouquet_palmier": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:brique_crue": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:brique_crue_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:brique_crue_usee": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:butoir": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:cables_pendants": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:caisse_materiel_polaire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:camion_porte_conteneur": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"r0_g",
+"r0_d",
+"r1_g",
+"r1_d",
+"r2_g",
+"r2_d",
+"r3_g",
+"r3_d",
+"r4_g",
+"r4_d",
+"r5_g",
+"r5_d",
+"r6_g",
+"r6_d",
+"r7_g",
+"r7_d",
+"h0_g",
+"h0_d",
+"h1_g",
+"h1_d"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:carlingue_grise": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:carlingue_grise_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:carlingue_grise_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:carlingue_kaki": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:carlingue_kaki_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:carlingue_kaki_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:carottier_glace": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:carreaux_terre_cuite": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:carte_murale_tactique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:cellule_door": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:chaise_bistrot": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:chaise_metal": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:chaise_paillee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:chariot_elevateur": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"avant_bas",
+"avant_haut",
+"arriere_bas",
+"arriere_haut"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:chariot_glacier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:chariot_repas": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:chenillette": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"avant_gauche",
+"avant_droite",
+"milieu_gauche",
+"milieu_droite",
+"arriere_gauche",
+"arriere_droite"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:cheval_carrousel": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:claustra": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:coffre_capitaine": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:combinaison_nrbc": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:comptoir_caisse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conduit": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+],
+"up": [
+"false",
+"true"
+],
+"down": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:console_navigation": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:console_sonar": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_paroi_blanc": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_paroi_bleu": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_paroi_gris": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_paroi_orange": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_paroi_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_paroi_vert": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_porte_blanc": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_porte_bleu": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_porte_gris": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_porte_orange": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_porte_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:conteneur_porte_vert": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:coussin": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:coussin_bleu": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:coussin_rouge": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:cristal_ambre": {
+"p": {
+"pose": [
+"sol",
+"plafond"
+],
+"taille": [
+"moyen",
+"petit",
+"grand"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:cristal_bleu": {
+"p": {
+"pose": [
+"sol",
+"plafond"
+],
+"taille": [
+"moyen",
+"petit",
+"grand"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:cristaux_mine": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west",
+"up",
+"down"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:crochet_grue": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:cuve_specimen": {
+"p": {
+"cassee": [
+"false",
+"true"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:dallage_sable": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:distributeur_billets": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:eau_decor": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:echelle_bois_brut": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:echelle_corde_desert": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:echelle_givree": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:echelle_jaune": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:enduit_blanc": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:enduit_blanc_use": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:enduit_bleu": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:enduit_bleu_use": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:enduit_ocre": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:enduit_ocre_use": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:enduit_sable": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:enduit_sable_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:enduit_sable_mur": {
+"p": {
+"up": [
+"true",
+"false"
+],
+"north": [
+"none",
+"low",
+"tall"
+],
+"east": [
+"none",
+"low",
+"tall"
+],
+"south": [
+"none",
+"low",
+"tall"
+],
+"west": [
+"none",
+"low",
+"tall"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:enduit_sable_use": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:extincteur_mural": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:fauteuil_renverse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:fenetre_arc": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"seule",
+"bas",
+"milieu",
+"haut"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:fenetre_claustra": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"seule",
+"bas",
+"milieu",
+"haut"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:fenetre_moucharabieh": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"seule",
+"bas",
+"milieu",
+"haut"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:fenetre_moucharabieh_blanc": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"seule",
+"bas",
+"milieu",
+"haut"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:fenetre_volets": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"seule",
+"bas",
+"milieu",
+"haut"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:feu_phare": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:feuilles_palmier": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:filon_charbon": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:filon_fer": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:flaque_toxique": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:fronde_palmier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:fronde_palmier_diagonale": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:fut_gele": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:fut_radioactif": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:fut_renverse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:gaine_calorifugee": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+],
+"up": [
+"false",
+"true"
+],
+"down": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:galley_avion": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:garde_corps": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:glace_sale": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:grand_groupe_ventilation": {
+"p": {
+"partie": [
+"no",
+"ne",
+"so",
+"se"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:grande_arcade_blanc": {
+"p": {
+"axis": [
+"x",
+"z"
+],
+"cote": [
+"gauche",
+"droite"
+],
+"rang": [
+"haut",
+"milieu",
+"bas"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:grande_arcade_sable": {
+"p": {
+"axis": [
+"x",
+"z"
+],
+"cote": [
+"gauche",
+"droite"
+],
+"rang": [
+"haut",
+"milieu",
+"bas"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:grande_cascade": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:grande_nacelle": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"bas_avant_gauche",
+"bas_avant_droite",
+"bas_arriere_gauche",
+"bas_arriere_droite",
+"haut_avant_gauche",
+"haut_avant_droite",
+"haut_arriere_gauche",
+"haut_arriere_droite"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:grande_nacelle_cassee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"bas_avant_gauche",
+"bas_avant_droite",
+"bas_arriere_gauche",
+"bas_arriere_droite",
+"haut_avant_gauche",
+"haut_avant_droite",
+"haut_arriere_gauche",
+"haut_arriere_droite"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:gravats": {
+"p": {
+"taille": [
+"moyen",
+"petit",
+"grand"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:grillage": {
+"p": {
+"poteau": [
+"false",
+"true"
+],
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+],
+"nord_est": [
+"false",
+"true"
+],
+"sud_est": [
+"false",
+"true"
+],
+"sud_ouest": [
+"false",
+"true"
+],
+"nord_ouest": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:grillage_haut": {
+"p": {
+"poteau": [
+"false",
+"true"
+],
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+],
+"nord_est": [
+"false",
+"true"
+],
+"sud_est": [
+"false",
+"true"
+],
+"sud_ouest": [
+"false",
+"true"
+],
+"nord_ouest": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:grille_toit": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:groupe_electrogene_polaire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:groupe_ventilation": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:guirlande": {
+"p": {
+"axis": [
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:gyrophare": {
+"p": {
+"allume": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:habitacle_compas": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:horloge_gare": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:hublot": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:hublot_carlingue": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:hublot_carlingue_use": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:hublot_grand": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"no",
+"ne",
+"so",
+"se"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:jarre": {
+"p": {
+"taille": [
+"moyen",
+"petit",
+"grand"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:jonchee": {
+"p": {
+"taille": [
+"moyen",
+"petit",
+"grand"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lampadaire_casse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lampadaire_tombe": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"pied",
+"fut",
+"tete"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lampe_mineur": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pose": [
+"sol",
+"mur",
+"plafond"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lampe_orientale_sol": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lampe_rouge_clignotante": {
+"p": {
+"allume": [
+"true",
+"false"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west",
+"up",
+"down"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lampe_rouge_fixe": {
+"p": {
+"allume": [
+"true",
+"false"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west",
+"up",
+"down"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lampe_suspendue": {
+"p": {
+"taille": [
+"moyen",
+"petit",
+"grand"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lampe_urgence": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lance_haute_pression": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lanterne_fer": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pose": [
+"sol",
+"mur",
+"plafond"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lanterne_orientale": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pose": [
+"sol",
+"mur",
+"plafond"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lanterne_orientale_murale": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lavabo_sale": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:liquide_toxique": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lit_camp_militaire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lit_prison": {
+"p": {
+"cote": [
+"gauche",
+"droite"
+],
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lit_superpose": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"tete",
+"pied"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lumiere_phare": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"bas",
+"haut"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:lustre_oriental": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:marquage_blanc": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:marquage_jaune": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:masque_gaz_au_sol": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:microscope_labo": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:motoneige": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:moucharabieh": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:mousse_pendante": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:mur_prison": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:mur_prison_bas": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:nacelle_grande_roue": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:nacelle_grande_roue_cassee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:neige_tassee": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:palmes_sechees": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panier_basket": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_carlingue": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_carlingue_bande": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_carlingue_bande_use": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_carlingue_brule": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_carlingue_use": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_danger": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_departs": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_givre": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_polaire_blanc": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_polaire_gris": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_polaire_gris_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_polaire_gris_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_polaire_gris_mur": {
+"p": {
+"up": [
+"true",
+"false"
+],
+"north": [
+"none",
+"low",
+"tall"
+],
+"east": [
+"none",
+"low",
+"tall"
+],
+"south": [
+"none",
+"low",
+"tall"
+],
+"west": [
+"none",
+"low",
+"tall"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_polaire_orange": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:panneau_polaire_rouge": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:paves_medina": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:paves_medina_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pendu": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:petit_train_locomotive": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"avant",
+"arriere"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:petit_train_wagon": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"avant",
+"arriere"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:petite_jarre": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pierre_sable": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pierre_sable_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pierre_sable_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pierre_sable_frise": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pierre_sable_mur": {
+"p": {
+"up": [
+"true",
+"false"
+],
+"north": [
+"none",
+"low",
+"tall"
+],
+"east": [
+"none",
+"low",
+"tall"
+],
+"south": [
+"none",
+"low",
+"tall"
+],
+"west": [
+"none",
+"low",
+"tall"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pilier_sable": {
+"p": {
+"axis": [
+"y",
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pise": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pise_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pise_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pneu": {
+"p": {
+"axis": [
+"y",
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:poele_a_bois_arctique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pompe_essence": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"bas",
+"haut"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pompe_hydraulique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_arctique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_atelier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_au_sol": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_chalet_isolee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_chambre_froide": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_cloutee_sombre": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_douane": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_grange": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_grille": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_maison": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_motel": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_orientale": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_orientale_bleue": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_orientale_verte": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_phare": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_sanitaires": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:porte_station_service": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"lower",
+"upper"
+],
+"hinge": [
+"left",
+"right"
+],
+"open": [
+"false",
+"true"
+],
+"powered": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:portique_lavage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"bas",
+"haut"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:poste_commande_sous_marin": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:poteau_basket": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:presentoir_huile": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:projecteur": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pose": [
+"sol",
+"mur",
+"plafond"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:pylone_montagnes_russes": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rack_bouteilles_plongee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:radar_bord": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:radiateur_mural": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:radio_militaire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rail_mine": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rail_mine_pente": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rail_mine_virage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rail_montagnes_russes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rail_montagnes_russes_pente": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rail_montagnes_russes_vertical": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rail_montagnes_russes_virage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rayonnage_boutique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rayonnage_renverse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:roche_ocre": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:roche_ocre_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:roche_rouge": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:roche_rouge_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:roche_sombre": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:roche_sombre_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rocher": {
+"p": {
+"taille": [
+"moyen",
+"petit",
+"grand"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rondin_palmier": {
+"p": {
+"axis": [
+"y",
+"x",
+"z"
+]
+},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:rouleau_lavage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"bas",
+"haut"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:sable_dune": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:sable_tasse": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:sac_mortuaire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:scaphandre": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:siege_avion": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:siege_avion_double": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:siege_gare": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:skis_croises": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:sol_prison": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:sol_prison_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:stalactite": {
+"p": {
+"pose": [
+"sol",
+"plafond"
+],
+"taille": [
+"moyen",
+"petit",
+"grand"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:station_auto": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:stuc_sculpte": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:table_bistrot": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:table_cartes_marines": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:table_metal": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:table_rustique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tableau_compteur_jours": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tableau_ecole": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tache_sang": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"forme": [
+"petite_flaque",
+"grande_flaque",
+"eclaboussures",
+"trainee",
+"gouttes",
+"empreintes",
+"main",
+"projection"
+],
+"pose": [
+"sol",
+"mur"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tag_mur": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"motif": [
+"vous_etes_morts",
+"bon_courage",
+"aidez_nous",
+"ne_pas_entrer",
+"zombies",
+"clown",
+"crane",
+"fleche",
+"croix",
+"compteur",
+"survivants",
+"danger",
+"courez",
+"pas_de_sortie",
+"ils_entendent",
+"infecte",
+"quarantaine",
+"dieu_nous_a_abandonnes",
+"nous_sommes_la",
+"ne_pas_ouvrir",
+"mains_sanglantes",
+"traces_de_griffes",
+"cible",
+"sos"
+],
+"south": [
+"none",
+"low",
+"tall"
+],
+"up": [
+"true",
+"false"
+],
+"north": [
+"none",
+"low",
+"tall"
+],
+"east": [
+"none",
+"low",
+"tall"
+],
+"west": [
+"none",
+"low",
+"tall"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tapis_berbere": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tapis_kilim": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tas_charbon": {
+"p": {
+"taille": [
+"moyen",
+"petit",
+"grand"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tas_fer": {
+"p": {
+"taille": [
+"moyen",
+"petit",
+"grand"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:toile_rayee_bleue": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:toile_rayee_rouge": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:toile_safran": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:toilettes_sales": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_blanche": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_blanche_givree": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_larmee": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_larmee_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_larmee_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_larmee_mur": {
+"p": {
+"up": [
+"true",
+"false"
+],
+"north": [
+"none",
+"low",
+"tall"
+],
+"east": [
+"none",
+"low",
+"tall"
+],
+"south": [
+"none",
+"low",
+"tall"
+],
+"west": [
+"none",
+"low",
+"tall"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_toit_bleue": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_toit_bleue_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_toit_bleue_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_toit_rouille": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_toit_rouille_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_toit_rouille_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_toit_verte": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_toit_verte_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tole_toit_verte_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tracteur_portuaire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"avant_gauche",
+"avant_droite",
+"arriere_gauche",
+"arriere_droite"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:traineau": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:transmetteur_ordres": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:treuil_cable": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tuile_verte": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tuile_verte_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:tuile_verte_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:verriere": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:voiture_accidentee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"r0_g",
+"r0_d",
+"r1_g",
+"r1_d",
+"r2_g",
+"r2_d",
+"r3_g",
+"r3_d"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:wagonnet": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:zellige_bleu": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:zellige_ocre": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_decors:zellige_vert": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heraliz_loot:munitions1_loot_munitions_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:munitions1_loot_munitions_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:munitions2_loot_munitions_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:munitions2_loot_munitions_5": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:munitions3_loot_munitions_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:munitions4_loot_munitions_6": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:munitions5_loot_munitions_7": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:munitions6_loot_munitions_8": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:nourriture1_loot_nourriture_10": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:nourriture2_loot_nourriture_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:nourriture3_caisse_nourriture": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:nourriture3_loot_nourriture_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:nourriture3_loot_nourriture_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:nourriture4_loot_nourriture_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:partie": {
+"p": {
+"dx": [
+"3",
+"0",
+"1",
+"2",
+"4",
+"5",
+"6"
+],
+"dy": [
+"0",
+"1",
+"2",
+"3"
+],
+"dz": [
+"3",
+"0",
+"1",
+"2",
+"4",
+"5",
+"6"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:soins1_loot_medical_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:soins2_loot_medical_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:soins2_loot_medical_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:soins2_loot_medical_5": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:soins2_loot_medical_6": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:soins2_loot_medical_7": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:soins3_loot_medical_10": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:soins3_loot_medical_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:soins3_loot_medical_8": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:soins3_loot_medical_9": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_bac_recyclage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_bac_roulant": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_benne": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_bibliotheque": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_boites_pizza": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_bureau_ecolier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_10": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_11": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_12": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_13": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_14": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_15": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_16": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_17": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_18": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_19": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_5": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_6": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_7": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_8": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cadavre_zombie_9": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_caddie_renverse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cagettes_marche": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_caisses_biere": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_camionnette_bleue": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_canape": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cartable": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cartons_demenagement": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cartons_ecrases": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_chariot_menage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_classeur_metal": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_coffre_jouets": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_corbeille_rue": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_cuisiniere": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_distributeur_snacks": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_element_cuisine": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_eta_14": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_eta_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_eta_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_eta_5": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_etagere_garage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_etal_marche": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_fauteuil": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_frigo_boissons": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_fut_brule": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_grand_cabas": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_jerricans": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_lave_linge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_10": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_11": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_12": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_13": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_14": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_15": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_19": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_20": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_21": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_22": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_23": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_24": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_25": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_26": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_27": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_28": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_29": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_30": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_5": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_6": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_7": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_8": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_loot_civil_9": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_matelas": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_meuble_tv": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_meuble_vasque": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_micro_ondes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_mini_frigo": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_palette_cartons": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_panier_linge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_paquets_journaux": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_pneus": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_pots_peinture": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_poubelle_cuisine": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_poubelle_metal": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_poussette": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_presentoir_journaux": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_range_chaussures": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_sac_a_main": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_sacs_courses": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_sacs_poubelle": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_table_chevet": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_tas_vetements": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_tiroir_tombe": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_valise_ouverte": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_vehicule_civil_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_vehicule_civil_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_vehicule_civil_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_vehicule_civil_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_vehicule_civil_5": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_vehicule_civil_6": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_vehicule_civil_7": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_vehicule_civil_8": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_vehicule_civil_9": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t1_vestiaire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_armoire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_bac_rangement": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_bidons_lait": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_boite_aux_lettres": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_boites_chaussures": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_bottes_paille": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_brouette": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_buffet": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_caisse_bouteilles": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_caisse_ferme": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_caisse_lait": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_caisse_outils": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_caisse_peche": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_caisses_pommes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_cartons": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_casier_vin": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_clapier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_coffre_bois": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_coffre_jardin": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_commode": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_congelateur_coffre": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_cuisiniere_bois": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_etabli": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_etagere_conserves": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_frigo": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_glaciere": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_10": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_11": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_12": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_5": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_6": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_7": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_8": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_campagne_9": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_loot_crash_7": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_machine_coudre": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_malle": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_materiel_camping": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_outils_jardin": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_panier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_ruche": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_sac_randonnee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_sac_sport": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_sacoche": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_sacs_engrais": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_sacs_grain": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_seau": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_servante": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_tondeuse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_tonneau": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_trousse_secours": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_vaisselier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_valise": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t2_valises_anciennes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_armoire_fusils": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_boucliers": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_bouee_sauvetage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_brancard": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_bureau_police": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_cage_scelles": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_caisse_cartouches": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_caisse_douane": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_caisse_pieges": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_caisse_police": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_caisse_preuves": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_caisse_securite_civile": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_casier_police": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_coffre_chasse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_coffre_pickup": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_devidoir_lances": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_extincteur_chariot": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_extincteurs": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_gilet_caisse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_glaciere_gibier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_herse_cloutee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_housse_fusil": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_jerricans_essence": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_loot_chasse_6": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_loot_crash_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_loot_police_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_loot_police_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_loot_police_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_loot_police_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_loot_prison_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_loot_prison_2": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_loot_prison_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_malle_balisage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_malle_pompier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_mallette_radar": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_mirador_coffre": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_motopompe": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_ratelier_chasse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_sac_carabine": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_sac_chasse": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_sac_police": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_sac_saisie": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_sac_secours": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_sac_tactique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_sacs_appats": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_tenue_feu": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_topcase_moto": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_trousse_soins": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_valise_arme": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t3_valise_scientifique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_bobine_cable": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_bois_longue": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_claymore": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_conserves": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_explosifs": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_filet": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_fumigenes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_fusils": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_genie": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_grenades": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_lampes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_medicale": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_munitions_bois": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_obus": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_radio": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisse_rangers": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_caisses_munitions": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_cantine": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_cantine_officier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_cantine_ouverte": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_filet_camouflage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_futs": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_gilets_pare_balles": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_jerricans": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_lit_picot": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_crash_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_crash_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_militaire_1": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_militaire_13": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_militaire_14": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_militaire_15": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_militaire_16": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_militaire_31": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_militaire_32": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_militaire_33": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_militaire_34": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_loot_militaire_35": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_norvegiens_cuisine": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_paquetage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_paquetage_tente": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_portant_brelages": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_porte_cartes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_poste_radio": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_ratelier_campagne": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_rations": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_sac_a_dos": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_sac_eau": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_sac_infirmier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_sac_marin": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_sacs_sable": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t4_table_armurier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_aide_humanitaire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_armoire_armes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_bidons_eau_onu": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_bloc_batteries": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_armes_onu": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_casques_bleus": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_fusees": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_lance_roquettes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_medicale_onu": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_mines": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_mortier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_munitions_lourdes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_nrbc": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_optiques": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_pieces_blinde": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_tentes_onu": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_caisse_transmissions": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_cantine_onu": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_casier_gris_18": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_casier_gris_27": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_casier_gris_9": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_coffre_vehicule": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_glaciere_vaccins": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_groupe_electrogene": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_kit_decontamination": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_loot_crash_5": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_loot_militaire_10": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_loot_militaire_11": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_loot_militaire_18": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_loot_militaire_19": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_loot_militaire_20": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_loot_militaire_21": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_loot_militaire_28": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_loot_militaire_30": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_loot_militaire_8": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_loot_militaire_9": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_mitrailleuse_trepied": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_palette_largage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_poste_commandement": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_poste_observation": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_projecteur_campagne": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_rack_obus": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_reservoir_souple": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_robot_demineur": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_sac_parachute": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_sac_radio": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t5_table_operations": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_armoire_cles": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_armoire_forte": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_baie_serveurs": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_boite_noire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_brouilleur": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_cage_munitions": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_caisse_labo": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_caisse_lingots": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_caisse_missiles": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_caisse_prototype": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_caisse_scellee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_caisson_plomb": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_capsule_echantillons": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_casier_rouge_18": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_casier_rouge_27": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_casier_rouge_9": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_chariot_fonds": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_chariot_urgence": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_coffre_code": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_coffre_fort_grand": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_coffre_munitions_blinde": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_coffre_mural": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_coffre_sol": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_coffres_banque": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_conteneur_securise": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_dewar_azote": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_distributeur_billets": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_frigo_labo": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_fut_biologique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_loot_crash_6": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_loot_militaire_12": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_loot_militaire_22": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_loot_militaire_23": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_loot_militaire_24": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_loot_militaire_26": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_loot_militaire_27": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_loot_militaire_29": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_loot_militaire_7": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_malle_bijoux": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_mallette_ouverte": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_poste_securite": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_pupitre_lancement": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_ratelier_mural": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_station_satellite": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_terminal_biometrique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_valise_diplomatique": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_valise_drone": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_valise_fonds": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t6_vitrine_arme": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t7_capsule": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t7_coffre_armes": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t7_coffre_fort": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t7_conteneur_heraliz": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t7_largage": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t7_mallette": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:t7_reliquaire": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_ambulance": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_bus_bleu": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_bus_jaune": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_bus_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_bus_vert": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_camion_citerne_orange": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_camion_citerne_vert": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_camion_citerne_violet": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_camionnette_jaune": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_camionnette_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_camionnette_verte": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_char_t_34_detruit": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_moto": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_pick_up": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_1_gris": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_1_orange": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_1_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_1_vert": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_2_gris": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_2_jaune": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_2_orange": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_2_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_2_vert": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_3_gris": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_3_jaune": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_3_orange": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_3_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_tracteur_3_vert": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_voiture_civile_1_jaune": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_voiture_civile_1_orange": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_voiture_civile_1_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_voiture_civile_1_verte": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_voiture_civile_5_bleue": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_voiture_civile_5_jaune": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_voiture_civile_5_orange": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_voiture_civile_5_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_loot:vehicules_voiture_de_police": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_quetes:recycleur": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_quetes:recycleur_carte": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"marche": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_quetes:recycleur_carte_partie": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_quetes:recycleur_partie": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:affiche": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:ampoule_fil": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:applique_laiton": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:atm": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:bache_bleue": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:baril_feu": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:bataille_navale": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:beton_bunker": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:beton_tache": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:blackjack": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:blindage": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:botte_paille": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:briques_sales": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:cabane_carton": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:caddie": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:caisse": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:canape_chesterfield": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:canape_defonce": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:carton": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:casiers_coffres": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:chaise_jardin": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:course": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:crash": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:damier_marbre": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:ecran_jackpot": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:enduit_creme": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:enseigne_casino": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:fauteuil_club": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:fleche_neon": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:graffiti_caisse": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:graffiti_vip": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:grillage": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:juke_box": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:la_niche": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:lambris": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:lampe_banquier": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:lampe_grillagee": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:lingots": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:lustre": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:machine_part": {
+"p": {
+"dx": [
+"3",
+"0",
+"1",
+"2",
+"4",
+"5",
+"6"
+],
+"dy": [
+"0",
+"1",
+"2",
+"3"
+],
+"dz": [
+"3",
+"0",
+"1",
+"2",
+"4",
+"5",
+"6"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:marbre_noir": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:matelas": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:mines": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:moquette_casino": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:neon_mural": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:neon_plafond": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"flicker": [
+"0"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:palettes": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:palmier_pot": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:pancarte_carton": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:panneau_ouvert": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:parpaing": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:parpaing_tague": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:parquet_use": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:pierre_feuille_ciseaux": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:plinko": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:pneus": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:porte_coffre": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:portes_olympe": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:poteau_chaine": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:potelet_velours": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:radio_cassette": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:rechaud": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:rotten": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:roulette": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:sacs_poubelle": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:sacs_sable": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:souffle_loup": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:table_whisky": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:tableau_gagnants": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:tableau_parieurs": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:tableau_perdants": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:tabouret_bar": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:tapis_bordeaux": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:tele_crt": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:tole_ondulee": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:tole_rouillee": {
+"p": {},
+"lum": 0,
+"plein": true,
+"opaque": true,
+"dur": true,
+"be": false
+},
+"heralizcasino:touret_table": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"lit": [
+"true",
+"false"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcasino:valise_billets": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:build_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:camo_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:crate_part": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:event_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:gemme_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:largage_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:mere_des_ruines_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:noel_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:porteur_de_peste_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:quete_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:spectacle_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:sticker_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:sujet_n07_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:sylvorn_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:trauma_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heralizcrates:vote_crate": {
+"p": {},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_asphalte": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_asphalte_use": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_trottoir": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_bordure": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_gravier": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_terre": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_pave": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_beton": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_herbe": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_sable": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_sable_tasse": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+},
+"heraliz_decors:couche_roche": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"lum": 0,
+"plein": false,
+"opaque": false,
+"dur": true,
+"be": false
+}
+}

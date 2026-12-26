@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/carrelage_damier"
+   },
+   {
+    "model": "heraliz_decors:block/construction/carrelage_damier_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/carrelage_damier_3"
+   }
+  ]
+ }
+}

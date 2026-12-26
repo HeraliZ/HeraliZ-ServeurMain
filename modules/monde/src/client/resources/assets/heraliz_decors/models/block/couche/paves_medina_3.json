@@ -1,0 +1,6 @@
+{
+ "parent": "heraliz_decors:block/couche/gabarit_3",
+ "textures": {
+  "t": "heraliz_decors:block/paves_medina"
+ }
+}

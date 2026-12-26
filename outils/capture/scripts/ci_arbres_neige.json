@@ -1,0 +1,225 @@
+{
+ "_lisez_moi": [
+  "Neige accrochée dans les arbres : à chaque endroit, les nouveaux arbres puis les anciens. Un cube de neige des anciens doit toujours donner des paquets de neige chez les nouveaux, jamais du vide."
+ ],
+ "depart": 120,
+ "options": {
+  "vue": 8,
+  "largeur": 1920
+ },
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -149.5 98 -1640.5 0 -4"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_cime_15_blocs_nouveaux"
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_cime_15_blocs_anciens"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -149.5 92 -1652.5 0 -8"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_arbre_entier_nouveaux"
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_arbre_entier_anciens"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -140.5 108 -1636.5 40 18"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "regard": [
+    40,
+    18
+   ]
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_cime_dessus_nouveaux"
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_cime_dessus_anciens"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -282.5 83 -2049.5 0 0"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_a_hauteur_de_tete_nouveaux"
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_a_hauteur_de_tete_anciens"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -274.5 84 -2040.5 90 0"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "regard": [
+    90,
+    0
+   ]
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_a_hauteur_de_tete_2_nouveaux"
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_a_hauteur_de_tete_2_anciens"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -160.5 82 -1660.5 20 0"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "regard": [
+    20,
+    0
+   ]
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_foret_de_neige_nouveaux"
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "capture": "n_foret_de_neige_anciens"
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

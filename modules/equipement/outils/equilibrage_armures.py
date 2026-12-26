@@ -78,7 +78,7 @@ ENSEMBLES = OrderedDict([
     ("corbeau", "legendaire"),        # NV20
     ("ours", "legendaire"),           # NV21
     ("nocturne_grand_duc", "legendaire"),  # NV24, casque seul
-    ("mastodonte", "unique"),         # NV22
+    ("mastodonte", "legendaire"),     # NV22 ; unique jusqu'au 24/12 (choix du propriétaire : deux tenues par rareté, commun à légendaire)
     ("titan", "unique"),              # NV23
 ])
 

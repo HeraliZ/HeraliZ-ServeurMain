@@ -41,13 +41,6 @@
     ],
     "subtitle": "subtitles.heralizcrates.crate.place"
   },
-  "crate.ambient": {
-    "sounds": [
-      "heralizcrates:crate/ambient1",
-      "heralizcrates:crate/ambient2"
-    ],
-    "subtitle": "subtitles.heralizcrates.crate.ambient"
-  },
   "roll.start": {
     "sounds": [
       "heralizcrates:roll/start"
@@ -142,12 +135,6 @@
       "heralizcrates:theme/book"
     ],
     "subtitle": "subtitles.heralizcrates.theme.book"
-  },
-  "theme.cosmic": {
-    "sounds": [
-      "heralizcrates:theme/cosmic"
-    ],
-    "subtitle": "subtitles.heralizcrates.theme.cosmic"
   },
   "theme.firework": {
     "sounds": [
@@ -369,20 +356,6 @@
       "heralizcrates:fx/can_rattle"
     ],
     "subtitle": "subtitles.heralizcrates.fx.can_rattle"
-  },
-  "fx.servo": {
-    "sounds": [
-      "heralizcrates:fx/servo"
-    ],
-    "subtitle": "subtitles.heralizcrates.fx.servo"
-  },
-  "fx.blade": {
-    "sounds": [
-      "heralizcrates:fx/blade1",
-      "heralizcrates:fx/blade2",
-      "heralizcrates:fx/blade3"
-    ],
-    "subtitle": "subtitles.heralizcrates.fx.blade"
   },
   "theme.gem_reform": {
     "sounds": [

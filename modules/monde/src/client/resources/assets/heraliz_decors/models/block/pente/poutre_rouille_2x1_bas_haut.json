@@ -1,0 +1,14 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/pente/poutre8_2x1_bas_haut.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "t": "heraliz_decors:block/construction/poutre_rouille",
+  "particle": "heraliz_decors:block/construction/poutre_rouille"
+ }
+}

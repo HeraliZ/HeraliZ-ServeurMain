@@ -47,10 +47,16 @@ public final class GhostMesh {
         double ay = o.getY() + key.baseY() / 16.0;
         double az = o.getZ() + key.anchor().toZ() / 16.0;
         pose.pushPose();
-        pose.translate(ax - camera.x, ay - camera.y, az - camera.z);
+        // un rien plus haut que le terrain entaillé, au ras de son plancher : sinon les deux dessus scintillent
+        pose.translate(ax - camera.x, ay - camera.y + (key.kind().isFoundation() ? 0.006 : 0.0), az - camera.z);
         Matrix4f m = pose.last().pose();
         Matrix3f nm = pose.last().normal();
         if (buffers instanceof MultiBufferSource.BufferSource bs) {
+            if (key.kind().isFoundation()) {
+                // HeraliZ (24/12) : une fondation peut entailler le terrain ; ce qu'il en cache se voit au travers, plus pâle
+                emit(bs.getBuffer(Types.CACHE), m, nm, mesh, r, g, b, a * 0.55f);
+                bs.endBatch(Types.CACHE);
+            }
             emit(bs.getBuffer(Types.DEPTH), m, nm, mesh, r, g, b, a);
             bs.endBatch(Types.DEPTH);
             emit(bs.getBuffer(Types.COLOR), m, nm, mesh, r, g, b, a);
@@ -94,6 +100,16 @@ public final class GhostMesh {
                 .setLightmapState(LIGHTMAP)
                 .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                 .setDepthTestState(LEQUAL_DEPTH_TEST)
+                .setWriteMaskState(COLOR_WRITE)
+                .setCullState(CULL)
+                .createCompositeState(false));
+        static final RenderType CACHE = create("crac_ghost_cache", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 4096, false, false,
+            CompositeState.builder()
+                .setShaderState(RENDERTYPE_TRANSLUCENT_SHADER)
+                .setTextureState(BLOCK_SHEET_MIPPED)
+                .setLightmapState(LIGHTMAP)
+                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .setDepthTestState(new DepthTestStateShard(">", org.lwjgl.opengl.GL11.GL_GREATER))
                 .setWriteMaskState(COLOR_WRITE)
                 .setCullState(CULL)
                 .createCompositeState(false));

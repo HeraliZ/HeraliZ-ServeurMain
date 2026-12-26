@@ -32,7 +32,7 @@ public final class Ui {
     /** DM Sans Medium (texte courant), Bold (titres, boutons), Medium petit corps (legendes). */
     public static final ResourceLocation FONT = new ResourceLocation("heraliz_tactique", "ui"), BOLD = new ResourceLocation("heraliz_tactique", "ui_bold"), SMALL = new ResourceLocation("heraliz_tactique", "ui_small");
 
-    public static final int TEXT = 0xECEEF2, MUTED = 0x8F95A0, FAINT = 0x5A5F69, DANGER = 0xFF6B6B, OK = 0x5FD08A;
+    public static final int TEXT = 0xECEEF2, MUTED = 0xA3A9B5, FAINT = 0x7E8591, DANGER = 0xFF6B6B, OK = 0x5FD08A;
     public static final int ACCENT_NEUTRE = 0x6FA8FF, OR = 0xE8C36A, AMBRE = 0xE8B34A;
     /** Fond des panneaux verre et son opacite. */
     public static final int VERRE = 0x0D0F14, VERRE_ALPHA = 200;
@@ -527,5 +527,32 @@ public final class Ui {
     /** Un texte d'opacite {@code alpha} peut-il etre dessine ? (sous 4, Minecraft le dessinerait opaque) */
     public static boolean lisible(int alpha) {
         return alpha >= 4;
+    }
+
+    // ------------------------------------------------------------------ en-tete commun (charte du 23/12)
+    /** Titre d'ecran : DM Sans gras 14, une seule police (celle du noyau) pour tous nos mods. */
+    public static final ResourceLocation TITRE = new ResourceLocation("heraliz_noyau", "ui_titre");
+    /** Cote de la croix de fermeture, en unites d'interface. */
+    public static final int CROIX = 14;
+
+    /** Titre d'un ecran : meme police, meme taille, meme couleur partout. */
+    public static void titre(GuiGraphics g, Font font, String texte, int x, int y) {
+        g.drawString(font, lit(texte, TITRE), x, y, argb(TEXT, 255), false);
+    }
+
+    /** Croix de fermeture ({@link #CROIX} de cote), la meme partout ; s'eclaire au survol. */
+    public static void croix(GuiGraphics g, Font font, int x, int y, boolean survol) {
+        soft(g, x, y, CROIX, CROIX, argb(0xFFFFFF, survol ? 30 : 10));
+        softOutline(g, x + 1, y + 1, CROIX - 2, CROIX - 2, argb(0xFFFFFF, survol ? 130 : 40));
+        Component c = lit("\u00D7", TITRE);
+        g.pose().pushPose();
+        g.pose().translate(x + CROIX / 2f - 3.11f, y + CROIX / 2f - 6.55f, 0);
+        g.drawString(font, c, 0, 0, argb(survol ? 0xFFFFFF : MUTED, 255), false);
+        g.pose().popPose();
+    }
+
+    /** La souris est-elle sur la croix posee en (x, y) ? Un pixel de marge : facile a viser. */
+    public static boolean surCroix(double mx, double my, int x, int y) {
+        return mx >= x - 1 && mx < x + CROIX + 1 && my >= y - 1 && my < y + CROIX + 1;
     }
 }

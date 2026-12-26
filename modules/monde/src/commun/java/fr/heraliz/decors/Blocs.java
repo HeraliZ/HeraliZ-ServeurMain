@@ -172,6 +172,8 @@ public final class Blocs {
 
     // ------------------------------------------------------------------ garde-corps en métal (1.10.0) : 1 à 4 côtés par bloc
     public static final RegistryObject<Block> GARDE_CORPS = bloc("garde_corps", () -> new fr.heraliz.decors.bloc.GardeCorps(grillage()));
+    /** Le même en métal gris propre, sans rouille (nouvelle carte : bunkers, tour, base arctique). */
+    public static final RegistryObject<Block> GARDE_CORPS_GRIS = bloc("garde_corps_gris", () -> new fr.heraliz.decors.bloc.GardeCorps(grillage()));
 
     // ------------------------------------------------------------------ mobilier de prison (1.11.0) : modèles par outils/prison.py
     public static final RegistryObject<Block> TOILETTES_SALES = bloc("toilettes_sales", () -> new Deco.Oriente(meuble(SoundType.STONE),
@@ -794,6 +796,17 @@ public final class Blocs {
     // ------------------------------------------------------------------ blocs maison : désert (Mirage) et base arctique (1.5.0)
     static {
         BlocsMaison.enregistrer();
+        BlocsCouches.enregistrer();          // couches de sol de la nouvelle carte (routes et terrain en pente douce)
+        BlocsConstruction.enregistrer();     // toits, façades, intérieurs et sols envahis de la nouvelle île
+    }
+
+    // ------------------------------------------------------------------ mobilier de la nouvelle île (24/12)
+    static {
+        BlocsMeubles.enregistrer();
+        BlocsPente.enregistrer();            // poutres, treillis, câbles et croix en pente
+        BlocsMeubles2.enregistrer();        // deuxième série : maison, bureau et école, hôpital et labo, magasin et église
+        BlocsMeubles3.enregistrer();         // meubles militaires, d'atelier et de soins (à fouiller aussi : heraliz_loot)
+        BlocsRue2.enregistrer();             // objets d'extérieur : industrie, port, jardins, camps, grand froid
     }
 
     private Blocs() {}

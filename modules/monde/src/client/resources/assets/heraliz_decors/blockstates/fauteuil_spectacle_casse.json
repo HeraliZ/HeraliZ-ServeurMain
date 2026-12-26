@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles2/fauteuil_spectacle_casse"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles2/fauteuil_spectacle_casse",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles2/fauteuil_spectacle_casse",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles2/fauteuil_spectacle_casse",
+   "y": 270
+  }
+ }
+}

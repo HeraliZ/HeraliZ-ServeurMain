@@ -34,6 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * </ol>
  * Coordonnées de texture, couleurs cuites et normales des coins ne changent jamais ; le verre n'est jamais touché.
  * Données : {@code conteneurs_lod.txt}, écrit par l'outil, jamais à la main.
+ * <p>
+ * Vu de loin, un conteneur n'est plus dessiné avec ce maillage mais avec sa photo (24/12, {@code fr.heraliz.noyau.client.leger}).
  */
 public final class Allegement {
     private Allegement() {

@@ -246,7 +246,6 @@ public final class PosMapCache {
       FAILED.clear();
       PosMap.libererPartagees();
       CamoRenderType.clear();
-      CamoFx.clearCache();
       BagCamo.clear();
       IconesArmes.vider();
       IconesPack.vider();

@@ -1,0 +1,172 @@
+{
+ "variants": {
+  "niveau=1": [
+   {
+    "model": "heraliz_decors:block/couche/trottoir_1",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_1_2",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_1_3",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_1_4"
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_1_5",
+    "weight": 2
+   }
+  ],
+  "niveau=2": [
+   {
+    "model": "heraliz_decors:block/couche/trottoir_2",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_2_2",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_2_3",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_2_4"
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_2_5",
+    "weight": 2
+   }
+  ],
+  "niveau=3": [
+   {
+    "model": "heraliz_decors:block/couche/trottoir_3",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_3_2",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_3_3",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_3_4"
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_3_5",
+    "weight": 2
+   }
+  ],
+  "niveau=4": [
+   {
+    "model": "heraliz_decors:block/couche/trottoir_4",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_4_2",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_4_3",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_4_4"
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_4_5",
+    "weight": 2
+   }
+  ],
+  "niveau=5": [
+   {
+    "model": "heraliz_decors:block/couche/trottoir_5",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_5_2",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_5_3",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_5_4"
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_5_5",
+    "weight": 2
+   }
+  ],
+  "niveau=6": [
+   {
+    "model": "heraliz_decors:block/couche/trottoir_6",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_6_2",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_6_3",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_6_4"
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_6_5",
+    "weight": 2
+   }
+  ],
+  "niveau=7": [
+   {
+    "model": "heraliz_decors:block/couche/trottoir_7",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_7_2",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_7_3",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_7_4"
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_7_5",
+    "weight": 2
+   }
+  ],
+  "niveau=8": [
+   {
+    "model": "heraliz_decors:block/couche/trottoir_8",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_8_2",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_8_3",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_8_4"
+   },
+   {
+    "model": "heraliz_decors:block/couche/trottoir_8_5",
+    "weight": 2
+   }
+  ]
+ }
+}

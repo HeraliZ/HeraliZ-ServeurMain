@@ -1,9 +1,15 @@
 package fr.heraliz.ping.client;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import fr.heraliz.noyau.client.kit.Anim;
+import fr.heraliz.noyau.client.kit.Formes;
+import fr.heraliz.noyau.client.kit.Palette;
+import fr.heraliz.noyau.client.kit.PoliceHud;
+import fr.heraliz.noyau.client.kit.TexteHud;
+import fr.heraliz.noyau.client.kit.ToucheHud;
 import fr.heraliz.ping.PingConfig;
 import fr.heraliz.ping.PingType;
 import fr.heraliz.ping.client.gui.kit.Echelle;
-import fr.heraliz.ping.client.gui.kit.HzButton;
 import fr.heraliz.ping.client.gui.kit.SonsUi;
 import fr.heraliz.ping.client.gui.kit.Ui;
 import fr.heraliz.ping.client.hud.Atlas;
@@ -12,28 +18,38 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraftforge.common.ForgeConfigSpec;
+import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
-import java.util.List;
-import java.util.Locale;
 
 /**
- * Reglages des pings, au style des ecrans de clan (verre, DM Sans, capitales espacees, canevas 640 x 360) : volume du
- * son, taille des marqueurs, pseudo des auteurs, fleches au bord de l'ecran, nombre de pings affiches ; legende des 6
- * types et rappel de la touche. Ouvert depuis la liste des mods (Config) ou par la touche « Reglages des pings ».
- * Chaque changement s'applique tout de suite ; le fichier est ecrit a la fermeture.
- * <p>18/11 (moins de texte, demande du proprietaire) : plus de sous-titre (titre et croix centres dans l'en-tete) ; le
- * rappel de la touche n'est plus que « Touche : X ».
+ * Reglages des pings, au style des ecrans de clan (verre, DM Sans, canevas 640 x 360) : volume du son, taille des marqueurs,
+ * pseudo des auteurs, fleches au bord de l'ecran, nombre de pings affiches ; les 6 types dessous. Ouvert depuis la liste des
+ * mods (Config) ou par la touche « Reglages des pings ». Chaque changement s'applique tout de suite ; le fichier est ecrit a
+ * la fermeture.
+ * <p>23/12 (charte des interfaces) : titre et croix communs, la touche des pings dessinee a cote du titre, curseurs a glisser
+ * (avant : boutons - et +) et interrupteurs comme dans les reglages de la voix ; plus de bouton « Termine » (la croix ou Echap).
  */
 public final class EcranReglages extends Screen {
-    private static final int PL = 360, PH = 270, LIGNE = 24;
-    /** Haut du titre et de la croix : centrés dans l'en-tête (filet à 42), sans sous-titre depuis le 18/11. */
-    private static final int CROIX_Y = 17;
+    private static final int L = 344, M = 16, LIGNES_Y = 38, LIGNE = 22, PAS = 24, LEGENDE_Y = 170, H = 214;
+    /** Commandes : a droite de chaque ligne ; place de la valeur a droite d'un curseur. */
+    private static final int COMMANDE_L = 150, VALEUR_L = 38;
+    private static final int BLEU = 0x3E7EE6, BLEU_CLAIR = 0xA9C7FF;
+    private static final String[] CLES = {"volume", "taille", "noms", "fleches", "max"};
+    private static final int NOMS = 2, FLECHES = 3;
+
     @Nullable
     private final Screen parent;
+    private final TexteHud[] types = new TexteHud[PingType.nombre()];
+    private final TexteHud[] choix = {new TexteHud(PoliceHud.TEXTE), new TexteHud(PoliceHud.TEXTE)};
+    private final ToucheHud touche = new ToucheHud(PingTouches.PING);
+    private final Anim.Horloge horloge = new Anim.Horloge();
     private int px, py;
+    /** Curseur tenu par la souris (-1 : aucun) ; place du bouton de l'interrupteur (0 a 1, il glisse). */
+    private int tenu = -1;
+    private float bascule = -1f;
 
     public EcranReglages(@Nullable Screen parent) {
         super(Component.translatable("heraliz_ping.reglages.titre"));
@@ -43,136 +59,187 @@ public final class EcranReglages extends Screen {
     @Override
     protected void init() {
         Echelle.forcer(this);
-        px = (width - PL) / 2;
-        py = (height - PH) / 2;
-        int accent = Ui.accent();
-        int y = py + 52;
-        pas(y, PingConfig.VOLUME, 10, accent);
-        y += LIGNE;
-        pas(y, PingConfig.TAILLE, 10, accent);
-        y += LIGNE;
-        bascule(y, PingConfig.NOMS_TOUJOURS, "heraliz_ping.reglages.noms.toujours", "heraliz_ping.reglages.noms.besoin", accent);
-        y += LIGNE;
-        bascule(y, PingConfig.FLECHES, "heraliz_ping.oui", "heraliz_ping.non", accent);
-        y += LIGNE;
-        pas(y, PingConfig.MAX_VISIBLES, 2, accent);
-        addRenderableWidget(new HzButton(px + PL - 16 - 96, py + PH - 30, 96, 18, Component.translatable("heraliz_ping.reglages.termine"), accent,
-                this::onClose).look(HzButton.Look.PRIMARY));
+        px = (width - L) / 2;
+        py = (height - H) / 2;
+        for (PingType t : PingType.values()) {
+            if (types[t.ordinal()] == null) types[t.ordinal()] = new TexteHud(PoliceHud.MINI_GRAS);
+            types[t.ordinal()].texte(I18n.get(t.cle()));
+        }
+        choix[0].texte(I18n.get("heraliz_ping.reglages.noms.besoin"));
+        choix[1].texte(I18n.get("heraliz_ping.reglages.noms.toujours"));
     }
 
-    /** Valeur entiere avec [-] et [+] a droite de la ligne. */
-    private void pas(int y, ForgeConfigSpec.IntValue v, int pas, int accent) {
-        int xd = px + PL - 16;
-        addRenderableWidget(new HzButton(xd - 18, y, 18, 16, Component.literal("+"), accent, () -> regler(v, pas)));
-        addRenderableWidget(new HzButton(xd - 18 - 52 - 18, y, 18, 16, Component.literal("-"), accent, () -> regler(v, -pas)));
+    // ------------------------------------------------------------------------------------------------ valeurs
+
+    private static ForgeConfigSpec.IntValue valeur(int i) {
+        return i == 0 ? PingConfig.VOLUME : i == 1 ? PingConfig.TAILLE : PingConfig.MAX_VISIBLES;
     }
 
-    private void regler(ForgeConfigSpec.IntValue v, int delta) {
-        int min = v == PingConfig.VOLUME ? 0 : v == PingConfig.TAILLE ? 50 : 4;
-        int max = v == PingConfig.VOLUME ? 100 : v == PingConfig.TAILLE ? 160 : 32;
-        v.set(Math.max(min, Math.min(max, v.get() + delta)));
+    private static int min(int i) {
+        return i == 0 ? 0 : i == 1 ? 50 : 4;
     }
 
-    /** Interrupteur : un bouton dont le libelle est l'etat courant (assez large pour le russe). */
-    private void bascule(int y, ForgeConfigSpec.BooleanValue v, String cleOui, String cleNon, int accent) {
-        int l = 128;
-        HzButton[] b = new HzButton[1];
-        b[0] = new HzButton(px + PL - 16 - l, y, l, 16, Component.translatable(v.get() ? cleOui : cleNon), accent, () -> {
-            v.set(!v.get());
-            b[0].setMessage(Component.translatable(v.get() ? cleOui : cleNon));
-        });
-        addRenderableWidget(b[0]);
+    private static int max(int i) {
+        return i == 0 ? 100 : i == 1 ? 160 : 32;
     }
+
+    private static int cran(int i) {
+        return i == 4 ? 2 : 5;
+    }
+
+    private int ligneY(int i) {
+        return py + LIGNES_Y + i * PAS;
+    }
+
+    private int commandeX() {
+        return px + L - M - 8 - COMMANDE_L;
+    }
+
+    private void regler(int i, double mx) {
+        float t = Mth.clamp((float) (mx - commandeX()) / (COMMANDE_L - VALEUR_L), 0f, 1f);
+        int v = min(i) + Math.round(t * (max(i) - min(i)) / cran(i)) * cran(i);
+        valeur(i).set(Mth.clamp(v, min(i), max(i)));
+    }
+
+    // ------------------------------------------------------------------------------------------------ dessin
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
+    public void render(GuiGraphics g, int mx, int my, float pt) {
+        float dt = horloge.dt();
         Ui.fond(g, width, height);
-        Ui.glass(g, px, py, PL, PH);
-        int accent = Ui.accent();
-        Ui.spaced(g, font, I18n.get("heraliz_ping.reglages.titre"), Ui.BOLD, px + 16, py + CROIX_Y, Ui.argb(Ui.TEXT, 255), 1.6f);
-        g.fill(px + 16, py + 42, px + 16 + 26, py + 43, Ui.argb(accent, 230));
-        Ui.hairline(g, px + 44, px + PL - 16, py + 42, 0xFFFFFF, 36, false, true);
-        String[] cles = {"volume", "taille", "noms", "fleches", "max"};
-        int y = py + 52;
-        for (int i = 0; i < cles.length; i++) {
-            g.drawString(font, Ui.tr(Ui.FONT, "heraliz_ping.reglages." + cles[i]), px + 16, y + 4, Ui.argb(Ui.TEXT, 235), false);
-            String valeur = switch (i) {
-                case 0 -> PingConfig.VOLUME.get() + " %";
-                case 1 -> PingConfig.TAILLE.get() + " %";
-                case 4 -> String.valueOf(PingConfig.MAX_VISIBLES.get());
-                default -> null;
-            };
-            if (valeur != null) Ui.centered(g, font, Ui.lit(valeur, Ui.BOLD), px + PL - 16 - 18 - 26, y + 4, Ui.argb(Ui.TEXT, 255));
-            if (i < cles.length - 1) Ui.hairline(g, px + 16, px + PL - 16, y + LIGNE - 4, 0xFFFFFF, 14, false, false);
-            y += LIGNE;
+        Ui.glass(g, px, py, L, H, 214);
+        String titre = title.getString();
+        Ui.titre(g, font, titre, px + M, py + 9);
+        Ui.croix(g, font, px + L - 8 - Ui.CROIX, py + 8, Ui.surCroix(mx, my, px + L - 8 - Ui.CROIX, py + 8));
+        VertexConsumer vc = Formes.tampon(g);
+        Matrix4f m = g.pose().last().pose();
+        float e = Formes.pixel(), xt = px + M + font.width(Ui.lit(titre, Ui.TITRE)) + 10;
+        touche.maj().fond(vc, m, xt, py + 15f, 0f, 0, 1f);
+        Formes.rect(vc, m, px + M, py + 28, px + L - M, py + 28 + e, Palette.argb(0xFFFFFF, 26));
+        for (int i = 0; i < CLES.length; i++) {
+            int y = ligneY(i);
+            Formes.rect(vc, m, px + M, y, px + L - M, y + LIGNE, Palette.argb(0xFFFFFF, sur(mx, my, i) ? 20 : 10));
+            float cy = y + LIGNE / 2f;
+            if (i == NOMS) choix(vc, m, cy, e);
+            else if (i == FLECHES) interrupteur(vc, m, cy, dt, e);
+            else curseur(vc, m, i, cy, e, sur(mx, my, i) && mx >= commandeX() - 6);
         }
-        // legende des 6 types (icones de l'atlas du HUD)
-        int ly = py + 198;
-        Ui.section(g, font, I18n.get("heraliz_ping.reglages.legende"), px + 16, ly - 12, PL - 32);
-        int cases = PingType.nombre(), lc = (PL - 32) / cases;
+        Formes.rect(vc, m, px + M, py + LEGENDE_Y - 8, px + L - M, py + LEGENDE_Y - 8 + e, Palette.argb(0xFFFFFF, 26));
+        g.flush();
+        touche.texte(g, xt, py + 15f, 1f);
+        for (int i = 0; i < CLES.length; i++) {
+            float cy = ligneY(i) + LIGNE / 2f;
+            g.drawString(font, Ui.tr(Ui.FONT, "heraliz_ping.reglages." + CLES[i]), px + M + 9, Math.round(cy - 4.4f), Ui.argb(Ui.TEXT, 255), false);
+            if (i != NOMS && i != FLECHES) {
+                Component v = Ui.lit(valeur(i).get() + (i == 4 ? "" : " %"), Ui.BOLD);
+                Ui.right(g, font, v, px + L - M - 9, cy - 4.4f, Ui.argb(0xFFFFFF, 255));
+            }
+        }
+        boolean toujours = PingConfig.NOMS_TOUJOURS.get();
+        for (int k = 0; k < 2; k++) {
+            choix[k].ajouter(g, commandeX() + COMMANDE_L / 4f * (1 + 2 * k), ligneY(NOMS) + LIGNE / 2f, Palette.argb((k == 1) == toujours ? 0xFFFFFF : Palette.ATTENUE, 255),
+                    TexteHud.CENTRE, false);
+        }
+        legende(g);
+        g.flush();
+        super.render(g, mx, my, pt);
+    }
+
+    private boolean sur(double mx, double my, int i) {
+        return mx >= px + M && mx < px + L - M && my >= ligneY(i) && my < ligneY(i) + LIGNE;
+    }
+
+    private void curseur(VertexConsumer vc, Matrix4f m, int i, float cy, float e, boolean survol) {
+        float x0 = commandeX(), x1 = x0 + COMMANDE_L - VALEUR_L;
+        float x = x0 + (x1 - x0) * Mth.clamp((valeur(i).get() - min(i)) / (float) (max(i) - min(i)), 0f, 1f);
+        Formes.rect(vc, m, x0, cy - 1, x1, cy + 1, Palette.argb(0xFFFFFF, 40));
+        Formes.rect(vc, m, x0, cy - 1, x, cy + 1, Palette.argb(BLEU, 255));
+        Formes.disque(vc, m, x, cy, survol || tenu == i ? 5.4f : 5f, Palette.argb(BLEU, 255), e);
+        Formes.disque(vc, m, x, cy, 3.4f, 0xFFFFFFFF, e);
+    }
+
+    /** « Au besoin » ou « Toujours », cote a cote. */
+    private void choix(VertexConsumer vc, Matrix4f m, float cy, float e) {
+        boolean toujours = PingConfig.NOMS_TOUJOURS.get();
+        float x = commandeX(), w = COMMANDE_L / 2f - 1.5f;
+        for (int k = 0; k < 2; k++) {
+            float cx = x + k * (w + 3);
+            boolean on = (k == 1) == toujours;
+            Formes.rect(vc, m, cx, cy - 8, cx + w, cy + 8, on ? Palette.argb(BLEU, 160) : Palette.argb(0xFFFFFF, 15));
+            Formes.bord(vc, m, cx, cy - 8, w, 16, e, on ? Palette.argb(BLEU_CLAIR, 235) : Palette.argb(0xFFFFFF, 34));
+        }
+    }
+
+    private void interrupteur(VertexConsumer vc, Matrix4f m, float cy, float dt, float e) {
+        float but = PingConfig.FLECHES.get() ? 1f : 0f, w = 24, r = 6, x = px + L - M - 8 - w;
+        bascule = bascule < 0f ? but : Anim.lisser(bascule, but, dt, 24f);
+        int c = Palette.argb(Ui.mix(0x474C57, BLEU, bascule), 255);
+        Formes.disque(vc, m, x + r, cy, r, c, e);
+        Formes.disque(vc, m, x + w - r, cy, r, c, e);
+        Formes.rect(vc, m, x + r, cy - r, x + w - r, cy + r, c);
+        Formes.disque(vc, m, x + r + bascule * (w - 2 * r), cy, 4, Palette.argb(Ui.mix(0xC4C9D2, 0xFFFFFF, bascule), 255), e);
+    }
+
+    /** Les 6 pings : leur icone (celle du HUD) et leur nom. */
+    private void legende(GuiGraphics g) {
+        int n = PingType.nombre();
+        float lc = (L - 2f * M) / n, cy = py + LEGENDE_Y + 11;
         if (Atlas.pret()) {
+            g.flush();
             Lot.debut(g.pose().last().pose());
             for (PingType t : PingType.values()) {
-                float cx = px + 16 + lc * t.ordinal() + lc / 2f;
-                Lot.carre(Atlas.DISQUE, cx, ly + 9, 9, Lot.argb(Ui.VERRE, 0.9f));
-                Lot.carre(Atlas.ANNEAU, cx, ly + 9, 9, Lot.argb(t.couleur, 1f));
-                Lot.carre(Atlas.ICONES[t.ordinal()], cx, ly + 9, 5.4f, Lot.argb(t.couleur, 1f));
+                float cx = px + M + lc * (t.ordinal() + 0.5f);
+                Lot.carre(Atlas.DISQUE, cx, cy, 9, Lot.argb(Ui.VERRE, 0.9f));
+                Lot.carre(Atlas.ANNEAU, cx, cy, 9, Lot.argb(t.couleur, 1f));
+                Lot.carre(Atlas.ICONES[t.ordinal()], cx, cy, 5.4f, Lot.argb(t.couleur, 1f));
             }
             Lot.fin();
         }
         for (PingType t : PingType.values()) {
-            float cx = px + 16 + lc * t.ordinal() + lc / 2f;
-            String nom = I18n.get(t.cle()).toUpperCase(Locale.ROOT);
-            int couleur = Ui.argb(Ui.mix(t.couleur, 0xFFFFFF, 0.35f), 255);
-            int coupure = nom.indexOf(' ');
-            if (Ui.spacedWidth(font, nom, Ui.SMALL, 0.5f) > lc - 2 && coupure > 0) {
-                // trop large pour sa case : deux lignes (coupure a l'espace le plus central)
-                for (int k = coupure; k >= 0; k = nom.indexOf(' ', k + 1)) {
-                    if (Math.abs(2 * k - nom.length()) < Math.abs(2 * coupure - nom.length())) coupure = k;
-                }
-                legende(g, nom.substring(0, coupure), cx, ly + 22, lc, couleur);
-                legende(g, nom.substring(coupure + 1), cx, ly + 31, lc, couleur);
-            } else {
-                legende(g, nom, cx, ly + 22, lc, couleur);
-            }
+            types[t.ordinal()].ajouter(g, px + M + lc * (t.ordinal() + 0.5f), cy + 16, Ui.argb(Ui.mix(t.couleur, 0xFFFFFF, 0.4f), 255), TexteHud.CENTRE, false);
         }
-        // rappel de la touche : sur deux lignes au plus, jamais sous le bouton Terminer
-        Component touche = PingTouches.PING.getTranslatedKeyMessage();
-        List<FormattedCharSequence> lignes = font.split(Ui.tr(Ui.SMALL, "heraliz_ping.reglages.touche", touche.getString()), PL - 32 - 96 - 8);
-        int ry = lignes.size() > 1 ? py + PH - 30 : py + PH - 24;
-        for (int i = 0; i < Math.min(2, lignes.size()); i++) {
-            g.drawString(font, lignes.get(i), px + 16, ry + 9 * i, Ui.argb(Ui.MUTED, 255), false);
-        }
-        croix(g, px + PL - 16 - 7, py + CROIX_Y, mouseX, mouseY);
-        super.render(g, mouseX, mouseY, pt);
     }
 
-    /** Nom d'un type sous son icone : espacement retire puis « … » s'il deborde de sa case. */
-    private void legende(GuiGraphics g, String s, float cx, int y, int lc, int couleur) {
-        float esp = Ui.spacedWidth(font, s, Ui.SMALL, 0.5f) > lc - 2 ? 0f : 0.5f;
-        if (Ui.spacedWidth(font, s, Ui.SMALL, esp) > lc - 2) s = Ui.ellipsis(font, s, Ui.SMALL, lc - 2);
-        Ui.spacedCentered(g, font, s, Ui.SMALL, cx, y, couleur, esp);
-    }
-
-    /** Croix de fermeture en haut a droite (comme les ecrans de l'usure et de la voix) ; vrai si la souris est dessus. */
-    private static boolean croix(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
-        boolean over = mouseX >= x - 3 && mouseY >= y - 3 && mouseX < x + 10 && mouseY < y + 10;
-        int c = Ui.argb(over ? Ui.TEXT : Ui.MUTED, 255);
-        for (int i = 0; i < 7; i++) {
-            g.fill(x + i, y + i, x + i + 1, y + i + 1, c);
-            g.fill(x + 6 - i, y + i, x + 7 - i, y + i + 1, c);
-        }
-        return over;
-    }
+    // ------------------------------------------------------------------------------------------------ souris
 
     @Override
     public boolean mouseClicked(double mx, double my, int bouton) {
-        int x = px + PL - 16 - 7, y = py + CROIX_Y;
-        if (bouton == 0 && mx >= x - 3 && my >= y - 3 && mx < x + 10 && my < y + 10) {
+        if (bouton != 0) return super.mouseClicked(mx, my, bouton);
+        if (Ui.surCroix(mx, my, px + L - 8 - Ui.CROIX, py + 8)) {
+            SonsUi.clic(0.6F);
             onClose();
             return true;
         }
+        for (int i = 0; i < CLES.length; i++) {
+            if (!sur(mx, my, i)) continue;
+            if (i == FLECHES) {
+                PingConfig.FLECHES.set(!PingConfig.FLECHES.get());
+                SonsUi.clic(0.6F);
+            } else if (mx >= commandeX() - 6) {
+                if (i == NOMS) {
+                    PingConfig.NOMS_TOUJOURS.set(mx >= commandeX() + COMMANDE_L / 2.0);
+                    SonsUi.clic(0.6F);
+                } else {
+                    tenu = i;
+                    regler(i, mx);
+                }
+            }
+            return true;
+        }
         return super.mouseClicked(mx, my, bouton);
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int bouton, double dx, double dy) {
+        if (tenu < 0) return super.mouseDragged(mx, my, bouton, dx, dy);
+        regler(tenu, mx);
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int bouton) {
+        tenu = -1;
+        return super.mouseReleased(mx, my, bouton);
     }
 
     @Override

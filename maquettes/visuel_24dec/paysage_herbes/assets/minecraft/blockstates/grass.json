@@ -1,0 +1,83 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heralisz_utils:block/herbe/touffe_1",
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/touffe_1",
+    "y": 180,
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/clairsemee_1",
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/dense_1",
+    "y": 90,
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/touffe_2"
+   },
+   {
+    "model": "heralisz_utils:block/herbe/touffe_2",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/herbe/clairsemee_2",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/herbe/dense_2",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/herbe/touffe_3",
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/touffe_3",
+    "y": 180,
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/clairsemee_3",
+    "y": 180,
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/dense_3",
+    "y": 270,
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/touffe_4",
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/touffe_4",
+    "y": 180,
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/clairsemee_4",
+    "y": 270,
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/dense_4",
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/herbe/fleurs_1"
+   },
+   {
+    "model": "heralisz_utils:block/herbe/fleurs_1",
+    "y": 90
+   }
+  ]
+ }
+}

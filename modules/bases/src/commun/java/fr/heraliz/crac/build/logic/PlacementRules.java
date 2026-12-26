@@ -44,8 +44,11 @@ public final class PlacementRules {
         UNSTABLE("crac.rule.unstable"),
         TWO_BUILDINGS("crac.rule.two_buildings"),
         OBSTRUCTED("crac.rule.obstructed"),
+        TREE("crac.rule.tree"),
+        ROCK("crac.rule.rock"),
         NO_GROUND("crac.rule.no_ground"),
         ENTITY("crac.rule.entity"),
+        SELF("crac.rule.self"),
         OTHER_BUILDING("crac.rule.other_building");
 
         /** Translation key of the verdict (assets/crac/lang), shown through {@link fr.heraliz.crac.heraliz.Txt#c}. */
@@ -96,11 +99,17 @@ public final class PlacementRules {
 
     /**
      * Outcome of a check. On success {@code blocks} lists the absolute blocks to write (terrain-covered wall halves are
-     * left out; the piece persists this list) and {@code skirt} the foundation skirt depths per column.
+     * left out; the piece persists this list) and {@code skirt} the foundation skirt depths per column. {@code solidite} :
+     * centièmes de pour cent ({@link Piece#solidite}).
      */
-    public record Plan(Result result, long buildingId, int stability, byte[] skirt, List<BlockPos> blocks) {
+    public record Plan(Result result, long buildingId, int solidite, byte[] skirt, List<BlockPos> blocks) {
         public boolean ok() {
             return this.result == Result.OK;
+        }
+
+        /** Stability the player reads, 0 to 100. */
+        public int stability() {
+            return Stability.affichee(this.solidite);
         }
 
         static Plan fail(Result r) {
@@ -139,7 +148,7 @@ public final class PlacementRules {
                 // that it can take the Claim Block
                 return Plan.fail(Result.OFF_GRID);
             }
-            stability = Stability.MAX;
+            stability = Stability.PLEINE;
         } else {
             List<Supports.Support> supports = Supports.of(view, key);
             if (supports.isEmpty()) {
@@ -180,7 +189,7 @@ public final class PlacementRules {
         }
 
         // 3. stability
-        if (!kind.isFoundation() && stability < params.minToPlace()) {
+        if (!kind.isFoundation() && !params.tient(stability)) {
             return Plan.fail(Result.UNSTABLE);
         }
 
@@ -196,8 +205,8 @@ public final class PlacementRules {
                     if (!compatibleStructure(view, env, slab, buildingId)) {
                         return Plan.fail(Result.OTHER_BUILDING);
                     }
-                } else if (!env.isFree(slab)) {
-                    return Plan.fail(Result.OBSTRUCTED);
+                } else if (!env.isFree(slab) && !entaille(env, key, slab)) {
+                    return Plan.fail(cause(env, key, slab, Result.OBSTRUCTED));
                 }
                 int depth = 0;
                 BlockPos p = slab.below();
@@ -206,7 +215,7 @@ public final class PlacementRules {
                     p = p.below();
                 }
                 if (depth > maxSkirt || !env.isGround(p)) {
-                    return Plan.fail(Result.NO_GROUND);
+                    return Plan.fail(depth > maxSkirt ? Result.NO_GROUND : env.isTree(p) ? Result.TREE : env.isRock(p) ? Result.ROCK : Result.NO_GROUND);
                 }
                 skirt[i] = (byte) depth;
             }
@@ -220,8 +229,12 @@ public final class PlacementRules {
                     return Plan.fail(Result.OTHER_BUILDING);
                 }
                 placed.add(pos.asLong());
-            } else if (env.isFree(pos)) {
+            } else if (env.isFree(pos) || entaille(env, key, pos)) {
                 placed.add(pos.asLong());
+            } else if (env.isTree(pos)) {
+                return Plan.fail(Result.TREE);
+            } else if (env.isRock(pos)) {
+                return Plan.fail(Result.ROCK);
             } else if (kind.isWall() && (env.isTerrain(pos) || env.isAdossable(pos))) {
                 terrain.add(pos);
             } else {
@@ -245,13 +258,75 @@ public final class PlacementRules {
             }
         }
 
-        // 5. nobody inside the new collision volume
+        // 5. nobody inside the new collision volume ; le joueur qui pose une fondation sous ses propres pieds monte dessus (HeraliZ, 24/12)
         for (AABB box : worldBoxes(key, reserved)) {
-            if (env.entityIn(box)) {
-                return Plan.fail(Result.ENTITY);
+            if (env.entityIn(box) && !(kind.isFoundation() && env.monte(box, plancher(key)))) {
+                return Plan.fail(env.placeurSeul(box) ? Result.SELF : Result.ENTITY);
             }
         }
         return new Plan(Result.OK, buildingId, stability, skirt, List.copyOf(blocks));
+    }
+
+    /** Hauteur du dessus d'une fondation dans le monde. */
+    public static double plancher(PieceKey key) {
+        return key.origin().getY() + key.baseY() / 16.0;
+    }
+
+    /** Ce qui empêche la dalle de prendre cette case : un tronc ou un rocher, dans la case ou juste au-dessus du sol à entailler, sinon {@code autre}. */
+    private static Result cause(PlacementEnv env, PieceKey key, BlockPos slab, Result autre) {
+        for (int y = slab.getY(); y <= hautDalle(key) + 1; y++) {
+            BlockPos p = new BlockPos(slab.getX(), y, slab.getZ());
+            if (env.isTree(p) || env.isRock(p)) {
+                return env.isTree(p) ? Result.TREE : Result.ROCK;
+            }
+        }
+        return autre;
+    }
+
+    /**
+     * HeraliZ (24/12, « construire simplement ») : la fondation visée, à la hauteur où elle peut se poser. Le terrain naturel qui dépasse dans sa dalle est
+     * entaillé ({@link #entaille}) : sur une pente douce, elle va où on la vise, au même niveau que sa voisine. Trop de terrain, ou trop de vide dessous :
+     * un peu plus haut ou plus bas, d'un bloc pour un nouveau bâtiment, d'un cran (demi-mur) contre une fondation. Si rien ne va, la place visée est rendue
+     * telle quelle, avec son refus. Le jeu du joueur choisit la place ; toutes les règles ({@link #check}) s'appliquent ensuite, chez lui et au serveur.
+     */
+    public static PieceKey ajuster(StructureView view, PlacementEnv env, PieceKey key, Stability.Params params, int maxSkirt) {
+        if (!key.kind().isFoundation() || !key.isWellFormed()) {
+            return key;
+        }
+        Result vise = check(view, env, key, params, maxSkirt).result();
+        if (vise != Result.OBSTRUCTED && vise != Result.NO_GROUND && vise != Result.ROCK) {
+            return key;
+        }
+        boolean seule = Topology.foundationsSharingEdge(view, key).isEmpty();
+        for (int d : seule ? new int[] {1, -1, 2} : new int[] {1, -1, 2, -2}) {
+            PieceKey k = seule ? new PieceKey(key.kind(), key.origin().above(d), key.anchor(), key.h(), key.orient(), key.rot()) : key.withH(key.h() + d);
+            if (!seule && (!k.isWellFormed() || k.h() < k.kind().minH() || k.h() > k.kind().maxH() || Topology.foundationsSharingEdge(view, k).isEmpty())) {
+                continue;
+            }
+            if (check(view, env, k, params, maxSkirt).ok()) {
+                return k;
+            }
+        }
+        return key;
+    }
+
+    /** Rang (y) le plus haut des cases que prend la dalle de cette fondation (h impair : elle en touche deux). */
+    public static int hautDalle(PieceKey key) {
+        return PieceSolids.slabRow(key) + (key.h() & 1);
+    }
+
+    /**
+     * HeraliZ (24/12) : ce bloc de terrain, dans la dalle d'une fondation, peut lui céder la place : terrain naturel, et moins d'un bloc de sol au-dessus du
+     * plancher (une couche, une plante ou de l'air, qui s'en vont avec lui). Il revient avec la fin de la fondation (StructureBlockEntity#sol). Avant, un sol
+     * qui montait d'un huitième de bloc de trop refusait la fondation : une base de quatre fondations au même niveau ne tenait que sur 38 % des pentes moyennes.
+     */
+    static boolean entaille(PlacementEnv env, PieceKey key, BlockPos pos) {
+        int haut = hautDalle(key);
+        if (!key.kind().isFoundation() || pos.getY() > haut || pos.getY() < PieceSolids.slabRow(key) || !env.isDiggable(pos)) {
+            return false;
+        }
+        BlockPos dessus = new BlockPos(pos.getX(), haut + 1, pos.getZ());
+        return env.isFree(dessus) || env.isStructure(dessus);
     }
 
     /** Wall burial rule for one terrain block, see {@link #check}. */

@@ -59,6 +59,23 @@ public final class Footprints {
         return Placement.of(key).apply(local(key.kind().shape));
     }
 
+    /**
+     * Aire (px²) du sol de la pièce dans le rectangle donné (px du bâtiment) : son contour, moins le passage d'une trappe
+     * (HeraliZ, 23/12 : rien ne se pose sur le battant).
+     */
+    public static double aireSol(PieceKey key, double x0, double z0, double x1, double z1) {
+        double[][] c = Poly.clipRect(solidPolygon(key), x0, z0, x1, z1);
+        if (c == null) {
+            return 0;
+        }
+        double aire = Poly.area(c);
+        if (key.kind() == PieceKind.HATCH) {
+            double[][] t = Poly.clipRect(PieceSolids.passage(key), x0, z0, x1, z1);
+            aire -= t == null ? 0 : Poly.area(t);
+        }
+        return aire;
+    }
+
     /** Exact plan region: the footprint's vertices, or the wall's two ends. */
     public static LPoint[] exact(PieceKey key) {
         return key.lattice();

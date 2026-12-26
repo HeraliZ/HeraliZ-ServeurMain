@@ -18,9 +18,8 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.scene.decor.DecorAtlas.*;
 
 /**
- * Vieille tele des annees 70 en simili bois, antennes en V (une tordue, rafistolee au scotch), boutons ronds et
- * haut-parleur. Chaines : publicite du casino (lettres qui changent de couleur), jackpot en direct, neige, mire
- * "PAS DE SIGNAL". Image qui roule et parasites de temps en temps.
+ * Tele des annees 70 en noyer verni, antennes en V, boutons ronds et haut-parleur. Chaines : publicite du casino (lettres
+ * qui changent de couleur), jackpot en direct, neige, mire "PAS DE SIGNAL". Image qui roule et parasites de temps en temps.
  */
 public final class TeleDesign extends DecorDesign {
     static final float SX0 = 3.0f, SX1 = 10.7f, SY0 = 2.9f, SY1 = 8.9f, ZF = 13.2f;
@@ -72,7 +71,7 @@ public final class TeleDesign extends DecorDesign {
         }
         b.bevelBox(11.7f, 4.4f, ZF + 0.12f, 12.6f, 4.9f, ZF + 0.4f, 0.08f, STEEL);
         b.bevelBox(11.1f, 2.0f, ZF + 0.12f, 13.2f, 3.9f, ZF + 0.2f, 0.06f, GRILLE);
-        // ---- antennes en V sur leur boule : une droite, une tordue et scotchee
+        // ---- antennes en V sur leur boule : bien droites
         b.push().translate(8, 10.6f, 9.8f);
         b.sphereSection(1.0f, 12, 4, 0, 90, CASE);
         b.pop();
@@ -80,21 +79,10 @@ public final class TeleDesign extends DecorDesign {
         b.push().translate(12.6f, 18.2f, 8.4f);
         b.sphere(0.18f, 6, 4, STEEL);
         b.pop();
-        b.tube(new float[][]{p(7.8f, 11.4f, 9.8f), p(6.4f, 14.0f, 9.2f), p(5.9f, 15.2f, 9.0f), p(4.2f, 16.1f, 8.8f), p(2.9f, 17.4f, 8.5f)},
-                new float[]{0.08f, 0.07f, 0.07f, 0.06f, 0.06f}, 5, STEEL, true, true, 0, false);
-        b.push().translate(2.9f, 17.4f, 8.5f);
+        b.tube(new float[][]{p(7.8f, 11.4f, 9.8f), p(5.8f, 14.6f, 9.1f), p(3.4f, 18.2f, 8.4f)}, new float[]{0.08f, 0.07f, 0.06f}, 5, STEEL, true, true, 0, false);
+        b.push().translate(3.4f, 18.2f, 8.4f);
         b.sphere(0.18f, 6, 4, STEEL);
         b.pop();
-        b.push().translate(6.0f, 15.05f, 9.0f).rotateZ(-40);
-        b.cylinder(0.2f, -0.45f, 0.45f, 8, TAPE, TAPE, TAPE);
-        b.pop();
-        // scotch sur le coin du caisson, etiquette "ne pas toucher" sur le dessus
-        tape(b, TAPE, 2.9f, 9.7f, ZF + 0.2f, 3.2f, 0.9f, 45);
-        b.push().translate(8.4f, 10.62f, 11.6f).rotateX(-90).rotateZ(6);
-        b.decalZ(TAG, 0, 0, 0, 4.4f, 1.1f);
-        b.pop();
-        // ---- cable qui traine par terre
-        cable(b, new float[][]{p(8, 3.0f, 1.7f), p(8.4f, 1.2f, 1.0f), p(9.2f, 0.2f, 0.3f), p(11.5f, 0.2f, -0.5f), p(13.0f, 0.2f, -1.6f)}, 0.18f, CABLE);
         Occlusion.bake(b, 0.3f, 2.2f, 0.45f, 0f);
         body = b.build();
 

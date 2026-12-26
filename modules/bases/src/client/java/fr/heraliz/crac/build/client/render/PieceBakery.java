@@ -178,7 +178,7 @@ public final class PieceBakery {
     /** Roofs: normalized sector masks; walls: the post bits of their bands; nothing else has a variant. */
     static long normVariant(PieceKind kind, long variant) {
         if (kind.isRoof()) return RoofField.normalize(kind.shape, variant);
-        if (kind.isWall()) return variant & (kind == PieceKind.HALF_WALL ? 0b0101 | Variants.HALF_LOADED : 0b1111);
+        if (kind.isWall()) return variant & (kind == PieceKind.HALF_WALL ? 0b0101 | Variants.HALF_LOADED : kind == PieceKind.LOW_WALL ? 0b0101 : 0b1111);
         if (kind.isRamp()) return PieceGeometry.normalizeVariant(kind, variant);
         return 0L;
     }
@@ -302,7 +302,7 @@ public final class PieceBakery {
                 // stairs and ramps standing here have full collision faces but not a full render
                 side = NO_SIDE;
             }
-            if (side != NO_SIDE && (kind == PieceKind.FLOOR || kind == PieceKind.TRI_FLOOR || kind.isRoof())) {
+            if (side != NO_SIDE && (kind == PieceKind.FLOOR || kind == PieceKind.TRI_FLOOR || kind == PieceKind.HATCH || kind.isRoof())) {
                 // HeraliZ (21/10, CRac 1.15.2): the edge (y -3..0) of a floor or roof resting on a full wall lies on a
                 // block border whose face flags come from the wall's collision (up to 48) on both sides, but the wall
                 // is drawn up to 47 only: the edge was culled and a 1 px slit showed the inside of the base

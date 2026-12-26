@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/baie_serveurs_ouverte",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.577,
+    -2.75,
+    -1.348
+   ],
+   "scale": [
+    0.407,
+    0.407,
+    0.407
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.184,
+    -0.742,
+    -0.193
+   ],
+   "scale": [
+    0.232,
+    0.232,
+    0.232
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.369,
+    -3.484,
+    0.386
+   ],
+   "scale": [
+    0.465,
+    0.465,
+    0.465
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.343,
+    0.095,
+    -0.342
+   ],
+   "scale": [
+    0.258,
+    0.258,
+    0.258
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.343,
+    0.095,
+    -0.342
+   ],
+   "scale": [
+    0.258,
+    0.258,
+    0.258
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.426,
+    -0.4,
+    -0.008
+   ],
+   "scale": [
+    0.32,
+    0.32,
+    0.32
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.426,
+    -0.4,
+    -0.008
+   ],
+   "scale": [
+    0.32,
+    0.32,
+    0.32
+   ]
+  }
+ }
+}

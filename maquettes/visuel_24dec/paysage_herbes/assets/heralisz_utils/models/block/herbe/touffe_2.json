@@ -1,0 +1,6 @@
+{
+ "parent": "heralisz_utils:block/herbe/touffe_doree",
+ "textures": {
+  "cross": "minecraft:block/grass2"
+ }
+}

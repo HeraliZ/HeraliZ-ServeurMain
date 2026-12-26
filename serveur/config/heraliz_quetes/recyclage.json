@@ -1963,52 +1963,6 @@
   {
    "objet": "tacz:attachment",
    "cle": "AttachmentId",
-   "valeur": "gucci_attachments:laser_hs507c",
-   "rend_rarete": [
-    [
-     "heraliz_composants:batterie",
-     "heraliz_composants:caoutchouc"
-    ],
-    [
-     "heraliz_composants:batterie_ii",
-     "heraliz_composants:batterie",
-     "heraliz_composants:caoutchouc",
-     "heraliz_composants:ferraille"
-    ],
-    [
-     "heraliz_composants:batterie_iii",
-     "heraliz_composants:batterie",
-     "heraliz_composants:batterie",
-     "heraliz_composants:caoutchouc",
-     "heraliz_composants:ferraille"
-    ],
-    [
-     "heraliz_composants:batterie_iii",
-     "heraliz_composants:batterie_iii",
-     "heraliz_composants:caoutchouc_iii",
-     "heraliz_composants:caoutchouc_iii",
-     "heraliz_composants:ferraille_iii",
-     "heraliz_composants:batterie"
-    ],
-    [
-     "heraliz_composants:batterie_iv",
-     "heraliz_composants:caoutchouc_iv",
-     "heraliz_composants:batterie",
-     "heraliz_composants:ferraille"
-    ],
-    [
-     "heraliz_composants:batterie_iv",
-     "heraliz_composants:batterie_iv",
-     "heraliz_composants:caoutchouc_iv",
-     "heraliz_composants:caoutchouc_iv",
-     "heraliz_composants:ferraille_iv",
-     "heraliz_composants:batterie"
-    ]
-   ]
-  },
-  {
-   "objet": "tacz:attachment",
-   "cle": "AttachmentId",
    "valeur": "gucci_attachments:nsic_sight",
    "rend_rarete": [
     [

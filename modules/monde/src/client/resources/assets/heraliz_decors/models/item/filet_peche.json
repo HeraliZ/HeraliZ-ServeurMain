@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/filet_peche",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -3.046,
+    1.664,
+    2.042
+   ],
+   "scale": [
+    0.448,
+    0.448,
+    0.448
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.895,
+    1.642,
+    -0.128
+   ],
+   "scale": [
+    0.237,
+    0.237,
+    0.237
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.789,
+    1.283,
+    0.256
+   ],
+   "scale": [
+    0.474,
+    0.474,
+    0.474
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.566,
+    2.936,
+    1.564
+   ],
+   "scale": [
+    0.276,
+    0.276,
+    0.276
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.566,
+    2.936,
+    1.564
+   ],
+   "scale": [
+    0.276,
+    0.276,
+    0.276
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.765,
+    2.843,
+    1.642
+   ],
+   "scale": [
+    0.311,
+    0.311,
+    0.311
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.765,
+    2.843,
+    1.642
+   ],
+   "scale": [
+    0.311,
+    0.311,
+    0.311
+   ]
+  }
+ }
+}

@@ -19,17 +19,16 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.scene.decor.DecorAtlas.*;
 
 /**
- * Enseigne de devanture : une dalle d'ecran recuperee, mince, aux bords arrondis, vissee de travers sur deux
- * equerres rouillees. "CASINO" en lettres de neon qui gresillent : une lettre a un faux contact, une autre est
- * fatiguee ; toutes les six ou sept secondes l'image se dechire (tranches decalees, couleurs qui se separent, neige,
- * coupure). Scotch sur un coin fele, autocollant, cable qui pend jusqu'a une boite de derivation.
+ * Enseigne de devanture : un grand ecran mince aux bords arrondis, levre de laiton, pose bien droit sur deux equerres.
+ * "CASINO" en lettres de neon qui gresillent : une lettre a un faux contact, une autre est fatiguee ; toutes les six ou sept
+ * secondes l'image se dechire (tranches decalees, couleurs qui se separent, neige, coupure).
  * Variantes : couleur du neon.
  */
 public final class EnseigneDesign extends DecorDesign {
     /** Ecran (px) et profondeurs des couches. */
     static final float SX0 = 2.6f, SX1 = 29.4f, SY0 = 3.9f, SY1 = 12.1f;
     static final float ZF = 2.3f, Z_BG = 2.36f, Z_TXT = 2.41f, Z_FX = 2.45f, Z_GLASS = 2.52f;
-    static final float CX = 16, CY = 8, TILT = -1.3f;
+    static final float CX = 16, CY = 8, TILT = 0f;
     /** Lettres : hauteur, largeur de case, pas. */
     static final float LH = 6.3f, LW = LH * LETTER_W / LETTER_H, STRIDE = 4.0f, LY0 = 4.85f;
     static final float LX0 = CX - (5 * STRIDE + LW) / 2;
@@ -49,10 +48,10 @@ public final class EnseigneDesign extends DecorDesign {
     @Override
     protected void build() {
         MeshBuilder b = new MeshBuilder();
-        // ---- equerres rouillees : platine au mur + entretoise jusqu'au dos du boitier
+        // ---- equerres d'acier : platine au mur + entretoise jusqu'au dos du boitier
         for (float x : new float[]{6.5f, 25.5f}) {
-            b.bevelBox(x - 1.3f, 5.2f, 0, x + 1.3f, 10.8f, 0.2f, 0.05f, RUST);
-            b.bevelBox(x - 0.7f, 6.4f, 0.2f, x + 0.7f, 9.6f, 0.75f, 0.08f, RUST);
+            b.bevelBox(x - 1.3f, 5.2f, 0, x + 1.3f, 10.8f, 0.2f, 0.05f, STEEL);
+            b.bevelBox(x - 0.7f, 6.4f, 0.2f, x + 0.7f, 9.6f, 0.75f, 0.08f, STEEL);
             screw(b, x, 5.75f, 0.2f, 0.22f, STEEL);
             screw(b, x, 10.25f, 0.2f, 0.22f, STEEL);
         }
@@ -60,35 +59,14 @@ public final class EnseigneDesign extends DecorDesign {
         b.push().translate(CX, CY, 1.5f);
         b.roundedSlab(29.6f, 10.4f, 1.6f, 1.25f, 0.32f, 4, CASE, CASE);
         b.pop();
-        // levre sombre autour de l'ecran
+        // levre de laiton autour de l'ecran
         float lw = 0.32f, z0 = ZF - 0.03f, z1 = ZF + 0.16f;
-        b.bevelBox(SX0 - lw, SY1, z0, SX1 + lw, SY1 + lw, z1, 0.06f, DARK);
-        b.bevelBox(SX0 - lw, SY0 - lw, z0, SX1 + lw, SY0, z1, 0.06f, DARK);
-        b.bevelBox(SX0 - lw, SY0, z0, SX0, SY1, z1, 0.06f, DARK);
-        b.bevelBox(SX1, SY0, z0, SX1 + lw, SY1, z1, 0.06f, DARK);
-        // vis des coins (une manque : il ne reste que le trou)
-        screw(b, 1.95f, 3.35f, ZF, 0.26f, STEEL);
-        screw(b, 30.05f, 3.35f, ZF, 0.26f, STEEL);
-        screw(b, 1.95f, 12.65f, ZF, 0.26f, STEEL);
-        b.push().translate(30.05f, 12.65f, ZF + 0.01f).rotateX(90);
-        b.cylinder(0.2f, 0, 0.01f, 8, DARK, null, DARK);
-        b.pop();
-        // autocollant sur le bandeau du bas
-        b.push().translate(8.2f, 3.36f, ZF + 0.02f).rotateZ(1.5f);
-        b.decalZ(STICKER, 0, 0, 0, 7.2f, 0.9f);
-        b.pop();
-        // coin fele tenu par deux bandes de scotch croisees (devant la vitre)
-        tape(b, TAPE, 3.9f, 11.0f, Z_GLASS + 0.06f, 4.6f, 1.05f, 38);
-        tape(b, TAPE, 4.1f, 11.2f, Z_GLASS + 0.09f, 3.8f, 0.95f, -44);
-        // ---- cable qui sort par le dessous et file dans une boite de derivation
-        cable(b, new float[][]{p(27.6f, 2.95f, 1.35f), p(27.9f, 1.8f, 1.6f), p(28.7f, 0.55f, 1.5f), p(29.7f, 0.1f, 1.05f),
-                p(30.5f, 0.35f, 0.75f)}, 0.21f, CABLE);
-        // manchon de chatterton sur une epissure
-        b.push().translate(28.25f, 1.1f, 1.58f).rotateZ(-38).rotateX(8);
-        b.cylinder(0.3f, -0.45f, 0.45f, 8, TAPE, TAPE, TAPE);
-        b.pop();
-        b.bevelBox(30.2f, -0.9f, 0, 32.4f, 1.4f, 0.75f, 0.14f, STEEL);
-        screw(b, 31.3f, 0.25f, 0.75f, 0.2f, RUST);
+        b.bevelBox(SX0 - lw, SY1, z0, SX1 + lw, SY1 + lw, z1, 0.06f, POLISHED);
+        b.bevelBox(SX0 - lw, SY0 - lw, z0, SX1 + lw, SY0, z1, 0.06f, POLISHED);
+        b.bevelBox(SX0 - lw, SY0, z0, SX0, SY1, z1, 0.06f, POLISHED);
+        b.bevelBox(SX1, SY0, z0, SX1 + lw, SY1, z1, 0.06f, POLISHED);
+        // vis des coins
+        for (float x : new float[]{1.95f, 30.05f}) for (float y : new float[]{3.35f, 12.65f}) screw(b, x, y, ZF, 0.26f, BRASS);
         Occlusion.bake(b, 0.3f, 2.2f, 0.45f, Float.NaN);
         body = b.build();
 

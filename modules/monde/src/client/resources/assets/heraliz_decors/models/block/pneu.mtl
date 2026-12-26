@@ -1,0 +1,6 @@
+newmtl bande
+map_Kd #bande
+Ka 0 0 0
+newmtl flanc
+map_Kd #flanc
+Ka 0 0 0

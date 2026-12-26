@@ -74,7 +74,7 @@ public final class VoiceHud {
                 continue;
             }
             int icon = iconFor(player);
-            if (icon < 0) {
+            if (icon < 0 || NameRules.iconHidden(player, icon != TabIcons.OFF && icon != TabIcons.ADMIN)) {
                 continue;
             }
             Vec3 at = player.getPosition(partial);

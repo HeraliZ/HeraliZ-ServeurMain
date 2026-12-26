@@ -36,6 +36,7 @@ public final class PartieClient implements Partie {
         fr.heraliz.crac.client.ui.EcranMort.brancher();
         // portes des bases ouvertes avec une arme en main (31/10, noyau : api/Portes)
         PortesCrac.declarer();
+        SurfacesCrac.declarer();
     }
 
     /** Une instance par objet, comme avant (Forge appelle initializeClient une fois par objet). */

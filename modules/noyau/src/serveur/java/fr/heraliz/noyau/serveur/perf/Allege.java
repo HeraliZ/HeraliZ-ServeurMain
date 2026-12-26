@@ -175,6 +175,8 @@ public final class Allege {
                   + " changements de monde sans attente %d ; listes de commandes pas refaites %d ; tronçons intacts pas réécrits %d",
             mouvementsRefuses, fr.heraliz.noyau.api.Troncons.attentesEvitees, appuisOublies, listesCommandesEvitees, tronconsIntacts));
       l.append(String.format(Locale.ROOT, " ; grands déchargements bornés %d ticks (%d déchargements reportés)", dechargementsBornes, dechargementsReportes));
+      l.append(String.format(Locale.ROOT, " ; tronçons relus pendant leur écriture %d (copie), écritures reprises %d, abandonnées %d",
+            EcritureTroncons.copies, EcritureTroncons.reprises, EcritureTroncons.abandons));
       l.append(String.format(Locale.ROOT, " ; level.dat : partie fml resservie %d fois, réglages de génération %d fois ; fichiers data/ écrits en fond %d",
             fmlResservis, reglagesResservis, donneesEnFond));
       l.append(String.format(Locale.ROOT, " ; sauvegarde automatique étalée : %d tours, %d joueurs par tranches, %d tout de suite (menu ouvert), entités %d tours"

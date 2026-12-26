@@ -19,8 +19,8 @@ import java.util.UUID;
  * les rythmes ({@link Rythmes}), il revient plus tard là où il était.
  */
 final class Pilote {
-    /** CIBLE : cible d'essai des tirs ({@link Cible}). */
-    enum Etat { PREPARATION, DEPART, EN_JEU, MORT, CAMP, BORNE, HORS_LIGNE, CIBLE }
+    /** CIBLE : cible d'essai des tirs ({@link Cible}) ; FIGURANT : immobile, joué par {@link EssaiClashWar}. */
+    enum Etat { PREPARATION, DEPART, EN_JEU, MORT, CAMP, BORNE, HORS_LIGNE, CIBLE, FIGURANT }
 
     final String nom;
     final UUID id;
@@ -40,6 +40,8 @@ final class Pilote {
     int attente;
     /** Pas encore de sauvegarde : kit et départ vers sa zone à la fin de la préparation. */
     boolean neuf = true;
+    /** Joué par {@link EssaiClashWar} : ni kit, ni voyage, ni réapparition, ni retour tout seul. */
+    boolean figurant;
     /** Vit dans le tutoriel des bases : y retourne après une réapparition. */
     boolean tuto;
     /** Gardé au camp par un pic ({@link Pics}) : la borne attend le déclenchement. */

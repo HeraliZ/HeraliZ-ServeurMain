@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/rue2/glissiere_pliee"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/rue2/glissiere_pliee",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/rue2/glissiere_pliee",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/rue2/glissiere_pliee",
+   "y": 270
+  }
+ }
+}

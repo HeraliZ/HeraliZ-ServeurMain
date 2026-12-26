@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t3_herse_cloutee"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t3_herse_cloutee"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t3_herse_cloutee"
+   "model": "heraliz_loot:block/conteneurs/t3_herse_cloutee"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t3_herse_cloutee"
+   "model": "heraliz_loot:block/conteneurs/t3_herse_cloutee",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t3_herse_cloutee",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t3_herse_cloutee",
+   "y": 270
   }
  }
 }

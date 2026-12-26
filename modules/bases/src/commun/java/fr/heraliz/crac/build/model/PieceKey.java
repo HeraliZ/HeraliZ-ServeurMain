@@ -16,8 +16,8 @@ import org.jetbrains.annotations.Nullable;
  * <ul>
  * <li>SURFACE / VOLUME: {@code (anchor, orient)} is the canonical footprint of the kind's shape (the vertex whose
  * outgoing direction is {@code orient}, 0..2 for squares, 0..3 for triangles). Volume {@code rot}: bits 0-1 quarter
- * turn, bit 2 mirror (L stairs) or half rise (ramp); triangle ramp: low corner 0..2, + 3 for a half rise. Surfaces have
- * {@code rot = 0}.</li>
+ * turn, bit 2 mirror (stairs) or half rise (ramp); triangle ramp: low corner 0..2, + 3 for a half rise. Surfaces have
+ * {@code rot = 0}, but the ladder hatch (quarter turn of its ladder).</li>
  * <li>WALL: {@code (anchor, orient)} is the canonical edge (direction 0..5). {@code rot} bit 0 flips the inside face
  * (door swing side), bit 1 mirrors the hinge.</li>
  * </ul>
@@ -48,7 +48,7 @@ public record PieceKey(PieceKind kind, BlockPos origin, LPoint anchor, int h, in
                 for (int m = 0; m < ((4 - j) & 3); m++) {
                     anchor = anchor.plus(k + 3 * m);
                 }
-                if (kind.isVolume()) {
+                if (kind.isVolume() || kind == PieceKind.HATCH) {
                     r = (r & ~3) | ((r + j) & 3);
                 }
                 orient = o;
@@ -125,6 +125,16 @@ public record PieceKey(PieceKind kind, BlockPos origin, LPoint anchor, int h, in
 
     public PieceKey withRot(int rot) {
         return new PieceKey(this.kind, this.origin, this.anchor, this.h, this.orient, rot);
+    }
+
+    /** Nombre de sens que {@link #tournee} parcourt avant de revenir au départ (HeraliZ, 23/12). */
+    public int sens() {
+        return this.kind == PieceKind.RAMP ? 4 : this.kind.rotations;
+    }
+
+    /** La même pièce tournée de {@code i} crans, comme la touche R ; une rampe garde sa hauteur (HeraliZ, 23/12). */
+    public PieceKey tournee(int i) {
+        return this.withRot(this.kind == PieceKind.RAMP ? this.rot & 4 | this.rot + i & 3 : (this.rot + i) % this.kind.rotations);
     }
 
     public PieceKey withH(int h) {
@@ -241,7 +251,7 @@ public record PieceKey(PieceKind kind, BlockPos origin, LPoint anchor, int h, in
         }
         double dy = switch (this.kind) {
             case FOUNDATION, TRI_FOUNDATION -> -8.0;
-            case FLOOR, TRI_FLOOR -> -1.5;
+            case FLOOR, TRI_FLOOR, HATCH -> -1.5;
             case ROOF, TRI_ROOF -> 10.5;
             default -> 12.0 * this.topUnits();
         };

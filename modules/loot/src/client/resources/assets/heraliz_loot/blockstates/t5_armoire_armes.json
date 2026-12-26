@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t5_armoire_armes"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t5_armoire_armes"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t5_armoire_armes"
+   "model": "heraliz_loot:block/conteneurs/t5_armoire_armes"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t5_armoire_armes"
+   "model": "heraliz_loot:block/conteneurs/t5_armoire_armes",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t5_armoire_armes",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t5_armoire_armes",
+   "y": 270
   }
  }
 }

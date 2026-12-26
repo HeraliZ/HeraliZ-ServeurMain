@@ -178,7 +178,7 @@ public class EcranConfig extends Screen {
 
     private static String nombre(float v) {
         String s = Regles.texte(v);
-        return Ui.french() ? s.replace('.', ',') : s;
+        return Ui.anglais() ? s : s.replace('.', ',');
     }
 
     private static Float lire(String s) {
@@ -629,7 +629,7 @@ public class EcranConfig extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         Cadre.panneau(g, font, width, height, px, py, pw, ph, title.getString(), t("heraliz_usure.ecran.sous_titre"));
-        Cadre.fermer(g, px + pw - Ui.MARGE - 7, py + 14, mouseX, mouseY);
+        Cadre.croix(g, font, px, py, pw, mouseX, mouseY);
         int tw = (int) Ui.spacedWidth(font, title.getString().toUpperCase(Locale.ROOT), Ui.BOLD, 1.6f);
         if (modifie && Util.getMillis() < confirmerFermerJusqua) {
             Ui.chip(g, font, t("heraliz_usure.ecran.quitter_confirmer"), px + Ui.MARGE + tw + 10, py + 13, Ui.DANGER);
@@ -652,7 +652,7 @@ public class EcranConfig extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int bouton) {
         if (bouton == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            if (Cadre.dedans(mx, my, px + pw - Ui.MARGE - 10, py + 11, 13, 13)) {
+            if (Cadre.surCroix(mx, my, px, py, pw)) {
                 SonsUi.clic(0.6F);
                 onClose();
                 return true;

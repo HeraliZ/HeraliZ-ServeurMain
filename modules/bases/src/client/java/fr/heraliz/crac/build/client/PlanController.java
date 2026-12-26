@@ -57,8 +57,15 @@ public final class PlanController {
 
     public enum Severity { OK, ERROR, HINT }
 
-    /** {@code sendable}: a click still goes to the server (the client may be wrong, e.g. about stability). */
-    public record Status(Severity severity, Component message, boolean sendable) {
+    /**
+     * {@code sendable}: a click still goes to the server (the client may be wrong, e.g. about stability). {@code solidite} :
+     * pour cent qu'aura la pièce une fois posée (HeraliZ, 23/12), -1 quand il n'y a rien à dire (fondation, refus).
+     */
+    public record Status(Severity severity, Component message, boolean sendable, int solidite) {
+        Status(Severity severity, Component message, boolean sendable) {
+            this(severity, message, sendable, -1);
+        }
+
         public boolean ok() {
             return this.severity == Severity.OK;
         }
@@ -84,6 +91,10 @@ public final class PlanController {
     /** Building the checked key would join (for the ghost's roof variant), or 0. */
     private static long checkedBuilding;
     private static long lastPlace;
+    /** Fondation visée, et la même à la hauteur où elle tient ({@link PlacementRules#ajuster}). */
+    @Nullable
+    private static PieceKey visee, ajustee;
+    private static long viseeTick = Long.MIN_VALUE;
     private static PlanState.Note rotationNote = PlanState.Note.NONE;
     /** HeraliZ (03/11) : dernier refus du serveur ({@link RefusServeur}), montré à la place du verdict pendant {@link #REFUS_MS}. */
     @Nullable
@@ -238,6 +249,14 @@ public final class PlanController {
         PieceKey tuto = fr.heraliz.crac.bases.TutoClient.vise(kind, aim.eye(), aim.look());
         if (tuto != null) {
             key = tuto;
+        } else if (key != null && kind.isFoundation()) {
+            // 24/12 (nouvelle île) : sur une pente, la fondation se met à la hauteur où elle tient (calculé une fois par tick et par place visée)
+            if (!key.equals(visee) || mc.level.getGameTime() != viseeTick) {
+                visee = key;
+                viseeTick = mc.level.getGameTime();
+                ajustee = PlacementRules.ajuster(ClientMirror.view(), new LevelEnv(mc.level, mc.player), key, BuildClient.stability(), BuildClient.maxSkirt());
+            }
+            key = ajustee;
         }
         if (key == null) {
             status = new Status(Severity.HINT, Component.translatable(hint(kind)), false);
@@ -260,7 +279,7 @@ public final class PlanController {
         }
         return switch (kind.family) {
             case WALL -> "crac.plan.hint_wall";
-            case VOLUME -> "crac.plan.hint_volume";
+            case VOLUME -> kind.isRamp() ? "crac.plan.hint_ramp" : "crac.plan.hint_volume";
             default -> "crac.plan.hint_surface";
         };
     }
@@ -291,7 +310,7 @@ public final class PlanController {
         }
         StructureView view = ClientMirror.view();
         MirrorStability.refresh(BuildClient.stability(), supportBuilding(view, key));
-        PlacementRules.Plan plan = PlacementRules.check(view, new LevelEnv(mc.level), key, BuildClient.stability(), BuildClient.maxSkirt());
+        PlacementRules.Plan plan = PlacementRules.check(view, new LevelEnv(mc.level, mc.player), key, BuildClient.stability(), BuildClient.maxSkirt());
         checkedBuilding = plan.ok() && plan.buildingId() != PlacementRules.NEW_BUILDING ? plan.buildingId() : supportBuilding(view, key);
         if (plan.result() == PlacementRules.Result.UNSTABLE) {
             // the mirror may miss supports in unloaded chunks: let the server decide
@@ -322,7 +341,7 @@ public final class PlanController {
                 return Status.error(Txt.k("crac.build.need", BuildClient.describe(cost)));
             }
         }
-        return new Status(Severity.OK, Txt.c(PlacementRules.Result.OK.message), true);
+        return new Status(Severity.OK, Txt.c(PlacementRules.Result.OK.message), true, key.kind().isFoundation() ? -1 : plan.stability());
     }
 
     /** The building of the first support of a key (for the ghost of a refused roof), or 0. */

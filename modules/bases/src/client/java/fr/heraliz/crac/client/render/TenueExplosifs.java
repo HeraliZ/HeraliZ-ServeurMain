@@ -95,6 +95,10 @@ public final class TenueExplosifs {
         pose.translate(FP_X, FP_Y, FP_Z);
         pose.mulPose(Axis.YP.rotationDegrees(FP_LACET));
         pose.mulPose(Axis.XP.rotationDegrees(FP_INCLINE));
+        if (stack.getItem() instanceof C4Item) {
+            // demi-tour : le minuteur se lit à l'endroit pour celui qui la tient (« 08 » se lisait « 80 », tête en bas)
+            pose.mulPose(Axis.YP.rotationDegrees(180.0F));
+        }
         pose.scale(FP_TAILLE, FP_TAILLE, FP_TAILLE);
         mc.getItemRenderer().renderStatic(player, stack, ItemDisplayContext.NONE, false, pose, buffers, player.level(), light,
             OverlayTexture.NO_OVERLAY, player.getId());

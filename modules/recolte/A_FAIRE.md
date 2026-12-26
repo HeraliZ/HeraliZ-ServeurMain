@@ -14,19 +14,35 @@ Barème et décisions détaillées : `maquettes/recolte/PROPOSITION.md`. Rien n'
 - On récolte des **matières brutes** (bûche, pierre brute, minerai de fer, minerai rare) échangées au spawn par le PNJ
   **« Le Contremaître »** contre les matériaux des bases de CRac. Cher, plafonné, pour ne pas avoir des bases tout en
   métal en une semaine.
-- Les modèles doivent rester **en cubes** (choix du propriétaire, pour le moins de lag possible) et être **dessinés en
-  un seul envoi** (modèle cuit), jamais un maillage lisse.
+- Les modèles de la carte sont **dessinés en un seul envoi** (modèle cuit), jamais un maillage lisse, et avec
+  le moins de faces possible (choix du propriétaire : le moins de lag).
+- **Arbres à abattre (24/12)** : de la famille des vraies feuilles de la carte (mêmes images de rameaux et d'écorce, même
+  teinte). Épicéa 377 faces dessinées au lieu de 1 936, bouleau 233 au lieu de 576. Une marque de bûcheron à hauteur d'yeux dit
+  qu'on peut les abattre. Même pivot, même chute, mêmes quatre états de l'entaille, mêmes boîtes. Le vert des feuilles n'est pas
+  dans leurs images (pâles, comme celles de la forêt) : c'est celui que le jeu donne aux feuilles de cette essence à cet endroit ;
+  le dessous des rameaux est plus sombre (`Maillage.dessinerFeuilles`).
+- **Gisements (24/12)** : de vrais rochers à facettes, **21 à 45 % de faces en moins que les cubes** (81, 59, 45, 31 pour la
+  pierre au lieu de 102, 90, 72, 54), une seule texture pour les quatre étapes d'une sorte. Chaque étape est le même rocher,
+  cassé un peu plus. Mêmes boîtes (`Gisement.LARGEUR`, `HAUTEUR`).
+- **Outils (24/12, demande du propriétaire : « la même en mieux »)** : hache, pioche et hache-pioche en facettes, avec une
+  texture photographiée sur un modèle détaillé, **moins de faces que les cubes** (163, 204 et 243 au lieu de 210, 282 et
+  312), un seul envoi. Mêmes longueurs, mêmes points qui frappent ; manches 17 % plus épais (« plus gros »).
 
 ## 2. Ce qui est déjà là
 
 | Chemin (dans `modules/recolte/`) | Contenu |
 |---|---|
-| `outils/recolte_blockbench.py` | **écrit** tous les modèles, textures, icônes (`--installer`, `--rendus DOSSIER`, `--seulement gisements\|arbres\|outils`) ; jamais rien à la main |
-| `outils/recolte_cubes.py` | les 3 outils en cubes (`hache_cubes`, `pioche_cubes`, `legendaire_cubes`), matières, `POINTES` (bout qui frappe) |
+| `outils/recolte_blockbench.py` | **écrit** les icônes des matières (`--installer`, `--rendus DOSSIER`, `--seulement gisements\|arbres\|outils`) ; jamais rien à la main |
+| `outils/outils_v2/refaire.py` | **écrit** la hache, la pioche et la hache-pioche (modèles, textures, icônes, projets Blockbench) : formes, modèle détaillé dans Blender, lumière ; mode d'emploi dans le fichier |
+| `outils/outils_v2/gisements.py` | **écrit** les gisements (12 modèles, 3 textures) : roche taillée par des plans, photos de roche CC0 |
+| `outils/outils_v2/arbres.py` | **écrit** les deux arbres à abattre, à partir des images de la forêt (`heralisz_utils`, ou leur maquette) ; à relancer si ces images changent |
+| `outils/outils_v2/gestes.py` | **écrit** les gestes à la première personne (`GestesOutils.java`) : c'est là qu'on règle une animation, avec des places à l'écran |
+| `outils/outils_v2/gestes_corps.py` | **écrit** les gestes vus des autres (`PoseCorps.java`), la main gauche posée exactement sur le manche |
+| `outils/recolte_cubes.py` | les 3 outils en cubes d'avant le 24/12 (aperçus seulement), matières, `POINTES` (bout qui frappe) |
 | `outils/recolte_modeles.py`, `outils/recolte_moteur.py` | matières (pierre, minerais, écorces, bois de bout, feuillage peint), cuisson des textures, moteur des aperçus (éclairage des entités de Minecraft 1.20.1) |
 | `blockbench/*.bbmodel` | les 17 modèles à ouvrir dans Blockbench (format « Generic Model », texture intégrée, groupes nommés) |
 | `src/client/resources/assets/heraliz_recolte/modeles/*.json` | les mêmes modèles **cuits** pour le jeu (format en §4) |
-| `src/client/resources/assets/heraliz_recolte/textures/entity/*.png` | texture de chaque modèle de la carte (gisements, arbres) |
+| `src/client/resources/assets/heraliz_recolte/textures/entity/*.png` | texture de chaque arbre, et une par sorte de gisement (`gisement_pierre`, `gisement_metal`, `gisement_rare`) pour ses quatre étapes |
 | `src/client/resources/assets/heraliz_recolte/textures/item/*.png` | icônes 64 px : `hache`, `pioche`, `hache_pioche`, `buche`, `pierre_brute`, `minerai_fer`, `minerai_rare` ; `item/modele/*.png` : texture des modèles d'outils |
 | `src/client/resources/assets/heraliz_recolte/lang/{fr_fr,en_us,ru_ru}.json` | noms des objets et entités, infobulles, messages de refus (à compléter) |
 | `../../maquettes/recolte/` | proposition, barème, rendus validés par le propriétaire |
@@ -36,7 +52,7 @@ Modèles (17) :
 | Modèle | Groupes | Remarque |
 |---|---|---|
 | `gisement_pierre_1` … `_4`, `gisement_metal_1` … `_4`, `gisement_rare_1` … `_4` | `gisement` (+ `cristaux` pour le métal rare) | un fichier par étape (1 = entier, 4 = presque fini) ; posé sur y = 0, centré |
-| `arbre_bouleau` (9,2 m), `arbre_epicea` (12 m) | `souche` ; `tronc` (pivot = centre de la coupe, clé `pivots.tronc`) qui contient `coupe_0` … `coupe_3`, `fut`, `branches`, `feuillage` | `coupe_k` = le morceau de tronc juste au-dessus de la coupe, entaille de plus en plus profonde côté **+x** : n'en dessiner qu'un (0 au départ) ; le feuillage est en plans découpés (transparence) |
+| `arbre_bouleau` (9,2 m), `arbre_epicea` (12 m) | `souche` ; `tronc` (pivot = centre de la coupe, clé `pivots.tronc`) qui contient `coupe_0` … `coupe_3`, `fut`, `branches`, `feuillage` | `coupe_k` = le morceau de tronc juste au-dessus de la coupe, entaille de plus en plus profonde côté **+x** : n'en dessiner qu'un (0 au départ) ; le feuillage est en plans découpés (transparence), un par rameau, vu des deux côtés |
 | `hache` (72 cm), `pioche` (86 cm), `hache_pioche` (80 cm) | `manche`, `tete` | manche vers +y depuis y = 0, tranchant vers +x ; bout qui frappe : `recolte_cubes.POINTES` / `POINTES_PIC` |
 
 Coupe des arbres à **0,5 m** (`HAUTEUR_COUPE`).
@@ -59,7 +75,7 @@ Coupe des arbres à **0,5 m** (`HAUTEUR_COUPE`).
 ```
 
 Positions en mètres (1 bloc), UV de 0 à 1 (v = 0 en haut de l'image), un quadrilatère par face, sommets dans le sens
-direct vu de dehors (comme les faces de Minecraft). Les plans de feuillage ont leurs deux faces. Pour le jeu : lire le
+direct vu de dehors (comme les faces de Minecraft). Les plans de feuillage n'ont qu'une face, dessinée des deux côtés, normales vers le ciel. Pour le jeu : lire le
 fichier une fois (ressources du jar joueur), garder les quadrilatères par groupe dans un `float[]` (comme
 `fr.heraliz.casino.client.render.mesh.Mesh`) et les envoyer avec `RenderType.entityCutoutNoCull(texture)` ; sommets avec
 normale (la lumière des entités de Minecraft fait le reste). Les textures d'outils sont dans `textures/item/modele/`.
@@ -156,13 +172,18 @@ ni fabriquée. Ajouter `heraliz_recolte:hache_pioche` aux `trackedItems` de Spar
     rebond de 3°), puis le tronc s'enfonce dans le sol et s'efface en 2 s.
 - **Outils en main** (demande du propriétaire, comme les armes) : à la première personne, **les deux mains du
   personnage** (son skin, `PlayerRenderer.renderRightHand/LeftHand` comme `TenueExplosifs` de CRac) tiennent le manche
-  (main droite à 6 cm du bas, main gauche à 34 cm) ; vrai coup fluide d'environ 0,6 s : élan (hache au-dessus de
-  l'épaule droite, pioche au-dessus de la tête), frappe rapide, impact (petite secousse de la vue), retour au repos.
-  Poses de référence dans `outils/recolte_modeles.py` (`POSES_HACHE`, `POSES_PIOCHE`, `PRISES`) et images
-  `maquettes/recolte/vue_joueur_*.png`. Clic maintenu = les coups s'enchaînent toutes les 1,2 s (la cadence reste
-  décidée par le serveur). Icône : `"loader": "forge:separate_transforms"` (image `textures/item/<id>.png` dans
-  l'inventaire, modèle en cubes en main).
-- **Vu des autres** : `HumanoidModel.ArmPose` à deux mains (comme `TenueExplosifs.ARM_POSE`), le bras suit le geste du coup.
+  à deux mains (24/12, avis du propriétaire sur la prise de la pioche) : la gauche au bout du manche, la droite sous la tête ;
+  elle glisse vers la tête à l'armé et redescend contre la gauche à la frappe. Le manche traverse les poings (`Bras`) ; outil
+  et mains dessinés 1,25 fois plus grands (« plus gros »). Gestes : repos, course, prise en main, rangement, inspection et deux
+  coups qui alternent (hache : droite, revers ; pioche : en biais, d'en haut ; hache-pioche : les siens de chaque côté), chacun
+  touché ou dans le vide. Clés dans `client/enmain/GestesOutils.java`, écrites par `outils/outils_v2/gestes.py`, changées en
+  courbes au démarrage (`EcritureGeste`, `Geste`) ; `Attitude` y ajoute la vie (respiration, pas, retard sur le regard, saut,
+  accroupi). Impact à 6 ticks (`Geste.IMPACT`, règle du jeu). Mort, à terre ou objet changé en plein coup : le geste s'arrête et
+  l'attaque ne part pas. Clic maintenu = les coups s'enchaînent toutes les 1,25 s (la cadence reste décidée par le serveur).
+  Icône : `"loader": "forge:separate_transforms"` (image `textures/item/<id>.png` dans l'inventaire, modèle en main). Vidéos de
+  contrôle : `maquettes/outils_24dec/`.
+- **Vu des autres** : `HumanoidModel.ArmPose` à deux mains, calculée par `PoseCorps` (clés écrites par
+  `outils/outils_v2/gestes_corps.py`) : même prise et même rythme, le buste tourne, la main gauche est toujours sur le manche.
 - Particules et sons de Minecraft en attendant de vrais sons.
 
 ## 8. Avant d'envoyer
@@ -171,3 +192,41 @@ ni fabriquée. Ajouter `heraliz_recolte:hache_pioche` aux `trackedItems` de Spar
 (`outils/verifier_langues.py`), tests à faire en jeu dans `docs/TESTS_EN_JEU_<date>_recolte.md`, un commit par
 changement, branche de travail, jamais `main` sans l'accord du propriétaire. Jars joueurs et serveur de la même
 fabrication (nouveaux objets et entités).
+
+## 9. Vrais arbres de la carte (24/12, nouvelle île)
+
+Demande du propriétaire : « qu'on puisse vraiment tous les miner », et qu'ils repoussent. Tous les arbres modelés de l'île
+(`heraliz_decors:arbre_*`, blocs du terrain : `fr.heraliz.decors.bloc.Arbre`) s'abattent à la hache. Sur une carte boisée
+(reconnue toute seule : `arbres_carte.mode` = `auto` de `recolte.json`), plus aucun arbre n'est une entité ; les gisements restent des
+entités, et l'ancienne carte ne change pas, même si le staff y plante quelques arbres.
+
+- **Couper** : un coup sur n'importe quel bloc du tronc compte pour l'arbre (`client/enmain/CoupClient`, paquet
+  `reseau/ReseauRecolte.Coup` ; le serveur juge tout : `serveur/Coups`, comme pour un gisement). Un tronc fin ou penché n'est pas solide
+  partout : le bois que l'on voit compte aussi (`client/arbres/BoisVu`, au moment du coup seulement). Jamais par la casse de blocs de
+  Minecraft (refusée partout par CRac et WorldGuard). Coups et bûches selon la taille, même bois par coup que `ressources.arbre`.
+  Des fissures montrent l'avancée.
+- **Tomber** : toutes ses cases partent dans le même tick, un seul paquet dit aux joueurs vers où il tombe, et leur jeu dessine
+  l'arbre qui bascule (`client/arbres/ChutesTroncs` : un tampon dans la carte graphique, aucune entité ; bout du tronc taillé en pointe,
+  arbre penché couché à plat quand même). Puis il s'émiette, sans jamais de transparence : le feuillage, puis le tronc de la cime au pied.
+  Sa souche reste : un bloc par forme, `heraliz_decors:arbre_souche_<forme>`, qui dit quel arbre était là et dans quel sens.
+- **Repousser ailleurs** (`serveur/arbres/`, demande du propriétaire du 24/12 au soir : « qu'il repousse pas toujours au même endroit, un peu à la
+  Rust », « si on build sur un arbre qui existait déjà, il repousse à un endroit à côté ») : seuls les arbres touchés ont une fiche (`Fiche`, gardée
+  par `Foret` dans `<monde>/data/heraliz_arbres.dat`). À mi-délai, `Ailleurs` tire une place à moins de `rayon` blocs de la place d'origine (toujours
+  elle : une forêt ne dérive pas), où un arbre de la même espèce et de la même taille tient en entier ; un jeune arbre y pousse, puis le grand. Sol
+  naturel comme le sien, 4 blocs entre deux troncs, 5 d'une base, jamais sur ou contre une route, un sentier, un bâtiment, de l'eau, une zone
+  d'extraction, un point d'arrivée. Rien de libre : plus loin (`rayon_max`), sa propre place, puis plus tard. Jamais à moins de 32 blocs d'un joueur, ni
+  devant ses yeux. La vieille souche s'en va et le sol se referme. Un arbre de rue, entre deux murs, revient à sa place : lui seul y tient. Rien n'est
+  jamais chargé exprès : un coin de carte déchargé rattrape son retard quand un joueur y revient. `/wipe tout` et `/recolte arbres retablir` remettent
+  la forêt d'origine, arbre par arbre (prouvé en jeu ; le sol d'une dizaine de places visitées garde un huitième de bloc d'écart). Mesuré le 24/12 :
+  590 arbres rasés dont l'heure vient au même instant, 0,9 ms par tick en moyenne, 8 ms au plus, 20 TPS (`ci_simple_500.json`).
+- **Bases** : une pièce ne traverse pas un tronc ; le feuillage s'écarte à deux blocs d'une pièce, et revient quand elle part.
+- **Arrêt brutal** : la fiche et la souche se rattrapent l'une l'autre (`Repousse.verifier`, `ArbresServeur.scruter`) : jamais un
+  arbre perdu, en double, ni du bois en double. La nouvelle place est écrite dans le fichier AVANT que l'arbre n'y pousse (`Fiche.prevue`,
+  `Foret.enregistree`) : au redémarrage, un arbre déjà debout là est reconnu. Une souche de la place quittée qui réapparaît est ôtée. Carte d'origine
+  remise (fichiers du monde remplacés, `.dat` gardé) : l'arbre d'origine est vu à sa place, la fiche s'efface.
+- **Intouchables** : une forme sans souche (pièces du figuier géant, troncs couchés, rochers, roseaux, buissons), un arbre planté sur du bois (houppier
+  d'un arbre géant ou d'un arbre tombé entre deux immeubles), les arbres du spawn et, à la main, `arbres_carte.intouchables`, cercles
+  `[x, z, rayon]`. Un court message le dit à celui qui frappe du bois avec une hache ; sans hache, rien.
+- Essais du staff : `/recolte arbres planter <forme>`, `avancer <minutes>`, `retablir` ; `/recolte info`. Dans le vrai jeu :
+  `outils/capture/scripts/ci_arbres_couper.json` ; quarante bots bûcherons autour d'un joueur : `ci_arbres_quarante.json` (banc : `/bots foret`,
+  `/bots bucherons`).

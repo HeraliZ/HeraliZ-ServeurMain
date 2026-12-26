@@ -1,0 +1,709 @@
+{
+ "_lisez_moi": [
+  "Tournoi ClashWar complet 1v1 joué par des bots (24/12, /bots tournoi, EssaiClashWar) : inscriptions et refus, salle, classes, manches, balles, déconnexion, zone, égalité, forfait, podium, primes, retour de l'inventaire ; le joueur d'essai est dans l'équipe qui gagne, une photo toutes les six secondes."
+ ],
+ "options": {
+  "monde": "plat",
+  "banc": true,
+  "bilan": "tournoi",
+  "vue": 6,
+  "largeur": 960,
+  "fichiers": {
+   "heraliz_clashwar/clashwar.json": {
+    "choix_secondes": 6,
+    "preparation_secondes": 3,
+    "combat_secondes": 30,
+    "mort_subite_secondes": 10,
+    "limite_secondes": 10,
+    "pause_tours_secondes": 8,
+    "retour_secondes": 4,
+    "fin_secondes": 15,
+    "manches_gagnantes": 2
+   }
+  }
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 285 2.5 0 90"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "bots tournoi jouer 1v1 4 @j"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t01"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t02"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t03"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t04"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t05"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t06"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t07"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t08"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t09"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t10"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t11"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t12"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t13"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t14"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t15"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t16"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t17"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t18"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t19"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t20"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t21"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t22"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t23"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t24"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t25"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t26"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t27"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t28"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t29"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t30"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t31"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t32"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t33"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t34"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t35"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t36"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t37"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t38"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t39"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t40"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t41"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t42"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t43"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t44"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t45"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t46"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t47"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t48"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t49"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t50"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t51"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t52"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t53"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t54"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t55"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t56"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t57"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t58"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t59"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t60"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t61"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t62"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t63"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t64"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t65"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t66"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t67"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t68"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t69"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t70"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t71"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t72"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t73"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t74"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t75"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t76"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t77"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t78"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t79"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t80"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t81"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t82"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t83"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t84"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t85"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t86"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t87"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t88"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t89"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t90"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t91"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t92"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t93"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t94"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t95"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t96"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t97"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t98"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t99"
+  },
+  {
+   "attendre": 58
+  },
+  {
+   "capture": "t100"
+  },
+  {
+   "attendre": 2400
+  }
+ ]
+}

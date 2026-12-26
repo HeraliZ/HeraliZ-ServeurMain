@@ -1,0 +1,370 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 422.5 73.98 -77.5 336 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    336,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_salle_commande"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 499.0 97.38 -292.0 82 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 499.0 0 -292.0 positioned over motion_blocking_no_leaves run tp @j ~ ~3.38 ~ 82 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    82,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_gardien"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 398.0 89.38 -74.0 235 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    235,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_vannes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 445.5 80.58 -96.0 90 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_galerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 457.5 96.98 -100.5 90 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_tour_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 893.0 90.45 -590.0 330 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 893.0 0 -590.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 330 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    330,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_arrivee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 899.0 89.08 -561.0 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 899.0 0 -561.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_portail"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 884.0 106.38 -590.0 315 16"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 884.0 0 -590.0 positioned over motion_blocking_no_leaves run tp @j ~ ~16.38 ~ 315 16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    315,
+    16
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_portail_de_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1033.0 91.83 -512.0 180 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1033.0 0 -512.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_place_armes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1033.0 101.13 -528.0 180 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1033.0 0 -528.0 positioned over motion_blocking_no_leaves run tp @j ~ ~10.38 ~ 180 14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_place_de_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 966.0 91.70 -606.0 180 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 966.0 0 -606.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_garage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1020.0 90.38 -606.0 190 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1020.0 0 -606.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.88 ~ 190 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    190,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_depot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1041.0 89.00 -625.0 180 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_porte_bleue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1143.0 90.70 -543.0 249 -20"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1143.0 0 -543.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 249 -20"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    249,
+    -20
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_mirador"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1026.3 89.00 -595.5 88 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    88,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_archives"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

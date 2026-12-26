@@ -11,7 +11,7 @@ import net.minecraftforge.client.event.RenderGuiEvent;
 
 /**
  * Ceremonie du podium (maquette 3 validee le 21/10) : petit titre de verre en haut au centre (« CLASHWAR #12 · 2V2 »,
- * « [NOVA] REMPORTE LE CLASHWAR ») et, en bas, une carte par place dans l'ordre du podium vu des gradins (2e, 1er, 3e) :
+ * « [NOVA] REMPORTE LE CLASHWAR ») et, au-dessus de la barre de vie, une carte par place dans l'ordre du podium vu des gradins (2e, 1er, 3e) :
  * place et recompense, tag et nom du clan, joueurs. Le podium lui-meme est pose dans la salle par le serveur. Textes
  * centres dans leurs cartes ({@link TexteCentre}), prepares a la reception.
  */
@@ -58,6 +58,17 @@ public final class HudPodium {
         podium = null;
     }
 
+    /** Podium affiché : le bandeau de la salle, au même endroit que son titre, laisse la place (26/12). */
+    static boolean actif() {
+        return podium != null;
+    }
+
+    /** Hauteur prise en bas de l'écran par la barre d'objets, la vie, la nourriture et l'armure : les cartes sont posées au-dessus (26/12 : elles les cachaient). */
+    private static int bas(Minecraft mc) {
+        int bandes = mc.gui instanceof net.minecraftforge.client.gui.overlay.ForgeGui f ? Math.max(f.leftHeight, f.rightHeight) : 0;
+        return Math.max(60, bandes + 5);
+    }
+
     static void rendre(RenderGuiEvent.Post e) {
         CwPaquets.PodiumS2C p = podium;
         if (p == null) return;
@@ -87,7 +98,7 @@ public final class HudPodium {
         for (CwPaquets.Marche m : p.marches()) if (m.place() >= 1 && m.place() <= 3) n++;
         if (n == 0) return;
         int total = 3 * CARTE_W + 2 * ECART;
-        int x0 = Math.round(cx - total / 2f), y = h - CARTE_H - 14;
+        int x0 = Math.round(cx - total / 2f), y = h - CARTE_H - bas(mc);
         for (int k = 0; k < 3; k++) {
             int i = ORDRE[k];
             if (PLACE[i].source().isEmpty() || !aLaPlace(p, i + 1)) continue;

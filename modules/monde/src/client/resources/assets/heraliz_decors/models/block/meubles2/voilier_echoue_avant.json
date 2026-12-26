@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/voilier_echoue_avant.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/oak_planks"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -2.06,
+    -6.46,
+    5.33
+   ],
+   "scale": [
+    0.195,
+    0.195,
+    0.195
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -3.0,
+    -1.26,
+    1.75
+   ],
+   "scale": [
+    0.083,
+    0.083,
+    0.083
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -6.07,
+    -2.54,
+    3.55
+   ],
+   "scale": [
+    0.169,
+    0.169,
+    0.169
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.16,
+    -4.68,
+    -0.45
+   ],
+   "scale": [
+    0.109,
+    0.109,
+    0.109
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.3,
+    -1.85,
+    4.96
+   ],
+   "scale": [
+    0.123,
+    0.123,
+    0.123
+   ]
+  }
+ }
+}

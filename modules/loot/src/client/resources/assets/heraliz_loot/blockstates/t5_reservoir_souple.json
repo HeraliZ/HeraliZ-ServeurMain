@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t5_reservoir_souple"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t5_reservoir_souple"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t5_reservoir_souple"
+   "model": "heraliz_loot:block/conteneurs/t5_reservoir_souple"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t5_reservoir_souple"
+   "model": "heraliz_loot:block/conteneurs/t5_reservoir_souple",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t5_reservoir_souple",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t5_reservoir_souple",
+   "y": 270
   }
  }
 }

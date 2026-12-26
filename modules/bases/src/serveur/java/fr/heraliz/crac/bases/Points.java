@@ -108,10 +108,15 @@ final class Points {
             }
             BlockPos pieds = new BlockPos(x, y, z);
             if (libre(level, p, pieds)) {
-                return Vec3.atBottomCenterOf(pieds);
+                return auSol(level, pieds);
             }
         }
         return null;
+    }
+
+    /** Pieds sur le vrai sol, au huitième de bloc près sur une pente (24/12, nouvelle île), pas au-dessus. */
+    private static Vec3 auSol(ServerLevel level, BlockPos pieds) {
+        return new Vec3(pieds.getX() + 0.5, fr.heraliz.noyau.api.Sols.dessus(level, pieds.getX(), pieds.getY(), pieds.getZ()), pieds.getZ() + 0.5);
     }
 
     /** Points tirés d'avance par {@link #preparer} (au plus), et tronçons demandés pour eux en tâche de fond (au plus). */
@@ -177,7 +182,7 @@ final class Points {
                 }
                 BlockPos pieds = new BlockPos(x, y, z);
                 if (libre(level, p, pieds)) {
-                    return Vec3.atBottomCenterOf(pieds);
+                    return auSol(level, pieds);
                 }
             }
         }

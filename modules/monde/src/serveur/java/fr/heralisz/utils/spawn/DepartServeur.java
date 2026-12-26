@@ -113,6 +113,10 @@ public final class DepartServeur {
         final int debut, fin;
         int essais;
         Arrivee trouvee;
+        /** Première place sûre mais en pente (26/12) : prise si rien de plus plat n'est trouvé à la fin du compte à rebours, ou au dernier essai. */
+        Arrivee secours;
+        /** Points contrôlés pour ce départ. */
+        int controles;
         /** Point tiré dont le tronçon se charge en tâche de fond, et le tick où il est abandonné s'il n'est toujours pas
          *  prêt (21/11 ; dernier recours : contrôlé quand même, voir ATTENTE_TIRAGE). */
         Tirage tirage;
@@ -346,6 +350,12 @@ public final class DepartServeur {
                         recoursCeTick = true;
                     }
                     d.trouvee = controler(carte, sp, t, sp.getRandom());
+                    if (d.trouvee != null && !t.point() && d.controles++ < ESSAIS_PLATS && pente(carte, d.trouvee)) {
+                        if (d.secours == null) {
+                            d.secours = d.trouvee;                 // on cherche plus plat pendant le compte à rebours
+                        }
+                        d.trouvee = null;
+                    }
                     d.trouveeA = maintenant;
                     if (d.trouvee != null) {
                         // pendant le compte à rebours, Minecraft charge les tronçons d'arrivée en tâche de fond (01/11)
@@ -355,6 +365,13 @@ public final class DepartServeur {
                     d.tirage = null;
                     abandons++;
                 }
+            }
+            // rien de plus plat à temps : la place en pente, jamais une attente ni un refus de plus à cause d'elle (quel que soit le réglage « essais »)
+            if (d.trouvee == null && d.secours != null && (maintenant >= d.fin || d.essais <= 0 && d.tirage == null)) {
+                d.trouvee = d.secours;
+                d.tirage = null;
+                d.trouveeA = maintenant;
+                Prechargement.precharger(carte, d.trouvee.x(), d.trouvee.z());
             }
             int reste = d.fin - maintenant;
             ServerLevel ici = sp.serverLevel();
@@ -508,13 +525,17 @@ public final class DepartServeur {
      */
     public static Arrivee chercher(ServerLevel carte, ServerPlayer pour, int n) {
         RandomSource r = carte.getRandom();
+        Arrivee secours = null;
         for (int i = 0; i < n; i++) {
             Arrivee a = essai(carte, pour, r);
-            if (a != null) {
+            if (a != null && (i >= ESSAIS_PLATS || !pente(carte, a))) {
                 return a;
             }
+            if (secours == null) {
+                secours = a;
+            }
         }
-        return null;
+        return secours;
     }
 
     /** Un essai : un point ou une zone tirés au hasard, contrôlés ; null si refusé (on réessaiera). */
@@ -552,14 +573,21 @@ public final class DepartServeur {
             }
             String nom = new ArrayList<>(pd.zones.keySet()).get(k - np);
             PointsDepart.Zone z = pd.zones.get(nom);
-            for (int i = 0; i < TIRAGES_VILLES; i++) {             // tirages sans rien charger tant qu'on est près d'une ville
+            Tirage mieux = null;
+            int note = -1;
+            for (int i = 0; i < TIRAGES_VILLES; i++) {             // tirages sans rien charger, tant qu'on est près d'une ville ou sans place pour une base
                 double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * z.rayon();
                 int x = Mth.floor(z.x() + 0.5 + Math.cos(a) * d), zz = Mth.floor(z.z() + 0.5 + Math.sin(a) * d);
-                if (loinDesVilles(carte, x + 0.5, zz + 0.5)) {
-                    return new Tirage(false, x, 0, zz, 0f, "zone " + nom, x >> 4, zz >> 4);
+                int n = loinDesVilles(carte, x + 0.5, zz + 0.5) ? constructible(carte, x, zz) : -1;
+                if (n > note) {
+                    note = n;
+                    mieux = new Tirage(false, x, 0, zz, 0f, "zone " + nom, x >> 4, zz >> 4);
+                }
+                if (n >= 2) {
+                    break;
                 }
             }
-            return null;
+            return mieux;                                          // aucune place idéale : la meilleure, jamais un départ refusé pour ça
         }
         if (!DepartConfig.lire(DepartConfig.CARTE_ENTIERE)) {
             return null;
@@ -568,16 +596,23 @@ public final class DepartServeur {
         if (x1 <= x0 || z1 <= z0) {
             return null;
         }
+        Tirage mieux = null;
+        int note = -1;
         for (int i = 0; i < TIRAGES_VILLES; i++) {
             int x = Mth.floor(Mth.lerp(r.nextDouble(), x0, x1)), z = Mth.floor(Mth.lerp(r.nextDouble(), z0, z1));
-            if (loinDesVilles(carte, x + 0.5, z + 0.5)) {
-                return new Tirage(false, x, 0, z, 0f, "carte", x >> 4, z >> 4);
+            int n = loinDesVilles(carte, x + 0.5, z + 0.5) ? constructible(carte, x, z) : -1;
+            if (n > note) {
+                note = n;
+                mieux = new Tirage(false, x, 0, z, 0f, "carte", x >> 4, z >> 4);
+            }
+            if (n >= 2) {
+                break;
             }
         }
-        return null;
+        return mieux;
     }
 
-    /** Tirages de colonnes par essai pour trouver une colonne loin des villes (aucun tronçon chargé pour ces tirages). */
+    /** Tirages de colonnes par essai pour trouver une colonne loin des villes et constructible (aucun tronçon chargé pour ces tirages). */
     private static final int TIRAGES_VILLES = 64;
 
     // villes : cercles des territoires des clans (config/heralisz_clans/zones.json), relus quand le fichier change
@@ -624,6 +659,27 @@ public final class DepartServeur {
         return true;
     }
 
+    /** Premières places sûres d'un départ : une pente est mise de côté le temps d'en chercher une presque plate (26/12) ; ensuite, elle est prise telle quelle. */
+    private static final int ESSAIS_PLATS = 6;
+
+    /**
+     * Plus de deux blocs de dénivelé (ou un tronc) à trois blocs autour : on n'y pose pas une fondation devant soi (26/12 : 4 arrivées sur 72 en pente raide ou
+     * au bord d'une falaise). Relevé de hauteur du tronçon déjà chargé, sans jamais toucher à un voisin.
+     */
+    private static boolean pente(ServerLevel carte, Arrivee ici) {
+        int x = Mth.floor(ici.x()), y = Mth.ceil(ici.y()), z = Mth.floor(ici.z());
+        int x0 = x & ~15, z0 = z & ~15;
+        for (int i = 0; i < 8; i++) {
+            double a = Math.PI / 4 * i;
+            int h = carte.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.clamp(x + (int) Math.round(Math.cos(a) * 3), x0, x0 + 15),
+                    Mth.clamp(z + (int) Math.round(Math.sin(a) * 3), z0, z0 + 15));
+            if (Math.abs(h - y) > 2) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Un sol sûr dans la colonne (x, z) : sol de la liste, ciel au-dessus, place libre, pas d'eau, loin des autres. */
     private static Arrivee sol(ServerLevel carte, ServerPlayer pour, int x, int z, RandomSource r, String origine) {
         int marge = DepartConfig.lire(DepartConfig.MARGE_BORDURE);
@@ -645,7 +701,9 @@ public final class DepartServeur {
         if (!dessous.getFluidState().isEmpty() || !solPermis(dessous)) {
             return null;
         }
-        double py = y + Math.max(0.0, dessous.getCollisionShape(carte, pieds.below()).max(Direction.Axis.Y) - 1.0);
+        // 24/12 (nouvelle île) : pieds sur le vrai sol, au huitième de bloc près sur une pente (avant : jusqu'à 7/8 de bloc trop
+        // haut, et les couches les plus basses étaient refusées, « rien dessous »)
+        double py = fr.heraliz.noyau.api.Sols.dessus(carte, x, y, z);
         if (!pointLibre(carte, pour, x + 0.5, py, z + 0.5)) {
             return null;
         }
@@ -716,8 +774,31 @@ public final class DepartServeur {
     private static List<double[][]> zones = List.of();
 
     // 18/11 : bases de clan (CRac) et conteneurs de loot (HeraliZ Loot), lus par réflexion (mod absent : rien d'évité)
-    private static java.lang.reflect.Method basePres, lootPres;
-    private static boolean basesCherchees, lootCherche;
+    private static java.lang.reflect.Method basePres, lootPres, placeDArrivee;
+    private static boolean basesCherchees, lootCherche, masqueCherche;
+
+    /**
+     * Peut-on construire là où ce point fait arriver (24/12 : une arrivée sur vingt-quatre tombait dans une zone rouge) ? 2 : oui, avec la place d'une première
+     * base tout près ; 1 : oui ; 0 : non. Masque des zones de construction de CRac, gardé en mémoire : rien n'est chargé. Sans CRac ou réglage coupé : 2.
+     */
+    private static int constructible(ServerLevel carte, int x, int z) {
+        if (!DepartConfig.lire(DepartConfig.CONSTRUCTIBLE)) {
+            return 2;
+        }
+        if (!masqueCherche) {
+            masqueCherche = true;
+            try {
+                placeDArrivee = Class.forName("fr.heraliz.crac.heraliz.ZonesConstruction").getMethod("placeDArrivee", ServerLevel.class, int.class, int.class);
+            } catch (ReflectiveOperationException | LinkageError ex) {
+                HeraliszUtils.LOG.warn("[spawn] zones de construction de CRac introuvables : la borne de départ ne les regarde pas ({})", ex.toString());
+            }
+        }
+        try {
+            return placeDArrivee == null ? 2 : (Integer) placeDArrivee.invoke(null, carte, x, z);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            return 2;
+        }
+    }
 
     /** Une base de clan à « distance_bases » au plus (claims de CRac). */
     static boolean basePres(ServerLevel carte, int x, int z) {
@@ -948,39 +1029,44 @@ public final class DepartServeur {
         return 1;
     }
 
-    private static int ajouterPoint(CommandSourceStack src, String nom) throws CommandSyntaxException {
-        ServerPlayer sp = src.getPlayerOrException();
+    /**
+     * Point d'arrivée là où est la commande : le joueur qui la tape, ou, depuis la console et les lots de commandes (24/12),
+     * {@code execute in <monde> positioned <x y z> rotated <lacet> 0 run depart point ajouter <nom>}.
+     */
+    private static int ajouterPoint(CommandSourceStack src, String nom) {
         ServerLevel c = carteOuErreur(src);
         if (c == null) {
             return 0;
         }
-        if (sp.serverLevel() != c) {
+        if (src.getLevel() != c) {
             src.sendFailure(t("pas_sur_carte", "Place-toi sur la carte (%s) pour poser un point d'arrivée.", c.dimension().location().toString()));
             return 0;
         }
         PointsDepart pd = PointsDepart.get(c);
-        pd.points.put(nom, new PointsDepart.Point(sp.getX(), sp.getY(), sp.getZ(), sp.getYRot()));
+        Vec3 ici = src.getPosition();
+        pd.points.put(nom, new PointsDepart.Point(ici.x, ici.y, ici.z, src.getRotation().y));
         pd.setDirty();
-        src.sendSuccess(() -> t("point_pose", "Point d'arrivée « %s » posé en %s (%s points, %s zones).", nom, pos(sp.getX(), sp.getY(), sp.getZ()),
+        src.sendSuccess(() -> t("point_pose", "Point d'arrivée « %s » posé en %s (%s points, %s zones).", nom, pos(ici.x, ici.y, ici.z),
                 String.valueOf(pd.points.size()), String.valueOf(pd.zones.size())), true);
         return 1;
     }
 
-    private static int ajouterZone(CommandSourceStack src, String nom, int rayon) throws CommandSyntaxException {
-        ServerPlayer sp = src.getPlayerOrException();
+    /** Zone d'arrivée centrée là où est la commande (joueur, ou {@code execute positioned} depuis la console, comme un point). */
+    private static int ajouterZone(CommandSourceStack src, String nom, int rayon) {
         ServerLevel c = carteOuErreur(src);
         if (c == null) {
             return 0;
         }
-        if (sp.serverLevel() != c) {
+        if (src.getLevel() != c) {
             src.sendFailure(t("pas_sur_carte", "Place-toi sur la carte (%s) pour poser un point d'arrivée.", c.dimension().location().toString()));
             return 0;
         }
         PointsDepart pd = PointsDepart.get(c);
-        pd.zones.put(nom, new PointsDepart.Zone(sp.getBlockX(), sp.getBlockZ(), rayon));
+        Vec3 ici = src.getPosition();
+        pd.zones.put(nom, new PointsDepart.Zone(Mth.floor(ici.x), Mth.floor(ici.z), rayon));
         pd.setDirty();
         src.sendSuccess(() -> t("zone_posee", "Zone d'arrivée « %s » posée : %s blocs autour de %s (%s points, %s zones).", nom, String.valueOf(rayon),
-                pos(sp.getX(), sp.getY(), sp.getZ()), String.valueOf(pd.points.size()), String.valueOf(pd.zones.size())), true);
+                pos(ici.x, ici.y, ici.z), String.valueOf(pd.points.size()), String.valueOf(pd.zones.size())), true);
         return 1;
     }
 
@@ -1032,7 +1118,8 @@ public final class DepartServeur {
         if (p != null) {
             sp.teleportTo(c, p.x(), p.y(), p.z(), p.lacet(), 0f);
         } else if (z != null) {
-            sp.teleportTo(c, z.x() + 0.5, c.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, z.x(), z.z()), z.z() + 0.5, sp.getYRot(), 0f);
+            int y = c.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, z.x(), z.z());
+            sp.teleportTo(c, z.x() + 0.5, fr.heraliz.noyau.api.Sols.dessus(c, z.x(), y, z.z()), z.z() + 0.5, sp.getYRot(), 0f);
         } else {
             src.sendFailure(t("inconnu", "Rien de ce nom : « %s » (/depart liste).", nom));
             return 0;

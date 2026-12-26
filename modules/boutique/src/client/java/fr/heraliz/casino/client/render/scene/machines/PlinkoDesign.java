@@ -21,51 +21,45 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.v;
 
 /**
- * Plinko, version bunker : une grande planche a clous bricolee. Panneau de contreplaque peint et marque au pochoir,
- * pris entre deux tubes d'echafaudage rouilles, 12 rangees de boulons en guise de clous, entonnoir de tole, 13 boites
- * de conserve peintes selon leur multiplicateur, plexiglas sale et fendu. Le tout repose sur deux futs et une palette,
- * sous une enseigne de tole et deux tubes fluorescents fatigues. Les billes d'acier rebondissent de boulon en boulon
- * (les boulons touches s'allument) et tombent dans les boites, qui sautillent a l'arrivee.
+ * Plinko du casino du bunker : un grand meuble d'acajou verni et de laiton. Plateau de laque bleu nuit au soleil d'or, 12
+ * rangees de clous de laiton, entonnoir dore, 13 bacs emailles selon leur multiplicateur, vitre propre, enseigne rouge et or
+ * bordee d'ampoules, deux tubes lumineux de chaque cote. Les billes d'acier rebondissent de clou en clou
+ * (les clous touches s'allument) et tombent dans les bacs, qui sautillent a l'arrivee.
  */
 public final class PlinkoDesign extends MachineDesign<PlinkoView> {
-    // ---- atlas : partage avec tools/textures (PaintPlinko)
-    public static final int[] R_PLY = {0, 0, 512, 512};
-    public static final int[] R_BOARD = {512, 0, 512, 512};
-    public static final int[] R_RUST = {0, 512, 256, 256};
-    public static final int[] R_NEON = {256, 512, 256, 128};
-    public static final int[] R_BALL = {256, 640, 128, 128};
-    public static final int[] R_CAN = {384, 640, 128, 128};
-    public static final int[] R_SIGN = {512, 512, 512, 256};
-    public static final int[] R_PANEL = {512, 768, 512, 256};
-    public static final int[] R_GLASS = {0, 768, 128, 64};
-    public static final int[] R_DARK = {128, 768, 128, 64};
-    public static final int[] R_PEG = {256, 768, 128, 128};
-    public static final int[] R_WOOD = {384, 768, 128, 128};
-    public static final int[] R_DRUM = {0, 832, 256, 192};
-    public static final int[] R_BULB = {256, 896, 64, 64};
-    public static final int[] R_CABLE = {320, 896, 64, 64};
-    public static final int[] R_TAPE = {384, 896, 128, 64};
+    // ---- atlas : partage avec modules/boutique/outils/bornes/atlas_plinko.py
+    public static final int[] R_BOARD = {0, 0, 640, 704};
+    public static final int[] R_SIGN = {0, 704, 640, 112};
+    public static final int[] R_PANEL = {0, 816, 640, 160};
+    public static final int[] R_WOOD = {640, 0, 256, 192};
+    public static final int[] R_BRASS = {896, 0, 128, 128};
+    public static final int[] R_NEON = {640, 192, 256, 64};
+    /** Tete de clou (image ronde detouree). */
+    public static final int[] R_PEG = {896, 128, 64, 64};
+    public static final int[] R_BALL = {960, 128, 64, 64};
+    public static final int[] R_CAN = {640, 256, 128, 128};
+    public static final int[] R_DARK = {768, 256, 64, 64};
+    public static final int[] R_BULB = {832, 256, 64, 64};
+    public static final int[] R_LAMP = {896, 256, 64, 64};
+    /** Jonc de laiton (le long de u). */
+    public static final int[] R_STRIP = {640, 384, 256, 16};
+    public static final int[] R_GLASS = {640, 400, 128, 160};
 
-    private static final Mat PLY = Mats.tri(R_PLY, 24), BOARD = Mats.fit(R_BOARD), RUST = Mats.tri(R_RUST, 12);
-    private static final Mat NEON = Mats.fit(R_NEON), BALL = Mats.tri(R_BALL, 4), CAN = Mats.tri(R_CAN, 5);
-    private static final Mat SIGN = Mats.fit(R_SIGN), PANEL = Mats.fit(R_PANEL), GLASS = Mats.fit(R_GLASS);
-    private static final Mat DARK = Mats.tri(R_DARK, 8), PEG = Mats.tri(R_PEG, 4), WOOD = Mats.tri(R_WOOD, 10);
-    /** Futs du support : rayon, et hauteur couverte par leur tuile (le marquage tombe entre les cerclages). */
-    public static final float DRUM_R = 4.5f, DRUM_WORLD = 12.1f;
-    private static final Mat DRUM = Mats.tri(R_DRUM, DRUM_WORLD), BULB = Mats.fit(R_BULB), CABLE = Mats.tri(R_CABLE, 6);
-    private static final Mat TAPE = Mats.fit(R_TAPE);
+    private static final Mat BOARD = Mats.fit(R_BOARD), SIGN = Mats.fit(R_SIGN), PANEL = Mats.fit(R_PANEL), WOOD = Mats.tri(R_WOOD, 24);
+    private static final Mat BRASS = Mats.tri(R_BRASS, 6), NEON = Mats.fit(R_NEON), PEG = Mats.fit(R_PEG), BALL = Mats.tri(R_BALL, 4), CAN = Mats.fit(R_CAN);
+    private static final Mat DARK = Mats.tri(R_DARK, 8), BULB = Mats.fit(R_BULB), AMPOULE = Mats.fit(R_LAMP), STRIP = Mats.fit(R_STRIP), GLASS = Mats.fit(R_GLASS);
 
     static final int ROWS = PlinkoGame.ROWS;
     static final float CX = 8f, DX = 2.8f, DY = 2.7f, ROW0_Y = 51.6f;
     static final float BACK_Z = 6.2f, BALL_Z = 7.9f, GLASS_Z = 10.4f, BALL_R = 0.78f, PEG_R = 0.36f;
     static final float BX0 = -12.6f, BX1 = 28.6f, BY0 = 13.6f, BY1 = 57.6f;
     static final float BUCKET_Y = ROW0_Y - ROWS * DY - 1.0f;
-    /** Baladeuse de l'enseigne. */
+    /** Lampe de l'enseigne. */
     static final float[] LAMP = {8, BY1 + 10.2f, 9.4f};
     static final int PINK = 0xFF4FD8, CYAN = 0x5FE3FF, GOLD_RGB = 0xFFD36A, AMBER = 0xFFB040, TUBE = 0xD8FFD0, STEEL = 0xB8D0E8;
 
     private Mesh body = Mesh.EMPTY, signGlow = Mesh.EMPTY, tubeL = Mesh.EMPTY, tubeR = Mesh.EMPTY, glass = Mesh.EMPTY, ball = Mesh.EMPTY, ballGlow = Mesh.EMPTY;
-    private Mesh bucket = Mesh.EMPTY, bucketGlow = Mesh.EMPTY, pegGlow = Mesh.EMPTY, bulb = Mesh.EMPTY;
+    private Mesh bucket = Mesh.EMPTY, bucketGlow = Mesh.EMPTY, pegGlow = Mesh.EMPTY, bulb = Mesh.EMPTY, garland = Mesh.EMPTY;
 
     public PlinkoDesign() {
         super("plinko", PINK, CYAN);
@@ -84,88 +78,88 @@ public final class PlinkoDesign extends MachineDesign<PlinkoView> {
     @Override
     protected void build() {
         MeshBuilder b = new MeshBuilder();
-        // ---- support : palette au sol, deux futs, madrier, panneau de contreplaque au pochoir devant
-        BunkerKit.pallet(b, -14.6f, 0, 3.6f, 30.6f, 1.5f, 13.6f, 10, WOOD);
-        for (float x : new float[]{-7.6f, 23.6f}) BunkerKit.drum(b, x, 1.5f, 8.2f, DRUM_R, 11.4f, seg(22), DRUM, RUST);
-        b.bevelBox(-14.2f, 12.9f, 3.8f, 30.2f, BY0, 12.6f, 0.15f, WOOD);
-        b.bevelBox(-11.4f, 2.3f, 12.7f, 27.4f, 12.5f, 13.4f, 0.12f, PLY);
-        b.push().translate(CX, 7.4f, 13.42f);
-        b.decalZ(PANEL, 0, 0, 0, 38f, 9.4f);
-        b.pop();
-        // ---- panneau du jeu : fond de contreplaque peint, deux tubes d'echafaudage, traverse haute
-        b.bevelBox(BX0 - 1.2f, BY0, 3.8f, BX1 + 1.2f, BY1 + 1.2f, BACK_Z, 0.3f, PLY, new Mat[]{null, null, null, null, null, BOARD}, 0);
-        for (float x : new float[]{BX0 - 0.8f, BX1 + 0.8f}) {
-            b.push().translate(x, BY0, (3.6f + GLASS_Z + 0.8f) / 2);
-            b.cylinder(0.85f, 0, BY1 + 3.4f - BY0, seg(10), RUST, null, RUST);
-            // colliers d'echafaudage
-            for (float y : new float[]{3f, (BY1 - BY0) / 2, BY1 - BY0 - 1f}) {
-                b.push().translate(0, y, 0);
-                b.cylinder(1.05f, 0, 0.9f, seg(10), RUST, RUST, RUST);
-                b.pop();
-            }
-            b.pop();
-            // flancs de contreplaque entre le fond et la vitre
-            float x0 = x < CX ? BX0 - 0.35f : BX1, x1 = x0 + 0.35f;
-            b.bevelBox(x0, BY0, BACK_Z, x1, BY1 + 1.2f, GLASS_Z, 0.04f, PLY);
+        float[] nz = v(0, 0, 1);
+        int face = MeshBuilder.SKIP_NZ | MeshBuilder.SKIP_NY;
+        // ---- meuble : plinthe, caisse d'acajou a la facade gravee, tablette filetee de laiton
+        b.bevelBox(-14.4f, 0, 3.4f, 30.4f, 1.3f, 13.6f, 0.2f, WOOD, null, face);
+        BorneRig.flancs(b, WOOD, -13.4f, 1.3f, 3.8f, 29.4f, 12.6f, 12.9f);
+        b.face(PANEL, nz, p(-13.4f, 1.3f, 12.9f), p(29.4f, 1.3f, 12.9f), p(29.4f, 12.6f, 12.9f), p(-13.4f, 12.6f, 12.9f));
+        BorneRig.filet(b, -14.45f, 0.95f, 13.2f, 30.45f, 1.25f, 13.66f, 0, STRIP);
+        b.bevelBox(-14.9f, 12.6f, 3.4f, 30.9f, BY0, 14.0f, 0.2f, WOOD, null, MeshBuilder.SKIP_NZ);
+        BorneRig.filet(b, -14.95f, 12.85f, 13.6f, 30.95f, 13.35f, 14.08f, 0, STRIP);
+        // ---- panneau du jeu : plateau laque, deux montants d'acajou, corniche
+        b.face(BOARD, nz, p(-13.5f, 13.9f, BACK_Z), p(29.5f, 13.9f, BACK_Z), p(29.5f, 58.5f, BACK_Z), p(-13.5f, 58.5f, BACK_Z));
+        for (int sd = -1; sd <= 1; sd += 2) {
+            float x0 = sd < 0 ? BX0 - 2.0f : BX1, x1 = x0 + 2.0f, zf = GLASS_Z + 0.55f;
+            BorneRig.montantBois(b, WOOD, x0, BY0, 3.6f, x1, BY1 + 1.2f, zf);
+            float xi = sd < 0 ? x1 - 0.32f : x0;
+            BorneRig.filet(b, xi, BY0, zf - 0.1f, xi + 0.32f, BY1 + 1.2f, zf + 0.12f, 1, STRIP);
         }
-        b.bevelBox(BX0 - 1.9f, BY1 + 1.2f, 3.6f, BX1 + 1.9f, BY1 + 2.7f, GLASS_Z + 0.8f, 0.2f, WOOD);
-        // pattes qui tiennent la vitre, adhesif sur la fente
-        for (float[] c : new float[][]{{BX0 + 0.5f, BY0 + 1.2f}, {BX1 - 0.5f, BY0 + 1.2f}, {BX0 + 0.5f, BY1}, {BX1 - 0.5f, BY1}}) {
-            b.bevelBox(c[0] - 0.7f, c[1] - 0.5f, GLASS_Z - 0.05f, c[0] + 0.7f, c[1] + 0.5f, GLASS_Z + 0.3f, 0.06f, RUST);
-        }
-        b.push().translate(BX1 - 9.5f, BY1 - 9.5f, GLASS_Z + 0.06f).rotateZ(-38);
-        b.decalZ(TAPE, 0, 0, 0, 11f, 1.7f);
-        b.pop();
-        // ---- clous : boulons rouilles a tete hexagonale
+        b.bevelBox(BX0 - 2.7f, BY1 + 1.2f, 3.4f, BX1 + 2.7f, BY1 + 3.2f, GLASS_Z + 1.3f, 0.22f, WOOD, null, MeshBuilder.SKIP_NZ);
+        BorneRig.filet(b, BX0 - 2.75f, BY1 + 1.35f, GLASS_Z + 1.0f, BX1 + 2.75f, BY1 + 1.75f, GLASS_Z + 1.42f, 0, STRIP);
+        BorneRig.dos(b, DARK, -14.4f, 0, 30.4f, 13.4f, 3.42f);
+        BorneRig.dos(b, DARK, BX0 - 2.6f, 13.4f, BX1 + 2.6f, BY1 + 3.1f, 3.42f);
+        // ---- clous de laiton : une tige a cinq pans et une tete ronde
+        float zt = GLASS_Z - 0.2f, rt = PEG_R * 1.55f;
         for (int r = 0; r < ROWS; r++) {
             for (int k = 0; k < r + 3; k++) {
-                b.push().translate(pegX(r, k), rowY(r), BACK_Z).rotateX(90);
-                b.cylinder(PEG_R, 0, GLASS_Z - BACK_Z - 0.35f, seg(8), PEG, null, null);
-                b.cylinder(PEG_R * 1.45f, GLASS_Z - BACK_Z - 0.35f, GLASS_Z - BACK_Z - 0.1f, 6, PEG, PEG, PEG);
+                float x = pegX(r, k), y = rowY(r);
+                b.push().translate(x, y, BACK_Z).rotateX(90);
+                b.cylinder(PEG_R * 0.9f, 0, GLASS_Z - BACK_Z - 0.22f, 5, BRASS, null, null);
                 b.pop();
+                b.face(PEG, nz, p(x - rt, y - rt, zt), p(x + rt, y - rt, zt), p(x + rt, y + rt, zt), p(x - rt, y + rt, zt));
             }
         }
-        // ---- entonnoir (deux toles inclinees) au-dessus du premier clou
+        // ---- entonnoir : deux volets dores au-dessus du premier clou
         for (int sd = -1; sd <= 1; sd += 2) {
             float x0 = CX + sd * 1.5f, x1 = CX + sd * 7f;
             float ya = ROW0_Y + 2.4f, yb = ROW0_Y + 5.4f;
             float len = (float) Math.hypot(x1 - x0, yb - ya);
             float ang = (float) Math.toDegrees(Math.atan2(yb - ya, x1 - x0));
             b.push().translate((x0 + x1) / 2, (ya + yb) / 2, (BACK_Z + GLASS_Z) / 2).rotateZ(ang);
-            b.bevelBox(-len / 2, -0.2f, -(GLASS_Z - BACK_Z) / 2, len / 2, 0.2f, (GLASS_Z - BACK_Z) / 2, 0.05f, RUST);
+            b.bevelBox(-len / 2, -0.24f, -(GLASS_Z - BACK_Z) / 2, len / 2, 0.24f, (GLASS_Z - BACK_Z) / 2, 0.08f, BRASS, null, MeshBuilder.SKIP_NZ);
             b.pop();
         }
-        // ---- separations des boites
+        // ---- separations des bacs
         for (int i = 0; i <= ROWS + 1; i++) {
             float x = CX + (i - (ROWS + 1) / 2f) * DX;
-            b.bevelBox(x - 0.12f, BUCKET_Y - 2.4f, BACK_Z, x + 0.12f, BUCKET_Y + 1.3f, GLASS_Z, 0.03f, RUST);
+            b.box6(x - 0.12f, BUCKET_Y - 2.4f, BACK_Z, x + 0.12f, BUCKET_Y + 1.3f, GLASS_Z - 0.05f, BRASS, BRASS, null, BRASS, null, BRASS);
         }
-        b.bevelBox(CX - (ROWS + 1) / 2f * DX - 0.2f, BUCKET_Y - 2.9f, BACK_Z, CX + (ROWS + 1) / 2f * DX + 0.2f, BUCKET_Y - 2.4f, GLASS_Z + 0.2f, 0.1f, WOOD);
-        // ---- enseigne de tole au pochoir, baladeuse, boitiers des tubes fluorescents
-        b.bevelBox(BX0 + 4, BY1 + 2.7f, 5.4f, BX1 - 4, BY1 + 8.6f, 7.4f, 0.2f, RUST, new Mat[]{null, null, null, null, null, SIGN}, 0);
-        for (float x : new float[]{BX0 + 6.5f, BX1 - 6.5f}) b.bevelBox(x - 0.4f, BY1 + 2.7f, 4.4f, x + 0.4f, BY1 + 8.4f, 5.4f, 0.06f, WOOD);
-        b.bevelBox(LAMP[0] - 0.12f, LAMP[1] + 0.9f, 6.2f, LAMP[0] + 0.12f, LAMP[1] + 1.05f, LAMP[2], 0.03f, RUST);
-        b.bevelBox(LAMP[0] - 0.15f, BY1 + 8.4f, 6.0f, LAMP[0] + 0.15f, LAMP[1] + 1.05f, 6.3f, 0.04f, RUST);
-        BunkerKit.cageLamp(b, LAMP[0], LAMP[1], LAMP[2], RUST);
+        b.box6(CX - (ROWS + 1) / 2f * DX - 0.2f, BUCKET_Y - 2.9f, BACK_Z, CX + (ROWS + 1) / 2f * DX + 0.2f, BUCKET_Y - 2.4f, GLASS_Z - 0.05f, WOOD, WOOD, null, WOOD, null, STRIP);
+        // ---- enseigne, rampe d'ampoules sur la corniche, lampe a col de laiton, supports des tubes lumineux
+        b.bevelBox(BX0 + 4, BY1 + 3.2f, 6.2f, BX1 - 4, BY1 + 9.0f, 8.2f, 0.16f, BRASS, new Mat[]{null, null, null, null, null, SIGN}, MeshBuilder.SKIP_NY);
+        MeshBuilder bulbs = new MeshBuilder();
+        for (int i = 0; i < 19; i++) {
+            float x = BX0 - 1.3f + (BX1 - BX0 + 2.6f) * i / 18f, y = BY1 + 2.42f, z = GLASS_Z + 1.33f, q = 0.62f;
+            b.face(AMPOULE, nz, p(x - q, y - q, z), p(x + q, y - q, z), p(x + q, y + q, z), p(x - q, y + q, z));
+            bulbs.face(AMPOULE, nz, p(x - q, y - q, z + 0.02f), p(x + q, y - q, z + 0.02f), p(x + q, y + q, z + 0.02f), p(x - q, y + q, z + 0.02f));
+        }
+        garland = bulbs.build();
+        b.box6(LAMP[0] - 0.16f, BY1 + 8.9f, 6.9f, LAMP[0] + 0.16f, LAMP[1] + 1.35f, 7.2f, BRASS, BRASS, null, BRASS, BRASS, BRASS);
+        b.box6(LAMP[0] - 0.14f, LAMP[1] + 1.05f, 7.0f, LAMP[0] + 0.14f, LAMP[1] + 1.33f, LAMP[2] + 0.1f, BRASS, BRASS, BRASS, BRASS, null, BRASS);
+        b.push().translate(LAMP[0], LAMP[1], LAMP[2]);
+        b.lathe(new float[][]{{1.25f, -0.25f}, {0.95f, 0.55f}, {0.30f, 1.05f}, {0.06f, 1.12f}}, 12, 0, 360, BRASS, 1, 1, 0, 0, 0, false);
+        b.pop();
         for (float x : new float[]{BX0 - 0.8f, BX1 + 0.8f}) {
             float z = GLASS_Z + 1.35f;
-            b.bevelBox(x - 0.75f, BY0 + 5.2f, z - 0.45f, x + 0.75f, BY0 + 6.6f, z + 0.5f, 0.1f, RUST);
-            b.bevelBox(x - 0.75f, BY1 - 5.6f, z - 0.45f, x + 0.75f, BY1 - 4.2f, z + 0.5f, 0.1f, RUST);
-            b.bevelBox(x - 0.55f, BY0 + 6.6f, z - 0.45f, x + 0.55f, BY1 - 5.6f, z - 0.2f, 0.05f, RUST);
+            for (float y : new float[]{BY0 + 5.4f, BY1 - 5.6f}) {
+                b.push().translate(x, y, z);
+                b.cylinder(0.62f, 0, 1.3f, 8, BRASS, BRASS, BRASS);
+                b.pop();
+                b.box6(x - 0.3f, y + 0.3f, GLASS_Z + 0.4f, x + 0.3f, y + 1.0f, z - 0.3f, BRASS, BRASS, BRASS, BRASS, null, null);
+            }
         }
-        // cable d'alimentation qui descend derriere un fut
-        BunkerKit.cable(b, p(BX1 + 1.2f, BY0 + 5.4f, GLASS_Z + 1.2f), p(BX1 + 1.6f, 1.6f, 12.6f), 0.6f, 0.16f, CABLE);
         Occlusion.bake(b, 0.45f, 3.5f, 0.4f, 0f);
         body = b.build();
 
         MeshBuilder sg = new MeshBuilder();
-        sg.push().translate(CX, BY1 + 5.65f, 7.42f);
-        sg.decalZ(SIGN, 0, 0, 0, BX1 - BX0 - 8.4f, 5.5f);
+        sg.push().translate(CX, BY1 + 6.1f, 8.215f);
+        sg.decalZ(SIGN, 0, 0, 0, BX1 - BX0 - 8.32f, 5.48f);
         sg.pop();
         signGlow = sg.build();
         MeshBuilder bu = new MeshBuilder();
         bu.push().translate(LAMP[0], LAMP[1], LAMP[2]);
-        bu.sphere(0.42f, 8, 5, BULB);
+        bu.sphere(0.52f, 8, 5, BULB);
         bu.pop();
         bulb = bu.build();
 
@@ -184,10 +178,10 @@ public final class PlinkoDesign extends MachineDesign<PlinkoView> {
         bg.sphere(BALL_R * 1.5f, seg(12), seg(7), NEON);
         ballGlow = bg.build();
 
-        // boite de conserve (origine : centre du bord superieur, face +Z) : corps teinte, bord roule
+        // bac emaille (origine : centre du bord superieur, face +Z) : face bombee dans l'image, flancs, dessus
         MeshBuilder bk = new MeshBuilder();
-        bk.bevelBox(-DX / 2 + 0.2f, -2.3f, BACK_Z + 0.05f, DX / 2 - 0.2f, 0f, GLASS_Z - 0.1f, 0.3f, CAN);
-        bk.bevelBox(-DX / 2 + 0.14f, -0.28f, BACK_Z + 0.02f, DX / 2 - 0.14f, 0.02f, GLASS_Z - 0.06f, 0.1f, CAN);
+        float bx = DX / 2 - 0.17f;
+        bk.box6(-bx, -2.35f, BACK_Z + 0.05f, bx, 0.02f, GLASS_Z - 0.1f, CAN, CAN, null, CAN, null, CAN);
         bucket = bk.build();
         MeshBuilder bkg = new MeshBuilder();
         bkg.face(NEON, v(0, 0, 1), p(-DX / 2 + 0.2f, -2.3f, GLASS_Z - 0.08f), p(DX / 2 - 0.2f, -2.3f, GLASS_Z - 0.08f),
@@ -244,7 +238,8 @@ public final class PlinkoDesign extends MachineDesign<PlinkoView> {
     protected void animate(Scene s, PlinkoView v, Pose p, DrawList out) {
         float lampK = s.item ? 1 : Ease.hash((int) (s.time / 3) + (int) (s.seed * 100)) > 0.95f ? 0.35f : 0.92f + 0.08f * (float) Math.sin(s.time * 1.1f);
         out.solid(p, bulb, lampK);
-        out.solid(p, signGlow, 0.5f * lampK);
+        out.solid(p, signGlow, 0.85f * lampK);
+        out.additive(p, garland, 0xFFE2A0, s.item ? 0.7f : 0.55f + 0.35f * s.pulse(0.07f));
         if (!s.item) out.billboard(p, Sprite.HALO, LAMP[0], LAMP[1], LAMP[2], 2.8f, 0, 0xFFC880, 0.3f * lampK);
         // ---- tubes fluorescents : blanc verdatre, le gauche papillote
         float kl = s.item ? 0.9f : tubeLight(s, 0), kr = s.item ? 0.9f : tubeLight(s, 1);

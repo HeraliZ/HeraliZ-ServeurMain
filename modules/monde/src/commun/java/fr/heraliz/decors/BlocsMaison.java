@@ -1,5 +1,7 @@
 package fr.heraliz.decors;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -8,7 +10,10 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
@@ -108,7 +113,7 @@ final class BlocsMaison {
         cube("carlingue_kaki", M.METAL, MapColor.COLOR_GREEN, "escalier", "dalle");
         cube("carlingue_grise", M.METAL, MapColor.COLOR_GRAY, "escalier", "dalle");
         translucide("verriere", M.METAL, MapColor.COLOR_CYAN);
-        pilier("pneu", M.LAINE, MapColor.COLOR_BLACK);
+        Blocs.bloc("pneu", () -> new Pneu(prop(M.LAINE, MapColor.COLOR_BLACK).noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
         cube("bache_kaki", M.TOILE, MapColor.COLOR_GREEN, "escalier", "dalle");
     }
 
@@ -120,7 +125,7 @@ final class BlocsMaison {
 
     /** Bloc ajouré (moucharabieh) : on voit au travers, les faces voisines restent dessinées. */
     private static void decoupe(String nom, M m, MapColor c, String... variantes) {
-        RegistryObject<Block> b = Blocs.bloc(nom, () -> new Block(prop(m, c).noOcclusion()
+        RegistryObject<Block> b = Blocs.bloc(nom, () -> new Clair(prop(m, c).noOcclusion()
                 .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
         variantes(nom, b, m, c, true, variantes);
     }
@@ -128,6 +133,36 @@ final class BlocsMaison {
     /** Vitre teintée (hublot). */
     private static void translucide(String nom, M m, MapColor c, String... variantes) {
         decoupe(nom, m, c, variantes);
+    }
+
+    /** Le jour descend au travers sans rien perdre (24/12) : sans ça, sous une verrière à 12 blocs de haut, il faisait nuit. */
+    private static final class Clair extends Block {
+        Clair(BlockBehaviour.Properties p) {
+            super(p);
+        }
+
+        @Override
+        public boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) {
+            return true;
+        }
+    }
+
+    /** Pile de trois pneus (24/12, à la place d'un cube noir) ; couchée : défense de quai, roue. Modèles et images : modules/monde/outils/pneu.py. */
+    private static final class Pneu extends RotatedPillarBlock {
+        private static final VoxelShape DEBOUT = Block.box(.5, 0, .5, 15.5, 16, 15.5), LONG_X = Block.box(0, .5, .5, 16, 15.5, 15.5), LONG_Z = Block.box(.5, .5, 0, 15.5, 15.5, 16);
+
+        Pneu(BlockBehaviour.Properties p) {
+            super(p);
+        }
+
+        @Override
+        public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
+            return switch (s.getValue(AXIS)) {
+                case X -> LONG_X;
+                case Z -> LONG_Z;
+                default -> DEBOUT;
+            };
+        }
     }
 
     /** Pilier ou tronc couché dans les trois axes. */

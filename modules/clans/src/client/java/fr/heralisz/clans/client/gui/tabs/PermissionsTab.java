@@ -67,17 +67,17 @@ public final class PermissionsTab extends Tab {
         // indication a droite de la bascule
         if (mode == Mode.GRADE) {
             if (s.jeSuisChef()) {
-                Ui.right(g, font, Ui.tr(Ui.SMALL, "gui.permissions.pied"), x + w, y + 3, Ui.argb(Ui.FAINT, 255));
+                Ui.texte(g, font, Ui.tr(Ui.SMALL, "gui.permissions.pied"), Ui.SMALL, x + w, y + 6.5f, Ui.argb(Ui.MUTED, 255), 1);
             } else {
                 Component t = Ui.tr(Ui.SMALL, "gui.permissions.lecture_seule_grades");
                 int tw = font.width(t);
-                PermsUi.cadenas(g, x + w - tw - 11, y + 2, Ui.FAINT, 220);
-                Ui.right(g, font, t, x + w, y + 3, Ui.argb(Ui.FAINT, 255));
+                PermsUi.cadenas(g, x + w - tw - 12, y + 2, Ui.MUTED, 255);
+                Ui.texte(g, font, t, Ui.SMALL, x + w, y + 6.5f, Ui.argb(Ui.MUTED, 255), 1);
             }
             // titres des colonnes, puis la liste (widget)
             Grade[] gs = Grade.modifiables();
             for (int i = 0; i < gs.length && grades != null; i++) {
-                Ui.spacedCentered(g, font, tr(gs[i].libelle()), Ui.SMALL, grades.colX(i), y + 22, Ui.argb(couleurGrade(gs[i]), 255), 0.8f);
+                Ui.caps(g, font, tr(gs[i].libelle()), grades.colX(i), y + 24, couleurGrade(gs[i]), 0.8f, 0);
             }
             Ui.hairline(g, x, x + w, y + 31, 0xFFFFFF, 40, false, true);
         } else {

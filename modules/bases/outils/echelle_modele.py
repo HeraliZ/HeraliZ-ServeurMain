@@ -80,6 +80,8 @@ AFFICHAGE = {
 
 
 def installer(cf):
+    if "atelier des modèles du 24/12" in (cm.ASSETS / "models" / "block" / "echelle_bas.json").read_text(encoding="utf-8"):
+        raise SystemExit("échelle refaite dans l'atelier du 24/12 (maquettes/modeles_24dec) : rien d'écrit")
     import adossement
     import faces_confondues as fc
     els = parties(cf)

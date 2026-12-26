@@ -26,57 +26,54 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.v;
 
 /**
- * "Les Portes de l'Olympe", ruines recuperees : un vieux televiseur peint en ivoire, filete d'or, pose sur un chapiteau,
- * un linteau et deux piles de tambours de colonnes (un tambour casse et un eclat de corniche par-dessus), pupitre peint
- * en or a la bombe, amphore, batterie ; le titre est affiche en haut de l'ecran, au-dessus de la grille 6 x 5 qui paie
+ * "Les Portes de l'Olympe" : la borne du casino habillee en temple grec. Flancs de marbre au medaillon de foudre, facade ou
+ * s'ouvrent les grandes portes d'or, deux colonnes cannelees le long de l'ecran, frise de clefs grecques et fronton d'or et de
+ * nuit sur le dessus ; le titre est affiche en haut de l'ecran, au-dessus de la grille 6 x 5 qui paie
  * partout. Les symboles tombent du ciel, les combinaisons gagnantes explosent et la grille
  * s'effondre en cascade ; Zeus, a droite de la grille, foudroie les orbes multiplicateurs.
  */
 public final class OlympeDesign extends MachineDesign<OlympeView> {
-    // ---- atlas : partage avec tools/textures (PaintOlympe) ; symboles en cases de 128
-    public static final int[] R_ORB = {256, 128, 128, 128};
-    public static final int[] R_BOLT = {768, 128, 128, 128};
-    public static final int[] R_FLASH = {896, 128, 128, 128};
-    public static final int[] R_ZEUS_A = {0, 256, 128, 256};
-    public static final int[] R_ZEUS_B = {128, 256, 128, 256};
-    public static final int[] R_SCREEN = {256, 256, 256, 256};
-    public static final int[] R_MARBLE = {512, 256, 256, 256};
-    public static final int[] R_FLUTED = {768, 256, 256, 256};
-    public static final int[] R_TOPPER = {0, 512, 512, 256};
-    public static final int[] R_PEDIMENT = {512, 512, 256, 256};
-    public static final int[] R_PANEL = {768, 512, 256, 256};
-    public static final int[] R_GOLD = {0, 768, 256, 128};
-    public static final int[] R_GRID = {256, 768, 256, 128};
-    public static final int[] R_BAR = {512, 768, 256, 128};
-    public static final int[] R_BTN_RED = {768, 768, 128, 128};
-    public static final int[] R_BTN_YEL = {896, 768, 128, 128};
-    public static final int[] R_SEAT = {0, 896, 128, 128};
-    public static final int[] R_STEEL = {128, 896, 128, 128};
-    public static final int[] R_DARK = {256, 896, 128, 64};
-    public static final int[] R_LED = {384, 896, 64, 64};
-    public static final int[] R_BEZEL = {448, 896, 64, 64};
-    public static final int[] R_GLASS = {256, 960, 256, 64};
-    public static final int[] R_CLOUD = {512, 896, 256, 128};
+    // ---- atlas : partage avec modules/boutique/outils/bornes/atlas_olympe.py ; symboles en cases de 160 (6 par rangee)
+    static final int CASE = 160;
+    public static final int[] R_TOPPER = {320, 320, 512, 160};
+    public static final int[] R_BAR = {832, 320, 128, 32};
+    public static final int[] R_GRID = {832, 352, 128, 128};
+    /** Eclair etire entre la main de Zeus et une case (dans la hauteur). */
+    public static final int[] R_BOLT = {960, 0, 64, 256};
+    public static final int[] R_FLASH = {960, 256, 64, 64};
+    public static final int[] R_LED = {960, 320, 32, 32};
+    public static final int[] R_DARK = {992, 320, 32, 32};
+    /** Filet d'or autour de la grille. */
+    public static final int[] R_FILET = {960, 352, 64, 16};
+    public static final int[] R_ZEUS_A = {0, 480, 240, 480};
+    public static final int[] R_ZEUS_B = {240, 480, 240, 480};
+    public static final int[] R_SCREEN = {480, 480, 352, 492};
+    public static final int[] R_CLOUD = {832, 480, 192, 96};
+    public static final int[] R_BTN_RED = {832, 576, 144, 144};
+    public static final int[] R_BTN_YEL = {832, 720, 144, 144};
+    public static final int[] R_GLASS = {832, 864, 128, 160};
 
-    static final Mat MARBLE = Mats.tri(R_MARBLE, 14), FLUTED = Mats.tri(R_FLUTED, 4.3f), GOLD_M = Mats.tri(R_GOLD, 8);
-    static final Mat TOPPER = Mats.fit(R_TOPPER), PEDIMENT = Mats.fit(R_PEDIMENT), PANEL = Mats.fit(R_PANEL);
-    static final Mat SCREEN = Mats.fit(R_SCREEN), GRID = Mats.fit(R_GRID), BAR = Mats.fit(R_BAR);
-    static final Mat BTN_RED = Mats.fit(R_BTN_RED), BTN_YEL = Mats.fit(R_BTN_YEL), SEAT = Mats.tri(R_SEAT, 6);
-    static final Mat STEEL = Mats.tri(R_STEEL, 6), DARK = Mats.tri(R_DARK, 6), LED = Mats.fit(R_LED);
-    static final Mat BEZEL = Mats.tri(R_BEZEL, 4), GLASS = Mats.fit(R_GLASS), CLOUD = Mats.fit(R_CLOUD);
-    static final Mat BOLT = Mats.fit(R_BOLT), FLASH = Mats.fit(R_FLASH);
+    static final Mat TOPPER = Mats.fit(R_TOPPER), SCREEN = Mats.fit(R_SCREEN), GRID = Mats.fit(R_GRID), BAR = Mats.fit(R_BAR), FILET = Mats.fit(R_FILET);
+    static final Mat BTN_RED = Mats.fit(R_BTN_RED), BTN_YEL = Mats.fit(R_BTN_YEL), DARK = Mats.tri(R_DARK, 6), LED = Mats.fit(R_LED);
+    static final Mat GLASS = Mats.fit(R_GLASS), CLOUD = Mats.fit(R_CLOUD), BOLT = Mats.fit(R_BOLT), FLASH = Mats.fit(R_FLASH);
     static final Mat ZEUS_A = Mats.fit(R_ZEUS_A), ZEUS_B = Mats.fit(R_ZEUS_B);
+    /** Pieces de cette machine dans la feuille commune des bornes : a = marbre, b = frise de clefs grecques. */
+    static final Bornes.Pieces PIECES = Bornes.pieces(1, 8, 4);
+    static final Mat FRONTON = PIECES.enseigne(0, 0, 256, 112);
+
+    private static final Mat[] SYM = new Mat[14];
+
+    static {
+        for (int s = 0; s < SYM.length; s++) SYM[s] = Mat.fit((s % 6) * CASE, (s / 6) * CASE, CASE, CASE);
+    }
 
     /** Symbole dans l'atlas (les orbes selon leur valeur). */
     static Mat symbol(int s) {
-        if (s < 8) return Mat.fit(s * 128, 0, 128, 128);
-        if (s == 8) return Mat.fit(0, 128, 128, 128);
-        if (s == Olympe.ZEUS) return Mat.fit(128, 128, 128, 128);
-        return orb(0);
+        return s <= Olympe.ZEUS ? SYM[s] : orb(0);
     }
 
     static Mat orb(int tier) {
-        return Mat.fit(R_ORB[0] + tier * 128, R_ORB[1], 128, 128);
+        return SYM[10 + tier];
     }
 
     /** Couleur d'un orbe : vert (x2-x5), bleu (x6-x10), violet (x12-x25), rouge (x50 et plus). */
@@ -98,8 +95,8 @@ public final class OlympeDesign extends MachineDesign<OlympeView> {
     static final int[] IDLE = {
             8, 2, 5, 0, 7, 3, 1, 4, 6, 2, 0, 9, 3, 5, 1, 7, 2, 4, 0, 8, 6, 1, 3, 2, 5, 4, 0, 7, 1, 3};
 
-    private Mesh body = Mesh.EMPTY, kit = Mesh.EMPTY, topperGlow = Mesh.EMPTY, screenBg = Mesh.EMPTY, gridBg = Mesh.EMPTY, glass = Mesh.EMPTY;
-    private Mesh bars = Mesh.EMPTY, spinBtn = Mesh.EMPTY, bonusBtn = Mesh.EMPTY, garland = Mesh.EMPTY, cloud = Mesh.EMPTY, bodyLights = Mesh.EMPTY;
+    private Mesh kit = Mesh.EMPTY, lumieres = Mesh.EMPTY, lisere = Mesh.EMPTY, topperGlow = Mesh.EMPTY, screenBg = Mesh.EMPTY, gridBg = Mesh.EMPTY, glass = Mesh.EMPTY;
+    private Mesh bars = Mesh.EMPTY, spinBtn = Mesh.EMPTY, bonusBtn = Mesh.EMPTY, garland = Mesh.EMPTY, cloud = Mesh.EMPTY;
 
     public OlympeDesign() {
         super("portes_olympe", GOLD, SKY);
@@ -112,97 +109,80 @@ public final class OlympeDesign extends MachineDesign<OlympeView> {
     @Override
     protected void build() {
         float[] nz = v(0, 0, 1);
-        MeshBuilder b = new MeshBuilder();
-        MeshBuilder k = new MeshBuilder();
-        // ---- ruines recuperees : dalles de marbre fendues, deux piles de tambours de colonnes, linteau, chapiteau
-        b.bevelBox(-0.3f, 0, 0.8f, 8.1f, 0.9f, 16.0f, 0.12f, MARBLE);
-        b.bevelBox(8.15f, 0, 0.8f, 16.3f, 0.8f, 16.0f, 0.12f, MARBLE);
-        for (float[] c : new float[][]{{3.3f, 0, 4}, {12.7f, 1, -6}}) {
-            float y = 0.9f;
-            for (int d = 0; d < 2; d++) {
-                float h = d == 0 ? 4.6f : 4.9f;
-                b.push().translate(c[0] + (d == 1 ? c[2] * 0.03f : 0), y, 7.6f).rotateY(c[2] * (d + 1) * 7);
-                b.cylinder(2.6f - d * 0.12f, 0, h, seg(14), FLUTED, MARBLE, MARBLE);
-                b.pop();
-                y += h;
+        MeshBuilder k = new MeshBuilder(), lum = new MeshBuilder();
+        BorneRig.caisse(k, lum, PIECES);
+        BorneRig.cadre(k, PIECES);
+        BorneRig.pupitre(k, SPIN_BTN, 1.2f, BONUS_BTN, 1.0f);
+        BorneRig.tabouret(k);
+        // ---- deux colonnes cannelees le long de l'ecran, base et chapiteau d'or
+        for (float x : new float[]{1.15f, 14.85f}) {
+            float z = SlotRig.TV_FRONT + 0.05f;
+            BorneRig.tube(k, x, z, 0.72f, 18.2f, 34.6f, 8, 1, PIECES.montant());
+            for (float[] q : new float[][]{{17.2f, 0.98f, 0.5f}, {17.7f, 0.84f, 0.5f}, {34.5f, 0.84f, 0.4f}, {34.9f, 1.02f, 0.7f}}) {
+                k.box6(x - q[1], q[0], z - 0.6f, x + q[1], q[0] + q[2], z + q[1], Bornes.LAITON, Bornes.LAITON, Bornes.LAITON, Bornes.LAITON, null, Bornes.LAITON);
             }
         }
-        b.push().translate(14.6f, 0.8f, 13.6f).rotateY(30);
-        b.rock(1.0f, 0.6f, 0.8f, 0.35f, 2, 5, 6, MARBLE);
-        b.pop();
-        b.bevelBox(-0.2f, 10.4f, 2.6f, 16.2f, 11.2f, 14.6f, 0.15f, MARBLE);
-        b.bevelBox(-0.25f, 10.55f, 14.55f, 16.25f, 10.95f, 14.75f, 0.05f, GOLD_M);
-        b.bevelBox(2.4f, 11.2f, 4.2f, 13.6f, SlotRig.TV_Y0, 13.8f, 0.2f, MARBLE);
-        for (float x : new float[]{2.5f, 13.5f}) {
-            b.push().translate(x, 15.6f, 4.4f).rotateX(90);
-            b.cylinder(0.85f, 0, 9.5f, seg(10), GOLD_M, GOLD_M, GOLD_M);
-            b.pop();
+        // ---- entablement a clefs grecques et fronton
+        float ty = SlotRig.TV_Y1, fz = 15.1f, fb = 8.6f, fh = 1.35f, fx0 = -0.35f, fx1 = 16.35f;
+        k.bevelBox(fx0, ty, fb, fx1, ty + fh, fz, 0.10f, PIECES.a(), null, MeshBuilder.SKIP_NZ | MeshBuilder.SKIP_PY);
+        int n = 5;
+        for (int i = 0; i < n; i++) {
+            float xa = fx0 + 0.1f + (fx1 - fx0 - 0.2f) * i / n, xb = fx0 + 0.1f + (fx1 - fx0 - 0.2f) * (i + 1) / n;
+            frise(k, xa, xb, ty + 0.12f, ty + fh - 0.12f, fz + 0.012f);
         }
-        b.face(PANEL.sub(0.1f, 0.06f, 0.9f, 0.78f), nz, p(6.6f, 11.4f, 13.87f), p(9.4f, 11.4f, 13.87f), p(9.4f, 13.6f, 13.87f), p(6.6f, 13.6f, 13.87f));
-        // ---- vieux televiseur peint en ivoire, filet d'or autour de la facade
-        k.color(1f, 0.96f, 0.88f);
-        SlotRig.tv(k, Recup.PLASTIC, k, false);
-        k.color(1);
-        SlotRig.embrasure(k, Recup.DARK, WY0, SlotRig.PY1);
-        float fz = SlotRig.TV_FRONT;
-        b.bevelBox(SlotRig.TV_X0 - 0.1f, SlotRig.TV_Y1 - 0.25f, fz - 0.1f, SlotRig.TV_X1 + 0.1f, SlotRig.TV_Y1 + 0.05f, fz + 0.12f, 0.04f, GOLD_M);
-        b.bevelBox(SlotRig.TV_X0 - 0.1f, SlotRig.TV_Y0 - 0.05f, fz - 0.1f, SlotRig.TV_X1 + 0.1f, SlotRig.TV_Y0 + 0.25f, fz + 0.12f, 0.04f, GOLD_M);
-        b.bevelBox(SlotRig.TV_X0 - 0.1f, SlotRig.TV_Y0, fz - 0.1f, SlotRig.TV_X0 + 0.2f, SlotRig.TV_Y1, fz + 0.12f, 0.04f, GOLD_M);
-        b.bevelBox(SlotRig.TV_X1 - 0.2f, SlotRig.TV_Y0, fz - 0.1f, SlotRig.TV_X1 + 0.1f, SlotRig.TV_Y1, fz + 0.12f, 0.04f, GOLD_M);
-        // ---- pupitre : caisse a munitions peinte en or a la bombe
-        SlotRig.deck(k, Recup.GOLD, Recup.DARK);
-        // ---- batterie posee sur la dalle, cables qui montent au pupitre
-        SlotRig.battery(k, 3.4f, 0.9f, 12.7f, -6);
-        SlotRig.cable(k, new float[][]{p(2.2f, 4.0f, 12.3f), p(1.5f, 7.5f, 15.0f), p(1.9f, 11.4f, 15.1f), p(2.8f, 13.7f, 15.3f)}, true);
-        SlotRig.cable(k, new float[][]{p(4.6f, 4.0f, 12.5f), p(5.2f, 8.0f, 15.2f), p(4.6f, 11.6f, 15.0f), p(4.4f, 13.7f, 15.4f)}, false);
-        // ---- sur le televiseur (le titre est affiche par l'ecran) : un tambour de colonne casse couche en travers, un
-        // eclat de corniche, l'antenne
-        float ty = SlotRig.TV_Y1;
-        b.push().translate(5.2f, ty + 1.75f, 10.6f).rotateZ(90).rotateX(8);
-        b.cylinder(1.75f, -3.2f, 2.9f, seg(12), FLUTED, MARBLE, MARBLE);
-        b.pop();
-        b.push().translate(12.7f, ty, 11.9f).rotateY(-14).rotateZ(4);
-        b.bevelBox(-2.0f, 0, -1.2f, 2.0f, 1.1f, 1.3f, 0.12f, MARBLE);
-        b.bevelBox(-2.1f, 1.1f, -1.3f, 2.1f, 1.45f, 1.45f, 0.06f, GOLD_M);
-        b.pop();
-        SlotRig.antenna(k, 9.6f, 10.4f);
-        // ---- guirlande d'ampoules dorees ; amphore doree au pied ; tabouret : tambour de colonne, coussin de velours
+        float pt = ty + fh, ph = 5.4f;
+        lum.poly(new float[][]{p(fx0, pt, fz - 0.05f), p(fx1, pt, fz - 0.05f), p(8, pt + ph, fz - 0.05f)},
+                new float[][]{{FRONTON.u(0), FRONTON.v(1)}, {FRONTON.u(1), FRONTON.v(1)}, {FRONTON.u(0.5f), FRONTON.v(0)}}, null, nz);
+        for (int sd = -1; sd <= 1; sd += 2) {
+            float x0 = sd < 0 ? fx0 : fx1;
+            float[] h = v(sd * ph, fx1 - 8, 0);
+            float l = (float) Math.hypot(h[0], h[1]);
+            h[0] /= l;
+            h[1] /= l;
+            float e = 0.28f;
+            float ox = h[0] * e, oy = h[1] * e;
+            // rampants : une corniche d'or qui depasse un peu, le marbre du toit derriere
+            BorneRig.ruban(k, Bornes.BANDE, h, p(x0 + ox, pt + oy, fz + 0.18f), p(8 + ox, pt + ph + oy, fz + 0.18f), p(8 + ox, pt + ph + oy, fz - 0.5f), p(x0 + ox, pt + oy, fz - 0.5f));
+            BorneRig.ruban(k, Bornes.BANDE, nz, p(x0, pt, fz + 0.18f), p(8, pt + ph, fz + 0.18f), p(8 + ox, pt + ph + oy, fz + 0.18f), p(x0 + ox, pt + oy, fz + 0.18f));
+            k.face(PIECES.a(), h, p(x0, pt, fz - 0.4f), p(8, pt + ph, fz - 0.4f), p(8, pt + ph, fb), p(x0, pt, fb));
+        }
+        for (float[] c : new float[][]{{fx0 + 0.3f, pt + 0.45f, 0.42f}, {8, pt + ph + 0.62f, 0.52f}, {fx1 - 0.3f, pt + 0.45f, 0.42f}}) {
+            k.push().translate(c[0], c[1], fz - 0.25f);
+            k.sphere(c[2], 8, 5, Bornes.LAITON);
+            k.pop();
+        }
+        // ---- rampe d'ampoules dans la traverse du haut
         MeshBuilder bulbs = new MeshBuilder();
-        b.color(0.6f, 0.5f, 0.2f);
-        SlotRig.garland(k, b, bulbs, LED, p(0.5f, SlotRig.TV_Y1 + 0.4f, SlotRig.TV_FRONT + 0.3f), p(15.5f, SlotRig.TV_Y1 + 0.4f, SlotRig.TV_FRONT + 0.3f), 0.9f, 8);
-        b.color(1);
+        BorneRig.ampoules(k, bulbs, BorneRig.AMP_Y, SlotRig.TV_FRONT + 0.02f, 2.7f, 13.3f, 9);
         garland = bulbs.build();
-        b.push().translate(14.4f, 0.8f, 3.4f);
-        b.lathe(new float[][]{{0.05f, 0}, {0.9f, 0.2f}, {1.5f, 1.6f}, {1.3f, 3.0f}, {0.6f, 3.6f}, {0.75f, 4.3f}}, seg(10), 0, 360, GOLD_M, 1, 1, 0, 0, 0, false);
-        b.pop();
-        b.push().translate(8, 0, 24);
-        b.cylinder(2.7f, 0, 7.4f, seg(14), FLUTED, MARBLE, null);
-        b.cylinder(2.8f, 7.4f, 8.6f, seg(14), SEAT, null, SEAT);
-        b.pop();
-        Occlusion.bake(b, 0.35f, 3f, 0.45f, 0f);
-        Occlusion.bake(k, 0.35f, 3f, 0.45f, 0f);
-        body = b.build();
+        Occlusion.bake(k, 0.35f, 3f, 0.40f, 0f);
         kit = k.build();
+        lumieres = lum.build();
+        MeshBuilder li = new MeshBuilder();
+        BorneRig.lisere(li);
+        lisere = li.build();
 
         // titre "LES PORTES DE L'OLYMPE" affiche en haut de l'ecran (calque lumineux)
         MeshBuilder tg = new MeshBuilder();
         SlotRig.title(tg, TOPPER);
         topperGlow = tg.build();
-        MeshBuilder lb = new MeshBuilder();
-        SlotRig.led(lb, LED);
-        bodyLights = lb.build();
         MeshBuilder sb = new MeshBuilder();
         sb.face(SCREEN, nz, p(WX0, WY0, SZ), p(WX1, WY0, SZ), p(WX1, SlotRig.PY1, SZ), p(WX0, SlotRig.PY1, SZ));
         screenBg = sb.build();
+        // panneau de la grille et son filet d'or
         MeshBuilder gb = new MeshBuilder();
-        gb.face(GRID, nz, p(RX0 - 0.15f, RY0 - 0.15f, SZ + 0.01f), p(RX1 + 0.15f, RY0 - 0.15f, SZ + 0.01f), p(RX1 + 0.15f, RY1 + 0.15f, SZ + 0.01f),
-                p(RX0 - 0.15f, RY1 + 0.15f, SZ + 0.01f));
+        float gx0 = RX0 - 0.15f, gx1 = RX1 + 0.15f, gy0 = RY0 - 0.15f, gy1 = RY1 + 0.15f, gz = SZ + 0.01f, ge = 0.11f;
+        gb.face(GRID, nz, p(gx0, gy0, gz), p(gx1, gy0, gz), p(gx1, gy1, gz), p(gx0, gy1, gz));
+        BorneRig.ruban(gb, FILET, nz, p(gx0 - ge, gy0 - ge, gz), p(gx1 + ge, gy0 - ge, gz), p(gx1 + ge, gy0, gz), p(gx0 - ge, gy0, gz));
+        BorneRig.ruban(gb, FILET, nz, p(gx0 - ge, gy1, gz), p(gx1 + ge, gy1, gz), p(gx1 + ge, gy1 + ge, gz), p(gx0 - ge, gy1 + ge, gz));
+        BorneRig.ruban(gb, FILET, nz, p(gx0, gy0, gz), p(gx0, gy1, gz), p(gx0 - ge, gy1, gz), p(gx0 - ge, gy0, gz));
+        BorneRig.ruban(gb, FILET, nz, p(gx1 + ge, gy0, gz), p(gx1 + ge, gy1, gz), p(gx1, gy1, gz), p(gx1, gy0, gz));
         gridBg = gb.build();
         MeshBuilder br = new MeshBuilder();
-        br.face(BAR, nz, p(WX0 + 0.1f, WY0 + 0.1f, SZ + 0.02f), p(WX1 - 0.1f, WY0 + 0.1f, SZ + 0.02f), p(WX1 - 0.1f, RY0 - 0.25f, SZ + 0.02f),
-                p(WX0 + 0.1f, RY0 - 0.25f, SZ + 0.02f));
-        br.face(BAR, nz, p(WX0 + 0.1f, RY1 + 0.25f, SZ + 0.02f), p(WX1 - 0.1f, RY1 + 0.25f, SZ + 0.02f), p(WX1 - 0.1f, WY1 - 0.1f, SZ + 0.02f),
-                p(WX0 + 0.1f, WY1 - 0.1f, SZ + 0.02f));
+        br.face(BAR, nz, p(WX0 + 0.1f, WY0 + 0.1f, SZ + 0.02f), p(WX1 - 0.1f, WY0 + 0.1f, SZ + 0.02f), p(WX1 - 0.1f, RY0 - 0.32f, SZ + 0.02f),
+                p(WX0 + 0.1f, RY0 - 0.32f, SZ + 0.02f));
+        br.face(BAR, nz, p(WX0 + 0.1f, RY1 + 0.32f, SZ + 0.02f), p(WX1 - 0.1f, RY1 + 0.32f, SZ + 0.02f), p(WX1 - 0.1f, WY1 + 0.12f, SZ + 0.02f),
+                p(WX0 + 0.1f, WY1 + 0.12f, SZ + 0.02f));
         bars = br.build();
         MeshBuilder cl = new MeshBuilder();
         cl.face(CLOUD, nz, p(RX1 + 0.1f, RY0 - 0.2f, SZ + 0.02f), p(WX1 - 0.05f, RY0 - 0.2f, SZ + 0.02f), p(WX1 - 0.05f, RY0 + 1.6f, SZ + 0.02f),
@@ -211,17 +191,18 @@ public final class OlympeDesign extends MachineDesign<OlympeView> {
         MeshBuilder gl = new MeshBuilder();
         gl.face(GLASS, nz, p(WX0, WY0, FZ - 0.05f), p(WX1, WY0, FZ - 0.05f), p(WX1, SlotRig.PY1, FZ - 0.05f), p(WX0, SlotRig.PY1, FZ - 0.05f));
         glass = gl.build();
-        spinBtn = button(SPIN_BTN, 1.2f, BTN_RED);
-        bonusBtn = button(BONUS_BTN, 1.0f, BTN_YEL);
+        MeshBuilder bt = new MeshBuilder();
+        BorneRig.bouton(bt, SPIN_BTN, 1.2f, BTN_RED);
+        spinBtn = bt.build();
+        bt.reset();
+        BorneRig.bouton(bt, BONUS_BTN, 1.0f, BTN_YEL);
+        bonusBtn = bt.build();
     }
 
-    private Mesh button(float[] at, float r, Mat face) {
-        MeshBuilder b = new MeshBuilder();
-        b.push().translate(8, 15.5f, 14.8f).rotateX(10).translate(at[0] - 8, 1.4f, at[2] - 14.8f);
-        b.cylinder(r + 0.25f, 0, 0.2f, seg(16), GOLD_M, null, GOLD_M);
-        b.cylinder(r, 0.2f, 0.62f, seg(16), face, null, face);
-        b.pop();
-        return b.build();
+    /** Un morceau de la frise de clefs grecques : la bande verticale de la feuille, couchee le long de x. */
+    private static void frise(MeshBuilder b, float xa, float xb, float ya, float yb, float z) {
+        Mat m = PIECES.b();
+        b.poly(new float[][]{p(xa, ya, z), p(xb, ya, z), p(xb, yb, z), p(xa, yb, z)}, new float[][]{{m.u(1), m.v(0)}, {m.u(1), m.v(1)}, {m.u(0), m.v(1)}, {m.u(0), m.v(0)}}, null, v(0, 0, 1));
     }
 
     // =================================================================== chronologie d'un tour
@@ -326,11 +307,11 @@ public final class OlympeDesign extends MachineDesign<OlympeView> {
     // =================================================================== rendu
     @Override
     protected void body(Pose p, DrawList out) {
-        out.solid(p, body, 0);
-        out.sheet(Recup.SHEET);
+        out.sheet(Bornes.SHEET);
         out.solid(p, kit, 0);
+        out.solid(p, lumieres, 0.9f);
+        out.additive(p, lisere, GOLD, 0.40f);
         out.sheet(null);
-        out.solid(p, bodyLights, 0.9f);
     }
 
     @Override
@@ -342,7 +323,9 @@ public final class OlympeDesign extends MachineDesign<OlympeView> {
         // titre a l'ecran : lueur doree (le tube gresille de temps en temps), eclairs pendant les tours gratuits
         float flick = s.item ? 1 : Ease.hash((int) (s.time / 3) + (int) (s.seed * 991)) > 0.975f ? 0.4f : 1f;
         out.solid(p, topperGlow, (free ? 0.8f + 0.15f * s.pulse(0.2f) : 0.75f) * flick);
-        out.additive(p, garland, free ? SKY : GOLD, (0.55f + 0.35f * s.pulse(0.06f)) * flick);
+        out.sheet(Bornes.SHEET);
+        out.additive(p, garland, free ? SKY : 0xFFE2A0, (0.55f + 0.35f * s.pulse(0.06f)) * flick);
+        out.sheet(null);
         if (!s.item && free && Ease.hash((int) (s.time / 4) + 17) > 0.8f) {
             out.billboard(p, Sprite.FLARE, 3.2f + 9.6f * Ease.hash((int) (s.time / 4) + 3), (SlotRig.WY1 + SlotRig.PY1) / 2, SZ + 0.3f, 2.2f, s.time * 7, SKY, 0.3f);
         }

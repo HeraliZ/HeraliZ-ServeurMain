@@ -22,7 +22,7 @@ public final class Ui {
     /** DM Sans Medium (texte courant), Bold (titres, boutons), Medium petit corps (legendes). */
     public static final ResourceLocation FONT = HeralizCrates.id("ui"), BOLD = HeralizCrates.id("ui_bold"), SMALL = HeralizCrates.id("ui_small");
 
-    public static final int TEXT = 0xECEEF2, MUTED = 0x8F95A0, FAINT = 0x5A5F69, DANGER = 0xFF6B6B, OK = 0x5FD08A;
+    public static final int TEXT = 0xECEEF2, MUTED = 0xA3A9B5, FAINT = 0x7E8591, DANGER = 0xFF6B6B, OK = 0x5FD08A;
 
     public static MutableComponent lit(String s, ResourceLocation font) {
         return Component.literal(s).withStyle(st -> st.withFont(font));
@@ -176,7 +176,7 @@ public final class Ui {
         g.pose().popPose();
     }
 
-    /** Pourcentage lisible : 50, 12,5, 3,33, 0,25, 0,005 (virgule en francais). */
+    /** Pourcentage lisible : 50, 12,5, 3,33, 0,25, 0,005 (virgule, sauf en anglais). */
     public static String pct(double v) {
         String s;
         if (v <= 0) s = "0";
@@ -187,7 +187,7 @@ public final class Ui {
             s = s.replaceAll("0+$", "");
             if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
         }
-        if (CardArt.french()) s = s.replace('.', ',');
+        if (!fr.heraliz.crates.client.gui.kit.Ui.anglais()) s = s.replace('.', ',');
         return s + " %";
     }
 }

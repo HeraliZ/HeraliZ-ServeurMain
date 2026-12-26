@@ -1,0 +1,1504 @@
+{
+"heraliz_decors:tuile_brune": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:mud_bricks",
+"note": "toit : tuiles de terre cuite brunes, patinées, un peu de mousse (jamais orange)"
+},
+"heraliz_decors:tuile_brune_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:mud_brick_stairs",
+"note": "toit : tuiles de terre cuite brunes, patinées, un peu de mousse (jamais orange)"
+},
+"heraliz_decors:tuile_brune_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:mud_brick_slab",
+"note": "toit : tuiles de terre cuite brunes, patinées, un peu de mousse (jamais orange)"
+},
+"heraliz_decors:tuile_grise": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:deepslate_bricks",
+"note": "toit : tuiles gris-brun, plus claires que l'ardoise"
+},
+"heraliz_decors:tuile_grise_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:deepslate_brick_stairs",
+"note": "toit : tuiles gris-brun, plus claires que l'ardoise"
+},
+"heraliz_decors:tuile_grise_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:deepslate_brick_slab",
+"note": "toit : tuiles gris-brun, plus claires que l'ardoise"
+},
+"heraliz_decors:bardeau": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:spruce_planks",
+"note": "toit de chalet : bardeaux de bois gris argenté"
+},
+"heraliz_decors:bardeau_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_stairs",
+"note": "toit de chalet : bardeaux de bois gris argenté"
+},
+"heraliz_decors:bardeau_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_slab",
+"note": "toit de chalet : bardeaux de bois gris argenté"
+},
+"heraliz_decors:tole_grise": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:smooth_stone",
+"note": "toit : tôle ondulée galvanisée, coulures de rouille discrètes"
+},
+"heraliz_decors:tole_grise_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:stone_stairs",
+"note": "toit : tôle ondulée galvanisée, coulures de rouille discrètes"
+},
+"heraliz_decors:tole_grise_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:smooth_stone_slab",
+"note": "toit : tôle ondulée galvanisée, coulures de rouille discrètes"
+},
+"heraliz_decors:chaume": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:hay_block",
+"note": "toit de chaume brun-gris"
+},
+"heraliz_decors:chaume_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:oak_stairs",
+"note": "toit de chaume brun-gris"
+},
+"heraliz_decors:chaume_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:oak_slab",
+"note": "toit de chaume brun-gris"
+},
+"heraliz_decors:enduit_gris": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:light_gray_concrete",
+"note": "façade : enduit gris clair chaud"
+},
+"heraliz_decors:enduit_terre": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:white_terracotta",
+"note": "façade : enduit taupe"
+},
+"heraliz_decors:bardage_blanc": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:birch_planks",
+"note": "clins de bois peints blancs, peinture écaillée"
+},
+"heraliz_decors:bardage_gris": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:spruce_planks",
+"note": "clins de bois gris"
+},
+"heraliz_decors:bardage_rouge": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:mangrove_planks",
+"note": "clins de bois rouge sombre passé (granges, chalets)"
+},
+"heraliz_decors:pierre_seche": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:cobblestone",
+"note": "moellons de pierre calcaire, joints creux"
+},
+"heraliz_decors:brique_claire": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:mud_bricks",
+"note": "brique beige rosé, joints clairs"
+},
+"heraliz_decors:carrelage_blanc": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:quartz_block",
+"note": "petits carreaux blancs, joints gris (salle de bain, cuisine)"
+},
+"heraliz_decors:carrelage_damier": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:smooth_quartz",
+"note": "sol en damier noir et blanc cassé, usé"
+},
+"heraliz_decors:carrelage_vert": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:cyan_terracotta",
+"note": "carreaux vert d'eau (hôpital, piscine)"
+},
+"heraliz_decors:linoleum_gris": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:smooth_stone",
+"note": "sol souple gris moucheté (école, hôpital)"
+},
+"heraliz_decors:linoleum_vert": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:green_terracotta",
+"note": "sol souple vert passé"
+},
+"heraliz_decors:moquette_grise": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:gray_wool",
+"note": "moquette de bureau"
+},
+"heraliz_decors:moquette_rouge": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:red_terracotta",
+"note": "moquette d'hôtel, motif discret"
+},
+"heraliz_decors:parquet_clair": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:birch_planks",
+"note": "parquet à bâtons rompus, clair"
+},
+"heraliz_decors:parquet_sombre": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:dark_oak_planks",
+"note": "parquet à bâtons rompus, foncé"
+},
+"heraliz_decors:papier_peint_fleurs": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:white_terracotta",
+"note": "papier peint crème à petites fleurs"
+},
+"heraliz_decors:papier_peint_rayures": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:light_gray_terracotta",
+"note": "papier peint à rayures bleu gris"
+},
+"heraliz_decors:papier_peint_vert": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:green_terracotta",
+"note": "papier peint vert sauge à motif"
+},
+"heraliz_decors:papier_peint_enfant": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:light_blue_terracotta",
+"note": "papier peint bleu pâle à étoiles"
+},
+"heraliz_decors:lambris_blanc": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:smooth_quartz",
+"note": "soubassement en bois peint blanc"
+},
+"heraliz_decors:plafond_dalles": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:smooth_quartz",
+"note": "dalles de faux plafond, trame métallique"
+},
+"heraliz_decors:beton_peint_vert": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "d:beton_banche",
+"note": "béton à soubassement peint vert (couloirs militaires, école)"
+},
+"heraliz_decors:beton_peint_bleu": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "d:beton_banche",
+"note": "béton à soubassement peint bleu gris"
+},
+"heraliz_decors:mur_serveurs": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "d:tole_larmee",
+"note": "paroi technique grise à chemins de câbles"
+},
+"heraliz_decors:sol_technique": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:light_gray_concrete",
+"note": "dalles de plancher technique, certaines grilles"
+},
+"heraliz_decors:litiere": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:podzol",
+"note": "sol de forêt : feuilles mortes, aiguilles, brins de mousse et d'herbe (teinte fixe, brun-vert)"
+},
+"heraliz_decors:mousse_sol": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:moss_block",
+"note": "tapis de mousse irrégulier (ville envahie, sous-bois humides)"
+},
+"heraliz_decors:bitume_fissure": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:gray_concrete",
+"note": "asphalte fendu, herbes dans les fentes (ville envahie)"
+},
+"heraliz_decors:trottoir_envahi": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:stone_bricks",
+"note": "dalles de trottoir disjointes, mousse et herbes entre les joints"
+},
+"heraliz_decors:couche_litiere": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_terre",
+"note": "couche fine de minecraft:podzol"
+},
+"heraliz_decors:couche_mousse": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_terre",
+"note": "couche fine de minecraft:moss_block"
+},
+"heraliz_decors:couche_neige": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_terre",
+"note": "couche fine de minecraft:snow_block"
+},
+"heraliz_decors:couche_paves_medina": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_terre",
+"note": "couche fine de d:paves_medina"
+},
+"heraliz_decors:couche_dallage_sable": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_terre",
+"note": "couche fine de d:dallage_sable"
+},
+"heraliz_decors:couche_touffe": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"sol": [
+"herbe",
+"litiere"
+],
+"plante": [
+"herbe",
+"fougere",
+"fleur_jaune",
+"fleur_blanche"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_herbe",
+"note": "couche d'herbe ou de feuilles mortes, et une plante dessus"
+},
+"heraliz_decors:poutre_pente_acier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"plate_bas",
+"droite_bord",
+"plate_haut",
+"croisee"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_acier",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:treillis_pente_acier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"plate_bas",
+"droite_bord"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_acier",
+"note": "treillis d'un bloc de côté, en pente, droit ou debout"
+},
+"heraliz_decors:poutre_croix_acier_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_acier",
+"note": "grande croix de 3 x 3 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_croix_acier_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_acier",
+"note": "grande croix de 4 x 4 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_pente_rouille": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"plate_bas",
+"droite_bord",
+"plate_haut",
+"croisee"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:brown_terracotta",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:treillis_pente_rouille": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"plate_bas",
+"droite_bord"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:brown_terracotta",
+"note": "treillis d'un bloc de côté, en pente, droit ou debout"
+},
+"heraliz_decors:poutre_croix_rouille_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:brown_terracotta",
+"note": "grande croix de 3 x 3 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_croix_rouille_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:brown_terracotta",
+"note": "grande croix de 4 x 4 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_pente_jaune": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"plate_bas",
+"droite_bord",
+"plate_haut",
+"croisee"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:yellow_terracotta",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:treillis_pente_jaune": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"plate_bas",
+"droite_bord"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:yellow_terracotta",
+"note": "treillis d'un bloc de côté, en pente, droit ou debout"
+},
+"heraliz_decors:poutre_croix_jaune_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:yellow_terracotta",
+"note": "grande croix de 3 x 3 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_croix_jaune_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:yellow_terracotta",
+"note": "grande croix de 4 x 4 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_pente_beton": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"plate_bas",
+"droite_bord",
+"plate_haut",
+"croisee"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:beton_banche",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:poutre_pente_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"plate_bas",
+"droite_bord",
+"plate_haut",
+"croisee"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_rouge",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:treillis_pente_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"plate_bas",
+"droite_bord"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_rouge",
+"note": "treillis d'un bloc de côté, en pente, droit ou debout"
+},
+"heraliz_decors:poutre_pente_blanc": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"plate_bas",
+"droite_bord",
+"plate_haut",
+"croisee"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:enduit_blanc",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:poutre_pente_bois": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"plate_bas",
+"droite_bord",
+"plate_haut",
+"croisee"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_planks",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:poutre_croix_bois_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_planks",
+"note": "grande croix de 3 x 3 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_croix_bois_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_planks",
+"note": "grande croix de 4 x 4 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:cable_pente": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"1x4_1",
+"1x4_2",
+"1x4_3",
+"1x4_4"
+],
+"suspente": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:chain",
+"note": "câble de pont, suspente ; sans collision"
+},
+"heraliz_decors:passerelle_tablier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"pente": [
+"0",
+"1",
+"2",
+"3",
+"4"
+],
+"traverse": [
+"false",
+"true"
+],
+"trouee": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_slab",
+"note": "planches de passerelle, en pente douce (à poser avec passerelle.py)"
+},
+"heraliz_decors:passerelle_corde": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"pente": [
+"0",
+"1",
+"2",
+"3",
+"4"
+],
+"cote": [
+"gauche",
+"droite"
+],
+"montant": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:chain",
+"note": "cordes d'un bord de passerelle, dans la case au-dessus des planches ; sans collision"
+},
+"heraliz_decors:passerelle_poteau": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"cote": [
+"gauche",
+"droite"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_fence",
+"note": "poteau d'amarrage d'une passerelle, posé sur le sol à chaque tête"
+},
+"heraliz_decors:glacons": {
+"p": {},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:pointed_dripstone[vertical_direction=down]",
+"note": "trois ou quatre glaçons fins pendus au plafond (à poser sous un bloc) ; sans collision"
+},
+"heraliz_decors:glace_claire": {
+"p": {},
+"plein": true,
+"opaque": false,
+"apercu": "minecraft:light_blue_stained_glass",
+"note": "glace lisse, bleu clair, translucide, sans cadre : bloc à bloc, d'un seul tenant ; le jour passe au travers"
+},
+"heraliz_decors:treillis_acier": {
+"p": {},
+"plein": true,
+"opaque": false,
+"apercu": "d:barreaux",
+"note": "charpente métallique ajourée : croix de Saint-André dans un cadre, gris acier (cube_all, découpé, sans face cachée entre voisins)"
+},
+"heraliz_decors:treillis_rouge": {
+"p": {},
+"plein": true,
+"opaque": false,
+"apercu": "d:barreaux",
+"note": "la même, peinture rouge un peu passée"
+},
+"heraliz_decors:panneau_dore": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:yellow_terracotta",
+"note": "panneaux d'aluminium anodisé jaune sourd, joints fins, sans brillance (couloir de la centrale)"
+},
+"heraliz_decors:panneau_cadrans": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:light_gray_concrete",
+"note": "tôle gris clair des années 70 : rangées de petits cadrans ronds à aiguille, interrupteurs, voyants éteints ; joint fin, se répète"
+},
+"heraliz_decors:panneau_synoptique": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:cyan_terracotta",
+"note": "tôle vert d'eau passé, lignes blanches et symboles simples (vannes, cuves) comme un schéma d'usine, aucun texte"
+},
+"heraliz_decors:gros_tuyau_jaune": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+],
+"up": [
+"false",
+"true"
+],
+"down": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:conduit",
+"note": "gros tuyau jaune : même forme et mêmes raccords que d:conduit, section 12 x 12 pixels, bride de 14 au bout"
+},
+"heraliz_decors:gros_tuyau_gris": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+],
+"up": [
+"false",
+"true"
+],
+"down": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:conduit",
+"note": "gros tuyau gris : même forme et mêmes raccords que d:conduit, section 12 x 12 pixels, bride de 14 au bout"
+},
+"heraliz_decors:garde_corps_gris": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:garde_corps",
+"note": "garde-corps en métal gris propre, sans rouille (bunkers, tour, base arctique) : même forme et mêmes côtés que d:garde_corps"
+},
+"heraliz_decors:neige_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:quartz_stairs",
+"note": "neige épaisse posée sur un toit en pente"
+},
+"heraliz_decors:neige_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:smooth_quartz_slab",
+"note": "neige épaisse posée sur un toit en pente"
+}
+}

@@ -111,5 +111,17 @@
   "hud.heraliz_tactique.tir.auto": "Auto",
   "hud.heraliz_tactique.tir.semi": "Semi",
   "hud.heraliz_tactique.tir.burst": "Burst",
-  "heraliz_tactique.mis_de_cote.rendus": "Set-aside items returned: %s."
+  "heraliz_tactique.mis_de_cote.rendus": "Set-aside items returned: %s.",
+  "heraliz_tactique.dessinarmes.serveur": "Weapon rendering: server setting.",
+  "heraliz_tactique.dessinarmes.origine": "Weapon rendering: original (TaCZ).",
+  "heraliz_tactique.dessinarmes.maillage": "Weapon rendering: kept in memory, placed by the processor.",
+  "heraliz_tactique.dessinarmes.auto": "Weapon rendering: kept in memory, placed by whichever is faster on this PC.",
+  "heraliz_tactique.dessinarmes.carte": "Weapon rendering: kept in memory, placed by the graphics card.",
+  "heraliz_tactique.dessinarmes.en_carte": "Right now: placed by the graphics card.",
+  "heraliz_tactique.dessinarmes.en_maillage": "Right now: placed by the processor.",
+  "heraliz_tactique.dessinarmes.en_origine_serveur": "The server keeps the original rendering for everyone.",
+  "heraliz_tactique.dessinarmes.en_origine": "Right now: original rendering.",
+  "heraliz_tactique.dessinarmes.interrompu": "The game stopped abruptly during the last try of the graphics card. To try again: /dessinarmes carte",
+  "heraliz_tactique.dessinarmes.impossible": "This graphics card cannot place weapons: the processor does it.",
+  "heraliz_tactique.dessinarmes.mesure": "Measured on this PC, for 1,000 weapon vertices: %s µs by the graphics card, %s µs by the processor."
 }

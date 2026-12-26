@@ -38,11 +38,21 @@ public final class Echelle {
     }
 
     /**
+     * Pour un ecran dessine en pixels de Minecraft (carte du monde, 24/12) : echelle entiere, sinon les pixels n'ont pas tous la
+     * meme taille. La plus proche du canevas, un peu vers le haut : 3 en 1080p, 2 en 720p et en 854 x 480, 4 en 1440p.
+     */
+    public static void forcerEntiere(Screen ecran) {
+        Window w = Minecraft.getInstance().getWindow();
+        double s = Math.min(w.getWidth() / (double) (CANEVAS_L - 40), w.getHeight() / (double) (CANEVAS_H - 20));
+        appliquer(ecran, Math.max(1.0, Math.min(8.0, Math.floor(s + 0.6))));
+    }
+
+    /**
      * Ecran « panneau » (quetes, hotel des ventes, kits... : un panneau au milieu, pas tout le canevas), 03/11, retour du
      * proprietaire (« on doit plisser les yeux ») : meme regle que {@link #forcer(Screen)}, puis jusqu'a deux demi-crans de
      * plus (+0,5 ou +1) tant que le panneau de {@code largeur} x {@code hauteur} unites tient dans 90 % de la fenetre.
      * Exemples pour un panneau de 560 x 320 : fenetre 1080p agrandie (1920 x 1009, l'ecran tombait a 2) -> 2,5 ;
-     * 1600 x 900 -> 2,5 ; plein ecran 1080p -> 3 (inchange) ; 1366 x 768 -> 2 (inchange). Jamais plus petit qu'avant.
+     * 1600 x 900 -> 2,5 ; plein ecran 1080p -> 3 (inchange) ; 1366 x 768 -> 2 (inchange). Jamais plus petit qu'avant, sauf si le panneau ne tient pas du tout dans la fenetre.
      * Une echelle non entiere est sans defaut pour le texte (lettres tracees a la finesse de l'ecran, heraliz_interface :
      * PolicesDensite) et pour les formes posees sur les points de l'ecran (Net).
      */
@@ -54,6 +64,10 @@ public final class Echelle {
     public static double pourPanneau(int largeur, int hauteur) {
         Window w = Minecraft.getInstance().getWindow();
         double base = voulue(), s = base;
+        // 23/12 : panneau plus haut que la fenetre (corps ou joueur fouille avec beaucoup d'accessoires) : on baisse jusqu'a ce
+        // qu'il tienne entier, au lieu d'en couper le bas
+        while (s > 1.0 && (largeur * s > w.getWidth() || hauteur * s > w.getHeight())) s -= 0.25;
+        if (s < base) return s;
         for (double e = base + 0.25; e <= base + 1.0; e += 0.25) {
             if (largeur * e > w.getWidth() * 0.9 || hauteur * e > w.getHeight() * 0.9) break;
             s = e;
