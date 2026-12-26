@@ -3,6 +3,7 @@ package fr.heraliz.capture.client;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.event.TickEvent;
 import org.lwjgl.opengl.ARBPipelineStatisticsQuery;
 import org.lwjgl.opengl.GL;
@@ -34,6 +35,8 @@ final class Mesure {
     private static String ligne;
     /** Morceaux de carte refaits par les versions légères : avant la mesure. */
     private static int refaits;
+    /** Fois où le monde a été dessiné pendant la mesure (moins que d'images : carte du monde ouverte par-dessus). */
+    private static int mondes;
 
     private Mesure() {}
 
@@ -44,10 +47,14 @@ final class Mesure {
         avant = 0;
         fin = System.nanoTime() + secondes * 1_000_000_000L;
         refaits = refaits();
+        mondes = 0;
         duree = secondes;
         if (!branche) {
             branche = true;
             MinecraftForge.EVENT_BUS.addListener(Mesure::image);
+            MinecraftForge.EVENT_BUS.addListener((RenderLevelStageEvent e) -> {
+                if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) mondes++;
+            });
         }
     }
 
@@ -96,7 +103,7 @@ final class Mesure {
         ligne = String.format(Locale.ROOT, "mesure %s : %.2f images/s, moyenne %.2f ms, mediane %.2f ms, 1 sur 20 au-dessus de %.2f ms, 1 sur 100 au-dessus de %.2f ms (%d images) ; %s ; %s",
             nom, 1000 * nombre / somme, somme / nombre, DUREES[nombre / 2], DUREES[Math.min(nombre - 1, nombre * 95 / 100)], DUREES[Math.min(nombre - 1, nombre * 99 / 100)], nombre,
             Minecraft.getInstance().levelRenderer.getEntityStatistics(), Minecraft.getInstance().levelRenderer.getChunkStatistics() + legers()
-                + String.format(Locale.ROOT, " ; %.1f morceaux refaits par seconde", (refaits() - refaits) / (double) duree));
+                + String.format(Locale.ROOT, " ; %.1f morceaux refaits par seconde ; monde dessine %.1f fois par seconde", (refaits() - refaits) / (double) duree, mondes / (double) duree));
     }
 
     private static int refaits() {

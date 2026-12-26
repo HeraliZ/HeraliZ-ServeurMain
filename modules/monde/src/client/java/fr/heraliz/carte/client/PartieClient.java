@@ -38,7 +38,7 @@ public final class PartieClient implements Partie {
         });
         MinecraftForge.EVENT_BUS.addListener(PartieClient::tick);
         MinecraftForge.EVENT_BUS.addListener((ChunkEvent.Load e) -> {
-            if (e.getLevel().isClientSide()) EcranCarte.dessinerPlein();
+            if (e.getLevel().isClientSide()) EcranCarte.morceauArrive();
         });
         MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             LieuxClient.vider();

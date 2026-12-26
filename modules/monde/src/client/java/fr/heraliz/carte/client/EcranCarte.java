@@ -154,9 +154,12 @@ public final class EcranCarte extends Screen {
     }
 
     // =================================================================== le monde, derrière
-    /** Entre deux dessins du monde caché derrière la carte ; temps à plein après le dernier morceau de carte reçu ou en construction. */
-    private static final long MONDE_MS = 200, PLEIN_MS = 1500;
-    private static long mondeDessine, pleinJusqua;
+    /**
+     * Entre deux dessins du monde caché derrière la carte ; temps à plein après le dernier morceau de carte reçu ou en construction ; au plus tant de temps après
+     * la dernière arrivée : un feu, de l'eau ou une porte qui change près du joueur refait un morceau sans arrêt, sans jamais en faire arriver.
+     */
+    private static final long MONDE_MS = 200, PLEIN_MS = 1500, ARRIVEE_MS = 15_000;
+    private static long mondeDessine, pleinJusqua, arrivee = -ARRIVEE_MS;
 
     /**
      * Vrai si la carte couvre l'écran et que le monde derrière elle n'a pas besoin d'être redessiné à cette image ({@code MondeSousLaCarteMixin}). Tant que des
@@ -173,15 +176,18 @@ public final class EcranCarte extends Screen {
         return true;
     }
 
-    /** Le monde vient d'être dessiné : reste-t-il des morceaux à construire ? */
+    /** Le monde vient d'être dessiné : reste-t-il des morceaux arrivés il y a peu à construire ? */
     public static void mondeDessine() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof EcranCarte && !mc.levelRenderer.hasRenderedAllChunks()) dessinerPlein();
+        if (!(mc.screen instanceof EcranCarte) || mc.levelRenderer.hasRenderedAllChunks()) return;
+        long t = Util.getMillis();
+        if (t - arrivee < ARRIVEE_MS) pleinJusqua = t + PLEIN_MS;
     }
 
-    /** Un morceau de carte vient d'arriver du serveur, ou attend d'être construit. */
-    static void dessinerPlein() {
-        pleinJusqua = Util.getMillis() + PLEIN_MS;
+    /** Un morceau de carte vient d'arriver du serveur. */
+    static void morceauArrive() {
+        arrivee = Util.getMillis();
+        pleinJusqua = arrivee + PLEIN_MS;
     }
 
     // =================================================================== ouverture, fermeture
