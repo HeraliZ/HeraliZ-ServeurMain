@@ -37,7 +37,7 @@ VERS_ARMES = {"casier_militaire": "armoire_fusils_ouverte", "casier_militaire_ou
 ARMURERIES = {"radio": 26, "plateforme": 7, "bunker_bois": 4, "silo": 7}
 # lot C (24/12, EN ATTENTE du choix du propriétaire : False = aucun effet) : valeur voulue d'une salle à carte pleine, par bâtiment (hérals, plus haut palier) ; vertes 600 à 800, les deux
 # bleues les plus pauvres vers 1 600. Mêmes places, mêmes tailles : seuls le palier ou l'objet changent, les tables t1 à t6 ne bougent pas
-SALLES_RELEVEES = False
+SALLES_RELEVEES = True
 SALLES_BUT = {"sanatorium": (650, 5), "ville_mairie": (640, 5), "gaz_controle": (680, 5), "capitainerie": (600, 5), "ville_commissariat": (650, 5), "prison_administration": (740, 5),
               "desert_fort": (1600, 6), "cargo_echoue": (1600, 6)}
 SALLES_AUTRES = {"caisse_cartouches": "t5_caisse_optiques", "gilet_caisse": "t4_gilets_pare_balles", "sac_secours": "t5_caisse_medicale_onu", "trousse_soins": "t5_glaciere_vaccins",
