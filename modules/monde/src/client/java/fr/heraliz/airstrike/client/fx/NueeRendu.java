@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import fr.heraliz.airstrike.AirstrikeMod;
 import fr.heraliz.airstrike.client.CloudFog;
 import fr.heraliz.airstrike.client.gpu.Aeronef;
+import fr.heraliz.airstrike.client.gpu.DemiEcran;
 import fr.heraliz.airstrike.particle.SmokeBudget;
 import fr.heraliz.airstrike.particle.SmokeParticleOptions;
 import net.minecraft.client.Camera;
@@ -137,7 +138,13 @@ public final class NueeRendu {
                 fDistance = 1e9f;
             }
         }
-        if (NUEE.vide()) return;
+        boolean garde = DemiEcran.enMemoire();
+        DemiEcran.entretien();
+        if (garde && !DemiEcran.enMemoire() && Reglage.compte()) AirstrikeMod.LOGGER.info("[nuee] petite image rendue à la carte graphique");
+        if (NUEE.vide()) {
+            demi = false;
+            return;
+        }
         if (Minecraft.getInstance().level == null) {
             NUEE.vider();
             return;
@@ -149,6 +156,8 @@ public final class NueeRendu {
 
     public static void vider() {
         NUEE.vider();
+        demi = false;
+        if (RenderSystem.isOnRenderThread()) DemiEcran.liberer();
         fForce = 0f;
         fDistance = 1e9f;
     }
@@ -190,6 +199,7 @@ public final class NueeRendu {
             plaques.bind();
             plaques.upload(rendu);
         }
+        boolean petite = demi() && DemiEcran.commencer(NUEE.bordG, NUEE.bordB, NUEE.bordD, NUEE.bordH);
         ShaderInstance s = etat(vue, o, e.getPartialTick());
         if (m > 0) {
             RenderSystem.depthMask(true);
@@ -198,8 +208,23 @@ public final class NueeRendu {
         }
         envoi.bind();
         envoi.drawWithShader(vue, e.getProjectionMatrix(), s);
+        if (petite) DemiEcran.poser();
         fini();
         if (Reglage.compte()) compter(System.nanoTime() - debut);
+    }
+
+    /**
+     * Au-dessus du premier, on passe en demi-taille ; sous le second, on en sort : jamais d'aller-retour d'une image à l'autre. En écrans estimés par le tri
+     * (environ deux fois la surface vraie) : sous un écran et demi vraiment peint, relire la profondeur et reposer l'image coûterait plus que le gain.
+     */
+    private static final float ENTRE = 3.0f, SORT = 2.2f;
+    private static boolean demi;
+
+    /** L'écran de fumée ou le gaz couvre-t-il assez d'écran pour que la petite image soit rentable ? Le feu seul et les explosions restent en plein. */
+    private static boolean demi() {
+        float p = NUEE.peint;
+        if (demi ? p < SORT || NUEE.peintEcran < p * 0.35f : p > ENTRE && NUEE.peintEcran > p * 0.5f) demi = !demi;
+        return demi && Reglage.demi();
     }
 
     private static long prochain, duree;
@@ -212,7 +237,7 @@ public final class NueeRendu {
         long t = System.currentTimeMillis();
         if (t < prochain) return;
         prochain = t + 2000;
-        AirstrikeMod.LOGGER.info("[nuee] {} ; {} us par image", NUEE.compte(), duree / 1000 / images);
+        AirstrikeMod.LOGGER.info("[nuee] {} ; {} us par image ; demi-taille {}, en mémoire {}", NUEE.compte(), duree / 1000 / images, demi && Reglage.demi() && DemiEcran.possible() ? "oui" : "non", DemiEcran.enMemoire() ? "oui" : "non");
         duree = 0;
         images = 0;
     }

@@ -19,6 +19,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
    private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE, CIEL_DU_SOIR, FACES_PLEINES, MORCEAUX_CACHES;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
+   private static final ForgeConfigSpec.BooleanValue FUMEE_DEMI;
    private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
    private static final ForgeConfigSpec.EnumValue<Noms> NOMS_CARTE;
    private static final ForgeConfigSpec.BooleanValue JAUGES_A_BORD;
@@ -62,6 +63,10 @@ public final class AffichageConfig {
             "plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se",
             "voit à travers ce qui devrait la cacher.")
             .define("foule_groupee", true);
+      FUMEE_DEMI = b.comment("Images par seconde dans un écran de fumée ou un nuage de gaz (26/12) : quand ils couvrent beaucoup d'écran, ils sont peints dans une image",
+            "deux fois plus petite puis reposés ; même image, ils cachent autant. false = peints en entier, comme avant : à mettre si la fumée clignote, manque",
+            "ou bave autour des joueurs. Une carte graphique qui ne sait pas le faire revient seule au dessin normal.")
+            .define("fumee_demi", true);
       TABLEAU_VEHICULES = b.comment("À bord d'un véhicule : true = notre tableau de bord (24/12) ; false = l'affichage vert d'origine du mod des véhicules.")
             .define("tableau_vehicules", true);
       NOMS_CARTE = b.comment("Ce qui flotte au-dessus des têtes sur la carte de loot (24/12). Au spawn, au casino, dans les arènes et le tutoriel, rien ne change jamais.",
@@ -152,6 +157,11 @@ public final class AffichageConfig {
    /** Faces sans trou rangées avec le terrain plein, permis par le serveur (true tant que rien n'est reçu). */
    public static boolean facesPleines() {
       return !SPEC.isLoaded() || FACES_PLEINES.get();
+   }
+
+   /** Écran de fumée et gaz peints en demi-taille, permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean fumeeDemi() {
+      return !SPEC.isLoaded() || FUMEE_DEMI.get();
    }
 
    /** Morceaux de carte cachés derrière des murs laissés de côté, permis par le serveur (false tant que rien n'est reçu). */

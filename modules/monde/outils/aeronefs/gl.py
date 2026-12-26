@@ -12,7 +12,7 @@ import numpy as np
 SHADERS = Path(__file__).resolve().parents[2] / "src/client/resources/assets/airstrike/shaders/core"
 CLIENT = Path(__file__).resolve().parents[2] / "src/client/java/fr/heraliz/airstrike/client/ClientSetup.java"
 FORMATS = {"BLOCK": ["Position", "Color", "UV0", "UV2", "Normal"], "NEW_ENTITY": ["Position", "Color", "UV0", "UV1", "UV2", "Normal"],
-           "POSITION_TEX_COLOR_NORMAL": ["Position", "UV0", "Color", "Normal"]}
+           "POSITION_TEX_COLOR_NORMAL": ["Position", "UV0", "Color", "Normal"], "POSITION": ["Position"]}
 # format NEW_ENTITY de Minecraft : 36 octets par sommet
 SOMMET = np.dtype([("p", "<f4", 3), ("c", "u1", 4), ("uv", "<f4", 2), ("uv1", "<i2", 2), ("uv2", "<i2", 2), ("n", "i1", 3), ("vide", "i1")])
 ATTRIBUTS = [(3, 0x1406, False, 0), (4, 0x1401, True, 12), (2, 0x1406, False, 16), (2, 0x1402, None, 24), (2, 0x1402, None, 28), (3, 0x1400, True, 32)]
@@ -75,8 +75,8 @@ class Contexte:
         Un format déclaré qui n'est pas celui des sommets envoyés décale tout, sans aucune erreur au journal (fumée blanche du 26/12)."""
         g, j = self.g, json.loads((SHADERS / (nom + ".json")).read_text())
         p = g("glCreateProgram")()
-        for ext, ty in ((".vsh", 0x8B31), (".fsh", 0x8B30)):
-            s, b = g("glCreateShader")(ty), C.create_string_buffer((SHADERS / (nom + ext)).read_bytes())
+        for fichier, ext, ty in ((j["vertex"], ".vsh", 0x8B31), (j["fragment"], ".fsh", 0x8B30)):
+            s, b = g("glCreateShader")(ty), C.create_string_buffer((SHADERS / (fichier.split(":")[1] + ext)).read_bytes())
             g("glShaderSource")(s, 1, C.byref(C.c_char_p(C.addressof(b))), None)
             g("glCompileShader")(s)
             self.verifier("glGetShaderiv", "glGetShaderInfoLog", s, 0x8B81, nom + ext)
@@ -169,6 +169,83 @@ class Contexte:
         g("glDepthFunc")(0x0203)
         g("glDepthMask")(int(profond))
         g("glDrawElements")(4, ix.size, 0x1405, None)
+        e = g("glGetError")()
+        assert e == 0, f"erreur OpenGL {e:#x}"
+
+    def demi(self, plaques, s, proche=0.05, loin=384.0):
+        """Fumée en demi-taille, comme DemiEcran : profondeur relue en petit, dessin, puis reposée d'après la profondeur."""
+        g, L, H = self.g, (self.L + 1) // 2, (self.H + 1) // 2
+        if not hasattr(self, "petit"):
+            fb, tx = (C.c_uint * 2)(), (C.c_uint * 3)()
+            g("glGenFramebuffers")(2, fb)
+            g("glGenTextures")(3, tx)
+            g("glActiveTexture")(0x84C0 + 6)
+            for t, i, f, ty, li in ((tx[0], 0x8058, 0x1908, 0x1401, 0x2601), (tx[1], 0x8230, 0x8227, 0x1406, 0x2601), (tx[2], 0x81A6, 0x1902, 0x1405, 0x2600)):
+                g("glBindTexture")(0x0DE1, t)
+                g("glTexImage2D")(0x0DE1, 0, i, L, H, 0, f, ty, None)
+                for w, v in ((0x2801, li), (0x2800, li), (0x2802, 0x812F), (0x2803, 0x812F)):
+                    g("glTexParameteri")(0x0DE1, w, v)
+            g("glBindFramebuffer")(0x8D40, fb[0])
+            for at, t in ((0x8CE0, tx[0]), (0x8CE1, tx[1]), (0x8D00, tx[2])):
+                g("glFramebufferTexture2D")(0x8D40, at, 0x0DE1, t, 0)
+            assert g("glCheckFramebufferStatus")(0x8D40) == 0x8CD5
+            self.petit = (fb[0], fb[1], tx[0], tx[1], self.programme("demi_profondeur"), self.programme("demi_pose"))
+        petit, plein, fumee, profs, pp, pq = self.petit
+        lire = C.c_int()
+        for at, nom in ((0x8CE0, "coul"), (0x8D00, "prof")):          # images de l'écran en cours
+            g("glBindFramebuffer")(0x8D40, self.cadre)
+            g("glGetFramebufferAttachmentParameteriv")(0x8D40, at, 0x8CD1, C.byref(lire))
+            setattr(self, nom, lire.value)
+        g("glActiveTexture")(0x84C0 + 6)
+        g("glBindTexture")(0x0DE1, self.prof)
+        for w, v in ((0x2801, 0x2600), (0x2800, 0x2600)):
+            g("glTexParameteri")(0x0DE1, w, v)
+
+        def carre(p, textures):
+            g("glUseProgram")(p)
+            for i, (n, t) in enumerate(textures):
+                g("glActiveTexture")(0x84C0 + 6 + i)
+                g("glBindTexture")(0x0DE1, t)
+                g("glUniform1i")(self.place(p, n), 6 + i)
+            self.uniforme(p, "Taille", [self.L, self.H])
+            self.uniforme(p, "Petite", [L, H])
+            self.uniforme(p, "Vue", [proche, loin])
+            v = np.array([[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, -1, 0], [1, 1, 0], [-1, 1, 0]], "<f4")
+            b = C.c_uint()
+            g("glGenBuffers")(1, C.byref(b))
+            g("glBindBuffer")(0x8892, b.value)
+            g("glBufferData")(0x8892, v.nbytes, v.ctypes.data_as(C.c_void_p), 0x88E4)
+            for i in range(1, 6):
+                g("glDisableVertexAttribArray")(i)
+            g("glEnableVertexAttribArray")(0)
+            g("glVertexAttribPointer")(0, 3, 0x1406, 0, 12, C.c_void_p(0))
+            g("glDrawArrays")(4, 0, 6)
+        g("glBindFramebuffer")(0x8D40, petit)
+        g("glViewport")(0, 0, L, H)
+        g("glDrawBuffer")(0x8CE0)
+        g("glClearColor")(0.0, 0.0, 0.0, 0.0)
+        g("glClear")(0x4000)
+        g("glDrawBuffer")(0x8CE1)
+        g("glEnable")(0x0B71)
+        g("glDepthFunc")(0x0207)
+        g("glDepthMask")(1)
+        g("glDisable")(0x0BE2)
+        carre(pp, [("Profondeur", self.prof)])
+        g("glDrawBuffer")(0x8CE0)
+        g("glUseProgram")(self.p)
+        if len(plaques):
+            self.dessiner(plaques, True)
+        self.dessiner(s)
+        g("glBindFramebuffer")(0x8D40, plein)
+        g("glFramebufferTexture2D")(0x8D40, 0x8CE0, 0x0DE1, self.coul, 0)
+        g("glViewport")(0, 0, self.L, self.H)
+        g("glDisable")(0x0B71)
+        g("glEnable")(0x0BE2)
+        g("glBlendFunc")(1, 0x0303)
+        carre(pq, [("Fumee", fumee), ("Loin", profs), ("Profondeur", self.prof)])
+        g("glBindFramebuffer")(0x8D40, self.cadre)
+        g("glEnable")(0x0B71)
+        g("glUseProgram")(self.p)
         e = g("glGetError")()
         assert e == 0, f"erreur OpenGL {e:#x}"
 

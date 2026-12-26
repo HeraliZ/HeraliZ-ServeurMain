@@ -3,6 +3,7 @@ package fr.heraliz.airstrike.client;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import fr.heraliz.airstrike.client.fx.NueeRendu;
 import fr.heraliz.airstrike.client.gpu.Aeronef;
+import fr.heraliz.airstrike.client.gpu.DemiEcran;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.RegisterShadersEvent;
@@ -80,6 +81,12 @@ public final class ClientSetup {
         } catch (IOException e) {
             NueeRendu.programme(null);
             AirstrikeMod.LOGGER.error("Programme de dessin des effets illisible : anciennes particules", e);
+        }
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), new ResourceLocation(AirstrikeMod.MODID, "demi_profondeur"), DefaultVertexFormat.POSITION), s -> DemiEcran.programmes(s, null));
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), new ResourceLocation(AirstrikeMod.MODID, "demi_pose"), DefaultVertexFormat.POSITION), s -> DemiEcran.programmes(null, s));
+        } catch (IOException e) {
+            AirstrikeMod.LOGGER.error("Programmes de la fumée en demi-taille illisibles : dessin normal", e);
         }
     }
 

@@ -433,11 +433,15 @@ public final class Nuee {
         }
         if (m == 0) return 0;
         Arrays.sort(ordre, 0, m);
+        peint = peintEcran = 0f;
+        bordG = bordB = 1f;
+        bordD = bordH = -1f;
+        vers = s;
         int de = trier(m, cx, cy, cz, ax, ay, az, lx, ly, lz, hx, hy, hz, pt);
         int faites = 0;
         for (int k = de; k < m; k++) {
             int i = (int) ordre[k];
-            if (i >= 0 && une(i, cx, cy, cz, lx, ly, lz, hx, hy, hz, pt, s)) faites++;
+            if (i >= 0 && une(i, cx, cy, cz, lx, ly, lz, hx, hy, hz, pt, suivre)) faites++;
         }
         dessinees = faites;
         return faites;
@@ -549,6 +553,7 @@ public final class Nuee {
             // surface vraiment à l'écran, d'après son contour (un peu moins de la moitié du carré)
             float w = Math.min(1f, sx + rx) - Math.max(-1f, sx - rx), h = Math.min(1f, sy + ry) - Math.max(-1f, sy - ry);
             surface += w * h * 0.25f * 0.62f;
+            float vraie = w * h * 0.25f * 0.62f * vus / tous;
             if (surface > SURFACE && traine[i] != 2) {
                 // celles qu'on voit encore nettement restent, les autres s'effacent
                 fondue[i] *= Math.max(Math.min(1f, Math.max(0f, (vue - 0.10f) / 0.35f)), 1f - (surface - SURFACE) / (SURFACE * 0.4f));
@@ -571,6 +576,9 @@ public final class Nuee {
                 o *= 1f - bout * bout * bout;
             }
             if (traine[i] == 2) o = grouper(i, o);
+            if (o < 0.03f) continue;                        // pas dessinée (« une »)
+            peint += vraie;
+            if (traine[i] == 2) peintEcran += vraie;
             if (o > 0.3f && !basse) couvrir(i, sx, sy, d, t, o, use, pt);
         }
         int de = 0;
@@ -820,6 +828,24 @@ public final class Nuee {
     }
 
     private int dessinees;
+    /** Après {@link #dessiner} : écrans de fumée peints à peu près, dont ceux de l'écran de fumée et du gaz ; rectangle touché (−1 à 1). */
+    public float peint, peintEcran, bordG, bordB, bordD, bordH;
+    private Sortie vers;
+    /** Passe chaque sommet à la vraie sortie, en notant jusqu'où il va à l'écran. */
+    private final Sortie suivre = (x, y, z, r, g, b, a, u, v, bloc, ciel, chaleur, usure, peinture, co, si) -> {
+        float d = x * rx_ + y * ry_ + z * rz_;
+        if (d < 0.06f) {
+            bordG = bordB = -1f;
+            bordD = bordH = 1f;
+        } else {
+            float sx = -(x * gx_ + y * gy_ + z * gz_) / d * ouvertureX, sy = (x * vx_ + y * vy_ + z * vz_) / d * ouvertureY;
+            if (sx < bordG) bordG = sx;
+            if (sx > bordD) bordD = sx;
+            if (sy < bordB) bordB = sy;
+            if (sy > bordH) bordH = sy;
+        }
+        vers.sommet(x, y, z, r, g, b, a, u, v, bloc, ciel, chaleur, usure, peinture, co, si);
+    };
 
     /** Ce que la dernière image a envoyé, en une ligne (essais seulement). */
     public String compte() {
@@ -831,7 +857,7 @@ public final class Nuee {
             if (plaque[c] < 0 && clair[c] < 0.30f) minces++;
         }
         return n + " particules, " + dessinees + " dessinées, " + coupees + " découpées en " + nbMorceaux + " morceaux ; carreaux de l'écran : " + clair.length + ", couverts " + touches
-                + ", fond plein " + plaques + ", presque bouchés sans fond " + minces + " ; visible " + Math.round(visible * 100) + " %";
+                + ", fond plein " + plaques + ", presque bouchés sans fond " + minces + " ; visible " + Math.round(visible * 100) + " %" + String.format(java.util.Locale.ROOT, " ; %.2f écrans estimés, dont %.2f de fumée d'écran", peint, peintEcran);
     }
 
     private float grandeur(int i, float pt) {

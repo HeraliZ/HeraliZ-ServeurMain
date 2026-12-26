@@ -143,7 +143,7 @@ def sommets(V):
     return s
 
 
-def par_la_carte(s, V, tex, soleil, foyer, brume, plaque=None):
+def par_la_carte(s, V, tex, soleil, foyer, brume, plaque=None, demi=False):
     """Le vrai programme du mod (gl.py), sur l'image et la profondeur déjà là."""
     if not hasattr(par_la_carte, "c") or (par_la_carte.c.L, par_la_carte.c.H) != (s.W2, s.H2):
         c = par_la_carte.c = gl.Contexte(s.W2, s.H2)
@@ -161,6 +161,9 @@ def par_la_carte(s, V, tex, soleil, foyer, brume, plaque=None):
     fo = vue[:3, :3] @ foyer[:3]
     for nom, v in (("ModelViewMat", vue.T), ("ProjMat", pr.T), ("Soleil", soleil), ("Foyer", [*fo, foyer[4]]), ("Braise", [foyer[3]]), ("FogStart", [brume[0]]), ("FogEnd", [brume[1]]), ("FogColor", [0.78, 0.85, 0.92, 1])):
         c.uniforme(c.p, nom, v)
+    if demi:
+        c.demi(sommets(plaque) if plaque is not None and len(plaque) else [], sommets(V))
+        return c.lire() / 255.0
     if plaque is not None and len(plaque):
         c.dessiner(sommets(plaque), True)
     c.dessiner(sommets(V))
