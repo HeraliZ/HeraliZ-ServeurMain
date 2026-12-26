@@ -100,9 +100,30 @@ def gerbe(L, H, g, C, ecart=10.5, angle=(56, 36), sous=5.2, irreg=0.40, pousse=0
         b = math.atan2(ax(x + 6) - ax(x), 6)
         _brin(D, r, x, ax(x), b, min(9.0, L - 3 - x), C, 0.7, clair=0.10 * x / L, pousse=pousse if x > L - 16 else 0, aiguille=(aiguille[0] + 0.6, aiguille[1] + 0.8), fin=0.95)
         x += 7.0
-    im = D.finir(seuil=0.36, fond=C[0] * 0.6)
+    D.tige([(q, ax(q)) for q in (0.0, 0.12 * L, 0.26 * L, 0.42 * L)], 1.7, 0.7, (0.25, 0.185, 0.135), 0.66)      # le bois de la branche, du tronc à mi-longueur : elle n'a jamais l'air de flotter
+    im = boucher(D.finir(seuil=0.36, fond=C[0] * 0.6), C[0] * 0.70, 2, 6)
     if neige:
         im = enneiger(im, g + 50, neige, ax=np.array([ax(q + 0.5) for q in range(L)]))
+    return im
+
+
+def boucher(im, fond, tours=3, assez=5, bords=(0, 0)):
+    """Remplit de vert sombre les petits trous au milieu du feuillage : une branche se lit pleine, avec du relief, et le jour passe au bord et entre les branches. Un trou coûte
+    aussi cher à dessiner qu'une feuille, et laisse dessiner ce qui est derrière : c'est ce qui rendait la première version trop lourde. bords : raccord en hauteur, en largeur."""
+    im = im.copy()
+    H, L = im.shape[:2]
+    for k in range(tours):
+        p = im[..., 3] > 0.5
+        q = np.pad(p, 1)
+        if bords[0]:
+            q[0, 1:-1], q[-1, 1:-1] = p[-1], p[0]
+        v = sum(q[1 + a:H + 1 + a, 1 + b:L + 1 + b].astype(int) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b)
+        m = ~p & (v >= assez)
+        if not m.any():
+            break
+        cl = sum(np.pad(im[..., :3] * p[..., None], ((1, 1), (1, 1), (0, 0)))[1 + a:H + 1 + a, 1 + b:L + 1 + b] for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b) / np.maximum(sum(np.pad(p, 1)[1 + a:H + 1 + a, 1 + b:L + 1 + b].astype(int) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b), 1)[..., None]
+        im[m, :3] = cl[m] * 0.15 + np.array(fond, float)[None] * 0.85
+        im[m, 3] = 1.0
     return im
 
 
@@ -168,7 +189,7 @@ def rideau(L, H, g, C, brins=13, pousse=0.35, court=0.62):
     while x < L - 6:
         _brin(D, r, x, 1.5, r.normal(0, 0.05), 8, C, 0.8, clair=0.05, fin=0.95)
         x += 6.5
-    return D.finir(seuil=0.36, fond=C[0] * 0.6)
+    return boucher(D.finir(seuil=0.36, fond=C[0] * 0.6), C[0] * 0.70, 2, 6)
 
 
 def coeur_aiguilles(N, g, C):
@@ -224,7 +245,7 @@ def corps(L, H, g, C, nb=46, neige=None):
                     for w in (-1, 1):
                         _brin(D, q, L / 2 + math.cos(a) * s, y + dy + math.sin(a) * s, a + w * q.uniform(0.4, 0.8), (3 + 0.22 * l) * (1.05 - 0.7 * s / l), C, z - 0.1, clair=cl + 0.12 * s / l, pousse=0.2, fin=0.6)
                 _brin(D, q, L / 2, y + dy, a, l, C, z, clair=cl, pousse=0.3, courbe=c * 0.25)
-    im = D.finir(seuil=0.36, fond=C[0] * 0.6)
+    im = boucher(D.finir(seuil=0.36, fond=C[0] * 0.6), C[0] * 0.72, 3, 5, bords=(1, 0))
     if neige:
         n = bruit(np.random.default_rng(g + 5), (H, L), (4.0, 7.0))
         haut = np.pad(im[..., 3] > 0.5, ((3, 0), (0, 0)))[:H] == 0        # neige sur le dessus de ce qui dépasse
@@ -237,10 +258,14 @@ def corps(L, H, g, C, nb=46, neige=None):
 REGLAGES = {
     # nb : branches (près, loin) ; w : demi-largeur / longueur ; pend : de combien les côtés tombent ; pente : chute du bout / longueur, en bas puis en haut ; court : la plus petite branche ;
     # rideau : hauteur des brins pendants / longueur ; travers : une branche sur « travers » porte son rideau en travers, à mi-longueur, vers celui qui regarde
-    "A": dict(nb=(66, 20), w=0.48, pend=0.24, pente=(0.44, -0.12), court=0.66, cone=0.95, rideau=0.32, sur=(2, 1), travers=2, arc=0.10, gros=1.25, corps=(0.42, 0.60), rep=0.94, max=99),
+    "A": dict(nb=(50, 16), w=0.45, pend=0.24, pente=(0.44, -0.12), court=0.74, cone=0.95, rideau=0.32, sur=(3, 2), travers=0, arc=0.10, gros=1.12, corps=(0, 0.36), rep=0.94, max=99),
     "B": dict(nb=(112, 44), w=0.52, pend=0.26, pente=(0.36, -0.20), court=0.70, cone=1.0, rideau=0.0, sur=(1, 1), travers=1, arc=0.06, gros=1.45, corps=(0.66, 0.78), rep=0.94, max=27),
-    "C": dict(nb=(50, 20), w=0.42, pend=0.12, pente=(0.40, -0.02), court=0.55, cone=0.85, rideau=0.42, sur=(1, 1), travers=3, arc=0.13, gros=1.25, corps=(0, 0.45), rep=0.92, max=99),
+    "C": dict(nb=(44, 14), w=0.42, pend=0.12, pente=(0.40, -0.02), court=0.62, cone=0.85, rideau=0.42, sur=(2, 1), travers=0, arc=0.13, gros=1.12, corps=(0, 0.28), rep=0.92, max=99),
 }
+
+
+for _q in filter(None, os.environ.get("HZ_REG", "").split(";")):         # essais : « A.nb=(50,16);C.corps=(0,0.3) »
+    REGLAGES[_q[0]][_q[2:].split("=")[0]] = eval(_q.split("=", 1)[1])
 
 
 def feuillage(m, P, forme, g, niveau, H, R0, bas, axe, rt):
@@ -259,24 +284,25 @@ def feuillage(m, P, forme, g, niveau, H, R0, bas, axe, rt):
     nb = int(round(q["nb"][min(niveau, 1)] * dense * forme.get("serre", 1.0) ** -0.5 * (1 + 0.75 * petit)))
     gros, sur = 1.0 if niveau == 0 else q["gros"], q["sur"][min(niveau, 1)]
     az = r.uniform(0, 6.28)
-    if q["corps"][min(niveau, 1)] + 0.22 * petit:                                        # le corps : deux plans croisés le long du tronc
+    if q["corps"][min(niveau, 1)] + (0.20 if niveau == 0 else 0.10) * petit:                                        # le corps : deux plans croisés le long du tronc
         x, yy, L, h = P.lieux[n_ + z_ + "corps"]
         ys = np.linspace(bas + 0.10 * R0, H - fl * 0.9, 3 if niveau == 0 or H > 200 else 2)
         for i, (y0, y1) in enumerate(zip(ys, ys[1:])):
-            a0, a1 = ((q["corps"][min(niveau, 1)] + 0.22 * petit) * rayon((v - bas) / (H - bas)) for v in (y0, y1))
+            a0, a1 = ((q["corps"][min(niveau, 1)] + (0.20 if niveau == 0 else 0.10) * petit) * rayon((v - bas) / (H - bas)) for v in (y0, y1))
             for j in range(2):
                 d = np.array([math.sin(az + j * math.pi / 2), 0, math.cos(az + j * math.pi / 2)])
                 hv = min(h, (y1 - y0) * L / (a0 + a1) * 0.8)
-                m.feuille([axe(y1) - d * a1, axe(y0) - d * a0, axe(y0) + d * a0, axe(y1) + d * a1], [(x, yy), (x, yy + hv), (x + L, yy + hv), (x + L, yy)], 0.70, envers=1.0, opaque=0.5, deux=True)
+                m.feuille([axe(y1) - d * a1, axe(y0) - d * a0, axe(y0) + d * a0, axe(y1) + d * a1], [(x, yy), (x, yy + hv), (x + L, yy + hv), (x + L, yy)], 0.70 if niveau == 0 else 0.86, envers=1.0, opaque=0.5, deux=True)
+    pend = q["pend"] if niveau == 0 else 0.62                              # de loin on voit l'arbre de côté : les branches retombent davantage, sinon elles se montrent par la tranche et l'arbre devient un poteau
     for k in range(nb):
-        t = ((k + 0.5 + r.uniform(-0.45, 0.45)) / nb) ** q["rep"]
+        t = ((k + 0.5 + r.uniform(-0.45, 0.45)) / nb) ** (q["rep"] if niveau == 0 else 0.80)
         az += 2.399963 + r.normal(0, 0.30)
         y = bas + (haut - bas) * t
         lg = q["court"] + (1.08 - q["court"]) * r.random() ** 0.6
         R = rayon(t) * lg * r.uniform(1 - alea, 1 + 0.4 * alea)
         if forme.get("vides") and r.random() < forme["vides"] * (1 - 0.7 * t):
             continue
-        R = min(R * (1.0 if niveau == 0 else 1.08), 54.0)
+        R = min(R * (1.0 if niveau == 0 else 1.42), 56.0)
         o = axe(y)
         d, c = np.array([math.sin(az), 0, math.cos(az)]), np.array([math.cos(az), 0, -math.sin(az)])
         pente = q["pente"][0] + (q["pente"][1] - q["pente"][0]) * t ** 0.8 + r.normal(0, 0.08)
@@ -288,7 +314,7 @@ def feuillage(m, P, forme, g, niveau, H, R0, bas, axe, rt):
         x, yy, L, h = P.lieux[cle]
         ve = P.lieux[cle.replace("n_", "d_")]
         f1, f2 = 0.40 + 0.07 * sens, 0.40 - 0.07 * sens                   # les deux côtés n'ont ni la même place ni la même chute : le pli ne dessine plus un chevron
-        cotes = [A + (B - A) * ff + c * w * s * r.uniform(0.88, 1.12) - np.array([0, q["pend"] * (R - R1) * r.uniform(0.15, 1.75) + 0.02 * R, 0]) for s, ff in ((1, f1), (-1, f2))]
+        cotes = [A + (B - A) * ff + c * w * s * r.uniform(0.88, 1.12) - np.array([0, (pend if niveau else pend + 0.45 * t) * (R - R1) * (r.uniform(0.15, 1.75) if niveau == 0 and t < 0.3 else r.uniform(0.6, 1.3)) + 0.02 * R, 0]) for s, ff in ((1, f1), (-1, f2))]
         e = sens if r.random() < 0.5 else -sens                           # image retournée une fois sur deux
         uv = lambda z, l: [(z[0] + z[2] * a, z[1] + z[3] / 2 + s * e * (z[3] / 2 - 0.3)) for a, s in l]  # noqa: E731
         c0, c1, c2, c3, mm = (0.01, 0), (f1, -1), (1.0, 0), (f2, 1), ((f1 + f2) / 2, 0)
@@ -311,13 +337,13 @@ def feuillage(m, P, forme, g, niveau, H, R0, bas, axe, rt):
             m.feuille(quad, u, vc, envers=0.84, opaque=0.45, uv_envers=v, deux=True)
         if q["rideau"] and k % sur == 0 and R > 9:
             x, yy, L, h = P.lieux[n_ + z_ + "rideau"]
-            hb = q["rideau"] * R * r.uniform(0.75, 1.25) * gros * (1 + 0.25 * petit)
+            hb = q["rideau"] * 0.78 * R * r.uniform(0.75, 1.25) * gros * (1 + 0.25 * petit)
             if q["travers"] and (k // sur) % q["travers"] == 0:       # en travers de la branche, sous son milieu
                 p0 = A + (B - A) * r.uniform(0.45, 0.62)
                 a, b = p0 + c * w * 1.05 + d * r.uniform(-0.1, 0.1) * R, p0 - c * w * 1.05 + d * r.uniform(-0.1, 0.1) * R
                 a, b = a - np.array([0, q["pend"] * R * 0.8, 0]), b - np.array([0, q["pend"] * R * 0.8, 0])
             else:                                                        # le long de la branche
-                a, b = A + (B - A) * 0.10, B + (A - B) * 0.06
+                a, b = A + (B - A) * 0.02, B + (A - B) * 0.06
             p = [a, a - np.array([0, hb, 0]), b - np.array([0, hb, 0]), b]
             vc = np.array([0.66 + 0.40 * min(1.0, np.linalg.norm((v - o) * (1, 0, 1)) / max(R, 1)) for v in p])[:, None] * tei
             m.feuille(p, [(x, yy), (x, yy + h), (x + L, yy + h), (x + L, yy)], vc, envers=1.0, opaque=0.35, deux=True)
@@ -338,11 +364,11 @@ def poser(P, verts):
                 P.poser("%s%s_%d" % (n, s, i), gerbe(l, h, g, C, neige=ne and ne * (1.35 if i == 2 else 1.0), **kk))      # les petites branches sont celles du haut : plus de neige
                 if ne:                                                   # dessous des branches enneigées : vert, la neige ne dépasse qu'au bord
                     P.poser("d_%s_%d" % (s, i), liserer(gerbe(l, h, g, C, **kk), g))
-        co = corps(60, 88, 21, C, nb=40)
+        co = corps(60, 88, 21, C, nb=54)
         P.poser(s + "_corps", co)
-        P.poser("n_%s_corps" % s, corps(60, 88, 21, C, nb=40, neige=0.70))
+        P.poser("n_%s_corps" % s, corps(60, 88, 21, C, nb=54, neige=0.70))
         if REGLAGES[s]["rideau"]:
-            ri = rideau(86, 40, 4, C, brins=11)
+            ri = rideau(86, 40, 4, C, brins=11)[:30]
             P.poser(s + "_rideau", ri)
             P.poser("n_%s_rideau" % s, enneiger(ri, 77, 0.36, haut=True))
     for ne in (None, 0.9):
@@ -382,8 +408,7 @@ def paquet(N, g, C, nb=46, feuille=(3.6, 5.0), large=0.80, creux=0.10, trous=0.2
     lot.sort(key=lambda z: z[0])
     for i, (z, u, v, a, l, col) in enumerate(lot):
         D.forme(u - math.cos(a) * l * 0.4, v - math.sin(a) * l * 0.4, a, l, l * large, col, 1 + i * 1e-3, pli=0.22, base=0.86, pointe=0.6, rond=0.5)
-    im = D.finir(seuil=0.42, fond=C[0] * 0.65)
-    return im
+    return boucher(D.finir(seuil=0.42, fond=C[0] * 0.65), C[0] * 0.92, 3, 5)
 
 
 FEUILLUS = {
@@ -440,12 +465,13 @@ def couronne(m, P, forme, g, niveau, C, masses=None):
         R = R0 * 16 * r.uniform(0.86, 1.10) * (0.92 if fonce < 1 else 1)
         pli = r.uniform(0.38, 0.62) * R * (1 if F @ N > 0 else -1)      # bombée comme un petit dôme : vue de côté, elle garde de l'épaisseur
         x, y, L, H = P.lieux[base + ("_p%d" % int(r.integers(2)))]
-        co = [p + (-T2 + V) * R * 0.86 - F * pli, p + (-T2 - V) * R * 0.86, p + (T2 - V) * R * 0.86 - F * pli, p + (T2 + V) * R * 0.86]
-        k = int(r.integers(4))
+        k = int(r.integers(4)) if fonce == 1 and abs(N[1]) > 0.8 else 0
+        hx, hy = (L, H) if k % 2 == 0 else (H, L)                       # l'image est rognée au plus près des feuilles : la carte aussi, rien n'est dessiné pour du vide
+        Tx, Vy = T2 * (R * 0.86 * hx / 80), V * (R * 0.86 * hy / 80)
+        co = [p - Tx + Vy - F * pli, p - Tx - Vy, p + Tx - Vy - F * pli, p + Tx + Vy]
         uv = [(x, y), (x, y + H), (x + L, y + H), (x + L, y)]
         uv = uv if r.random() < 0.5 else [(2 * x + L - a_, b_) for a_, b_ in uv]
-        if fonce == 1 and abs(N[1]) > 0.8:
-            uv = uv[k:] + uv[:k]
+        uv = uv[k:] + uv[:k]
         n0 = len(m.f)
         tei = np.ones(3) * fonce * r.uniform(0.92, 1.07) * (1 + r.normal(0, 0.025, 3))
         m.feuille(co, uv, tei, envers=0.94, opaque=0.34, deux=True)
@@ -472,4 +498,7 @@ def poser_feuillus(P, verts):
         v = verts[k]
         C = [np.array(v[c]) * e for c, e in (("sombre", 1.12), ("moyen", 1.05), ("clair", 1.03))]
         for i in range(2):
-            P.poser("%s_p%d" % (k, i), paquet(80, n + 500 + i, C, **f))
+            im = paquet(80, n + 500 + i, C, **f)
+            plein = im[..., 3] > 0.5
+            y, x = np.nonzero(plein.sum(1) > 2)[0], np.nonzero(plein.sum(0) > 2)[0]
+            P.poser("%s_p%d" % (k, i), im[y[0]:y[-1] + 1, x[0]:x[-1] + 1])

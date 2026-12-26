@@ -1,9 +1,0 @@
-{
- "_lisez_moi": [
-  "Coût des feuillages proposés : la mesure de ci_foret.json (même forêt en blocs puis modelée) avec la proposition 2."
- ],
- "options": {
-  "comme": "ci_foret.json",
-  "modeles": "maquettes/feuillages_24dec/P2/assets"
- }
-}

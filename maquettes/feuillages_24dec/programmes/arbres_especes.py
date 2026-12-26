@@ -57,7 +57,7 @@ def conifere(P, forme, g, niveau=0):
     m.tronc, m.dur = cases_tronc([(axe, ys, rs)], haut_t)
     m.rayon, m.pied = rt, dict(axe=axe, ys=ys, rs=rs, eco=eco, **opt)
     vu = next(i for i, y in enumerate(ys) if y >= min(haut_t, bas + (0.42 if niveau == 0 else 0.10) * (H - bas))) + 1    # plus haut, le tronc est caché par les branches
-    fin_ = [1.0 if y < max(8, bas - 8) or not Y.STYLE["sapin"] else 0.80 - 0.18 * min(1.0, max(0.0, (16.0 - forme["h"]) / 8.0)) for y in ys]      # essai : tronc un peu plus fin dans les branches (dessin seulement)
+    fin_ = [1.0 if y < max(8, bas - 8) or not Y.STYLE["sapin"] else 0.72 - 0.10 * min(1.0, max(0.0, (16.0 - forme["h"]) / 8.0)) for y in ys]      # essai : tronc un peu plus fin dans les branches (dessin seulement)
     tube(m, P, eco, [axe(y) for y in ys[:vu]], [a * b for a, b in zip(rs[:vu], fin_)], 7 if niveau == 0 else 4, tour=1.0 if rt < 8 else 2.0, alea=np.random.default_rng(g + 5), **(opt if niveau == 0 else {}))
     fin = H - 9.0                                                       # au-dessus : une simple tige, vue entre les étages quand on est à leur hauteur
     zs = np.linspace(ys[vu - 1], fin, max(1, int(math.ceil((fin - ys[vu - 1]) / (31.0 if niveau == 0 else 70.0)))) + 1)
