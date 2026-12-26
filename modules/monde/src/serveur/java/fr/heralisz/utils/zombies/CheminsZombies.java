@@ -243,8 +243,8 @@ public final class CheminsZombies {
      * obstacle) ; il calculera le sien.
      */
     private static Path rejoindre(Mob mob, Path p) {
-        // il entre dans l'eau pour l'atteindre : comme avant, rien de mieux
-        boolean eau = cibleDansEau(mob) && !refuge(p) && eau(p) > 0;
+        // cible dans l'eau : comme avant, rien de mieux ; même un chemin qui n'arrive pas encore jusqu'à l'eau (eau_refuge = 0, 26/12)
+        boolean eau = cibleDansEau(mob) && !refuge(p) && (eau(p) > 0 || ZombiesConfig.EAU_REFUGE.get() == 0);
         return ZombiesConfig.CHEMINS_PRECIS.get() && !eau ? prendre(mob, p) : copie(p);
     }
 
