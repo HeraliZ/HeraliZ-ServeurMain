@@ -439,6 +439,7 @@ public final class Nuee {
             int i = (int) ordre[k];
             if (i >= 0 && une(i, cx, cy, cz, lx, ly, lz, hx, hy, hz, pt, s)) faites++;
         }
+        dessinees = faites;
         return faites;
     }
 
@@ -816,6 +817,21 @@ public final class Nuee {
         float u = (c[0] + c[2] * (0.34f + 0.32f * a / GX)) / COTE, v = (c[1] + c[3] * (0.66f - 0.32f * b / GY)) / COTE;
         int rvb = teinte[i];
         s.sommet(rx_ * d + gx_ * g + vx_ * h, ry_ * d + gy_ * g + vy_ * h, rz_ * d + gz_ * g + vz_ * h, (rvb >> 16 & 255) / 255f, (rvb >> 8 & 255) / 255f, (rvb & 255) / 255f, 1f, u, v, jour[i] >> 4, jour[i] & 15, 0f, 0f, DOUX, 1f, 0f);
+    }
+
+    private int dessinees;
+
+    /** Ce que la dernière image a envoyé, en une ligne (essais seulement). */
+    public String compte() {
+        int coupees = 0, touches = 0, plaques = 0, minces = 0;
+        for (int i = 0; i < n; i++) if (combien[i] > 0) coupees++;
+        for (int c = 0; c < clair.length; c++) {
+            if (plaque[c] >= 0) plaques++;
+            if (plaque[c] >= 0 || clair[c] < 0.98f) touches++;
+            if (plaque[c] < 0 && clair[c] < 0.30f) minces++;
+        }
+        return n + " particules, " + dessinees + " dessinées, " + coupees + " découpées en " + nbMorceaux + " morceaux ; carreaux de l'écran : " + clair.length + ", couverts " + touches
+                + ", fond plein " + plaques + ", presque bouchés sans fond " + minces + " ; visible " + Math.round(visible * 100) + " %";
     }
 
     private float grandeur(int i, float pt) {

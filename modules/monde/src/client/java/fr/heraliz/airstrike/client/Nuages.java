@@ -66,7 +66,7 @@ final class Nuages {
                     return;
                 }
                 // le vert du gaz sortait fluo en plein soleil
-                int teinte = e.getColor() == VERT_GAZ ? 0x6E8A2C : e.getColor();
+                int teinte = e.getColor() == VERT_GAZ ? 0x52681F : e.getColor();
                 l.addParticle(SmokeParticleOptions.of(teinte, 1.2f + R.nextFloat() * 0.8f, 90 + R.nextInt(40), 0.11f, 0.95f * k), x + (R.nextFloat() - 0.5f) * 0.3, y + 0.2,
                         z + (R.nextFloat() - 0.5f) * 0.3, 0.012f + (R.nextFloat() - 0.5f) * 0.02f, 0.1f, 0.006f + (R.nextFloat() - 0.5f) * 0.02f);
                 if (age % 5 == 0) l.addParticle(ParticleTypes.FLAME, x, y + 0.1, z, 0, 0.02, 0);

@@ -17,7 +17,7 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 public final class Reglage {
     /** Appareils dessinés par la carte graphique (sinon : par le processeur, comme avant). */
     public static boolean carte = true;
-    private static boolean fumee = true, modeles = true, leurres = true;
+    private static boolean fumee = true, modeles = true, leurres = true, anciennes, compte;
 
     private Reglage() {
     }
@@ -32,6 +32,19 @@ public final class Reglage {
         return leurres || !essai();
     }
 
+    /**
+     * Fumées et feux d'avant le 26/12 (particules de Minecraft) à la place de la nuée : pour comparer leur coût dans la même partie. Vaut pour ce qui naît
+     * ensuite. Jamais pour qui joue.
+     */
+    public static boolean anciennes() {
+        return anciennes && essai();
+    }
+
+    /** Écrire au journal du jeu ce que la nuée envoie à la carte graphique, toutes les deux secondes. */
+    public static boolean compte() {
+        return compte && essai();
+    }
+
     /** Appareils et épaves dessinés (toujours vrai pour qui joue). */
     public static boolean modeles() {
         return modeles || !essai();
@@ -44,14 +57,16 @@ public final class Reglage {
 
     public static void commandes(RegisterClientCommandsEvent e) {
         LiteralArgumentBuilder<CommandSourceStack> c = Commands.literal("appareils").executes(x -> dire(x.getSource()));
-        for (String quoi : new String[]{"carte", "fumee", "modeles", "leurres"}) {
+        for (String quoi : new String[]{"carte", "fumee", "modeles", "leurres", "anciennes", "compte"}) {
             LiteralArgumentBuilder<CommandSourceStack> q = Commands.literal(quoi).requires(x -> quoi.equals("carte") || essai());
             for (boolean oui : new boolean[]{true, false}) {
                 q.then(Commands.literal(oui ? "oui" : "non").executes(x -> {
                     if (quoi.equals("carte")) carte = oui;
                     else if (quoi.equals("fumee")) fumee = oui;
                     else if (quoi.equals("modeles")) modeles = oui;
-                    else leurres = oui;
+                    else if (quoi.equals("leurres")) leurres = oui;
+                    else if (quoi.equals("anciennes")) anciennes = oui;
+                    else compte = oui;
                     return dire(x.getSource());
                 }));
             }

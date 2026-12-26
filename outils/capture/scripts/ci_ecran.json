@@ -64,58 +64,106 @@
    "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call bombing ^ ^ ^38"
   },
   {
-   "attendre": 215
+   "attendre": 232
   },
   {
-   "capture": "bombes_0"
-  },
-  {
-   "attendre": 3
-  },
-  {
-   "capture": "bombes_1"
+   "capture": "bombes_00"
   },
   {
    "attendre": 3
   },
   {
-   "capture": "bombes_2"
+   "capture": "bombes_01"
   },
   {
    "attendre": 3
   },
   {
-   "capture": "bombes_3"
+   "capture": "bombes_02"
   },
   {
    "attendre": 3
   },
   {
-   "capture": "bombes_4"
+   "capture": "bombes_03"
   },
   {
    "attendre": 3
   },
   {
-   "capture": "bombes_5"
+   "capture": "bombes_04"
   },
   {
    "attendre": 3
   },
   {
-   "capture": "bombes_6"
+   "capture": "bombes_05"
   },
   {
    "attendre": 3
   },
   {
-   "capture": "bombes_7"
+   "capture": "bombes_06"
   },
   {
    "attendre": 3
   },
   {
-   "attendre": 90
+   "capture": "bombes_07"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_08"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_09"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_10"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_11"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_12"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_13"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_14"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_15"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "attendre": 80
   },
   {
    "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~4 ~ facing 72.5 76 -1011.5"
@@ -133,7 +181,7 @@
    "console": "kill @e[type=airstrike:effect_cloud]"
   },
   {
-   "attendre": 60
+   "attendre": 320
   },
   {
    "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"

@@ -325,8 +325,13 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   `controle.py` compare leurs cotes à celles du serveur : canons, moteurs, zones touchables, points d'emport) et dessinés par la carte graphique
   (`airstrike/client/gpu`, version légère de loin). Explosions, feux et fumées : une seule nuée de particules, un seul dessin par image
   (`client/fx/Nuee`, recettes dans `Recettes`, image `effets.py`) ; un nouvel événement s'en sert tel quel : `Recettes.explosion`, `flamme`,
-  `fumeeDeFeu`, `Traces.brulure`. Une fumée cachée derrière une autre n'est pas dessinée. `/appareils carte|fumee|modeles oui|non` (chez un joueur ; fumée et modèles : seulement en créatif ou en spectateur) :
-  ancien dessin par le processeur, ou mesure avec et sans ; essais : `ci_helico_1.json`, `ci_helico_2.json`, `ci_frappes_1.json`.
+  `fumeeDeFeu`, `Traces.brulure`. Une fumée cachée derrière une autre n'est pas dessinée. Au plus 2 500 faces de près et 600 de loin par appareil (les générateurs s'arrêtent au-delà). Après tout
+  changement de la nuée ou de l'écran de fumée : `opacite.py <dossier>` (0 cas moins opaque exigé : il cache des joueurs) et l'aperçu par le vrai programme `effets_apercu.py`.
+  Une bombe passe par l'explosion de Minecraft (dégâts, recul) : son image et son bruit sont sautés chez le joueur (`ExplosionFrappeMixin`), donc envoyer l'impact AVANT l'explosion.
+  `/appareils carte|fumee|modeles|leurres|anciennes|compte oui|non` (chez un joueur ; sauf `carte`, seulement en créatif ou en spectateur ; `anciennes` : les fumées
+  d'avant le 26/12, `compte` : ce que la nuée envoie, au journal) :
+  ancien dessin par le processeur, ou mesure avec et sans ; essais : `ci_helico_1.json`, `ci_helico_2.json`, `ci_frappes_2.json` (photos), `ci_frappes_3.json` (durées), `ci_ecran.json` (fumée et gaz de près), `ci_fumee_ancienne.json`
+  (ancienne fumée contre nouvelle, même partie, même machine : seule comparaison sûre).
 - **Carte M** : tous les joueurs de la carte voient l'hélicoptère en direct (pictogramme vu de dessus, tourné dans son
   sens de vol, rouge orangé, halo qui pulse) et l'épave tant qu'elle est là (pictogramme ambre), au-dessus des
   extractions ; infobulles « Hélicoptère militaire · abats-le pour récupérer sa boîte noire » et « Épave d'hélicoptère ·

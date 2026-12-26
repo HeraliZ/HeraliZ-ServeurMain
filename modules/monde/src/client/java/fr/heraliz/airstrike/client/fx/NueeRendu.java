@@ -58,9 +58,9 @@ public final class NueeRendu {
         lissee = false;
     }
 
-    /** Programme illisible, ou pack de shaders en service : les anciennes particules reprennent. */
+    /** Programme illisible, pack de shaders en service, ou {@code /appareils anciennes oui} : les anciennes particules reprennent. */
     public static boolean pret() {
-        return programme != null && Aeronef.sansPack();
+        return programme != null && Aeronef.sansPack() && !Reglage.anciennes();
     }
 
     private static final Nuee.Decor DECOR = new Nuee.Decor() {
@@ -159,6 +159,7 @@ public final class NueeRendu {
 
     public static void dessiner(RenderLevelStageEvent e) {
         if (NUEE.vide() || !pret() || !Reglage.fumee()) return;
+        long debut = System.nanoTime();
         Camera c = e.getCamera();
         Vec3 o = c.getPosition();
         Vector3f av = c.getLookVector(), ga = c.getLeftVector(), ha = c.getUpVector();
@@ -198,6 +199,22 @@ public final class NueeRendu {
         envoi.bind();
         envoi.drawWithShader(vue, e.getProjectionMatrix(), s);
         fini();
+        if (Reglage.compte()) compter(System.nanoTime() - debut);
+    }
+
+    private static long prochain, duree;
+    private static int images;
+
+    /** Au journal, toutes les deux secondes : ce que la nuée a envoyé à la dernière image, et le temps de processeur moyen (tri, sommets, envoi). */
+    private static void compter(long ns) {
+        duree += ns;
+        images++;
+        long t = System.currentTimeMillis();
+        if (t < prochain) return;
+        prochain = t + 2000;
+        AirstrikeMod.LOGGER.info("[nuee] {} ; {} us par image", NUEE.compte(), duree / 1000 / images);
+        duree = 0;
+        images = 0;
     }
 
     /** Image, lumière et mélange pour dessiner avec le programme de la nuée (aussi les traces au sol, {@link Traces}). */

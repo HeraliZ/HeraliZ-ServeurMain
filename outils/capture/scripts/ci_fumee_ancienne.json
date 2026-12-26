@@ -1,0 +1,1635 @@
+{
+ "_lisez_moi": [
+  "Ancienne fumée (celle en ligne : particules de Minecraft, /appareils anciennes oui) contre la nouvelle, écran de fumée et gaz, dans la même partie, sur la même machine (26/12).",
+  "Quatre places, deux tours dans l'ordre inverse, deux âges du nuage. « vide » : même place sans nuage, au début et à la fin (la machine a-t-elle changé d'allure ?).",
+  "Journal du jeu, lignes [nuee] : particules envoyées, morceaux découpés, carreaux couverts et carreaux à fond plein.",
+  "Au début, les bombes en photo jusqu'à deux secondes après la première explosion : aucun rond blanc de Minecraft ne doit s'y voir."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "vue": 6,
+  "largeur": 1280,
+  "taille": "1280x720",
+  "lot": "ile_24dec"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 72.5 90 -976.5 180 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call bombing ^ ^ ^38"
+  },
+  {
+   "attendre": 232
+  },
+  {
+   "capture": "bombes_00"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_01"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_02"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_03"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_04"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_05"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_06"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_07"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_08"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_09"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_10"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_11"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_12"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_13"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_14"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "bombes_15"
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~4 ~ facing 72.5 76 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "bombes_sol"
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils compte oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_12",
+   "secondes": 3
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_cote_14",
+   "secondes": 3
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_cote_9",
+   "secondes": 3
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 82 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_35",
+   "secondes": 3
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "smoke_12_ancienne"
+  },
+  {
+   "mesurer": "smoke_12_ancienne_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_12_ancienne_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "smoke_12_nouvelle"
+  },
+  {
+   "mesurer": "smoke_12_nouvelle_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_12_nouvelle_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "smoke_cote_14_ancienne"
+  },
+  {
+   "mesurer": "smoke_cote_14_ancienne_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_cote_14_ancienne_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "smoke_cote_14_nouvelle"
+  },
+  {
+   "mesurer": "smoke_cote_14_nouvelle_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_cote_14_nouvelle_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "smoke_cote_9_ancienne"
+  },
+  {
+   "mesurer": "smoke_cote_9_ancienne_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_cote_9_ancienne_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "smoke_cote_9_nouvelle"
+  },
+  {
+   "mesurer": "smoke_cote_9_nouvelle_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_cote_9_nouvelle_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 82 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "smoke_35_ancienne"
+  },
+  {
+   "mesurer": "smoke_35_ancienne_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_35_ancienne_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 82 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "smoke_35_nouvelle"
+  },
+  {
+   "mesurer": "smoke_35_nouvelle_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_35_nouvelle_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "gas_12_ancienne"
+  },
+  {
+   "mesurer": "gas_12_ancienne_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_12_ancienne_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "gas_12_nouvelle"
+  },
+  {
+   "mesurer": "gas_12_nouvelle_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_12_nouvelle_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "gas_cote_14_ancienne"
+  },
+  {
+   "mesurer": "gas_cote_14_ancienne_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_cote_14_ancienne_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "gas_cote_14_nouvelle"
+  },
+  {
+   "mesurer": "gas_cote_14_nouvelle_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_cote_14_nouvelle_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "gas_cote_9_ancienne"
+  },
+  {
+   "mesurer": "gas_cote_9_ancienne_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_cote_9_ancienne_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "gas_cote_9_nouvelle"
+  },
+  {
+   "mesurer": "gas_cote_9_nouvelle_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_cote_9_nouvelle_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 82 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "gas_35_ancienne"
+  },
+  {
+   "mesurer": "gas_35_ancienne_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_35_ancienne_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 82 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "gas_35_nouvelle"
+  },
+  {
+   "mesurer": "gas_35_nouvelle_jeune_1",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_35_nouvelle_vieux_1",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "smoke_12_nouvelle_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_12_nouvelle_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "smoke_12_ancienne_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_12_ancienne_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "smoke_cote_14_nouvelle_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_cote_14_nouvelle_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "smoke_cote_14_ancienne_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_cote_14_ancienne_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "smoke_cote_9_nouvelle_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_cote_9_nouvelle_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "smoke_cote_9_ancienne_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_cote_9_ancienne_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 82 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "smoke_35_nouvelle_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_35_nouvelle_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call smoke ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 82 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "smoke_35_ancienne_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "smoke_35_ancienne_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "gas_12_nouvelle_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_12_nouvelle_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "gas_12_ancienne_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_12_ancienne_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "gas_cote_14_nouvelle_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_cote_14_nouvelle_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "gas_cote_14_ancienne_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_cote_14_ancienne_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "gas_cote_9_nouvelle_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_cote_9_nouvelle_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "gas_cote_9_ancienne_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_cote_9_ancienne_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes non"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 82 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "gas_35_nouvelle_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_35_nouvelle_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "commande": "appareils anciennes oui"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 84 -1011.5"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute as @j in minecraft:overworld positioned 34.5 76 -1011.5 rotated -90 0 run airstrike call gas ^ ^ ^38"
+  },
+  {
+   "attendre": 330
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 82 -1011.5"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "mesurer": "gas_35_ancienne_jeune_2",
+   "secondes": 3
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "gas_35_ancienne_vieux_2",
+   "secondes": 3
+  },
+  {
+   "console": "airstrike clear"
+  },
+  {
+   "console": "kill @e[type=airstrike:effect_cloud]"
+  },
+  {
+   "attendre": 320
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -999.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_12_fin",
+   "secondes": 3
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 86.5 0 -1011.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_cote_14_fin",
+   "secondes": 3
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 81.5 0 -1008.5 positioned over motion_blocking run tp @j ~ ~1.7 ~ facing 72.5 78 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_cote_9_fin",
+   "secondes": 3
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 72.5 0 -976.5 positioned over motion_blocking run tp @j ~ ~5 ~ facing 72.5 82 -1011.5"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_35_fin",
+   "secondes": 3
+  },
+  {
+   "fin": true
+  }
+ ]
+}
