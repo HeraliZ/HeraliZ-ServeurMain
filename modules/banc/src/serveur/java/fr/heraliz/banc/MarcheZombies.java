@@ -103,8 +103,8 @@ final class MarcheZombies {
         final Map<Integer, Integer> marques = new HashMap<>();
         final Map<Integer, Integer> pres = new HashMap<>();
         int vus, rencontres, cibles, contacts, tues, sansRien, pireSansRien, releves, autour;
-        /** Apparitions autour du groupe, celles qui se sont faites sous ses yeux, et la plus proche de lui. */
-        int nes, nesVus;
+        /** Apparitions autour du groupe, sous ses yeux, là où il les verrait en tournant la tête, et la plus proche de lui. */
+        int nes, nesVus, nesTour;
         double nesPres = 999;
         final java.util.Set<Integer> connus = new java.util.HashSet<>();
         final List<Integer> parMinute = new ArrayList<>();
@@ -289,7 +289,7 @@ final class MarcheZombies {
     }
 
     /** Sol le plus proche de cette hauteur dans la colonne (deux blocs plus haut, six plus bas), sinon celui de la carte. */
-    private static double sol(ServerLevel lv, int x, int z, double avant) {
+    static double sol(ServerLevel lv, int x, int z, double avant) {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         double best = Double.NaN;
         for (int y = Mth.floor(avant) + 2; y >= Mth.floor(avant) - 6; y--) {
@@ -354,17 +354,20 @@ final class MarcheZombies {
         for (ZombieSurvie z : lv.getEntitiesOfClass(ZombieSurvie.class, un.getBoundingBox().inflate(100))) {
             if (!s.connus.add(z.getId()) || z.tickCount > RELEVE) continue;
             double d = 999;
-            boolean vu = false;
+            boolean vu = false, tour = false;
             for (Pilote p : s.bots) {
                 ServerPlayer j = p.joueur;
                 if (j == null) continue;
                 double e = Math.hypot(z.getX() - j.getX(), z.getZ() - j.getZ());
                 d = Math.min(d, e);
                 Vec3 vers = z.getEyePosition().subtract(j.getEyePosition()).normalize();
-                vu |= e <= affiche && j.getLookAngle().dot(vers) > 0.3 && j.hasLineOfSight(z);
+                boolean libre = e <= affiche && j.hasLineOfSight(z);
+                tour |= libre;
+                vu |= libre && j.getLookAngle().dot(vers) > 0.3;
             }
             s.nes++;
             if (vu) s.nesVus++;
+            if (tour) s.nesTour++;
             s.nesPres = Math.min(s.nesPres, d);
         }
     }
@@ -484,14 +487,15 @@ final class MarcheZombies {
             o.addProperty("pire_moment_sans_voir_s", s.pireSansRien / 20);
             o.addProperty("apparitions", s.nes);
             o.addProperty("apparitions_vues", s.nesVus);
+            o.addProperty("apparitions_vues_en_tournant", s.nesTour);
             o.addProperty("apparition_la_plus_proche", Math.round(s.nesPres * 10) / 10.0);
             JsonArray a = new JsonArray();
             s.parMinute.forEach(a::add);
             o.add("rencontres_minute_par_minute", a);
             note("MARCHE " + GSON.toJson(o));
             note(String.format(Locale.ROOT, "RÉUSSI : marche %s (%d joueur%s, %d blocs en %d min) : %d zombies vus, %d rencontrés à 24 blocs, %d qui l'ont visé, %d au contact, %d abattus ; %.1f autour en moyenne ; "
-                            + "plus long moment sans en voir : %d s ; %d apparitions, %d sous ses yeux, la plus proche à %.1f blocs", s.g.nom, s.g.joueurs, s.g.joueurs > 1 ? "s" : "", Math.round(s.avance), fin / 1200, s.vus, s.rencontres, s.cibles, s.contacts, s.tues,
-                    (double) s.autour / Math.max(1, s.releves), s.pireSansRien / 20, s.nes, s.nesVus, s.nesPres));
+                            + "plus long moment sans en voir : %d s ; %d apparitions, %d sous ses yeux, %d visibles en tournant la tête, la plus proche à %.1f blocs", s.g.nom, s.g.joueurs, s.g.joueurs > 1 ? "s" : "", Math.round(s.avance), fin / 1200, s.vus, s.rencontres, s.cibles, s.contacts, s.tues,
+                    (double) s.autour / Math.max(1, s.releves), s.pireSansRien / 20, s.nes, s.nesVus, s.nesTour, s.nesPres));
         }
         note("BILAN : marche finie, " + SUIVIS.size() + " groupes");
         ZombiesConfig.PEUPLEMENT_BOTS.set(false);

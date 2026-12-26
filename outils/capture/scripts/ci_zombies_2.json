@@ -160,9 +160,36 @@
       ]
      },
      {
-      "nom": "plage",
+      "nom": "plage_sable",
+      "ici": [
+       1634,
+       63,
+       443
+      ]
+     },
+     {
+      "nom": "plage_eau",
       "ici": [
        1646,
+       62,
+       443
+      ],
+      "sol": [
+       1630,
+       64,
+       443
+      ],
+      "fuite": [
+       1616,
+       68,
+       443
+      ],
+      "course": 800
+     },
+     {
+      "nom": "plage_bord",
+      "ici": [
+       1639,
        62,
        443
       ]
@@ -803,7 +830,7 @@
    "attendre": 10
   },
   {
-   "console": "bots zombies jouer plage @j"
+   "console": "bots zombies jouer plage_sable @j"
   },
   {
    "attendre_niveau": 0,
@@ -818,7 +845,7 @@
    "max": 1500
   },
   {
-   "capture": "plage_avant_3_trente_secondes"
+   "capture": "plage_sable_avant_3_trente_secondes"
   },
   {
    "attendre_niveau": 5,
@@ -834,7 +861,7 @@
    "attendre": 10
   },
   {
-   "console": "bots zombies jouer plage @j"
+   "console": "bots zombies jouer plage_sable @j"
   },
   {
    "attendre_niveau": 0,
@@ -849,7 +876,7 @@
    "max": 1500
   },
   {
-   "capture": "plage_apres_3_trente_secondes"
+   "capture": "plage_sable_apres_3_trente_secondes"
   },
   {
    "attendre_niveau": 5,

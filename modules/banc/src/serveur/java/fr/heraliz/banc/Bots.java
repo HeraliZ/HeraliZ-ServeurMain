@@ -350,6 +350,21 @@ public final class Bots {
                         .then(Commands.literal("cout").executes(x -> MarcheZombies.lancer(x.getSource().getServer(), "", "cout_zombies") ? 1 : 0)
                                 .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> MarcheZombies.lancer(x.getSource().getServer(),
                                         StringArgumentType.getString(x, "observateur"), "cout_zombies") ? 1 : 0)))
+                        // jusqu'où les zombies s'affichent, et de quoi le mesurer
+                        .then(Commands.literal("affichage").then(Commands.argument("blocs", IntegerArgumentType.integer(0, 96)).executes(x -> {
+                            EssaiZombies.affichage(x.getSource().getServer(), IntegerArgumentType.getInteger(x, "blocs"));
+                            return 1;
+                        })))
+                        .then(Commands.literal("devant").then(Commands.argument("joueur", StringArgumentType.word()).then(Commands.argument("nombre", IntegerArgumentType.integer(1, 300))
+                                .then(Commands.argument("pres", IntegerArgumentType.integer(1, 90)).then(Commands.argument("loin", IntegerArgumentType.integer(2, 96)).executes(x -> {
+                                    ServerPlayer o = x.getSource().getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(x, "joueur"));
+                                    return o == null ? 0 : EssaiZombies.devant(o, IntegerArgumentType.getInteger(x, "nombre"), IntegerArgumentType.getInteger(x, "pres"),
+                                            IntegerArgumentType.getInteger(x, "loin"));
+                                }))))))
+                        .then(Commands.literal("ceder").then(Commands.argument("oui", BoolArgumentType.bool()).executes(x -> {
+                            EssaiZombies.ceder(BoolArgumentType.getBool(x, "oui"));
+                            return 1;
+                        })))
                         .then(Commands.literal("nage").then(Commands.argument("vitesse", DoubleArgumentType.doubleArg(0.1, 5)).executes(x -> {
                             EssaiZombies.nage(DoubleArgumentType.getDouble(x, "vitesse"));
                             return 1;

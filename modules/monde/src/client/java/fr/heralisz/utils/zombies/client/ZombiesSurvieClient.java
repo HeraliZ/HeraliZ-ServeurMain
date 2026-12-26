@@ -74,9 +74,29 @@ public final class ZombiesSurvieClient {
         e.registerEntityRenderer(ZombiesSurvie.ZOMBIE.get(), Rendu::new);
     }
 
+    /** Durée du fondu d'un zombie que le serveur vient d'annoncer, en ticks (réglage {@code zombies_fondu}). */
+    private static final float FONDU = 10f;
+
+    /**
+     * Part visible d'un zombie (26/12) : le serveur ne l'annonce qu'à 38 blocs, et il surgissait d'un coup dans une lunette. Pendant sa
+     * première demi-seconde dans le jeu de ce joueur, il se dessine peu à peu. 1 : entier, dessiné exactement comme avant.
+     */
+    static float visible(ZombieSurvie z, float partiel) {
+        float t = z.tickCount + partiel;
+        return t >= FONDU || !fr.heraliz.noyau.AffichageConfig.zombiesFondu() ? 1f : Mth.clamp(t / FONDU, 0.05f, 1f);
+    }
+
     public static final class Modele extends PlayerModel<ZombieSurvie> {
+        /** Part visible du zombie en cours de dessin. */
+        float visible = 1f;
+
         Modele(ModelPart racine) {
             super(racine, false);
+        }
+
+        @Override
+        public void renderToBuffer(PoseStack ps, com.mojang.blaze3d.vertex.VertexConsumer vc, int lumiere, int teinte, float r, float v, float b, float a) {
+            super.renderToBuffer(ps, vc, lumiere, teinte, r, v, b, a * visible);
         }
 
         @Override
@@ -109,6 +129,19 @@ public final class ZombiesSurvieClient {
         }
 
         @Override
+        public void render(ZombieSurvie z, float lacet, float partiel, PoseStack ps, MultiBufferSource buf, int lumiere) {
+            model.visible = visible(z, partiel);
+            super.render(z, lacet, partiel, ps, buf, lumiere);
+            model.visible = 1f;
+        }
+
+        /** Pendant le fondu seulement, un dessin qui accepte la transparence. */
+        @Override
+        protected RenderType getRenderType(ZombieSurvie z, boolean corps, boolean translucide, boolean lueur) {
+            return model.visible < 1f && corps ? RenderType.entityTranslucent(getTextureLocation(z)) : super.getRenderType(z, corps, translucide, lueur);
+        }
+
+        @Override
         public ResourceLocation getTextureLocation(ZombieSurvie z) {
             return PEAUX[z.tenue().ordinal()];
         }
@@ -136,8 +169,10 @@ public final class ZombiesSurvieClient {
             machoire.xRot = o;
             ps.pushPose();
             tete.translateAndRotate(ps);
-            machoire.render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(MACHOIRES[z.tenue().ordinal()])), lumiere,
-                    LivingEntityRenderer.getOverlayCoords(z, 0f));
+            ResourceLocation peau = MACHOIRES[z.tenue().ordinal()];
+            float vu = getParentModel().visible;
+            machoire.render(ps, buf.getBuffer(vu < 1f ? RenderType.entityTranslucent(peau) : RenderType.entityCutoutNoCull(peau)), lumiere,
+                    LivingEntityRenderer.getOverlayCoords(z, 0f), 1f, 1f, 1f, vu);
             ps.popPose();
         }
     }

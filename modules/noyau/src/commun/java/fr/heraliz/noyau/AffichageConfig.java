@@ -17,7 +17,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec SPEC;
    private static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
-   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE, CIEL_DU_SOIR, FACES_PLEINES, MORCEAUX_CACHES;
+   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE, CIEL_DU_SOIR, FACES_PLEINES, MORCEAUX_CACHES, ZOMBIES_FONDU;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
    private static final ForgeConfigSpec.BooleanValue FUMEE_DEMI;
    private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
@@ -55,6 +55,9 @@ public final class AffichageConfig {
       FACES_PLEINES = b.comment("Images par seconde (26/12) : les faces sans trou des arbres et des meubles (troncs, planches) sont dessinées avec le terrain plein, plus vite ;",
             "même image. false = comme avant : à essayer si un meuble ou un tronc s'affiche mal. Chez un seul joueur : /lumiere pleines non.")
             .define("faces_pleines", true);
+      ZOMBIES_FONDU = b.comment("Zombies (26/12) : true = un zombie qui entre dans la distance d'affichage (38 blocs) apparaît en fondu sur une demi-seconde au lieu de",
+            "surgir d'un coup, surtout dans une lunette ; false = comme avant.")
+            .define("zombies_fondu", false);
       MORCEAUX_CACHES = b.comment("Images par seconde en ville (26/12) : les morceaux de carte entièrement cachés derrière des murs pleins ne sont plus envoyés à la carte",
             "graphique ; même image, et rien n'est caché à moins de 32 blocs. false = tout est envoyé, comme avant. À laisser à false tant que la preuve en jeu",
             "(ci_fps26_5.json) n'est pas faite. Un seul joueur peut le couper chez lui : /lumiere caches non.")
@@ -152,6 +155,11 @@ public final class AffichageConfig {
    /** Lever et coucher aux couleurs franches permis par le serveur (true tant que rien n'est reçu). */
    public static boolean cielDuSoir() {
       return !SPEC.isLoaded() || CIEL_DU_SOIR.get();
+   }
+
+   /** Zombies en fondu à leur entrée dans la distance d'affichage (faux tant que rien n'est reçu). */
+   public static boolean zombiesFondu() {
+      return SPEC.isLoaded() && ZOMBIES_FONDU.get();
    }
 
    /** Faces sans trou rangées avec le terrain plein, permis par le serveur (true tant que rien n'est reçu). */

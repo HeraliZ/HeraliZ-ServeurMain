@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
@@ -74,7 +75,9 @@ final class NavigationZombie extends GroundPathNavigation {
     @Nullable
     public Path createPath(Entity e, int precision) {
         Path p = super.createPath(e, precision);
-        if (p == null || p.canReach()) return p;
+        if (p == null) return null;
+        if (CheminsZombies.cibleDansEau(mob)) return CheminsZombies.refuge(p) ? auBord(p) : p;
+        if (p.canReach()) return p;
         // arrivé assez près pour frapper (joueur collé à un meuble) : rien à chercher de plus
         if (p.getDistToTarget() > 2.0F && ZombiesConfig.RECHERCHE_LARGE.get() > 0) {
             Path q = CheminsZombies.large(mob, e, () -> chercherLoin(p.getTarget(), precision));
@@ -92,6 +95,20 @@ final class NavigationZombie extends GroundPathNavigation {
         if (!mob.onGround() || p.getNodeCount() > 6 || p.getEndNode() == null) return false;
         double dx = p.getEndNode().x + 0.5 - mob.getX(), dz = p.getEndNode().z + 0.5 - mob.getZ();
         return dx * dx + dz * dz <= 9.0 && Math.abs(p.getEndNode().y - mob.getY()) <= 1.5;
+    }
+
+    /**
+     * Cible dans l'eau, à {@code eau_refuge} blocs du bord au moins (26/12, réglage éteint : le propriétaire garde l'eau comme avant) : le zombie va jusqu'au
+     * dernier bloc sec et l'attend là, tourné vers elle ; déjà dans l'eau, il n'avance plus. Dès qu'elle en sort, il repart.
+     */
+    private Path auBord(Path p) {
+        int sec = 0;
+        while (sec < p.getNodeCount() && p.getNode(sec).type != BlockPathTypes.WATER) sec++;
+        if (sec == 0) return surPlace(p);
+        List<Node> noeuds = new java.util.ArrayList<>(sec);
+        for (int i = 0; i < sec; i++) noeuds.add(p.getNode(i));
+        Path bord = new Path(noeuds, p.getTarget(), false);
+        return auPlusPres(bord) ? surPlace(p) : bord;
     }
 
     /** Un chemin d'un seul point, sous ses pieds : l'attaque continue (il regarde sa cible et frappe si elle passe à portée), lui reste là. */
@@ -119,6 +136,8 @@ final class NavigationZombie extends GroundPathNavigation {
     /** Ticks passés contre un mur sans avancer, et ticks pendant lesquels ce zombie laisse passer l'autre. */
     private int contre, cede;
     private double px, pz;
+    /** Où il recule pour laisser la place ; NaN : il attend sans bouger (vide ou mur derrière lui). */
+    private double rx = Double.NaN, rz;
 
     @Override
     public void tick() {
@@ -128,12 +147,14 @@ final class NavigationZombie extends GroundPathNavigation {
 
     /**
      * Deux zombies de front dans un passage d'un bloc : chacun pousse, aucun ne passe (essai du 26/12 : 19 s devant la même porte). Au
-     * bout d'une demi-seconde sans avancer, celui qui est le plus loin du prochain point s'arrête un instant et laisse passer l'autre.
+     * bout d'une demi-seconde sans avancer, celui qui est le plus loin du prochain point recule d'un pas et laisse passer l'autre (essai
+     * suivant : s'arrêter ne suffisait pas, il gardait la moitié du passage).
      * Vrai : il attend ce tick. La recherche du voisin n'a lieu que pour un zombie arrêté contre un mur.
      */
     private boolean ceder() {
         if (cede > 0) {
             cede--;
+            if (!Double.isNaN(rx)) mob.getMoveControl().setWantedPosition(rx, mob.getY(), rz, speedModifier);
             return true;
         }
         double dx = mob.getX() - px, dz = mob.getZ() - pz;
@@ -152,10 +173,23 @@ final class NavigationZombie extends GroundPathNavigation {
             double la = z.distanceToSqr(n.x, z.getY(), n.z);
             if (la < ici || la == ici && z.getId() < mob.getId()) {
                 cede = 12 + mob.getRandom().nextInt(10);
+                reculer(n);
                 return true;
             }
         }
         return false;
+    }
+
+    /** Un bloc en arrière du passage {@code n}, s'il y a la place et un sol. */
+    private void reculer(Vec3 n) {
+        rx = Double.NaN;
+        double dx = mob.getX() - n.x, dz = mob.getZ() - n.z, d = Math.sqrt(dx * dx + dz * dz);
+        if (d < 0.05) return;
+        dx /= d;
+        dz /= d;
+        if (!level.noCollision(mob, mob.getBoundingBox().move(dx, 0.1, dz)) || level.noCollision(mob, mob.getBoundingBox().move(dx, -0.6, dz))) return;
+        rx = mob.getX() + dx;
+        rz = mob.getZ() + dz;
     }
 
     @Override

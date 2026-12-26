@@ -161,9 +161,36 @@
       ]
      },
      {
-      "nom": "plage",
+      "nom": "plage_sable",
+      "ici": [
+       1634,
+       63,
+       443
+      ]
+     },
+     {
+      "nom": "plage_eau",
       "ici": [
        1646,
+       62,
+       443
+      ],
+      "sol": [
+       1630,
+       64,
+       443
+      ],
+      "fuite": [
+       1616,
+       68,
+       443
+      ],
+      "course": 800
+     },
+     {
+      "nom": "plage_bord",
+      "ici": [
+       1639,
        62,
        443
       ]
@@ -690,7 +717,7 @@
    "attendre": 10
   },
   {
-   "console": "bots zombies jouer plage @j"
+   "console": "bots zombies jouer plage_sable @j"
   },
   {
    "attendre_niveau": 0,
@@ -704,28 +731,118 @@
    "attendre": 10
   },
   {
-   "capture": "plage_1_depart"
+   "capture": "plage_sable_1_depart"
   },
   {
    "attendre_niveau": 2,
    "max": 600
   },
   {
-   "capture": "plage_2_dix_secondes"
+   "capture": "plage_sable_2_dix_secondes"
   },
   {
    "attendre_niveau": 3,
    "max": 1500
   },
   {
-   "capture": "plage_3_trente_secondes"
+   "capture": "plage_sable_3_trente_secondes"
   },
   {
    "attendre_niveau": 4,
    "max": 600
   },
   {
-   "capture": "plage_4_course"
+   "capture": "plage_sable_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer plage_eau @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "plage_eau_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "plage_eau_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "plage_eau_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "plage_eau_4_course"
+  },
+  {
+   "attendre_niveau": 5,
+   "max": 900
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "bots zombies jouer plage_bord @j"
+  },
+  {
+   "attendre_niveau": 0,
+   "max": 200
+  },
+  {
+   "attendre_niveau": 1,
+   "max": 1800
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "plage_bord_1_depart"
+  },
+  {
+   "attendre_niveau": 2,
+   "max": 600
+  },
+  {
+   "capture": "plage_bord_2_dix_secondes"
+  },
+  {
+   "attendre_niveau": 3,
+   "max": 1500
+  },
+  {
+   "capture": "plage_bord_3_trente_secondes"
+  },
+  {
+   "attendre_niveau": 4,
+   "max": 600
+  },
+  {
+   "capture": "plage_bord_4_course"
   },
   {
    "attendre_niveau": 5,

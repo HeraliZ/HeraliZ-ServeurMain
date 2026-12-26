@@ -10,6 +10,7 @@ import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -30,6 +31,8 @@ import java.util.Arrays;
  * Et un coût : pour chaque case où l'on marche, Minecraft relit ses 26 voisines (feu, cactus, eau au bord), la moitié du temps d'un calcul
  * (profil du 26/12 : 0,44 ms par calcul). Avec {@code chemins_legers}, seule la case elle-même compte : un zombie n'entre toujours ni
  * dans le feu ni dans un cactus, mais il peut passer juste à côté, et longe l'eau sans détour.
+ * <p>Une recherche s'arrête à {@code calcul_max_ms} de vrai travail et rend le meilleur bout de chemin trouvé, comme lorsque Minecraft atteint
+ * son nombre de cases (26/12 : quelques calculs isolés de 12 à 17 ms en jeu, pour 0,3 à 1 d'habitude).
  * <p>La nature de chaque état de bloc est jugée une fois et gardée (un octet par état) : une lecture de bloc de plus par case regardée.
  * Interrupteur : {@code terrain_precis} (relu au début de chaque recherche ; false : Minecraft tel quel). Fil serveur seulement.
  */
@@ -41,14 +44,42 @@ final class EvaluateurZombie extends WalkNodeEvaluator {
     private static final byte INCONNU = 0, LIBRE = 1, GENE = 2, PLAT = 3;
     private static byte[] nature = new byte[0];
 
-    private boolean precis, legers;
+    private boolean precis, legers, coupe;
+    /** Temps permis à cette recherche (ns, 0 : sans borne), son début, l'heure où regarder si elle l'a pris, et cases regardées. */
+    private long permis, debut, limite;
+    private int vues;
     private final BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
 
     @Override
     public void prepare(PathNavigationRegion region, Mob m) {
         super.prepare(region, m);
         precis = ZombiesConfig.TERRAIN_PRECIS.get();
-        legers = ZombiesConfig.CHEMINS_LEGERS.get();
+        legers = ZombiesConfig.CHEMINS_LEGERS.get() && !CheminsZombies.cibleDansEau(m);
+        permis = (long) (ZombiesConfig.CALCUL_MAX_MS.get() * 1_000_000.0);
+        debut = System.nanoTime();
+        limite = permis;
+        coupe = false;
+        vues = 0;
+    }
+
+    /** Recherche trop longue : plus aucune case voisine, Minecraft finit sur ce qu'il a déjà. L'heure n'est lue qu'une case sur huit. */
+    @Override
+    public int getNeighbors(Node[] voisines, Node n) {
+        if (coupe) return 0;
+        if (permis > 0 && (++vues & 7) == 0) {
+            long ecoule = System.nanoTime() - debut;
+            if (ecoule > limite) {
+                // le serveur a pu être arrêté entre-temps (pause de Java, machine occupée) : seul son vrai travail compte
+                long vrai = CheminsZombies.travail();
+                if (vrai < 0 || vrai >= permis) {
+                    coupe = true;
+                    CheminsZombies.coupee();
+                    return 0;
+                }
+                limite = ecoule + permis - vrai;
+            }
+        }
+        return super.getNeighbors(voisines, n);
     }
 
     /** Vraie hauteur du sol de la case : la couche ou le plateau bas posé dedans, sinon le dessus du bloc du dessous. */

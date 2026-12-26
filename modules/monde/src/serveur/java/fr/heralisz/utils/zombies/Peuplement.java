@@ -81,7 +81,7 @@ public final class Peuplement {
     private static final double COS_VUE = 0.3;
 
     private static final ReferenceOpenHashSet<ZombieSurvie> PEUPLES = new ReferenceOpenHashSet<>();
-    private static int poses, retires, refusVue, refusReserve, servis, extractionsLues = -100000;
+    private static int poses, retires, refusVue, refusTour, refusReserve, servis, extractionsLues = -100000;
     /** Zombies posés au plus par tick (26/10 : la création d'un zombie coûte quelques ms). */
     private static final int POSES_PAR_TICK = 2;
     /** Au-delà de tant de ms par tick, moins de zombies voulus autour de chaque joueur (jusqu'au quart à {@code tick_max_ms}). */
@@ -178,9 +178,9 @@ public final class Peuplement {
         if (now >= prochainJournal) {
             prochainJournal = now + 300_000L;
             HeraliszUtils.LOG.info("[zombies] peuplement : {} zombies suivis, {} joueurs servis, {} monstres sur la carte, {} poses et {} retires en 5 min"
-                            + " ({} points refuses car vus, {} faute de place dans le secteur, {} secteurs entames)",
-                    PEUPLES.size(), servis, PlafondZombies.total(), poses, retires, refusVue, refusReserve, ReservesZombies.entames());
-            poses = retires = refusVue = refusReserve = 0;
+                            + " ({} points refuses car vus, {} car visibles en tournant la tete, {} faute de place dans le secteur, {} secteurs entames)",
+                    PEUPLES.size(), servis, PlafondZombies.total(), poses, retires, refusVue, refusTour, refusReserve, ReservesZombies.entames());
+            poses = retires = refusVue = refusTour = refusReserve = 0;
             servis = 0;
         }
     }
@@ -343,8 +343,10 @@ public final class Peuplement {
             if (place == null) continue;
             BlockPos bp = BlockPos.containing(place);
             if (dansVip(bx, bz) || claimCrac(sl, bp)) continue;
-            if (ZombiesConfig.TEST_VUE.get() && vu(sl, place, tous)) {
-                refusVue++;
+            int vu = ZombiesConfig.TEST_VUE.get() ? vu(sl, place, tous) : 0;
+            if (vu != 0) {
+                if (vu == 1) refusVue++;
+                else refusTour++;
                 continue;
             }
             ZombieSurvie z = ZombiesSurvie.ZOMBIE.get().create(sl);
@@ -360,6 +362,7 @@ public final class Peuplement {
             z.addTag(TAG);
             if (sl.addFreshEntity(z)) {   // refusé par un plugin (région WorldGuard...) : la place revient
                 PlafondZombies.compter(place.x, place.z);
+                PorteeZombies.arrivee(z);
                 poses++;
                 return true;
             }
@@ -371,12 +374,15 @@ public final class Peuplement {
 
     /**
      * Un joueur voit cet endroit : dans son champ de vision (large), à moins de {@code vue_portee} blocs, et un rayon tiré
-     * de ses yeux atteint la tête ou les pieds du futur zombie sans heurter de bloc. Les tronçons traversés sont ceux entre
+     * de ses yeux atteint la tête ou les pieds du futur zombie sans heurter de bloc. À moins de {@code vue_tour} blocs (26/12), même
+     * derrière lui : il se retournerait sur un zombie qui n'y était pas. Les tronçons traversés sont ceux entre
      * un joueur et un point d'un tronçon actif : déjà chargés.
+     * 1 : il l'a devant lui ; 2 : il le verrait en tournant la tête ; 0 : ni l'un ni l'autre.
      */
-    private static boolean vu(ServerLevel sl, Vec3 pied, List<ServerPlayer> tous) {
-        double portee = ZombiesConfig.VUE_PORTEE.get(), p2 = portee * portee;
+    private static int vu(ServerLevel sl, Vec3 pied, List<ServerPlayer> tous) {
+        double portee = Math.max(ZombiesConfig.VUE_PORTEE.get(), ZombiesConfig.VUE_TOUR.get()), p2 = portee * portee, tour = ZombiesConfig.VUE_TOUR.get();
         Vec3 tete = pied.add(0, 1.7, 0), bas = pied.add(0, 0.4, 0);
+        boolean derriere = false;
         for (ServerPlayer p : tous) {
             if (p.isSpectator() || p.level() != sl) continue;
             Vec3 oeil = p.getEyePosition();
@@ -384,10 +390,12 @@ public final class Peuplement {
             if (d2 > p2) continue;
             Vec3 dir = tete.subtract(oeil);
             double n = Math.sqrt(d2);
-            if (n > 1e-3 && p.getLookAngle().dot(dir) / n < COS_VUE) continue;
-            if (libre(sl, oeil, tete, p) || libre(sl, oeil, bas, p)) return true;
+            boolean dos = n > 1e-3 && p.getLookAngle().dot(dir) / n < COS_VUE;
+            if (dos && (n > tour || derriere) || !libre(sl, oeil, tete, p) && !libre(sl, oeil, bas, p)) continue;
+            if (!dos) return 1;
+            derriere = true;
         }
-        return false;
+        return derriere ? 2 : 0;
     }
 
     private static boolean libre(ServerLevel sl, Vec3 a, Vec3 b, ServerPlayer p) {

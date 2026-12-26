@@ -80,6 +80,9 @@ final class EssaiZombies {
         /** Caméra : x, y, z, lacet, tangage ; sinon au-dessus du joueur. */
         double[] vue;
         int zombies;
+        /** Après l'immobilité, le joueur marche jusque-là et y reste (au lieu d'aller et venir), pendant {@code course} ticks : le suivent-ils ? */
+        int[] fuite;
+        int course;
     }
 
     private static final class Fichier {
@@ -93,7 +96,7 @@ final class EssaiZombies {
         String variete;
         float depart;
         double vitesse;
-        int arrive = -1, vuSeul = -1, pertes, demiTours, chutes, bloque, rond, dansBloc, sansCible, coups, episode, details;
+        int arrive = -1, vuSeul = -1, approche = -1, pertes, demiTours, chutes, bloque, rond, dansBloc, sansCible, coups, episode, details;
         float mini;
         double hautPrecedent;
         /** Dernières poses : x, y, z, pas (une toutes les {@value #POSES} poses de temps). */
@@ -116,13 +119,14 @@ final class EssaiZombies {
     /** Trou déjà creusé (hauteur du fond) ou base déjà posée (NaN) à ce lieu : le même lieu est joué avant et après. */
     private static final Map<String, Double> DECORS = new java.util.HashMap<>();
 
-    /** Allume ou éteint d'un coup toutes les corrections de déplacement, pour comparer avant et après dans la même partie. */
+    /** Allume ou éteint d'un coup les corrections de déplacement livrées allumées, pour comparer avant et après dans la même partie. */
     static void corriger(boolean oui) {
         corrections = oui;
         ZombiesConfig.CHEMINS_PRECIS.set(oui);
         ZombiesConfig.TERRAIN_PRECIS.set(oui);
         ZombiesConfig.CHEMINS_LEGERS.set(oui);
-        ZombiesConfig.CEDER.set(oui);
+        // eau_refuge : jamais touché ici (le propriétaire garde l'eau comme avant, 26/12)
+        ZombiesConfig.CALCUL_MAX_MS.set(oui ? 4.0 : 0.0);
         ZombiesConfig.ATTENDRE.set(oui);
         ZombiesConfig.RECHERCHE_LARGE.set(oui ? 3.0 : 0.0);
         note("corrections " + (oui ? "allumées" : "éteintes"));
@@ -131,11 +135,59 @@ final class EssaiZombies {
     /** Suite du nom des résultats quand un réglage de plus est essayé ({@code /bots zombies nage}). */
     private static String suffixe = "";
 
+    /** Zombies qui se cèdent le passage devant une porte (réglage {@code ceder_passage}, livré éteint), jugés à part. */
+    static void ceder(boolean oui) {
+        ZombiesConfig.CEDER.set(oui);
+        suffixe = oui ? "_cede" : "";
+        note("céder le passage : " + (oui ? "oui" : "non"));
+    }
+
     /** Vitesse dans l'eau des prochains zombies posés (réglage {@code nage}). */
     static void nage(double v) {
         ZombiesConfig.NAGE.set(v);
         suffixe = v == 1 ? "" : "_nage" + Math.round(v * 10);
         note("nage " + v);
+    }
+
+    /**
+     * Distance d'affichage des zombies essayée ({@code /bots zombies affichage}) : tous ceux de la carte, et les suivants ; le peuplement suit (il ne
+     * les fait apparaître que plus loin). 0 : comme aujourd'hui, 38 blocs.
+     */
+    static void affichage(MinecraftServer s, int blocs) {
+        ZombiesConfig.AFFICHAGE.set(blocs);
+        ZombiesConfig.VUE_PORTEE.set(blocs == 0 ? 44 : blocs + 6);
+        ZombiesConfig.DEVANT_MIN.set(blocs == 0 ? 46 : blocs + 8);
+        ZombiesConfig.APPARITION_MAX.set(Math.max(72, blocs + 14));
+        int n = 0;
+        for (Entity e : s.overworld().getAllEntities()) {
+            if (e instanceof ZombieSurvie z) {
+                fr.heralisz.utils.zombies.PorteeZombies.regler(z, blocs);
+                n++;
+            }
+        }
+        for (ServerPlayer p : s.overworld().players()) s.overworld().getChunkSource().move(p);   // ce que chacun voit est rejugé tout de suite
+        note("affichage " + (blocs == 0 ? "38 (comme aujourd'hui)" : String.valueOf(blocs)) + ", " + n + " zombies");
+    }
+
+    /** {@code n} zombies devant ce joueur, entre {@code pres} et {@code loin} blocs, à 50 degrés de chaque côté de son regard (mesure des images par seconde). */
+    static int devant(ServerPlayer o, int n, int pres, int loin) {
+        ServerLevel lv = o.serverLevel();
+        Random r = new Random(26);
+        int faits = 0;
+        for (int k = 0; k < n * 20 && faits < n; k++) {
+            double a = Math.toRadians(o.getYRot() + 90 + (r.nextDouble() - 0.5) * 100), d = pres + r.nextDouble() * (loin - pres);
+            double x = Mth.floor(o.getX() + Math.cos(a) * d) + 0.5, z = Mth.floor(o.getZ() + Math.sin(a) * d) + 0.5;
+            ZombieSurvie e = ZombiesSurvie.ZOMBIE.get().create(lv);
+            if (e == null) break;
+            e.moveTo(x, MarcheZombies.sol(lv, Mth.floor(x), Mth.floor(z), o.getY()), z, r.nextFloat() * 360, 0);
+            if (Math.abs(e.getY() - o.getY()) > 9 || !lv.noCollision(e)) continue;
+            e.finalizeSpawn(lv, lv.getCurrentDifficultyAt(e.blockPosition()), MobSpawnType.COMMAND, null, null);
+            e.setPersistenceRequired();
+            e.addTag(TAG);
+            if (lv.addFreshEntity(e)) faits++;
+        }
+        note(faits + " zombies devant " + o.getGameProfile().getName() + ", de " + pres + " à " + loin + " blocs");
+        return faits;
     }
 
     private static String nom() {
@@ -269,8 +321,8 @@ final class EssaiZombies {
                 }
                 case COURSE -> {
                     relever(j);
-                    if (t == fichier.course / 2) niveau(4);
-                    if (++t >= fichier.course) finir();
+                    if (t == course() / 2) niveau(4);
+                    if (++t >= course()) finir();
                 }
                 default -> {
                 }
@@ -281,6 +333,10 @@ final class EssaiZombies {
             etat = Etat.RIEN;
             niveau(5);
         }
+    }
+
+    private static int course() {
+        return lieu.course > 0 ? lieu.course : fichier.course;
     }
 
     private static void rater(String pourquoi) {
@@ -306,7 +362,7 @@ final class EssaiZombies {
     private static void courir(ServerPlayer j) {
         double long_ = trajet.length - 1;
         avance += 0.2806;
-        double a = avance % (2 * long_);
+        double a = lieu.fuite != null ? Math.min(avance, long_ - 1.0E-3) : avance % (2 * long_);
         if (a > long_) a = 2 * long_ - a;
         int i = Math.min((int) a, trajet.length - 2);
         double f = a - i;
@@ -513,6 +569,7 @@ final class EssaiZombies {
             if (s.arrive >= 0 && !course) continue;
             double d = z.distanceTo(j);
             boolean pres = atteignable ? pas <= 3.2f : d < 1.9 && Math.abs(z.getY() - place.y) < 1.6;
+            if (!course && d <= 3.2 && s.approche < 0) s.approche = t;
             if (!pres && atteignable && !course && d < 6) {
                 // il attend son tour : collé à un zombie déjà arrivé
                 for (Suivi o : SUIVIS) {
@@ -658,7 +715,12 @@ final class EssaiZombies {
         trajet = null;
         avance = 0;
         int but = champ.de(place.x, place.y, place.z);
-        if (but >= 0 && fichier.course > 0) {
+        if (but >= 0 && lieu.fuite != null) {
+            int la = champ.proche(lieu.fuite[0] + 0.5, lieu.fuite[1], lieu.fuite[2] + 0.5, 6);
+            float[] d = champ.distances(la, true);
+            if (la >= 0 && d[but] != ChampPas.LOIN) trajet = champ.trajet(but, d);
+            else note(lieu.nom + " : pas de trajet de fuite");
+        } else if (but >= 0 && course() > 0) {
             // le trajet le plus long (40 pas au plus) que l'on peut faire dans les deux sens
             float[] d = champ.distances(but, true);
             int loin = -1;
@@ -690,7 +752,7 @@ final class EssaiZombies {
         JsonObject o = new JsonObject();
         o.addProperty("lieu", nom());
         o.addProperty("atteignable", atteignable);
-        int n = SUIVIS.size(), arrives = 0, seuls = 0, bloque = 0, rond = 0, coinces = 0, demi = 0, chutes = 0, pertes = 0, jamais = 0, coups = 0, bC = 0, rC = 0, garde = 0, proches = 0, mesures = 0;
+        int n = SUIVIS.size(), arrives = 0, approches = 0, seuls = 0, bloque = 0, rond = 0, coinces = 0, demi = 0, chutes = 0, pertes = 0, jamais = 0, coups = 0, bC = 0, rC = 0, garde = 0, proches = 0, mesures = 0;
         double retard = 0, temps = 0;
         List<Integer> durees = new ArrayList<>();
         JsonArray z = new JsonArray();
@@ -704,6 +766,7 @@ final class EssaiZombies {
                 retard += s.arrive / Math.max(1.0, s.depart / (s.vitesse * 0.43));
             } else jamais++;
             if (s.vuSeul >= 0) seuls++;
+            if (la || s.approche >= 0) approches++;
             bloque += s.bloque;
             rond += s.rond;
             if (s.dansBloc > 20) coinces++;
@@ -736,6 +799,7 @@ final class EssaiZombies {
         o.addProperty("zombies", n);
         o.addProperty("vus_seuls", seuls);
         o.addProperty("arrives", arrives);
+        o.addProperty("a_trois_blocs", approches);
         o.addProperty("jamais", jamais);
         o.addProperty("temps_median_s", durees.isEmpty() ? -1 : r1(durees.get(durees.size() / 2) / 20.0));
         o.addProperty("temps_90_s", durees.isEmpty() ? -1 : r1(durees.get(Math.min(durees.size() - 1, (int) (durees.size() * 0.9))) / 20.0));
@@ -751,6 +815,17 @@ final class EssaiZombies {
         o.addProperty("course_rond_s", r1(rC / 20.0 / n));
         o.addProperty("course_garde", garde);
         o.addProperty("course_pres_pct", mesures == 0 ? -1 : Math.round(100.0 * proches / mesures));
+        // à la fin : encore dans l'eau, et à quelle distance du joueur
+        int eau = 0;
+        List<Double> loin = new ArrayList<>();
+        for (Suivi s : SUIVIS) {
+            if (!s.z.isAlive()) continue;
+            if (s.z.isInWater()) eau++;
+            loin.add(Math.hypot(s.z.getX() - place.x, s.z.getZ() - place.z));
+        }
+        Collections.sort(loin);
+        o.addProperty("fin_dans_eau", eau);
+        o.addProperty("fin_distance_mediane", loin.isEmpty() ? -1 : r1(loin.get(loin.size() / 2)));
         long[] c = CheminsZombies.compteurs();
         String[] noms = {"calcules", "partages", "refuses", "directs", "refuses_temps", "gardes"};
         for (int i = 0; i < noms.length; i++) o.addProperty(noms[i], c[i] - comptesAvant[i]);
@@ -808,7 +883,8 @@ final class EssaiZombies {
                     la ? "atteignable" : "hors d'atteinte", a, n, o.get("temps_median_s"), o.get("temps_90_s"), o.get("lenteur"), o.get("bloque_s"), o.get("rond_s"), o.get("demi_tours").getAsInt(),
                     o.get("chutes").getAsInt(), o.get("coinces").getAsInt(), o.get("course_bloque_s"), o.get("course_rond_s"), o.get("course_garde").getAsInt())
                     + " ; s'éloignent juste après un chemin copié : " + o.get("recule_apres_copie").getAsInt() + " sur " + o.get("chemins_copie").getAsInt() + ", calculé : "
-                    + o.get("recule_apres_calcule").getAsInt() + " sur " + o.get("chemins_calcule").getAsInt());
+                    + o.get("recule_apres_calcule").getAsInt() + " sur " + o.get("chemins_calcule").getAsInt() + " ; à la fin, " + o.get("fin_dans_eau").getAsInt() + " dans l'eau, à "
+                    + o.get("fin_distance_mediane") + " blocs du joueur (médiane) ; " + o.get("a_trois_blocs").getAsInt() + " venus à trois blocs de lui");
         }
         note("BILAN : " + FAITS.size() + " lieux joués");
         FAITS.clear();

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
@@ -80,7 +81,7 @@ public final class CheminsZombies {
     private static final Int2ObjectOpenHashMap<EntreeCible> CACHE_CIBLE = new Int2ObjectOpenHashMap<>();
     private static int restant = Integer.MAX_VALUE, tick;
     /** Budget en temps de ce tick, temps déjà pris, début du calcul en cours (0 : aucun) ; pire tick de la minute. */
-    private static long budgetNs = Long.MAX_VALUE, nsTick, debutCalcul, pireMinuteNs, pireNs, nsTout;
+    private static long budgetNs = Long.MAX_VALUE, nsTick, debutCalcul, debutCpu, pireMinuteNs, pireNs, nsTout;
     private static long calcules, partages, refuses, directs, refusesTemps, gardes, pasRejoints;
 
     @SubscribeEvent
@@ -109,12 +110,34 @@ public final class CheminsZombies {
      * Budget épuisé : ce zombie peut-il garder le chemin qu'il suit ? 26/12 : seulement s'il mène à peu près là où il veut aller (trois
      * blocs). Avant, une attaque qui commençait recevait le chemin de sa promenade, et le zombie partait à l'opposé jusqu'au bout.
      */
-    public static boolean encoreUtile(Path p, Set<BlockPos> cibles) {
+    public static boolean encoreUtile(Mob mob, Path p, Set<BlockPos> cibles) {
         if (p == null || p.isDone()) return false;
-        if (!ZombiesConfig.CHEMINS_PRECIS.get()) return true;
+        if (!ZombiesConfig.CHEMINS_PRECIS.get() || cibleDansEau(mob)) return true;
         BlockPos b = p.getTarget();
         for (BlockPos c : cibles) if (b.distSqr(c) <= 9) return true;
         return false;
+    }
+
+    /**
+     * La cible de ce zombie est-elle dans l'eau ? (26/12, choix du propriétaire : les zombies ne poursuivent pas mieux dans l'eau.) Aucune
+     * des corrections ne sert alors à l'atteindre, et à partir de {@code eau_refuge} blocs d'eau, ils l'attendent au bord ({@link NavigationZombie}).
+     */
+    static boolean cibleDansEau(Mob mob) {
+        LivingEntity c = mob.getTarget();
+        return c != null && c.isInWater();
+    }
+
+    /** Blocs d'eau de ce chemin. */
+    static int eau(Path p) {
+        int n = 0;
+        for (int i = 0; i < p.getNodeCount(); i++) if (p.getNode(i).type == BlockPathTypes.WATER) n++;
+        return n;
+    }
+
+    /** Assez d'eau sur ce chemin pour que les zombies s'arrêtent au bord ? Aussi quand il s'arrête en pleine eau, trop court pour la traverser. */
+    static boolean refuge(Path p) {
+        int r = ZombiesConfig.EAU_REFUGE.get();
+        return r > 0 && (eau(p) >= r || !p.canReach() && p.getEndNode() != null && p.getEndNode().type == BlockPathTypes.WATER);
     }
 
     /** Reste-t-il de quoi calculer un chemin ce tick (nombre et temps) ? */
@@ -220,7 +243,9 @@ public final class CheminsZombies {
      * obstacle) ; il calculera le sien.
      */
     private static Path rejoindre(Mob mob, Path p) {
-        return ZombiesConfig.CHEMINS_PRECIS.get() ? prendre(mob, p) : copie(p);
+        // il entre dans l'eau pour l'atteindre : comme avant, rien de mieux
+        boolean eau = cibleDansEau(mob) && !refuge(p) && eau(p) > 0;
+        return ZombiesConfig.CHEMINS_PRECIS.get() && !eau ? prendre(mob, p) : copie(p);
     }
 
     private static Path prendre(Mob mob, Path p) {
@@ -284,6 +309,15 @@ public final class CheminsZombies {
     private static int derniereLarge;
     private static boolean largeEnCours;
     private static long larges, largesTrouves, largesPartages;
+    /** Recherches arrêtées à {@code calcul_max_ms}, et la dernière l'a-t-elle été. Coupée, une recherche large n'a rien prouvé : reprise 2 s après. */
+    private static long coupees;
+    private static boolean coupee;
+    private static final int LARGE_COUPEE = 40;
+
+    static void coupee() {
+        coupee = true;
+        coupees++;
+    }
 
     /**
      * Le chemin de ce zombie n'atteint pas sa cible : recherche trop courte (joueur au fond d'une maison : le chemin le plus « proche »
@@ -305,7 +339,9 @@ public final class CheminsZombies {
         larges++;
         restant--;
         debutCalcul = System.nanoTime();
+        debutCpu = cpu();
         largeEnCours = true;
+        coupee = false;
         Path p;
         try {
             p = chercher.get();
@@ -313,7 +349,7 @@ public final class CheminsZombies {
             largeEnCours = false;
         }
         boolean bon = p != null && p.canReach();
-        LARGES.put(e.getId(), new Large(bon ? p : null, tick, e.getX(), e.getY(), e.getZ()));
+        LARGES.put(e.getId(), new Large(bon ? p : null, !bon && coupee ? tick - LARGE_ECHEC + LARGE_COUPEE : tick, e.getX(), e.getY(), e.getZ()));
         if (!bon) return null;
         largesTrouves++;
         return copie(p);
@@ -360,6 +396,7 @@ public final class CheminsZombies {
         restant--;
         calcules++;
         debutCalcul = System.nanoTime();
+        debutCpu = cpu();
         return null;
     }
 
@@ -381,20 +418,37 @@ public final class CheminsZombies {
 
     /** Un calcul plus long que ça (3 ms) est regardé de près : 560 cases au plus en prennent bien moins. */
     private static final long LONG_NS = 3_000_000L;
-    private static long plusLongNs, froidNs, pausesNs, prochaineLigneMs;
+    private static long plusLongNs, froidNs, arretsNs, prochaineLigneMs;
     /** Les premiers calculs après le démarrage : Java les lit encore ligne à ligne (39,7 ms pour le tout premier, 26/12) ; comptés à part. */
     private static final int FROID = 300;
     private static String plusLong = "aucun";
 
+    /** Temps de processeur pris par ce fil (ns) ; -1 si Java ne sait pas le dire. */
+    private static long cpu() {
+        return FILS != null ? FILS.getCurrentThreadCpuTime() : -1;
+    }
+
+    private static final java.lang.management.ThreadMXBean FILS = fils();
+
+    /** Vrai travail du calcul en cours (ns) ; -1 si Java ne sait pas le dire. */
+    static long travail() {
+        return debutCpu < 0 ? -1 : cpu() - debutCpu;
+    }
+
+    private static java.lang.management.ThreadMXBean fils() {
+        java.lang.management.ThreadMXBean f = java.lang.management.ManagementFactory.getThreadMXBean();
+        return f.isCurrentThreadCpuTimeSupported() && f.isThreadCpuTimeEnabled() ? f : null;
+    }
+
     /**
-     * Calcul isolé très long (26/12, banc : 94,9 ms sur un tick pour un budget de 4) : presque toujours une pause du ramasse-miettes de Java
-     * tombée dedans (92 ms ce jour-là), jamais un tronçon chargé (Minecraft ne lit ici que ceux déjà là, {@code getChunkNow}). La pause est
-     * mise à part, pour que le budget et {@code /zombies stats} ne comptent que le vrai calcul ; le plus long est gardé, avec d'où à où.
+     * Calcul isolé très long (26/12, banc : 94,9 ms sur un tick pour un budget de 4) : une pause de Java tombée dedans (92 ms ce jour-là),
+     * ou une machine occupée ailleurs, jamais un tronçon chargé (Minecraft ne lit ici que ceux déjà là, {@code getChunkNow}). Seul le temps
+     * de processeur du fil du serveur compte pour le budget et {@code /zombies stats} ; le plus long est gardé, avec d'où à où.
      */
     private static long isole(Mob mob, Set<BlockPos> cibles, Path p, long ns) {
-        long pause = Math.min(ns, pauseNs(ns));
-        pausesNs += pause;
-        long vrai = ns - pause;
+        long cpu = travail();
+        long vrai = cpu < 0 ? ns : Math.min(ns, cpu), arret = ns - vrai;
+        arretsNs += arret;
         if (calcules <= FROID) {
             froidNs = Math.max(froidNs, vrai);
             return vrai;
@@ -402,8 +456,9 @@ public final class CheminsZombies {
         if (vrai > plusLongNs) {
             plusLongNs = vrai;
             BlockPos b = cibles.isEmpty() ? BlockPos.ZERO : cibles.iterator().next();
-            plusLong = String.format(java.util.Locale.ROOT, "%.1f ms (pause de Java a part : %.1f ms), de %d %d %d a %d %d %d, %s points%s", vrai / 1.0E6, pause / 1.0E6, mob.getBlockX(), mob.getBlockY(),
-                    mob.getBlockZ(), b.getX(), b.getY(), b.getZ(), p == null ? "0" : String.valueOf(p.getNodeCount()), p == null || !p.canReach() ? ", n'y arrive pas" : "");
+            plusLong = String.format(java.util.Locale.ROOT, "%.1f ms (serveur arrete en plus : %.1f ms%s), de %d %d %d a %d %d %d, %s points%s", vrai / 1.0E6, arret / 1.0E6,
+                    largeEnCours ? ", recherche large" : "", mob.getBlockX(), mob.getBlockY(), mob.getBlockZ(), b.getX(), b.getY(), b.getZ(),
+                    p == null ? "0" : String.valueOf(p.getNodeCount()), p == null || !p.canReach() ? ", n'y arrive pas" : "");
             long ms = System.currentTimeMillis();
             if (vrai > 10_000_000L && ms >= prochaineLigneMs) {
                 prochaineLigneMs = ms + 10_000L;
@@ -413,20 +468,9 @@ public final class CheminsZombies {
         return vrai;
     }
 
-    /** Temps de pause du ramasse-miettes dans les {@code ns} dernières nanosecondes (la dernière pause de chaque ramasseur). */
-    private static long pauseNs(long ns) {
-        long fin = java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime(), debut = fin - ns / 1_000_000L - 1, pris = 0;
-        for (java.lang.management.GarbageCollectorMXBean g : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) {
-            if (!(g instanceof com.sun.management.GarbageCollectorMXBean m)) continue;
-            com.sun.management.GcInfo i = m.getLastGcInfo();
-            if (i != null) pris += Math.max(0, Math.min(fin, i.getEndTime()) - Math.max(debut, i.getStartTime()));
-        }
-        return pris * 1_000_000L;
-    }
-
-    /** Le plus long calcul isolé une fois Java échauffé, le plus long des premiers, sans les pauses de Java, et le total de ces pauses (ms) ({@code /zombies stats}). */
+    /** Le plus long calcul isolé une fois Java échauffé, le plus long des premiers, et le temps où le serveur était arrêté pendant un calcul ({@code /zombies stats}). */
     static String plusLong() {
-        return plusLong + String.format(java.util.Locale.ROOT, " ; dans les %d premiers apres le demarrage : %.1f ms ; pauses de Java tombees dans des calculs : %.0f ms en tout", FROID, froidNs / 1.0E6, pausesNs / 1.0E6);
+        return plusLong + String.format(java.util.Locale.ROOT, " ; dans les %d premiers apres le demarrage : %.1f ms ; serveur arrete pendant des calculs : %.0f ms en tout ; calculs coupes : %d", FROID, froidNs / 1.0E6, arretsNs / 1.0E6, coupees);
     }
 
     private static Path copie(Path p) {
@@ -439,9 +483,9 @@ public final class CheminsZombies {
      * Compteurs depuis le démarrage : {calculés, repris d'un autre, refusés faute de budget, tout droit, refusés faute de
      * temps, gardés (cible loin ou hors d'atteinte), pire temps de calcul sur un tick de la dernière minute (ns), chemins de
      * voisins que rien ne permettait de rejoindre, temps de calcul depuis le démarrage (ns), recherches larges,
-     * celles qui ont abouti, et zombies servis par le chemin large d'un autre}.
+     * celles qui ont abouti, zombies servis par le chemin large d'un autre, et recherches coupées à {@code calcul_max_ms}}.
      */
     public static long[] compteurs() {
-        return new long[]{calcules, partages, refuses, directs, refusesTemps, gardes, Math.max(pireNs, pireMinuteNs), pasRejoints, nsTout, larges, largesTrouves, largesPartages};
+        return new long[]{calcules, partages, refuses, directs, refusesTemps, gardes, Math.max(pireNs, pireMinuteNs), pasRejoints, nsTout, larges, largesTrouves, largesPartages, coupees};
     }
 }
