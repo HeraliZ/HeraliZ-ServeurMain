@@ -143,14 +143,14 @@
 	ecart_interieur = 40
 	test_vue = true
 	#Range: 16 ~ 256
-	vue_portee = 96
+	vue_portee = 44
 	#Range: 0.0 ~ 1.0
 	part_hors_vue = 0.8
 	#26/12 : part des essais faits DEVANT un joueur qui marche, la ou il va (40 degres de chaque cote), a devant_min blocs au
 	#moins : son jeu n'affiche un zombie qu'a 38 blocs (spigot.yml 48, entity-broadcast-range-percentage 80 %), il ne peut donc
 	#pas le voir apparaitre. Le reste des essais : comme avant. 0 : comme avant (il les laissait derriere lui).
 	#Range: 0.0 ~ 1.0
-	part_devant = 0.0
+	part_devant = 0.6
 	#Range: 16 ~ 160
 	devant_min = 46
 	#Range: 0 ~ 200

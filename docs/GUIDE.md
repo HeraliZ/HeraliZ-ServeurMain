@@ -451,6 +451,9 @@ monde).
 
   Les rampants restent ceux de Mutants & Zombies : un rampant maison demande d'abord des rendus.
 - **Nombre** : peuplement autour des joueurs (`[peuplement]`), plafond de 1 500 monstres sur la carte.
+  Choix du propriétaire (26/12) : `part_devant = 0.6` et `vue_portee = 44`. Six zombies sur dix apparaissent devant un joueur qui marche, à 46 blocs au moins
+  (son jeu n'en affiche un qu'à 38). Mesuré en dix minutes de marche, avant → après : route seul 2 → 24, forêt seul 5 → 16, ville seul 8 → 20 zombies rencontrés ;
+  à cinq, 10 → 63, 11 → 29 et 23 → 63 (`ci_zombies_marche.json`). Plafond du peuplement inchangé (`max_total`). Coût : `ci_zombies_cout.json`.
 
 ## 14. Butin des zombies (26/10)
 
