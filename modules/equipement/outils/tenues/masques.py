@@ -216,7 +216,7 @@ def civil(gomme):
             for c in (0.0, 0.8):                                                                                              # plis du cou
                 trait(t, t.y, 25.6 - c + 0.28 * (t.z + 1), (t.z > -3.6) & (t.z < 2.6 - c), gomme, b - 1)
                 trait(t, t.y, 25.6 + 1 / D - c + 0.28 * (t.z + 1), (t.z > -3.6) & (t.z < 2.6 - c), gomme, b + 1)
-    for o.partie, e, h in (("_libre", 4.55, 32.55), ("_casque", 4.08, 32.08)):
+    for o.partie, e, h in (("_libre", 4.55, 32.55), ("_casque", 4.03, 32.03)):
         o.cube((-e, 23.4, -e), (e, h, e), cagoule, "devant arriere droite gauche haut")
     o.partie = ""
     o.miroir_cube((0.55, 26.85, -4.95), (3.35, 29.55, -4.1), lambda t, k: oeil(t, k, LAITON if gomme is NOIRE else ACIER, rayon=0.98, fond=gomme), "devant droite gauche haut bas")
@@ -383,7 +383,7 @@ def militaire(coque, dessus=None, verre=VERRE, tampon=None, icone=False):
     o.cube((-0.6, 29.2, -2.5), (0.6, 32.6, 4.6), sommet, "arriere droite gauche haut")
     o.cube((-1.55, 27.7, 4.55), (1.55, 30.3, 4.9), nuque, "arriere droite gauche haut bas")
     o.partie = "_casque"
-    harnais(4.12, 28.45)
+    harnais(4.06, 28.45)
     o.partie = ""
     return o
 

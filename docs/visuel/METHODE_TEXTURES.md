@@ -33,6 +33,12 @@ Place en mémoire = largeur × hauteur × 4 octets, plus un tiers pour les taill
 ## Matières qui se répètent
 `matieres_blocs.py` : `per` (bruit sans raccord) et `grain_per` (photo raccordée sur les quatre bords). Regarder toujours la case répétée trois fois sur trois : une tache qui se voit une fois se voit partout.
 
+## Rester léger, rester Minecraft
+- Un objet refait n'a jamais plus de faces qu'avant, sauf s'il existe à moins de dix exemplaires sur l'île. Le détail se peint dans l'image, il ne se sculpte pas.
+- `sobre(o)` en tête d'un objet : moins de côtés aux tubes et aux disques, et `elaguer.py` retire à la fabrication les faces qu'on ne voit jamais (dessous, dedans, contre un mur).
+- Un objet en morceaux (porte, meuble de plusieurs cases) est dessiné en entier par une seule case ; les autres sont vides.
+- Ce qui est porté ou ressemble à un personnage (masques, brassards, cadavres) : cubes droits et points à la taille de la peau, avec les outils des tenues (`modules/equipement/outils/tenues/masques.py`).
+
 ## Pièges déjà payés
 - Images trouées : chaque point plein ou vide, et la couleur du plein dans le vide (sinon liseré clair de loin). Contrôle : `python outils/images_trouees.py`.
 - `CorrugatedSteel005` avec du relief fait des rayures verticales : relief à 0.

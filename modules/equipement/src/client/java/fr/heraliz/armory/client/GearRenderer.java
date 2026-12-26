@@ -169,8 +169,8 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
             return;
         }
         lodFrac = 1.0F;
-        if ("mask".equals(piece.slot())) {
-            sousCasque(layers.head() && !baseModel.hat.visible);
+        if ("mask".equals(piece.curio())) {
+            sousCasque(layers.head() && getCurrentEntity() instanceof LivingEntity porteur && HatHider.hidesHat(porteur));
         }
         if (layers.ghillie() == null) {
             overClothes(layers.chestOv());

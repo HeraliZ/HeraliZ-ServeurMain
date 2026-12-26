@@ -25,6 +25,20 @@ MESURES = {"chest": {"body": [-4.55, 0.0, -2.62, 9.1, 13.1, 5.24], "right_arm": 
            "legs": {"right_leg": [-2.46, -0.2, -2.42, 4.4, 7.6, 4.84], "left_leg": [-1.94, -0.2, -2.42, 4.4, 7.6, 4.84]}}
 
 
+def mesures(o):
+    """Mesures du haut, avec la vraie grosseur de la manche à la hauteur du brassard : sans elle, il disparaît sous les manches matelassées (Sibérie, Blizzard, Mastodonte)."""
+    M = {k: {p: list(b) for p, b in v.items()} for k, v in MESURES.items()}
+    P = [q for (partie, q, *_), item in zip(o.f, o.items) if item == "chest" and partie == "right_arm" and q[:, 1].max() > 18.3 and q[:, 1].min() < 20.9]
+    if P:
+        P = np.concatenate(P)
+        P = P[(P[:, 1] > 12) & (P[:, 1] < 23)]
+        x, z = max(3.45, round(float(P[:, 0].max()) - 5, 2)), max(2.42, round(float(np.abs(P[:, 2]).max()), 2))      # dehors et devant, depuis l'épaule
+        if x > 3.55 or z > 2.52:
+            M["chest"]["right_arm"] = [-x, -2.0, -z, round(x + 1.15, 2), 10.5, 2 * z]
+            M["chest"]["left_arm"] = [-1.15, -2.0, -z, round(x + 1.15, 2), 10.5, 2 * z]
+    return M
+
+
 def exporter(nom, racine):
     o = importlib.import_module(nom).tenue(8)
     o.reserve = 128                                                               # place libre dans l'image pour la version de loin
@@ -43,7 +57,7 @@ def exporter(nom, racine):
         P[item]["verre"] |= bool(verre)
     for item, p in P.items():
         j = {"texture": f"heraliz_armory:textures/models/armor/{nom}.png", "texture_size": [W, H],
-             "parts": {k: [{"name": "mesure", "uv": [0, 0], "from": b[:3], "size": b[3:], "faces": []}] for k, b in MESURES.get(item, {}).items()}, "slim_parts": {}, "faces": p["faces"]}
+             "parts": {k: [{"name": "mesure", "uv": [0, 0], "from": b[:3], "size": b[3:], "faces": []}] for k, b in mesures(o).get(item, {}).items()}, "slim_parts": {}, "faces": p["faces"]}
         if p["verre"]:
             j["translucent"] = True
         if item in ("head", "face"):
