@@ -377,7 +377,8 @@ public class SoldatServeur extends Soldat {
     }
 
     private void finRafale(EscouadeServeur e) {
-        if (cible != null && voit && level().getServer() != null && level().getServer().getPlayerList().getPlayer(cible) instanceof ServerPlayer p) e.rafale(p);
+        ServerPlayer vise = cible != null && voit && level().getServer() != null ? level().getServer().getPlayerList().getPlayer(cible) : null;
+        if (vise != null) e.rafale(vise);
         reste = 0;
         premiere = false;
         ReglagesSoldats.Difficulte d = e.difficulte;
