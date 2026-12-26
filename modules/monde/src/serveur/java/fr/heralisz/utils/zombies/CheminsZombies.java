@@ -81,7 +81,7 @@ public final class CheminsZombies {
     private static final Int2ObjectOpenHashMap<EntreeCible> CACHE_CIBLE = new Int2ObjectOpenHashMap<>();
     private static int restant = Integer.MAX_VALUE, tick;
     /** Budget en temps de ce tick, temps déjà pris, début du calcul en cours (0 : aucun) ; pire tick de la minute. */
-    private static long budgetNs = Long.MAX_VALUE, nsTick, debutCalcul, debutCpu, pireMinuteNs, pireNs, nsTout;
+    private static long budgetNs = Long.MAX_VALUE, nsTick, debutCalcul, pireMinuteNs, pireNs, nsTout;
     private static long calcules, partages, refuses, directs, refusesTemps, gardes, pasRejoints;
 
     @SubscribeEvent
@@ -338,8 +338,7 @@ public final class CheminsZombies {
         derniereLarge = tick;
         larges++;
         restant--;
-        debutCalcul = System.nanoTime();
-        debutCpu = cpu();
+        commencer();
         largeEnCours = true;
         coupee = false;
         Path p;
@@ -395,8 +394,7 @@ public final class CheminsZombies {
         }
         restant--;
         calcules++;
-        debutCalcul = System.nanoTime();
-        debutCpu = cpu();
+        commencer();
         return null;
     }
 
@@ -430,9 +428,23 @@ public final class CheminsZombies {
 
     private static final java.lang.management.ThreadMXBean FILS = fils();
 
-    /** Vrai travail du calcul en cours (ns) ; -1 si Java ne sait pas le dire. */
+    /** Repère du tick, pris à son premier calcul : le demander à chaque calcul coûtait une demi-milliseconde par tick (banc du 26/12, 400 zombies). */
+    private static int repereTick = -1;
+    private static long repereNs, repereCpu;
+
+    private static void commencer() {
+        debutCalcul = System.nanoTime();
+        if (repereTick == tick) return;
+        repereTick = tick;
+        repereNs = debutCalcul;
+        repereCpu = cpu();
+    }
+
+    /** Vrai travail du calcul en cours (ns) : son temps, moins celui où le fil du serveur était arrêté depuis le repère ; -1 si Java ne sait pas le dire. */
     static long travail() {
-        return debutCpu < 0 ? -1 : cpu() - debutCpu;
+        if (repereCpu < 0) return -1;
+        long ici = System.nanoTime(), arret = Math.max(0, ici - repereNs - (cpu() - repereCpu));
+        return Math.max(0, ici - debutCalcul - arret);
     }
 
     private static java.lang.management.ThreadMXBean fils() {
