@@ -1,9 +1,10 @@
 {
  "_lisez_moi": [
-  "Coût des feuillages proposés : la mesure de ci_foret.json (la même forêt en blocs puis modelée). Deux scripts pareils, pour mesurer deux fois sans que les parties s'annulent."
+  "Coût des feuillages proposés : la mesure de ci_foret.json (la même forêt en blocs puis modelée). Aujourd'hui et proposé sur la même machine ; deux scripts, dans un ordre puis dans l'autre."
  ],
  "options": {
   "comme": "ci_foret.json",
-  "modeles": "maquettes/feuillages_24dec/propose/assets"
+  "modeles": "maquettes/feuillages_24dec/propose/assets",
+  "avant_apres": true
  }
 }

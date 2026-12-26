@@ -891,7 +891,7 @@ def _remplir(cle, cases, pres, loin, horizon):
         if pres.get(c) or loin.get(c) or horizon.get(c):
             continue
         a, mieux = np.array(c, float) * 16, None
-        for part, portee in ((pres, LARGE), (loin, 48.0)):
+        for part, portee in ((pres, LARGE), (loin, 48.0), (horizon, 104.0)):
             for d, l in part.items():
                 for f in l if len(l) > 1 else ():
                     e = max((a - f.p.min(0)).max(), (f.p.max(0) - a - 16).max())

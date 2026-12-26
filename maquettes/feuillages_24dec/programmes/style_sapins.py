@@ -258,7 +258,7 @@ def corps(L, H, g, C, nb=46, neige=None):
 REGLAGES = {
     # nb : branches (près, loin) ; w : demi-largeur / longueur ; pend : de combien les côtés tombent ; pente : chute du bout / longueur, en bas puis en haut ; court : la plus petite branche ;
     # rideau : hauteur des brins pendants / longueur ; travers : une branche sur « travers » porte son rideau en travers, à mi-longueur, vers celui qui regarde
-    "A": dict(nb=(50, 16), w=0.45, pend=0.24, pente=(0.44, -0.12), court=0.74, cone=0.95, rideau=0.32, sur=(3, 2), travers=0, arc=0.10, gros=1.12, corps=(0, 0.36), rep=0.94, max=99),
+    "A": dict(nb=(54, 16), w=0.45, pend=0.24, pente=(0.44, -0.12), court=0.74, cone=0.95, rideau=0.0, sur=(3, 2), travers=0, arc=0.10, gros=1.12, corps=(0, 0.36), rep=0.94, max=99),
     "B": dict(nb=(112, 44), w=0.52, pend=0.26, pente=(0.36, -0.20), court=0.70, cone=1.0, rideau=0.0, sur=(1, 1), travers=1, arc=0.06, gros=1.45, corps=(0.66, 0.78), rep=0.94, max=27),
     "C": dict(nb=(44, 14), w=0.42, pend=0.12, pente=(0.40, -0.02), court=0.62, cone=0.85, rideau=0.42, sur=(2, 1), travers=0, arc=0.13, gros=1.12, corps=(0, 0.28), rep=0.92, max=99),
 }
@@ -343,7 +343,7 @@ def feuillage(m, P, forme, g, niveau, H, R0, bas, axe, rt):
                 a, b = p0 + c * w * 1.05 + d * r.uniform(-0.1, 0.1) * R, p0 - c * w * 1.05 + d * r.uniform(-0.1, 0.1) * R
                 a, b = a - np.array([0, q["pend"] * R * 0.8, 0]), b - np.array([0, q["pend"] * R * 0.8, 0])
             else:                                                        # le long de la branche
-                a, b = A + (B - A) * 0.02, B + (A - B) * 0.06
+                a, b = A + (B - A) * 0.02 - np.array([0, 0.4 * q["arc"] * R, 0]), B + (A - B) * 0.10 - np.array([0, 0.9 * q["arc"] * R, 0])      # sous la branche, qui plie : son bord droit ne dépasse jamais
             p = [a, a - np.array([0, hb, 0]), b - np.array([0, hb, 0]), b]
             vc = np.array([0.66 + 0.40 * min(1.0, np.linalg.norm((v - o) * (1, 0, 1)) / max(R, 1)) for v in p])[:, None] * tei
             m.feuille(p, [(x, yy), (x, yy + h), (x + L, yy + h), (x + L, yy)], vc, envers=1.0, opaque=0.35, deux=True)
