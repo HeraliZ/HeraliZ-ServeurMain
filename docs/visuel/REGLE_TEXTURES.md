@@ -28,6 +28,8 @@ aucun creux sombre, aucune différence entre bois, tôle, tissu et plastique. Lu
 8. Le filtre d'image compte : dans nos tampons du GPU, lissage + mipmaps + anisotropie si disponible ; vérifie le rendu à 1, 5, 20 et 80 blocs.
 Zéro lag : c'est la finesse des images qui augmente, pas le nombre de faces ni de matières (une ou deux images par objet). Mémoire : dis combien de Mo, 12 Mo au plus par engin (24 pour le navire et pour le train), chargés seulement quand on en a besoin.
 
+Choix du propriétaire (26/12, soir) : les 17 murs, sols et meubles du 24/12 montrés sur la planche « niveau 24/12 » (béton banché, tôle larmée, armoire…) restent comme ils sont. Ne pas les refaire ni reposer la question.
+
 ## Méthode obligatoire
 UN ÉCHANTILLON D'ABORD. Avant de refaire quoi que ce soit en entier : un seul morceau, poussé au maximum, montré à côté de l'ancien, en gros plan (deux vues, 1 600 px de large chacune) :
 - cargo : la cabine et un angle de la passerelle ; - convoi : le 4×4, vitres transparentes et intérieur visible ; - avions : l'avant de l'hélicoptère et son poste de pilotage ; - cine : une travée de la voiture du train, dedans, + le flanc dehors ;
