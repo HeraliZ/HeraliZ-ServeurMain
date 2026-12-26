@@ -20,7 +20,7 @@ public final class ZombiesConfig {
     public static final ForgeConfigSpec.DoubleValue IA_CHEMINS;
     // budget et partage des chemins (voir CheminsZombies), niveaux d'IA selon la distance (IaZombies)
     public static final ForgeConfigSpec.IntValue CHEMINS_BUDGET, LOD_PROCHE, LOD_MOYEN, LOD_SOMMEIL;
-    public static final ForgeConfigSpec.BooleanValue CHEMINS_PARTAGE;
+    public static final ForgeConfigSpec.BooleanValue CHEMINS_PARTAGE, CHEMINS_PRECIS;
     public static final ForgeConfigSpec.DoubleValue CHEMINS_BUDGET_MS;
     // chemin gardé vers une cible loin ou hors d'atteinte (voir NavigationZombie), Zombie Awareness (SensAwareness)
     public static final ForgeConfigSpec.IntValue CHEMIN_PRES, ATTENTE_MOYEN, ATTENTE_LOIN, ATTENTE_BLOQUE;
@@ -36,9 +36,9 @@ public final class ZombiesConfig {
     // peuplement (voir Peuplement et ReservesZombies)
     public static final ForgeConfigSpec.BooleanValue PEUPLEMENT, PEUPLEMENT_REGLE, PEUPLEMENT_BOTS, TEST_VUE;
     public static final ForgeConfigSpec.IntValue PEUPLEMENT_INTERVALLE, PEUPLEMENT_RETRAIT, PEUPLEMENT_MAX, SECTEUR, CAP_NATURE, CAP_VILLE,
-            APPARITION_MIN, APPARITION_MAX, ECART_JOUEUR, ECART_INTERIEUR, VUE_PORTEE, MAX_AUTOUR, MAX_AUTOUR_RAYON, EXTRACTION_RAYON,
+            APPARITION_MIN, APPARITION_MAX, DEVANT_MIN, ECART_JOUEUR, ECART_INTERIEUR, VUE_PORTEE, MAX_AUTOUR, MAX_AUTOUR_RAYON, EXTRACTION_RAYON,
             EXTRACTION_VIDE;
-    public static final ForgeConfigSpec.DoubleValue PEUPLEMENT_NUIT, PEUPLEMENT_HORS_VUE, PEUPLEMENT_TICK_MAX, CHANCE_ESSAI, CAP_PAR_VALEUR,
+    public static final ForgeConfigSpec.DoubleValue PEUPLEMENT_NUIT, PEUPLEMENT_HORS_VUE, PEUPLEMENT_DEVANT, PEUPLEMENT_TICK_MAX, CHANCE_ESSAI, CAP_PAR_VALEUR,
             REGEN_NATURE, REGEN_VILLE, EXTRACTION_FACTEUR;
     // bruit et sang (voir StimuliZombies)
     public static final ForgeConfigSpec.BooleanValue STIMULI;
@@ -95,6 +95,10 @@ public final class ZombiesConfig {
                 .defineInRange("chemins_budget", 40, 0, 10000);
         CHEMINS_PARTAGE = b.comment("Un zombie qui vise la même case qu'un autre, à 4 blocs de lui, dans la seconde, reprend son chemin au lieu",
                 "d'en recalculer un (une horde qui suit un joueur ne calcule qu'un chemin).").define("chemins_partage", true);
+        CHEMINS_PRECIS = b.comment("26/12 : un chemin repris d'un voisin est rejoint a son point le plus avance que le zombie atteint vraiment (plus",
+                        "de demi-tour vers le debut du chemin, ni a travers une cloture ou un plancher), et la poursuite en ligne droite",
+                        "tient compte de la largeur du corps (plus de zombie qui pousse contre un coin). false : comme avant.")
+                .define("chemins_precis", false);
         LOD_PROCHE = b.comment("Niveaux d'IA selon le joueur le plus proche : jusqu'à lod_proche blocs, IA complète (objectifs revus tous les",
                         "3 ticks comme Minecraft, chemins complets) ; jusqu'à lod_moyen, ia_chemins ; jusqu'à lod_sommeil,",
                         "objectifs tous les 20 ticks et chemins quatre fois plus courts ; au-delà, endormi (objectifs toutes les 2 s, plus de",
@@ -172,6 +176,11 @@ public final class ZombiesConfig {
                 .define("test_vue", true);
         VUE_PORTEE = b.comment("Portee du test de vue (blocs).").defineInRange("vue_portee", 96, 16, 256);
         PEUPLEMENT_HORS_VUE = b.comment("Part des essais faits derriere ou sur les cotes du joueur.").defineInRange("part_hors_vue", 0.8, 0.0, 1.0);
+        PEUPLEMENT_DEVANT = b.comment("26/12 : part des essais faits DEVANT un joueur qui marche, la ou il va (40 degres de chaque cote), a devant_min",
+                        "blocs au moins : son jeu n'affiche un zombie qu'a 38 blocs (spigot.yml 48, entity-broadcast-range-percentage 80 %),",
+                        "il ne peut donc pas le voir apparaitre. Le reste des essais : comme avant. 0 : comme avant (il les laissait derriere lui).")
+                .defineInRange("part_devant", 0.0, 0.0, 1.0);
+        DEVANT_MIN = b.defineInRange("devant_min", 46, 16, 160);
         MAX_AUTOUR = b.comment("Rien de neuf si deja tant de zombies HeraliZ a moins de max_autour_rayon blocs du joueur.")
                 .defineInRange("max_autour", 14, 0, 200);
         MAX_AUTOUR_RAYON = b.defineInRange("max_autour_rayon", 48, 16, 160);

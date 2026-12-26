@@ -442,5 +442,6 @@
   "heralisz_utils.lumiere.etat": "Lumière : faces selon l'heure %s, couleurs franches %s, vent %s, eau vivante %s, ciel du soir %s, faces pleines à part %s, ce que les murs cachent laissé de côté %s.",
   "heralisz_utils.lumiere.origine": "Le terrain garde son dessin d'origine.",
   "heralisz_utils.lumiere.oui": "oui",
-  "heralisz_utils.lumiere.non": "non"
+  "heralisz_utils.lumiere.non": "non",
+  "heralisz_utils.zombies.cmd.stats.plus_long": "Plus long calcul isole : %s ; chemins de voisins impossibles a rejoindre : %s"
 }

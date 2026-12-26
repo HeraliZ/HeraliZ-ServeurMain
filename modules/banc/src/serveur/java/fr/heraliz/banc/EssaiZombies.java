@@ -100,11 +100,22 @@ final class EssaiZombies {
         final double[][] passe = new double[FENETRE / POSES + 1][];
         int poses;
         final List<int[]> traces = new ArrayList<>();
+        /** Dernier chemin vu, et celui dont on regarde l'effet : quand il l'a reçu, ses pas ce jour-là, sorte ({@link #SORTES}). */
+        Path chemin;
+        int recuT = -1, sorte;
+        float recuPas;
         // course
         int bloqueC, rondC, sansCibleC, cibleFin;
         double distanceC;
         int mesuresC, prochesC;
     }
+
+    /** Un chemin calculé commence sous les pieds du zombie, un chemin copié sur un voisin commence ailleurs, une ligne droite n'a qu'un point. */
+    private static final String[] SORTES = {"calcule", "copie", "droit"};
+    /** Par sorte : reçus et jugés, puis ceux après lesquels le zombie s'est éloigné d'un pas ou plus en {@value #APRES} ticks ; copies qui commençaient derrière lui. */
+    private static final int[] RECUS = new int[3], RECULS = new int[3];
+    private static final int APRES = 30;
+    private static int copiesDerriere;
 
     private enum Etat { RIEN, CHARGER, POSER, IMMOBILE, COURSE }
 
@@ -397,6 +408,9 @@ final class EssaiZombies {
             return;
         }
         comptesAvant = CheminsZombies.compteurs();
+        java.util.Arrays.fill(RECUS, 0);
+        java.util.Arrays.fill(RECULS, 0);
+        copiesDerriere = 0;
         note(String.format(Locale.ROOT, "%s : joueur en %.1f %.2f %.1f, %s, %d places sur %d cases, %d zombies posés, juge prêt en %d ms", lieu.nom, place.x, place.y, place.z,
                 atteignable ? "atteignable" : "HORS D'ATTEINTE", l.size(), champ.n, SUIVIS.size(), (System.nanoTime() - t0) / 1_000_000));
         etat = Etat.IMMOBILE;
@@ -454,6 +468,7 @@ final class EssaiZombies {
                     }
                 }
             } else if (!cible) s.sansCibleC++;
+            if (!course && atteignable && s.arrive < 0) recu(s, z);
             if (t % POSES != 0) continue;
             int c = champ.de(z.getX(), z.getY(), z.getZ());
             float pas = c < 0 ? ChampPas.LOIN : champ.pas[c];
@@ -484,6 +499,33 @@ final class EssaiZombies {
             fenetre(s, z, cible, pas, pres, course);
         }
         if (t % POSES == 0) TRACE_JOUEUR.add(new int[]{(int) Math.round(place.x * 20), (int) Math.round(place.y * 20), (int) Math.round(place.z * 20)});
+    }
+
+    /** Un chemin neuf vient d'arriver : de quelle sorte, et le zombie s'éloigne-t-il du joueur juste après ? (joueur immobile) */
+    private static void recu(Suivi s, ZombieSurvie z) {
+        if (s.recuT >= 0 && t - s.recuT >= APRES) {
+            int c = champ.de(z.getX(), z.getY(), z.getZ());
+            if (c >= 0 && champ.pas[c] != ChampPas.LOIN) {
+                RECUS[s.sorte]++;
+                if (champ.pas[c] > s.recuPas + 1.0f) RECULS[s.sorte]++;
+            }
+            s.recuT = -1;
+        }
+        Path p = z.getNavigation().getPath();
+        if (p == s.chemin) return;
+        s.chemin = p;
+        if (p == null || p.getNodeCount() == 0 || s.recuT >= 0) return;
+        Node q = p.getNode(0);
+        double dx = q.x + 0.5 - z.getX(), dz = q.z + 0.5 - z.getZ();
+        int c = champ.de(z.getX(), z.getY(), z.getZ());
+        if (c < 0 || champ.pas[c] == ChampPas.LOIN) return;
+        s.sorte = p.getNodeCount() == 1 ? 2 : dx * dx + dz * dz > 1.7 * 1.7 ? 1 : 0;
+        s.recuT = t;
+        s.recuPas = champ.pas[c];
+        if (s.sorte == 1) {
+            int k = champ.de(q.x + 0.5, q.y, q.z + 0.5);
+            if (k < 0 || champ.pas[k] > champ.pas[c] + 1.0f) copiesDerriere++;
+        }
     }
 
     private static boolean lvLibre(ZombieSurvie z) {
@@ -678,6 +720,11 @@ final class EssaiZombies {
         String[] noms = {"calcules", "partages", "refuses", "directs", "refuses_temps", "gardes"};
         for (int i = 0; i < noms.length; i++) o.addProperty(noms[i], c[i] - comptesAvant[i]);
         o.addProperty("pire_tick_ms", Math.round(c[6] / 10_000.0) / 100.0);
+        for (int i = 0; i < 3; i++) {
+            o.addProperty("chemins_" + SORTES[i], RECUS[i]);
+            o.addProperty("recule_apres_" + SORTES[i], RECULS[i]);
+        }
+        o.addProperty("copies_derriere", copiesDerriere);
         note("LIEU " + GSON.toJson(o));
         FAITS.add(o);
         JsonObject tout = o.deepCopy();
@@ -720,7 +767,9 @@ final class EssaiZombies {
                     " : %s ; %d sur %d arrivés (médiane %s s, 90 %% en %s s, %s fois le temps d'une ligne sans détour) ; par zombie %s s bloqué, %s s en rond ; %d demi-tours, %d chutes, %d pris dans un bloc ; "
                             + "en course %s s bloqué, %s s en rond, %d gardent leur cible",
                     la ? "atteignable" : "hors d'atteinte", a, n, o.get("temps_median_s"), o.get("temps_90_s"), o.get("lenteur"), o.get("bloque_s"), o.get("rond_s"), o.get("demi_tours").getAsInt(),
-                    o.get("chutes").getAsInt(), o.get("coinces").getAsInt(), o.get("course_bloque_s"), o.get("course_rond_s"), o.get("course_garde").getAsInt()));
+                    o.get("chutes").getAsInt(), o.get("coinces").getAsInt(), o.get("course_bloque_s"), o.get("course_rond_s"), o.get("course_garde").getAsInt())
+                    + " ; s'éloignent juste après un chemin copié : " + o.get("recule_apres_copie").getAsInt() + " sur " + o.get("chemins_copie").getAsInt() + ", calculé : "
+                    + o.get("recule_apres_calcule").getAsInt() + " sur " + o.get("chemins_calcule").getAsInt());
         }
         note("BILAN : " + FAITS.size() + " lieux joués");
         FAITS.clear();

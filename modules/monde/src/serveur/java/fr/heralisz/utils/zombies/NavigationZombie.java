@@ -1,5 +1,6 @@
 package fr.heralisz.utils.zombies;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
@@ -82,6 +83,16 @@ final class NavigationZombie extends GroundPathNavigation {
         int attente = d2 > LOIN * LOIN ? ZombiesConfig.ATTENTE_LOIN.get() : d2 > (double) pres * pres ? ZombiesConfig.ATTENTE_MOYEN.get() : 0;
         if (bloque) attente = Math.max(attente, ZombiesConfig.ATTENTE_BLOQUE.get());
         return depuis < attente;
+    }
+
+    /**
+     * Un chemin ne charge jamais de tronçon (26/12) : Minecraft lit le bloc visé avant de chercher (pour descendre jusqu'au sol), et cette
+     * lecture attend le tronçon s'il n'est pas là. Un point (bruit, promenade, son de Zombie Awareness) hors de la carte chargée : pas de chemin.
+     */
+    @Override
+    @Nullable
+    public Path createPath(BlockPos p, int precision) {
+        return level.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) == null ? null : super.createPath(p, precision);
     }
 
     @Override

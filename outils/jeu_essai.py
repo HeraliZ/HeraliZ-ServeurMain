@@ -749,6 +749,8 @@ def jouer(a):
             serveur.arreter(120)
         if (d / "diag" / "essai_zombies").is_dir():        # /bots zombies jouer : trajets de chaque zombie, un fichier par lieu
             shutil.copytree(d / "diag" / "essai_zombies", rapport / "essai_zombies", dirs_exist_ok=True)
+        for f in sorted((d / "diag").glob("profil-*.txt")):         # /diag profil : où passe le temps du serveur (celui du joueur s'appelle pareil)
+            shutil.copy2(f, rapport / ("serveur_" + f.name))
         ranger(jeu, rapport, passe)
         memoire_video(jeu)
         if suivi:

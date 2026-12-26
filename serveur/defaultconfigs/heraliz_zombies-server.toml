@@ -42,6 +42,10 @@
 	chemins_budget = 40
 	#Un zombie qui vise la meme case qu'un autre, a 4 blocs de lui, dans la seconde, reprend son chemin.
 	chemins_partage = true
+	#26/12 : un chemin repris d'un voisin est rejoint a son point le plus avance que le zombie atteint vraiment (plus de
+	#demi-tour vers le debut du chemin, ni a travers une cloture ou un plancher), et la poursuite en ligne droite tient
+	#compte de la largeur du corps (plus de zombie qui pousse contre un coin). false : comme avant.
+	chemins_precis = false
 	#Niveaux d'IA selon le joueur le plus proche (blocs) : proche (IA complete), moyen, loin, puis endormi au-dela de lod_sommeil.
 	#Range: 4 ~ 128
 	lod_proche = 16
@@ -142,6 +146,13 @@
 	vue_portee = 96
 	#Range: 0.0 ~ 1.0
 	part_hors_vue = 0.8
+	#26/12 : part des essais faits DEVANT un joueur qui marche, la ou il va (40 degres de chaque cote), a devant_min blocs au
+	#moins : son jeu n'affiche un zombie qu'a 38 blocs (spigot.yml 48, entity-broadcast-range-percentage 80 %), il ne peut donc
+	#pas le voir apparaitre. Le reste des essais : comme avant. 0 : comme avant (il les laissait derriere lui).
+	#Range: 0.0 ~ 1.0
+	part_devant = 0.0
+	#Range: 16 ~ 160
+	devant_min = 46
 	#Range: 0 ~ 200
 	max_autour = 14
 	#Range: 16 ~ 160

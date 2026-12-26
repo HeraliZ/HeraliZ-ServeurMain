@@ -120,6 +120,7 @@ public final class Bots {
         MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> HeralizBanc.LOG.info("[banc] JVM {}", Jvm.infos(e.getServer())));
         Scenario.init();
         EssaiZombies.init();
+        MarcheZombies.init();
         Mesure.init();
         Pics.init();
         Troncons.init();
@@ -341,6 +342,14 @@ public final class Bots {
                             EssaiZombies.bilan();
                             return 1;
                         }))
+                        // combien un joueur en rencontre : des bots marchent dix minutes sur l'île
+                        .then(Commands.literal("marcher").executes(x -> MarcheZombies.lancer(x.getSource().getServer(), "", "marche_zombies") ? 1 : 0)
+                                .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> MarcheZombies.lancer(x.getSource().getServer(),
+                                        StringArgumentType.getString(x, "observateur"), "marche_zombies") ? 1 : 0)))
+                        // ce que coûtent 100, 400, 1 000 zombies éveillés, ou les soldats
+                        .then(Commands.literal("cout").executes(x -> MarcheZombies.lancer(x.getSource().getServer(), "", "cout_zombies") ? 1 : 0)
+                                .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> MarcheZombies.lancer(x.getSource().getServer(),
+                                        StringArgumentType.getString(x, "observateur"), "cout_zombies") ? 1 : 0)))
                         .then(Commands.literal("jouer").then(Commands.argument("lieu", StringArgumentType.word())
                                 .executes(x -> EssaiZombies.jouer(x.getSource().getServer(), StringArgumentType.getString(x, "lieu"), "") ? 1 : 0)
                                 .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> EssaiZombies.jouer(x.getSource().getServer(),
@@ -590,6 +599,7 @@ public final class Bots {
         EssaiClashWar.plusTard();
         EssaiClashWar.tick();
         EssaiZombies.tick(e.getServer());
+        MarcheZombies.tick();
         long t0 = System.nanoTime(), j0 = Couts.joueurs();
         MinecraftServer srv = e.getServer();
         int t = srv.getTickCount();
@@ -1059,6 +1069,7 @@ public final class Bots {
     static void toutRetirer(MinecraftServer srv) {
         EssaiClashWar.oublier();
         EssaiZombies.oublier();
+        MarcheZombies.oublier();
         for (Pilote p : pilotes()) retirer(srv, p);
         PILOTES.clear();
         PAR_ID.clear();

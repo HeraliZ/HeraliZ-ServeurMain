@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -42,6 +43,12 @@ import java.util.Set;
  * 01/11 : budget en temps en plus du nombre (un calcul vers une cible hors d'atteinte parcourt toutes les cases permises et
  * coûte autant que des dizaines de petits calculs : 40 calculs pouvaient prendre bien plus de 20 ms) ; le temps des calculs
  * est mesuré ({@code /zombies stats} : pire tick de la dernière minute).
+ * <p>
+ * 26/12 (« un pathfinding ultra bizarre ») : un chemin repris d'un voisin commençait toujours à SON premier point, parfois loin
+ * derrière (demi-tour) ou de l'autre côté d'une clôture, d'un mur ou d'un plancher. Il est maintenant rejoint à son point le
+ * plus avancé que le zombie atteint vraiment tout droit ({@link #rejoindre}) ; s'il n'y en a pas, vrai calcul. Et la ligne droite
+ * est jugée avec la largeur du corps, plus seulement son axe : un coin de mur ou de porte n'arrête plus un zombie qui pousse
+ * dessus. Retour en arrière : {@code chemins_precis = false}.
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID)
 public final class CheminsZombies {
@@ -60,6 +67,11 @@ public final class CheminsZombies {
 
     /** Chasse en ligne droite jusqu'à cette distance (blocs). */
     static final double DIRECT = 6.0;
+    /** Un chemin repris est rejoint à cette distance au plus (blocs), en essayant tant de points au plus. */
+    private static final double REJOINDRE = 4.5;
+    private static final int ESSAIS_REJOINDRE = 4;
+    /** Demi-largeur (un rien de moins que 0,3 : un zombie collé à un mur n'est pas dedans) et hauteur du corps, libres sur toute la ligne. */
+    private static final double DEMI = 0.28, CORPS = 1.9;
     /** Chemin vers une créature repris d'un voisin pendant tant de ticks, si elle a bougé de 2 blocs au plus. */
     static final int CIBLE_TICKS = 10;
 
@@ -68,8 +80,8 @@ public final class CheminsZombies {
     private static final Int2ObjectOpenHashMap<EntreeCible> CACHE_CIBLE = new Int2ObjectOpenHashMap<>();
     private static int restant = Integer.MAX_VALUE, tick;
     /** Budget en temps de ce tick, temps déjà pris, début du calcul en cours (0 : aucun) ; pire tick de la minute. */
-    private static long budgetNs = Long.MAX_VALUE, nsTick, debutCalcul, pireMinuteNs, pireNs;
-    private static long calcules, partages, refuses, directs, refusesTemps, gardes;
+    private static long budgetNs = Long.MAX_VALUE, nsTick, debutCalcul, pireMinuteNs, pireNs, nsTout;
+    private static long calcules, partages, refuses, directs, refusesTemps, gardes, pasRejoints;
 
     @SubscribeEvent
     public static void tickServeur(TickEvent.ServerTickEvent e) {
@@ -119,6 +131,7 @@ public final class CheminsZombies {
         if (!mob.onGround() || mob.isInWaterOrBubble() || Math.abs(c.getY() - mob.getY()) > 1.0) return false;
         double dx = c.getX() - mob.getX(), dz = c.getZ() - mob.getZ(), d2 = dx * dx + dz * dz;
         if (d2 > DIRECT * DIRECT) return false;
+        if (ZombiesConfig.CHEMINS_PRECIS.get()) return !Double.isNaN(marcher(mob, c.getX(), c.getZ()));
         int pas = Mth.ceil(Math.sqrt(d2) * 2);
         double haut = mob.getY(), marche = mob.getStepHeight();   // hauteur des pieds, suivie de case en case
         int px = mob.getBlockX(), pz = mob.getBlockZ();
@@ -134,6 +147,83 @@ public final class CheminsZombies {
             if (Double.isNaN(haut)) return false;
         }
         return true;
+    }
+
+    /**
+     * Marche en ligne droite du zombie jusqu'à (x, z), son corps entier compris (26/12) : hauteur de ses pieds à l'arrivée, NaN si
+     * un mur, un coin, un trou, une marche trop haute ou de l'eau l'arrête. Un pas d'un demi-bloc : le corps (0,6 de large) ne saute
+     * aucune case. Seulement des blocs lus, rien de créé.
+     */
+    private static double marcher(Mob mob, double x, double z) {
+        double x0 = mob.getX(), z0 = mob.getZ(), dx = x - x0, dz = z - z0;
+        int pas = Mth.ceil(Math.sqrt(dx * dx + dz * dz) * 2);
+        double haut = mob.getY(), marche = mob.getStepHeight();
+        int px = mob.getBlockX(), pz = mob.getBlockZ(), ax = Integer.MIN_VALUE, az = 0, bx = 0, bz = 0;
+        double hautVu = Double.NaN;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        Level lv = mob.level();
+        for (int i = 1; i <= pas; i++) {
+            double f = (double) i / pas, ix = x0 + dx * f, iz = z0 + dz * f;
+            int cx = Mth.floor(ix), cz = Mth.floor(iz);
+            if (cx != px || cz != pz) {
+                px = cx;
+                pz = cz;
+                haut = solSuivant(lv, m, cx, cz, haut, marche);
+                if (Double.isNaN(haut)) return Double.NaN;
+            }
+            int x1 = Mth.floor(ix - DEMI), x2 = Mth.floor(ix + DEMI), z1 = Mth.floor(iz - DEMI), z2 = Mth.floor(iz + DEMI);
+            if (x1 == ax && x2 == bx && z1 == az && z2 == bz && haut == hautVu && x1 == x2 && z1 == z2) continue;   // tout entier dans la même colonne
+            ax = x1;
+            bx = x2;
+            az = z1;
+            bz = z2;
+            hautVu = haut;
+            for (int cxx = x1; cxx <= x2; cxx++) {
+                for (int czz = z1; czz <= z2; czz++) {
+                    if ((cxx != cx || czz != cz) && !cote(lv, m, cxx, czz, ix, iz, haut, marche)) return Double.NaN;
+                }
+            }
+        }
+        return haut;
+    }
+
+    /** Une colonne que le corps ne fait que mordre : rien n'y dépasse la marche qu'il monte sans sauter, là où passe son corps. */
+    private static boolean cote(Level lv, BlockPos.MutableBlockPos m, int x, int z, double ix, double iz, double haut, double marche) {
+        double bas = haut + marche + 0.01;
+        for (int y = Mth.floor(haut + 0.01), fin = Mth.floor(haut + CORPS); y <= fin; y++) {
+            VoxelShape f = lv.getBlockState(m.set(x, y, z)).getCollisionShape(lv, m);
+            if (f.isEmpty() || y + f.max(Direction.Axis.Y) <= bas) continue;
+            if (f == net.minecraft.world.phys.shapes.Shapes.block()) return false;
+            for (AABB b : f.toAabbs()) {
+                if (y + b.maxY > bas && y + b.minY < haut + CORPS && x + b.maxX > ix - DEMI && x + b.minX < ix + DEMI && z + b.maxZ > iz - DEMI && z + b.minZ < iz + DEMI) return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Chemin d'un voisin, pris en route (26/12) : à partir de son point le plus avancé, à {@value #REJOINDRE} blocs au plus, que ce
+     * zombie rejoint tout droit à pied. null : aucun (de l'autre côté d'un mur, d'une clôture, d'un étage, ou tous derrière un
+     * obstacle) ; il calculera le sien.
+     */
+    private static Path rejoindre(Mob mob, Path p) {
+        if (!ZombiesConfig.CHEMINS_PRECIS.get()) return copie(p);
+        if (!mob.onGround() || mob.isInWaterOrBubble()) return null;
+        int essais = 0;
+        for (int i = p.getNodeCount() - 1; i >= 0 && essais < ESSAIS_REJOINDRE; i--) {
+            Node n = p.getNode(i);
+            double dx = n.x + 0.5 - mob.getX(), dz = n.z + 0.5 - mob.getZ();
+            if (dx * dx + dz * dz > REJOINDRE * REJOINDRE || Math.abs(n.y - mob.getY()) > 2.0) continue;
+            essais++;
+            double h = marcher(mob, n.x + 0.5, n.z + 0.5);
+            // les pieds arrivent bien au même sol que ce point (une couche haute est sous sa case, une couche basse dedans)
+            if (Double.isNaN(h) || h < n.y - 0.5 || h >= n.y + 1.0) continue;
+            List<Node> noeuds = new ArrayList<>(p.getNodeCount() - i);
+            for (int k = i; k < p.getNodeCount(); k++) noeuds.add(p.getNode(k));
+            return new Path(noeuds, p.getTarget(), p.canReach());
+        }
+        pasRejoints++;
+        return null;
     }
 
     /**
@@ -179,15 +269,21 @@ public final class CheminsZombies {
             EntreeCible en = CACHE_CIBLE.get(c.getId());
             if (en != null && tick - en.tick <= CIBLE_TICKS && en.monde == mob.level().dimension()
                     && mob.distanceToSqr(en.x, en.y, en.z) <= 16 && c.distanceToSqr(en.cx, en.cy, en.cz) <= 4) {
-                partages++;
-                return copie(en.chemin);
+                Path p = rejoindre(mob, en.chemin);
+                if (p != null) {
+                    partages++;
+                    return p;
+                }
             }
         }
         if (cibles.size() == 1 && ZombiesConfig.CHEMINS_PARTAGE.get()) {
             Entree en = CACHE.get(cibles.iterator().next().asLong());
             if (en != null && tick - en.tick <= 20 && en.monde == mob.level().dimension() && mob.distanceToSqr(en.x, en.y, en.z) <= 16) {
-                partages++;
-                return copie(en.chemin);
+                Path p = rejoindre(mob, en.chemin);
+                if (p != null) {
+                    partages++;
+                    return p;
+                }
             }
         }
         if (restant <= 0) {
@@ -207,7 +303,10 @@ public final class CheminsZombies {
     /** Chemin calculé par Minecraft : temps compté ; gardé une seconde pour les zombies voisins qui visent la même case. */
     public static void apres(Mob mob, Set<BlockPos> cibles, Path p) {
         if (debutCalcul != 0) {
-            nsTick += System.nanoTime() - debutCalcul;
+            long ns = System.nanoTime() - debutCalcul;
+            nsTout += ns;
+            if (ns > LONG_NS) ns = isole(mob, cibles, p, ns);
+            nsTick += ns;
             debutCalcul = 0;
         }
         if (p == null || p.getNodeCount() < 2 || cibles.size() != 1 || !ZombiesConfig.CHEMINS_PARTAGE.get()) return;
@@ -215,6 +314,50 @@ public final class CheminsZombies {
         if (c != null) CACHE_CIBLE.put(c.getId(), new EntreeCible(p, tick, mob.getX(), mob.getY(), mob.getZ(), c.getX(), c.getY(), c.getZ(),
                 mob.level().dimension()));
         CACHE.put(cibles.iterator().next().asLong(), new Entree(p, tick, mob.getX(), mob.getY(), mob.getZ(), mob.level().dimension()));
+    }
+
+    /** Un calcul plus long que ça (3 ms) est regardé de près : 560 cases au plus en prennent bien moins. */
+    private static final long LONG_NS = 3_000_000L;
+    private static long plusLongNs, pausesNs, prochaineLigneMs;
+    private static String plusLong = "aucun";
+
+    /**
+     * Calcul isolé très long (26/12, banc : 94,9 ms sur un tick pour un budget de 4) : presque toujours une pause du ramasse-miettes de Java
+     * tombée dedans (92 ms ce jour-là), jamais un tronçon chargé (Minecraft ne lit ici que ceux déjà là, {@code getChunkNow}). La pause est
+     * mise à part, pour que le budget et {@code /zombies stats} ne comptent que le vrai calcul ; le plus long est gardé, avec d'où à où.
+     */
+    private static long isole(Mob mob, Set<BlockPos> cibles, Path p, long ns) {
+        long pause = Math.min(ns, pauseNs(ns));
+        pausesNs += pause;
+        long vrai = ns - pause;
+        if (vrai > plusLongNs) {
+            plusLongNs = vrai;
+            BlockPos b = cibles.isEmpty() ? BlockPos.ZERO : cibles.iterator().next();
+            plusLong = String.format(java.util.Locale.ROOT, "%.1f ms (pause de Java a part : %.1f ms), de %d %d %d a %d %d %d, %s points%s", vrai / 1.0E6, pause / 1.0E6, mob.getBlockX(), mob.getBlockY(),
+                    mob.getBlockZ(), b.getX(), b.getY(), b.getZ(), p == null ? "0" : String.valueOf(p.getNodeCount()), p == null || !p.canReach() ? ", n'y arrive pas" : "");
+            long ms = System.currentTimeMillis();
+            if (vrai > 10_000_000L && ms >= prochaineLigneMs) {
+                prochaineLigneMs = ms + 10_000L;
+                HeraliszUtils.LOG.warn("[zombies] calcul de chemin le plus long : {}", plusLong);
+            }
+        }
+        return vrai;
+    }
+
+    /** Temps de pause du ramasse-miettes dans les {@code ns} dernières nanosecondes (la dernière pause de chaque ramasseur). */
+    private static long pauseNs(long ns) {
+        long fin = java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime(), debut = fin - ns / 1_000_000L - 1, pris = 0;
+        for (java.lang.management.GarbageCollectorMXBean g : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) {
+            if (!(g instanceof com.sun.management.GarbageCollectorMXBean m)) continue;
+            com.sun.management.GcInfo i = m.getLastGcInfo();
+            if (i != null) pris += Math.max(0, Math.min(fin, i.getEndTime()) - Math.max(debut, i.getStartTime()));
+        }
+        return pris * 1_000_000L;
+    }
+
+    /** Le plus long calcul isolé depuis le démarrage, sans les pauses de Java, et le total de ces pauses (ms) ({@code /zombies stats}). */
+    static String plusLong() {
+        return plusLong + String.format(java.util.Locale.ROOT, " ; pauses de Java tombees dans des calculs : %.0f ms en tout", pausesNs / 1.0E6);
     }
 
     private static Path copie(Path p) {
@@ -225,9 +368,10 @@ public final class CheminsZombies {
 
     /**
      * Compteurs depuis le démarrage : {calculés, repris d'un autre, refusés faute de budget, tout droit, refusés faute de
-     * temps, gardés (cible loin ou hors d'atteinte), pire temps de calcul sur un tick de la dernière minute (ns)}.
+     * temps, gardés (cible loin ou hors d'atteinte), pire temps de calcul sur un tick de la dernière minute (ns), chemins de
+     * voisins que rien ne permettait de rejoindre, temps de calcul depuis le démarrage (ns)}.
      */
     public static long[] compteurs() {
-        return new long[]{calcules, partages, refuses, directs, refusesTemps, gardes, Math.max(pireNs, pireMinuteNs)};
+        return new long[]{calcules, partages, refuses, directs, refusesTemps, gardes, Math.max(pireNs, pireMinuteNs), pasRejoints, nsTout};
     }
 }

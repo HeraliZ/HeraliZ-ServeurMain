@@ -442,5 +442,6 @@
   "heralisz_utils.lumiere.etat": "Lighting: walls by time of day %s, stronger colours %s, wind %s, living water %s, evening sky %s, solid faces apart %s, skip what walls hide %s.",
   "heralisz_utils.lumiere.origine": "The terrain keeps its original rendering.",
   "heralisz_utils.lumiere.oui": "on",
-  "heralisz_utils.lumiere.non": "off"
+  "heralisz_utils.lumiere.non": "off",
+  "heralisz_utils.zombies.cmd.stats.plus_long": "Longest single path calculation: %s; neighbours' paths that could not be joined: %s"
 }

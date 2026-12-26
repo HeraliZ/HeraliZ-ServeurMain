@@ -30,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -41,8 +42,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Peuplement de la carte (24/10, refait le 25/10 : « pas obligatoirement N zombies autour de chaque joueur qui apparaissent
@@ -93,6 +97,7 @@ public final class Peuplement {
     @SubscribeEvent
     public static void demarrage(ServerStartedEvent e) {
         PEUPLES.clear();
+        MARCHES.clear();
         ReservesZombies.vider();
         ZonesZombies.charger(e.getServer());
         dateVip = -1;
@@ -139,7 +144,11 @@ public final class Peuplement {
 
         List<ServerPlayer> peuplants = new ArrayList<>();
         int tour = t % iv;
-        for (ServerPlayer p : tous) if (Math.floorMod(p.getUUID().hashCode(), iv) == tour && peuple(p)) peuplants.add(p);
+        for (ServerPlayer p : tous) {
+            if (Math.floorMod(p.getUUID().hashCode(), iv) != tour || !peuple(p)) continue;
+            peuplants.add(p);
+            suivreMarche(p, t);
+        }
         if (peuplants.isEmpty()) return;
         servis += peuplants.size();
         RandomSource rnd = sl.getRandom();
@@ -164,7 +173,7 @@ public final class Peuplement {
             if (pres(p.getX(), p.getZ(), ZombiesConfig.EXTRACTION_RAYON.get())) c *= ZombiesConfig.EXTRACTION_FACTEUR.get();
             if (rnd.nextDouble() >= c) continue;
             if (maxAutour > 0 && PlafondZombies.zombiesAutour(p.getX(), p.getZ(), rayonAutour) >= maxAutour) continue;
-            if (essayer(sl, p, tous, rnd, now)) crees++;
+            if (essayer(sl, p, tous, rnd, now, capDeMarche(p))) crees++;
         }
         if (now >= prochainJournal) {
             prochainJournal = now + 300_000L;
@@ -268,8 +277,41 @@ public final class Peuplement {
 
     // ------------------------------------------------------------------ apparition
 
-    /** Un seul essai d'apparition pour ce joueur (au plus {@link #ESSAIS} colonnes regardées). */
-    private static boolean essayer(ServerLevel sl, ServerPlayer p, List<ServerPlayer> tous, RandomSource rnd, long now) {
+    /** Par joueur : place au dernier passage et sens de sa marche depuis (x, z, tick, cap ; cap NaN : à l'arrêt). */
+    private static final Map<UUID, double[]> MARCHES = new HashMap<>();
+    /** Il marche : au moins tant de blocs depuis son dernier passage (3 s) ; au-delà de l'autre borne, il a été téléporté. */
+    private static final double MARCHE_MIN = 5.0, MARCHE_MAX = 60.0;
+
+    private static void suivreMarche(ServerPlayer p, int t) {
+        double[] m = MARCHES.get(p.getUUID());
+        if (m == null) {
+            MARCHES.put(p.getUUID(), new double[]{p.getX(), p.getZ(), t, Double.NaN});
+            return;
+        }
+        double dx = p.getX() - m[0], dz = p.getZ() - m[1], d2 = dx * dx + dz * dz;
+        m[3] = d2 >= MARCHE_MIN * MARCHE_MIN && d2 <= MARCHE_MAX * MARCHE_MAX && t - m[2] <= 400 ? Math.atan2(dz, dx) : Double.NaN;
+        m[0] = p.getX();
+        m[1] = p.getZ();
+        m[2] = t;
+    }
+
+    /** Sens de la marche de ce joueur (radians, comme {@code cap}), NaN à l'arrêt. */
+    private static double capDeMarche(ServerPlayer p) {
+        double[] m = MARCHES.get(p.getUUID());
+        return m == null ? Double.NaN : m[3];
+    }
+
+    @SubscribeEvent
+    public static void depart(PlayerEvent.PlayerLoggedOutEvent e) {
+        MARCHES.remove(e.getEntity().getUUID());
+    }
+
+    /**
+     * Un seul essai d'apparition pour ce joueur (au plus {@link #ESSAIS} colonnes regardées). 26/12 : celui qui marche laissait ses
+     * zombies derrière lui (80 % des essais derrière ou sur les côtés, et rien devant là où il voit) ; une part des essais
+     * ({@code part_devant}) vise maintenant là où il va, plus loin que son jeu n'affiche un zombie ({@code devant_min}).
+     */
+    private static boolean essayer(ServerLevel sl, ServerPlayer p, List<ServerPlayer> tous, RandomSource rnd, long now, double capMarche) {
         int dMin = ZombiesConfig.APPARITION_MIN.get(), dMax = Math.max(dMin, ZombiesConfig.APPARITION_MAX.get());
         double dj = ZombiesConfig.ECART_JOUEUR.get(), dj2 = dj * dj, horsVue = ZombiesConfig.PEUPLEMENT_HORS_VUE.get();
         double di = ZombiesConfig.ECART_INTERIEUR.get(), di2 = di * di;
@@ -280,6 +322,11 @@ public final class Peuplement {
             // derrière et sur les côtés (60° à 300° du regard) de préférence ; sinon n'importe où
             double a = rnd.nextDouble() < horsVue ? cap + Math.toRadians(60 + rnd.nextDouble() * 240) : rnd.nextDouble() * Math.PI * 2;
             double dist = dMin + rnd.nextDouble() * (dMax - dMin);
+            if (!Double.isNaN(capMarche) && rnd.nextDouble() < ZombiesConfig.PEUPLEMENT_DEVANT.get()) {
+                double loin = Math.min(dMax, Math.max(dMin, ZombiesConfig.DEVANT_MIN.get()));
+                a = capMarche + Math.toRadians((rnd.nextDouble() - 0.5) * 80);
+                dist = loin + rnd.nextDouble() * (dMax - loin);
+            }
             int bx = Mth.floor(p.getX() + Math.cos(a) * dist), bz = Mth.floor(p.getZ() + Math.sin(a) * dist);
             if (proche(bx + 0.5, bz + 0.5, tous, dj2)) continue;
             if (pres(bx + 0.5, bz + 0.5, ZombiesConfig.EXTRACTION_VIDE.get())) continue;
