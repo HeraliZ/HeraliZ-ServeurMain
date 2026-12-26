@@ -49,61 +49,61 @@
    "console": "execute in minecraft:overworld run setblock 301 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 301 -59 299 heraliz_decors:porte_motel[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 301 -58 299 heraliz_decors:porte_motel[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 301 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 301 -58 299 heraliz_decors:porte_motel[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 301 -59 299 heraliz_decors:porte_motel[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 303 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 303 -59 299 heraliz_decors:porte_maison[facing=south,open=true,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 303 -58 299 heraliz_decors:porte_maison[facing=south,open=true,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 303 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 303 -58 299 heraliz_decors:porte_maison[facing=south,open=true,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 303 -59 299 heraliz_decors:porte_maison[facing=south,open=true,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 305 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 305 -59 299 heraliz_decors:porte_chalet_isolee[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 305 -58 299 heraliz_decors:porte_chalet_isolee[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 305 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 305 -58 299 heraliz_decors:porte_chalet_isolee[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 305 -59 299 heraliz_decors:porte_chalet_isolee[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 307 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 307 -59 299 heraliz_decors:porte_cloutee_sombre[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 307 -58 299 heraliz_decors:porte_cloutee_sombre[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 307 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 307 -58 299 heraliz_decors:porte_cloutee_sombre[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 307 -59 299 heraliz_decors:porte_cloutee_sombre[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 309 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 309 -59 299 heraliz_decors:porte_orientale[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 309 -58 299 heraliz_decors:porte_orientale[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 309 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 309 -58 299 heraliz_decors:porte_orientale[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 309 -59 299 heraliz_decors:porte_orientale[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "attendre": 30
@@ -211,61 +211,61 @@
    "console": "execute in minecraft:overworld run setblock 349 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 349 -59 299 heraliz_decors:porte_orientale_bleue[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 349 -58 299 heraliz_decors:porte_orientale_bleue[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 349 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 349 -58 299 heraliz_decors:porte_orientale_bleue[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 349 -59 299 heraliz_decors:porte_orientale_bleue[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 351 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 351 -59 299 heraliz_decors:porte_orientale_verte[facing=south,open=true,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 351 -58 299 heraliz_decors:porte_orientale_verte[facing=south,open=true,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 351 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 351 -58 299 heraliz_decors:porte_orientale_verte[facing=south,open=true,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 351 -59 299 heraliz_decors:porte_orientale_verte[facing=south,open=true,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 353 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 353 -59 299 heraliz_decors:porte_grange[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 353 -58 299 heraliz_decors:porte_grange[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 353 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 353 -58 299 heraliz_decors:porte_grange[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 353 -59 299 heraliz_decors:porte_grange[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 355 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 355 -59 299 heraliz_decors:porte_sanitaires[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 355 -58 299 heraliz_decors:porte_sanitaires[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 355 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 355 -58 299 heraliz_decors:porte_sanitaires[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 355 -59 299 heraliz_decors:porte_sanitaires[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 357 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 357 -59 299 heraliz_decors:porte_atelier[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 357 -58 299 heraliz_decors:porte_atelier[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 357 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 357 -58 299 heraliz_decors:porte_atelier[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 357 -59 299 heraliz_decors:porte_atelier[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "attendre": 30
@@ -373,61 +373,61 @@
    "console": "execute in minecraft:overworld run setblock 397 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 397 -59 299 heraliz_decors:porte_douane[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 397 -58 299 heraliz_decors:porte_douane[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 397 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 397 -58 299 heraliz_decors:porte_douane[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 397 -59 299 heraliz_decors:porte_douane[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 399 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 399 -59 299 heraliz_decors:porte_arctique[facing=south,open=true,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 399 -58 299 heraliz_decors:porte_arctique[facing=south,open=true,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 399 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 399 -58 299 heraliz_decors:porte_arctique[facing=south,open=true,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 399 -59 299 heraliz_decors:porte_arctique[facing=south,open=true,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 401 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 401 -59 299 heraliz_decors:porte_phare[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 401 -58 299 heraliz_decors:porte_phare[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 401 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 401 -58 299 heraliz_decors:porte_phare[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 401 -59 299 heraliz_decors:porte_phare[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 403 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 403 -59 299 heraliz_decors:porte_chambre_froide[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 403 -58 299 heraliz_decors:porte_chambre_froide[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 403 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 403 -58 299 heraliz_decors:porte_chambre_froide[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 403 -59 299 heraliz_decors:porte_chambre_froide[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 405 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 405 -59 299 heraliz_decors:porte_station_service[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 405 -58 299 heraliz_decors:porte_station_service[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 405 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 405 -58 299 heraliz_decors:porte_station_service[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 405 -59 299 heraliz_decors:porte_station_service[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "attendre": 30
@@ -535,61 +535,61 @@
    "console": "execute in minecraft:overworld run setblock 445 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 445 -59 299 heraliz_decors:cellule_door[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 445 -58 299 heraliz_decors:cellule_door[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 445 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 445 -58 299 heraliz_decors:cellule_door[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 445 -59 299 heraliz_decors:cellule_door[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 447 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 447 -59 299 heraliz_decors:porte_grille[facing=south,open=true,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 447 -58 299 heraliz_decors:porte_grille[facing=south,open=true,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 447 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 447 -58 299 heraliz_decors:porte_grille[facing=south,open=true,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 447 -59 299 heraliz_decors:porte_grille[facing=south,open=true,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 449 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 449 -59 299 minecraft:acacia_door[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 449 -58 299 minecraft:acacia_door[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 449 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 449 -58 299 minecraft:acacia_door[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 449 -59 299 minecraft:acacia_door[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 451 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 451 -59 299 minecraft:spruce_door[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 451 -58 299 minecraft:spruce_door[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 451 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 451 -58 299 minecraft:spruce_door[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 451 -59 299 minecraft:spruce_door[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 453 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 453 -59 299 minecraft:iron_door[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 453 -58 299 minecraft:iron_door[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 453 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 453 -58 299 minecraft:iron_door[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 453 -59 299 minecraft:iron_door[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "attendre": 30
@@ -697,61 +697,61 @@
    "console": "execute in minecraft:overworld run setblock 493 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 493 -59 299 minecraft:bamboo_door[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 493 -58 299 minecraft:bamboo_door[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 493 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 493 -58 299 minecraft:bamboo_door[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 493 -59 299 minecraft:bamboo_door[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 495 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 495 -59 299 minecraft:dark_oak_door[facing=south,open=true,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 495 -58 299 minecraft:dark_oak_door[facing=south,open=true,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 495 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 495 -58 299 minecraft:dark_oak_door[facing=south,open=true,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 495 -59 299 minecraft:dark_oak_door[facing=south,open=true,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 497 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 497 -59 299 minecraft:birch_door[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 497 -58 299 minecraft:birch_door[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 497 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 497 -58 299 minecraft:birch_door[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 497 -59 299 minecraft:birch_door[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 499 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 499 -59 299 minecraft:cherry_door[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 499 -58 299 minecraft:cherry_door[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 499 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 499 -58 299 minecraft:cherry_door[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 499 -59 299 minecraft:cherry_door[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 501 -59 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 501 -59 299 minecraft:oak_door[facing=south,open=false,hinge=left,half=lower]"
+   "console": "execute in minecraft:overworld run setblock 501 -58 299 minecraft:oak_door[facing=south,open=false,hinge=left,half=upper]"
   },
   {
    "console": "execute in minecraft:overworld run setblock 501 -58 299 minecraft:air"
   },
   {
-   "console": "execute in minecraft:overworld run setblock 501 -58 299 minecraft:oak_door[facing=south,open=false,hinge=left,half=upper]"
+   "console": "execute in minecraft:overworld run setblock 501 -59 299 minecraft:oak_door[facing=south,open=false,hinge=left,half=lower]"
   },
   {
    "attendre": 30
