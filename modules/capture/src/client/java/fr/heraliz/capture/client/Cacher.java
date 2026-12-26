@@ -24,6 +24,7 @@ import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.eventbus.api.IEventBus;
+import org.embeddedt.embeddium.model.UnwrappableBakedModel;
 
 /**
  * Étape « cacher » (24/12) : {@code {"cacher": ["feuilles", "meubles"]}} ne dessine plus ces choses ; liste vide : tout revient. Avec « mesurer », dit ce que
@@ -40,7 +41,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant ; « pleines » : faces sans trou des arbres et des meubles laissées avec
  * les images trouées, comme avant le 26/12 (même image ; seulement avec « cacher », qui refait la carte) ;
  * « tri_corps » : faces de chaque corps triées à chaque image, comme avant le 26/12 ; « caches » : morceaux de carte cachés derrière
- * des murs envoyés quand même, comme avant le 26/12 (même image).
+ * des murs envoyés quand même, comme avant le 26/12 (même image ; seulement après l'étape « caches_allumes »).
  * « train » : la rame n'est plus dessinée (la voie reste) ; « epave », « feux » : l'épave du refuge, ses trois feux.
  * « convoi », « soldats », « armes_soldats », « vitres_convoi » (vitres pleines, sans habitacle) : morceaux d'un convoi militaire plus dessinés ; « ordre_convoi » : ses
  * véhicules dessinés après les entités au lieu d'avant le terrain (même image).
@@ -85,7 +86,7 @@ final class Cacher {
         ordre("fr.heraliz.evenements.client.ConvoiRendu", "avantTerrain", !noms.contains("ordre") && !noms.contains("ordre_convoi"));
         ordre("fr.heraliz.interfaces.client.VignetteUtile", "active", !noms.contains("interface"));
         ordre("fr.heralisz.utils.ambiance.FacesPleines", "actif", !noms.contains("pleines"));
-        ordre("fr.heralisz.utils.ambiance.Caches", "actif", !noms.contains("caches"));
+        if (caches != null) ordre("fr.heralisz.utils.ambiance.Caches", "actif", caches && !noms.contains("caches"));
         ordre("com.caracrea.client.DetailLayer", "sansTri", !noms.contains("tri_corps"));
         ordre("fr.heraliz.noyau.client.ContoursUtiles", "actifs", !noms.contains("contours"));
         ordre("fr.heraliz.noyau.client.EnvoisGroupes", "actifs", !noms.contains("foule"));
@@ -100,6 +101,9 @@ final class Cacher {
         paliers(noms.contains("un_palier") ? new int[]{7} : noms.contains("deux_paliers") ? new int[]{6, 20} : new int[0]);
         pageVide(noms.contains("interface"));
     }
+
+    /** Murs qui cachent, allumés par l'étape « caches_allumes » quel que soit le réglage du serveur ; null : ce réglage n'est pas touché. */
+    static Boolean caches;
 
     /** Départs avant la fin des entités ({@code EnvoisGroupes.paliers}). */
     private static void paliers(int[] p) {
@@ -188,12 +192,21 @@ final class Cacher {
         }
     }
 
-    private static final class Modele extends BakedModelWrapper<BakedModel> {
+    /**
+     * Enveloppe d'un modèle, pour pouvoir le cacher. Tant qu'il ne l'est pas, Embeddium reçoit l'original (26/12) : sans cela, tout ce que nos mods décident d'après la sorte
+     * du modèle se passait autrement ici que chez un vrai joueur (les murs qui cachent n'y voyaient aucun cube plein, et l'essai ne prouvait rien).
+     */
+    private static final class Modele extends BakedModelWrapper<BakedModel> implements UnwrappableBakedModel {
         private final String genre;
 
         private Modele(BakedModel a, String genre) {
             super(a);
             this.genre = genre;
+        }
+
+        @Override
+        public BakedModel embeddium$getInnerModel(RandomSource r) {
+            return cachees.contains(genre) ? null : UnwrappableBakedModel.unwrapIfPossible(originalModel, r);
         }
 
         @Override

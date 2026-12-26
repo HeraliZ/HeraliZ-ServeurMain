@@ -90,8 +90,8 @@ public final class Rendu {
         if (e.phase != TickEvent.Phase.END || mc.level == null) return;
         ProgrammesEntites.tick(mc);
         if (depuis < 200 && ++depuis == 200) {                           // mixins facultatifs : le journal dit une fois ce qui est vraiment en place
-            HeraliszUtils.LOG.info("Lumière : programme du terrain {}, faces marquées {}, textes d'entités changés {}", Terrain.pret() ? "en place" : "d'origine",
-                    FacesTerrain.branche ? "oui" : "non", ProgrammesEntites.ajoutes());
+            HeraliszUtils.LOG.info("Lumière : programme du terrain {}, faces marquées {}, textes d'entités changés {} ; murs qui cachent : {}, {}", Terrain.pret() ? "en place" : "d'origine",
+                    FacesTerrain.branche ? "oui" : "non", ProgrammesEntites.ajoutes(), Caches.actif ? "oui" : "non", Caches.juges());
         }
         float x = -Mth.sin(Ambiance.heure * Mth.TWO_PI), y = Ambiance.soleil;
         float force = !Ambiance.actif ? 0f : (1f - Ambiance.nuit) * (1f - 0.9f * Ambiance.nuages) * (1f - Ambiance.pluie);

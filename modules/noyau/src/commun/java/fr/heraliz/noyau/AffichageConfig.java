@@ -55,9 +55,9 @@ public final class AffichageConfig {
             "même image. false = comme avant : à essayer si un meuble ou un tronc s'affiche mal. Chez un seul joueur : /lumiere pleines non.")
             .define("faces_pleines", true);
       MORCEAUX_CACHES = b.comment("Images par seconde en ville (26/12) : les morceaux de carte entièrement cachés derrière des murs pleins ne sont plus envoyés à la carte",
-            "graphique ; même image, et rien n'est caché à moins de 32 blocs. false = tout est envoyé, comme avant : à mettre si un bout de mur ou de sol",
-            "disparaît. Chez un seul joueur : /lumiere caches non.")
-            .define("morceaux_caches", true);
+            "graphique ; même image, et rien n'est caché à moins de 32 blocs. false = tout est envoyé, comme avant. À laisser à false tant que la preuve en jeu",
+            "(ci_fps26_5.json) n'est pas faite. Un seul joueur peut le couper chez lui : /lumiere caches non.")
+            .define("morceaux_caches", false);
       FOULE_GROUPEE = b.comment("Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les",
             "plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se",
             "voit à travers ce qui devrait la cacher.")
@@ -154,8 +154,8 @@ public final class AffichageConfig {
       return !SPEC.isLoaded() || FACES_PLEINES.get();
    }
 
-   /** Morceaux de carte cachés derrière des murs laissés de côté, permis par le serveur (true tant que rien n'est reçu). */
+   /** Morceaux de carte cachés derrière des murs laissés de côté, permis par le serveur (false tant que rien n'est reçu). */
    public static boolean morceauxCaches() {
-      return !SPEC.isLoaded() || MORCEAUX_CACHES.get();
+      return SPEC.isLoaded() && MORCEAUX_CACHES.get();
    }
 }

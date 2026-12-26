@@ -14,4 +14,6 @@ dependencies {
     compileOnly fg.deobf("blank:ywzj_vehicle:0.5.10-fuse")
     // étape « foule » : joueurs habillés de la tête aux pieds, pièces et sac des emplacements Curios compris
     compileOnly fg.deobf("blank:curios-forge:5.14.1")
+    // modèles rendus « cachables » (Cacher) : Embeddium doit voir l'original au travers, comme chez un joueur (seulement ses noms, voir modules/monde/outils/embeddium_signatures)
+    compileOnly files(rootProject.file('libs/embeddium-0.3.31-signatures.jar'))
 }

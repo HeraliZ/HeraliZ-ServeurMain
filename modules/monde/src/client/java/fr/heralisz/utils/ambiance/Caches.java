@@ -5,6 +5,7 @@ import fr.heralisz.utils.HeraliszUtils;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import me.jellysquid.mods.sodium.client.model.quad.BakedQuadView;
 import net.minecraft.client.Camera;
@@ -60,7 +61,7 @@ public final class Caches {
     // ----------------------------------------------------------------------------------------------------------------
 
     /** Demandé par {@link Rendu} ; prend effet à l'image suivante. */
-    static volatile boolean actif = true;
+    static volatile boolean actif;
 
     private static final int MILIEU = Murs.LARGE / 2, FOND = -4;
 
@@ -117,10 +118,28 @@ public final class Caches {
 
     /** Ce bloc vient d'être dessiné avec ce modèle : cube plein, opaque et sans rien de particulier ? */
     public static void bloc(BlockState etat, BakedModel modele, BlockPos p) {
-        if (modele == null || modele.getClass() != SimpleBakedModel.class || etat.hasBlockEntity() || !etat.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) return;
+        if (modele == null || etat.hasBlockEntity() || !etat.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) return;
         Boolean plein = CUBES.get(modele);
-        if (plein == null) CUBES.put(modele, plein = cube(etat, modele));
+        if (plein == null) {
+            String refus = refus(etat, modele);
+            if (CUBES.putIfAbsent(modele, plein = refus == null) == null) JUGES.merge(refus == null ? "gardés" : refus, 1, Integer::sum);
+        }
         if (plein) Murs.ecrire(CHANTIER.get(), p.getX() & 15, p.getY() & 15, p.getZ() & 15);
+    }
+
+    /** Modèles de cubes pleins vus depuis le début, par verdict : dit une fois au journal, et dans {@link #etat}. */
+    private static final Map<String, Integer> JUGES = new ConcurrentHashMap<>();
+
+    static String juges() {
+        return JUGES.isEmpty() ? "aucun modèle vu" : new TreeMap<>(JUGES).toString();
+    }
+
+    /** Pourquoi ce modèle ne cachera jamais rien ; null : c'est un vrai cube plein. */
+    private static String refus(BlockState etat, BakedModel modele) {
+        // enveloppé (terrain vu de loin, écorce, connexions…) : il peut se dessiner autrement que ce qu'il montre ici
+        if (modele.getClass() != SimpleBakedModel.class) return "enveloppés dans " + modele.getClass().getSimpleName();
+        if (modele.getRenderTypes(etat, RandomSource.create(42L), ModelData.EMPTY).contains(RenderType.translucent())) return "transparents";
+        return cube(etat, modele) ? null : "faces incomplètes ou trouées";
     }
 
     /** Le morceau est construit : ses cubes pleins, null s'il n'en a aucun. */
@@ -132,7 +151,6 @@ public final class Caches {
     /** Une face entière et sans aucun trou de chacun des six côtés. */
     private static boolean cube(BlockState etat, BakedModel modele) {
         RandomSource hasard = RandomSource.create(42L);
-        if (modele.getRenderTypes(etat, hasard, ModelData.EMPTY).contains(RenderType.translucent())) return false;
         for (Direction d : Direction.values()) {
             boolean couvre = false;
             for (BakedQuad q : modele.getQuads(etat, d, hasard, ModelData.EMPTY, null)) couvre |= entiere(q, d) && FacesPleines.sansTrou((BakedQuadView) (Object) q);
@@ -160,6 +178,7 @@ public final class Caches {
         @SubscribeEvent
         public static void textures(TextureStitchEvent.Post e) {
             CUBES.clear();
+            JUGES.clear();
         }
     }
 
@@ -188,6 +207,14 @@ public final class Caches {
             purger = true;
         }
         if (gagne) gains++;
+        changements++;
+    }
+
+    /** Morceaux de carte redessinés ou retirés depuis le début : lu par nos mesures, qui ne comparent que deux images d'une même carte. */
+    private static int changements;
+
+    public static int changements() {
+        return changements;
     }
 
     /** Un morceau lointain a perdu des cubes : les cases d'où il comptait, à plus de 16 blocs de l'œil, sont oubliées. */
@@ -375,7 +402,7 @@ public final class Caches {
         int cubes = 0;
         for (long[] m : MASQUES.values()) for (long l : m) cubes += Long.bitCount(l);
         return (v == null ? "rien de caché" : ecartes + " morceaux du champ laissés de côté, " + v.combien + " cachés autour") + ", " + gardees + " cases gardées, " + MASQUES.size() + " morceaux avec " + cubes
-                + " cubes pleins, dernier calcul " + dernier / 1000 + " us, " + calculs + " calculs";
+                + " cubes pleins, dernier calcul " + dernier / 1000 + " us, " + calculs + " calculs, modèles " + juges();
     }
 
     private static volatile long dernier;

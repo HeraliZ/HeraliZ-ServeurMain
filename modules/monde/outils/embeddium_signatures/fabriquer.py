@@ -60,6 +60,13 @@ C = {
 }
 
 
+# hors du paquet de Sodium
+AUTRES = {
+    "org.embeddedt.embeddium.model.UnwrappableBakedModel": "public interface UnwrappableBakedModel { net.minecraft.client.resources.model.BakedModel embeddium$getInnerModel(net.minecraft.util.RandomSource rand); "
+        "static net.minecraft.client.resources.model.BakedModel unwrapIfPossible(net.minecraft.client.resources.model.BakedModel model, net.minecraft.util.RandomSource rand) { return model; } }",
+}
+
+
 def main(cp):
     sortie = Path(__file__).resolve().parents[4] / "libs/embeddium-0.3.31-signatures.jar"
     tous = " ".join("import %s%s;" % (R, k) for k in C)
@@ -69,6 +76,11 @@ def main(cp):
             f = Path(d, "src", *(R + k).split(".")).with_suffix(".java")
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text("package %s; %s %s\n%s\n" % ((R + k).rsplit(".", 1)[0], MC, tous, t), encoding="utf8")
+            fichiers.append(str(f))
+        for k, t in AUTRES.items():
+            f = Path(d, "src", *k.split(".")).with_suffix(".java")
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text("package %s; %s\n" % (k.rsplit(".", 1)[0], t), encoding="utf8")
             fichiers.append(str(f))
         subprocess.run(["javac", "-proc:none", "-nowarn", "--release", "17", "-d", d + "/cls", "-cp", cp, *fichiers], check=True)
         with zipfile.ZipFile(sortie, "w", zipfile.ZIP_DEFLATED) as z:

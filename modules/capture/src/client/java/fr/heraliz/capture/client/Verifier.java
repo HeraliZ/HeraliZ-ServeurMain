@@ -15,15 +15,22 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.TimeSource;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
+import org.joml.Matrix4f;
 
 /**
- * Étape « verifier » (26/12) : {@code {"verifier": "ville_3", "secondes": 4, "avant": ["caches"], "tourner": true}} : pendant ce temps, chaque image est dessinée avec ces
- * interrupteurs de {@link Cacher}, puis sans, au même instant, et les deux sont comparées point par point. « tourner » : dans une direction au hasard à chaque image. Le
- * script continue : on peut faire courir le joueur, casser un mur, ouvrir une porte. Une ligne à la fin : images comparées, images différentes, points différents, et
- * combien de morceaux de carte étaient laissés de côté. Les premières images différentes sont gardées, avec celle d'avant.
+ * Étape « verifier » (26/12) : {@code {"verifier": "ville_3", "secondes": 4, "avant": ["caches"], "tourner": true}} : pendant ce temps, chaque image est dessinée deux fois
+ * au même instant, avec ces interrupteurs de {@link Cacher} et sans, tantôt l'une d'abord, tantôt l'autre, et comparée point par point. « tourner » : dans une direction au
+ * hasard à chaque image. Le script continue : on peut faire courir le joueur, casser un mur, ouvrir une porte.
+ * <p>
+ * Deux dessins ne se comparent que si rien d'autre n'a changé entre eux : même caméra (le deuxième reprend celle du premier : des mods la font avancer au temps réel, même
+ * à l'arrêt), même carte (un morceau redessiné entre les deux : « carte en mouvement »), et une scène qui se redessine à l'identique une troisième fois (sinon « scène en
+ * mouvement »). Ces images-là sont comptées à part : elles ne prouvent rien, dans un sens ni dans l'autre.
  */
 public final class Verifier {
     private static final int GARDEES = 4;
@@ -33,8 +40,16 @@ public final class Verifier {
     private static boolean tourner, branche;
     private static Consumer<String> journal;
     private static long fin;
-    private static int images, utiles, differentes, points, pire, bruit, ecartes;
+    private static int images, utiles, apres, differentes, points, pire, scene, carte, ecartes, plus;
     private static final Random HASARD = new Random(26);
+
+    /** Dessin en cours : 0 aucun, 1 la caméra est notée, 2 la caméra notée est imposée. */
+    private static int dessin;
+    private static float lacet, tangage, roulis;
+    private static final double[] CHAMPS = new double[2];
+    private static final Matrix4f PROJECTION = new Matrix4f(), VUE = new Matrix4f();
+    private static Vec3 place = Vec3.ZERO;
+    private static double derive, deriveApres;
 
     private Verifier() {}
 
@@ -45,30 +60,86 @@ public final class Verifier {
         tourner = auHasard;
         journal = leJournal;
         fin = System.nanoTime() + secondes * 1_000_000_000L;
-        images = utiles = differentes = points = pire = bruit = ecartes = 0;
+        images = utiles = apres = differentes = points = pire = scene = carte = ecartes = plus = 0;
+        derive = deriveApres = 0;
         if (!branche) {
             branche = true;
             MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, Verifier::image);
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, Verifier::angles);
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, Verifier::champ);
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, Verifier::apresLeCiel);
         }
     }
 
     private static void dire() {
-        journal.accept(String.format(Locale.ROOT, "verification %s : %d images comparees, %d avec des morceaux caches (%.1f en moyenne) ; DIFFERENTES %d, points %d, ecart %d ; bruit %d", nom, images, utiles,
-                utiles == 0 ? 0.0 : (double) ecartes / utiles, differentes, points, pire, bruit));
+        journal.accept(String.format(Locale.ROOT, "verification %s : %d images comparees, dont %d avec des morceaux caches (%.1f en moyenne, %d au plus), %d ou la carte venait de changer ; DIFFERENTES %d, points %d, ecart %d ; "
+                + "sans valeur : %d scene en mouvement, %d carte en mouvement ; camera imposee de %.4f, reste %.6f", nom, images, utiles, utiles == 0 ? 0.0 : (double) ecartes / utiles, plus, apres, differentes, points, pire,
+                scene, carte, derive, deriveApres));
         nom = null;
     }
 
-    private static NativeImage dessiner(Minecraft mc, float partiel, List<String> interrupteurs) {
+    // ------------------------------------------------------------------------------------------------------------ même caméra
+
+    private static void angles(ViewportEvent.ComputeCameraAngles e) {
+        if (dessin == 1) {
+            lacet = e.getYaw();
+            tangage = e.getPitch();
+            roulis = e.getRoll();
+        } else if (dessin == 2) {
+            derive = Math.max(derive, Math.abs(e.getYaw() - lacet) + Math.abs(e.getPitch() - tangage) + Math.abs(e.getRoll() - roulis));
+            e.setYaw(lacet);
+            e.setPitch(tangage);
+            e.setRoll(roulis);
+        }
+    }
+
+    private static void champ(ViewportEvent.ComputeFov e) {
+        int i = e.usedConfiguredFov() ? 1 : 0;
+        if (dessin == 1) {
+            CHAMPS[i] = e.getFOV();
+        } else if (dessin == 2) {
+            derive = Math.max(derive, Math.abs(e.getFOV() - CHAMPS[i]));
+            e.setFOV(CHAMPS[i]);
+        }
+    }
+
+    /** Ce que les deux événements ne rattrapent pas (caméra déplacée autrement) est au moins dit dans la ligne de fin. */
+    private static void apresLeCiel(RenderLevelStageEvent e) {
+        if (dessin == 0 || e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+        Matrix4f p = RenderSystem.getProjectionMatrix(), v = e.getPoseStack().last().pose();
+        if (dessin == 1) {
+            PROJECTION.set(p);
+            VUE.set(v);
+            place = e.getCamera().getPosition();
+        } else {
+            deriveApres = Math.max(deriveApres, Math.max(ecart(PROJECTION, p), ecart(VUE, v)) + e.getCamera().getPosition().distanceTo(place));
+        }
+    }
+
+    private static double ecart(Matrix4f a, Matrix4f b) {
+        double d = 0;
+        for (int c = 0; c < 4; c++) for (int l = 0; l < 4; l++) d = Math.max(d, Math.abs(a.get(c, l) - b.get(c, l)));
+        return d;
+    }
+
+    // --------------------------------------------------------------------------------------------------------------- dessins
+
+    private static NativeImage dessiner(Minecraft mc, float partiel, List<String> interrupteurs, int etape) {
         Cacher.bascules(interrupteurs);
         mc.getMainRenderTarget().bindWrite(true);
         RenderSystem.viewport(0, 0, mc.getWindow().getWidth(), mc.getWindow().getHeight());
-        mc.gameRenderer.renderLevel(partiel, Util.getNanos(), new PoseStack());
+        dessin = etape;
+        try {
+            mc.gameRenderer.renderLevel(partiel, Util.getNanos(), new PoseStack());
+        } finally {
+            dessin = 0;
+        }
         return Screenshot.takeScreenshot(mc.getMainRenderTarget());
     }
 
-    private static int caches() {
+    static int caches(String methode) {
         try {
-            return (int) Class.forName("fr.heralisz.utils.ambiance.Caches").getMethod("ecartes").invoke(null);
+            return (int) Class.forName("fr.heralisz.utils.ambiance.Caches").getMethod(methode).invoke(null);
         } catch (ReflectiveOperationException | LinkageError ex) {
             return 0;
         }
@@ -94,29 +165,42 @@ public final class Verifier {
         long maintenant = Util.getNanos();
         Comparer.arreter(Blaze3D.getTime());
         Util.timeSource = () -> maintenant;
-        try (NativeImage a = dessiner(mc, e.renderTickTime, avant); NativeImage b = dessiner(mc, e.renderTickTime, List.of())) {
-            int c = caches();
-            images++;
-            if (c > 0) utiles++;
-            ecartes += c;
-            int d = compter(a, b);
-            if (d > 0) {
-                try (NativeImage encore = dessiner(mc, e.renderTickTime, avant)) {   // ce qui bouge tout seul ne compte pas
-                    int s = compter(a, encore);
-                    if (s >= d) {
-                        bruit++;
+        // une fois sur deux, l'image d'aujourd'hui d'abord : un morceau de carte qui vient de changer arrive dans le premier dessin, c'est là qu'un mur cassé doit déjà laisser voir
+        boolean neufDabord = HASARD.nextBoolean();
+        List<String> un = neufDabord ? List.of() : avant, deux = neufDabord ? avant : List.of();
+        try {
+            int c0 = caches("changements");
+            try (NativeImage a = dessiner(mc, e.renderTickTime, un, 1)) {
+                int c1 = caches("changements"), n = neufDabord ? caches("ecartes") : 0;
+                try (NativeImage b = dessiner(mc, e.renderTickTime, deux, 2)) {
+                    if (!neufDabord) n = caches("ecartes");
+                    if (caches("changements") != c1) {
+                        carte++;
                         return;
                     }
-                }
-                differentes++;
-                points += d;
-                if (differentes <= GARDEES) {
-                    File dossier = new File(mc.gameDirectory, "screenshots");
-                    dossier.mkdirs();
-                    String n = "verifier_" + nom + "_" + differentes;
-                    a.writeToFile(new File(dossier, n + "_avant.png"));
-                    b.writeToFile(new File(dossier, n + ".png"));
-                    journal.accept(String.format(Locale.ROOT, "DIFFERENTE %s : %d points, %d morceaux caches, oeil %.3f %.3f %.3f, regard %.1f %.1f", n, d, c, j.getX(), j.getEyeY(), j.getZ(), j.getYRot(), j.getXRot()));
+                    int d = compter(a, b, false);
+                    if (d > 0) {
+                        try (NativeImage encore = dessiner(mc, e.renderTickTime, un, 2)) {
+                            if (caches("changements") != c1) {
+                                carte++;
+                                return;
+                            }
+                            // image d'aujourd'hui d'abord et différente une seule fois : c'est justement l'erreur cherchée, sauf si rien n'était ou ne venait d'être caché
+                            if (compter(a, encore, false) > 0 && !(neufDabord && c1 != c0)) {
+                                scene++;
+                                return;
+                            }
+                        }
+                        compter(a, b, true);
+                        differentes++;
+                        points += d;
+                        garder(mc, j, neufDabord ? b : a, neufDabord ? a : b, d, n);
+                    }
+                    images++;
+                    if (c1 != c0) apres++;
+                    if (n > 0) utiles++;
+                    ecartes += n;
+                    plus = Math.max(plus, n);
                 }
             }
         } catch (IOException | RuntimeException ex) {
@@ -133,7 +217,17 @@ public final class Verifier {
         }
     }
 
-    private static int compter(NativeImage a, NativeImage b) {
+    private static void garder(Minecraft mc, LocalPlayer j, NativeImage ancienne, NativeImage neuve, int d, int n) throws IOException {
+        if (differentes > GARDEES) return;
+        File dossier = new File(mc.gameDirectory, "screenshots");
+        dossier.mkdirs();
+        String f = "verifier_" + nom + "_" + differentes;
+        ancienne.writeToFile(new File(dossier, f + "_avant.png"));
+        neuve.writeToFile(new File(dossier, f + ".png"));
+        journal.accept(String.format(Locale.ROOT, "DIFFERENTE %s : %d points, %d morceaux caches, oeil %.3f %.3f %.3f, regard %.1f %.1f", f, d, n, j.getX(), j.getEyeY(), j.getZ(), j.getYRot(), j.getXRot()));
+    }
+
+    private static int compter(NativeImage a, NativeImage b, boolean retenir) {
         int w = a.getWidth(), h = a.getHeight(), n = 0;
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
@@ -142,7 +236,7 @@ public final class Verifier {
                 int d = Math.max(Math.abs((p & 255) - (q & 255)), Math.max(Math.abs((p >> 8 & 255) - (q >> 8 & 255)), Math.abs((p >> 16 & 255) - (q >> 16 & 255))));
                 if (d == 0) continue;
                 n++;
-                pire = Math.max(pire, d);
+                if (retenir) pire = Math.max(pire, d);
             }
         }
         return n;
