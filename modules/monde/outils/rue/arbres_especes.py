@@ -9,6 +9,8 @@ from pathlib import Path
 import numpy as np
 
 import arbres_textures as T
+import sousbois as SB
+import style_sapins as Y
 from arbres import _tient, clarte, frange, surface, LARGE, PPB, Morceau, _branche, _plans, couper, croix, Couronne, boule, cadre, coeur, eclairer, portrait, tenir, touffe
 from arbres_bois import SOL, anneaux_tronc, branche_libre, cases_tronc, courbe, decouper, ligne, rompu, souche, tube
 from arbres_bois import rond as _rond
@@ -31,7 +33,7 @@ def _planche_palmier():
     return _QP["palmier"]
 
 
-NATURE = ("rocher", "rocher_sable", "rocher_neige", "tronc_couche", "roseau", "arbuste_neige")      # jamais coupés, pas de souche
+NATURE = ("rocher", "rocher_sable", "rocher_neige", "tronc_couche", "roseau", "arbuste_neige", *SB.FOURRES)      # jamais coupés, pas de souche
 PLANCHES = {"palmier": _planche_palmier}
 
 
@@ -56,11 +58,16 @@ def conifere(P, forme, g, niveau=0):
     m.tronc, m.dur = cases_tronc([(axe, ys, rs)], haut_t)
     m.rayon, m.pied = rt, dict(axe=axe, ys=ys, rs=rs, eco=eco, **opt)
     vu = next(i for i, y in enumerate(ys) if y >= min(haut_t, bas + (0.42 if niveau == 0 else 0.10) * (H - bas))) + 1    # plus haut, le tronc est caché par les branches
-    tube(m, P, eco, [axe(y) for y in ys[:vu]], rs[:vu], 7 if niveau == 0 else 4, tour=1.0 if rt < 8 else 2.0, alea=np.random.default_rng(g + 5), **(opt if niveau == 0 else {}))
+    fin_ = [1.0 if y < max(8, bas - 8) or not Y.STYLE["sapin"] else 0.72 - 0.10 * min(1.0, max(0.0, (16.0 - forme["h"]) / 8.0)) for y in ys]      # tronc un peu plus fin dans les branches (dessin seulement : la collision ne change pas)
+    tube(m, P, eco, [axe(y) for y in ys[:vu]], [a * b for a, b in zip(rs[:vu], fin_)], 7 if niveau == 0 else 4, tour=1.0 if rt < 8 else 2.0, alea=np.random.default_rng(g + 5), **(opt if niveau == 0 else {}))
     fin = H - 9.0                                                       # au-dessus : une simple tige, vue entre les étages quand on est à leur hauteur
     zs = np.linspace(ys[vu - 1], fin, max(1, int(math.ceil((fin - ys[vu - 1]) / (31.0 if niveau == 0 else 70.0)))) + 1)
-    tube(m, P, eco, [axe(z) for z in zs], [max(0.7, rt * (1 - (z / H) ** 1.15)) for z in zs], 3, tour=1.0, clair=0.8)
+    tube(m, P, eco, [axe(z) for z in zs], [max(0.7, rt * (1 - (z / H) ** 1.15) * fin_[vu - 1]) for z in zs], 3, tour=1.0, clair=0.8)
     y, k, fl, dep = bas, 0, 17.0, r.uniform(0, 6)
+    sommet = H - fl
+    if Y.STYLE["sapin"]:
+        Y.feuillage(m, P, forme, g, niveau, H, R0, bas, axe, rt)
+        y = H
     while y < H - fl * 0.72:                                            # étages, du bas vers le haut
         t = (y - bas) / (H - bas)
         R = max(5.5, R0 * (1 - t) ** forme.get("cone", 0.86) * (0.94 + 0.06 * math.sin(k * 2.4 + g)) * r.uniform(1 - alea, 1 + alea) * (0.90 if k == 0 else 1))
@@ -165,6 +172,10 @@ def feuillu(P, forme, g, niveau=0):
     if boules:                                                          # une boule au sommet, les autres autour
         w, nb = r1.uniform(0, 6), boules - 1
         cen = [C.c + C.a * (0, 0.42, 0)] + [C.c + C.a * (0.58 * math.cos(w + 2 * math.pi * i / nb), -0.22 + 0.22 * (i % 2), 0.58 * math.sin(w + 2 * math.pi * i / nb)) for i in range(nb)]
+    nouveau = Y.STYLE["feuillu"] and not forme.get("boules")
+    if nouveau and Y.FEUILLUS[Y.STYLE["feuillu"]]["masses"]:
+        masses = Y.centres(C, np.random.default_rng(g + 2000), max(4, int(round(Y.FEUILLUS[Y.STYLE["feuillu"]]["masses"] * min(1.0, axes.mean() / 3.6)))))
+        cen, dehors = masses, [q - C.c for q in masses]
     if niveau == 0:
         for z, (fo, rf, tige) in enumerate(haut):                       # charpentières : de chaque tige vers des masses bien réparties autour d'elle
             miens = [i for i in range(len(cen)) if min(range(len(haut)), key=lambda k: np.linalg.norm((cen[i] - haut[k][0]) * (1, 0.4, 1))) == z] or list(range(len(cen)))
@@ -177,7 +188,7 @@ def feuillu(P, forme, g, niveau=0):
                     lot.append(i)
                     angles.append(w)
             for k, i in enumerate(lot):
-                fin = C.c + (cen[i] - C.c) * (0.30 if k == 0 else 0.62)      # la branche s'arrête dans le cœur, où on ne la voit plus
+                fin = C.c + (cen[i] - C.c) * ((0.30 if k == 0 else 0.62) if not nouveau else 0.80)      # la branche s'arrête dans le cœur, où on ne la voit plus
                 dep = tige[0](tige[1][-1] - 7) if k == 0 else tige[0](tige[1][-1] * r.uniform(0.74, 0.98))
                 r0 = rf * (1.03 if k == 0 else 0.64)
                 tire = (fin - dep) * np.array([0.22, 0.60, 0.22]) + np.array([0, 4, 0]) if k else (fin - dep) * 0.5
@@ -199,8 +210,13 @@ def feuillu(P, forme, g, niveau=0):
             a = r.uniform(0, 2 * math.pi)
             branche_libre(m, P, eco2, tige[0](tige[1][-1] * r.uniform(0.45, 0.95)), (math.sin(a), r.uniform(-0.1, 0.5), math.cos(a)), r.uniform(1.6, 2.6) * 16, rf * r.uniform(0.28, 0.42), r, tordu=0.45)
     n0 = len(m.f)
-    if boules:
-        for q in cen:
+    if nouveau:
+        Y.couronne(m, P, forme, g, niveau, C, cen)
+    elif boules:
+        for q in cen if Y.STYLE["feuillu"] else ():                     # petits arbres : quatre bouquets par boule
+            k = R / 16 * r.uniform(0.92, 1.05) * (1.0 if forme.get("boules") else forme.get("boule_loin", 1.0))
+            SB.ecailles(m, P, r, 4 if niveau == 0 else 2, SB.bouquets(forme["images"]), k * (0.86 if niveau == 0 else 1.10), (q - 8) / 16 + (0, 0.5, 0), (k * 0.62, k * 0.62 * apl, k * 0.62), 1.75, r.uniform(0.94, 1.05), sol=False)
+        for q in () if Y.STYLE["feuillu"] else cen:
             boule(m, P, forme["images"], q, R * r.uniform(0.92, 1.05) * (1.0 if forme.get("boules") else forme.get("boule_loin", 1.0)), r, 3 if niveau == 0 else 2, niveau == 0, r.uniform(0.94, 1.05), apl, 17.6 if niveau == 0 else 46.0)
     else:
         coeur(m, P, forme["plein"], C, np.random.default_rng(g + 2), kc + (0.01 if niveau else 0.0), 35.0 if niveau == 0 else 80.0, forme.get("teinte_coeur", 0.74) if niveau == 0 else max(0.86, forme.get("teinte_coeur", 0)),
@@ -261,6 +277,11 @@ def _rideaux(m, P, forme, r, niveau):
         m.touffes += 1
 
 
+def _neuf():
+    """Nouveau feuillage des feuillus (26/12) ; faux : celui du 24/12, pour comparer."""
+    return Y.STYLE["feuillu"]
+
+
 def colonne(P, forme, g, niveau=0):
     """Cyprès : une flamme de feuillage serré, opaque, dont les arêtes portent des bandes découpées. h, r ; nu : tronc visible au pied ; rt."""
     r = np.random.default_rng(g)
@@ -286,8 +307,19 @@ def colonne(P, forme, g, niveau=0):
     for i in range(nz):
         for j in range(n):
             q = [an[i + 1][j], an[i][j], an[i][(j + 1) % n], an[i + 1][(j + 1) % n]]
-            m.feuille(q, [(x, y), (x, y + Hi), (x + L, y + Hi), (x + L, y)], r.uniform(0.80, 0.90), opaque=0.97, deux=False)
-    for i in range(nz):                                                 # bandes découpées le long des arêtes
+            m.feuille(q, [(x, y), (x, y + Hi), (x + L, y + Hi), (x + L, y)], r.uniform(0.80, 0.90) * (1.06 if _neuf() else 1.0), opaque=0.97, deux=False)
+    for i in range(nz) if _neuf() else ():                    # plumets dressés, en quinconce, qui s'écartent un peu du cœur
+        for j in range(n if niveau == 0 else 3):
+            u, w = min(0.97, (i + 0.25 + 0.5 * ((j * 0.618) % 1.0)) / nz), dep + 2 * math.pi * (j + 0.5 * (i % 2)) / (n if niveau == 0 else 3) + r.uniform(-0.25, 0.25)
+            d, c = np.array([math.sin(w), 0, math.cos(w)]), np.array([math.cos(w), 0, -math.sin(w)])
+            Xp, Yp, Ap, Bp = P.lieux["cypres_b"]
+            h, l = min(46.0 if niveau == 0 else 90.0, (H - y0) / nz * 1.75), (0.50 + 0.55 * profil(u) / R) * R * (0.80 if niveau == 0 else 1.10)
+            o = axe(y0 + (H - y0) * u - h * 0.42) + d * profil(max(0.03, u - 0.06)) * r.uniform(0.72, 0.90)
+            o[1] = max(o[1], y0 * 0.6)
+            s = axe(o[1] + h) + d * (profil(min(1.0, u + 0.05)) * r.uniform(0.96, 1.14) + 1.5)
+            e = 1 if r.random() < 0.5 else -1
+            m.feuille([s - c * l * 0.86, o - c * l, o + c * l, s + c * l * 0.86], [(Xp + Ap * (e < 0), Yp), (Xp + Ap * (e < 0), Yp + Bp), (Xp + Ap * (e > 0), Yp + Bp), (Xp + Ap * (e > 0), Yp)], np.array([[1.08], [0.78], [0.78], [1.08]]) * r.uniform(0.92, 1.06) * np.ones((4, 3)), envers=0.95, opaque=0.4)
+    for i in () if _neuf() else range(nz):                   # bandes découpées le long des arêtes
         for j in range(n):
             if niveau and (i + j) % 2:
                 continue
@@ -455,8 +487,9 @@ def buisson(P, forme, g, niveau=0):
     """Boules de feuilles posées au sol. masses : [(x, y, z, rayon, hauteur)] en blocs ; images ; tiges (petites, au pied), haut_tiges, vers (leur sens), ecorce."""
     r = np.random.default_rng(g)
     m = Morceau()
-    for x, y, z, R, h in forme["masses"]:
-        boule(m, P, forme["images"], np.array([8 + 16 * x, 16 * y, 8 + 16 * z]), R * 16, r, 3 if niveau == 0 else 2, niveau == 0, r.uniform(0.95, 1.05), h / R, 17.6 if niveau == 0 else 46.0)
+    for x, y, z, R, h in forme["masses"]:                                # chaque masse : des bouquets penchés, comme les grands arbres
+        SB.ecailles(m, P, r, (6 if R > 0.8 else 5) if niveau == 0 else 3, SB.bouquets(forme["images"]), R * (0.88 if niveau == 0 else 1.10), (x, y, z), (R * 0.72, h * 0.72, R * 0.72), 1.75, r.uniform(0.95, 1.05),
+                    sol="vers" not in forme)
     if niveau == 0:
         for i in range(forme.get("tiges", 0)):
             a = 2.4 * i + r.uniform(0, 0.8)
@@ -487,8 +520,11 @@ DEMI = 68                                                                # haute
 
 
 def planche():
-    P = Planche("arbres", 1024, 1344)
+    P = Planche("arbres", 1024, 1536)
     P.motif = {}
+    if Y.STYLE["feuillu"]:                                               # images que le nouveau style n'emploie plus
+        sans, poser = {k + s for k in ("chene", "bouleau", "saule", "pin", "tilleul", "platane", "marronnier") for s in ("_demi", "_plein")} | {"tilleul0", "platane0", "marronnier0", "pommier_plein", "pommier_demi", "buisson_plein", "bouleau0", "chene0", "saule0", "pin0", "pommier0", "buisson0", "neige_buisson", "neige0", "neige1", "neige2", "epicea0", "epicea1", "epicea2"}, P.poser
+        P.poser = lambda cle, *a, **k: None if cle in sans else poser(cle, *a, **k)
 
     def ec(cle, L, H, *a, **k):
         t = T.ecorce(L, H, *a, **k) if a else k["image"]
@@ -508,10 +544,13 @@ def planche():
     ec("ecorce_blanchie", 48, 96, 15, (0.80, 0.755, 0.67), (0.50, 0.445, 0.37), (0.93, 0.90, 0.83), cretes=6, long=52)
     ec("ecorce_brulee", 48, 96, 14, (0.20, 0.18, 0.165), (0.06, 0.052, 0.048), (0.46, 0.43, 0.41), cretes=6, long=18, ecailles=0.45)
     ec("ecorce_bouleau", 48, 96, image=T.ecorce_bouleau(48, 96, 11))
-    P.poser("epicea0", T.branche(164, 84, 1, **VERT["epicea"]))
-    P.poser("epicea1", T.branche(164, 84, 2, **VERT["epicea"]))
-    P.poser("neige0", T.branche(164, 84, 4, neige=0.80, **VERT["epicea"]))
-    P.poser("neige1", T.branche(164, 84, 5, neige=0.95, **VERT["epicea"]))
+    if Y.STYLE["sapin"]:
+        Y.poser(P, VERT)
+    else:
+        P.poser("epicea0", T.branche(164, 84, 1, **VERT["epicea"]))
+        P.poser("epicea1", T.branche(164, 84, 2, **VERT["epicea"]))
+        P.poser("neige0", T.branche(164, 84, 4, neige=0.80, **VERT["epicea"]))
+        P.poser("neige1", T.branche(164, 84, 5, neige=0.95, **VERT["epicea"]))
     for k, n in (("chene", 3), ("bouleau", 21), ("hetre", 31)):
         f = dict(chene=dict(feuille=(6.2, 8.2)), bouleau=dict(feuille=(4.4, 5.8), large=0.72, nb=330), hetre=dict(feuille=(5.6, 7.4), large=0.66, nb=300))[k]
         P.poser(k + "0", T.bouquet(112, n, **dict(dict(nb=300), **f), **VERT[k]))
@@ -524,6 +563,8 @@ def planche():
         P.poser(k + "0", T.bouquet(112, n, **f, **(dict(fruits=8) if k == "pommier" else {}), **VERT[k]))
         P.poser(k + "_demi", T.bouquet(112, n + 60, demi=DEMI, **f, **(dict(fruits=8) if k == "pommier" else {}), **VERT[k]))
         P.poser(k + "_plein", T.feuillage_plein(88, n + 1, **dict(f, nb=380), **VERT[k]))
+    if Y.STYLE["feuillu"]:
+        Y.poser_feuillus(P, VERT)
     P.poser("cypres_plein", T.cypres(88, 88, 109, plein=True, **VERT["cypres"]))
     P.poser("cypres0", T.cypres(36, 112, 110, **VERT["cypres"]))
     P.poser("saule0", T.bouquet(112, 41, feuille=(8.0, 11.0), large=0.30, nb=330, **VERT["saule"]))
@@ -532,10 +573,11 @@ def planche():
     P.poser("pin0", T.aiguilles(112, 61, **VERT["pin"]))
     P.poser("pin_demi", T.aiguilles(112, 62, demi=DEMI, **VERT["pin"]))
     P.poser("saule_rideau", T.rideau(62, 138, 42, **VERT["saule"]))
-    P.poser("epicea2", T.branche(84, 58, 3, **VERT["epicea"]))
-    P.poser("neige2", T.branche(84, 58, 6, neige=0.85, **VERT["epicea"]))
-    P.poser("fleche_epicea", T.fleche(30, 62, 5, **VERT["epicea"]))
-    P.poser("fleche_neige", T.fleche(30, 62, 5, neige=0.8, **VERT["epicea"]))
+    if not Y.STYLE["sapin"]:
+        P.poser("epicea2", T.branche(84, 58, 3, **VERT["epicea"]))
+        P.poser("neige2", T.branche(84, 58, 6, neige=0.85, **VERT["epicea"]))
+        P.poser("fleche_epicea", T.fleche(30, 62, 5, **VERT["epicea"]))
+        P.poser("fleche_neige", T.fleche(30, 62, 5, neige=0.8, **VERT["epicea"]))
     P.poser("trou", T.trou(26, 44, 7))
     P.poser("terre_racines", T.terre_racines(96, 91))
     ro = T.roche(96, 121)                                               # rochers : la même roche, nue, moussue, enneigée ; grès
@@ -552,7 +594,9 @@ def planche():
     P.poser("neige_buisson", T.bouquet(112, 130, feuille=(4.6, 6.2), large=0.68, nb=300, neige=0.62, clair=(0.50, 0.55, 0.30), moyen=(0.33, 0.40, 0.21), sombre=(0.17, 0.22, 0.12)))
     for i, (c, f) in enumerate((((0.80, 0.63, 0.42), (0.60, 0.43, 0.26)), ((0.72, 0.52, 0.32), (0.50, 0.33, 0.19)), ((0.88, 0.77, 0.58), (0.70, 0.55, 0.37)), ((0.30, 0.27, 0.25), (0.13, 0.12, 0.11)))):
         P.poser("coupe%d" % i, T.coupe(48, 70 + i, c, f))
+    SB.poser(P)
     P.ranger()
+    P.__dict__.pop("poser", None)
     return P
 
 
@@ -710,6 +754,8 @@ ESPECES = {
     ]),
 }
 
+ESPECES.update({k: (SB.fourre, l) for k, l in SB.FOURRES.items()})        # fourrés du sous-bois (sousbois.py), toujours après les formes déjà livrées
+
 # tons du feuillage, un par arbre (couleurs multipliées par le jeu : jamais plus clair que l'image)
 TONS = {
     "epicea": [(0.96, 0.98, 0.96), (0.84, 0.90, 0.92), (1.00, 0.97, 0.80)], "chene": [(0.96, 0.97, 0.94), (0.85, 0.92, 0.86), (1.00, 0.93, 0.74)],
@@ -721,6 +767,7 @@ TONS = {
     "jeune_bouleau": [(0.97, 0.97, 0.94), (0.88, 0.94, 0.86), (1.00, 0.92, 0.66)], "arbuste": [(0.96, 0.98, 0.94), (0.85, 0.92, 0.84), (1.00, 0.94, 0.76)], "arbuste_penche": [(0.96, 0.98, 0.94), (0.85, 0.92, 0.84), (1.00, 0.94, 0.76)],
     "jeune_tordu": [(0.97, 0.98, 0.95), (0.88, 0.94, 0.88), (1.00, 0.94, 0.78)], "buisson": [(0.96, 0.98, 0.94), (0.85, 0.92, 0.84), (1.00, 0.94, 0.76)],
 }
+TONS.update(SB.TONS)
 TEXTES = {"epicea": ("Épicéa", "Spruce tree", "Ель"), "chene": ("Chêne", "Oak tree", "Дуб"), "bouleau": ("Bouleau", "Birch tree", "Берёза"), "hetre": ("Hêtre", "Beech tree", "Бук"),
           "pin": ("Pin", "Pine tree", "Сосна"), "saule": ("Saule pleureur", "Weeping willow", "Плакучая ива"), "epicea_neige": ("Épicéa enneigé", "Snowy spruce", "Заснеженная ель"),
           "arbre_mort": ("Arbre mort", "Dead tree", "Мёртвое дерево"), "buisson": ("Buisson", "Bush", "Куст"), "tilleul": ("Tilleul", "Linden tree", "Липа"), "platane": ("Platane", "Plane tree", "Платан"),
@@ -729,6 +776,7 @@ TEXTES = {"epicea": ("Épicéa", "Spruce tree", "Ель"), "chene": ("Chêne", "
           "tronc_couche": ("Tronc moussu", "Mossy fallen log", "Замшелое бревно"), "roseau": ("Roseaux", "Reeds", "Камыш"), "arbuste_neige": ("Arbuste sous la neige", "Snow-covered shrub", "Кустик под снегом"),
           "jeune_bouleau": ("Jeune bouleau penché", "Leaning young birch", "Наклонная молодая берёза"), "arbuste": ("Arbuste", "Shrub", "Кустарник"), "arbuste_penche": ("Arbuste retombant", "Drooping shrub", "Свисающий кустарник"),
           "jeune_tordu": ("Jeune arbre tordu", "Twisted young tree", "Искривлённое молодое дерево")}
+TEXTES.update(SB.TEXTES)
 NOMS_FORMES = {                                                         # pièces qui ont un nom à elles
     ("geant", 0): ("Figuier géant : pied", "Giant fig: base", "Гигантский фикус: основание"), ("geant", 1): ("Figuier géant : tronc", "Giant fig: trunk", "Гигантский фикус: ствол"),
     ("geant", 2): ("Figuier géant : tronc aux lianes", "Giant fig: trunk with vines", "Гигантский фикус: ствол с лианами"), ("geant", 3): ("Figuier géant : branches", "Giant fig: branches", "Гигантский фикус: ветви"),
@@ -869,7 +917,7 @@ def _remplir(cle, cases, pres, loin, horizon):
         if pres.get(c) or loin.get(c) or horizon.get(c):
             continue
         a, mieux = np.array(c, float) * 16, None
-        for part, portee in ((pres, LARGE), (loin, 48.0)):
+        for part, portee in ((pres, LARGE), (loin, 48.0), (horizon, 104.0)):
             for d, l in part.items():
                 for f in l if len(l) > 1 else ():
                     e = max((a - f.p.min(0)).max(), (f.p.max(0) - a - 16).max())
@@ -905,7 +953,9 @@ def fabriquer(P, espece, forme, places=None):
     fab, formes = ESPECES[espece]
     q, g, horizon, objet = formes[forme], graine(espece, forme), None, None
     fige, m = cases_figees().get(nom(espece, forme)), eclairer(_pres(P, espece, forme))
-    if fab is conifere:                                                 # un sapin perd très peu de branches, jamais celles de la cime
+    if fab is conifere and Y.STYLE["sapin"]:
+        pass                                                            # rien n'est caché, rien n'est retiré
+    elif fab is conifere:                                               # un sapin perd très peu de branches, jamais celles de la cime
         elaguer(P, m, 0.03, 0.72)
     else:
         elaguer(P, m, q.get("elague"))
@@ -916,6 +966,7 @@ def fabriquer(P, espece, forme, places=None):
         if not q.get("volume") and any(getattr(f, "vers", None) is not None for f in m.f):      # l'image de l'horizon reste celle d'avant ; de loin, une carte par la tranche s'ouvre en éventail, sans lame
             horizon = Morceau()
             horizon.f = [_double(f) for f in m.f]
+            m.genre = [0.0 if f.mat == "bois" else 1.0 for f in m.f]     # tenir a pu couper des faces
             _rentrer(m, getattr(m, "planche", P))
             _rattacher(m, getattr(m, "planche", P))
             m.f = tenir(m.f, _pleines(nom(espece, forme), fige[0]), 17.6)
@@ -960,7 +1011,8 @@ def fabriquer(P, espece, forme, places=None):
         souche(s, Q, d.pop("eco"), "coupe3" if q.get("brule") else COUPES[espece], d.pop("axe"), d.pop("rs"), d.pop("ys"), g + 5, n=7 if fab in (conifere, mort, colonne) else 8 if q.get("rt", 4) > 3.4 else 6, **d)
     cle = nom(espece, forme)
     loin = repartir(k.f, portee=48, dabord=(), seulement=_pleines(cle, toutes), essais=8)
-    loin_ = repartir(tenir(h.f, toutes, 104), portee=104, dabord=toutes, seulement=_pleines(cle, toutes) if fab is geant else toutes, essais=0)
+    pl = _pleines(cle, toutes)
+    loin_ = repartir(tenir(h.f, pl, 104), portee=104, dabord=pl, seulement=pl, essais=0)
     _remplir(cle, toutes, pres, loin, loin_)
     return dict(m=m, pres=pres, loin=loin, horizon=loin_, objet=objet, souche=s, planche=Q, cases=toutes,
                 faces=(len(m.f), len(k.f), len(h.f)))

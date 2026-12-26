@@ -5,8 +5,9 @@ import math
 
 import numpy as np
 
-from arbres import Morceau, boule
+from arbres import Morceau
 from arbres_bois import branche_libre, decouper, rompu, tube
+from sousbois import ecailles
 
 FOND = -17.0                                                           # bas des rochers, un bloc sous la surface : ils sont pris dans le sol, même en pente
 
@@ -211,7 +212,7 @@ def arbuste_neige(P, forme, g, niveau=0):
     r = np.random.default_rng(g)
     m = Morceau()
     for x, y, z, R, h in forme["masses"]:
-        boule(m, P, forme["images"], np.array([8 + 16 * x, 16 * y, 8 + 16 * z]), R * 16, r, 3 if niveau == 0 else 2, niveau == 0, r.uniform(0.95, 1.05), h / R, 17.6 if niveau == 0 else 46.0)
+        ecailles(m, P, r, 6 if niveau == 0 else 3, "genevrier_b", R * (0.88 if niveau == 0 else 1.10), (x, y, z), (R * 0.72, h * 0.72, R * 0.72), 1.6, r.uniform(0.95, 1.05))
     l, h = forme["congere"][0] * 16, forme["congere"][1] * 16
     x, y, L, H = P.lieux["roche_neige"]
     n = 8 if niveau == 0 else 4

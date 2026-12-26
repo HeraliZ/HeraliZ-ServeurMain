@@ -1,8 +1,7 @@
-"""Essais de style des sapins (24/12, demande du propriétaire) : trois façons de faire un épicéa, choisies par STYLE['sapin'] = A, B ou C ; rien ici n'est dans le mod.
+"""Feuillage des sapins et des feuillus (26/12, choisi en images par le propriétaire). STYLE["sapin"] : A, rameaux pendants, pour les jeunes et les moyens ; C, vieux sapin de montagne,
+peu de branches, longues, avec un rideau de brins ; D, le mélange posé dans le mod (A jusqu'à 17 blocs, C au-delà). STYLE["feuillu"] : A, des masses de feuilles au bout de vraies branches.
 
-A « rameaux pendants » : branches en spirale, chacune à sa hauteur, arquées ; des brins souples pendent de chaque côté.
-B « touffu » : un cœur sombre et beaucoup de petites branches courtes, serrées, qui se recouvrent.
-C « vieux sapin de montagne » : peu de branches, longues, tombantes, le bout relevé, avec un rideau de brins dessous ; on voit le ciel et le tronc."""
+Ce qui coûte : le nombre de cartes que l'œil traverse quand on est dans l'arbre, trous compris. Avant d'en ajouter, mesurer (ci_foret : au moins 40 % de mieux que les arbres en blocs)."""
 import math
 import os
 
@@ -11,7 +10,7 @@ import numpy as np
 from arbres_textures import SUR, Dessin
 from palmes_textures import bruit
 
-STYLE = {"sapin": os.environ.get("HZ_SAPIN") or None, "feuillu": os.environ.get("HZ_FEUILLU") or None}
+STYLE = {"sapin": os.environ.get("HZ_SAPIN", "D"), "feuillu": os.environ.get("HZ_FEUILLU", "A")}      # style posé dans le mod ; les variables d'environnement servent à comparer
 
 
 # ------------------------------------------------------------------------------------------------ images
@@ -376,7 +375,7 @@ def poser(P, verts):
 
 
 # ================================================================================================ feuillus
-def paquet(N, g, C, nb=46, feuille=(3.6, 5.0), large=0.80, creux=0.10, trous=0.26, bois=(0.34, 0.26, 0.19), grappes=13):
+def paquet(N, g, C, nb=46, feuille=(3.6, 5.0), large=0.80, creux=0.10, trous=0.26, bois=(0.34, 0.26, 0.19), grappes=13, fruits=0):
     """Un bout de branche feuillu vu de face : des grappes de feuilles séparées par du jour, autour de brindilles ; feuilles larges de quatre à cinq points, lisibles une à une,
     claires vers le haut de chaque grappe."""
     r = np.random.default_rng(g)
@@ -408,6 +407,9 @@ def paquet(N, g, C, nb=46, feuille=(3.6, 5.0), large=0.80, creux=0.10, trous=0.2
     lot.sort(key=lambda z: z[0])
     for i, (z, u, v, a, l, col) in enumerate(lot):
         D.forme(u - math.cos(a) * l * 0.4, v - math.sin(a) * l * 0.4, a, l, l * large, col, 1 + i * 1e-3, pli=0.22, base=0.86, pointe=0.6, rond=0.5)
+    for i in range(fruits):                                              # pommes, dans les grappes
+        x, y, q = centres[int(r.integers(len(centres)))]
+        D.boule(x + r.normal(0, q * 0.5), y + r.normal(0, q * 0.4), 2.3, np.array((0.80, 0.20, 0.10)) * r.uniform(0.85, 1.1), 9.0)
     return boucher(D.finir(seuil=0.42, fond=C[0] * 0.65), C[0] * 0.92, 3, 5)
 
 
@@ -494,7 +496,7 @@ def _sphere(n, r, bas):
 def poser_feuillus(P, verts):
     for k, n, f in (("chene", 3, dict(feuille=(3.8, 5.2), large=0.78)), ("bouleau", 21, dict(feuille=(2.9, 3.9), large=0.86, nb=62)), ("hetre", 31, dict(feuille=(3.6, 4.8), large=0.74)),
                     ("tilleul", 101, dict(feuille=(3.8, 5.0), large=0.95)), ("platane", 103, dict(feuille=(5.0, 6.6), large=0.92, nb=34)), ("marronnier", 105, dict(feuille=(5.2, 7.0), large=0.52, nb=40)),
-                    ("pommier", 107, dict(feuille=(3.4, 4.4), large=0.74)), ("saule", 41, dict(feuille=(4.6, 6.4), large=0.40)), ("pin", 61, dict(feuille=(4.6, 6.2), large=0.22, nb=90))):
+                    ("pommier", 107, dict(feuille=(3.4, 4.4), large=0.74, fruits=4)), ("buisson", 51, dict(feuille=(3.0, 4.1), large=0.70, nb=58)), ("saule", 41, dict(feuille=(4.6, 6.4), large=0.40)), ("pin", 61, dict(feuille=(4.6, 6.2), large=0.22, nb=90))):
         v = verts[k]
         C = [np.array(v[c]) * e for c, e in (("sombre", 1.12), ("moyen", 1.05), ("clair", 1.03))]
         for i in range(2):

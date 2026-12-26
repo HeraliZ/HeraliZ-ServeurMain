@@ -610,7 +610,7 @@ def tenir(faces, cases, portee):
 
 def couper(m):
     """{case: faces} ; les cases du tronc existent toujours (collision) et portent d'abord ce qui est à leur portée. Marge du jeu hors de la case : 1,125 bloc."""
-    r = repartir(m.f, portee=17.6, dabord=m.tronc, essais=16 if len(m.f) < 600 else 2)
+    r = repartir(m.f, portee=17.6, dabord=m.tronc, essais=16 if len(m.f) < 600 else 2, large=LARGE)
     for c in m.tronc:
         r.setdefault(c, [])
     return r

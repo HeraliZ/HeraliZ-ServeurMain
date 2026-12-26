@@ -896,5 +896,22 @@
  "block.heraliz_decors.barque_a_flot_fouille": "Barque à flot (dessin du conteneur)",
  "block.heraliz_decors.passerelle_tablier": "Planches de passerelle",
  "block.heraliz_decors.passerelle_corde": "Cordes de passerelle",
- "block.heraliz_decors.passerelle_poteau": "Poteau d'amarrage de passerelle"
+ "block.heraliz_decors.passerelle_poteau": "Poteau d'amarrage de passerelle",
+ "block.heraliz_decors.arbre_noisetier_1": "Noisetier 1",
+ "block.heraliz_decors.arbre_noisetier_2": "Noisetier 2",
+ "block.heraliz_decors.arbre_ronce_1": "Ronces 1",
+ "block.heraliz_decors.arbre_ronce_2": "Ronces 2",
+ "block.heraliz_decors.arbre_houx_1": "Houx 1",
+ "block.heraliz_decors.arbre_houx_2": "Houx 2",
+ "block.heraliz_decors.arbre_jeune_sapin_1": "Jeunes sapins 1",
+ "block.heraliz_decors.arbre_jeune_sapin_2": "Jeunes sapins 2",
+ "block.heraliz_decors.arbre_fougere_1": "Grandes fougères 1",
+ "block.heraliz_decors.arbre_fougere_2": "Grandes fougères 2",
+ "block.heraliz_decors.arbre_haie_1": "Haie sauvage 1",
+ "block.heraliz_decors.arbre_haie_2": "Haie sauvage 2",
+ "block.heraliz_decors.arbre_jeune_sapin_neige_1": "Jeunes sapins enneigés 1",
+ "block.heraliz_decors.arbre_jeune_sapin_neige_2": "Jeunes sapins enneigés 2",
+ "block.heraliz_decors.arbre_fourre_neige_1": "Fourré enneigé 1",
+ "block.heraliz_decors.arbre_fourre_sec_1": "Fourré sec 1",
+ "block.heraliz_decors.arbre_fourre_sec_2": "Fourré sec 2"
 }

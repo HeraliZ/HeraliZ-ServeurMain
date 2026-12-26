@@ -896,5 +896,22 @@
  "block.heraliz_decors.barque_a_flot_fouille": "Moored Boat (container model)",
  "block.heraliz_decors.passerelle_tablier": "Rope bridge planks",
  "block.heraliz_decors.passerelle_corde": "Rope bridge ropes",
- "block.heraliz_decors.passerelle_poteau": "Rope bridge anchor post"
+ "block.heraliz_decors.passerelle_poteau": "Rope bridge anchor post",
+ "block.heraliz_decors.arbre_noisetier_1": "Hazel thicket 1",
+ "block.heraliz_decors.arbre_noisetier_2": "Hazel thicket 2",
+ "block.heraliz_decors.arbre_ronce_1": "Brambles 1",
+ "block.heraliz_decors.arbre_ronce_2": "Brambles 2",
+ "block.heraliz_decors.arbre_houx_1": "Holly 1",
+ "block.heraliz_decors.arbre_houx_2": "Holly 2",
+ "block.heraliz_decors.arbre_jeune_sapin_1": "Young spruces 1",
+ "block.heraliz_decors.arbre_jeune_sapin_2": "Young spruces 2",
+ "block.heraliz_decors.arbre_fougere_1": "Tall ferns 1",
+ "block.heraliz_decors.arbre_fougere_2": "Tall ferns 2",
+ "block.heraliz_decors.arbre_haie_1": "Wild hedge 1",
+ "block.heraliz_decors.arbre_haie_2": "Wild hedge 2",
+ "block.heraliz_decors.arbre_jeune_sapin_neige_1": "Snowy young spruces 1",
+ "block.heraliz_decors.arbre_jeune_sapin_neige_2": "Snowy young spruces 2",
+ "block.heraliz_decors.arbre_fourre_neige_1": "Snowy thicket 1",
+ "block.heraliz_decors.arbre_fourre_sec_1": "Dry thicket 1",
+ "block.heraliz_decors.arbre_fourre_sec_2": "Dry thicket 2"
 }

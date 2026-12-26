@@ -898,5 +898,22 @@
  "block.heraliz_decors.passerelle_corde": "Канаты подвесного моста",
  "block.heraliz_decors.passerelle_poteau": "Опорный столб подвесного моста",
  "axis": "y",
- "texture": "#m"
+ "texture": "#m",
+ "block.heraliz_decors.arbre_noisetier_1": "Заросли орешника 1",
+ "block.heraliz_decors.arbre_noisetier_2": "Заросли орешника 2",
+ "block.heraliz_decors.arbre_ronce_1": "Заросли ежевики 1",
+ "block.heraliz_decors.arbre_ronce_2": "Заросли ежевики 2",
+ "block.heraliz_decors.arbre_houx_1": "Падуб 1",
+ "block.heraliz_decors.arbre_houx_2": "Падуб 2",
+ "block.heraliz_decors.arbre_jeune_sapin_1": "Молодой ельник 1",
+ "block.heraliz_decors.arbre_jeune_sapin_2": "Молодой ельник 2",
+ "block.heraliz_decors.arbre_fougere_1": "Высокий папоротник 1",
+ "block.heraliz_decors.arbre_fougere_2": "Высокий папоротник 2",
+ "block.heraliz_decors.arbre_haie_1": "Дикая изгородь 1",
+ "block.heraliz_decors.arbre_haie_2": "Дикая изгородь 2",
+ "block.heraliz_decors.arbre_jeune_sapin_neige_1": "Молодой ельник в снегу 1",
+ "block.heraliz_decors.arbre_jeune_sapin_neige_2": "Молодой ельник в снегу 2",
+ "block.heraliz_decors.arbre_fourre_neige_1": "Заснеженные заросли 1",
+ "block.heraliz_decors.arbre_fourre_sec_1": "Сухие заросли 1",
+ "block.heraliz_decors.arbre_fourre_sec_2": "Сухие заросли 2"
 }

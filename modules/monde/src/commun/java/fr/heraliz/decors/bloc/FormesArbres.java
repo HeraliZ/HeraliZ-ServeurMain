@@ -33,6 +33,15 @@ public final class FormesArbres {
     private static final int[] TONS_ROSEAU = {0xFFFFFF, 0xEBF7E0, 0xFFF0CC};
     private static final int[] TONS_ARBUSTE_NEIGE = {0xFFFFFF};
     private static final int[] TONS_BUISSON = {0xF5FAF0, 0xD9EBD6, 0xFFF0C2};
+    private static final int[] TONS_NOISETIER = {0xF7FAF2, 0xDEEDDB, 0xFFF0C7};
+    private static final int[] TONS_RONCE = {0xF7FAF5, 0xE0EDE0, 0xFFEBCC};
+    private static final int[] TONS_HOUX = {0xFFFFFF, 0xE6F2F0};
+    private static final int[] TONS_JEUNE_SAPIN = {0xF5FAF5, 0xD9E8EB, 0xFFF7D1};
+    private static final int[] TONS_FOUGERE = {0xF7FAF2, 0xE0F0DB, 0xFFE6AD};
+    private static final int[] TONS_HAIE = {0xF7FAF2, 0xE0EDDE, 0xFFF0CC};
+    private static final int[] TONS_JEUNE_SAPIN_NEIGE = {0xFFFFFF, 0xEDF2FF};
+    private static final int[] TONS_FOURRE_NEIGE = {0xFFFFFF, 0xF0F5FF};
+    private static final int[] TONS_FOURRE_SEC = {0xFFFFFF, 0xEBEBE0, 0xFFF2DB};
 
     public static final Forme[] TOUTES = {
             new Forme("epicea_1", "epicea", Taille.GRAND, 16, 14, "arbre_souche_epicea_1",
@@ -669,6 +678,40 @@ public final class FormesArbres {
             new Forme("buisson_4", "buisson", Taille.BUISSON, 2, 1, "",
                     "0,0,0;1,0,-1;-1,0,0;1,0,1", TONS_BUISSON),
             new Forme("buisson_5", "buisson", Taille.BUISSON, 2, 1, "",
-                    "0,0,0", TONS_BUISSON)
+                    "0,0,0", TONS_BUISSON),
+            new Forme("noisetier_1", "noisetier", Taille.BUISSON, 3, 1, "",
+                    "0,0,0;1,0,0;-1,1,-1;0,1,-1;0,1,0;0,1,1", TONS_NOISETIER),
+            new Forme("noisetier_2", "noisetier", Taille.BUISSON, 3, 1, "",
+                    "0,0,0;0,1,0", TONS_NOISETIER),
+            new Forme("ronce_1", "ronce", Taille.BUISSON, 2, 1, "",
+                    "0,0,0;-1,0,0;1,0,0;0,1,-1;0,1,1", TONS_RONCE),
+            new Forme("ronce_2", "ronce", Taille.BUISSON, 2, 1, "",
+                    "0,0,0;0,0,-1;-1,0,0;1,0,0", TONS_RONCE),
+            new Forme("houx_1", "houx", Taille.BUISSON, 3, 1, "",
+                    "0,0,0;0,1,0;0,2,0", TONS_HOUX),
+            new Forme("houx_2", "houx", Taille.BUISSON, 2, 1, "",
+                    "0,0,0;0,1,0", TONS_HOUX),
+            new Forme("jeune_sapin_1", "jeune_sapin", Taille.BUISSON, 3, 1, "",
+                    "0,0,0;0,1,-1;-1,1,0;1,1,1", TONS_JEUNE_SAPIN),
+            new Forme("jeune_sapin_2", "jeune_sapin", Taille.BUISSON, 3, 1, "",
+                    "0,0,0;0,1,0", TONS_JEUNE_SAPIN),
+            new Forme("fougere_1", "fougere", Taille.BUISSON, 3, 1, "",
+                    "0,0,0;1,0,1;0,1,-1;-1,1,0;1,1,0;0,1,1", TONS_FOUGERE),
+            new Forme("fougere_2", "fougere", Taille.BUISSON, 2, 1, "",
+                    "0,0,0;-1,0,-1;0,0,-1;1,0,-1;-1,0,0;1,0,0;0,1,1", TONS_FOUGERE),
+            new Forme("haie_1", "haie", Taille.BUISSON, 3, 1, "",
+                    "0,0,0;1,0,-1;-1,1,0;0,1,0;1,1,0;2,1,0", TONS_HAIE),
+            new Forme("haie_2", "haie", Taille.BUISSON, 2, 1, "",
+                    "0,0,0;1,0,0;-1,1,0;0,1,0", TONS_HAIE),
+            new Forme("jeune_sapin_neige_1", "jeune_sapin_neige", Taille.BUISSON, 3, 1, "",
+                    "0,0,0;-1,1,-1;0,1,0;1,1,0", TONS_JEUNE_SAPIN_NEIGE),
+            new Forme("jeune_sapin_neige_2", "jeune_sapin_neige", Taille.BUISSON, 3, 1, "",
+                    "0,0,0;0,1,0", TONS_JEUNE_SAPIN_NEIGE),
+            new Forme("fourre_neige_1", "fourre_neige", Taille.BUISSON, 3, 1, "",
+                    "0,0,0;1,0,-1;-1,0,0;0,1,-1;0,1,0;0,1,1", TONS_FOURRE_NEIGE),
+            new Forme("fourre_sec_1", "fourre_sec", Taille.BUISSON, 3, 1, "",
+                    "0,0,0;0,0,1;-1,1,0;0,1,0;1,1,0", TONS_FOURRE_SEC),
+            new Forme("fourre_sec_2", "fourre_sec", Taille.BUISSON, 2, 1, "",
+                    "0,0,0;-1,0,0;0,0,1;0,1,0", TONS_FOURRE_SEC)
     };
 }

@@ -130,5 +130,22 @@
  "buisson_2": {"troncs":1,"taille":"buisson","hauteur":2,"cases":[[0,0,0],[-1,0,0]]},
  "buisson_3": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[0,1,0],[0,2,0]]},
  "buisson_4": {"troncs":1,"taille":"buisson","hauteur":2,"cases":[[0,0,0],[1,0,-1],[-1,0,0],[1,0,1]]},
- "buisson_5": {"troncs":1,"taille":"buisson","hauteur":2,"cases":[[0,0,0]]}
+ "buisson_5": {"troncs":1,"taille":"buisson","hauteur":2,"cases":[[0,0,0]]},
+ "noisetier_1": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[1,0,0],[-1,1,-1],[0,1,-1],[0,1,0],[0,1,1]]},
+ "noisetier_2": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[0,1,0]]},
+ "ronce_1": {"troncs":1,"taille":"buisson","hauteur":2,"cases":[[0,0,0],[-1,0,0],[1,0,0],[0,1,-1],[0,1,1]]},
+ "ronce_2": {"troncs":1,"taille":"buisson","hauteur":2,"cases":[[0,0,0],[0,0,-1],[-1,0,0],[1,0,0]]},
+ "houx_1": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[0,1,0],[0,2,0]]},
+ "houx_2": {"troncs":1,"taille":"buisson","hauteur":2,"cases":[[0,0,0],[0,1,0]]},
+ "jeune_sapin_1": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[0,1,-1],[-1,1,0],[1,1,1]]},
+ "jeune_sapin_2": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[0,1,0]]},
+ "fougere_1": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[1,0,1],[0,1,-1],[-1,1,0],[1,1,0],[0,1,1]]},
+ "fougere_2": {"troncs":1,"taille":"buisson","hauteur":2,"cases":[[0,0,0],[-1,0,-1],[0,0,-1],[1,0,-1],[-1,0,0],[1,0,0],[0,1,1]]},
+ "haie_1": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[1,0,-1],[-1,1,0],[0,1,0],[1,1,0],[2,1,0]]},
+ "haie_2": {"troncs":1,"taille":"buisson","hauteur":2,"cases":[[0,0,0],[1,0,0],[-1,1,0],[0,1,0]]},
+ "jeune_sapin_neige_1": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[-1,1,-1],[0,1,0],[1,1,0]]},
+ "jeune_sapin_neige_2": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[0,1,0]]},
+ "fourre_neige_1": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[1,0,-1],[-1,0,0],[0,1,-1],[0,1,0],[0,1,1]]},
+ "fourre_sec_1": {"troncs":1,"taille":"buisson","hauteur":3,"cases":[[0,0,0],[0,0,1],[-1,1,0],[0,1,0],[1,1,0]]},
+ "fourre_sec_2": {"troncs":1,"taille":"buisson","hauteur":2,"cases":[[0,0,0],[-1,0,0],[0,0,1],[0,1,0]]}
 }

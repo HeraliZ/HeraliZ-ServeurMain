@@ -1,0 +1,365 @@
+{
+ "_lisez_moi": [
+  "Un vrai joueur traverse trois fourrés, regarde dehors depuis le milieu, puis tire à travers sur la cible du banc (témoin : rien devant). Écrit par outils/capture/fourres.py."
+ ],
+ "options": {
+  "monde": "plat",
+  "banc": true,
+  "reseau": true,
+  "carte_locale": "outils/capture/parcelles/foret_fourres.zip",
+  "vue": 10,
+  "largeur": 1280
+ },
+ "depart": 200,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 240.00 -58.00 345.00 180 0"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance infinite 4 true"
+  },
+  {
+   "console": "effect give @j minecraft:saturation infinite 4 true"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 215.50 -60.00 334.50 180 0"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 45
+  },
+  {
+   "attendre": 57
+  },
+  {
+   "position": "marche noisetier_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 215.50 -60.00 331.50 180 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "dedans_noisetier_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 240.50 -60.00 334.50 180 0"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 45
+  },
+  {
+   "attendre": 57
+  },
+  {
+   "position": "marche haie_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 240.50 -60.00 331.50 180 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "dedans_haie_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 265.50 -60.00 334.50 180 0"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 45
+  },
+  {
+   "attendre": 57
+  },
+  {
+   "position": "marche fougere_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 265.50 -60.00 331.50 180 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "dedans_fougere_1"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "scoreboard objectives add balles dummy"
+  },
+  {
+   "console": "execute as @e[type=!minecraft:player] at @s run kill @s"
+  },
+  {
+   "case": 0
+  },
+  {
+   "reseau": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "bots cible ping @j 0"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 290.00 -60 326.50 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 290.50 -60.00 336.00 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 140
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "temoin",
+   "tirs": 10,
+   "hauteur": 1.1,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_temoin"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur temoin : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 215.00 -60 326.50 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 215.50 -60.00 336.00 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "noisetier_1",
+   "tirs": 10,
+   "hauteur": 1.1,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_noisetier_1"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur noisetier_1 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 240.00 -60 326.50 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 240.50 -60.00 336.00 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "haie_1",
+   "tirs": 10,
+   "hauteur": 1.1,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_haie_1"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur haie_1 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 265.00 -60 326.50 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 265.50 -60.00 336.00 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "fougere_1",
+   "tirs": 10,
+   "hauteur": 1.1,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_fougere_1"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur fougere_1 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  }
+ ]
+}

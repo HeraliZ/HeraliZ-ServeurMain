@@ -1,13 +1,11 @@
 {
  "_lisez_moi": [
-  "Feuillages proposés au propriétaire (26/12) : sapins, neige, chênes et forêts, aujourd'hui puis proposé, aux mêmes endroits de l'île. Écrit par un programme ; images d'essai : maquettes/feuillages_24dec/propose."
+  "Nouveaux feuillages (26/12), choisis en images par le propriétaire : sapins, neige, feuillus, petites espèces et forêts entières, sur la nouvelle île."
  ],
  "options": {
   "vue": 8,
   "largeur": 1600,
-  "carte": "carte-ile",
-  "modeles": "maquettes/feuillages_24dec/propose/assets",
-  "avant_apres": true
+  "carte": "carte-ile"
  },
  "depart": 120,
  "etapes": [
@@ -394,6 +392,174 @@
   },
   {
    "capture": "bouleau_05"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1386.7 73.00 -7.7 340 -18"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1386.7 0 -7.7 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 340 -18"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "regard": [
+    340,
+    -18
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "cypres_14"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1377.8 73.00 -32.1 340 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1377.8 0 -32.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 340 -6"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "regard": [
+    340,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "cypres_40"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1630.4 72.00 -1272.1 340 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1630.4 0 -1272.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 340 -2"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "regard": [
+    340,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "buisson_06"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1610.6 78.00 -1241.1 20 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1610.6 0 -1241.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 20 -2"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "regard": [
+    20,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "arbuste_06"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 608.8 88.00 -442.0 340 -14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 608.8 0 -442.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 340 -14"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "regard": [
+    340,
+    -14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "pommier_08"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1662.6 75.00 -1260.1 20 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1662.6 0 -1260.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 20 -10"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "regard": [
+    20,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tordu_06"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 598.4 99.00 -1064.8 340 -16"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 598.4 0 -1064.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 340 -16"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "regard": [
+    340,
+    -16
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "saule_12"
   },
   {
    "console": "execute in minecraft:overworld run tp @j -595.3 85.00 1188.8 127 -6"
