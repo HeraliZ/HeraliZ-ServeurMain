@@ -160,6 +160,8 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   arbres pour casser les longues lignes de tir (« qu'on se fasse pas tirer dessus à l'autre bout de la map ») : en forêt, jamais une vue libre sur toute la portée.
   Les 17 fourrés (`heraliz_decors:arbre_…`, figés, validés en images le 26/12) sont écrits par `modules/monde/outils/rue/sousbois.py` : ils cachent un joueur, joueurs, zombies et balles les
   traversent ; coût mesuré à part par `ci_foret_fourres.json`.
+- Textures (26/12) : « un très beau modèle avec des textures moches, ça rend moche » ; il refuse le lisse, le gris et le « très Minecraft » (ancien train, premier essai du cargo). Règle : `docs/visuel/REGLE_TEXTURES.md`
+  (image fine, matière vraie cuite, couleurs franches, usure logique, vitres transparentes avec un vrai intérieur derrière). Toujours un échantillon en gros plan validé avant de généraliser.
 - Outils en main : grands à l'écran, tenus à deux mains, sous le panneau de quête (`GestesOutils`, généré par
   `modules/recolte/outils/outils_v2/gestes.py`).
 
