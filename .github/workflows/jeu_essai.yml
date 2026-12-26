@@ -69,9 +69,9 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q numpy pillow
           for p in $PARTIES; do gh run download "$p" --dir "_film/plans/$p"; done
-          gh release download carte-ile --pattern "*.zip" --output _film/ile.zip
-          unzip -q _film/ile.zip 'carte_nouvelle/region/*' -d _film
-          python outils/carte_monde.py _film/carte_nouvelle --echelle 1 --sortie _film/ciel --bordure aucune | tail -2
+          # la vue du ciel de la carte M, un point par bloc : les bunkers y sont cachés (jamais refaite d'ici, ils s'y verraient)
+          gh release download carte-ile --pattern "fond_carte.tar.gz" --output _film/fond.tar.gz
+          mkdir -p _film/ciel && tar -xzf _film/fond.tar.gz -C _film/ciel
 
       - name: Montage
         run: |

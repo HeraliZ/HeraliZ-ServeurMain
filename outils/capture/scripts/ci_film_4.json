@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Film de la nouvelle île (4 sur 4) : vertigny_riviere, barrage, bellerive_arbre, mirage_porte, mirage_caravanserail, radio_roue.",
+  "Film de la nouvelle île (4 sur 4) : foret_chenes, foret_pente, vertigny_riviere, bellerive_arbre, aerodrome, mirage_porte, belcourt_nuit.",
   "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
  ],
  "options": {
@@ -45,6 +45,32 @@
    "attendre": 40
   },
   {
+   "console": "cycle heure 07:40"
+  },
+  {
+   "travelling": "foret_chenes",
+   "secondes": 5,
+   "heure": "07:40",
+   "points": [ [ -615.4, 83.1, 1151.5 ], [ -620.2, 83.8, 1149.9 ], [ -625.2, 84.9, 1149.3 ], [ -630.3, 85.8, 1149.9 ] ],
+   "vers": [ [ -652.2, 88.7, 1147.6 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 07:40"
+  },
+  {
+   "travelling": "foret_pente",
+   "secondes": 5,
+   "heure": "07:40",
+   "points": [ [ -582, 80.9, 1203.3 ], [ -577, 80.1, 1203.9 ], [ -572, 78.7, 1204.3 ], [ -567, 77.6, 1204.7 ] ],
+   "vers": [ [ -545.1, 77.3, 1206.7 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
    "console": "cycle heure 11:00"
   },
   {
@@ -58,19 +84,6 @@
    "pose": 240
   },
   {
-   "console": "cycle heure 14:00"
-  },
-  {
-   "travelling": "barrage",
-   "secondes": 5.5,
-   "heure": "14:00",
-   "points": [ [ 400, 80, -31 ], [ 403, 93, -43 ], [ 408, 108, -52 ] ],
-   "vers": [ [ 438, 84, -86 ], [ 444, 88, -98 ], [ 450, 87, -118 ] ],
-   "taille": [ 1600, 900 ],
-   "vue": 8,
-   "pose": 240
-  },
-  {
    "console": "cycle heure 15:30"
   },
   {
@@ -78,6 +91,19 @@
    "secondes": 6,
    "heure": "15:30",
    "points": [ [ -371, 74.2, 1546, 270, -4.5 ], [ -358, 73.8, 1546, 270, -9 ], [ -345, 74.5, 1546, 270, -12.7 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 09:30"
+  },
+  {
+   "travelling": "aerodrome",
+   "secondes": 5.5,
+   "heure": "09:30",
+   "points": [ [ 157.5, 80.6, -943 ], [ 167, 83, -955.5 ], [ 181, 85.6, -961.5 ] ],
+   "vers": [ [ 188, 79, -926 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8,
    "pose": 240
@@ -96,25 +122,14 @@
    "pose": 240
   },
   {
-   "console": "cycle heure 17:20"
+   "console": "cycle heure 19:05"
   },
   {
-   "travelling": "mirage_caravanserail",
-   "secondes": 5.5,
-   "heure": "17:20",
-   "points": [ [ 1211.5, 78, 140, 180, -4 ], [ 1211.5, 82.5, 141, 180, 7 ], [ 1211.5, 89, 141.4, 180, 20 ] ],
-   "taille": [ 1600, 900 ],
-   "vue": 8,
-   "pose": 240
-  },
-  {
-   "console": "cycle heure 17:30"
-  },
-  {
-   "travelling": "radio_roue",
+   "travelling": "belcourt_nuit",
    "secondes": 6,
-   "heure": "17:30",
-   "points": [ [ 1286, 78.7, 1356.5, 270, -8.4 ], [ 1298, 80, 1356.5, 270, -10 ], [ 1310, 81.8, 1356.5, 270, -11.8 ] ],
+   "heure": [ "19:05", "19:15" ],
+   "points": [ [ -757, 86.4, -949.5 ], [ -775, 83, -946.5 ], [ -793, 80.8, -941 ] ],
+   "vers": [ [ -850, 80, -950 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8,
    "pose": 240

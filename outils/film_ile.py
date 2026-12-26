@@ -8,7 +8,7 @@
         dans les vrais blocs de l'île (Release « carte-ile ») ; à refaire à chaque nouvelle île, avant de tourner
     python outils/film_ile.py trajet                                            le chemin calculé ici est-il celui du jeu (Trajet.java) ?
     python outils/film_ile.py monter <dossier des plans .mp4> <film.mp4> [--mo 29] [--carte <dossier>] [--son]      fondus, nom des lieux, titre et fin ; --mo : poids
-        voulu ; --carte : l'île vue du ciel au début (python outils/carte_monde.py <monde> --echelle 1 --sortie <dossier>). Écrit aussi <film>_haute_qualite.mp4,
+        voulu ; --carte : l'île vue du ciel au début (fond_carte.tar.gz de la Release « carte-ile », bunkers cachés). Écrit aussi <film>_haute_qualite.mp4,
         <film>_planche.jpg (douze images) et, avec --son, <film>_son.mp4 (ambiances fabriquées par outils/film_son.py)
 
 Tournage : envoyer les scripts sur la branche, lancer « Vrai jeu automatique » avec chacun (les plans reviennent dans l'artefact, film/<plan>.mp4), puis une
@@ -34,7 +34,8 @@ IPS, TAILLE = 25, (1600, 900)
 VUE = 8                                  # morceaux de carte vus autour de la caméra, comme les joueurs
 FENETRE = "3200x1800"                    # le jeu dessine deux fois plus grand, chaque image est réduite : bords lisses, feuillages qui ne scintillent pas
 
-# une journée sur l'île : l'aube sur le phare, midi dans les villes et les souterrains, le soir dans le désert et sur la neige, le couchant pour finir
+# une journée sur l'île : l'aube sur le phare, midi dans les villes, le soir dans le désert et sur la neige, le couchant pour finir ; jamais un bunker (secret voulu
+# par le propriétaire, 26/12)
 PLANS = [
     {"nom": "phare", "titre": "Pointe du phare", "son": ["mer", "vent"], "secondes": 7.5, "heure": "05:45",
      "points": [[-1520, 67.8, 1560.5], [-1496, 72.3, 1550.5], [-1475, 83.5, 1540.5]], "vers": [[-1440, 88, 1520], [-1438, 97, 1516], [-1437, 106, 1515]]},
@@ -43,10 +44,18 @@ PLANS = [
      "vers": [[-1112, 140, 1209], [-1109, 140, 1213], [-1095, 140, 1216], [-1078, 141, 1217]]},
     {"nom": "viaduc", "titre": "Viaduc", "son": ["ruisseau", "train"], "secondes": 7.5, "heure": "06:20", "train": [-1161, 114, 0.32],
      "points": [[-1245, 66.5, 28], [-1229, 67, 31.5], [-1215, 68, 42.5], [-1206, 69, 45.5]], "vers": [[-1183, 74, 28]]},
+    {"nom": "foret_chenes", "titre": "Forêt", "son": ["feuilles", "oiseaux"], "secondes": 5, "heure": "07:40",
+     "points": [[-615.4, 83.1, 1151.5], [-620.2, 83.8, 1149.9], [-625.2, 84.9, 1149.3], [-630.3, 85.8, 1149.9]], "vers": [[-652.2, 88.7, 1147.6]]},
+    {"nom": "foret_pente", "titre": "Forêt", "son": ["feuilles", "oiseaux"], "secondes": 5, "heure": "07:40",
+     "points": [[-582, 80.9, 1203.3], [-577, 80.1, 1203.9], [-572, 78.7, 1204.3], [-567, 77.6, 1204.7]], "vers": [[-545.1, 77.3, 1206.7]]},
+    {"nom": "foret_bouleaux", "titre": "Forêt", "son": ["feuilles", "oiseaux"], "secondes": 5, "heure": "07:40",
+     "points": [[1609.3, 73.7, 563.9], [1613.9, 73.4, 561.8], [1618.7, 72.9, 560.4], [1623.7, 72.6, 559.8]], "vers": [[1644.9, 73.5, 553.8]]},
     {"nom": "plateforme", "titre": "Plateforme pétrolière", "son": ["mer", "vent"], "secondes": 6, "heure": "08:30",
      "points": [[-1834, 79, 401], [-1850, 85, 411], [-1869, 91, 415]], "vers": [[-1886, 92, 336]]},
     {"nom": "clairval", "titre": "Clairval", "son": ["vent", "oiseaux"], "secondes": 6, "heure": "10:30",
      "points": [[235, 78, 474, 180, -3], [235.5, 78.6, 457, 180, -6], [234.3, 79.8, 440, 180, -9.7]]},
+    {"nom": "bord_de_route", "titre": "Bord de route", "son": ["vent", "oiseaux"], "secondes": 5, "heure": "10:50",
+     "points": [[173.5, 75.3, 933.5], [178.5, 75.2, 932.3], [184, 75.6, 932]], "vers": [[182.5, 74.4, 944.5]]},
     {"nom": "camping", "titre": "Camping du lac", "son": ["ruisseau", "oiseaux"], "secondes": 5.5, "heure": "11:00",
      "points": [[-18, 72.8, 817], [-25.5, 75.2, 829], [-33, 79.5, 839]], "vers": [[-44, 74, 855], [-49, 73, 862], [-58, 72, 872]]},
     {"nom": "vertigny_riviere", "titre": "Vertigny", "son": ["ruisseau", "oiseaux"], "secondes": 7, "heure": "11:00",
@@ -54,6 +63,8 @@ PLANS = [
      "vers": [[472, 76, 316], [472, 76.5, 314], [471, 78, 305], [470, 81, 280], [467, 86, 255]]},
     {"nom": "vertigny_figuier", "titre": "", "son": ["feuilles", "oiseaux"], "secondes": 5.5, "heure": "11:00",
      "points": [[368, 77, 283.6], [379, 77.6, 284.5], [390, 78.8, 285.8]], "vers": [[425, 90, 290], [425, 93, 290], [425, 97, 290]]},
+    {"nom": "vertigny_passerelle", "titre": "", "son": ["vent", "feuilles"], "secondes": 5, "heure": "11:00",
+     "points": [[429.8, 115.1, 362, 270, 9], [437, 113.7, 362, 270, 6], [446, 111.9, 362, 270, 2]]},
     {"nom": "barrage", "titre": "Barrage", "son": ["chute"], "secondes": 5.5, "heure": "14:00",
      "points": [[400, 80, -31], [403, 93, -43], [408, 108, -52]], "vers": [[438, 84, -86], [444, 88, -98], [450, 87, -118]]},
     {"nom": "bellerive_arbre", "titre": "Bellerive", "son": ["vent"], "secondes": 6, "heure": "15:30",
@@ -64,13 +75,6 @@ PLANS = [
      "points": [[157.5, 80.6, -943], [167, 83, -955.5], [181, 85.6, -961.5]], "vers": [[188, 79, -926]]},
     {"nom": "prison", "titre": "Prison", "son": ["interieur"], "secondes": 6, "heure": "12:00",
      "points": [[1566, 81.8, -1111.5, 90, 5.5], [1550, 81.8, -1111.5, 90, 3], [1536, 81.8, -1111.5, 90, 1]]},
-    {"nom": "pic", "titre": "Bunker du Pic", "son": ["vent", "interieur"], "secondes": 5, "heure": "13:00", "pose": 200,
-     "commandes": ["data merge block 309 132 -586 {state:3b,bunkerJusqua:9999999999999L}"],
-     "points": [[343, 138.1, -584.4, 90, 6.5], [331, 135.4, -585, 90, 2], [316, 134.1, -585, 90, 0]]},
-    {"nom": "pic_dedans", "titre": "", "son": ["interieur"], "secondes": 4, "heure": "13:00",
-     "points": [[303, 133.9, -585, 90, -1], [297, 133.9, -585, 90, -3], [290, 134.7, -585, 90, -6]]},
-    {"nom": "archives", "titre": "Bunker des Bois", "son": ["interieur"], "secondes": 6, "heure": "12:00",
-     "points": [[-343, 92.5, 205.5, 90, 7], [-348.5, 92.4, 205.5, 82, 9], [-354.2, 92.2, 205.5, 91, 9]]},
     {"nom": "labo", "titre": "Labo sous-marin", "son": ["sous_eau"], "secondes": 6.5, "heure": "12:00", "luminosite": 1,
      "points": [[1886, 46, 1773], [1870, 43, 1762], [1857, 40.4, 1747]], "vers": [[1838, 33, 1724]]},
     {"nom": "arctique", "titre": "Arctique", "son": ["neige", "mer"], "secondes": 6, "heure": "10:00",
@@ -84,7 +88,7 @@ PLANS = [
     {"nom": "radio_roue", "titre": "Radio", "son": ["radiation"], "secondes": 6, "heure": "17:30",
      "points": [[1286, 78.7, 1356.5, 270, -8.4], [1298, 80, 1356.5, 270, -10], [1310, 81.8, 1356.5, 270, -11.8]]},
     {"nom": "avion", "titre": "Avion écrasé", "son": ["feuilles", "vent"], "secondes": 7.5, "heure": "18:00",
-     "points": [[-1620.2, 79, 92.6], [-1629.5, 81.3, 81], [-1638, 86, 76], [-1647, 93, 73.6], [-1655, 99, 73.5]],
+     "points": [[-1620.2, 79.2, 92.6], [-1628.8, 82.2, 81.4], [-1638, 86, 76], [-1647, 93, 73.6], [-1655, 99, 73.5]],
      "vers": [[-1640, 81, 72], [-1650, 82, 62], [-1660, 81, 50], [-1670, 80, 36], [-1676, 80, 27]]},
     {"nom": "belcourt_ligne", "titre": "Belcourt", "son": ["neige"], "secondes": 5.5, "heure": "18:00",
      "points": [[-932.5, 101.8, -802.5], [-938.5, 105.3, -790], [-945.5, 110, -776.5]], "vers": [[-964, 113, -752]]},
@@ -268,10 +272,39 @@ class Ile:
         return s[0][s[1][(y & 15) << 8 | (z & 15) << 4 | (x & 15)]] if s else "minecraft:air"
 
 
+def feuillages(chemin, voisins, faits, pres=3.0):
+    """Les arbres et les fourrés débordent de leurs cases : distance de l'œil à leur face la plus proche, et part de l'image couverte par des feuilles à moins de
+    3 blocs. (distance, image, modèle et pied), (part, image)."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+    import changements_film as C
+    proche_, couvre = (99.0, 0, ""), (0.0, 0)
+    pas = np.linspace(0, 1, 5)
+    for nom, vers, *pied in voisins:
+        q = C.tourner(np.concatenate([v[0] for _, v in faits[nom]]), vers) + np.array(pied, float)
+        a = [q[:, 0] + (q[:, 1] - q[:, 0]) * u for u in pas]
+        b = [q[:, 3] + (q[:, 2] - q[:, 3]) * u for u in pas]
+        points = np.concatenate([x + (y - x) * v for x, y in zip(a, b) for v in pas])
+        for k in range(0, len(chemin), 2):
+            d = float(np.sqrt(((points - np.array(chemin[k][:3])) ** 2).sum(1).min()))
+            if d < proche_[0]:
+                proche_ = (d, k, "%s au pied %d %d %d" % (nom, *pied))
+            if d < pres:
+                bouts, av = C.ecran(chemin[k], q)
+                im = Image.new("1", (160, 90))
+                for f, n, z in zip(bouts / 10, av.min(1), np.linalg.norm(q.mean(1) - np.array(chemin[k][:3]), axis=1)):
+                    if n > 0.05 and z < pres:
+                        ImageDraw.Draw(im).polygon([tuple(p) for p in f], fill=1)
+                couvre = max(couvre, (float(np.asarray(im).mean()), k))
+    return proche_, couvre
+
+
 def verifier(archive, voulus, marge=0.45):
-    """Distance de l'œil au bloc le plus proche à chaque image, et part de l'image bouchée par un bloc à moins de 2,5 blocs."""
-    sys.path.insert(0, str(RACINE / "outils"))
-    ile, fautes = Ile(archive), 0
+    """Distance de l'œil au bloc le plus proche à chaque image, et part de l'image bouchée par un bloc à moins de 2,5 blocs ; de même pour les vraies feuilles."""
+    sys.path[:0] = [str(RACINE / "outils"), str(RACINE / "outils/capture")]
+    import changements_film as C
+    ile, fautes, faits = Ile(archive), 0, C.modeles()
+    regions = dict(ile.regions)
     for p in PLANS:
         if voulus and p["nom"] not in voulus:
             continue
@@ -297,10 +330,14 @@ def verifier(archive, voulus, marge=0.45):
         long = sum(math.dist(a[:3], b[:3]) for a, b in zip(chemin, chemin[1:]))
         vite = max(math.dist(a[:3], b[:3]) for a, b in zip(chemin, chemin[1:])) * IPS
         tourne = max(math.hypot(a[LACET] - b[LACET], a[TANGAGE] - b[TANGAGE]) for a, b in zip(chemin, chemin[1:])) * IPS
-        mauvais = pire[0] < marge or bouche[0] > 0.35
+        xs, zs = [int(c[0]) for c in chemin], [int(c[2]) for c in chemin]
+        feuille, couvre = feuillages(chemin, [a for a in C.pieds(ile.z, regions, min(xs) - 18, min(zs) - 18, max(xs) + 18, max(zs) + 18) if a[0] in faits], faits)
+        mauvais = pire[0] < marge or bouche[0] > 0.35 or feuille[0] < marge or couvre[0] > 0.35
         fautes += mauvais
-        print("%s %-22s %5.1f blocs, %4.1f blocs/s et %4.1f °/s au plus ; au plus près : %.2f (image %d, %s) ; bouché à %d %% (image %d)" % (
-            "À REVOIR" if mauvais else "bon     ", p["nom"], long, vite, tourne, pire[0], pire[1] + 1, pire[2] or "rien", 100 * bouche[0], bouche[1] + 1))
+        print("%s %-22s %5.1f blocs, %4.1f blocs/s et %4.1f °/s au plus ; au plus près : %.2f (image %d, %s) ; bouché à %d %% (image %d) ; "
+              "feuillage : %.2f (image %d, %s), couvre %d %% (image %d)" % (
+            "À REVOIR" if mauvais else "bon     ", p["nom"], long, vite, tourne, pire[0], pire[1] + 1, pire[2] or "rien", 100 * bouche[0], bouche[1] + 1,
+            feuille[0], feuille[1] + 1, feuille[2] or "rien", 100 * couvre[0], couvre[1] + 1))
     return 1 if fautes else 0
 
 
@@ -483,7 +520,7 @@ def main():
     m.add_argument("sortie")
     m.add_argument("plans", nargs="*")
     m.add_argument("--mo", type=float, default=29, help="poids voulu")
-    m.add_argument("--carte", help="dossier de carte_monde.py --echelle 1 : ouverture sur l'île vue du ciel")
+    m.add_argument("--carte", help="dossier de fond_carte.tar.gz : ouverture sur l'île vue du ciel")
     m.add_argument("--son", action="store_true", help="en plus, <film>_son.mp4 avec les ambiances de film_son.py")
     m.add_argument("--brouillon", action="store_true", help="petite vidéo vite faite, pour juger l'ordre et les titres")
     a = ap.parse_args()
