@@ -4,7 +4,7 @@
   "Écrit par un programme de l'atelier du 26/12."
  ],
  "options": {
-  "carte": "carte-ile",
+  "carte": "carte-ile", "lot": "ile_24dec",
   "largeur": 1600
  },
  "depart": 120,
