@@ -235,6 +235,8 @@ def zones_de_loot(I, reglages):
             continue
         vus[x, y, z] = n
         q = (I.par.get(p["nom"]) if p["nom"].startswith("bunker_") else None) or I.lieu(x, z)      # un bunker garde tous ses conteneurs : il dépasse de son cercle (26/12, la moitié allait à la campagne)
+        if p["ville"] in PETITES:                                   # une petite scène n'est jamais à une ville : sa marge de 80 blocs mangeait la place des bases (26/12 : 0,6 km²)
+            q = None
         if q is None:                                               # campagne : neuf secteurs, la plage à part
             i, j = I.i(x, z)
             plage = I.mer[max(0, i - 22):i + 23, max(0, j - 22):j + 23].any() and I.s[i, j] < 68
@@ -708,7 +710,7 @@ def arrivees(I, terr, radio, froid, reg, ext):
     lo = np.zeros((COTE // 16, COTE // 16), bool)
     for x, y, z, n, p in I.conteneurs():
         i, j = I.i(x, z)
-        if p["ville"] in PETITES and I.lieu(x, z) is None:         # petite scène : pas une zone de loot pour la borne, mais on ne tombe pas dedans (ZonesLoot.conteneurPres, 24/12)
+        if p["ville"] in PETITES:                                  # petite scène : pas une zone de loot pour la borne, mais on ne tombe pas dedans (ZonesLoot.conteneurPres, 24/12)
             ok &= np.hypot(X - x, Z - z) > LOIN_PETITE + 1
             continue
         lo[i // 16, j // 16] = True
@@ -1121,7 +1123,7 @@ def zones_de_construction(I, S, effets, ext):
         l, _, d, _ = p["taille"]
         if l:
             q = I.lieu(p["x"] + l / 2, p["z"] + d / 2)
-            emprises[q["id"] if q else "decouvertes" if p["ville"] in PETITES else "campagne"].append((p["x"], p["z"], p["x"] + l - 1, p["z"] + d - 1))
+            emprises["decouvertes" if p["ville"] in PETITES else q["id"] if q else "campagne"].append((p["x"], p["z"], p["x"] + l - 1, p["z"] + d - 1))
     rails = [(q[0], q[2]) for q in I.reseau.get("rail", {}).get("points", [])[::4]]
     dur = np.isin(I.occ, (1, 2)) & np.isin(I.T["mat"], REVETUS)
     dur = nd.distance_transform_edt(~dur) <= zc.ROUTE if dur.any() else dur
