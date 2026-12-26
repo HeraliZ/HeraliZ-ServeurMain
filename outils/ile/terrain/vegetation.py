@@ -63,7 +63,8 @@ MODELES = {"chene": ("chene",), "hetre": ("hetre",), "bouleau": ("bouleau",), "p
            # pierres et berges : posées entières (_entiers), jamais coupées ; tant qu'elles ne sont pas dans le mod : les rochers en blocs d'arbres.py, et pas de roseaux
            "buisson_neige": ("arbuste_neige",), "rocher_gris": ("rocher",), "rocher_moussu": ("rocher",), "rocher_sable": ("rocher_sable",), "rocher_neige": ("rocher_neige",), "tronc_feuillu": ("tronc_couche",), "tronc_resineux": ("tronc_couche",),
            "roseau": ("roseau",), "roseau_eau": ("roseau",)}
-INERTES = ("rocher", "roseau", "tronc_couche", "arbuste_neige")          # modèles qui ne sont pas des arbres : jamais dans la liste de la récolte
+FOURRES = ("noisetier", "ronce", "houx", "jeune_sapin", "fougere", "haie", "jeune_sapin_neige", "fourre_neige", "fourre_sec")              # sous-bois (sous_bois.py) : une famille « fourre_… » par espèce, lue dans donnees/fourres.json
+INERTES = ("rocher", "roseau", "tronc_couche", "arbuste_neige") + tuple(FOURRES)          # modèles qui ne sont pas des arbres : jamais dans la liste de la récolte
 
 
 def _livre(nom, bloc=None):
@@ -94,6 +95,13 @@ def modeles():
     """Arbres modelés en 3D : {famille: [(rayon de couronne, faces, [tableau pour chaque quart de tour])]}, du plus petit au plus grand."""
     o = {}; q = _module("_arbres3d")
     if q is None: return o
+    f = ICI.parent / "donnees/fourres.json"                              # fourrés du sous-bois (équipe des arbres, 26/12) : cases vers le nord, tournées comme celles des arbres
+    for d in __import__("json").loads(f.read_text()) if f.exists() else ():
+        if not _livre(d["nom"]): continue
+        B.DEFS.setdefault("heraliz_decors:arbre_" + d["nom"], {"p": {"facing": ["north", "east", "south", "west"], "case": [str(i) for i in range(len(d["cases"]))]}, "lum": 0, "plein": False, "opaque": False, "dur": False, "be": False})      # on les traverse
+        tour = lambda x, z, r: ((x, z), (-z, x), (-x, -z), (z, -x))[r]  # noqa: E731
+        v = [_tableau([(tour(x, z, r)[0], y, tour(x, z, r)[1], "d:arbre_%s[facing=%s,case=%d]" % (d["nom"], ("north", "east", "south", "west")[r], k)) for k, (x, y, z) in enumerate(d["cases"])], ()) for r in range(4)]
+        o.setdefault("fourre_" + d["espece"], []).append((float(d["couronne"]), int(d["faces"][0]), v))
     for nom, especes in MODELES.items():
         l = [(esp, k, d) for esp in especes for k, d in enumerate(q.FICHES.get(esp, ())) if _livre(d["nom"])]
         if especes == ("arbre_mort",):                                    # trois familles : brûlés, blanchis du désert, les autres
@@ -329,6 +337,13 @@ def disposer(T):
     q = np.zeros((N, N), np.uint8); q[P[-1][:, 1], P[-1][:, 0]] = 1; q = nd.maximum_filter(q, 3); pris |= q; pris |= roc; bas |= q
     if "roseau" in F["modeles"]: P.append(_roseaux(T, F, pris, bas, np.concatenate(P)))
     P.append(_troncs(T, F, pris, bas))
+    import sous_bois as SB                                            # bosquets de fourrés entre les arbres : plus de longue ligne de tir en forêt (26/12)
+    ville = np.zeros((N, N), bool); zz, xx = np.ogrid[-O:O, -O:O]
+    for q in PL.ZONES: ville |= (xx - q["x"]) ** 2 + (zz - q["z"]) ** 2 < q["r"] ** 2
+    T["_ville"] = ville; g = np.maximum(np.abs(np.diff(h + n8 / f32(8), axis=0, append=h[-1:] + n8[-1:] / f32(8))), np.abs(np.diff(h + n8 / f32(8), axis=1, append=h[:, -1:] + n8[:, -1:] / f32(8)))).astype(f32)
+    q = np.concatenate(P); pris[q[:, 1], q[:, 0]] = 1; T["_arbres"] = q[q[:, 4] == 0]
+    f = SB.placer(T, F, pris, lambda l, gr: BR.champ(1024, 4.0, l, gr, 3), dvoie, dbat, deau, nd.maximum_filter(g, 3)); del T["_ville"], T["_arbres"]
+    if len(f): P.append(f); pris[f[:, 1], f[:, 0]] = 1
     T["_plantes"], T["_pris"] = np.concatenate(P), pris
     return T["_plantes"]
 

@@ -143,7 +143,7 @@ class Ile:
         for q in self.lieux:
             if q["sorte"] == "zone":
                 continue
-            c = [(p["x"] + p["taille"][0] / 2, p["z"] + p["taille"][2] / 2) for p in self.poses if p["taille"][0] and p["zone"] == q["id"]]
+            c = [(p["x"] + p["taille"][0] / 2, p["z"] + p["taille"][2] / 2) for p in self.poses if p["taille"][0] and p["zone"] == q["id"] and p["ville"] not in PETITES]      # une scène de bord de route avait déplacé le Barrage de 60 blocs (26/12)
             if len(c) >= (4 if q["sorte"] == "hameau" else 1):
                 c = np.array(c)
                 m = np.median(c, 0)

@@ -46,7 +46,7 @@ def combler(T, dire=print, etape="", poses=None, volume=None):
         bati &= ~ouvertures(T, poses, volume)
     h, eau = T["h"], T["eau"]
     remplies = relevees = 0
-    faits = []
+    faits, noye = [], np.zeros(eau.shape, bool)
     M = CUVETTE // 14
     for L in sorted(set(niv[t & ~bati].tolist()), reverse=True):
         graines = t & ~bati & (niv == L)
@@ -65,9 +65,12 @@ def combler(T, dire=print, etape="", poses=None, volume=None):
                 g = g_ == i
                 zz, xx = np.nonzero(g)
                 bord = zz.min() == 0 or xx.min() == 0 or zz.max() == g.shape[0] - 1 or xx.max() == g.shape[1] - 1
-                if len(zz) <= CUVETTE and not bord:
+                # la cuvette descend aussi vers une eau plus basse (seuil entre deux bras de rivière) : remplie, elle ferait un mur d'eau de l'autre côté (26/12 : 8 blocs en 463, -860)
+                plus_bas = (nd.binary_dilation(g, CROIX) & v & (eau[c] < L)).any()
+                if len(zz) <= CUVETTE and not bord and not plus_bas:
                     eau[c][g] = L
                     T["n"][c][g] = 0
+                    noye[c] |= g
                     remplies += len(zz)
                     faits.append((len(zz), L, int(xx.mean()) + c[1].start - 2048, int(zz.mean()) + c[0].start - 2048))
                 else:
@@ -76,6 +79,34 @@ def combler(T, dire=print, etape="", poses=None, volume=None):
                     relevees += int(r.sum())
                     zz, xx = np.nonzero(r)
                     faits.append((-len(zz), L, int(xx.mean()) + c[1].start - 2048, int(zz.mean()) + c[0].start - 2048))
+    ilots = _ilots(T, noye) if remplies else 0
     if remplies or relevees:
-        dire("[eau] %s : %d cases d'air sous l'eau remplies, %d cases de rive remontées ; il reste %d cases contre un bâtiment ou une voie" % (etape, remplies, relevees, int(trous(T)[0].sum())))
+        dire("[eau] %s : %d cases d'air sous l'eau remplies, %d cases de rive remontées ; il reste %d cases contre un bâtiment ou une voie ; %d îlots oubliés noyés" % (etape, remplies, relevees, int(trous(T)[0].sum()), ilots))
     return faits
+
+
+def _ilots(T, noye, grand=80, haut=3):
+    """Petit bout de rive resté debout au milieu de l'eau remise (une dalle d'herbe à bords droits, vue en jeu le 26/12) : noyé, à la hauteur du fond d'à côté. Jamais s'il porte quelque chose."""
+    h, eau = T["h"], T["eau"]
+    sec = eau <= h
+    lab, n = nd.label(sec, CROIX)
+    t = np.bincount(lab.ravel(), minlength=n + 1)
+    pres = np.unique(lab[nd.binary_dilation(noye, np.ones((3, 3), bool), iterations=2) & sec])
+    k = 0
+    for i, s in enumerate(nd.find_objects(lab), 1):
+        if t[i] > grand or i not in pres:
+            continue
+        c = tuple(slice(max(0, q.start - 3), min(4096, q.stop + 3)) for q in s)
+        g = lab[c] == i
+        bord = nd.binary_dilation(g, np.ones((3, 3), bool), iterations=2) & ~g & ~sec[c]
+        if not bord.any() or not np.isin(T["occupe"][c][g], (0, 3)).all():
+            continue
+        L = int(np.median(eau[c][bord]))
+        if h[c][g].max() > L + haut or (eau[c][bord] != L).any():
+            continue
+        fond = int(np.median(h[c][bord]))
+        d = nd.distance_transform_edt(g)
+        h[c][g] = np.minimum(L - 2, fond + np.minimum(1, d[g] / 3).astype(int))
+        T["n"][c][g], eau[c][g] = 0, L
+        k += 1
+    return k
