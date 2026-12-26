@@ -454,6 +454,8 @@ monde).
   Choix du propriétaire (26/12) : `part_devant = 0.6` et `vue_portee = 44`. Six zombies sur dix apparaissent devant un joueur qui marche, à 46 blocs au moins
   (son jeu n'en affiche un qu'à 38). Mesuré en dix minutes de marche, avant → après : route seul 2 → 24, forêt seul 5 → 16, ville seul 8 → 20 zombies rencontrés ;
   à cinq, 10 → 63, 11 → 29 et 23 → 63 (`ci_zombies_marche.json`). Plafond du peuplement inchangé (`max_total`). Coût : `ci_zombies_cout.json`.
+  Eau (choix du propriétaire, 26/12) : les zombies ne poursuivent pas mieux dans l'eau, `nage` reste à 1 (très lents, comme dans Minecraft) ; ne pas l'augmenter sans son accord.
+  Bases : un zombie n'entre jamais dans une base, même restée ouverte.
 
 ## 14. Butin des zombies (26/10)
 
