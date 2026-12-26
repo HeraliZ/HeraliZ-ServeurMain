@@ -3,6 +3,7 @@ package fr.heraliz.evenements.client;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
@@ -16,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL30;
 
 import javax.annotation.Nullable;
@@ -29,7 +31,8 @@ import java.util.Set;
 
 /**
  * Les modèles des événements dans la mémoire de la carte graphique (26/12) : chargés la première fois qu'on en a besoin, dessinés
- * ensuite sans rien recalculer. Un seul programme de dessin ({@code vehicule}) pour les véhicules, leurs vitres et les soldats.
+ * ensuite sans rien recalculer. Programmes : {@code vehicule_opaque} pour les véhicules, {@code vehicule}
+ * pour leurs vitres, leur ombre et les soldats.
  */
 final class Tampons {
     private Tampons() {
@@ -37,6 +40,12 @@ final class Tampons {
 
     @Nullable
     static ShaderInstance shader;
+    /** Le même sans points vides à écarter (véhicules) : la carte graphique ne peint pas ce qui est caché. */
+    @Nullable
+    static ShaderInstance opaque;
+    /** Celui des deux qui dessine en ce moment. */
+    private static ShaderInstance courant;
+    private static boolean ouvert;
     /** Place, image, normale : 24 octets par point. */
     static final VertexFormat FORMAT = new VertexFormat(ImmutableMap.<String, VertexFormatElement>builder().put("Position", DefaultVertexFormat.ELEMENT_POSITION)
             .put("UV0", DefaultVertexFormat.ELEMENT_UV0).put("Normal", DefaultVertexFormat.ELEMENT_NORMAL).put("Padding", DefaultVertexFormat.ELEMENT_PADDING).build());
@@ -88,45 +97,73 @@ final class Tampons {
         return carre;
     }
 
-    /** Texture choisie, avec ses réductions (faites une fois) : lissée pour un véhicule, à gros points pour un soldat. */
+    /** Texture choisie, avec ses réductions (faites une fois) : lissée pour un véhicule, à gros points pour un soldat. Programme déjà ouvert. */
     static void lier(ResourceLocation t, boolean lisse) {
-        RenderSystem.setShaderTexture(0, t);
-        if (!PRETES.add(t)) return;
         AbstractTexture x = Minecraft.getInstance().getTextureManager().getTexture(t);
+        GlStateManager._activeTexture(GL13.GL_TEXTURE0);
         GlStateManager._bindTexture(x.getId());
+        if (!PRETES.add(t)) return;
         GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL30.GL_TEXTURE_MAX_LEVEL, lisse ? 6 : 3);
         GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+        // pas de filtre anisotrope : un quart du prix d'un véhicule vu de près, pour une différence qu'on ne voit pas (26/12)
         GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, lisse ? GL11.GL_LINEAR_MIPMAP_LINEAR : GL11.GL_NEAREST_MIPMAP_LINEAR);
         GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, lisse ? GL11.GL_LINEAR : GL11.GL_NEAREST);
-        if (lisse && org.lwjgl.opengl.GL.getCapabilities().GL_EXT_texture_filter_anisotropic) {
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, org.lwjgl.opengl.EXTTextureFilterAnisotropic.GL_TEXTURE_MAX_ANISOTROPY_EXT, 4);
-        }
     }
 
-    /** Prêt à dessiner (faux : programme absent, rien ne se dessine). */
-    static boolean ouvrir() {
-        ShaderInstance s = shader;
+    static boolean ouvrir(Matrix4f projection) {
+        return ouvrir(shader, projection);
+    }
+
+    /**
+     * Branche le programme une fois pour tout ce qui suit, jusqu'à {@link #fermer} (faux : programme absent, rien ne se dessine). VertexBuffer
+     * .drawWithShader le rebranchait en entier à chaque morceau (12 textures cherchées par leur nom, tous les réglages, puis tout débranché),
+     * environ 150 fois par image près d'un convoi. Mélange et dos des faces : à régler après, le programme peut les changer.
+     */
+    static boolean ouvrir(@Nullable ShaderInstance s, Matrix4f projection) {
         if (s == null) return false;
-        RenderSystem.setShader(() -> s);
+        if (ouvert) courant.clear();
+        ouvert = true;
+        courant = s;
         Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
         RenderSystem.enableDepthTest();
+        s.setSampler("Sampler0", RenderSystem.getShaderTexture(0));
+        s.setSampler("Sampler2", RenderSystem.getShaderTexture(2));
+        if (s.PROJECTION_MATRIX != null) s.PROJECTION_MATRIX.set(projection);
+        if (s.COLOR_MODULATOR != null) s.COLOR_MODULATOR.set(RenderSystem.getShaderColor());
+        if (s.FOG_START != null) s.FOG_START.set(RenderSystem.getShaderFogStart());
+        if (s.FOG_END != null) s.FOG_END.set(RenderSystem.getShaderFogEnd());
+        if (s.FOG_COLOR != null) s.FOG_COLOR.set(RenderSystem.getShaderFogColor());
+        RenderSystem.setupShaderLights(s);
+        s.apply();
         return true;
     }
 
     static void lumiere(float bloc, float ciel) {
-        shader.safeGetUniform("Lumiere").set(bloc, ciel);
+        Uniform u = courant.getUniform("Lumiere");
+        if (u == null) return;
+        u.set(bloc, ciel);
+        u.upload();
     }
 
     static void matiere(float vitre, float brule, float rouge) {
-        shader.safeGetUniform("Matiere").set(vitre, brule, rouge);
+        Uniform u = courant.getUniform("Matiere");
+        if (u == null) return;
+        u.set(vitre, brule, rouge);
+        u.upload();
     }
 
-    static void dessiner(VertexBuffer v, Matrix4f vue, Matrix4f projection) {
+    static void dessiner(VertexBuffer v, Matrix4f vue) {
+        Uniform u = courant.MODEL_VIEW_MATRIX;
+        if (u == null) return;
+        u.set(vue);
+        u.upload();
         v.bind();
-        v.drawWithShader(vue, projection, shader);
+        v.draw();
     }
 
     static void fermer() {
+        ouvert = false;
+        courant.clear();
         VertexBuffer.unbind();
         Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
     }

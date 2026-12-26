@@ -9,11 +9,11 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 
 /**
- * Un soldat se voit d'aussi loin que le terrain (26/12) : spigot.yml ({@code entity-tracking-range}) n'envoie une créature qu'à
- * 40 blocs ; un tireur à 60 blocs serait touché par quelqu'un d'invisible. Ce réglage ne bouge pas (perfs) : seule la portée des
- * quelques soldats présents est agrandie, à leur arrivée. Le serveur la limite de toute façon à la distance de vue.
+ * Un soldat, ou la boîte d'un véhicule de convoi, se voit d'aussi loin que le terrain (26/12) : spigot.yml ({@code entity-tracking-range}) n'envoie une créature qu'à
+ * 40 blocs (un autre objet : 51) ; un tireur à 60 blocs serait touché par quelqu'un d'invisible. Ce réglage ne bouge pas (perfs) : seule la portée des
+ * quelques soldats et véhicules présents est agrandie, à leur arrivée. Le serveur la limite de toute façon à la distance de vue.
  */
-final class SuiviDeLoin {
+public final class SuiviDeLoin {
     private SuiviDeLoin() {
     }
 
@@ -21,7 +21,7 @@ final class SuiviDeLoin {
     private static Field suivies, portee, activation;
     private static boolean cherche;
 
-    static void etendre(Entity e, int blocs) {
+    public static void etendre(Entity e, int blocs) {
         if (!cherche) chercher(e);
         try {
             // jamais mis en pause loin des joueurs (portée d'activation de Spigot, comme fr.heraliz.noyau...EntitesToujoursActives)

@@ -16,7 +16,8 @@ import java.util.Map;
  * Modèle d'un véhicule : {@code vehicules/<nom>.bin}, écrit par {@code modules/evenements/outils/convoi/cuire.py}. « HZV1 »,
  * nombre de groupes, puis par groupe : nom, pivot (3 nombres), nombre de points, points de 24 octets (place, image, normale).
  * Groupes : caisse, tourelle (tourne autour de son pivot), roue (une seule, au centre), phare, feu, verre (vitres, en dernier), dedans (cabine),
- * et la version légère : loin, loin_tourelle, loin_roue. Moins de 2 500 faces de près, 500 au plus de loin, roues comprises.
+ * et la version légère : loin, loin_tourelle, loin_roue. Un nom fini par « + » (tri de {@code dos.py}) : des faces dont on voit aussi le dos
+ * (bâche, habitacle) ; les autres groupes de près sont dessinés d'un seul côté, ce qui coûte un quart de moins. Moins de 2 500 faces de près, 500 au plus de loin, roues comprises.
  */
 final class ModeleVehicule {
     static final int CAISSE = 0, TOURELLE = 1, ROUE = 2, PHARE = 3, FEU = 4, VERRE = 5, DEDANS = 6;
@@ -24,14 +25,19 @@ final class ModeleVehicule {
 
     static final class Groupe {
         final int nature;
-        /** Version légère, dessinée au-delà de 48 blocs (« loin », « loin_tourelle », « loin_roue »). */
+        /** Version légère, dessinée de loin (ConvoiRendu.LOIN) (« loin », « loin_tourelle », « loin_roue »). */
         final boolean loin;
+        /** Dessiné des deux côtés : version légère, roues, vitres, et faces dont le dos se voit. */
+        final boolean deuxCotes;
         final float px, py, pz;
         final VertexBuffer tampon;
 
         Groupe(String nom, float px, float py, float pz, VertexBuffer tampon) {
+            boolean dos = nom.endsWith("+");
+            if (dos) nom = nom.substring(0, nom.length() - 1);
             this.loin = nom.startsWith("loin");
             this.nature = Math.max(0, NATURES.indexOf(loin ? nom.substring(Math.min(nom.length(), 5)) : nom));
+            this.deuxCotes = dos || loin || nature == ROUE || nature == VERRE;
             this.px = px;
             this.py = py;
             this.pz = pz;

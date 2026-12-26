@@ -17,19 +17,23 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
+import javax.annotation.Nullable;
+
 /**
  * Un soldat debout, en marche, accroupi, qui vise ou recharge (26/12). Six morceaux déjà dans la carte graphique, une matrice
  * chacun ; au-delà de 18 blocs, la version légère. Son arme est la vraie arme TaCZ, dessinée par TaCZ.
  */
 final class RenduSoldat extends EntityRenderer<Soldat> {
     private static final ModeleSoldat.Pose POSE = new ModeleSoldat.Pose();
-    private static final Matrix4f CORPS = new Matrix4f(), MAIN = new Matrix4f();
+    private static final Matrix4f CORPS = new Matrix4f(), MAIN = new Matrix4f(), OMBRE = new Matrix4f();
+    /** Interrupteurs des essais (HeraliZ Capture) : soldats et armes dessinés ou non. */
+    static boolean visible = true, armes = true;
     /** Échelle des joueurs de Minecraft. */
     static final float ECHELLE = 0.9375f;
 
     RenduSoldat(EntityRendererProvider.Context c) {
         super(c);
-        shadowRadius = 0.45f;
+        shadowRadius = 0;                       // son ombre est dessinée ici (celle de Minecraft suit une option éteinte dans notre réglage de base)
     }
 
     @Override
@@ -87,18 +91,20 @@ final class RenduSoldat extends EntityRenderer<Soldat> {
 
     @Override
     public void render(Soldat s, float lacet, float partiel, PoseStack ps, MultiBufferSource tampons, int lumiere) {
-        if (s.isInvisible()) return;
+        if (s.isInvisible() || !visible) return;
         double d = entityRenderDispatcher.distanceToSqr(s);
         boolean tourelle = s.support() instanceof SupportVehicule;
         attitude(s, partiel, POSE, tourelle);
+        boolean ombre = d < 24 * 24 && !tourelle && (s.onGround() || s.support() != null);
+        if (ombre) OMBRE.set(ps.last().pose()).translate(0, 0.02f, 0).scale(0.5f, 1, 0.5f);
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(partiel, s.yBodyRotO, s.yBodyRot)));
         ps.scale(-ECHELLE, -ECHELLE, ECHELLE);
         ps.translate(0, -1.501f, 0);
         CORPS.set(ps.last().pose());
-        dessiner(s.tenue(), CORPS, POSE, d > 18 * 18, lumiere, s.hurtTime > 0 || s.deathTime > 0 ? 1f : 0f);
+        dessiner(s.tenue(), CORPS, POSE, d > 18 * 18, lumiere, s.hurtTime > 0 || s.deathTime > 0 ? 1f : 0f, ombre ? OMBRE : null);
         ItemStack arme = s.getMainHandItem();
-        if (!tourelle && !arme.isEmpty() && d < 48 * 48) {
+        if (armes && !tourelle && !arme.isEmpty() && d < 48 * 48) {
             ModeleSoldat.placer(CORPS, POSE, ModeleSoldat.BRAS_D, MAIN);
             ps.pushPose();
             ps.last().pose().set(MAIN);
@@ -113,16 +119,24 @@ final class RenduSoldat extends EntityRenderer<Soldat> {
         super.render(s, lacet, partiel, ps, tampons, lumiere);
     }
 
-    /** Morceaux d'un soldat, avec l'éclairage du lieu ; commun aux vivants, aux morts et à ceux assis dans les véhicules. */
-    static void dessiner(int tenue, Matrix4f corps, ModeleSoldat.Pose p, boolean loin, int lumiere, float rouge) {
-        if (!Tampons.ouvrir()) return;
+    /** Morceaux d'un soldat (et son ombre au sol, {@code ombre} : place du carré), avec l'éclairage du lieu ; commun aux vivants, aux morts et à ceux assis dans les véhicules. */
+    static void dessiner(int tenue, Matrix4f corps, ModeleSoldat.Pose p, boolean loin, int lumiere, float rouge, @Nullable Matrix4f ombre) {
+        if (!Tampons.ouvrir(RenderSystem.getProjectionMatrix())) return;
+        if (ombre != null) {
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.depthMask(false);
+            RenderSystem.disableCull();
+            Tampons.lier(ConvoiRendu.OMBRE, true);
+            Tampons.matiere(2, 0, 0);
+            Tampons.dessiner(Tampons.carre(), ombre);
+        }
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
-        RenderSystem.disableCull();
+        RenderSystem.enableCull();
         Tampons.lumiere(LightTexture.block(lumiere), LightTexture.sky(lumiere));
         Tampons.matiere(0, 0, rouge);
-        ModeleSoldat.de(tenue).dessiner(corps, RenderSystem.getProjectionMatrix(), p, loin);
-        RenderSystem.enableCull();
+        ModeleSoldat.de(tenue).dessiner(corps, p, loin);
         Tampons.fermer();
     }
 

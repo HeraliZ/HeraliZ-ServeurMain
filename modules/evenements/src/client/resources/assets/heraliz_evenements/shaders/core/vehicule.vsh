@@ -1,7 +1,7 @@
 #version 150
 
 // Véhicules et soldats des événements (tampons du GPU, une matrice par pièce) : même lumière que les entités, lue une fois par
-// objet (uniforme Lumiere : bloc et ciel, 0 à 15). Matiere : vitre (0 ou 1 ; 2 : ombre au sol ; 3 : vitre pleine, de loin), brûlé (0 à 1), rouge du coup reçu (0 à 1).
+// objet (uniforme Lumiere : bloc et ciel, 0 à 15). Matiere : vitre (0 ou 1 ; 2 : ombre au sol ; 3 : vitre pleine, de loin, vehicule_opaque seulement), brûlé (0 à 1), rouge du coup reçu (0 à 1).
 
 #moj_import <light.glsl>
 

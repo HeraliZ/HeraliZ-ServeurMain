@@ -59,6 +59,8 @@ def main():
                         if n is None:
                             m = -(np.cross(v[1] - v[0], v[3] - v[0]) + np.cross(v[3] - v[2], v[1] - v[2]))
                             n = np.tile(m / max(np.linalg.norm(m), 1e-9), (4, 1))
+                        if np.dot(np.cross(v[2] - v[0], v[3] - v[1]), n.mean(0)) < 0:       # bord dans le sens de la normale : le jeu ne dessine pas le dos
+                            v, u, n = v[::-1], u[::-1], n[::-1]
                         s = np.concatenate([v, u / (W, H), n], 1).astype("<f4").tobytes()
                         if not q.get("loin"):
                             L[0][partie].append(s)

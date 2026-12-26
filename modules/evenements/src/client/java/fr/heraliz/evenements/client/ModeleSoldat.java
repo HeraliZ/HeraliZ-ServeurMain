@@ -101,9 +101,9 @@ final class ModeleSoldat {
     private static final Matrix4f M = new Matrix4f();
 
     /** Dessine le soldat ; {@code corps} : repère du modèle déjà retourné et mis à l'échelle. Programme déjà ouvert. */
-    void dessiner(Matrix4f corps, Matrix4f projection, Pose p, boolean loin) {
+    void dessiner(Matrix4f corps, Pose p, boolean loin) {
         Tampons.lier(image, false);
         VertexBuffer[] l = morceaux[loin ? 1 : 0];
-        for (int m = 0; m < 6; m++) if (l[m] != null) Tampons.dessiner(l[m], placer(corps, p, m, M), projection);
+        for (int m = 0; m < 6; m++) if (l[m] != null) Tampons.dessiner(l[m], placer(corps, p, m, M));
     }
 }

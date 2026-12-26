@@ -128,9 +128,9 @@ def blinde(P):
         for i in range(3): a=Vector((.22-.13*i,t*.50,2.20)); tube(a,a+Vector((.12,t*.12,.10)),.036,n,8)
     rouleau(-.70,-.34,2.18,-.70,.34,.10,P['sable'],P,3); groupe('caisse')
     for o in PIECES[a_:]: o.matrix_world=Matrix.Translation((.25,0,0))@o.matrix_world      # centrée sur sa couronne
-    texte('412',(-1.02,W+.1515,1.25),.15,P['encre'],(math.pi/2,0,math.pi)); texte('412',(-1.40,-W-.1515,1.25),.15,P['encre'])
+    texte('412',(-.66,W+.1515,1.25),.15,P['encre'],(math.pi/2,0,math.pi)); texte('412',(-.96,-W-.1515,1.25),.15,P['encre'])
     for t in (1,-1):
-        for i in range(4): x0=2.98-1.40*i; x1=x0-1.36; [trace(P,x,t*(W+.151),1.385,.045,.15,t,P['rouille']) for x in (x0-.12,(x0+max(x1,-2.75))/2,max(x1,-2.75)+.12)]
+        for i in range(4): x0=2.98-1.40*i; x1=x0-1.36; [trace(P,x,t*(W+.151),1.385,.045,.15,t,P['rouille']) for x in (x0-.12,(x0+max(x1,-2.75))/2,max(x1,-2.75)+.12) if not (2.44<x<2.96 or -1.02<x<-.58)]      # jamais sur un texte
         texte('LEVAGE',(2.45 if t<0 else 2.92,t*(W+.1515),1.265),.088,P['encre_j'],(math.pi/2,0,0 if t<0 else math.pi))
         cordon(P,(1.60,t*.885,1.985),(-2.50,t*.885,1.985),k,.007)
     texte('NE PAS MARCHER',(1.74,-.86,2.0205),.088,P['encre_r'],(0,0,math.pi/2)); texte('412',(-3.0025,.13,1.50),.14,P['encre'],(math.pi/2,0,-math.pi/2))

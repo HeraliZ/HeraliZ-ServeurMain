@@ -500,9 +500,11 @@ y a de butin ; on fouille les corps, jamais les armes.
   jamais gagnée reste scellée jusqu'à sa disparition.
 - **Réglages** : `serveur/config/heraliz_evenements/convoi.json` et `soldats.json` (vie, dégâts, adresse, armes, butin des corps, garde-fous), relus par
   `/recharger evenements`.
-- **Affichage** : modèles faits par `modules/evenements/outils/convoi` (`cuire.py` : la forme de jeu et ses passes ; `composer.py` : l'image), chargés au premier
-  convoi vu, dans la carte graphique. Par véhicule, roues comprises : moins de 2 500 faces de près, 490 au-delà de 48 blocs ; cabine et soldats assis seulement à
-  moins de 26 blocs ; une image de 11 Mo. Un nouveau véhicule garde ces limites.
+- **Affichage** : modèles faits par `modules/evenements/outils/convoi` (`cuire.py` : la forme de jeu et ses passes ; `composer.py` : l'image ; `dos.py`, toujours en dernier : trie les
+  faces dont on voit le dos). Limites du propriétaire : 2 500 faces de près, intérieur compris, 500 de loin. Dessinés avant le terrain (ce qu'ils cachent n'est pas peint), le plus
+  proche d'abord ; habitacle, équipage et vitres transparentes à moins de 20 blocs, version de loin au-delà de 36 (distances divisées par le grossissement d'une lunette). Soldats :
+  version légère dès 18 blocs, arme jusqu'à 48, ombre au sol jusqu'à 24. Interrupteurs d'essai de Capture (« basculer ») : `convoi`, `soldats`, `armes_soldats`, `vitres_convoi`,
+  `ordre_convoi`.
 - **Soldats** (`fr.heraliz.evenements.soldats`) : brique commune au convoi, à la plateforme et au cargo (`Escouades.creer`). Ils tirent de vraies balles TaCZ, ne
   blessent que leurs cibles et les zombies, ne cassent rien, ne donnent pas le marquage de combat PvP. Un soldat coincé est ramené à son poste, puis compté mort.
 - **À vérifier en jeu** : le convoi passe sans à-coups ; les trois tailles ; attaque en marche puis à l'arrêt ; caisse fermée, puis ouverte ; corps fouillés ; mort d'un

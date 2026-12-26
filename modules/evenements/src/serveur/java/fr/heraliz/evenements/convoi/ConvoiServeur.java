@@ -476,6 +476,7 @@ public final class ConvoiServeur {
                     x.lier(this, i);
                     niveau.addFreshEntity(x);
                     entites[i] = x;
+                    fr.heraliz.evenements.soldats.SuiviDeLoin.etendre(x, 112);
                 }
             } else if (e != null && d > LOIN * LOIN) {
                 e.discard();

@@ -47,7 +47,7 @@ final class RenduSoldatMort extends EntityRenderer<SoldatMort> {
         ps.translate(0, -0.9, 0);
         ps.scale(-RenduSoldat.ECHELLE, -RenduSoldat.ECHELLE, RenduSoldat.ECHELLE);
         ps.translate(0, -1.501f, 0);
-        RenduSoldat.dessiner(s.tenue(), ps.last().pose(), POSE, entityRenderDispatcher.distanceToSqr(s) > 20 * 20, lumiere, 0);
+        RenduSoldat.dessiner(s.tenue(), ps.last().pose(), POSE, entityRenderDispatcher.distanceToSqr(s) > 20 * 20, lumiere, 0, null);
         ps.popPose();
         super.render(s, lacet, partiel, ps, tampons, lumiere);
     }

@@ -26,11 +26,7 @@ float nappe(vec3 p) {
 
 void main() {
     vec4 c = texture(Sampler0, texCoord0);
-    if (Matiere.x > 2.5) {
-        // vitre vue de loin : pleine et sombre, avec un peu de ciel
-        float f = pow(1.0 - abs(dot(normalize(vue), normalize(normale))), 3.0);
-        c = vec4(mix(vec3(0.085, 0.110, 0.115), vec3(0.62, 0.70, 0.78), 0.10 + f * 0.45), 1.0);
-    } else if (Matiere.x > 1.5) {
+    if (Matiere.x > 1.5) {
         // ombre au sol : l'image telle quelle
         fragColor = linear_fog(c * ColorModulator, vertexDistance, FogStart, FogEnd, FogColor);
         return;

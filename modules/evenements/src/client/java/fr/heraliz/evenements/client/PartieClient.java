@@ -13,8 +13,10 @@ import fr.heraliz.evenements.soldats.Heure;
 import fr.heraliz.evenements.soldats.SupportsMobiles;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -55,9 +57,10 @@ public final class PartieClient implements Partie {
         ConvoiRendu.vider();                                                   // nouvelles ressources : tout se relit à la prochaine vue
         try {
             e.registerShader(new ShaderInstance(e.getResourceProvider(), Tampons.de("vehicule"), Tampons.FORMAT), s -> Tampons.shader = s);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), Tampons.de("vehicule_opaque"), Tampons.FORMAT), s -> Tampons.opaque = s);
         } catch (Exception ex) {
             HeralizEvenements.LOG.error("[evenements] programme de dessin illisible : ni vehicules ni soldats", ex);
-            Tampons.shader = null;
+            Tampons.shader = Tampons.opaque = null;
         }
     }
 
@@ -128,14 +131,23 @@ public final class PartieClient implements Partie {
 
     private static boolean enPanne;
 
+    /** Minecraft ne règle la brume du terrain qu'après le ciel, juste avant le terrain : à ce moment, elle est encore celle du ciel. */
+    private static void brumeDuTerrain(RenderLevelStageEvent e) {
+        Minecraft mc = Minecraft.getInstance();
+        Vec3 c = e.getCamera().getPosition();
+        boolean epaisse = mc.level.effects().isFoggyAt(Mth.floor(c.x), Mth.floor(c.y)) || mc.gui.getBossOverlay().shouldCreateWorldFog();
+        FogRenderer.setupFog(e.getCamera(), FogRenderer.FogMode.FOG_TERRAIN, Math.max(mc.gameRenderer.getRenderDistance(), 32f), epaisse, e.getPartialTick());
+    }
+
     private static void rendu(RenderLevelStageEvent e) {
         if (enPanne || EtatsConvoi.tous(true).isEmpty()) return;
         RenderLevelStageEvent.Stage s = e.getStage();
         boolean vitres = s == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS;
-        if (!vitres && s != RenderLevelStageEvent.Stage.AFTER_ENTITIES || !carte(Minecraft.getInstance())) return;
+        boolean avant = ConvoiRendu.avantTerrain;
+        if (!vitres && s != (avant ? RenderLevelStageEvent.Stage.AFTER_SKY : RenderLevelStageEvent.Stage.AFTER_ENTITIES) || !carte(Minecraft.getInstance())) return;
         try {
             Vec3 cam = e.getCamera().getPosition();
-            ConvoiRendu.dessiner(e.getPoseStack(), e.getProjectionMatrix(), cam, e.getFrustum(), e.getPartialTick(), vitres);
+            ConvoiRendu.dessiner(e.getPoseStack(), e.getProjectionMatrix(), cam, e.getFrustum(), e.getPartialTick(), vitres, !vitres && avant ? () -> brumeDuTerrain(e) : null);
         } catch (RuntimeException ex) {
             HeralizEvenements.LOG.error("[evenements] dessin du convoi en panne : arrete jusqu'a la prochaine connexion", ex);
             enPanne = true;

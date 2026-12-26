@@ -41,6 +41,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * les images trouées, comme avant le 26/12 (même image ; seulement avec « cacher », qui refait la carte) ;
  * « tri_corps » : faces de chaque corps triées à chaque image, comme avant le 26/12.
  * « train » : la rame n'est plus dessinée (la voie reste).
+ * « convoi », « soldats », « armes_soldats », « vitres_convoi » (vitres pleines, sans habitacle) : morceaux d'un convoi militaire plus dessinés ; « ordre_convoi » : ses
+ * véhicules dessinés après les entités au lieu d'avant le terrain (même image).
  */
 final class Cacher {
     private Cacher() {}
@@ -73,6 +75,11 @@ final class Cacher {
         ordre("fr.heralisz.utils.routes.RoutesRendu", "avantTerrain", !noms.contains("ordre"));
         ordre("fr.heralisz.utils.train.RameRendu", "avantTerrain", !noms.contains("ordre"));
         ordre("fr.heralisz.utils.train.RameRendu", "visible", !noms.contains("train"));
+        ordre("fr.heraliz.evenements.client.ConvoiRendu", "visible", !noms.contains("convoi"));
+        ordre("fr.heraliz.evenements.client.ConvoiRendu", "transparentes", !noms.contains("vitres_convoi"));
+        ordre("fr.heraliz.evenements.client.RenduSoldat", "visible", !noms.contains("soldats"));
+        ordre("fr.heraliz.evenements.client.RenduSoldat", "armes", !noms.contains("armes_soldats"));
+        ordre("fr.heraliz.evenements.client.ConvoiRendu", "avantTerrain", !noms.contains("ordre") && !noms.contains("ordre_convoi"));
         ordre("fr.heraliz.interfaces.client.VignetteUtile", "active", !noms.contains("interface"));
         ordre("fr.heralisz.utils.ambiance.FacesPleines", "actif", !noms.contains("pleines"));
         ordre("com.caracrea.client.DetailLayer", "sansTri", !noms.contains("tri_corps"));
