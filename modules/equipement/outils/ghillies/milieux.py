@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tenues'))
 from pix import Rampe
-from formes import bande, brin, feuille
+from formes import brin, feuille
 
 
 def r(h, base=2, doux=1.0):
@@ -21,6 +21,23 @@ def r(h, base=2, doux=1.0):
 def point(M, R, x, y, mat, rang=0):
     x, y = int(round(x)), int(round(y))
     if 0 <= x < M.shape[1] and 0 <= y < M.shape[0]: M[y, x] = mat; R[y, x] = rang
+
+
+def meche(M, R, mats, g):
+    """Mèche effilochée : une dizaine de lanières étroites, de longueurs et de hauteurs toutes différentes, qui laissent voir à travers. Jamais de carré."""
+    q = np.random.default_rng(g); H, W = M.shape; x = -1.0; i = 0
+    while x < W:
+        w, y0 = q.uniform(1.4, 3.4), int(q.integers(0, H // 3)); y1 = int(q.integers(H * 6 // 10, H + 6)); d, a, v = q.uniform(-4, 4), q.uniform(0, 6.3), int(q.integers(-1, 2))
+        for y in range(y0, min(y1, H)):
+            k = (y - y0) / max(1, y1 - y0); l = w * (.45 + .55 * min(1, k * 5)) * (1 - .6 * max(0, k - .6) / .4); u = x + d * k * k + .8 * math.sin(y * .2 + a)
+            for j in range(max(1, round(l))): point(M, R, u + j, y, mats[i % len(mats)], v + (1 if j == 0 and l > 1.6 else 0) - (1 if k > .85 else 0))
+        x += w * q.uniform(.75, 1.25); i += 1
+
+
+def touffe_seche(k, M, R):
+    """Herbe des milieux clairs : un pied étroit, des brins fins qui s'écartent (la touffe serrée de la forêt y dessine des planches)."""
+    q = np.random.default_rng(770 + k)
+    for i in range(9): brin(M, R, 8 + i * .7, int(q.integers(0, 16)), 30, (i - 4) * q.uniform(1.0, 2.4), 3 if i % 4 else 5, 1 + (i % 3 == 0), int(q.integers(-1, 2)))
 
 
 def rameau(M, R, x0, y0, x1, y1, lg, g):
@@ -71,17 +88,13 @@ def seche_tas(k, M, R):
 
 
 def sable_feuilles(k, M, R):
-    """Dunes : touffe d'oyat raide et sèche, presque pas de feuilles, du sable au pied."""
+    """Dunes : touffe d'oyat, brins fins qui partent d'un pied étroit et s'ouvrent en éventail."""
     q = np.random.default_rng(380 + k)
-    for i in range(10): x = 7 + i * .9; brin(M, R, x, int(q.integers(0, 12)), 29, (i - 4.5) * q.uniform(.9, 2.1), 3 if i % 3 else 5, 1 + (i % 2), int(q.integers(-1, 2)))
-    for y in range(24, 30):
-        for x in range(3 + (30 - y) // 2, 19 - (30 - y) // 2):
-            if q.random() < .8: point(M, R, x, y, 6, int(q.integers(-1, 2)))
+    for i in range(11): brin(M, R, 8.5 + i * .5, int(q.integers(0, 15)), 30, (i - 5) * q.uniform(.9, 2.2), (3, 0, 6, 3, 5)[i % 5], 1 + (i % 3 == 0), int(q.integers(-1, 2)))
 
 
 def sable_tas(k, M, R):
-    q = np.random.default_rng(390 + k); bande(M, R, 0, 9, 0, 20 - 2 * k, 0, 390 + k); bande(M, R, 7, 15, 0, 23, 1, 393 + k); bande(M, R, 14, 22, 0, 17 + 2 * k, 6, 396 + k)
-    for i in range(5): brin(M, R, 3 + i * 4, int(q.integers(2, 9)), 23, q.uniform(-4, 4), 3 if i % 2 else 5, 1, 0)
+    meche(M, R, (0, 6, 3, 1), 390 + k)
 
 
 def rive_feuilles(k, M, R):
@@ -108,19 +121,33 @@ def ruine_feuilles(k, M, R):
     """Ruines : chiffons pendus et rameau de lierre ; du brun, du beige et du vert pour ne jamais être tout gris."""
     q = np.random.default_rng(580 + k)
     if k % 2:
-        bande(M, R, 1, 9, 0, 24, 6, 580 + k); bande(M, R, 8, 15, 0, 29, 0, 583 + k); bande(M, R, 14, 21, 0, 21, 1, 586 + k); return
+        meche(M, R, (6, 0, 1, 2), 580 + k); return
     for i in range(28): point(M, R, 11 + 3 * math.sin(i * .35), i + 1, 5, 0)
     for x, y in ((8, 3), (15, 7), (7, 12), (14, 16), (9, 21), (14, 25)): feuille(M, R, x + q.uniform(-1, 1), y + q.uniform(-1, 1), 8, 7.4, q.uniform(-.5, .5), 4, int(q.integers(-1, 2)), True)
 
 
 def ruine_tas(k, M, R):
-    bande(M, R, 0, 8, 0, 18 + 2 * k, (6, 0, 1)[k], 590 + k); bande(M, R, 7, 14, 0, 23, (1, 6, 0)[k], 593 + k); bande(M, R, 13, 21, 0, 17 + 2 * k, (2, 1, 6)[k], 596 + k); q = np.random.default_rng(599 + k)
+    meche(M, R, ((6, 0, 1, 2), (1, 6, 2, 0), (0, 1, 6, 3))[k], 590 + k); q = np.random.default_rng(599 + k)
     for x, y in ((5, 9), (15, 13)): feuille(M, R, x, y, 7, 6.6, q.uniform(-.5, .5), 4, 0, True)
+
+
+def neige_tas(k, M, R):
+    """Trois rameaux de sapin croisés, neige sur le dessus : on voit à travers, aucune plaque blanche."""
+    q = np.random.default_rng(890 + k)
+    for i, (a, b, c, d, l) in enumerate(((1, 9, 20, 4 + 2 * k, 5), (20, 16, 3, 11 - k, 5), (3, 22, 18, 19 - k, 4))): rameau(M, R, a, b, c, d, l, i + k)
+    for x in range(M.shape[1]):
+        y = 0
+        while y < M.shape[0]:
+            if M[y, x] == 4 and (y == 0 or M[y - 1, x] < 0):
+                for j in range(int(q.integers(4, 8))):
+                    if y + j < M.shape[0] and M[y + j, x] in (4, 5): M[y + j, x] = 6; R[y + j, x] = 1 if j == 0 else 0
+                y += 4
+            y += 1
 
 
 def neige_dessus(k, M, R):
     """Neige posée sur les feuilles et les brindilles : le haut de chaque forme devient blanc."""
-    if k[:4] not in ('feui', 'tas0', 'tas1', 'tas2', 'brin'): return
+    if k[:4] not in ('feui', 'brin'): return
     for x in range(M.shape[1]):
         y = 0
         while y < M.shape[0]:
@@ -138,11 +165,12 @@ MILIEUX = {
                3: Rampe("#2c4215", "#426020", "#5b802c", "#78a03d", "#98bd58", "#b7d57c"), 4: Rampe("#22380f", "#365618", "#4d7522", "#689431", "#86b148", "#a8cb6c"), 5: Rampe("#2a1d11", "#44301c", "#5e4529", "#7a5d3a", base=1), 6: Rampe("#4a3317", "#6b4b22", "#8c6531", "#a88046")},
     'dark_forest': {0: r("#645235"), 1: r("#5a6c34"), 2: r("#364626"), 3: r("#6c7f40"), 4: r("#3d6036"), 5: r("#4a3524", 1), 6: r("#6d5a34"), 'dessin': {'feuilles': sapin_feuilles, 'tas': sapin_tas}},
     'cherry': {0: r("#8d8040"), 1: r("#6f8638"), 2: r("#55682c"), 3: r("#82a03f"), 4: r("#86a03c"), 5: r("#7d7660", 1), 6: r("#b0a040"), 'dessin': {'feuilles': claire_feuilles, 'tas': claire_tas}},
-    'badlands': {0: r("#7a6236"), 1: r("#87793f"), 2: r("#54452a"), 3: r("#a59250"), 4: r("#80602f"), 5: r("#4d3823", 1), 6: r("#bfa764"), 'dessin': {'feuilles': seche_feuilles, 'tas': seche_tas}},
-    'desert': {0: Rampe("#9d8a54", "#c8b270", "#eed999", "#f4e3ae", "#f9edc6", "#fdf6db"), 1: Rampe("#8e7b48", "#b9a264", "#e2cb8c", "#ecd9a2", "#f4e6ba", "#faf0d0"), 2: Rampe("#7b693e", "#a28c55", "#cab276", "#d8c38a", "#e5d3a0", "#f0e2b6"), 3: Rampe("#8d7c42", "#b7a259", "#dec87a", "#e9d791", "#f2e4a9", "#f8edc0"), 4: r("#a89550", doux=.8), 5: r("#8f7443", 1), 6: Rampe("#d2bd86", "#e6d39c", "#f4e5b6", "#fbf2d0"), 'dessin': {'feuilles': sable_feuilles, 'tas': sable_tas}},
+    'badlands': {0: r("#7a6236"), 1: r("#87793f"), 2: r("#54452a"), 3: r("#a59250"), 4: r("#80602f"), 5: r("#4d3823", 1), 6: r("#bfa764"), 'dessin': {'feuilles': seche_feuilles, 'tas': seche_tas, 'herbe': touffe_seche}},
+    'desert': {0: Rampe("#9d8a54", "#c8b270", "#eed999", "#f4e3ae", "#f9edc6", "#fdf6db"), 1: Rampe("#8e7b48", "#b9a264", "#e2cb8c", "#ecd9a2", "#f4e6ba", "#faf0d0"), 2: Rampe("#7b693e", "#a28c55", "#cab276", "#d8c38a", "#e5d3a0", "#f0e2b6"), 3: Rampe("#8d7c42", "#b7a259", "#dec87a", "#e9d791", "#f2e4a9", "#f8edc0"), 4: r("#a89550", doux=.8), 5: r("#8f7443", 1), 6: Rampe("#d2bd86", "#e6d39c", "#f4e5b6", "#fbf2d0"), 'dessin': {'feuilles': sable_feuilles, 'tas': sable_tas, 'herbe': touffe_seche}},
     'swamp': {0: r("#746c3e"), 1: r("#5a602c"), 2: r("#40441c"), 3: r("#a0915a"), 4: r("#65783a"), 5: r("#4f4026", 1), 6: r("#6e4526"), 'dessin': {'feuilles': rive_feuilles, 'tas': rive_tas, 'herbe': rive_herbe}},
-    'cave': {0: r("#938d80", doux=.8), 1: r("#776650", doux=.9), 2: r("#524d46"), 3: r("#7f7c50"), 4: r("#64703f"), 5: r("#5a4733", 1), 6: r("#b6aa90", doux=.7), 'dessin': {'feuilles': ruine_feuilles, 'tas': ruine_tas}},
+    'cave': {0: r("#938d80", doux=.8), 1: r("#776650", doux=.9), 2: r("#524d46"), 3: r("#7f7c50"), 4: r("#64703f"), 5: r("#5a4733", 1), 6: r("#b6aa90", doux=.7), 'dessin': {'feuilles': ruine_feuilles, 'tas': ruine_tas, 'herbe': touffe_seche}},
     'snow': {0: Rampe("#a4a8ae", "#c6cacf", "#e2e4e7", "#f3f3f3", "#fdfcfa", "#ffffff", base=3), 1: Rampe("#97a0aa", "#b9c1c9", "#d5dbe0", "#e9ecef", "#f8f9f9", "#ffffff", base=3), 2: Rampe("#5d635a", "#7a8076", "#9ba095", "#bcc0b5", "#d6d9cf", "#eceee8", base=3),
-             3: Rampe("#5c5a44", "#7d7a5f", "#a19d7e", "#c3bfa2", "#dedbc6", "#f1efe3"), 4: Rampe("#1f2c20", "#30412f", "#455a42", "#5e7458", "#78907a", "#9db3a0"), 5: Rampe("#2a2119", "#40342a", "#594a3c", "#77675a", base=1), 6: Rampe("#c9d2da", "#dfe5ea", "#f0f3f5", "#ffffff"), 'apres': neige_dessus},
-    'black': {0: r("#2a2e36"), 1: r("#1e242b"), 2: r("#15181c"), 3: r("#2e3630"), 4: r("#233029"), 5: r("#26211d", 1), 6: r("#383d46")},
+             3: Rampe("#5c5a44", "#7d7a5f", "#a19d7e", "#c3bfa2", "#dedbc6", "#f1efe3"), 4: Rampe("#1f2c20", "#30412f", "#455a42", "#5e7458", "#78907a", "#9db3a0"), 5: Rampe("#2a2119", "#40342a", "#594a3c", "#77675a", base=1), 6: Rampe("#c9d2da", "#dfe5ea", "#f0f3f5", "#ffffff"), 'apres': neige_dessus, 'dessin': {'tas': neige_tas, 'herbe': touffe_seche}},
+    # la lumière de la nuit est bleue : relevé dans le vrai jeu, elle garde 17 % du rouge, 15 % du vert et 24 % du bleu. Un noir neutre y vire donc au marine : peu de bleu ici
+    'black': {0: r("#29321d"), 1: r("#202a16"), 2: r("#161c0f"), 3: r("#323d20"), 4: r("#26341a"), 5: r("#26200f", 1), 6: r("#353a22")},
 }

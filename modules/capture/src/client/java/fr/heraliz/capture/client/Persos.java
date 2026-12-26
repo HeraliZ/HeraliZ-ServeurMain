@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.tacz.guns.entity.sync.ModSyncedEntityData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -20,7 +21,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -43,7 +46,9 @@ import java.util.UUID;
  *     {@code "tenues": ["citadin", "ranger"]} : une tenue de l'Armurerie par personnage, toutes les pièces qu'elle a ;
  *     {@code "chacun": [{"tenue": "ours", "objets": {...}, "curios": {...}}]} : ce que chacun porte en plus, à tour de rôle ;
  *     {@code "au_sol": true} : chacun posé sur le sol qu'il a sous les pieds, et non à la hauteur du joueur ;
- *     {@code "pose": "crouching"} accroupis, {@code "swimming"} couchés (laisser une seconde avant la photo).</li>
+ *     {@code "pose": "crouching"} accroupis, {@code "swimming"} couchés (laisser une seconde avant la photo) ; {@code "allure": 1} : jambes et bras en
+ *     mouvement comme un joueur qui court ({@code 0.5} : qui marche), sur place ; {@code "viser": true} : l'arme en main est épaulée ;
+ *     {@code "tete": [40, -20]} : tête tournée (droite) et levée (moins).</li>
  * </ul>
  * Traits et valeurs : ceux de {@code Trait} et {@code Catalog} (noms en anglais, ou numéro). Cases d'objets : {@code mainhand},
  * {@code offhand}, {@code head}, {@code chest}, {@code legs}, {@code feet} ; cases de Curios : {@code mask} (visage),
@@ -52,6 +57,8 @@ import java.util.UUID;
  */
 final class Persos {
     private static final List<Entity> RANGEE = new ArrayList<>();
+    private static float allure;
+    private static boolean ecoute;
 
     private Persos() {
     }
@@ -80,8 +87,18 @@ final class Persos {
             Vec3 ou = mc.player.position().add(devant.scale(distance)).add(droite.scale((i - (n - 1) / 2f) * ecart));
             float cap = mc.player.getYRot() + 180 + lacet;
             p.moveTo(ou.x, o.has("au_sol") && o.get("au_sol").getAsBoolean() ? sol(mc, ou) : ou.y, ou.z, cap, 0);
-            if (o.has("pose")) p.setForcedPose(Pose.valueOf(o.get("pose").getAsString().toUpperCase(java.util.Locale.ROOT)));
             p.yBodyRot = p.yBodyRotO = p.yHeadRot = p.yHeadRotO = p.yRotO = cap;
+            if (o.has("pose")) {
+                // la pose d'un autre joueur vient du serveur : son jeu ne la recalcule jamais, il suffit de l'écrire
+                Pose pose = Pose.valueOf(o.get("pose").getAsString().toUpperCase(java.util.Locale.ROOT));
+                p.setShiftKeyDown(pose == Pose.CROUCHING);
+                p.setPose(pose);
+            }
+            if (o.has("tete")) {
+                p.yHeadRot = p.yHeadRotO = cap + o.getAsJsonArray("tete").get(0).getAsFloat();
+                p.setXRot(o.getAsJsonArray("tete").get(1).getAsFloat());
+                p.xRotO = p.getXRot();
+            }
             if (o.has("objets")) {
                 for (var piece : o.getAsJsonObject("objets").entrySet()) {
                     p.setItemSlot(EquipmentSlot.byName(piece.getKey()), objet(mc, piece.getValue().getAsString()));
@@ -104,12 +121,34 @@ final class Persos {
             p.setId(-7000 - i++);
             mc.level.addPlayer(p.getId(), p);
             RANGEE.add(p);
+            if (o.has("viser") && o.get("viser").getAsBoolean()) viser(p);
         }
+        allure = o.has("allure") ? o.get("allure").getAsFloat() : 0;
+        if (allure > 0 && !ecoute) {
+            ecoute = true;
+            MinecraftForge.EVENT_BUS.addListener(Persos::courir);
+        }
+    }
+
+    /** Pas de course sur place : le jeu ralentit les jambes d'un joueur immobile, on les relance à chaque tick. */
+    private static void courir(TickEvent.ClientTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || allure <= 0) return;
+        for (Entity p : RANGEE) {
+            if (p instanceof LivingEntity l) l.walkAnimation.setSpeed(allure);
+        }
+    }
+
+    /** Arme de TaCZ épaulée, comme si le serveur disait que ce joueur vise. */
+    private static void viser(LivingEntity p) {
+        ModSyncedEntityData.IS_AIMING_KEY.setValue(p, true);
+        ModSyncedEntityData.AIMING_PROGRESS_KEY.setValue(p, 1.0F);
     }
 
     /** Dessus du premier bloc plein sous (ou juste au-dessus de) cette place : l'herbe et les feuilles qu'on traverse ne comptent pas. */
     private static double sol(Minecraft mc, Vec3 ou) {
-        BlockPos.MutableBlockPos b = BlockPos.containing(ou.x, ou.y + 3, ou.z).mutable();
+        BlockPos.MutableBlockPos b = BlockPos.containing(ou.x, ou.y + 1, ou.z).mutable();
+        // sol plus haut que le joueur : on remonte d'abord à l'air libre (partir de plus haut poserait le figurant sur une branche)
+        for (int k = 0; k < 8 && !mc.level.getBlockState(b).getCollisionShape(mc.level, b).isEmpty(); k++) b.move(0, 1, 0);
         for (int k = 0; k < 40; k++, b.move(0, -1, 0)) {
             VoxelShape forme = mc.level.getBlockState(b).getCollisionShape(mc.level, b);
             if (!forme.isEmpty() && mc.level.getBlockState(b.above()).getCollisionShape(mc.level, b.above()).isEmpty()) return b.getY() + forme.max(Direction.Axis.Y);

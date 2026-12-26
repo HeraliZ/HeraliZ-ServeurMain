@@ -24,12 +24,15 @@ def hash_(s):
 
 class Forme:
     """Boîtes et cartes, os par os ; les images sont demandées par nom et rangées à la fin."""
-    def __init__(s, g): s.os = {}; s.r = np.random.default_rng(g); s.im = {}; s.g = g
+    def __init__(s, g): s.os = {}; s.r = np.random.default_rng(g); s.im = {}; s.g = g; s.comme = {}
 
-    def boite(s, os_, a, b, faces, nom):
+    def boite(s, os_, a, b, faces, nom, comme=None):
+        """comme : image déjà là, reprise telle quelle pour une face qu'on voit à peine : (nom, face), ou un nom et les mêmes faces."""
         a, b = np.minimum(a, b).astype(float), np.maximum(a, b).astype(float); s.os.setdefault(os_, []).append(('b', a, b, faces.split(), nom)); t = dict(zip('xyz', b - a))
         for f in faces.split():
-            w, h = {'devant': 'xy', 'arriere': 'xy', 'droite': 'zy', 'gauche': 'zy', 'haut': 'xz', 'bas': 'xz'}[f]; s.im[nom, f] = (max(1, round(t[w] * D)), max(1, round(t[h] * D)))
+            w, h = {'devant': 'xy', 'arriere': 'xy', 'droite': 'zy', 'gauche': 'zy', 'haut': 'xz', 'bas': 'xz'}[f]
+            if comme: s.comme[nom, f] = (comme, f) if isinstance(comme, str) else comme
+            else: s.im[nom, f] = (max(1, round(t[w] * D)), max(1, round(t[h] * D)))
 
     def carte(s, os_, p, cap, tilt, roulis, genre, L=None, w=None, poids=0.0, haut=False):
         """p : point d'attache ; cap : direction regardée (degrés, 0 = devant, 90 = droite du personnage) ; tilt : le bas s'écarte du corps ; haut : elle se dresse au lieu de pendre."""
@@ -150,9 +153,10 @@ def tour(f, os_, cx, cz, rx, rz, y, pas, caps, choix, tilt, decal=0.0, L=None, r
     for c in caps:
         (x0, z0), (x1, z1), cap = C[c]; n = max(1, round(math.hypot(x1 - x0, z1 - z0) / pas))
         for i in range(n):
-            t = ((i + .5 + decal) / n) % 1; p = (x0 + (x1 - x0) * t, y + f.r.uniform(-.25, .25), z0 + (z1 - z0) * t)
+            t = ((i + .5 + decal) / n) % 1; p = np.array((x0 + (x1 - x0) * t, y + f.r.uniform(-.25, .25), z0 + (z1 - z0) * t))
             if bornes and c == bornes[0] and bornes[1] < p[0] < bornes[2]: continue
-            f.carte(os_(c, p) if callable(os_) else os_, p, cap + f.r.uniform(-14, 14), tilt + f.r.uniform(-5, 9), f.r.uniform(-roulis, roulis), choix(p), L=(L or 4.5) * f.r.uniform(.82, 1.18), poids=.2)
+            k = choix(p); q = 1.9 if k[:3] == 'tas' else 1                             # un paquet de feuilles ne s'aligne pas : plus tourné, plus haut ou plus bas que ses voisins
+            f.carte(os_(c, p) if callable(os_) else os_, p + (0, f.r.uniform(-.7, .5) if q > 1 else 0, 0), cap + f.r.uniform(-14, 14) * q, tilt + f.r.uniform(-5, 9) * q, f.r.uniform(-roulis, roulis) * q, k, L=(L or 4.5) * f.r.uniform(.82, 1.18), poids=.2)
 
 
 ZONE = lambda c, p: 'armorBody_chest' if c == 'devant' or (c != 'arriere' and p[2] < 0) else 'armorBody_back'
@@ -175,7 +179,7 @@ def bras(f, K, dx0, dx1, hz, y0, haut, L=None):
 
 def capuche(f, K):
     """Côtés et arrière, auvent au-dessus du front, frange ; le dessus part sous un casque."""
-    f.boite('armorHead', (-4.64, 23.6, -3.4), (4.64, 29.4, 4.7), 'arriere droite gauche', 'capuche'); f.boite('armorHead_top', (-4.8, 29.8, -4.95), (4.8, 32.7, 4.9), 'devant arriere droite gauche haut', 'calotte'); f.boite('armorHead_cap', (-4.55, 29.4, -4.25), (4.55, 32.35, 4.65), 'devant arriere droite gauche haut', 'calotte_c')
+    f.boite('armorHead', (-4.64, 23.6, -3.4), (4.64, 29.4, 4.7), 'arriere droite gauche', 'capuche'); f.boite('armorHead_top', (-4.8, 29.3, -4.95), (4.8, 32.7, 4.9), 'devant arriere droite gauche haut', 'calotte'); f.boite('armorHead_cap', (-4.55, 29.4, -4.25), (4.55, 32.35, 4.65), 'devant arriere droite gauche haut', 'calotte_c', 'calotte')
     for i, y in enumerate((29.6, 27.4, 25.6)): tour(f, 'armorHead_top' if y > 28 else 'armorHead', 0, .65, 4.7, 4.1, y, 1.75, ('droite', 'arriere', 'gauche'), K, 14, .35 * (i % 2), L=4.0)
     for i, y in enumerate((32.9, 31.3)): tour(f, 'armorHead_top', 0, -.05, 4.6 + .25 * i, 4.75 + .2 * i, y, 1.8, ('droite', 'arriere', 'gauche'), K, 30 - 12 * i, .35 * (i % 2), L=4.0)
     tour(f, 'armorHead_top', 0, -.05, 4.85, 5.0, 31.7, 1.5, ('devant',), lambda p: 'courte%d' % f.r.integers(0, 2), 9, L=2.3); tour(f, 'armorHead_top', 0, -.05, 4.7, 4.8, 33.0, 1.5, ('devant',), K, 32, .5, L=3.3)
@@ -185,15 +189,18 @@ def capuche(f, K):
 
 def integrale(g=11):
     """Intégrale : capuche, veste, manches et jambes couvertes ; les yeux restent visibles, un voile de bandes sous le nez."""
-    f = Forme(g); K = lambda p: 'toile%d' % (patch(p, g) + 3 * int(f.r.integers(0, 2))); f.boite('armorBody', (-4.6, 11.6, -2.6), (4.6, 24.4, 2.6), 'devant arriere droite gauche haut', 'corps')
-    for i, y in enumerate((24.3, 22.2, 20.0, 17.8, 15.6, 13.4)): tour(f, ZONE if y > 14 else 'armorBody', 0, 0, 4.65, 2.65, y, 1.75, COTES, K, 13, .35 * (i % 2))
-    bras(f, K, 3.6, 8.55, 2.55, 15.0, 24.5)
+    f = Forme(g); K = lambda p: 'toile%d' % (patch(p, g) + 3 * int(f.r.integers(0, 2))); f.boite('armorBody', (-4.66, 10.5, -2.66), (4.66, 24.4, 2.66), 'devant arriere droite gauche haut', 'corps')          # descend sur les hanches : rien à voir entre le corps et les jambes en course
+    for i, y in enumerate((24.3, 22.2, 20.0, 17.8, 15.6, 13.4)): tour(f, ZONE if y > 14 else 'armorBody', 0, 0, 4.7, 2.7, y, 1.75, COTES, K, 13, .35 * (i % 2))
+    bras(f, K, 3.6, 8.55, 2.55, 13.7, 24.5)                                          # jusqu'aux gants : les manches des armures ne sont plus dessinées dessous
     for s, b in ((1, 'armorRightLeg'), (-1, 'armorLeftLeg')):
-        f.boite(b, (s * -.02, 3.4, -2.6), (s * 4.62, 12.0, 2.6), 'devant arriere droite gauche bas', 'jambe')
+        z = 2.6 if s > 0 else 2.57                                                 # l'intérieur dépasse un peu l'axe : le pantalon ne se voit pas quand on court ; les deux jambes ne sont pas à la même profondeur
+        f.boite(b, (s * -.28, 3.4, -z), (s * 4.62, 12.0, z), 'devant arriere droite gauche bas', 'jambe'); f.boite(b, (s * -.28, 11.9, -z), (s * 4.62, 12.0, z), 'haut bas', 'hanche', ('jambe', 'bas'))                  # deux faces : une seule serait prise pour une mèche, que le jeu balance et retire de loin
         for i, y in enumerate((12.0, 10.0, 8.0, 6.0, 4.6)): tour(f, b, s * 2.3, 0, 2.33, 2.65, y, 1.7, ('devant', 'droite' if s > 0 else 'gauche', 'arriere'), K, 12, .35 * (i % 2), L=4.2 if y < 5 else None)
     capuche(f, K); franges(f, K)
-    f.boite('armorHead_veil', (-4.62, 23.5, -4.66), (4.62, 26.3, -4.6), 'devant', 'voile')          # voile sous les yeux : toujours dessiné, de loin aussi
+    f.boite('armorHead_veil', (-4.62, 23.5, -4.66), (4.62, 26.3, -4.6), 'devant arriere', 'voile')          # voile sous les yeux : toujours dessiné, de loin aussi
     for x in (-3.9, -2.3, -.8, .8, 2.3, 3.9): f.carte('armorHead_veil', (x, 26.6 + .6 * (abs(x) > 3), -4.8 - .1 * (int(x) % 2)), f.r.uniform(-6, 6), 7, f.r.uniform(-8, 8), K((x, 25, -4)), L=f.r.uniform(3.0, 3.9))
+    f.boite('armorHead_veil', (-4.64, 23.5, -4.66), (4.64, 29.4, -3.3), 'droite gauche', 'joue')   # joues fermées jusqu'au devant : aucune peau entre le voile et la capuche
+    f.boite('armorHead_veil', (-4.7, 23.5, -4.74), (4.7, 23.6, 4.78), 'haut bas', 'menton', ('capuche', 'arriere'))   # dessous de la capuche, vu quand la tête se lève
     for s in (1, -1): f.carte('armorHead', (s * 4.55, 30.4, -4.7), 12 * s, 6, 5 * s, K((4 * s, 28, -4)), L=4.6, w=1.7)
     semis(f); return f
 
@@ -202,10 +209,10 @@ def incomplete(g=23):
     """Incomplète : capuche et veste ouverte sur l'armure, pans jusqu'aux cuisses ; surtout des feuilles, jambes libres."""
     f = Forme(g); K = lambda p: ('toile%d' % (patch(p, g) + 3 * int(f.r.integers(0, 2)))) if f.r.random() < .55 else 'tas%d' % f.r.integers(0, 3)
     f.boite('armorBody', (-4.6, 12, 2.3), (4.6, 24.6, 2.7), 'arriere droite gauche haut devant', 'dos'); f.boite('armorBody', (4.2, 12, -2.6), (4.6, 24.6, 2.4), 'devant droite gauche haut', 'cote'); f.boite('armorBody', (-4.6, 12, -2.6), (-4.2, 24.6, 2.4), 'devant droite gauche haut', 'cote')
-    for s in (1, -1): f.boite('armorBody', (s * 1.9, 12, -2.72), (s * 4.6, 24.6, -2.4), 'devant droite gauche haut', 'pan'); f.boite('armorBody', (s * 1.6, 23.9, -2.7), (s * 4.55, 24.65, 2.65), 'haut', 'epaule')
+    for s in (1, -1): f.boite('armorBody', (s * 1.9, 12, -2.72), (s * 4.6, 24.6, -2.4), 'devant droite gauche haut', 'pan'); f.boite('armorBody', (s * 1.6, 23.9, -2.7), (s * 4.55, 24.65, 2.65), 'haut bas', 'epaule')
     for y in (21.4, 18.4, 15.4): f.boite('armorBody_chest', (-2.4, y, -2.95), (2.4, y + .7, -2.75), 'devant haut bas', 'sangle')
     for i, y in enumerate((24.4, 22.2, 20.0, 17.8, 15.6, 13.4)): tour(f, ZONE if y > 14 else 'armorBody', 0, 0, 4.68, 2.78, y, 1.85, COTES, K, 14, .35 * (i % 2), bornes=('devant', -2.3, 2.3))
-    bras(f, K, 3.6, 8.45, 2.55, 15.4, 24.75)                                         # juste au-dessus des manches des armures (24,62)
+    bras(f, lambda p: K(p) if f.r.random() < .25 else 'toile%d' % (patch(p, g) + 3 * int(f.r.integers(0, 2))), 3.6, 8.45, 2.55, 15.4, 24.75)                                         # juste au-dessus des manches des armures (24,62)
     for s, b in ((1, 'armorRightLeg'), (-1, 'armorLeftLeg')):
         f.boite(b, (s * 0, 9.2, 2.3), (s * 4.6, 12, 2.7), 'arriere devant', 'pan_bas'); f.boite(b, (s * 4.2, 9.2, -2.6), (s * 4.6, 12, 2.4), 'droite gauche', 'pan_cote'); f.boite(b, (s * 1.9, 9.2, -2.72), (s * 4.6, 12, -2.4), 'devant arriere', 'pan_av')
         for i, y in enumerate((12.0, 10.6)): tour(f, b, s * 2.35, 0, 2.35, 2.78, y, 1.8, ('devant', 'droite' if s > 0 else 'gauche', 'arriere'), K, 13, .35 * (i % 2), L=3.6, bornes=('devant', -2.3, 2.3))
@@ -243,16 +250,19 @@ def semis(f, feuilles=.55, garder=None):
         if garder and not garder(o, p): continue
         u = f.r.random(); q = np.array(p) + f.r.uniform(-.5, .5, 3) * (1, 1, .3); toit = p[1] >= 33
         if u < feuilles: f.carte(o, q, c + f.r.uniform(-20, 20), 60 if toit else 20 + f.r.uniform(0, 18), f.r.uniform(-30, 30), 'feuilles%d' % f.r.integers(0, 4) if u < feuilles * .6 else 'tas%d' % f.r.integers(0, 3))
-        elif u < .94: f.carte(o, q, c + f.r.uniform(-25, 25), (4 if toit else 12) + f.r.uniform(0, 18), f.r.uniform(-28, 28), 'herbe%d' % f.r.integers(0, 3), haut=True)
+        elif u < .94 or toit: f.carte(o, q, c + f.r.uniform(-25, 25), (4 if toit else 12) + f.r.uniform(0, 18), f.r.uniform(-28, 28), 'herbe%d' % f.r.integers(0, 3), haut=True)
         else: f.carte(o, q, c + f.r.uniform(-40, 40), 14, f.r.uniform(-30, 30), 'brindille', haut=True)
 
 
 # ------------------------------------------------------------------------------------------------ écriture
 def filet(k, w, l, g):
-    """Dessous : grandes taches de camouflage, mailles du filet, quelques bandes peintes. De loin, c'est lui qui porte les couleurs : le jeu ne dessine plus que quelques cartes."""
+    """Dessous : grandes taches de camouflage en brins serrés, quelques bandes peintes. De loin, c'est lui qui porte les couleurs : le jeu ne dessine plus que quelques cartes."""
     nom, face = k; h = hash_(nom + face); r = np.random.default_rng(h % 9999); y, x = np.mgrid[0:l, 0:w]
     def n(q, t): a = np.random.default_rng(q).random((l // t + 3, w // t + 3)); i, j = y // t, x // t; u, v = (y % t) / t, (x % t) / t; return (a[i, j] * (1 - v) + a[i, j + 1] * v) * (1 - u) + (a[i + 1, j] * (1 - v) + a[i + 1, j + 1] * v) * u
-    M = np.stack([n(g * 31 + m + h % 997, 13) + .3 * n(g * 77 + m, 5) for m in range(3)]).argmax(0); R = np.where((x + 2 * (y // 4)) % 7 == 0, 1, 0); R = np.where((y % 8 == 0) | (x % 8 == 0), -1, R)
+    M = np.stack([n(g * 31 + m + h % 997, 13) + .3 * n(g * 77 + m, 5) for m in range(3)]).argmax(0); R = np.zeros((l, w), int)
+    for u in range(w):                                                              # brins pendus, tous de longueurs différentes : jamais de lignes qui se croisent en carreaux
+        v = -int(r.integers(0, 9))
+        while v < l: n_ = int(r.integers(5, 15)); R[max(0, v):max(0, v + n_), u] = int(r.choice((-1, 0, 0, 0, 1))); v += n_
     if nom == 'sangle': return np.full((l, w), 5), np.where(y % 6 == 0, 1, np.where(np.abs(x - w // 2) < 5, 2, 0)), None
     for _ in range(max(2, w * l // 420)): X, Y, m = int(r.integers(0, w)), int(r.integers(0, l)), int(r.integers(0, 4)); q = (np.abs(x - X) < 2) & (y >= Y) & (y < Y + int(r.integers(7, 15))); M = np.where(q, m, M); R = np.where(q, np.where(x - X == 1, -1, 0), R)
     return M, R, None
@@ -289,7 +299,7 @@ def ecrire(f, milieu, racine, geo, image, forme=True):
     N = {"devant": "north", "arriere": "south", "droite": "east", "gauche": "west", "haut": "up", "bas": "down"}; B = []; r4 = lambda v: [round(float(q), 4) + 0.0 for q in v]
     for o in list(OS) + sorted(k for k in f.os if k not in OS):
         C = []; L = f.os.get(o, []); c = [q for q in L if q[0] == 'c']; al = np.random.default_rng(5); c = [c[i] for i in np.argsort([-q[8] + al.random() * .5 for q in c])] if c else c
-        for _, a, z, faces, nom in (q for q in L if q[0] == 'b'): C.append({"origin": r4((-z[0], a[1], a[2])), "size": r4(z - a), "uv": {N[k]: {"uv": list(pl[nom, k]), "uv_size": list(f.im[nom, k])} for k in faces}})
+        for _, a, z, faces, nom in (q for q in L if q[0] == 'b'): C.append({"origin": r4((-z[0], a[1], a[2])), "size": r4(z - a), "uv": {N[k]: {"uv": list(pl[f.comme.get((nom, k), (nom, k))]), "uv_size": list(f.im[f.comme.get((nom, k), (nom, k))])} for k in faces}})
         for _, p, cap, tilt, rou, gen, w, l, _p, haut in c:
             M = Ry(-cap) @ Rx(-tilt if haut else tilt) @ Rz(rou)                      # à plat devant (-z), pend de p ; le bas s'écarte du corps
             ry = math.asin(max(-1, min(1, -M[2, 0]))); rx, rz = math.atan2(M[2, 1], M[2, 2]), math.atan2(M[1, 0], M[0, 0]); W_, H_ = GENRES[gen][1:3]; x, y = pl[gen]

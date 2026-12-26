@@ -30,12 +30,12 @@ def quads(geo, caches=('_cap', '_bandshort')):
     return Q
 
 
-def icone(geo, image, sortie):
+def icone(geo, image, sortie, clarte=1.0):
     """Tenue seule, de trois quarts, avec le contour sombre d'un point des anciennes icônes : elle reste lisible sur le fond des cases."""
     from icones import cadrer
     a = cadrer([(quads(geo), Image.open(image).convert('RGBA'))], 26, 8, 62); b = np.zeros((64, 64, 4), np.uint8); b[1:63, 1:63] = a; p = b[..., 3] > 0; v = np.zeros_like(p)
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)): v |= np.roll(p, (dy, dx), (0, 1))
-    v &= ~p; b[v] = (*(b[p][:, :3].mean(0) * .28).astype(np.uint8), 255); Image.fromarray(b).save(sortie, optimize=True)
+    v &= ~p; b[v] = (*(b[p][:, :3].mean(0) * .28).astype(np.uint8), 255); b[..., :3] = b[..., :3] * clarte; Image.fromarray(b).save(sortie, optimize=True)
 
 
 def main(racine=MOD, avec_icones=True):
@@ -44,7 +44,7 @@ def main(racine=MOD, avec_icones=True):
         f = forme()
         for i, (m, couleurs) in enumerate(MILIEUX.items()):
             t = formes.ecrire(f, couleurs, racine, nom, f'{nom}_{m}', forme=i == 0)
-            if avec_icones: (racine / 'textures/item').mkdir(parents=True, exist_ok=True); icone(racine / f'geo/{nom}.geo.json', racine / f'textures/armor/{nom}_{m}.png', racine / f'textures/item/{nom}_{m}.png')
+            if avec_icones: (racine / 'textures/item').mkdir(parents=True, exist_ok=True); icone(racine / f'geo/{nom}.geo.json', racine / f'textures/armor/{nom}_{m}.png', racine / f'textures/item/{nom}_{m}.png', .62 if m == 'black' else 1.0)      # la noire reste noire dans l'inventaire
         print(nom, 'image', t, 'cartes et boîtes', sum(len(v) for v in f.os.values()))
 
 
