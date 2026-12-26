@@ -29,21 +29,21 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, value = Dist.CLIENT)
 public final class Rendu {
     // ------------------------------------------------------------------------------------------------------- RÉGLAGES
-    /** Courbe de couleur en plein jour : contraste (les clairs montent, rien ne descend) et saturation. */
-    static final float CONTRASTE = 0.28f, SATURATION = 0.06f;
+    /** Couleurs plus franches en plein jour, à clarté égale : ni plus clair ni plus contrasté, sinon un joueur ressortirait davantage devant un mur. */
+    static final float SATURATION = 0.16f;
     /** Vent par beau temps et sous la pluie : balancement du bout d'une feuille ou d'une herbe, en blocs. */
     static final float VENT_CALME = 0.030f, VENT_PLUIE = 0.055f;
     // ----------------------------------------------------------------------------------------------------------------
 
     static final TableFaces FACES = new TableFaces();
-    /** Contraste et saturation du moment. */
-    static final float[] COURBE = new float[2];
+    /** Saturation du moment. */
+    static float couleur;
     /** Où en sont les quatre trains de vagues de l'eau (radians). */
     static final float[] VAGUES = new float[4];
     private static final double[] VITESSES = {1.1, 1.7, 2.6, 3.1};
     /** Poussée du vent (est-ouest, nord-sud, en blocs) et temps des deux vagues, pour l'image en cours. */
     static final float[] VENT = new float[4];
-    /** Change à chaque nouvelle valeur de FACES ou de COURBE : les programmes savent s'ils sont à jour. */
+    /** Change à chaque nouvelle valeur de FACES ou de couleur : les programmes savent s'ils sont à jour. */
     static int version = 1;
 
     private static boolean faces = true, couleurs = true, vent = true, eau = true;
@@ -94,8 +94,7 @@ public final class Rendu {
         ancienForce = force;
         FACES.calculer(x, y, Ambiance.actif && faces ? Ambiance.nuit : 1f, Ambiance.nuages, Ambiance.pluie);
         float jour = Ambiance.actif && couleurs ? (1f - Ambiance.nuit) * (1f - 0.5f * Ambiance.pluie) : 0f;
-        COURBE[0] = CONTRASTE * jour;
-        COURBE[1] = SATURATION * jour;
+        couleur = SATURATION * jour;
         version++;
     }
 

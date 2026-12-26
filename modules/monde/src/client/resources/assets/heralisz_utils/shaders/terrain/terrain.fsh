@@ -1,5 +1,5 @@
 #version 330 core
-// Terrain HeraliZ, par point de l'écran : l'image du bloc, sa lumière, une courbe de couleur douce, la brume. Voir terrain.vsh.
+// Terrain HeraliZ, par point de l'écran : l'image du bloc, sa lumière, des couleurs plus franches, la brume. Voir terrain.vsh.
 
 in vec4 v_Lumiere;
 in vec2 v_TexCoord;
@@ -14,8 +14,8 @@ in vec4 v_Eau;
 
 uniform sampler2D u_BlockTex;
 uniform vec4 u_FogColor;
-// courbe de couleur, la même que celle des entités (ProgrammesEntites) : contraste, saturation ; 0 : l'image d'avant (la nuit)
-uniform vec2 u_Courbe;
+// couleurs franches : 0, l'image d'avant (Rendu.SATURATION)
+uniform float u_Couleur;
 
 #ifdef PASSE_TRANSPARENTE
 // eau (EauVivante) : ciel à refléter (haut, milieu, bas dos au soleil, bas face à lui), soleil (direction, éclat) et sa couleur, où en sont les vagues
@@ -89,7 +89,6 @@ void main() {
 #else
     c.rgb *= v_Lumiere.rgb;
 #endif
-    float clarte = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));                          // la courbe : les clairs montent, les noirs restent, jamais plus sombre
-    c.rgb = c.rgb * (1.0 + u_Courbe.y + u_Courbe.x * clarte * (1.0 - clarte)) - u_Courbe.y * clarte;
+    c.rgb += (c.rgb - dot(c.rgb, vec3(0.2126, 0.7152, 0.0722))) * u_Couleur;           // couleurs plus franches, à clarté égale
     fragColor = vec4(mix(c.rgb, u_FogColor.rgb, v_Lumiere.a), c.a);
 }

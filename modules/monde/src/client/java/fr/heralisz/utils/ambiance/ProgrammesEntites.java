@@ -10,7 +10,7 @@ import org.lwjgl.opengl.GL20;
 
 /**
  * Joueurs, zombies, objets et particules dans la même lumière que le terrain ({@link Rendu}) : une part des mêmes facteurs selon le côté
- * ({@link TableFaces#ENTITES}), même courbe de couleur. Sans cela, un joueur ressortirait devant un mur doré ou un décor aux couleurs plus franches.
+ * ({@link TableFaces#ENTITES}), mêmes couleurs franches. Sans cela, un joueur ressortirait devant un mur doré ou un décor aux couleurs plus franches.
  * <p>
  * Aucun fichier de Minecraft n'est remplacé : quand le jeu donne le texte d'un de ses programmes à la carte graphique, deux lignes y sont ajoutées
  * ({@link fr.heralisz.utils.ambiance.mixin.TextesProgrammesMixin}), essayées d'abord à part ; refusées, le texte d'origine passe. Les deux réglages valent 0
@@ -31,19 +31,18 @@ public final class ProgrammesEntites {
                 vec3 haut = normalize(Light0_Direction + Light1_Direction), k = normalize(Light0_Direction - Light1_Direction);
                 float a = dot(Normal, k), b = dot(Normal, cross(haut, k)), x = 0.274721 * a - 0.961524 * b, z = -0.961524 * a - 0.274721 * b;
                 vec3 f = x * x * (HzCotes[x > 0.0 ? 0 : 1] - 1.0) + z * z * (HzCotes[z > 0.0 ? 2 : 3] - 1.0);
-                c.rgb += c.rgb * f * clamp(float(UV2.y) * (1.0 / 40.0) - 5.0, 0.0, 1.0);
+                c.rgb += c.rgb * f * clamp(float(UV2.y) * (1.0 / 32.0) - 6.0, 0.0, 1.0);
                 return c;
             }
             """;
-    /** La même courbe que terrain.fsh. */
-    private static final String COURBE = """
-            uniform vec2 HzCourbe;
-            vec4 hz_courbe(vec4 c) {
-                if (HzCourbe.x <= 0.0 || gl_FragCoord.w == 1.0) {
+    /** Les mêmes couleurs franches que terrain.fsh. */
+    private static final String COULEUR = """
+            uniform float HzCouleur;
+            vec4 hz_couleur(vec4 c) {
+                if (HzCouleur <= 0.0 || gl_FragCoord.w == 1.0) {
                     return c;
                 }
-                float clarte = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
-                c.rgb = c.rgb * (1.0 + HzCourbe.y + HzCourbe.x * clarte * (1.0 - clarte)) - HzCourbe.y * clarte;
+                c.rgb += (c.rgb - dot(c.rgb, vec3(0.2126, 0.7152, 0.0722))) * HzCouleur;
                 return c;
             }
             """;
@@ -53,7 +52,7 @@ public final class ProgrammesEntites {
             "rendertype_entity_smooth_cutout", "rendertype_entity_no_outline", "rendertype_entity_decal", "rendertype_entity_translucent", "rendertype_entity_translucent_cull",
             "rendertype_item_entity_translucent_cull", "rendertype_armor_cutout_no_cull", "rendertype_solid", "rendertype_cutout", "rendertype_cutout_mipped",
             "rendertype_translucent", "particle", "heralisz_utils:train"};
-    private static final int[] PROGRAMMES = new int[NOMS.length], PLACE_COTES = new int[NOMS.length], PLACE_COURBE = new int[NOMS.length];
+    private static final int[] PROGRAMMES = new int[NOMS.length], PLACE_COTES = new int[NOMS.length], PLACE_COULEUR = new int[NOMS.length];
     private static ShaderInstance temoin;
     private static int version, ajoutes;
 
@@ -68,7 +67,7 @@ public final class ProgrammesEntites {
             neuf = t.substring(0, main) + COTES + t.substring(main).replace(APPEL, "hz_cotes(" + APPEL + ")");
             genre = GL20.GL_VERTEX_SHADER;
         } else if (t.indexOf(BRUME, main) > 0 && !t.contains("gl_Position")) {
-            neuf = t.substring(0, main) + COURBE + t.substring(main).replace(BRUME, "linear_fog(hz_courbe(color), vertexDistance");
+            neuf = t.substring(0, main) + COULEUR + t.substring(main).replace(BRUME, "linear_fog(hz_couleur(color), vertexDistance");
             genre = GL20.GL_FRAGMENT_SHADER;
         } else {
             return lignes;
@@ -97,17 +96,17 @@ public final class ProgrammesEntites {
                 ShaderInstance p = mc.gameRenderer.getShader(NOMS[i]);
                 PROGRAMMES[i] = p == null ? 0 : p.getId();
                 PLACE_COTES[i] = p == null ? -1 : GL20.glGetUniformLocation(p.getId(), "HzCotes");
-                PLACE_COURBE[i] = p == null ? -1 : GL20.glGetUniformLocation(p.getId(), "HzCourbe");
+                PLACE_COULEUR[i] = p == null ? -1 : GL20.glGetUniformLocation(p.getId(), "HzCouleur");
             }
             temoin = s;
         }
         version = Rendu.version;
         int avant = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
         for (int i = 0; i < NOMS.length; i++) {
-            if (PLACE_COTES[i] < 0 && PLACE_COURBE[i] < 0) continue;
+            if (PLACE_COTES[i] < 0 && PLACE_COULEUR[i] < 0) continue;
             ProgramManager.glUseProgram(PROGRAMMES[i]);
             if (PLACE_COTES[i] >= 0) GL20.glUniform3fv(PLACE_COTES[i], Rendu.FACES.entites);
-            if (PLACE_COURBE[i] >= 0) GL20.glUniform2f(PLACE_COURBE[i], Rendu.COURBE[0], Rendu.COURBE[1]);
+            if (PLACE_COULEUR[i] >= 0) GL20.glUniform1f(PLACE_COULEUR[i], Rendu.couleur);
         }
         ProgramManager.glUseProgram(avant);
     }

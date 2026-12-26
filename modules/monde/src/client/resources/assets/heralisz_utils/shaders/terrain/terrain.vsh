@@ -73,7 +73,8 @@ void main() {
 #endif
     gl_Position = u_ProjectionMatrix * (u_ModelViewMatrix * vec4(p, 1.0));
 
-    // lumière d'avant (carte de lumière x couleur du sommet), puis le côté face au soleil : seulement là où le ciel arrive (niveaux 13 à 15)
+    // lumière d'avant (carte de lumière x couleur du sommet), puis le côté face au soleil : seulement là où le ciel arrive (tout à partir du niveau 14, rien à 12).
+    // Pareil à 14 et à 15 : sinon une bande restée à 15 le long d'un mur sous corniche ressortirait plus qu'avant
     vec3 c = a_Color.rgb * texture(u_LightTex, clamp(vec2(clair) / 256.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0))).rgb;
 #ifdef PASSE_TRANSPARENTE
     v_Vue = p;
@@ -86,7 +87,7 @@ void main() {
     }
 #endif
 #else
-    c += c * (u_Faces[matiere >> 3u].rgb - 1.0) * clamp(float(clair.y) * (1.0 / 40.0) - 5.0, 0.0, 1.0);
+    c += c * (u_Faces[matiere >> 3u].rgb - 1.0) * clamp(float(clair.y) * (1.0 / 32.0) - 6.0, 0.0, 1.0);
 #endif
 
     // brume : même début, même fin et même courbe qu'avant, mais calculée ici

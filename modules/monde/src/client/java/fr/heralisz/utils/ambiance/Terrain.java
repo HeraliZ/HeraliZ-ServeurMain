@@ -118,13 +118,13 @@ public final class Terrain {
 
     /** Réglages d'un de nos programmes : places de ses variables, et ce qu'il a déjà reçu. */
     public static final class Reglages {
-        private final int faces, courbe, camera, vent, eau, vagues, haut, milieu, bas, basSoleil, soleil, disque;
+        private final int faces, couleur, camera, vent, eau, vagues, haut, milieu, bas, basSoleil, soleil, disque;
         private int version;
 
         /** p : numéro du programme, en service. */
         public Reglages(int p) {
             faces = GL20.glGetUniformLocation(p, "u_Faces");
-            courbe = GL20.glGetUniformLocation(p, "u_Courbe");
+            couleur = GL20.glGetUniformLocation(p, "u_Couleur");
             camera = GL20.glGetUniformLocation(p, "u_Camera");
             vent = GL20.glGetUniformLocation(p, "u_Vent");
             eau = GL20.glGetUniformLocation(p, "u_Eau");
@@ -142,7 +142,7 @@ public final class Terrain {
             if (version != Rendu.version) {
                 version = Rendu.version;
                 if (faces >= 0) GL20.glUniform4fv(faces, Rendu.FACES.faces);
-                if (courbe >= 0) GL20.glUniform2f(courbe, Rendu.COURBE[0], Rendu.COURBE[1]);
+                if (couleur >= 0) GL20.glUniform1f(couleur, Rendu.couleur);
             }
             if (camera >= 0) {
                 Vec3 c = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();

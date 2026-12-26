@@ -13,8 +13,13 @@ public final class TableFaces {
     // ------------------------------------------------------------------------------------------------------- RÉGLAGES
     /** Le soleil passe un peu au sud (0 : au zénith à midi) : la façade sud est la plus claire à midi. */
     static final float PENCHE = 0.42f;
-    /** Clarté d'un mur en plein soleil (Minecraft : 0,6 à l'est et à l'ouest, 0,8 au nord et au sud), et part du chemin faite vers elle. */
-    static final float MUR = 0.95f, PART = 0.85f;
+    /**
+     * Clarté d'un mur en plein soleil, et part du chemin faite vers elle. Minecraft : 0,6 à l'est et à l'ouest, 0,8 au nord et au sud. Jamais plus de 0,80, à aucune
+     * heure : un joueur ne ressort devant aucun mur plus que devant un mur nord ou sud d'avant. Le soleil se lit donc surtout à la teinte ({@link #DORE}).
+     */
+    static final float MUR = 0.80f, PART = 0.90f;
+    /** Part de la couleur du soleil rendue en plus aux murs qui lui font face, à clarté égale : dorés matin et soir, presque rien à midi. */
+    static final float DORE = 0.30f;
     /** Le soleil éclaire encore un peu les murs de biais. */
     static final float BIAIS = 0.15f;
     /** Soleil bas : ce que perd un mur dos à lui (0 à midi). */
@@ -24,10 +29,10 @@ public final class TableFaces {
     /** Arbres modelés (leur ombre est déjà peinte dans leurs couleurs) : part de l'effet. */
     static final float ARBRE = 0.40f;
     /**
-     * Joueurs, zombies, objets : part de l'effet. Choisie par le calcul (26/12, 600 cas : cinq tenues, cinq fonds, quatre côtés, trois heures, 30 et 80 blocs) :
-     * entre 0,25 et 0,55, l'écart de couleur entre un joueur et ce qu'il a derrière lui change le moins. À 1, il ressort devant l'herbe ; à 0, devant un mur doré.
+     * Joueurs, zombies, objets : part de l'effet. Choisie par le calcul (26/12, 1 600 cas : cinq tenues, cinq fonds, quatre côtés, huit heures, 30 et 80 blocs) :
+     * à 0, une tenue claire ressort devant un mur doré ; à 1, un joueur ressort devant l'herbe.
      */
-    static final float ENTITES = 0.40f;
+    static final float ENTITES = 0.60f;
     // ----------------------------------------------------------------------------------------------------------------
 
     /** Sortes de faces : 0 et 31 sans effet, 1 à 26 une direction ({@link #sorte}), 27 à 30 un arbre tourné vers l'est, l'ouest, le sud, le nord. */
@@ -40,7 +45,7 @@ public final class TableFaces {
     public final float[] entites = new float[12];
     /** Facteurs des 32 sortes de faces : rouge, vert, bleu, 0. */
     public final float[] faces = new float[SORTES * 4];
-    private final float[] soleil = new float[3], ombre = new float[3], froide = new float[3];
+    private final float[] soleil = new float[3], ombre = new float[3], froide = new float[3], doree = new float[3];
 
     public TableFaces() {
         calculer(0f, 1f, 1f, 0f, 0f);
@@ -52,10 +57,12 @@ public final class TableFaces {
         float n = (float) Math.sqrt(soleilX * soleilX + y * y + PENCHE * PENCHE), lx = soleilX / n, lz = PENCHE / n;
         Lumiere.parHauteur(y, Lumiere.HAUTEURS, Lumiere.PLEIN_SOLEIL, soleil);
         Lumiere.parHauteur(y, Lumiere.HAUTEURS, Lumiere.OMBRE, ombre);
-        float l = 0f;
+        float l = 0f, d = 0f;
         for (int c = 0; c < 3; c++) {
             froide[c] = (float) Math.pow(ombre[c] / soleil[c], FROID);
-            l += froide[c] * (c == 0 ? 0.2126f : c == 1 ? 0.7152f : 0.0722f);
+            doree[c] = (float) Math.pow(soleil[c], DORE);
+            l += froide[c] / 3f;                                         // moyenne des trois : le bleu n'ajoute aucun écart avec un joueur sombre
+            d += doree[c] * (c == 0 ? 0.2126f : c == 1 ? 0.7152f : 0.0722f);
         }
         for (int k = 0; k < 4; k++) {
             float s = Math.max(0f, (X[k] * lx + Z[k] * lz + BIAIS) / (1f + BIAIS));
@@ -63,7 +70,7 @@ public final class TableFaces {
             float chaud = Math.min(1f, s / 0.35f);
             for (int c = 0; c < 3; c++) {
                 float t = froide[c] / l;
-                cotes[k * 3 + c] = 1f + (clair * (t + (1f - t) * chaud) - 1f) * force;
+                cotes[k * 3 + c] = 1f + (clair * (t + (doree[c] / d - t) * chaud) - 1f) * force;
                 entites[k * 3 + c] = 1f + (cotes[k * 3 + c] - 1f) * ENTITES;
             }
         }
