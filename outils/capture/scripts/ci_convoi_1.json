@@ -1,6 +1,6 @@
 {
   "_lisez_moi": ["Convoi militaire (26/12) : passage d'un convoi blindé vu du bas-côté, puis chaque taille attaquée sur le trajet 19 (phare > clairval), combat, victoire, corps.", "Images par seconde : sans convoi, au passage, en combat.", "Prix du convoi : même caméra, même partie, « meme_vue_sans » et « meme_vue_avec » (convoi blindé arrêté, douze soldats descendus), deux fois de suite."],
-  "options": {"vue": 8, "largeur": 1600},
+  "options": {"carte": "carte-ile", "vue": 8, "largeur": 1600},
   "depart": 200,
   "etapes": [
     {"console": "difficulty normal"},

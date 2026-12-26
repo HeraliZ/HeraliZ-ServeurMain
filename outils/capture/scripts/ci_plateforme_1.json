@@ -1,6 +1,6 @@
 {
   "_lisez_moi": ["Plateforme pétrolière gardée (26/12) : vue d'ensemble, accostage, pont principal, hélisurface, renforts, fin.", "Images par seconde : plateforme vide, puis en plein combat au même moment de la journée."],
-  "options": {"vue": 8, "largeur": 1600},
+  "options": {"carte": "carte-ile", "vue": 8, "largeur": 1600},
   "depart": 200,
   "etapes": [
     {"console": "difficulty normal"},
