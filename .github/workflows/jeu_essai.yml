@@ -96,6 +96,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          # seulement la liste des scripts : le dépôt entier dépassait parfois les 5 minutes (26/12)
+          sparse-checkout: outils/capture/scripts
       - id: liste
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'E'
