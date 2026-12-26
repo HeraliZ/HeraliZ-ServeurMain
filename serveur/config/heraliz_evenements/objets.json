@@ -19,6 +19,16 @@
     },
     "helico": {
       "boite_noire_helico": 100
+    },
+    "convoi": {
+      "dossier_classe": 55,
+      "mallette_scellee": 35,
+      "disque_dur_militaire": 10
+    },
+    "plateforme": {
+      "dossier_classe": 30,
+      "mallette_scellee": 50,
+      "disque_dur_militaire": 20
     }
   }
 }

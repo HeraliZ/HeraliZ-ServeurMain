@@ -1,0 +1,56 @@
+{
+  "moteur": {
+    "sounds": [
+      {
+        "name": "heraliz_evenements:moteur"
+      }
+    ]
+  },
+  "moteur_loin": {
+    "sounds": [
+      {
+        "name": "heraliz_evenements:moteur_loin"
+      }
+    ]
+  },
+  "freins": {
+    "sounds": [
+      {
+        "name": "heraliz_evenements:freins",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "minigun_chauffe": {
+    "sounds": [
+      {
+        "name": "heraliz_evenements:minigun_chauffe",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "recharge": {
+    "sounds": [
+      {
+        "name": "heraliz_evenements:recharge",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "tole": {
+    "sounds": [
+      {
+        "name": "heraliz_evenements:tole1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "heraliz_evenements:tole2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "heraliz_evenements:tole3",
+        "attenuation_distance": 24
+      }
+    ]
+  }
+}

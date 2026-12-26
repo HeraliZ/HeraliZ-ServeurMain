@@ -24,7 +24,7 @@ final class Pixels {
     /** Signes de l'image, dans l'ordre de carte_pixels.py. Petites versions : vues de loin. */
     static final int SORTIE = 0, SORTIE_FERMEE = 1, RECYCLEUR = 2, GARE = 3, DRAPEAU = 4, MAISON = 5, POINT = 6, MEMBRE = 7, GRILLE = 8, MUR = 9, FLECHE = 10, AVION = 11,
             MILITAIRE = 12, ECLAIR = 13, USINE = 14, ANCRE = 15, CROIX = 16, PING = 17, HELICO = 18, EPAVE = 19, SORTIE_P = 20, SORTIE_FERMEE_P = 21, RECYCLEUR_P = 22, GARE_P = 23,
-            ALLIE = 24, PLUS = 25, MOINS = 26, PLEIN = 27;
+            ALLIE = 24, PLUS = 25, MOINS = 26, PLEIN = 27, CONVOI = 28, NAVIRE = 29, PLATEFORME = 30;
     private static final ResourceLocation IMAGE = HeralizCarte.id("textures/gui/carte.png");
     private static final float LARGEUR = 128f, HAUTEUR = 48f;
     private static final int CASE = 12, PAR_LIGNE = 10;

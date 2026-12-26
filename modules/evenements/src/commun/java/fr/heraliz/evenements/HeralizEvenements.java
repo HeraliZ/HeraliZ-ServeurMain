@@ -11,8 +11,8 @@ import org.slf4j.Logger;
 /**
  * HeraliZ Événements (25/10) : le Directeur d'événements (planning, conditions, annonces, journal, points de saison), les
  * événements de la carte et les objets d'événement à revendre, tous rangés ici (docs/EVENEMENTS.md : la liste de
- * branchement de chaque événement). Le jar des joueurs porte les objets (enregistrement, modèles) et les textes ; tout le
- * reste est dans la partie serveur.
+ * branchement de chaque événement). Le jar des joueurs porte les objets (enregistrement, modèles), les textes et, depuis le
+ * 26/12, les soldats et les véhicules du convoi militaire (partie client) ; tout ce qui décide est dans la partie serveur.
  */
 @Mod(HeralizEvenements.MODID)
 public class HeralizEvenements {
@@ -25,6 +25,10 @@ public class HeralizEvenements {
     public HeralizEvenements() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ObjetsEvenement.enregistrer(bus);
+        Entites.enregistrer(bus);
+        Sons.enregistrer(bus);
+        fr.heraliz.evenements.reseau.Reseau.enregistrer();
         Parties.serveur(MODID, "fr.heraliz.evenements.serveur.PartieServeur", bus);
+        Parties.client(MODID, "fr.heraliz.evenements.client.PartieClient", bus);
     }
 }

@@ -1014,5 +1014,13 @@
   "gui.profil.pied.autre": "/profil name: another player's profile",
   "gui.profil.pied.note": "Survival only: ClashWar does not count",
   "msg.profil.inconnu": "No player named \"%s\"",
-  "msg.profil.attends": "Wait a second before opening another profile"
+  "msg.profil.attends": "Wait a second before opening another profile",
+  "gui.saison.l.convoi": "Military convoy defeated",
+  "gui.saison.c.convoi_plafond": "double for a convoy, triple if armored; %s times per clan per day",
+  "gui.saison.c.convoi": "double for a convoy, triple if armored",
+  "gui.saison.l.plateforme": "Oil rig retaken",
+  "gui.saison.c.plateforme_plafond": "by damage dealt to the soldiers; %s times per clan per day at most",
+  "gui.saison.c.plateforme": "by damage dealt to the soldiers",
+  "historique.source.convoi": "Military convoy defeated",
+  "historique.source.plateforme": "Oil rig retaken"
 }

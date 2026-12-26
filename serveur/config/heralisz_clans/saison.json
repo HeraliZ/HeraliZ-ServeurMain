@@ -105,6 +105,8 @@
     },
     "points": {
       "largage": 8.0,
+      "convoi": 4.0,
+      "plateforme": 10.0,
       "objet_dossier_classe": 2.0,
       "objet_mallette_scellee": 4.0,
       "objet_disque_dur_militaire": 8.0,
@@ -112,6 +114,8 @@
     },
     "par_jour": {
       "largage": 3,
+      "convoi": 3,
+      "plateforme": 2,
       "objet_dossier_classe": 5,
       "objet_mallette_scellee": 3,
       "objet_disque_dur_militaire": 2,

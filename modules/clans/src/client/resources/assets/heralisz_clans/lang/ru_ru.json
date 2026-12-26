@@ -1014,5 +1014,13 @@
   "gui.profil.pied.autre": "/profil ник — профиль другого игрока",
   "gui.profil.pied.note": "Только выживание: ClashWar не считается",
   "msg.profil.inconnu": "Нет игрока с ником «%s»",
-  "msg.profil.attends": "Подожди секунду, прежде чем открыть другой профиль"
+  "msg.profil.attends": "Подожди секунду, прежде чем открыть другой профиль",
+  "gui.saison.l.convoi": "Разбитый военный конвой",
+  "gui.saison.c.convoi_plafond": "вдвое за конвой, втрое за бронированный; %s раз на клан в день",
+  "gui.saison.c.convoi": "вдвое за конвой, втрое за бронированный",
+  "gui.saison.l.plateforme": "Нефтяная платформа отбита",
+  "gui.saison.c.plateforme_plafond": "по урону солдатам; не больше %s раз на клан в день",
+  "gui.saison.c.plateforme": "по урону солдатам",
+  "historique.source.convoi": "Разбит военный конвой",
+  "historique.source.plateforme": "Нефтяная платформа отбита"
 }

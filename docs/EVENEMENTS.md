@@ -449,24 +449,51 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   caisses à tenir, tests de performance.
 - **Complexité** : élevée. **Priorité** : 5.
 
-### 4.7 Braquage du convoi (idée Rust / DayZ)
-- **But** : un camion blindé roule sur une route, s'arrête (panne ou embuscade) ; il faut tuer ses gardes et ouvrir le
-  coffre.
-- **Points** : au clan qui ouvre le coffre + objet d'événement ; partage selon les gardes tués **[à valider]**.
-- **Existe** : véhicules (camion de ywzj, mais **aucune conduite automatique** dans ce mod), coffres temporaires.
-- **Manque** : trajet calculé du camion (comme le train, sans ywzj), **un système de PNJ tireurs** (gardes armés : visée,
-  couverture, tirs TaCZ), à mesurer au banc de charge avant tout ; modèle du camion blindé (rendus d'abord).
-- **Complexité** : élevée. **Priorité** : 6.
+### 4.7 Convoi militaire — **codé le 26/12** (jamais essayé en jeu)
+Demande du propriétaire : des véhicules militaires sur les routes avec une cargaison, qui ne se battent que si on les attaque ; plus c'est dur, plus il
+y a de butin ; on fouille les corps, jamais les armes.
+- **Quand** : toutes les 2 h 30, 6 joueurs au moins, jamais pendant un ClashWar (créneau à ajouter à `planning.json` une fois l'essai du staff fait). Staff : `/event convoi lancer <taille> [avec_points]`,
+  `/event convoi info`, `/event convoi arret` (une étape tout de suite), `/event annuler convoi` ; essai à un endroit choisi : `/event convoi essai <taille> <trajet 1 à 20> <mètres>`.
+- **Trois tailles** tirées au sort (`convoi.json`, « tailles ») : `patrouille` (4×4, camion, 4 à 5 soldats, 1 caisse T6), `convoi` (4×4, camion, 4×4, 7 à
+  8 soldats, 2 caisses T6, 8 % de chance d'un minigun ; à partir de 6 joueurs), `blinde` (4×4, camion, blindé, 10 à 12 soldats, un coffre T7 et une caisse
+  T6, 25 % de chance d'un minigun ; à partir de 10 joueurs).
+- **Trajets** : 20 trajets calculés d'avance sur les vraies chaussées (`modules/evenements/outils/convoi/trajets.py`, écrits dans
+  `heraliz_evenements/trajets.json`, dans le jar des deux côtés ; à refaire si les routes changent, sinon l'événement refuse de partir sur une autre
+  version de la carte). Le convoi se calcule d'après l'heure, comme le train : aucune entité sans joueur près, rien d'envoyé entre deux changements
+  d'allure. Départ à plus de 120 blocs de tout joueur, 2 à 3 étapes de 1 à 2 min aux endroits permis (jamais un pont, une voie ferrée, une entrée de
+  ville), et il attend le train aux passages à niveau.
+- **Attaqué** : le premier coup sur un véhicule ou un soldat donne l'alerte. En marche, les tireurs de toit ripostent et le convoi accélère jusqu'au
+  premier endroit permis (252 m au plus sur 800 essais du calcul) ; les soldats descendent, se mettent à l'abri derrière les véhicules, tirent par rafales, se
+  relaient, lancent rarement une grenade. Personne en vue pendant 60 s : ils remontent et repartent, avec leur cargaison. Tirs de très loin sans riposte possible :
+  dégâts réduits, fumigène, et le convoi s'en va.
+- **Véhicules** : 700 (4×4), 900 (camion), 2 200 (blindé) points de vie ; une balle compte pour un quart sur le blindé, un explosif pour trois. Détruits
+  seulement à l'arrêt ; détruit, son tireur se tait et le convoi ne repart plus.
+- **Cargaison** : posée derrière le camion à chaque arrêt, fermée tant qu'un soldat est debout (« Caisse verrouillée · 5 soldats encore debout »), reprise s'il
+  repart. Vaincu : elle s'ouvre pour tous, 12 min au moins. Valeur moyenne à la revente (tables du 26/12) : patrouille 510 hérals, convoi 720, blindé 1 130, contre 665 pour un
+  largage et 1 120 pour un hélicoptère. L'objet d'événement est dans le coffre T7 ; sans coffre T7, sur le corps du chef.
+- **Points** : `events.points.convoi` (4) multiplié par la taille (1, 2, 3), 3 par clan et par jour. Tout au clan qui a fait le plus de dégâts aux soldats, la moitié à
+  un autre qui en a fait un quart au moins. Noté « récompensé » avant de donner.
+- **Redémarrage** : le convoi est annulé et ses caisses fermées reprises ; un convoi déjà vaincu laisse ses caisses ouvertes. Après un plantage, une caisse
+  jamais gagnée reste scellée jusqu'à sa disparition.
+- **Réglages** : `serveur/config/heraliz_evenements/convoi.json` et `soldats.json` (vie, dégâts, adresse, armes, butin des corps, garde-fous), relus par
+  `/recharger evenements`.
+- **Soldats** (`fr.heraliz.evenements.soldats`) : brique commune au convoi, à la plateforme et au cargo (`Escouades.creer`). Ils tirent de vraies balles TaCZ, ne
+  blessent que leurs cibles et les zombies, ne cassent rien, ne donnent pas le marquage de combat PvP. Un soldat coincé est ramené à son poste, puis compté mort.
+- **À vérifier en jeu** : le convoi passe sans à-coups ; les trois tailles ; attaque en marche puis à l'arrêt ; caisse fermée, puis ouverte ; corps fouillés ; mort d'un
+  joueur (cadavre normal) ; joueur à terre ignoré ; passage à niveau avec le train ; redémarrage au milieu ; plafond de points.
 
-### 4.8 Plateforme pétrolière
-- **But** : la « fin de partie » des clans organisés : salle à carte rouge et coffre T7 au sommet.
-- **V1** : vagues de zombies costauds à la place de gardes. **V2** : gardes armés (même système de PNJ tireurs que le
-  convoi).
-- **Points** : clé `oil_rig` déjà dans le barème (60, **trop haut** à côté de l'hélicoptère : proposition 30
-  **[à valider]**) + coffre T7 + objet d'événement.
-- **Existe** : plateforme sur la carte (construction interdite autour), salles à carte, cartes rouges et fragments,
-  vagues `Assauts`. **Manque** : déclencheur, vagues, coffre ; en V2, les PNJ tireurs.
-- **Complexité** : moyenne (V1) / élevée (V2). **Priorité** : V1 après la zone chaude si besoin ; V2 en 6.
+### 4.8 Plateforme pétrolière gardée — **codée le 26/12** (jamais essayée en jeu)
+- **Quand** : toutes les 4 h 30, 8 joueurs au moins sur la carte, personne à bord au départ (créneau à ajouter à `planning.json` une fois l'essai du staff fait). Staff : `/event lancer plateforme [avec_points]`,
+  `/event annuler plateforme`. La carte n'est pas touchée : la salle à carte rouge et le butin habituel restent là.
+- **Déroulement** : 10 à 14 soldats tiennent les trois ponts et **tirent à vue** sur tout joueur à bord (`plateforme.json`, « postes » : 21 places relevées
+  sur la carte par `modules/evenements/outils/convoi/postes.py`). Quand il n'en reste que deux, des renforts arrivent, jamais sous les yeux d'un joueur : une vague,
+  deux à partir de 4 joueurs venus, trois à partir de 8. La dernière est la plus dure, avec 40 % de chance d'un minigun.
+- **Butin** : un coffre T7 (mallette, avec l'objet d'événement) et une caisse T6 sur l'hélisurface, fermés jusqu'au dernier soldat, puis ouverts 12 min ; les corps
+  se fouillent.
+- **Points** : `events.points.plateforme` (10), 2 par clan et par jour, partagés selon les dégâts comme pour le convoi.
+- **Fin** : après 45 min (55 si l'on se bat), ils s'en vont avec le butin. Redémarrage : annulée, rien n'est donné.
+- **À vérifier en jeu** : les gardes à leur place sur les trois ponts et le toit, rondes comprises ; arrivée par l'accostage et par l'échelle ; renforts ; coffre du
+  sommet fermé puis ouvert ; aucun soldat à l'eau ; repère sur la carte M.
 
 ---
 

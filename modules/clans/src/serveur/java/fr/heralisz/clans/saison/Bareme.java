@@ -146,6 +146,11 @@ public final class Bareme {
         b.multiplicateurs.put("clashwar", 2.0);
         b.evenementsPoints.put("largage", 8.0);
         b.evenementsParJour.put("largage", 3);
+        // convoi militaire (26/12) : multiplié par la taille (convoi.json, « points » : 1, 2 ou 3)
+        b.evenementsPoints.put("convoi", 4.0);
+        b.evenementsParJour.put("convoi", 3);
+        b.evenementsPoints.put("plateforme", 10.0);
+        b.evenementsParJour.put("plateforme", 2);
         // objets d'événement à revendre (25/10) : vendus à Mila, points au clan du vendeur ; l'hélicoptère abattu ne rapporte
         // rien par lui-même, seulement sa boîte noire (choix du propriétaire)
         b.evenementsPoints.put("objet_dossier_classe", 2.0);

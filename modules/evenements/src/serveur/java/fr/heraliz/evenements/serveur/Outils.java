@@ -172,6 +172,11 @@ public final class Outils {
      * {@code events.points.<source>}, plafond par clan et par jour). Rend les points donnés (0 : aucun).
      */
     public static double pointsSaison(ServerPlayer p, String source) {
+        return pointsSaison(p, source, 1.0);
+    }
+
+    /** Même chose, points multipliés (taille d'un convoi) : compté une seule fois dans le plafond du jour. */
+    public static double pointsSaison(ServerPlayer p, String source, double quantite) {
         if (!saisonCherche) {
             saisonCherche = true;
             try {
@@ -182,11 +187,17 @@ public final class Outils {
         }
         if (saisonEvenement == null) return 0;
         try {
-            return (double) saisonEvenement.invoke(null, p, source, 1.0);
+            return (double) saisonEvenement.invoke(null, p, source, quantite);
         } catch (ReflectiveOperationException | RuntimeException e) {
             HeralizEvenements.LOG.warn("[evenements] points de saison non donnes a {} ({}) : {}", p.getGameProfile().getName(), source, e.toString());
             return 0;
         }
+    }
+
+    /** Clan de ce joueur maintenant (null : sans clan, ou clans absents) : même lecture que pour les tireurs de l'hélicoptère. */
+    @Nullable
+    public static java.util.UUID clanDe(java.util.UUID joueur) {
+        return Helico.clanDe(joueur);
     }
 
     @Nullable

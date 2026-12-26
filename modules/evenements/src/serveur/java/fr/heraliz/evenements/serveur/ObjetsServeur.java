@@ -134,6 +134,16 @@ final class ObjetsServeur {
         JsonObject helico = new JsonObject();
         helico.addProperty("boite_noire_helico", 100);
         t.add("helico", helico);
+        JsonObject convoi = new JsonObject();
+        convoi.addProperty("dossier_classe", 55);
+        convoi.addProperty("mallette_scellee", 35);
+        convoi.addProperty("disque_dur_militaire", 10);
+        t.add("convoi", convoi);
+        JsonObject plateforme = new JsonObject();
+        plateforme.addProperty("dossier_classe", 30);
+        plateforme.addProperty("mallette_scellee", 50);
+        plateforme.addProperty("disque_dur_militaire", 20);
+        t.add("plateforme", plateforme);
         o.add("tirages", t);
         return o;
     }

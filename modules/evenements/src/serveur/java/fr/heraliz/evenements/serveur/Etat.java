@@ -209,6 +209,11 @@ final class Etat {
         return true;
     }
 
+    /** Cet événement a-t-il déjà été gagné (gardé après un redémarrage) ? */
+    static boolean recompense(String id) {
+        return RECOMPENSES_SET.contains(id);
+    }
+
     private static void ajouterRecompense(String id) {
         if (!RECOMPENSES_SET.add(id)) return;
         RECOMPENSES.addLast(id);

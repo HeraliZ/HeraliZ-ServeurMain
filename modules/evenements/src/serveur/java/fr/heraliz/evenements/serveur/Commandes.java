@@ -23,6 +23,7 @@ import java.util.List;
  * <type>}, {@code /recharger evenements} (planning et réglages), {@code /event objet <type>} (25/10 : un objet d'événement
  * signé dans son inventaire, pour essayer la revente ; il donne des hérals, jamais de points de saison),
  * {@code /event helico info|prochain <minutes>|lancer [ici] [avec_points]} (hélicoptère, voir {@link Helico}).
+ * {@code /event convoi info|arret|lancer <taille> [avec_points]|essai <taille> <trajet> <mètres>} (convoi, voir {@link Convoi}).
  */
 public final class Commandes {
     private Commandes() {
@@ -55,7 +56,9 @@ public final class Commandes {
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(fr.heraliz.evenements.objets.ObjetsEvenement.IDS, b))
                                 .executes(Commandes::objet)))
                 // hélicoptère (25/10) : info, prochain, lancer [ici] [avec_points] (Helico.commande)
-                .then(Helico.commande()));
+                .then(Helico.commande())
+                // convoi (26/12) : info, lancer <taille> [avec_points] (Convoi.commande)
+                .then(Convoi.commande()));
         // 02/11 (audit point 36) : plus de « /event recharger » ; /recharger (noyau) relit le planning et les réglages
         // (/recharger evenements)
         inscrireRechargement("evenements", s -> {
@@ -117,7 +120,10 @@ public final class Commandes {
     }
 
     private static int lancer(CommandContext<CommandSourceStack> c, boolean points) {
-        String type = StringArgumentType.getString(c, "type");
+        return lancer(c, StringArgumentType.getString(c, "type"), points);
+    }
+
+    static int lancer(CommandContext<CommandSourceStack> c, String type, boolean points) {
         String refus = Directeur.lancer(c.getSource().getServer(), type, points, c.getSource().getTextName(), 0);
         if (refus != null) return echec(c.getSource(), "Pas lancé : " + refus + ".");
         ok(c.getSource(), Component.literal(type + " lancé" + (points ? " (avec points de saison)." : " (sans points de saison).")));

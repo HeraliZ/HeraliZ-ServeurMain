@@ -1014,5 +1014,13 @@
   "gui.profil.pied.autre": "/profil pseudo : le profil d'un autre joueur",
   "gui.profil.pied.note": "Survie seulement : le ClashWar ne compte pas",
   "msg.profil.inconnu": "Aucun joueur nommé « %s »",
-  "msg.profil.attends": "Attends une seconde avant d'ouvrir un autre profil"
+  "msg.profil.attends": "Attends une seconde avant d'ouvrir un autre profil",
+  "gui.saison.l.convoi": "Convoi militaire vaincu",
+  "gui.saison.c.convoi_plafond": "double pour un convoi, triple pour un blindé ; %s fois par clan et par jour",
+  "gui.saison.c.convoi": "double pour un convoi, triple pour un blindé",
+  "gui.saison.l.plateforme": "Plateforme pétrolière reprise",
+  "gui.saison.c.plateforme_plafond": "selon les dégâts faits aux soldats ; %s fois par clan et par jour au plus",
+  "gui.saison.c.plateforme": "selon les dégâts faits aux soldats",
+  "historique.source.convoi": "Convoi militaire vaincu",
+  "historique.source.plateforme": "Plateforme pétrolière reprise"
 }
