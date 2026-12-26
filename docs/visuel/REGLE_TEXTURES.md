@@ -4,6 +4,12 @@ Mots du propriétaire devant le bateau et le convoi : « pas trop mal, mais au n
 du même niveau que les modèles pourris qu'on avait avant, ou du train. Le modèle encore ça peut passer, mais un très beau modèle avec des textures moches, ça rend moche. Sur les véhicules, mets les vitres transparentes et
 qu'on voie un intérieur. C'est plein de petits détails qui font la différence. Là c'est très lisse, très Minecraft, c'est grisé, c'est pas beau. »
 
+## D'abord : on reste dans Minecraft (propriétaire, 26/12, 18 h 20)
+« Il faut quand même rester dans la DA Minecraft. Faut pas qu'on sorte complètement, sinon au pire on refait un jeu. Surtout pour les zombies. Et faire attention au modèle 3D, qu'il soit pas trop lourd, le train, les avions et tout. »
+- Personnages, zombies, soldats : en blocs, textures en pixels, comme les joueurs. Jamais de visage ou de corps sculpté.
+- Objets, véhicules, décors : volumes simples et francs qui vont à côté d'un joueur en blocs ; belle texture, pas de sculpture.
+- Poids : le moins de faces possible, une version de loin, et le coût mesuré dans le vrai jeu.
+
 ## Ce qui rend une texture moche (constaté chez nous)
 Une image pour tout un navire : murs étirés, flous de près. Couleur moyenne presque grise (saturation 49 sur 255 dans le bateau). Un aplat + un bruit léger + des taches de rouille semées au hasard. Aucune arête marquée,
 aucun creux sombre, aucune différence entre bois, tôle, tissu et plastique. Lumière plate.
