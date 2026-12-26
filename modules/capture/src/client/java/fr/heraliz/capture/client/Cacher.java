@@ -40,7 +40,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant ; « pleines » : faces sans trou des arbres et des meubles laissées avec
  * les images trouées, comme avant le 26/12 (même image ; seulement avec « cacher », qui refait la carte) ;
  * « tri_corps » : faces de chaque corps triées à chaque image, comme avant le 26/12.
- * « train » : la rame n'est plus dessinée (la voie reste).
+ * « train » : la rame n'est plus dessinée (la voie reste) ; « epave », « feux » : l'épave du refuge, ses trois feux.
  * « convoi », « soldats », « armes_soldats », « vitres_convoi » (vitres pleines, sans habitacle) : morceaux d'un convoi militaire plus dessinés ; « ordre_convoi » : ses
  * véhicules dessinés après les entités au lieu d'avant le terrain (même image).
  */
@@ -75,6 +75,8 @@ final class Cacher {
         ordre("fr.heralisz.utils.routes.RoutesRendu", "avantTerrain", !noms.contains("ordre"));
         ordre("fr.heralisz.utils.train.RameRendu", "avantTerrain", !noms.contains("ordre"));
         ordre("fr.heralisz.utils.train.RameRendu", "visible", !noms.contains("train"));
+        ordre("fr.heralisz.utils.train.PlateauRendu", "epaveVisible", !noms.contains("epave"));
+        ordre("fr.heralisz.utils.cine.Cinematique", "feuxVisibles", !noms.contains("feux"));
         ordre("fr.heraliz.evenements.client.ConvoiRendu", "visible", !noms.contains("convoi"));
         ordre("fr.heraliz.evenements.client.ConvoiRendu", "transparentes", !noms.contains("vitres_convoi"));
         ordre("fr.heraliz.evenements.client.RenduSoldat", "visible", !noms.contains("soldats"));

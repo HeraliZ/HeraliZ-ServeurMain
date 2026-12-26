@@ -54,10 +54,10 @@ public final class RameRendu {
     // ------------------------------------------------------------------------------------------------- modèles
 
     /** Morceau d'un véhicule qui bouge ou qui n'est pas toujours là : porte (numéro), cadre de soufflet, feux de fin de convoi. */
-    private record Piece(String nom, int porte, float gx, float gy, float gz, int a, int b) {}
+    record Piece(String nom, int porte, float gx, float gy, float gz, int a, int b) {}
 
     /** Un modèle prêt à dessiner. */
-    private static final class Caisse {
+    static final class Caisse {
         final List<RameMaille> dehors = new ArrayList<>(), dedans = new ArrayList<>();
         final List<Piece> pieces = new ArrayList<>(), verres = new ArrayList<>();
         ResourceLocation image;
@@ -84,7 +84,7 @@ public final class RameRendu {
         return g.porte() >= 0 || g.nom().startsWith("soufflet") || g.nom().equals("feux");
     }
 
-    private static Caisse caisse(String nom) {
+    static Caisse caisse(String nom) {
         Caisse c = CAISSES.get(nom);
         if (c != null) return c;
         CAISSES.put(nom, c = new Caisse());
@@ -92,12 +92,14 @@ public final class RameRendu {
         if (tous.isEmpty()) return c;
         BufferBuilder bb = new BufferBuilder(1 << 19);
         boolean voiture = nom.startsWith("voiture") && !nom.endsWith("_loin") || nom.equals("fourgon");
+        boolean coupee = voiture || nom.equals(PlateauRendu.TETE_MODELE), decor = nom.indexOf('/') >= 0;
         Map<ResourceLocation, List<RameMaille.Groupe>> dehors = new java.util.LinkedHashMap<>(), dedans = new java.util.LinkedHashMap<>();
         for (RameMaille.Groupe g : tous) {
             if (aPart(g) || g.nature() == ModeleTrain.VERRE || g.nature() == ModeleTrain.FAISCEAU) continue;
-            (voiture && g.nature() != ModeleTrain.OPAQUE ? dedans : dehors).computeIfAbsent(g.texture(), k -> new ArrayList<>()).add(g);
+            (coupee && g.nature() != ModeleTrain.OPAQUE ? dedans : dehors).computeIfAbsent(g.texture(), k -> new ArrayList<>()).add(g);
         }
-        for (var l : dehors.values()) c.dehors.add(new RameMaille(l, false, bb));
+        for (var l : dehors.values()) c.dehors.add(decor ? RameMaille.decor(l, bb) : new RameMaille(l, false, bb));
+        if (decor) c.dehors.sort(java.util.Comparator.comparingDouble(m -> m.eloignement));
         for (var l : dedans.values()) c.dedans.add(new RameMaille(l, true, bb));
         c.image = tous.get(0).texture();
         // pièces : portes de la caisse, soufflets, feux, puis portes des cloisons (dedans, dessinées avec l'intérieur)
@@ -163,6 +165,26 @@ public final class RameRendu {
             FONDS.put(g.nom(), new int[]{n, n += g.faces()});
         }
         vboFond = RameMaille.tampon(bb);
+    }
+
+    /** Rend un modèle qui ne sert plus (cinématique) : ses tampons, et ses images si aucun autre modèle ne les emploie. */
+    static void oublier(String nom) {
+        Caisse c = CAISSES.remove(nom);
+        if (c == null) return;
+        c.fermer();
+        java.util.Set<ResourceLocation> images = new java.util.HashSet<>();
+        for (RameMaille m : c.dehors) images.add(m.texture);
+        for (RameMaille m : c.dedans) images.add(m.texture);
+        for (ResourceLocation i : images) if (!emploie(i) && !ModeleTrain.emploie(i)) ModeleTrain.oublierImage(i);
+    }
+
+    /** Un modèle chargé ici se sert-il de cette image ? */
+    static boolean emploie(ResourceLocation tex) {
+        for (Caisse a : CAISSES.values()) {
+            for (RameMaille m : a.dehors) if (m.texture.equals(tex)) return true;
+            for (RameMaille m : a.dedans) if (m.texture.equals(tex)) return true;
+        }
+        return false;
     }
 
     static void vider() {
@@ -400,7 +422,12 @@ public final class RameRendu {
 
     private static ResourceLocation image;
 
-    private static void image(ResourceLocation tex) {
+    /** Un autre programme prend la suite : l'image liée n'est plus sûre. */
+    static void imageInconnue() {
+        image = null;
+    }
+
+    static void image(ResourceLocation tex) {
         if (tex == null || tex.equals(image)) return;
         image = tex;
         RenderSystem.activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);

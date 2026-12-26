@@ -314,7 +314,7 @@ public final class CineActeurs {
         com.mojang.blaze3d.systems.RenderSystem.disableCull();
         sh.safeGetUniform("Place").set(new Matrix4f());
         sh.safeGetUniform("Eclat").set(0.10f, 1f, 1f, 0f);
-        sh.safeGetUniform("Regle").set(8f, 1f);
+        sh.safeGetUniform("Regle").set(8f, 1f, 0f, 0f);
         for (Trace t : TRACES) {
             float a = Mth.lerp(p, t.alphaO, t.alpha);
             if (a <= 0.01f) {

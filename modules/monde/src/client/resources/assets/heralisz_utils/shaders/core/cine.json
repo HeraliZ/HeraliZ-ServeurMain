@@ -110,12 +110,36 @@
       ]
     },
     {
+      "name": "EclatDedans",
+      "type": "float",
+      "count": 4,
+      "values": [
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "EclatPleine",
+      "type": "float",
+      "count": 4,
+      "values": [
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
       "name": "Regle",
       "type": "float",
-      "count": 2,
+      "count": 4,
       "values": [
         8.0,
-        1.0
+        1.0,
+        0.0,
+        0.0
       ]
     }
   ]

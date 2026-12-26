@@ -9,6 +9,8 @@ import os
 import sys
 import time
 import numpy as np
+from scipy import ndimage, sparse
+from scipy.sparse import linalg as splinalg
 
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [ICI, os.path.join(ICI, '../train')]
 from atelier import *
@@ -76,10 +78,10 @@ class Decor(Modele):
     def lumieres(s): s.groupe('lumieres', LUMIERE, at=s.at); return s
 
 
-def voie(m, x0, x1, z=0.0, pas_=1.0, ballast=True, vieux=False):
+def voie(m, x0, x1, z=0.0, pas_=2.0, ballast=True):
     """Voie : prisme de ballast bosselé, traverses de bois ou de béton, selles, rails à champignon poli."""
     if ballast:
-        r = np.random.default_rng(int(abs(x0) * 7 + abs(z) * 3)); n = int(round((x1 - x0) / pas_)); prof = [(-2.75, SOL), (-2.1, -0.40), (-1.45, -0.31), (-0.72, -0.34), (0.72, -0.34), (1.45, -0.31), (2.1, -0.40), (2.75, SOL)]; H = r.normal(0, 0.022, (n + 1, len(prof))); H[-1] = H[0]; m.groupe('ballast', at=TU['ballast'], genre='nappe'); t = 0
+        r = np.random.default_rng(int(abs(x0) * 7 + abs(z) * 3)); n = int(round((x1 - x0) / pas_)); prof = [(-2.75, SOL), (-1.55, -0.33), (1.55, -0.33), (2.75, SOL)]; H = r.normal(0, 0.022, (n + 1, len(prof))); H[-1] = H[0]; m.groupe('ballast', at=TU['ballast'], genre='nappe'); t = 0
         for j in range(len(prof) - 1):
             a, b = prof[j], prof[j + 1]; l = np.hypot(b[0] - a[0], b[1] - a[1])
             for i in range(n):
@@ -87,12 +89,11 @@ def voie(m, x0, x1, z=0.0, pas_=1.0, ballast=True, vieux=False):
             t += l
     m.objets(); r = np.random.default_rng(3)
     for x in np.arange(x0 + 0.325, x1, 0.65):
-        d = r.normal(0, 0.012); m.boite(x - 0.13 + d, -0.36, z - 1.42, x + 0.13 + d, -0.185, z + 1.42, 'traverse', sans='y')
-        for s in (-FILE, FILE): m.boite(x - 0.09 + d, -0.186, z + s - 0.16, x + 0.09 + d, -0.165, z + s + 0.16, 'rouille', sans='y')
+        d = r.normal(0, 0.012); m.boite(x - 0.13 + d, -0.36, z - 1.42, x + 0.13 + d, -0.185, z + 1.42, 'traverse', sans='yzZ')
     for s in (-FILE, FILE):
-        for x in np.arange(x0, x1 - 1e-6, 6.0):
-            b = min(x + 6.0, x1); zz = z + s
-            for pr, sw in (([(-0.075, -0.165), (-0.075, -0.150), (-0.014, -0.130), (-0.014, -0.045), (-0.036, -0.030), (-0.036, -0.008)], 'rouille_b'), ([(-0.036, -0.008), (-0.022, 0.0), (0.022, 0.0), (0.036, -0.008)], 'rail'), ([(0.036, -0.008), (0.036, -0.030), (0.014, -0.045), (0.014, -0.130), (0.075, -0.150), (0.075, -0.165)], 'rouille_b')):
+        for x in np.arange(x0, x1 - 1e-6, 12.0):
+            b = min(x + 12.0, x1); zz = z + s
+            for pr, sw in (([(-0.075, -0.165), (-0.014, -0.130), (-0.036, -0.030), (-0.036, -0.008)], 'rouille_b'), ([(-0.036, -0.004), (0.036, -0.004)], 'rail'), ([(0.036, -0.008), (0.036, -0.030), (0.014, -0.130), (0.075, -0.165)], 'rouille_b')):
                 m.profil([(x, y, zz + q) for q, y in pr], (1, 0, 0), b - x, sw=sw)
 
 
@@ -159,13 +160,13 @@ def gare(vers):
     at = Atelier('cine/decor/gare', 2048, 1024, 96); nuances(at); m = Decor(at, 'gare'); X0, X1 = -165.0, 45.0
     # sol : terre et ballast côté voies, terre derrière le quai
     talus(m, at, X0, X1)
-    for z0, z1, p in ((-14, -7.4, 1.6),): m.plan('terre', (X0, SOL, z1), (X1 - X0, 0, 0), (0, 0, z0 - z1), p)
-    m.plan('terre', (X0, SOL - 0.01, -1.9), (X1 - X0, 0, 0), (0, 0, -5.5), 1.2); m.plan('ballast', (X0, SOL, 2.6), (X1 - X0, 0, 0), (0, 0, -0.6), 0.6)
-    voie(m, X0, X1); voie(m, X0, X1, -4.9, 1.5)
+    for z0, z1, p in ((-14, -7.4, 3.3),): m.plan('terre', (X0, SOL, z1), (X1 - X0, 0, 0), (0, 0, z0 - z1), p)
+    m.plan('terre', (X0, SOL - 0.01, -1.9), (X1 - X0, 0, 0), (0, 0, -5.5), 2.8); m.plan('ballast', (X0, SOL, 2.6), (X1 - X0, 0, 0), (0, 0, -0.6), 3.0)
+    voie(m, X0, X1); voie(m, X0, X1, -4.9, 3.0)
     # quai : bordure de pierre, bande d'éveil, dalles ; rampe au bout
-    Q0, Q1 = -110.0, 41.0; m.plan('quai', (Q0, QUAI, 9.6), (Q1 - Q0, 0, 0), (0, 0, -6.45), 0.5); m.plan('pierre', (Q1, SOL, 2.62), (Q0 - Q1, 0, 0), (0, QUAI - SOL - 0.14, 0), 0.6)
+    Q0, Q1 = -110.0, 41.0; m.plan('quai', (Q0, QUAI, 9.6), (Q1 - Q0, 0, 0), (0, 0, -6.45), 1.05); m.plan('pierre', (Q1, SOL, 2.62), (Q0 - Q1, 0, 0), (0, QUAI - SOL - 0.14, 0), 1.7)
     m.objets()
-    for x in np.arange(Q0, Q1 - 1e-6, 1.51): m.boite(x + 0.006, QUAI - 0.14, 2.56, x + 1.504, QUAI + 0.004, 3.15, 'pierre_c', sans='y')
+    for x in np.arange(Q0, Q1 - 1e-6, 1.51): m.boite(x + 0.006, QUAI - 0.14, 2.56, x + 1.504, QUAI + 0.004, 3.15, 'pierre_c', sans='yxXZ')
     il = at.ilot(1.5, 0.30, bande_jaune, 'objets', cle='bande', dens=96)
     for x in np.arange(Q0, Q1 - 1e-6, 1.5): m.quad([(x, QUAI + 0.007, 3.55), (x + 1.5, QUAI + 0.007, 3.55), (x + 1.5, QUAI + 0.007, 3.25), (x, QUAI + 0.007, 3.25)], il=il, st=[(0, .3), (1.5, .3), (1.5, 0), (0, 0)], ombre=False, ton=None); il.fini = True
     m.plan('quai', (Q0 - 7, SOL, 9.6), (7, QUAI - SOL, 0), (0, 0, -7.0), 0.7); m.plan('pierre', (Q0, SOL, 9.6), (Q1 - Q0, 0, 0), (0, QUAI - SOL, 0), 1.5) if False else None
@@ -175,9 +176,8 @@ def gare(vers):
         m.tour((x, QUAI, 6.75), (0, 1, 0), [(0.20, 0), (0.20, 0.10), (0.15, 0.16), (0.15, 0.55), (0.11, 0.62), (0.085, 0.70), (0.075, 3.05), (0.11, 3.10), (0.13, 3.20), (0.10, 3.26), (0.10, 3.95)], 'fonte_verte', 10)
         for s, l in ((-1, 3.0), (1, 2.6)):
             z1 = 6.75 + s * l; p = [(x, 3.95, 6.75 + 0.06 * s), (x, 4.35, 6.75 + 0.35 * s), (x, 4.68, 6.75 + 0.95 * s), (x, 4.86, z1 - 0.2 * s)]; m.tube(p, 0.040, 'fonte_verte', 6); m.boite(x - 0.05, 4.86, min(6.75, z1), x + 0.05, 5.02, max(6.75, z1), 'fonte_verte_b', sans='zZ')
-            for q in (0.55, 1.15): m.tour((x, 4.86 - 0.26 * (1.6 - q), 6.75 + s * q * 0.62 + 0.12 * s), (1, 0, 0), [(0.11 * (1.7 - q), -0.02), (0.11 * (1.7 - q), 0.02)], 'fonte_verte', 10)
     for z in (3.70, 5.2, 6.75, 8.2, 9.4): m.boite(A0, 5.02, z - 0.05, A1, 5.14, z + 0.05, 'fonte_verte_b', sans='xX')
-    m.plan('beton', (A0, 5.15, 3.45), (A1 - A0, 0, 0), (0, 0, 6.15), 0.75, groupe='beton'); m.objets(); it = at.ilot(6.0, 1.6, tole_auvent, 'objets', cle='tole', dens=40)
+    m.plan('beton', (A0, 5.15, 3.45), (A1 - A0, 0, 0), (0, 0, 6.15), 1.6, groupe='beton'); m.objets(); it = at.ilot(6.0, 1.6, tole_auvent, 'objets', cle='tole', dens=40)
     for x in np.arange(A0, A1 - 1e-6, 6.0):
         for za, zb in ((3.4, 6.75), (6.75, 9.9)): ya, yb = 5.22 + 0.10 * abs(za - 6.75) / 3.35 * -1 + 0.16, 5.22 - 0.10 * abs(zb - 6.75) / 3.35 + 0.16; m.quad([(x, ya, za), (x, yb, zb), (x + 6, yb, zb), (x + 6, ya, za)], il=it, st=[(0, 0), (0, 1.6), (6, 1.6), (6, 0)])
     it.fini = True; la = at.ilot(2.0, 0.52, lambrequin, 'objets', cle='lambrequin', dens=112)
@@ -186,21 +186,21 @@ def gare(vers):
     # lampes de l'auvent et lampadaires
     LP = []
     for x, on in LAMPES_AUVENT:
-        m.objets(); m.tube([(x, 5.0, 5.2), (x, 4.52, 5.2)], 0.014, 'noir_b', 4); m.tour((x, 4.30, 5.2), (0, 1, 0), [(0.225, 0.0), (0.20, 0.06), (0.08, 0.14), (0.05, 0.22), (0.0, 0.23)], 'fonte_verte', 12); (m.lumieres() if on else m.objets()).tour((x, 4.30, 5.2), (0, 1, 0), [(0.0, -0.10), (0.085, -0.08), (0.12, 0.0), (0.15, 0.03)], 'ampoule' if on else 'opale_morte', 10)
+        m.objets(); m.tube([(x, 5.0, 5.2), (x, 4.52, 5.2)], 0.014, 'noir_b', 4); m.tour((x, 4.30, 5.2), (0, 1, 0), [(0.225, 0.0), (0.20, 0.06), (0.08, 0.14), (0.05, 0.22), (0.0, 0.23)], 'fonte_verte', 6); (m.lumieres() if on else m.objets()).tour((x, 4.30, 5.2), (0, 1, 0), [(0.0, -0.10), (0.085, -0.08), (0.12, 0.0), (0.15, 0.03)], 'ampoule' if on else 'opale_morte', 6)
         if on: LP.append((x, 4.12, 5.2, 0.12, 9.0, *(CHAUD * 6.8)))
     for x, on in LAMPADAIRES:
-        m.objets(); m.tour((x, QUAI, 8.6), (0, 1, 0), [(0.16, 0), (0.16, 0.25), (0.08, 0.35), (0.055, 0.5), (0.045, 3.2), (0.07, 3.24), (0.05, 3.30), (0.0, 3.32)], 'fonte_verte', 8); m.tube([(x, QUAI + 3.1, 8.6), (x, QUAI + 3.55, 8.35), (x, QUAI + 3.60, 7.9), (x, QUAI + 3.42, 7.6)], 0.028, 'fonte_verte', 6); m.tour((x, QUAI + 3.18, 7.6), (0, 1, 0), [(0.24, 0.0), (0.20, 0.07), (0.07, 0.15), (0.0, 0.26)], 'fonte_verte', 12)
-        (m.lumieres() if on else m.objets()).tour((x, QUAI + 3.18, 7.6), (0, 1, 0), [(0.0, -0.11), (0.09, -0.08), (0.13, 0.0), (0.16, 0.03)], 'ampoule' if on else 'opale_morte', 10)
+        m.objets(); m.tour((x, QUAI, 8.6), (0, 1, 0), [(0.16, 0), (0.16, 0.25), (0.08, 0.35), (0.055, 0.5), (0.045, 3.2), (0.07, 3.24), (0.05, 3.30), (0.0, 3.32)], 'fonte_verte', 8); m.tube([(x, QUAI + 3.1, 8.6), (x, QUAI + 3.55, 8.35), (x, QUAI + 3.60, 7.9), (x, QUAI + 3.42, 7.6)], 0.028, 'fonte_verte', 6); m.tour((x, QUAI + 3.18, 7.6), (0, 1, 0), [(0.24, 0.0), (0.20, 0.07), (0.07, 0.15), (0.0, 0.26)], 'fonte_verte', 6)
+        (m.lumieres() if on else m.objets()).tour((x, QUAI + 3.18, 7.6), (0, 1, 0), [(0.0, -0.11), (0.09, -0.08), (0.13, 0.0), (0.16, 0.03)], 'ampoule' if on else 'opale_morte', 6)
         if on: LP.append((x, QUAI + 3.0, 7.6, 0.12, 10.0, *(CHAUD * 7.5)))
     batiment(m, at, LP); mobilier(m, at, LP)
     # face aux voies : mur de soutènement, garde-corps, poteaux télégraphiques, signal, château d'eau
-    m.plan('pierre', (X0, SOL, -8.6), (X1 - X0, 0, 0), (0, 5.2, 0), 1.2); m.plan('terre', (X0, SOL + 5.2, -8.6), (X1 - X0, 0, 0), (0, 0.6, -14), 3.0); m.objets(); m.boite(X0, 4.42, -8.72, X1, 4.62, -8.42, 'pierre_c', sans='xXy')
+    m.plan('pierre', (X0, SOL, -8.6), (X1 - X0, 0, 0), (0, 5.2, 0), 2.6); m.plan('terre', (X0, SOL + 5.2, -8.6), (X1 - X0, 0, 0), (0, 0.6, -14), 7.0); m.objets(); m.boite(X0, 4.42, -8.72, X1, 4.62, -8.42, 'pierre_c', sans='xXy')
     for x in np.arange(-126, 44, 17.0):
         m.tube([(x, SOL + 5.2, -10.2), (x + 0.05, 11.2, -10.2)], 0.11, 'traverse', 6)
         for y in (10.2, 10.8): m.boite(x - 0.05, y, -11.0, x + 0.05, y + 0.10, -9.4, 'traverse')
-        for y in (10.35, 10.95):
-            for z in (-10.85, -9.55):
-                a, b = np.array([x, y, z]), np.array([x + 17, y, z]); pts = [a + (b - a) * q + np.array([0, -0.75 * 4 * q * (1 - q), 0]) for q in np.linspace(0, 1, 5)]; m.tube(pts, 0.012, 'noirci', 3)
+        for y, z in ((10.35, -10.85), (10.95, -9.55), (10.95, -10.85)):
+            if True:
+                a, b = np.array([x, y, z]), np.array([x + 17, y, z]); pts = [a + (b - a) * q + np.array([0, -0.75 * 4 * q * (1 - q), 0]) for q in np.linspace(0, 1, 4)]; m.tube(pts, 0.012, 'noirci', 3)
     m.objets(); m.tube([(-81, SOL, -2.55), (-81, 5.4, -2.55)], 0.07, 'zinc', 8); m.boite(-81.14, 4.3, -2.80, -80.86, 5.5, -2.30, 'noirci'); m.tour((-81.14, 5.18, -2.55), (-1, 0, 0), [(0.13, 0.0), (0.14, 0.16), (0.11, 0.16)], 'noirci', 10); m.tour((-81.14, 4.72, -2.55), (-1, 0, 0), [(0.13, 0.0), (0.14, 0.16), (0.11, 0.16)], 'noirci', 10); m.lumieres(); m.tour((-81.16, 5.18, -2.55), (-1, 0, 0), [(0.10, 0.0), (0.0, 0.03)], 'rouge_feu2', 10); m.objets()
     for a in range(4): q = a * 1.5708 + 0.785; m.tube([(-22 + 2.1 * np.cos(q), 4.4, -17 + 2.1 * np.sin(q)), (-22 + 1.6 * np.cos(q), 11.2, -17 + 1.6 * np.sin(q))], 0.13, 'rouille', 6)
     m.tour((-22, 11.2, -17), (0, 1, 0), [(0.3, -0.7), (2.6, 0.2), (2.7, 0.3), (2.7, 3.6), (2.9, 3.62), (0.0, 4.9)], 'zinc', 14)
@@ -228,25 +228,25 @@ def lambrequin(X):
 
 def talus(m, at, X0, X1):
     """Derrière le quai : le terrain remonte en talus broussailleux, clôture, fourrés et sapins ; plus aucun vide jusqu'à l'horizon."""
-    Z = [9.6, 11.5, 13.5, 15.5, 17.5, 20, 23, 28, 36, 60, 130]; H = [SOL, SOL, SOL + 0.1, SOL + 0.7, SOL + 1.6, SOL + 2.6, SOL + 3.2, SOL + 3.6, SOL + 4.2, SOL + 6, SOL + 9]; xs = np.arange(X0 - 40, X1 + 30.1, 3.0); bos = lambda x, i: 0 if i < 1 else (M.fbm(np.array(x), np.array(Z[i]), 5.0, 850, 3) - 0.5) * min(1.6, 0.4 * i); G = [[(x, H[i] + bos(x, i), Z[i]) for i in range(len(Z))] for x in xs]; m.groupe('terre', at=TU['terre'], genre='nappe')
+    Z = [9.6, 13.5, 16.5, 20, 25, 36, 130]; H = [SOL, SOL + 0.1, SOL + 1.2, SOL + 2.6, SOL + 3.4, SOL + 4.2, SOL + 9]; xs = np.arange(X0 - 40, X1 + 30.1, 6.0); bos = lambda x, i: 0 if i < 1 else (M.fbm(np.array(x), np.array(Z[i]), 5.0, 850, 3) - 0.5) * min(1.6, 0.4 * i); G = [[(x, H[i] + bos(x, i), Z[i]) for i in range(len(Z))] for x in xs]; m.groupe('terre', at=TU['terre'], genre='nappe')
     for a in range(len(xs) - 1):
         for i in range(len(Z) - 1): m.quad([G[a][i + 1], G[a + 1][i + 1], G[a + 1][i], G[a][i]], st=[(xs[a], Z[i + 1]), (xs[a + 1], Z[i + 1]), (xs[a + 1], Z[i]), (xs[a], Z[i])])
     sol = lambda x, z: float(np.interp(z, Z, H)) + (float(M.fbm(np.array(x), np.array(z), 5.0, 850, 3)) - 0.5) * 0.8 * (z > 13); r = np.random.default_rng(12); m.objets(); bu = [at.ilot(2.4, 1.7, buisson(860 + k), 'objets', cle='buisson%d' % k, dens=72) for k in range(2)]; sa = at.ilot(3.2, 7.0, sapin, 'objets', cle='sapin', dens=40)
     def pose(x, z, il, L, HH, k):
         a0 = r.uniform(0, 3.14); y = sol(x, z) - 0.10
         for a in (a0, a0 + 1.5708): dx, dz = np.cos(a) * L * k / 2, np.sin(a) * L * k / 2; m.quad([(x - dx, y, z - dz), (x + dx, y, z + dz), (x + dx, y + HH * k, z + dz), (x - dx, y + HH * k, z - dz)], il=il, st=[(0, HH), (L, HH), (L, 0), (0, 0)], dos=True)
-    for i in range(120):
+    for i in range(84):
         x, z = r.uniform(X0 - 5, X1 + 8), 13.5 + 13 * r.random() ** 1.5
         if -42 < x < 14 and z < 17: continue
         pose(x, z, bu[i % 2], 2.4, 1.7, r.uniform(0.7, 1.5))
-    for i in range(46): pose(r.uniform(X0 - 30, X1 + 20), r.uniform(21, 52), sa, 3.2, 7.0, r.uniform(0.8, 1.5))
+    for i in range(36): pose(r.uniform(X0 - 30, X1 + 20), r.uniform(21, 52), sa, 3.2, 7.0, r.uniform(0.8, 1.5))
     for il in bu + [sa]: il.fini = True
-    for x in np.arange(X0, X1, 3.0):                                            # clôture de lattes grises, trouée
+    for x in np.arange(-132, X1, 6.0):                                          # clôture de lattes grises, trouée
         y = sol(x, 12.6)
         if -42 < x < 14: continue
         m.boite(x - 0.05, y - 0.1, 12.55, x + 0.05, y + 1.25, 12.65, 'traverse', sans='y')
         if r.random() < 0.8:
-            for h in (0.45, 0.95): m.boite(x, y + h, 12.54, x + 3.0, y + h + 0.10, 12.57, 'planche', sans='xXzZ' if False else 'xX')
+            for h in (0.45, 0.95): m.boite(x, y + h, 12.54, x + 6.0, y + h + 0.10, 12.57, 'planche', sans='xXyY')
 
 
 def buisson(g):
@@ -270,8 +270,8 @@ def batiment(m, at, LP):
     for i in range(n):
         a = x0 + 4 * i; mi = a + 2; pt = i % 3 == 1; w, h, y = (0.85, 3.0, QUAI) if pt else (0.75, 2.2, QUAI + 0.95); allume = i in (1, 2, 5, 7, 10)
         for u0, u1, v0, v1 in ((a, mi - w, QUAI, 5.15), (mi + w, a + 4, QUAI, 5.15), (mi - w, mi + w, y + h, 5.15), *(() if pt else ((mi - w, mi + w, QUAI, y),))):
-            if v1 - v0 > 0.02: m.plan('brique', (u1, v0, z), (u0 - u1, 0, 0), (0, v1 - v0, 0), 0.55, st0=(-u1, -v0))
-        m.plan('brique', (a + 4, 5.15, z), (-4, 0, 0), (0, H - 5.15, 0), 1.0, st0=(-a - 4, -5.15)); m.objets()
+            if v1 - v0 > 0.02: m.plan('brique', (u1, v0, z), (u0 - u1, 0, 0), (0, v1 - v0, 0), 1.3, st0=(-u1, -v0))
+        m.plan('brique', (a + 4, 5.15, z), (-4, 0, 0), (0, H - 5.15, 0), 2.0, st0=(-a - 4, -5.15)); m.objets()
         il, L, HH = (por, 1.70, 3.0) if pt else (fen, 1.50, 2.2); (m.objets()); q = [(mi + w, y, z + 0.22), (mi - w, y, z + 0.22), (mi - w, y + h, z + 0.22), (mi + w, y + h, z + 0.22)]; m.quad(q, il=il, st=[(0, HH), (L, HH), (L, 0), (0, 0)])
         for s in (-1, 1): m.boite(mi + s * w - (0.16 if s < 0 else 0), y, z - 0.05, mi + s * w + (0.16 if s > 0 else 0), y + h + 0.02, z + 0.24, 'pierre_c', sans='yZ')
         m.boite(mi - w - 0.16, y + h, z - 0.07, mi + w + 0.16, y + h + 0.24, z + 0.24, 'pierre_c', sans='Z')
@@ -305,20 +305,20 @@ def fenetre_haute(X): return fenetre_gare(dict(X)) * 0.9
 
 def mobilier(m, at, LP):
     P = QUAI; m.objets()
-    for x, tombe in ((-90, 0), (-61, 0), (-44, 1), (-27, 0), (-9, 0), (7, 0)):                            # bancs : pieds de fonte, lattes
+    for x, tombe in ((-90, 0), (-61, 0), (-44, 1), (-27, 0), (-9, 0)):                            # bancs : pieds de fonte, lattes
         A.pose(m, x, P + (0.42 if tombe else 0), 8.75 if not tombe else 7.9, 0 if not tombe else 24, 0, 90 if tombe else 0)
         for u in (-0.85, 0.85): m.tube([(u, 0.0, -0.28), (u, 0.40, -0.24), (u, 0.42, 0.20), (u, 0.92, 0.32)], 0.026, 'fonte_verte', 5); m.tube([(u, 0.0, 0.26), (u, 0.42, 0.18)], 0.026, 'fonte_verte', 5)
-        for y, z in ((0.45, -0.24), (0.45, -0.12), (0.45, 0.0), (0.45, 0.12)): m.boite(-1.05, y - 0.018, z - 0.048, 1.05, y + 0.018, z + 0.048, 'bois_banc')
-        for y, z in ((0.60, 0.235), (0.72, 0.262), (0.84, 0.290)): m.boite(-1.05, y - 0.045, z - 0.016, 1.05, y + 0.045, z + 0.016, 'bois_banc')
+        for y, z in ((0.45, -0.24), (0.45, -0.12), (0.45, 0.0), (0.45, 0.12)): m.boite(-1.05, y - 0.018, z - 0.048, 1.05, y + 0.018, z + 0.048, 'bois_banc', sans='yxX')
+        for y, z in ((0.60, 0.235), (0.72, 0.262), (0.84, 0.290)): m.boite(-1.05, y - 0.045, z - 0.016, 1.05, y + 0.045, z + 0.016, 'bois_banc', sans='yxX')
         m.oter()
     # chariot à bagages chargé, valises abandonnées le long du quai
     A.pose(m, -56.0, P, 7.9, 12); m.boite(-0.95, 0.38, -0.50, 0.95, 0.44, 0.50, 'bois_banc')
     for u in (-0.65, 0.65):
         for z in (-0.46, 0.46): m.tour((u, 0.19, z), (0, 0, 1 if z > 0 else -1), [(0.19, -0.03), (0.19, 0.03), (0.05, 0.035), (0.0, 0.05)], 'noir', 12)
     m.tube([(-0.95, 0.42, -0.35), (-1.12, 1.15, -0.35), (-1.12, 1.15, 0.35), (-0.95, 0.42, 0.35)], 0.022, 'fonte_verte', 6)
-    A.valise(m, at, -0.55, 0.445, 0.0, 'brun', 88, (0.80, 0.26, 0.50)); A.valise(m, at, 0.10, 0.445, 0.12, 'vert', 84, (0.70, 0.24, 0.46)); A.valise(m, at, 0.62, 0.445, -0.05, 'sable', 96); A.valise(m, at, -0.40, 0.71, 0.02, 'bordeaux', 80); A.valise(m, at, 0.14, 0.69, 0.04, 'noir', 95); m.oter()
-    for x, z, k, a, d in ((-79.5, 6.0, 'brun', 20, 0), (-73.0, 4.9, 'bordeaux', 70, 1), (-66.2, 6.6, 'vert', -30, 0), (-52.3, 5.1, 'sable', 10, 1), (-47.6, 6.1, 'noir', 55, 0), (-46.9, 6.4, 'brun', 5, 1), (-38.6, 4.7, 'bordeaux', 40, 0), (-20, 5.6, 'vert', 15, 1), (-3, 6.8, 'brun', 60, 0)): A.valise(m, at, x, P + 0.012, z, k, a, debout=bool(d))
-    for x, z, a in ((-70.4, 5.7, 40), (-49.6, 4.7, 200), (-34.6, 5.4, 110)): A.valise_ouverte(m, at, x, P + 0.01, z, 'sable', a)
+    A.valise(m, at, -0.55, 0.445, 0.0, 'brun', 88, (0.80, 0.26, 0.50)); A.valise(m, at, 0.10, 0.445, 0.12, 'vert', 84, (0.70, 0.24, 0.46)); A.valise(m, at, 0.62, 0.445, -0.05, 'sable', 96); A.valise(m, at, -0.20, 0.71, 0.02, 'bordeaux', 80); m.oter()
+    for x, z, k, a, d in ((-79.5, 6.0, 'brun', 20, 0), (-73.0, 4.9, 'bordeaux', 70, 1), (-66.2, 6.6, 'vert', -30, 0), (-52.3, 5.1, 'sable', 10, 1), (-47.6, 6.1, 'noir', 55, 0), (-38.6, 4.7, 'bordeaux', 40, 0), (-20, 5.6, 'vert', 15, 1)): A.valise(m, at, x, P + 0.012, z, k, a, debout=bool(d))
+    for x, z, a in ((-70.4, 5.7, 40), (-34.6, 5.4, 110)): A.valise_ouverte(m, at, x, P + 0.01, z, 'sable', a)
     jo = at.ilot(0.42, 0.58, feuille, 'objets', cle='journal', dens=150); r = np.random.default_rng(4)
     for _ in range(26): A.pose(m, r.uniform(-92, 5), P + 0.010 + 0.003 * r.random(), r.uniform(3.8, 8.4), r.uniform(0, 360), r.uniform(-2, 2), r.uniform(-2, 2)); m.quad([(-.21, 0, .29), (.21, 0, .29), (.21, 0, -.29), (-.21, 0, -.29)], il=jo, st=[(0, .58), (.42, .58), (.42, 0), (0, 0)], ombre=False); m.oter()
     jo.fini = True
@@ -330,9 +330,9 @@ def mobilier(m, at, LP):
     m.boite(k0 - 0.30, P + 2.55, z0 - 0.45, k1 + 0.30, P + 2.66, z1 + 0.1, 'fonte_verte_b'); m.profil([(k0 - 0.2, P + 2.66, z0 - 0.35), (k0 - 0.2, P + 3.0, (z0 + z1) / 2), (k0 - 0.2, P + 2.66, z1)][::-1], (1, 0, 0), k1 - k0 + 0.4, sw='zinc'); en = at.ilot(2.2, 0.34, M.plaque(col(128, 20, 26), col(246, 234, 204), [('JOURNAUX', 0.5, 0.5, 0.56)], col(222, 176, 84), 0.2), 'objets', cle='enseigne_j', dens=128); m.quad([(k1 - 0.3, P + 2.68, z0 - 0.46), (k0 + 0.3, P + 2.68, z0 - 0.46), (k0 + 0.3, P + 3.02, z0 - 0.46), (k1 - 0.3, P + 3.02, z0 - 0.46)], il=en, st=[(0, .34), (2.2, .34), (2.2, 0), (0, 0)], dos=False)
     m.lumieres(); m.tour((-49.8, P + 2.42, z0 + 0.25), (0, 1, 0), [(0, -0.05), (0.05, 0), (0, 0.05)], 'ampoule', 7); LP.append((-49.8, P + 2.25, z0 + 0.20, 0.06, 5.0, *(CHAUD * 2.4))); m.objets()
     # horloge à deux faces, panneaux de gare, tableau des départs
-    m.tour((-40.0, 4.05, 5.2), (0, 0, 1), [(0.46, -0.09), (0.49, -0.07), (0.49, 0.07), (0.46, 0.09)], 'fonte_verte', 24); m.tube([(-40.0, 4.55, 5.2), (-40.0, 5.05, 5.2)], 0.03, 'fonte_verte', 6)
+    m.tour((-40.0, 4.05, 5.2), (0, 0, 1), [(0.49, -0.08), (0.49, 0.08)], 'fonte_verte', 12); m.tube([(-40.0, 4.55, 5.2), (-40.0, 5.05, 5.2)], 0.03, 'fonte_verte', 6)
     for s in (1, -1): pass
-    m.lumieres(); ca = at.ilot(0.92, 0.92, cadran, 'sans', cle='cadran_h', dens=224); a = np.arange(20) * np.pi / 10
+    m.lumieres(); ca = at.ilot(0.92, 0.92, cadran, 'sans', cle='cadran_h', dens=224); a = np.arange(12) * np.pi / 6
     for s in (1, -1): p = [(-40.0 + 0.455 * np.cos(q) * s, 4.05 + 0.455 * np.sin(q), 5.2 + 0.092 * s) for q in a]; m.disque_pts(p, None, il=ca, st=[(0.46 + 0.455 * np.cos(q), 0.46 - 0.455 * np.sin(q)) for q in a])
     ca.fini = True; LP.append((-40.0, 4.05, 4.6, 0.3, 4.0, 0.9, 0.75, 0.5)); LP.append((-40.0, 4.05, 5.8, 0.3, 4.0, 0.9, 0.75, 0.5)); m.objets()
     # l'horloge et les panneaux se lisent en courant le long du quai : face vers -x
@@ -372,7 +372,7 @@ LAMPES_X = (6.0, 18.0, 30.0, 42.0)
 
 
 def profil_tunnel():
-    TL, TH, TV = 4.3, 4.9, 7.2; p = [(-TL, SOL), (-TL, SOL + 1.2), (-TL, SOL + 2.4), (-TL, SOL + 3.7), (-TL, SOL + TH)] + [(TL * np.cos(a), SOL + TH + (TV - TH) * np.sin(a)) for a in np.linspace(np.pi, 0, 15)][1:-1] + [(TL, SOL + TH), (TL, SOL + 3.7), (TL, SOL + 2.4), (TL, SOL + 1.2), (TL, SOL)]; return p
+    TL, TH, TV = 4.3, 4.9, 7.2; p = [(-TL, SOL), (-TL, SOL + 2.4), (-TL, SOL + TH)] + [(TL * np.cos(a), SOL + TH + (TV - TH) * np.sin(a)) for a in np.linspace(np.pi, 0, 9)][1:-1] + [(TL, SOL + TH), (TL, SOL + 2.4), (TL, SOL)]; return p
 
 
 def tunnel(vers):
@@ -386,24 +386,23 @@ def tunnel(vers):
     for x, s in niches:                                                          # refuges voûtés
         z0, z1 = 4.3 * s, 5.4 * s; xa, xb = x - 0.0, x + 1.0
         for (p, q) in (((xa, z0), (xa, z1)), ((xa, z1), (xb, z1)), ((xb, z1), (xb, z0))):
-            k = [(p[0], SOL, p[1]), (q[0], SOL, q[1]), (q[0], SOL + 2.4, q[1]), (p[0], SOL + 2.4, p[1])]; l = np.hypot(q[0] - p[0], q[1] - p[1]); st = [(0, 2.4), (l, 2.4), (l, 0), (0, 0)]; m.quad(k if s > 0 else k[::-1], st=st if s > 0 else st[::-1])
+            k = [(p[0], SOL, p[1]), (q[0], SOL, q[1]), (q[0], SOL + 2.4, q[1]), (p[0], SOL + 2.4, p[1])]; l = np.hypot(q[0] - p[0], q[1] - p[1]); st = [(0, 2.4), (l, 2.4), (l, 0), (0, 0)]; m.quad(k[::-1] if s > 0 else k, st=st[::-1] if s > 0 else st)
         k = [(xa, SOL + 2.4, z0), (xb, SOL + 2.4, z0), (xb, SOL + 2.4, z1), (xa, SOL + 2.4, z1)]; m.quad(k if s > 0 else k[::-1], st=[(0, 0), (1, 0), (1, 1), (0, 1)]); m.objets()
         for w in (xa - 0.12, xb): m.boite(w, SOL, min(4.12 * s, 4.42 * s), w + 0.12, SOL + 2.52, max(4.12 * s, 4.42 * s), 'pierre_c', sans='y')
         m.boite(xa - 0.12, SOL + 2.4, min(4.12 * s, 4.42 * s), xb + 0.12, SOL + 2.62, max(4.12 * s, 4.42 * s), 'pierre_c'); m.groupe('voute', at=TU['voute'], genre='nappe')
-    m.plan('ballast', (0, SOL, 4.3), (S, 0, 0), (0, 0, -1.6), 1.0); m.plan('ballast', (0, SOL, -2.7), (S, 0, 0), (0, 0, -1.6), 1.0)
+    m.plan('ballast', (0, SOL, 4.3), (S, 0, 0), (0, 0, -1.6), 2.4); m.plan('ballast', (0, SOL, -2.7), (S, 0, 0), (0, 0, -1.6), 2.4)
     voie(m, 0, S); LP = []; m.objets()
     for x in np.arange(0, S, 6.0):                                               # arcs de pierre tous les six blocs
         for a, b in zip(pr[:-1], pr[1:]):
             f = lambda p: (p[0] * 0.955, SOL + (p[1] - SOL) * 0.965); c, d = f(a), f(b); m.quad([(x - 0.25, c[1], c[0]), (x + 0.25, c[1], c[0]), (x + 0.25, d[1], d[0]), (x - 0.25, d[1], d[0])], sw='pierre_c')
             for w, inv in ((x - 0.25, False), (x + 0.25, True)): k = [(w, a[1], a[0]), (w, c[1], c[0]), (w, d[1], d[0]), (w, b[1], b[0])]; m.quad(k if not inv else k[::-1], sw='pierre_c')
     for s in (1, -1):                                                            # câbles sur consoles, caniveau, conduite
-        for i, (y, r) in enumerate(((2.75, 0.030), (2.88, 0.022), (2.98, 0.030), (3.12, 0.018))):
-            pts = [(x, y - 0.05 * np.sin((x % 3.0) / 3.0 * np.pi), 4.17 * s) for x in np.arange(0, S + 0.1, 1.5)]; m.tube(pts, r, 'noirci' if i % 2 == 0 else 'caoutchouc', 5)
-        for x in np.arange(0, S, 3.0): m.boite(x - 0.03, 2.66, min(4.05 * s, 4.3 * s), x + 0.03, 3.20, max(4.05 * s, 4.3 * s), 'rouille', sans='Z' if s > 0 else 'z')
+        for i, (y, r) in enumerate(((2.76, 0.032), (2.92, 0.023), (3.08, 0.022))):
+            pts = [(x, y - (0.05 if k % 2 else 0), 4.17 * s) for k, x in enumerate(np.arange(0, S + 0.1, 3.0))]; m.tube(pts, r, 'noirci' if i % 2 == 0 else 'caoutchouc', 5)
+        for x in np.arange(3.0, S, 6.0): m.boite(x - 0.03, 2.66, min(4.05 * s, 4.3 * s), x + 0.03, 3.20, max(4.05 * s, 4.3 * s), 'rouille', sans='Z' if s > 0 else 'z')
         m.tube([(0, 0.25, 4.10 * s), (S / 2, 0.25, 4.10 * s), (S, 0.25, 4.10 * s)], 0.09, 'rouille', 7); m.boite(0, SOL, min(3.05 * s, 3.35 * s), S, SOL + 0.10, max(3.05 * s, 3.35 * s), 'pierre_c', sans='xXy')
     for i, x in enumerate(LAMPES_X):
         s = -1 if i % 2 == 0 else 1; z = 4.02 * s; m.objets(); m.boite(x - 0.34, 3.46, min(z, 4.3 * s), x + 0.34, 3.56, max(z, 4.3 * s), 'zinc'); m.tube([(x, 3.5, z), (x, 3.98, 4.22 * s)], 0.02, 'noirci', 4)
-        for u in (-0.28, 0.0, 0.28): m.tube([(x + u, 3.46, z - 0.12 * s), (x + u, 3.30, z - 0.10 * s), (x + u, 3.30, z + 0.10 * s)], 0.008, 'zinc', 3)
         m.lumieres(); m.tour((x - 0.27, 3.385, z), (1, 0, 0), [(0.0, 0.0), (0.06, 0.03), (0.06, 0.51), (0.0, 0.54)], 'ampoule', 8); LP += [(x + 48 * k, 3.34, z - 0.25 * s, 0.16, 9.5, 5.4, 3.5, 1.65) for k in (-1, 0, 1)]
     pk = at.ilot(0.50, 0.34, M.plaque(col(236, 226, 196), col(30, 28, 30), [('PK 47', 0.5, 0.5, 0.50)], col(30, 28, 30), 0.35), 'objets', cle='pk', dens=128); m.objets(); m.quad([(20.0, 1.55, 4.27), (19.5, 1.55, 4.27), (19.5, 1.89, 4.27), (20.0, 1.89, 4.27)], il=pk, st=[(0, .34), (.5, .34), (.5, 0), (0, 0)], ombre=False)
     Q = m.ombres(); sc = Scene(np.concatenate([Q + [48.0 * k, 0, 0] for k in (-1, 0, 1)])); f = lumiere(sc, LP, ((0.050, 0.055, 0.075), (0.040, 0.040, 0.050)), 0, 2.0, 24); m.ecl.update(nappe=f, objets=f); m.ecl_vide.update(m.ecl); finir(at, m, vers)
@@ -414,31 +413,49 @@ LAMPES_T = ((5, 4.6, -7.2), (15, 5.4, 9.6), (25, 5.2, -9.4), (34, 5.8, 10.2), (4
 HEURTOIR, LONG = 52.0, 74.0
 
 
+def derouler(G, bout, tours=60):
+    """Place de l'image (mètres) en chaque point d'une grille de roche, la moins étirée possible : chaque triangle garde sa forme à une rotation près, les places
+    s'accordent entre voisins (déroulé « aussi rigide que possible »). bout : lé vu de face (mur, fond), sinon le long de la grotte."""
+    n, k = G.shape[:2]; N = n * k; P = G.reshape(-1, 3); I = np.arange(N).reshape(n, k); a, b, c, d = I[:-1, :-1].ravel(), I[1:, :-1].ravel(), I[1:, 1:].ravel(), I[:-1, 1:].ravel(); T = np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])
+    if bout: U = np.stack([P[:, 2], -P[:, 1]], 1)
+    else: l = np.concatenate([np.zeros((n, 1)), np.cumsum(np.linalg.norm(np.diff(G, axis=1), axis=2), 1)], 1); l = l - l[:, k // 2:k // 2 + 1]; U = np.stack([P[:, 0], ndimage.gaussian_filter(l, (3, 0), mode='nearest').ravel()], 1)
+    e1 = P[T[:, 1]] - P[T[:, 0]]; e2 = P[T[:, 2]] - P[T[:, 0]]; L = np.linalg.norm(e1, axis=1) + 1e-9; x = e1 / L[:, None]; z = np.cross(e1, e2); z = z / (np.linalg.norm(z, axis=1, keepdims=True) + 1e-9); y = np.cross(z, x); Q = np.stack([np.zeros((len(T), 2)), np.stack([L, np.zeros(len(T))], 1), np.stack([(e2 * x).sum(1), (e2 * y).sum(1)], 1)], 1)
+    p, q = U[T[:, 1]] - U[T[:, 0]], U[T[:, 2]] - U[T[:, 0]]; s = np.sign(np.median(p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0])); Q[..., 1] *= s
+    i, j = T[:, [0, 1, 2]].ravel(), T[:, [1, 2, 0]].ravel(); A = sparse.coo_matrix((np.ones(len(i)), (i, j)), (N, N)); A = (A + A.T).tocsr(); M_ = sparse.diags(np.asarray(A.sum(1)).ravel()) - A + sparse.coo_matrix(([1e-3], ([N // 2], [N // 2])), (N, N)); resoudre = splinalg.factorized(M_.tocsc()); dq = Q - Q[:, [1, 2, 0]]
+    for _ in range(tours):
+        du = U[T] - U[T[:, [1, 2, 0]]]; S = np.einsum('tka,tkb->tab', dq, du); t = np.arctan2(S[:, 0, 1] - S[:, 1, 0], S[:, 0, 0] + S[:, 1, 1]); co, si = np.cos(t), np.sin(t); w = np.stack([dq[..., 0] * co[:, None] - dq[..., 1] * si[:, None], dq[..., 0] * si[:, None] + dq[..., 1] * co[:, None]], -1)
+        B = np.zeros((N, 2)); np.add.at(B, i, w.reshape(-1, 2)); np.add.at(B, j, -w.reshape(-1, 2)); B[N // 2] += 1e-3 * U[N // 2]; U = np.stack([resoudre(B[:, 0]), resoudre(B[:, 1])], 1)
+    J = np.einsum('tka,tkb->tab', U[T] - U[T[:, [1, 2, 0]]], dq) @ np.linalg.inv(np.einsum('tka,tkb->tab', dq, dq)); g = np.linalg.svd(J)[1]; print('  déroulé : étirement %.2f à %.2f (9 faces sur 10)' % (1 / np.percentile(g[:, 0], 90), 1 / np.percentile(g[:, 1], 10))); return U.reshape(n, k, 2)
+
+
 def terminus(vers):
     """Du portail (x = 0) au fond de la grotte : roche sculptée, étais, passerelle, wagonnets, chantier abandonné, heurtoir."""
     at = Atelier('cine/decor/terminus', 1024, 1024, 96); nuances(at); m = Decor(at, 'terminus'); LP = []
     def bruit3(P, t, g, n=4): return (M.fbm(P[..., 0] + 0.31 * P[..., 1], P[..., 2] - 0.27 * P[..., 1], t, g, n) + M.fbm(P[..., 1] + 0.2 * P[..., 0], P[..., 2] + 0.4 * P[..., 0], t, g + 50, n)) / 2
-    nA, nX = 60, 118; T = np.linspace(np.pi, 0, nA + 1); X = np.linspace(0, LONG, nX + 1); G = np.zeros((nX + 1, nA + 1, 3))
+    nA, nX = 40, 74; T = np.linspace(np.pi, 0, nA + 1); X = np.linspace(0, LONG, nX + 1); G = np.zeros((nX + 1, nA + 1, 3))
     for i, x in enumerate(X):                                                    # gros volumes, puis bancs de roche en gradins, puis cassures
         o = pas(0, 9, x); fin = 1 - pas(LONG - 15, LONG, x) * 0.96; rz, ry = (6.2 + 10.6 * o) * max(0.05, fin), (9.0 + 7.0 * o) * max(0.10, fin); P = np.stack([np.full(nA + 1, x), SOL + ry * np.sin(T) ** 0.72, rz * np.cos(T)], 1); d = np.stack([np.zeros(nA + 1), np.sin(T), np.cos(T)], 1)
         gros = (bruit3(P, 9.0, 3) - 0.5) * 9.0 * o + (bruit3(P, 3.6, 5) - 0.5) * 3.8 * (0.4 + 0.6 * o); h = (P[:, 1] + 0.22 * x + 2.4 * bruit3(P, 7.0, 9)) / 1.55; b = np.floor(h) + pas(0.70, 0.98, h % 1); rec = np.array([M._h(np.float64(int(np.floor(v))), np.float64(3), 17) for v in b]); rec2 = np.array([M._h(np.float64(int(np.floor(v)) + 1), np.float64(3), 17) for v in b]); banc = (rec * (1 - b % 1) + rec2 * (b % 1) - 0.5) * 1.9
         P = P + d * (gros + banc * (0.35 + 0.65 * o) + (bruit3(P, 1.1, 7, 3) - 0.5) * 1.1)[:, None]; P[:, 0] += (bruit3(P, 1.6, 8) - 0.5) * 0.9 * (0 < i < nX); P[:, 1] = np.maximum(P[:, 1], SOL - 0.3); P[0, 1] = P[-1, 1] = SOL - 0.3; G[i] = P
-    m.groupe('roche', at=TU['roche'], genre='nappe'); U = np.zeros((nX + 1, nA + 1)); U[:, 1:] = np.cumsum(np.linalg.norm(np.diff(G, axis=1), axis=2), 1).mean(0)
-    for i in range(nX):
-        for j in range(nA): m.quad([G[i, j], G[i + 1, j], G[i + 1, j + 1], G[i, j + 1]], st=[(X[i], U[i, j]), (X[i + 1], U[i + 1, j]), (X[i + 1], U[i + 1, j + 1]), (X[i], U[i, j + 1])], lisse=None)
+    # l'image est posée sur la roche comme un papier peint qu'on lisse à la main : même grain partout ; trois lés : le mur du portail, la voûte, le fond
+    m.groupe('roche', at=TU['roche'], genre='nappe'); iA, iF = int(np.searchsorted(X, 9.0)), int(np.searchsorted(X, LONG - 10))
+    for a, b, bout in ((0, iA, True), (iA, iF, False), (iF, nX, True)):
+        U = derouler(G[a:b + 1], bout)
+        for i in range(a, b):
+            for j in range(nA): k = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)); m.quad([G[q] for q in k], st=[tuple(U[q[0] - a, q[1]]) for q in k])
     r = np.random.default_rng(21)                                                # concrétions pendues à la voûte
-    for _ in range(54):
-        i, j = r.integers(12, nX - 14), r.integers(int(nA * 0.28), int(nA * 0.72)); o = G[i, j] + [0, 0.5, 0]; l, w = r.uniform(0.7, 3.0), r.uniform(0.14, 0.42); n = 6; A_ = np.arange(n) * 2 * np.pi / n + r.uniform(0, 1); an = [(1.0, 0.0), (0.72, -0.30), (0.42, -0.62), (0.05, -1.0)]
+    for _ in range(28):
+        i, j = r.integers(9, nX - 10), r.integers(int(nA * 0.28), int(nA * 0.72)); o = G[i, j] + [0, 0.5, 0]; l, w = r.uniform(0.7, 3.0), r.uniform(0.14, 0.42); n = 5; A_ = np.arange(n) * 2 * np.pi / n + r.uniform(0, 1); an = [(1.0, 0.0), (0.55, -0.45), (0.05, -1.0)]
         R_ = [[o + [w * c * np.cos(a) * (0.8 + 0.4 * r.random()), l * h, w * c * np.sin(a) * (0.8 + 0.4 * r.random())] for a in A_] for c, h in an]
-        for a in range(3):
+        for a in range(2):
             for b in range(n): k = (b + 1) % n; p = [R_[a + 1][k], R_[a + 1][b], R_[a][b], R_[a][k]]; m.quad(p, st=[(b * 0.3 + (q in (0, 3)) * 0.3, l * -an[a + (q < 2)][1]) for q in range(4)])
     LP.append((47.0, 12.5, 1.0, 1.2, 30.0, 11.0, 17.0, 30.0))                     # une faille dans la voûte : la lune tombe sur le bout de la voie
     # sol de terre et d'éboulis, bosselé
-    n, k = 74, 34; Z = np.linspace(-17, 17, k + 1); XX = np.linspace(0, LONG, n + 1); H = np.array([[SOL + (0.0 if abs(z) < 2.9 and x < HEURTOIR + 2 else 1.5 * max(0, abs(z) - 9) ** 1.2 * 0.18 + 0.55 * M.fbm(np.array(x), np.array(z), 3.0, 11) * pas(2.9, 5.0, abs(z)) * pas(0.0, 3.0, x) + 0.9 * pas(HEURTOIR + 3, LONG - 4, x)) for z in Z] for x in XX]); m.groupe('terre', at=TU['terre'], genre='nappe')
+    n, k = 44, 18; Z = np.linspace(-17, 17, k + 1); XX = np.linspace(0, LONG, n + 1); H = np.array([[SOL + (0.0 if abs(z) < 2.9 and x < HEURTOIR + 2 else 1.5 * max(0, abs(z) - 9) ** 1.2 * 0.18 + 0.55 * M.fbm(np.array(x), np.array(z), 3.0, 11) * pas(2.9, 5.0, abs(z)) * pas(0.0, 3.0, x) + 0.9 * pas(HEURTOIR + 3, LONG - 4, x)) for z in Z] for x in XX]); m.groupe('terre', at=TU['terre'], genre='nappe')
     for i in range(n):
         for j in range(k): m.quad([(XX[i], H[i, j + 1], Z[j + 1]), (XX[i + 1], H[i + 1, j + 1], Z[j + 1]), (XX[i + 1], H[i + 1, j], Z[j]), (XX[i], H[i, j], Z[j])], st=[(XX[i], Z[j + 1]), (XX[i + 1], Z[j + 1]), (XX[i + 1], Z[j]), (XX[i], Z[j])])
     voie(m, 0, HEURTOIR - 0.4); r = np.random.default_rng(8)
-    for _ in range(46):                                                          # blocs tombés de la voûte
+    for _ in range(34):                                                          # blocs tombés de la voûte
         x, s = r.uniform(3, LONG - 8), r.choice((-1, 1)); z = s * r.uniform(4.2, 13); t = r.uniform(0.18, 0.95) if r.random() < 0.8 else r.uniform(1.0, 1.8); o = np.array([x, SOL + 0.25 * t + 0.1 * max(0, abs(z) - 9), z]); q = r.normal(size=(9, 3)); q /= np.linalg.norm(q, axis=1, keepdims=True); m.groupe('roche', at=TU['roche'], genre='nappe'); roc(m, o, t, r)
     # portail côté grotte, étais, chantier
     m.objets(); TL, TH, TV = 4.3, 4.9, 7.2; pr = profil_tunnel()
@@ -459,10 +476,10 @@ def terminus(vers):
 
 def roc(m, o, t, r):
     """Bloc de roche : octaèdre coupé, bosselé."""
-    n = 7; A = np.arange(n) * 2 * np.pi / n; an = [(0.55, -0.75), (1.0, -0.25), (0.92, 0.30), (0.45, 0.72)]; q = r.uniform(0.72, 1.22, (4, n)); R = [[o + t * np.array([c * np.cos(a) * q[i, j], h * 0.8 + 0.06 * q[i, j], c * np.sin(a) * q[i, j]]) for j, a in enumerate(A)] for i, (c, h) in enumerate(an)]
-    for i in range(3):
+    n = 6; A = np.arange(n) * 2 * np.pi / n; an = [(0.80, -0.70), (1.0, 0.05), (0.50, 0.70)]; q = r.uniform(0.72, 1.22, (3, n)); R = [[o + t * np.array([c * np.cos(a) * q[i, j], h * 0.8 + 0.06 * q[i, j], c * np.sin(a) * q[i, j]]) for j, a in enumerate(A)] for i, (c, h) in enumerate(an)]
+    for i in range(2):
         for j in range(n): k = (j + 1) % n; p = [R[i][k], R[i][j], R[i + 1][j], R[i + 1][k]]; m.quad(p, st=[(v[0] + v[2], v[1]) for v in p])
-    for j in range(1, n - 1, 2): p = [R[3][0], R[3][min(j + 2, n - 1)], R[3][j + 1], R[3][j]]; m.quad(p, st=[(v[0], v[2]) for v in p])
+    for j in range(1, n - 1, 2): p = [R[2][0], R[2][min(j + 2, n - 1)], R[2][j + 1], R[2][j]]; m.quad(p, st=[(v[0], v[2]) for v in p])
 
 
 def chantier(m, at, LP):
@@ -524,11 +541,28 @@ def ciel(vers):
     print('  ciel : %d faces, %d Ko' % (m.faces(), m.ecrire(vers + '/cine/ciel.bin') // 1024), flush=True)
 
 
+def raccourcir(fichier, long=8.0):
+    """Faces de plus de huit blocs coupées en travers : la brume et les lampes sont calculées aux sommets (cine.vsh), et une tranche hors du champ n'est pas envoyée."""
+    import epave
+    G = epave.lire(fichier); ajout = 0
+    for g in G:
+        v = g[5]; P = v['p']; a = np.linalg.norm(P[:, 1] - P[:, 0], axis=1); b = np.linalg.norm(P[:, 3] - P[:, 0], axis=1); n = np.ceil(np.maximum(a, b) / long).astype(int); out = [v[n <= 1]]
+        for i in np.nonzero(n > 1)[0]:
+            q = v[i]; f = {k: q[k].astype(float) for k in ('p', 'uv', 'c')}; m = n[i]
+            for j in range(m):
+                w = np.repeat(q[None], 1, 0).copy(); s, t = j / m, (j + 1) / m
+                for k, x in f.items(): e = (lambda u, A, B: x[A] * (1 - u) + x[B] * u); y = [e(s, 0, 1), e(t, 0, 1), e(t, 3, 2), e(s, 3, 2)] if a[i] >= b[i] else [e(s, 0, 3), e(s, 1, 2), e(t, 1, 2), e(t, 0, 3)]; w[k][0] = np.round(y) if k == 'c' else y
+                out.append(w)
+            ajout += m - 1
+        g[5] = np.concatenate(out)
+    epave.ecrire(fichier, G); print('  %d faces de plus' % ajout)
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]; vers = os.path.join(ICI, '../../src/client/resources/assets/heralisz_utils')
     if '--vers' in a: i = a.index('--vers'); vers = a[i + 1]; del a[i:i + 2]
     t = time.time(); quoi = a or ['tuiles', 'ciel', 'gare', 'tunnel', 'terminus']; os.makedirs(vers + '/cine', exist_ok=True)
     if 'tuiles' in quoi: tuiles.construire(vers)
     for n, f in (('ciel', ciel), ('gare', gare), ('tunnel', tunnel), ('terminus', terminus)):
-        if n in quoi: f(vers)
+        if n in quoi: f(vers); n == 'ciel' or raccourcir(vers + '/cine/%s.bin' % n)
     print('fini en %.0f s' % (time.time() - t))

@@ -1,7 +1,6 @@
 package fr.heralisz.utils.cine;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import fr.heralisz.utils.train.ModeleTrain;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -13,11 +12,10 @@ import org.lwjgl.opengl.GL20;
 import org.lwjgl.system.MemoryUtil;
 
 /**
- * Un mort de la cinématique (rien que chez le client, ce n'est pas une entité) : son modèle ({@link MortModele}), sa place dans le
- * repère du plateau (PlateauRendu : x le long de la voie, y au-dessus du rail, z vers la droite), l'orientation du corps, et les
- * angles de chaque articulation. Mêmes sens d'angles que les personnages de Minecraft (un bras levé devant : x négatif ; un coude
- * plié : x négatif ; un genou plié : x positif), pour que les gestes puissent servir aux deux. Tout est retenu au tick précédent et
- * interpolé à l'image.
+ * Un mort de la cinématique (rien que chez le client, ce n'est pas une entité) : un zombie de l'île ({@link MortModele}), son image, sa
+ * place dans le repère du plateau (PlateauRendu : x le long de la voie, y au-dessus du rail, z vers la droite), l'orientation du corps,
+ * et les angles de ses pièces, dans les mêmes sens que les personnages de Minecraft (un bras levé devant : x négatif). Tout est retenu
+ * au tick précédent et interpolé à l'image.
  */
 @OnlyIn(Dist.CLIENT)
 final class Goule {
@@ -36,8 +34,6 @@ final class Goule {
     /** Position des yeux (repère du plateau) à l'image courante : gauche x, y, z, droit x, y, z ; valide si yeuxOk. */
     final double[] yeuxPos = new double[6];
     boolean yeuxOk;
-    /** Éclat des chairs mouillées (0 : sec). */
-    float mouille = 1f;
 
     private static final Matrix4f[] G = new Matrix4f[MortModele.OS];
     private static final Matrix4f RACINE = new Matrix4f();
@@ -50,12 +46,9 @@ final class Goule {
         }
     }
 
+    /** variante : la tenue, nom de son image (ville_0 à ville_4, militaire, police, prisonnier, arctique, hazmat). */
     Goule(String variante) {
         this.variante = variante;
-    }
-
-    MortModele modele() {
-        return MortModele.get(variante);
     }
 
     void yeuxRouges() {
@@ -88,8 +81,7 @@ final class Goule {
     }
 
     private int os(String nom) {
-        Integer i = modele().numeros.get("tronc".equals(nom) ? "torse" : nom);
-        return i == null ? -1 : i;
+        return MortModele.NUMEROS.getOrDefault(nom, -1);
     }
 
     /** Angles (radians) d'une articulation. */
@@ -121,19 +113,20 @@ final class Goule {
         return a + (b - a) * p;
     }
 
-    /** Place de chaque os (dans G) pour cette image, le corps posé en (dx, dy, dz). */
-    private void os(MortModele m, float p, double dx, double dy, double dz) {
+    /** Place de chaque pièce (dans G) pour cette image, le corps posé en (dx, dy, dz). */
+    private void os(float p, double dx, double dy, double dz) {
         RACINE.identity().translate((float) (Mth.lerp(p, xo, x) + dx), (float) (Mth.lerp(p, yo, y) + dy), (float) (Mth.lerp(p, zo, z) + dz))
-                .rotateY((float) Math.toRadians(-Mth.rotLerp(p, lacetO, lacet))).rotateX((float) Math.toRadians(-l(tangageO, tangage, p)))
+                .rotateY((float) Math.toRadians(-Mth.rotLerp(p, lacetO, lacet))).rotateX((float) Math.toRadians(l(tangageO, tangage, p)))
                 .rotateZ((float) Math.toRadians(-l(roulisO, roulis, p))).scale(echelle);
-        int mac = m.numeros.getOrDefault("machoire", -1);
         for (int i = 0; i < MortModele.OS; i++) {
             float rx = l(angO[i * 3], ang[i * 3], p), ry = l(angO[i * 3 + 1], ang[i * 3 + 1], p), rz = l(angO[i * 3 + 2], ang[i * 3 + 2], p);
-            if (i == mac) {
-                rx += l(machoireO, machoire, p) * 0.62f;
+            if (i == MortModele.MACHOIRE) {
+                rx += l(machoireO, machoire, p) * 0.60f;
             }
-            Matrix4f g = G[i].set(m.parent[i] < 0 ? RACINE : G[m.parent[i]]);
-            g.translate(m.px[i] + l(decO[i * 3], dec[i * 3], p), m.py[i] + l(decO[i * 3 + 1], dec[i * 3 + 1], p), m.pz[i] + l(decO[i * 3 + 2], dec[i * 3 + 2], p));
+            float[] v = MortModele.PIVOT[i];
+            float px = v[0] * MortModele.U, py = v[1] * MortModele.U, pz = v[2] * MortModele.U;
+            Matrix4f g = G[i].set(MortModele.PARENT[i] < 0 ? RACINE : G[MortModele.PARENT[i]]);
+            g.translate(px + l(decO[i * 3], dec[i * 3], p), py + l(decO[i * 3 + 1], dec[i * 3 + 1], p), pz + l(decO[i * 3 + 2], dec[i * 3 + 2], p));
             if (rz != 0) {
                 g.rotateZ(-rz);
             }
@@ -143,54 +136,57 @@ final class Goule {
             if (rx != 0) {
                 g.rotateX(rx);
             }
-            g.translate(-m.px[i], -m.py[i], -m.pz[i]);
+            g.translate(-px, -py, -pz);
         }
     }
 
-    /** Position (repère du plateau) du pivot d'une articulation avec la pose actuelle, décalée de (ax, ay, az) dans le repos. */
-    Vec3 point(String nom, float ax, float ay, float az) {
-        MortModele m = modele();
-        int i = os(nom);
-        if (i < 0) {
-            return new Vec3(x, y, z);
-        }
-        os(m, 1f, 0, 0, 0);
-        G[i].transformPosition(V.set(m.px[i] + ax, m.py[i] + ay, m.pz[i] + az));
+    /** Place (repère du plateau) d'un point du corps au repos (unités du modèle), porté par une pièce, avec la pose actuelle. */
+    private Vec3 porte(int i, float ux, float uy, float uz) {
+        os(1f, 0, 0, 0);
+        G[i].transformPosition(V.set(ux * MortModele.U, uy * MortModele.U, uz * MortModele.U));
         return new Vec3(V.x, V.y, V.z);
     }
 
+    /** L'articulation d'une pièce ; « main_g », « main_d » : le bout du bras ; « pied_g », « pied_d » : la semelle. */
     Vec3 point(String nom) {
-        return point(nom, 0, 0, 0);
+        return switch (nom) {
+            case "main_g" -> porte(MortModele.BRAS_G, 6, 13, 0);
+            case "main_d" -> porte(MortModele.BRAS_D, -6, 13, 0);
+            case "pied_g" -> porte(MortModele.JAMBE_G, 2, 0, 0);
+            case "pied_d" -> porte(MortModele.JAMBE_D, -2, 0, 0);
+            default -> {
+                int i = os(nom);
+                yield i < 0 ? new Vec3(x, y, z) : porte(i, MortModele.PIVOT[i][0], MortModele.PIVOT[i][1], MortModele.PIVOT[i][2]);
+            }
+        };
     }
 
-    /** Milieu du visage (entre les yeux). */
+    /** Milieu du visage (entre les yeux, sur la face). */
     Vec3 visage() {
-        return point("tete", 0f, 0.085f, 0.105f);
+        return porte(MortModele.TETE, 0, 28, 4);
     }
 
-    /** Cinématique inverse d'un bras : cherche les angles de l'épaule (x, z) et du coude (x) qui posent le poignet sur la cible
-     *  (descente par coordonnées, pas qui rétrécit) ; part des angles actuels. */
+    /** Tourne un bras (il reste droit) pour que sa main aille au plus près de la cible : descente par coordonnées, pas qui rétrécit. */
     void bras(String cote, Vec3 cible) {
-        int e = os("bras_" + cote) * 3, c = os("avantbras_" + cote) * 3;
-        if (e < 0 || c < 0) {
+        int e = os("bras_" + cote) * 3;
+        if (e < 0) {
             return;
         }
         String po = "main_" + cote;
-        int[] idx = {e, e + 2, c};
         double best = point(po).distanceToSqr(cible);
         float pas = 0.4f;
-        for (int it = 0; it < 40 && pas > 0.006f; it++) {
+        for (int it = 0; it < 30 && pas > 0.01f; it++) {
             boolean mieux = false;
-            for (int i = 0; i < 3; i++) {
+            for (int i = e; i <= e + 2; i += 2) {
                 for (int s = 1; s >= -1; s -= 2) {
-                    float old = ang[idx[i]];
-                    ang[idx[i]] = i == 2 ? Mth.clamp(old + s * pas, -2.4f, 0f) : old + s * pas;
+                    float old = ang[i];
+                    ang[i] = old + s * pas;
                     double d = point(po).distanceToSqr(cible);
                     if (d < best) {
                         best = d;
                         mieux = true;
                     } else {
-                        ang[idx[i]] = old;
+                        ang[i] = old;
                     }
                 }
             }
@@ -214,15 +210,11 @@ final class Goule {
         if (!visible || !dessin && !rouges) {
             return;
         }
-        MortModele m = modele();
-        if (m.tampon == null) {
-            return;
-        }
-        os(m, p, ox - cam.x, oy - cam.y, oz - cam.z);
+        os(p, ox - cam.x, oy - cam.y, oz - cam.z);
         if (rouges) {
-            Matrix4f t = G[m.numeros.get("tete")];
+            Matrix4f t = G[MortModele.TETE];
             for (int i = 0; i < 2; i++) {
-                t.transformPosition(V.set(i == 0 ? 0.035f : -0.035f, 1.708f, 0.097f));
+                t.transformPosition(V.set((i == 0 ? 2f : -2f) * MortModele.U, 28f * MortModele.U, 4.2f * MortModele.U));
                 yeuxPos[i * 3] = V.x + cam.x - ox;
                 yeuxPos[i * 3 + 1] = V.y + cam.y - oy;
                 yeuxPos[i * 3 + 2] = V.z + cam.z - oz;
@@ -237,22 +229,23 @@ final class Goule {
             G[i].get(i * 16, ENVOI);
         }
         CineLumiere.envoyer(sh);
-        ModeleTrain.lier(m.normales);
-        int n = RenderSystem.getShaderTexture(0);
-        ModeleTrain.lier(m.image);
+        piece(sh, vue, proj, MortModele.image(variante), MortModele.corps());
+        piece(sh, vue, proj, MortModele.image("machoire_" + variante), MortModele.machoire());
+    }
+
+    private static void piece(ShaderInstance sh, Matrix4f vue, Matrix4f proj, net.minecraft.resources.ResourceLocation image, com.mojang.blaze3d.vertex.VertexBuffer v) {
+        RenderSystem.setShaderTexture(0, image);                              // les réglages de l'image (nette, réduites au loin) sont ceux du jeu
         sh.setSampler("Sampler0", RenderSystem.getShaderTexture(0));
-        sh.setSampler("Sampler1", n);
         sh.safeGetUniform("ModelViewMat").set(vue);
         sh.safeGetUniform("ProjMat").set(proj);
         sh.safeGetUniform("ColorModulator").set(1f, 1f, 1f, 1f);
-        sh.safeGetUniform("Mouille").set(mouille);
         sh.apply();
         int l = GL20.glGetUniformLocation(sh.getId(), "Os");
         if (l >= 0) {
             GL20.glUniformMatrix4fv(l, false, ENVOI);
         }
-        m.tampon.bind();
-        m.tampon.draw();
+        v.bind();
+        v.draw();
         sh.clear();
     }
 }

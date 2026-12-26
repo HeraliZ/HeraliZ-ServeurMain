@@ -37,7 +37,7 @@ def anneau(m, cx, cy, dx, dy, z, rint, larg, sw, sens=1, prof=None, axe='z', r2=
     def arc(ax, ay, r):
         p = []
         for sx, sy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
-            for a in (14, 76):
+            for a in (6, 45, 84):
                 b = np.radians(a0 + a); p.append((cx + sx * (ax - r) + r * np.cos(b), cy + sy * (ay - r) + r * np.sin(b)))
         return p
     pi, pe = arc(dx, dy, rint), arc(dx + larg, dy + larg, r2 if r2 is not None else rint * 0.6)
@@ -47,7 +47,7 @@ def anneau(m, cx, cy, dx, dy, z, rint, larg, sw, sens=1, prof=None, axe='z', r2=
     for i in range(n):
         j = (i + 1) % n
         q = [P(pi[i], z), P(pe[i], z), P(pe[j], z), P(pi[j], z)]
-        uv = [[(i % 2) / 2, 1], [(i % 2) / 2, 0], [(i % 2) / 2 + 0.5, 0], [(i % 2) / 2 + 0.5, 1]]
+        uv = [[(i % 3) / 3, 1], [(i % 3) / 3, 0], [(i % 3) / 3 + 1 / 3, 0], [(i % 3) / 3 + 1 / 3, 1]]
         m.quad(q if direct else q[::-1], sw=sw, uv=uv if direct else uv[::-1], **k)
         if prof is not None:
             q = [P(pi[i], z), P(pi[j], z), P(pi[j], prof), P(pi[i], prof)]

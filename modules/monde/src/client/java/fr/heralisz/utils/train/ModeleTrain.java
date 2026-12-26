@@ -91,10 +91,14 @@ public final class ModeleTrain {
             if (g.fenetres != null) for (VertexBuffer f : g.fenetres) if (f != null) f.close();
         }
         for (Groupe g : m.groupes) {
-            boolean sert = false;
-            for (ModeleTrain a : CACHE.values()) for (Groupe b : a.groupes) sert |= b.texture.equals(g.texture);
-            if (!sert) oublierImage(g.texture);
+            if (!emploie(g.texture) && !RameRendu.emploie(g.texture)) oublierImage(g.texture);
         }
+    }
+
+    /** Un modèle chargé ici se sert-il de cette image ? */
+    static boolean emploie(ResourceLocation tex) {
+        for (ModeleTrain a : CACHE.values()) for (Groupe b : a.groupes) if (b.texture.equals(tex)) return true;
+        return false;
     }
 
     /** Rend une image à la carte graphique ; elle sera relue si on la redemande. */
