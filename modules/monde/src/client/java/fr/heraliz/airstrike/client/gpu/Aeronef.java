@@ -32,6 +32,8 @@ public final class Aeronef {
     private static final Vector3f V = new Vector3f();
     private static Matrix4f projection;
     private static boolean iris, irisLu;
+    /** L'image de l'appareil en cours n'est pas encore dans la carte graphique : il attend (une fraction de seconde). */
+    private static boolean absente;
 
     private Aeronef() {
     }
@@ -145,6 +147,7 @@ public final class Aeronef {
     }
 
     private static void dessiner(VertexBuffer t, Matrix4f m) {
+        if (absente) return;
         t.bind();
         t.drawWithShader(m, projection, programme);
     }
@@ -174,8 +177,13 @@ public final class Aeronef {
     private static void lier(ResourceLocation image) {
         AbstractTexture t = Minecraft.getInstance().getTextureManager().getTexture(image);
         RenderSystem.setShaderTexture(0, t.getId());
-        if (!LISSEES.add(image)) return;
+        absente = false;
+        if (LISSEES.contains(image)) return;
         GlStateManager._bindTexture(t.getId());
+        // image encore en lecture en arrière-plan : rien à réduire et rien à dessiner, on repassera à l'image suivante
+        absente = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH) <= 0;
+        if (absente) return;
+        LISSEES.add(image);
         GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL30.GL_TEXTURE_MAX_LEVEL, 3);
         GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL30.GL_TEXTURE_MAX_LOD, 3f);
         GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL14.GL_TEXTURE_LOD_BIAS, -0.35f);

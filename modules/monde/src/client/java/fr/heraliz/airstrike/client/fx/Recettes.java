@@ -279,16 +279,17 @@ public final class Recettes {
     }
 
     // ------------------------------------------------------------------ feux qui durent
-    /** Un feu posé au sol ou sur l'épave, haut de {@code h} : des volutes brûlantes qui roulent, et de temps en temps une langue qui se dresse. */
+    /** Un feu posé au sol ou sur l'épave, haut de {@code h} : des langues qui naissent, se dressent et se détachent, et parfois une volute qui roule. */
     public static void flamme(Nuee n, double x, double y, double z, float h, boolean ambiance) {
-        if (n.r() < 0.62f) {
-            int i = n.naitre(DEBOUT, I_FLAMME + (int) (n.r() * 8), FUMEE, x, y, z, 0, 0.006, 0, 12 + (int) (n.r() * 10), ambiance);
-            n.taille(i, h * 0.7f, h * (1.0f + 0.6f * n.r()), 0.18f).longueur(i, 0.62f + 0.38f * n.r()).vol(i, 0.98f, 0f, 0f).couleur(i, 0x1A0E06, 0.9f).chaleur(i, 0.96f + 0.20f * n.r(), 22f).fondu(i, 3f, 0.40f)
-                    .tourne(i, 0.10f + n.g() * 0.10f, 0f);
+        if (n.r() < 0.86f) {
+            int i = n.naitre(DEBOUT, I_FLAMME, FUMEE, x, y, z, 0, 0.004, 0, 13 + (int) (n.r() * 10), ambiance);
+            float t = h * (0.78f + 0.42f * n.r());
+            n.taille(i, t * 0.9f, t * 1.1f, 0.12f).longueur(i, 0.52f + 0.22f * n.r()).vol(i, 0.98f, 0f, 0f).couleur(i, 0x1A0E06, 1f).chaleur(i, 0.84f + 0.12f * n.r(), 90f).fondu(i, 1f, 0.90f)
+                    .tourne(i, 0.06f + n.g() * 0.08f, 0f);
             return;
         }
-        int i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x + n.g() * 0.12, y + 0.15 * h, z + n.g() * 0.12, n.g() * 0.008, 0.045 + 0.030 * h * n.r(), n.g() * 0.008, 13 + (int) (n.r() * 11), ambiance);
-        n.taille(i, h * 0.34f, h * (0.62f + 0.30f * n.r()), 0.13f).vol(i, 0.98f, -0.0022f, 0.6f).couleur(i, 0x2A1A10, 0.92f).auSol(i, y).chaleur(i, 1.30f, 9f + 3f * n.r()).fondu(i, 2f, 0.30f)
+        int i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x + n.g() * 0.12, y + 0.25 * h, z + n.g() * 0.12, n.g() * 0.008, 0.045 + 0.030 * h * n.r(), n.g() * 0.008, 13 + (int) (n.r() * 11), ambiance);
+        n.taille(i, h * 0.34f, h * (0.62f + 0.30f * n.r()), 0.13f).vol(i, 0.98f, -0.0022f, 0.6f).couleur(i, 0x2A1A10, 0.92f).auSol(i, y).chaleur(i, 1.05f, 6f + 3f * n.r()).fondu(i, 2f, 0.30f)
                 .tourne(i, n.r() * 6.28f, n.g() * 0.05f);
     }
 
@@ -297,7 +298,7 @@ public final class Recettes {
         int i = n.naitre(BOUFFEE, I_BOUFFEE + (int) (n.r() * 8), FUMEE, x, y, z, n.g() * 0.012, 0.10 + 0.05 * n.r(), n.g() * 0.012, vie, true);
         // un petit foyer fume léger et effiloché ; une grande colonne, épaisse
         boolean petit = s < 1.3f;
-        n.taille(i, (petit ? 0.9f : 0.55f) * s, (petit ? 2.6f + 1.2f * n.r() : 2.1f + 0.9f * n.r()) * s, petit ? 0.045f : 0.022f).vol(i, 0.985f, -0.0011f, petit ? 2.4f : 1.8f)
+        n.taille(i, (petit ? 0.9f : 0.55f) * s, (petit ? 2.0f + 0.9f * n.r() : 2.1f + 0.9f * n.r()) * s, petit ? 0.045f : 0.022f).vol(i, 0.985f, -0.0011f, petit ? 2.4f : 1.8f)
                 .couleur(i, melange(0x1A1715, 0x332D28, n.r()), petit ? 0.42f : 0.95f).chaleur(i, chaud, petit ? 5f : 7f).fondu(i, petit ? 5f : 3f, petit ? 0.05f : 0.30f).tourne(i, n.r() * 6.28f, n.g() * 0.008f);
     }
 }

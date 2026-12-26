@@ -131,15 +131,15 @@ public class EssaiEffets {
         if (t == 9) Recettes.ecrasement(n, 0, 0, 0, 0, -1, 1f, terre, true);
         double[][] f = {{-0.8, 2.6, 0.9, 1.1}, {0.9, 2.5, 0.9, 1.35}, {0.15, 1.7, 4.3, 1.0}, {3.3, 0.8, 6.4, 0.6}};
         for (int i = 0; i < 4; i++) {
-            if (n.r() < 0.85f) Recettes.flamme(n, f[i][0] + n.g() * 0.35, f[i][1] - 0.35, f[i][2] + n.g() * 0.45, (1.3f + 0.9f * n.r()) * (float) f[i][3], true);
-            if ((t + i) % 5 == 0) Recettes.fumeeDeFeu(n, f[i][0], f[i][1] + 0.7, f[i][2], 0.85f * (float) f[i][3], 0.95f, 44 + (int) (n.r() * 26));
+            if (n.r() < 0.42f) Recettes.flamme(n, f[i][0] + n.g() * 0.35, f[i][1] - 0.35, f[i][2] + n.g() * 0.45, (1.3f + 0.9f * n.r()) * (float) f[i][3], true);
+            if ((t + i) % 7 == 0) Recettes.fumeeDeFeu(n, f[i][0], f[i][1] + 0.7, f[i][2], 0.85f * (float) f[i][3], 0.95f, 40 + (int) (n.r() * 24));
         }
-        for (int i = 0; i < 2 + (t & 1); i++) {
+        for (int i = 0; i < (t % 5 == 0 ? 2 : 1); i++) {
             double a = n.r() * Math.PI * 2, d = 5.7 * Math.sqrt(n.r());
             Recettes.flamme(n, Math.cos(a) * d, -0.05, Math.sin(a) * d, (1.3f + 1.4f * n.r()) * (1.3f - 0.6f * (float) (d / 6)), true);
         }
-        if (n.r() < 0.30f) Recettes.fumeeDeFeu(n, n.g() * 2, 1.0, n.g() * 2, 1.15f, 0.9f, 50 + (int) (n.r() * 30));
-        if (t % 4 == 0) Recettes.fumeeDeFeu(n, n.g() * 0.45, 1.1, n.g() * 0.45, 2.7f, 0.35f, 170);
+        if (n.r() < 0.18f) Recettes.fumeeDeFeu(n, n.g() * 2, 1.0, n.g() * 2, 1.15f, 0.9f, 50 + (int) (n.r() * 30));
+        if (t % 6 == 0) Recettes.fumeeDeFeu(n, n.g() * 0.35, 1.1, n.g() * 0.35, 2.8f, 0.35f, 170);
     }
 
     static void feu(Nuee n, int t) {

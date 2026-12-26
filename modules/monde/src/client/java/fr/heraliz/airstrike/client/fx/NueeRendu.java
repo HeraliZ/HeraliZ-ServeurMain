@@ -191,13 +191,13 @@ public final class NueeRendu {
         RenderSystem.setShader(NueeRendu::lire);
         AbstractTexture t = mc.getTextureManager().getTexture(IMAGE);
         RenderSystem.setShaderTexture(0, t.getId());
-        if (!lissee) {
+        if (!lissee) GlStateManager._bindTexture(t.getId());
+        if (!lissee && GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH) > 0) {
             lissee = true;
-            GlStateManager._bindTexture(t.getId());
             GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL30.GL_TEXTURE_MAX_LEVEL, 3);
             GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL30.GL_TEXTURE_MAX_LOD, 3f);
             GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
+            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_NEAREST);
             GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
         }
         mc.gameRenderer.lightTexture().turnOnLightLayer();

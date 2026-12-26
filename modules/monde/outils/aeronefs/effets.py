@@ -68,26 +68,27 @@ def bouffee(graine, n=132):
 
 
 def flammes():
-    """Huit images d'une langue de feu qui monte ; alpha : force du feu."""
+    """Huit images de la vie d'une flamme : elle naît, se dresse en trois langues, puis se détache du sol. Bords francs, comme dessinés. Rouge, vert et bleu :
+    ce qui a déjà refroidi (0 au coeur, 1 au bord et à la pointe) ; alpha : la forme."""
     H, W = 256, 128
     y, x = np.mgrid[0:H, 0:W]
     v = 1 - (y + 0.5) / H
     u = (x + 0.5) / W * 2 - 1
+    haut = [0.42, 0.68, 0.90, 1.00, 1.00, 0.96, 0.88, 0.74]
+    pied = [0.0, 0.0, 0.0, 0.0, 0.05, 0.16, 0.32, 0.50]
     s = []
     for i in range(8):
-        a = math.tau * i / 8
-        def nb(f, k, vit):
-            P = np.stack([u * f * 0.9, v * f * 1.5 - vit * i / 8, 0 * u + k], -1)
-            Q = np.stack([u * f * 0.9, v * f * 1.5 - vit * (i / 8 - 1), 0 * u + k], -1)
-            w = i / 8
-            return bruit(P, 1, k, 3) * (1 - w) + bruit(Q, 1, k, 3) * w
-        n1, n2 = nb(2.6, 3, 4), nb(6.0, 9, 7)
-        d = u + (n1 - 0.5) * 0.75 * v ** 0.7 + 0.10 * np.sin(v * 7 - a) * v
-        larg = 0.62 * (1 - v) ** 0.62 * (0.55 + 0.45 * marche(0, 0.16, v)) * (0.75 + 0.5 * n2)
-        f = marche(1.0, 0.25, np.abs(d) / np.maximum(larg, 1e-3))
-        f = f * marche(0.98, 0.55, v + (0.5 - n1) * 0.7) * marche(0.0, 0.05, v)
-        f = np.clip(f * (0.55 + 0.9 * n2), 0, 1)
-        s.append(np.stack([0 * f, 0 * f, 0 * f, f], -1))
+        t = i * 0.34
+        n = lambda fu, fv, vit, g, o=2: bruit(np.stack([u * fu, v * fv - t * vit, 0 * u + g], -1), 1, g, o)
+        w = u + (n(1.3, 1.9, 1.5, 3) - 0.5) * 1.5 * v ** 0.8 + 0.12 * np.sin(v * 6 - t * 3.4) * v
+        # trois langues : la grande au milieu, une plus basse de chaque côté
+        l = np.maximum.reduce([h * np.clip(1 - (np.abs(w - c) / d) ** 2, 0, 1) ** 0.62 for c, d, h in ((0.02, 0.50, 0.98), (-0.44, 0.36, 0.60 + 0.12 * math.sin(t * 4)), (0.46, 0.34, 0.52 + 0.14 * math.cos(t * 5)))])
+        h = l * haut[i] * (0.62 + 0.72 * n(3.6, 2.2, 2.2, 9)) - v
+        b = v - pied[i] - 0.16 * (n(3.0, 2.0, 1.0, 17) - 0.35) * (pied[i] > 0) - 0.35 * pied[i] * np.abs(u)
+        f = marche(0.0, 0.030, h) * marche(0.0, 0.05 if pied[i] else 0.025, b)
+        froid = 1 - marche(0.02, 0.62, h * (0.30 + 1.25 * n(4.6, 2.2, 2.6, 23, 3)))
+        froid = np.clip(np.maximum(froid, 0.9 * marche(0.16, 0.02, b) * (pied[i] > 0)) + 0.25 * marche(0.45, 1.0, v), 0, 1)
+        s.append(np.stack([froid, froid, froid, f], -1))
     return s
 
 
@@ -227,13 +228,18 @@ def main():
 
 
 def contours(a):
-    """Jusqu'où va chaque bouffée (et le halo, et l'étoile) dans huit directions, 1 = le bord du carré : à recopier dans Nuee.CONTOURS si l'image change."""
-    for nom, x, y, w, h in [(f"bouffée {i}", 256 * (i % 4), 256 * (i // 4), 256, 256) for i in range(8)] + [("halo", 896, 768, 128, 128), ("étoile", 896, 928, 96, 96)]:
+    """Jusqu'où va chaque image (bouffées, halo, étoile, flammes, gerbe) dans huit directions, 1 = le bord du cadre : à recopier dans Nuee.CONTOURS si
+    l'image change. Rend les lignes Java."""
+    L = []
+    for nom, x, y, w, h, seuil in ([(f"bouffée {i}", 256 * (i % 4), 256 * (i // 4), 256, 256, 0.016) for i in range(8)] + [("halo", 896, 768, 128, 128, 0.012), ("étoile", 896, 928, 96, 96, 0.012)]
+                                   + [(f"flamme {i}", 128 * i, 512, 128, 256, 0.02) for i in range(8)] + [("gerbe", 0, 768, 256, 256, 0.02)]):
         b = a[y:y + h, x:x + w] / 255.0
-        yy, xx = np.nonzero(b > (0.016 if w == 256 else 0.012))
+        yy, xx = np.nonzero(b > seuil)
         u, v = (xx + 0.5) / w * 2 - 1, 1 - (yy + 0.5) / h * 2
         t = [min(1.0 if k % 2 == 0 else 1.4143, float((u * np.cos(k * np.pi / 4) + v * np.sin(k * np.pi / 4)).max()) + 3.2 / w) for k in range(8)]
-        print("            {" + ", ".join(f"{q:.3f}f" for q in t) + "},", " //", nom)
+        L.append("            {" + ", ".join(f"{q:.3f}f" for q in t) + "}")
+        print(L[-1] + ",  //", nom, f"{(b > seuil).mean():.2f} du cadre")
+    return L
 
 
 if __name__ == "__main__":

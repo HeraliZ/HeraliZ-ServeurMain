@@ -126,7 +126,7 @@ class Contexte:
         g("glTexParameteri")(0x0DE1, 0x813D, niveaux)
         if niveaux:
             g("glGenerateMipmap")(0x0DE1)
-        g("glTexParameteri")(0x0DE1, 0x2801, 0x2703 if niveaux else 0x2601)
+        g("glTexParameteri")(0x0DE1, 0x2801, 0x2701 if niveaux else 0x2601)
         g("glTexParameteri")(0x0DE1, 0x2800, 0x2601)
         for w in (0x2802, 0x2803):
             g("glTexParameteri")(0x0DE1, w, 0x812F)

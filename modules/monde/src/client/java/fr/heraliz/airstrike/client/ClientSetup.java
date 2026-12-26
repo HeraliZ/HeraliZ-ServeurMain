@@ -74,6 +74,8 @@ public final class ClientSetup {
             AirstrikeMod.LOGGER.error("Programme de dessin des appareils illisible : ancien dessin", e);
         }
         try {
+            // le format déclaré ici donne sa place à chaque attribut (le fichier json n'y change rien) : le même que celui des sommets envoyés, sinon tout
+            // est décalé sans aucune erreur (fumée blanche du 26/12). Contrôle : outils/aeronefs/effets_apercu.py lance le vrai programme
             event.registerShader(new ShaderInstance(event.getResourceProvider(), new ResourceLocation(AirstrikeMod.MODID, "nuee"), DefaultVertexFormat.NEW_ENTITY), NueeRendu::programme);
         } catch (IOException e) {
             NueeRendu.programme(null);

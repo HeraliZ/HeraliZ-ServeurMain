@@ -59,8 +59,8 @@ final class Nuages {
             case EffectCloudEntity.MARKER -> {
                 if (age % 2 != 0) return;
                 if (e.getColor() == NOIRE && NueeRendu.pret()) {
-                    // la grande colonne : une bouffée épaisse tous les quatre ticks (au lieu de deux plus légères), la même épaisseur pour deux fois moins de couches
-                    if (age % 4 == 0 && R.nextFloat() < Math.max(0.5f, q)) Recettes.fumeeDeFeu(NueeRendu.NUEE, x + R.nextGaussian() * 0.45, y + 1.1, z + R.nextGaussian() * 0.45, 2.7f * gros, 0.35f, 150 + R.nextInt(40));
+                    // la grande colonne : une bouffée épaisse tous les six ticks (au lieu de deux plus légères), la même épaisseur pour trois fois moins de couches
+                    if (age % 6 == 0 && R.nextFloat() < Math.max(0.6f, q)) Recettes.fumeeDeFeu(NueeRendu.NUEE, x + R.nextGaussian() * 0.35, y + 1.1, z + R.nextGaussian() * 0.35, 2.8f * gros, 0.35f, 150 + R.nextInt(40));
                     return;
                 }
                 l.addParticle(SmokeParticleOptions.of(e.getColor(), 1.2f + R.nextFloat() * 0.8f, 90 + R.nextInt(40), 0.11f, 0.95f * k), x + (R.nextFloat() - 0.5f) * 0.3, y + 0.2,
@@ -79,15 +79,15 @@ final class Nuages {
             return;
         }
         double d2 = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(x, y, z);
-        if (!Traces.liee(e.getId()) && d2 < 128 * 128) Traces.brulure(l, x, y, z, r * 1.15f, 0.9f, 0, e.getId());
-        float n = 2.6f * q * k;
+        if (!Traces.liee(e.getId()) && d2 < 128 * 128 && !Traces.couverte(x, z, r)) Traces.brulure(l, x, y, z, r * 1.15f, 0.9f, 0, e.getId());
+        float n = 1.2f * q * k;
         for (int i = 0, m = (int) n + (R.nextFloat() < n - (int) n ? 1 : 0); i < m; i++) {
             double a = R.nextFloat() * Math.PI * 2, d = r * 0.95 * Math.sqrt(R.nextFloat()), fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d;
             float s = NueeRendu.sol(l, fx, fz);
             if (Math.abs(s - y) > 2.5) s = (float) y;
             Recettes.flamme(NueeRendu.NUEE, fx, s - 0.05, fz, (1.3f + 1.4f * R.nextFloat()) * (1.3f - 0.6f * (float) (d / r)) * (0.5f + 0.5f * k), true);
         }
-        if (R.nextFloat() < 0.30f * k * budget) {
+        if (R.nextFloat() < 0.18f * k * budget) {
             double a = R.nextFloat() * Math.PI * 2, d = r * 0.6 * Math.sqrt(R.nextFloat());
             Recettes.fumeeDeFeu(NueeRendu.NUEE, x + Math.cos(a) * d, y + 1.2, z + Math.sin(a) * d, 1.15f * FxQuality.grow(q), 0.9f, 50 + R.nextInt(30));
         }

@@ -43,8 +43,9 @@ public final class Nuee {
     }
 
     /**
-     * Contour de chaque image de bouffée : jusqu'où elle va dans huit directions (droite, haut à droite, haut…), 1 = le bord du carré. Écrit d'après
-     * nuee.png par effets.py (« contours »). Le carré est à moitié vide : le dessiner en octogone, c'est deux fois moins de points à calculer.
+     * Contour de chaque image (huit bouffées, halo, étoile, huit flammes, gerbe) : jusqu'où elle va dans huit directions (droite, haut à droite, haut…), 1 = le bord du carré. Écrit d'après
+     * nuee.png par effets.py (« contours »). Le cadre est à moitié vide (une flamme : aux trois quarts) : le dessiner en octogone, c'est
+     * autant de points de moins à calculer.
      */
     private static final float[][] CONTOURS = {
             {0.860f, 0.675f, 0.766f, 0.836f, 0.759f, 0.714f, 0.868f, 0.913f},
@@ -56,7 +57,16 @@ public final class Nuee {
             {0.852f, 0.802f, 0.665f, 0.808f, 0.852f, 0.825f, 0.712f, 0.802f},
             {0.626f, 0.703f, 0.696f, 0.659f, 0.704f, 0.869f, 0.891f, 0.753f},
             {0.767f, 0.765f, 0.767f, 0.765f, 0.767f, 0.765f, 0.767f, 0.765f},
-            {0.877f, 0.888f, 0.731f, 0.844f, 0.877f, 0.888f, 0.731f, 0.844f}};
+            {0.877f, 0.888f, 0.731f, 0.844f, 0.877f, 0.888f, 0.731f, 0.844f},
+            {0.814f, 0.116f, -0.159f, -0.027f, 0.814f, 1.282f, 1.000f, 1.282f},
+            {0.830f, 0.332f, 0.326f, 0.221f, 0.814f, 1.282f, 1.000f, 1.287f},
+            {0.861f, 0.669f, 0.795f, 0.536f, 0.830f, 1.282f, 1.000f, 1.287f},
+            {0.908f, 0.834f, 1.000f, 0.774f, 0.814f, 1.282f, 1.000f, 1.282f},
+            {0.877f, 0.851f, 1.000f, 0.878f, 0.814f, 1.182f, 0.927f, 1.155f},
+            {0.689f, 0.967f, 0.896f, 0.542f, 0.814f, 0.978f, 0.685f, 0.912f},
+            {0.392f, 0.878f, 0.951f, 0.619f, 0.814f, 0.696f, 0.365f, 0.481f},
+            {0.189f, 0.376f, 0.521f, 0.481f, 0.314f, 0.105f, 0.005f, 0.083f},
+            {0.704f, 0.952f, 1.000f, 1.162f, 0.649f, 0.847f, 1.000f, 0.830f}};
     /** Coins de l'octogone de chaque contour : x, y (−1 à 1) des huit sommets, dans l'ordre. */
     private static final float[][] COINS = new float[CONTOURS.length][16];
 
@@ -390,7 +400,7 @@ public final class Nuee {
     /** Ce qui passe encore à travers la fumée déjà posée devant, par carreau de l'écran. */
     private final float[] clair = new float[GX * GY];
     /** Surface de fumée au plus, en écrans : au-delà, les plus lointaines s'effacent (elles sont presque cachées). */
-    private static final float SURFACE = 3.0f;
+    private static final float SURFACE = 1.5f;
     private final float[] fondue = new float[MAX];
     private static final float LOIN = 55f;
 
@@ -417,7 +427,9 @@ public final class Nuee {
             int y0 = Math.max(0, (int) ((sy - ry + 1f) * 0.5f * GY)), y1 = Math.min(GY - 1, (int) ((sy + ry + 1f) * 0.5f * GY));
             float passe = 0f;
             for (int b = y0; b <= y1 && passe < 1f; b++) for (int a = x0; a <= x1; a++) passe = Math.max(passe, clair[b * GX + a]);
-            if (passe < (traine[i] == 2 ? 0.012f : 0.05f)) {
+            // noir sur noir : derrière une fumée sombre presque opaque, une autre fumée sombre ne se voit pas
+            boolean sombre = peinture[i] == FUMEE && (teinte[i] >> 8 & 255) < 0x50 && chaud[i] * Math.exp(-age[i] / froid[i]) < 0.15f;
+            if (passe < (traine[i] == 2 ? 0.012f : sombre ? 0.20f : 0.05f)) {
                 ordre[k] = -1L;
                 continue;
             }
@@ -473,20 +485,31 @@ public final class Nuee {
         float usure = 0f, ch = chaud[i] > 0f ? chaud[i] * (float) Math.exp(-a / froid[i]) : 0f;
         if (p == FUMEE) {
             // la fumée s'effiloche par ses bords au lieu de pâlir d'un bloc
-            usure = fin * 0.95f;
-            o *= 1f - fin * fin * fin;
+            if (traine[i] == 2) {
+                usure = fin * 0.95f;
+                o *= 1f - fin * fin * fin;
+            } else {
+                // elle s'arrête quand il n'en reste que des miettes : les dernières coûtaient autant qu'une bouffée pleine sans se voir
+                float w = fin / 0.72f;
+                if (w >= 1f) return false;
+                usure = w * 0.62f;
+                o *= 1f - w * w * w;
+            }
             float d = (float) Math.sqrt(px * px + py * py + pz * pz);
             if (d - t * 0.5f > loinCache) return false;
             if (d > LOIN && (teinte[i] >> 8 & 255) < 0x50) t *= 1f + 0.22f * Math.min(1f, (d - LOIN) / 20f);
             float pres = traine[i] == 2 ? (d - t * 0.5f * (0.35f + presDeLoeil)) / (t * 0.4f) : (d - t * (0.30f + presDeLoeil)) / (t * 0.75f);
             pres = pres < 0f ? 0f : Math.min(1f, pres);
+            // à moins de trois blocs, une bouffée remplit l'écran sans rien montrer : elle fond
+            if (traine[i] != 2) pres *= Math.max(0f, Math.min(1f, (d - 1.2f) / 1.8f));
             o *= pres * pres * (3f - 2f * pres) * visible;
+            if (o < 0.03f) return false;
         } else {
             o *= 1f - fin;
         }
         if (o < 0.004f) return false;
         int im = image[i];
-        if (im >= I_FLAMME && im < I_FLAMME + 8) im = I_FLAMME + ((im - I_FLAMME + (int) (a * 0.55f)) & 7);
+        if (im >= I_FLAMME && im < I_FLAMME + 8) im = I_FLAMME + Math.min(7, (int) (u * 8f));      // une vie de flamme en huit images
         int[] c = CASES[im];
         float e = 0.5f / COTE, u0 = c[0] / (float) COTE + e, v0 = c[1] / (float) COTE + e, u1 = (c[0] + c[2]) / (float) COTE - e, v1 = (c[1] + c[3]) / (float) COTE - e;
         float dx, dy, dz, ex, ey, ez;   // demi-côtés de l'image : vers la droite, vers le haut
@@ -548,12 +571,12 @@ public final class Nuee {
         }
         int rvb = teinte[i], bloc = jour[i] >> 4, ciel = jour[i] & 15;
         float r = (rvb >> 16 & 255) / 255f, v = (rvb >> 8 & 255) / 255f, b = (rvb & 255) / 255f, pe = p == FUMEE ? 0f : p == LUEUR ? 1f : -1f;
-        int k = g != BOUFFEE ? -1 : im < 8 ? im : im == I_HALO ? 8 : im == I_ETOILE ? 9 : -1;
+        int k = g == BOUFFEE ? (im < 8 ? im : im == I_HALO ? 8 : im == I_ETOILE ? 9 : -1) : g == DEBOUT ? (im == I_GERBE ? 18 : im >= I_FLAMME && im < I_FLAMME + 8 ? 10 + im - I_FLAMME : -1) : -1;
         if (k >= 0) {
             // octogone au plus près de l'image : trois quadrilatères
             float[] q = COINS[k];
             float mu = (u0 + u1) * 0.5f, mv = (v0 + v1) * 0.5f, du = (u1 - u0) * 0.5f, dv = (v0 - v1) * 0.5f;
-            boolean fond = sol[i] > -1e8f;
+            boolean fond = g == BOUFFEE && sol[i] > -1e8f;
             float bas = (float) (sol[i] - cy), haut = 1f / Math.min(t * 0.24f, traine[i] == 1 ? 0.6f : 9f);
             for (int e8 = 0; e8 < 12; e8++) {
                 int j = ORDRE8[e8] * 2;

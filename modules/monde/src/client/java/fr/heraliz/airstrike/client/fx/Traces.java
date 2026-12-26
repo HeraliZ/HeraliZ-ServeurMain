@@ -159,6 +159,15 @@ public final class Traces {
         return s;
     }
 
+    /** Une grande trace couvre-t-elle déjà cet endroit (feu de l'épave sous sa propre trace) ? Une couche de moins à peindre. */
+    public static boolean couverte(double x, double z, float rayon) {
+        for (int i = 0; i < TRACES.size(); i++) {
+            Trace t = TRACES.get(i);
+            if (t.lien >= 0 && t.rayon >= rayon && (t.x - x) * (t.x - x) + (t.z - z) * (t.z - z) < 9) return true;
+        }
+        return false;
+    }
+
     /** Une entité a-t-elle déjà ses traces ? */
     public static boolean liee(int entite) {
         for (int i = 0; i < TRACES.size(); i++) if (TRACES.get(i).lien == entite) return true;
