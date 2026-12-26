@@ -99,6 +99,7 @@ public final class BagagesClient {
                 int veh = rame * Horaire.N + i;
                 List<Bagages.Place> places = Bagages.places(veh);
                 if (places.isEmpty()) continue;
+                if (!RameRendu.interieurVu(veh)) continue;                  // 26/12 : hors du champ, ou trop loin (image de l'intérieur derrière les baies)
                 h.placer(veh, e.s(), PL);
                 if (cam.distanceToSqr(PL.x, PL.y, PL.z) > 64 * 64) continue;
                 // 23/12 : voiture hors du champ de vision (même boîte que RameRendu) : rien à dessiner. Avant, les six bagages

@@ -27,6 +27,7 @@ def main():
     if 'loco' in quoi: at, m = loco.construire(); finir(at, [m])
     if 'bogies' in quoi: at, ms = bogies.construire(); finir(at, ms.values())
     if 'soufflet' in quoi: soufflet.construire().save(vers + '/textures/train/soufflet.png', optimize=True)
+    if os.path.exists(vers + '/train/loco.bin') and os.path.exists(vers + '/train/automotrice.bin'): import epave, leger; leger.tout(vers); epave.tout(vers)      # images trouées à part, fond des baies, épaves et versions de loin
     print('fini en %.0f s' % (time.time() - t))
 
 

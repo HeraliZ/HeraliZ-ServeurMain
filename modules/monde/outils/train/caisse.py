@@ -7,8 +7,8 @@ PLANCHER, VL, VW, VWI, VEST = 1.12, 11.1, 2.15, 2.07, 7.3
 PX0, PX1, PORTE_H, BOUT, PASSAGE_H = 8.7, 10.5, 3.87, 0.75, 3.72
 FEN, FD, FY0, FY1 = (-6, -4, -2, 0, 2, 4, 6), 0.70, 2.07, 3.37
 Y0, YG = 0.72, 4.35                                                             # bas de caisse, gouttière
-TOIT = [(2.15, 4.35), (2.12, 4.47), (2.0, 4.62), (1.75, 4.755), (1.4, 4.86), (0.95, 4.94), (0.5, 4.985), (0, 5.0)]
-PLAFOND = [(2.07, 4.20), (2.02, 4.38), (1.88, 4.50), (1.62, 4.62), (1.29, 4.71), (0.9, 4.77), (0.46, 4.81), (0, 4.83)]
+TOIT = [(2.15, 4.35), (2.03, 4.60), (1.45, 4.85), (0.72, 4.97), (0, 5.0)]
+PLAFOND = [(2.07, 4.20), (1.95, 4.46), (1.40, 4.69), (0.68, 4.80), (0, 4.83)]
 
 
 def nuances(at):
@@ -37,7 +37,7 @@ def anneau(m, cx, cy, dx, dy, z, rint, larg, sw, sens=1, prof=None, axe='z', r2=
     def arc(ax, ay, r):
         p = []
         for sx, sy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
-            for a in (0, 30, 60, 90):
+            for a in (14, 76):
                 b = np.radians(a0 + a); p.append((cx + sx * (ax - r) + r * np.cos(b), cy + sy * (ay - r) + r * np.sin(b)))
         return p
     pi, pe = arc(dx, dy, rint), arc(dx + larg, dy + larg, r2 if r2 is not None else rint * 0.6)
@@ -47,7 +47,7 @@ def anneau(m, cx, cy, dx, dy, z, rint, larg, sw, sens=1, prof=None, axe='z', r2=
     for i in range(n):
         j = (i + 1) % n
         q = [P(pi[i], z), P(pe[i], z), P(pe[j], z), P(pi[j], z)]
-        uv = [[(i % 4) / 4, 1], [(i % 4) / 4, 0], [(i % 4) / 4 + 0.25, 0], [(i % 4) / 4 + 0.25, 1]]
+        uv = [[(i % 2) / 2, 1], [(i % 2) / 2, 0], [(i % 2) / 2 + 0.5, 0], [(i % 2) / 2 + 0.5, 1]]
         m.quad(q if direct else q[::-1], sw=sw, uv=uv if direct else uv[::-1], **k)
         if prof is not None:
             q = [P(pi[i], z), P(pi[j], z), P(pi[j], prof), P(pi[i], prof)]
@@ -107,7 +107,7 @@ def toiture(m, at, x1=VL, x0=-VL, aerateurs=(-9.6, -6.6, -3.9, -1.3, 1.3, 3.9, 6
         il.fini = True
     for x in aerateurs:
         if x > x1 - 0.6: continue
-        pr = [(-0.30, 4.96), (-0.26, 5.12), (-0.12, 5.19), (0.12, 5.19), (0.26, 5.12), (0.30, 4.96)]
+        pr = [(-0.30, 4.96), (-0.20, 5.17), (0.20, 5.17), (0.30, 4.96)]
         m.profil([(x - 0.32, y, z) for z, y in pr], (1, 0, 0), 0.64, sw='gris', lisse=True)
         for s, xx in ((-1, x - 0.32), (1, x + 0.32)):
             pp = [(xx, y, z) for z, y in pr]; m.disque_pts(pp[::-1] if s < 0 else pp, 'noir')
@@ -145,14 +145,14 @@ def bouts(m, at, avant=True, arriere=True):
             m.quad(q if (z > 0) == (s < 0) else q[::-1], sw='noir')
         m.boite(min(x, x + 0.22 * s), 0.78, -1.80, max(x, x + 0.22 * s), 1.17, 1.80, 'noir', sans='x' if s > 0 else 'X')
         for z in (-1.14, 1.14):
-            m.tour((x + 0.22 * s, 0.98, z), (s, 0, 0), [(0.13, 0), (0.13, 0.10), (0.085, 0.11), (0.085, 0.19), (0.235, 0.195), (0.235, 0.235), (0.0, 0.265)], 'acier', 10)
+            m.tour((x + 0.22 * s, 0.98, z), (s, 0, 0), [(0.115, 0), (0.095, 0.195), (0.235, 0.20), (0.225, 0.24), (0.0, 0.265)], 'acier', 7)
         m.boite(min(x + 0.20 * s, x + 0.48 * s), 0.84, -0.09, max(x + 0.20 * s, x + 0.48 * s), 0.97, 0.09, 'noir')
         m.boite(min(x + 0.40 * s, x + 0.52 * s), 0.86, -0.13, max(x + 0.40 * s, x + 0.52 * s), 1.02, 0.13, 'acier')
         for z in (-0.52, 0.46):
-            m.tube([(x + 0.2 * s, 0.90, z), (x + 0.34 * s, 0.84, z), (x + 0.38 * s, 0.62, z * 0.9), (x + 0.30 * s, 0.50, z * 0.7)], 0.035, 'caoutchouc', 5)
+            m.tube([(x + 0.2 * s, 0.90, z), (x + 0.38 * s, 0.70, z * 0.95), (x + 0.30 * s, 0.50, z * 0.7)], 0.035, 'caoutchouc', 4)
         # échelle, marchepieds d'attelage, prise
         for z in (1.62, 1.92): m.boite(min(x, x + 0.05 * s), 1.25, z - 0.018, max(x, x + 0.05 * s), 4.05, z + 0.018, 'noir_b', sans='x' if s > 0 else 'X')
-        for y in np.arange(1.45, 4.0, 0.34): m.boite(min(x + 0.03 * s, x + 0.055 * s), y, 1.62, max(x + 0.03 * s, x + 0.055 * s), y + 0.028, 1.92, 'noir_b', sans='zZ')
+        for y in np.arange(1.50, 4.0, 0.48): m.boite(min(x + 0.03 * s, x + 0.055 * s), y, 1.62, max(x + 0.03 * s, x + 0.055 * s), y + 0.028, 1.92, 'noir_b', sans='zZyx' if s > 0 else 'zZyX')
         m.boite(min(x, x + 0.10 * s), 1.42, -1.78, max(x, x + 0.10 * s), 1.70, -1.42, 'gris', sans='x' if s > 0 else 'X')
         for z in (-1.60, 1.35):                                                  # lanternes de queue (boîtiers)
             m.boite(min(x, x + 0.05 * s), 1.86, z - 0.13, max(x, x + 0.05 * s), 2.16, z + 0.13, 'noir', sans='x' if s > 0 else 'X')
@@ -163,8 +163,8 @@ def soufflets(m, at):
     for nom, s in (('soufflet_av', 1), ('soufflet_ar', -1)):
         m.groupe(nom)
         x0, x1 = VL * s, (VL + 0.14) * s
-        for a in range(2):
-            u, v = x0 + (x1 - x0) * a / 2, x0 + (x1 - x0) * (a + 1) / 2
+        for a in range(1):
+            u, v = x0, x1
             for (z0, y0, z1, y1) in ((-1.12, 0.96, -0.80, 4.06), (0.80, 0.96, 1.12, 4.06), (-0.80, 3.76, 0.80, 4.06), (-0.80, 0.96, 0.80, 1.10)):
                 e = 0.03 * a
                 m.boite(min(u, v), y0 + e, z0 + e, max(u, v), y1 - e, z1 - e, 'caoutchouc', sans='x' if s > 0 else 'X')
@@ -210,11 +210,11 @@ def porte_double(m, at, num, x, at2=None, dedans=False, plein=False, cle='porte_
             xx = x + e * sens
             st = (lambda z, y: (z1 - z, PASSAGE_H - y)) if sens > 0 else (lambda z, y: (z - z0, PASSAGE_H - y))
             trou(m, il, z0, PLANCHER, z1, PASSAGE_H, fz0, fy0, fz1, fy1, xx, st, sens, 'x')
-            for (za, ya, zb, yb) in ((fz0, fy0, fz1, fy0), (fz1, fy0, fz1, fy1), (fz1, fy1, fz0, fy1), (fz0, fy1, fz0, fy0)):   # tranche de la vitre
+            for (za, ya, zb, yb) in ((fz0, fy0, fz1, fy0),):                # le bas du carreau, seul à se voir
                 q = [(xx, ya, za), (xx, yb, zb), (x, yb, zb), (x, ya, za)]
                 m.quad(q if sens > 0 else q[::-1], sw='laiton')
             zp = z0 + 0.05 if z0 >= 0 else z1 - 0.05
-            m.boite(min(xx, xx + 0.03 * sens), 2.0, zp - 0.012, max(xx, xx + 0.03 * sens), 2.42, zp + 0.012, 'laiton', sans='x' if sens > 0 else 'X')
+            m.boite(min(xx, xx + 0.03 * sens), 2.0, zp - 0.012, max(xx, xx + 0.03 * sens), 2.42, zp + 0.012, 'laiton', sans='yYx' if sens > 0 else 'yYX')
         z = 0.0
         q = [(x - e, PLANCHER, z), (x + e, PLANCHER, z), (x + e, PASSAGE_H, z), (x - e, PASSAGE_H, z)]
         m.quad(q if z0 >= 0 else q[::-1], sw='caoutchouc')
@@ -233,7 +233,7 @@ def dessous(m, at, x1=VL, equipe=True):
             q = [(a, 0.93, 0), (b, 0.93, 0), (b, 0.93, 2.10 * c), (a, 0.93, 2.10 * c)]
             m.quad(q if c > 0 else q[::-1], il=il, st=[(0, 0), (6, 0), (6, 2), (0, 2)][::c])
     for c in (1, -1):                                                            # longerons en I
-        for z0, z1, y0, y1 in ((1.05, 1.12, 0.62, 0.93), (0.98, 1.19, 0.60, 0.635)):
+        for z0, z1, y0, y1 in ((1.02, 1.15, 0.60, 0.93),):
             m.boite(-VL + 0.2, y0, min(z0 * c, z1 * c), x1 - 0.2, y1, max(z0 * c, z1 * c), 'noir_b', sans='xX')
     ib = at.ilot(1.6, 0.46, M.coffre, cle='coffre')
     def coffre(xa, xb, c, z=1.98, y0=0.40, y1=0.86, p=0.75):
@@ -241,13 +241,13 @@ def dessous(m, at, x1=VL, equipe=True):
         m.quad([(x, y, z * c) for x, y in q], il=ib, st=[((x - xa) / (xb - xa) * 1.6, (y1 - y) / (y1 - y0) * 0.46) for x, y in q])
         m.boite(xa, y0, min(z * c, (z - p) * c), xb, y1, max(z * c, (z - p) * c), 'noir', sans='Z' if c > 0 else 'z')
     coffre(-4.6, -2.95, 1); coffre(-2.75, -1.1, 1); coffre(1.2, 2.8, -1); coffre(2.95, 4.55, -1); coffre(3.4, 4.9, 1, y0=0.48)
-    m.tour((-4.4, 0.60, -1.45), (1, 0, 0), [(0, 0), (0.16, 0.03), (0.23, 0.10), (0.23, 1.75), (0.16, 1.82), (0, 1.85)], 'gris', 10)     # réservoirs d'air
-    m.tour((-2.3, 0.60, -1.45), (1, 0, 0), [(0, 0), (0.16, 0.03), (0.23, 0.10), (0.23, 1.45), (0.16, 1.52), (0, 1.55)], 'gris', 10)
-    for x in (-4.0, -3.0, -2.0, -1.1): m.boite(x, 0.36, -1.69, x + 0.05, 0.92, -1.21, 'noir_b', sans='Yy')
-    m.tour((0.6, 0.66, 1.2), (0, 0, 1), [(0, -0.35), (0.18, -0.33), (0.24, -0.28), (0.24, 0.28), (0.18, 0.33), (0, 0.35)], 'noir', 10)      # dynamo
+    m.tour((-4.4, 0.60, -1.45), (1, 0, 0), [(0, 0), (0.23, 0.08), (0.23, 1.77), (0, 1.85)], 'gris', 7)     # réservoirs d'air
+    m.tour((-2.3, 0.60, -1.45), (1, 0, 0), [(0, 0), (0.23, 0.08), (0.23, 1.47), (0, 1.55)], 'gris', 7)
+    for x in (-4.0, -1.1): m.boite(x, 0.36, -1.69, x + 0.05, 0.92, -1.21, 'noir_b', sans='Yy')
+    m.tour((0.6, 0.66, 1.2), (0, 0, 1), [(0, -0.35), (0.24, -0.29), (0.24, 0.29), (0, 0.35)], 'noir', 7)      # dynamo
     m.tour((5.6, 0.62, 0.9), (1, 0, 0), [(0, -0.4), (0.15, -0.38), (0.15, 0.32), (0.06, 0.4), (0.03, 0.9)], 'acier', 8)                    # cylindre de frein
     for z, y, r in ((0.62, 0.74, 0.030), (0.72, 0.80, 0.020), (-0.62, 0.74, 0.030), (-0.52, 0.83, 0.018), (0.0, 0.70, 0.026)):
-        m.tube([(-VL + 0.3, y, z), (0, y, z), (x1 - 0.3, y, z)], r, 'noir_b', 4)
+        m.tube([(-VL + 0.3, y, z), (x1 - 0.3, y, z)], r, 'noir_b', 3)
     for x in (-5.6, -0.2, 5.2): m.boite(x, 0.70, -2.0, x + 0.10, 0.93, 2.0, 'noir_b', sans='Y')
 
 
@@ -285,7 +285,6 @@ def porte_dehors(m, p, q, c):
     if q - p > 1:
         m.boite(p - 0.02, 0.60, min(1.98 * c, 2.30 * c), q + 0.02, 0.635, max(1.98 * c, 2.30 * c), 'strie')
         m.boite(p + 0.05, 0.86, min(2.05 * c, 2.24 * c), q - 0.05, 0.89, max(2.05 * c, 2.24 * c), 'strie')
-        for x in (p + 0.05, q - 0.10): m.boite(x, 0.63, min(2.02 * c, 2.08 * c), x + 0.05, 0.90, max(2.02 * c, 2.08 * c), 'noir')
     x = q + 0.11 if p > 0 else p - 0.11
     m.tube([(x, 1.42, 2.15 * c), (x, 1.46, 2.225 * c), (x, 3.28, 2.225 * c), (x, 3.32, 2.15 * c)], 0.017, 'chrome', 6)
 

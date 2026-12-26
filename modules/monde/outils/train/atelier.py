@@ -350,6 +350,14 @@ class Tuile:
     def __init__(s, tex, metres): s.tex, s.metres, s.nuances, s.modeles, s.courant = tex, metres, {}, [], None
 
 
+def _allege(prof, tol):
+    """Profil sans ses points inutiles (Douglas-Peucker) : l'arrondi se lit dans la lumière lissée, pas dans le nombre de faces."""
+    p = np.asarray(prof, float)
+    if len(p) < 3: return prof
+    d = p[-1] - p[0]; l = np.hypot(*d); e = np.abs((p[1:-1, 0] - p[0, 0]) * d[1] - (p[1:-1, 1] - p[0, 1]) * d[0]) / l if l > 1e-9 else np.hypot(*(p[1:-1] - p[0]).T); i = int(np.argmax(e)) + 1
+    return [prof[0], prof[-1]] if e[i - 1] < tol else _allege(prof[:i + 1], tol)[:-1] + _allege(prof[i:], tol)
+
+
 class Modele:
     """Un véhicule : ses groupes (nom, nature, numéro de porte, glissement) et leurs faces."""
 
@@ -406,6 +414,7 @@ class Modele:
 
     def tube(s, pts, r, sw, n=6, bouts=False, **k):
         """Tube le long d'une ligne brisée."""
+        n = min(n, 3 if r < 0.024 else 4 if r < 0.05 else 5)
         pts = [np.asarray(p, float) for p in pts]
         cercles, axes = [], []
         for i, p in enumerate(pts):
@@ -441,6 +450,7 @@ class Modele:
 
     def tour(s, o, axe, prof, sw, n=12, lisse=True, uvr=False, **k):
         """Pièce tournée autour d'un axe : prof = [(rayon, hauteur le long de l'axe)...]."""
+        rm = max(p[0] for p in prof); n = min(n, 5 if rm < 0.04 else 6 if rm < 0.10 else 8 if rm < 0.32 else 12); prof = _allege(list(prof), max(0.006, 0.07 * rm))
         o, d = np.asarray(o, float), _nrm(axe)
         a = _nrm(np.cross(d, (0, 1, 0) if abs(d[1]) < 0.9 else (1, 0, 0))); b = np.cross(d, a)
         ang = np.arange(n + 1) * 2 * np.pi / n

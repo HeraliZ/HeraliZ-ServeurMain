@@ -113,8 +113,9 @@ public final class VoieRendu {
         return table;
     }
 
-    /** Appelé à l'étape « après les blocs cutout » : même état de rendu que les chunks. */
-    public static void dessiner(PoseStack ps, Matrix4f proj, Vec3 cam, Frustum frustum) {
+    /** Même état de rendu que les blocs « cutout » des chunks. camera : celle de l'image si la voie est dessinée avant le terrain
+     *  (26/12 : le sol qu'elle recouvre n'est plus peint), null si elle l'est après lui. */
+    public static void dessiner(PoseStack ps, Matrix4f proj, Vec3 cam, Frustum frustum, net.minecraft.client.Camera camera, float partial) {
         Reseau r = Reseau.get();
         Minecraft mc = Minecraft.getInstance();
         if (r == null || mc.level == null) return;
@@ -159,7 +160,12 @@ public final class VoieRendu {
             }
             if (t.vbo == null) continue;
             if (!pret) {
+                if (camera != null) RameRendu.brumeDuTerrain(camera, mc.level, cam, partial);
                 rt.setupRenderState();
+                if (camera != null) {                                        // à égalité avec le bloc du dessous, la voie passe devant, comme dessinée après lui
+                    RenderSystem.enablePolygonOffset();
+                    RenderSystem.polygonOffset(-1.0f, -3.0f);
+                }
                 sh = RenderSystem.getShader();
                 if (sh == null) {
                     rt.clearRenderState();
@@ -191,6 +197,10 @@ public final class VoieRendu {
             if (sh.CHUNK_OFFSET != null) sh.CHUNK_OFFSET.set(0f, 0f, 0f);
             sh.clear();
             VertexBuffer.unbind();
+            if (camera != null) {
+                RenderSystem.polygonOffset(0f, 0f);
+                RenderSystem.disablePolygonOffset();
+            }
             rt.clearRenderState();
         }
     }

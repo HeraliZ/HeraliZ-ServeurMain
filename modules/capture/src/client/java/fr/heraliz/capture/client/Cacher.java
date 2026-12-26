@@ -39,6 +39,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * « deux_paliers » : les tenues des joueurs les plus proches partent d'abord ; « tableau » : à bord d'un véhicule, l'affichage d'origine de son mod
  * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant ; « pleines » : faces sans trou des arbres et des meubles laissées avec
  * les images trouées, comme avant le 26/12 (même image ; seulement avec « cacher », qui refait la carte).
+ * « train » : la rame n'est plus dessinée (la voie reste).
  */
 final class Cacher {
     private Cacher() {}
@@ -69,6 +70,8 @@ final class Cacher {
     static void bascules(List<String> noms) {
         ordre("fr.heralisz.utils.ambiance.Ciel", "apresTerrain", !noms.contains("ordre"));
         ordre("fr.heralisz.utils.routes.RoutesRendu", "avantTerrain", !noms.contains("ordre"));
+        ordre("fr.heralisz.utils.train.RameRendu", "avantTerrain", !noms.contains("ordre"));
+        ordre("fr.heralisz.utils.train.RameRendu", "visible", !noms.contains("train"));
         ordre("fr.heraliz.interfaces.client.VignetteUtile", "active", !noms.contains("interface"));
         ordre("fr.heralisz.utils.ambiance.FacesPleines", "actif", !noms.contains("pleines"));
         ordre("fr.heraliz.noyau.client.ContoursUtiles", "actifs", !noms.contains("contours"));

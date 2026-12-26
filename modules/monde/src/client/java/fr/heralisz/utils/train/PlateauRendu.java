@@ -213,7 +213,7 @@ public final class PlateauRendu {
             if (g.nom.equals("feux") && !feux) continue;
             if (g.nom.equals("soufflet_av") && !soufAv) continue;
             if (g.nom.equals("soufflet_ar") && !soufAr) continue;
-            eclairer(g.nature);
+            eclairer(g.nom.equals("taches") ? ModeleTrain.INTERIEUR : g.nature);
             Matrix4f mg = m;
             if (g.porte >= 100 && g.porte < 200 && portes != null && g.porte - 100 < portes.length) {
                 float o = Voyageurs.lisse(portes[g.porte - 100]);
@@ -224,7 +224,10 @@ public final class PlateauRendu {
             } else if (g.porte == 200 && fauteuil != 0f) {                         // fauteuil pivotant (glissement = axe)
                 mg = new Matrix4f(m).translate(g.gx, g.gy, g.gz).rotateY((float) Math.toRadians(fauteuil)).translate(-g.gx, -g.gy, -g.gz);
             }
+            boolean seule = g.nom.equals("lettres") || g.nom.equals("taches");      // peintes sur la caisse : jamais vues par derrière
+            if (seule) RenderSystem.enableCull();
             tracer(g, mg);
+            if (seule) RenderSystem.disableCull();
         }
         if (vitres || sansRoues) return;
         eclairer(ModeleTrain.OPAQUE);
@@ -309,7 +312,7 @@ public final class PlateauRendu {
     /** Feux de l'épave (x, y, z du monde, taille) : posés le long des caisses couchées, un par caisse et un entre elles. */
     private static final java.util.List<double[]> FEUX = new java.util.ArrayList<>();
     /** Modèles et images que seule l'épave emploie : rendus en quittant le refuge. */
-    private static final String[] SEULE = {"epave_voiture", "epave_motrice", TETE_MODELE};
+    private static final String[] SEULE = {"epave_voiture", "epave_motrice", "epave_voiture_loin", "epave_motrice_loin", TETE_MODELE};
     private static boolean epaveChargee;
 
     /** Le modèle déformé d'une caisse accidentée. */
@@ -381,7 +384,10 @@ public final class PlateauRendu {
             Matrix4f m = new Matrix4f().translate((float) (pc.x - cam.x), (float) (pc.y - cam.y), (float) (pc.z - cam.z))
                     .rotateY((float) Math.toRadians(-pc.lacet)).rotateX((float) Math.toRadians(pc.roulis));
             sansRoues = true;
-            vehicule(casse(pc.modele), pc.loco, m, false, false, false, false, null, 0);
+            String nom = casse(pc.modele);
+            double ex = pc.x - cam.x, ey = pc.y - cam.y, ez = pc.z - cam.z;
+            if (!nom.equals(pc.modele) && ex * ex + ey * ey + ez * ez > RameRendu.LOIN * RameRendu.LOIN) nom += "_loin";       // 26/12 : moins de 600 faces au-delà de 48 blocs
+            vehicule(nom, pc.loco, m, false, false, false, false, null, 0);
             sansRoues = false;
         }
         dedans = sDedans;

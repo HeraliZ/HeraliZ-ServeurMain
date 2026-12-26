@@ -46,10 +46,10 @@ def murs(m, at, x1=VEST - 0.03, fenetres=FEN, cle='paroi', morts=()):
             il = at.ilot(2.0, H, M.paroi, 'dedans', cle='%s_%s' % (cle, al), dens=128, cx=f, joints=(-1.0, 1.0), panneau=1.0, dec=0.5)
             grille_pan(m, il, c, z, f - 1, f + 1, (PLANCHER, 4.20), [(f - FD, f + FD, FY0, FY1)], lambda x, y: (x - f + 1, 4.20 - y), dehors=False)
             il.fini = True
-            anneau(m, f, (FY0 + FY1) / 2, FD - 0.02, 0.63, z - 0.022 * c, 0.13, 0.075, 'cadre_bois', -c, prof=2.12 * c)
+            anneau(m, f, (FY0 + FY1) / 2, FD - 0.02, 0.63, z - 0.022 * c, 0.13, 0.075, 'cadre_bois', -c)
             m.boite(f - 0.80, FY0 - 0.050, min(z - 0.085 * c, z), f + 0.80, FY0 - 0.010, max(z - 0.085 * c, z), 'acajou_b', sans='Z' if c > 0 else 'z')
             m.boite(f - 0.69, 2.955, min(2.075 * c, 2.105 * c), f + 0.69, 2.995, max(2.075 * c, 2.105 * c), 'alu_b', sans='xX' + ('Z' if c > 0 else 'z'))
-            for x in (f - 0.35, f + 0.35): m.boite(x - 0.045, 2.905, min(2.05 * c, 2.08 * c), x + 0.045, 2.955, max(2.05 * c, 2.08 * c), 'laiton_p', sans='Z' if c > 0 else 'z')
+            for x in (f - 0.35, f + 0.35): m.boite(x - 0.045, 2.905, min(2.05 * c, 2.08 * c), x + 0.045, 2.955, max(2.05 * c, 2.08 * c), 'laiton_p', sans='xXY' + ('Z' if c > 0 else 'z'))
         for a, b in ((x0, fenetres[0] - 1), (fenetres[-1] + 1, x1)):              # bouts de la salle
             if b - a < 0.02: continue
             L = b - a; k = 'bout' if L < 0.5 else 'long'; il = at.ilot(max(L, 0.27), H, M.paroi, 'dedans', cle='%s_%s' % (cle, k), dens=112, cx=a, joints=(), panneau=1.0, dec=0.5, salle=False)
@@ -117,8 +117,8 @@ def banquette(m, at, x, c, gauche=True, droite=True, teinte=None, creve=False):
     for s, oui in ((1, droite), (-1, gauche)):
         if not oui: continue
         # assise : profil déroulé du dessous avant jusqu'au dossier
-        pr = [(0.45, 0.24), (0.475, 0.30), (0.475, 0.40), (0.44, 0.455), (0.30, 0.47), (0.10, 0.435)]
-        ds = [(0.135, 0.44), (0.165, 0.52), (0.135, 0.80), (0.115, 1.12), (0.095, 1.25), (0.045, 1.305), (0.0, 1.315)]
+        pr = [(0.455, 0.24), (0.475, 0.40), (0.42, 0.465), (0.10, 0.435)]
+        ds = [(0.150, 0.44), (0.118, 1.10), (0.082, 1.28), (0.0, 1.315)]
         La = sum(np.hypot(pr[i + 1][0] - pr[i][0], pr[i + 1][1] - pr[i][1]) for i in range(len(pr) - 1))
         Ld = sum(np.hypot(ds[i + 1][0] - ds[i][0], ds[i + 1][1] - ds[i][1]) for i in range(len(ds) - 1))
         ia = at.ilot(long, La, M.velours, cle=cle + '_assise', instance=True, dens=128, lustre=((La - 0.30, 0.11), (La - 0.62, 0.17)), **par)
@@ -138,26 +138,26 @@ def banquette(m, at, x, c, gauche=True, droite=True, teinte=None, creve=False):
         q = [(xa, P, za + 0.02 * c), (xb, P, za + 0.02 * c), (xb, P + 0.24, za + 0.02 * c), (xa, P + 0.24, za + 0.02 * c)]
         m.quad(q if (s > 0) == (c < 0) else q[::-1], sw='acajou_f')
         # accoudoir de bois côté couloir
-        m.boite(min(x + s * 0.13, x + s * 0.44), P + 0.64, min(za, za + 0.05 * c), max(x + s * 0.13, x + s * 0.44), P + 0.675, max(za, za + 0.05 * c), 'acajou_b')
-        m.boite(min(x + s * 0.40, x + s * 0.43), P + 0.42, min(za + 0.01 * c, za + 0.04 * c), max(x + s * 0.40, x + s * 0.43), P + 0.64, max(za + 0.01 * c, za + 0.04 * c), 'laiton_b', sans='yY')
+        m.boite(min(x + s * 0.13, x + s * 0.44), P + 0.64, min(za, za + 0.05 * c), max(x + s * 0.13, x + s * 0.44), P + 0.675, max(za, za + 0.05 * c), 'acajou_b', sans='yx' if s > 0 else 'yX')
+        m.boite(min(x + s * 0.40, x + s * 0.43), P + 0.42, min(za + 0.01 * c, za + 0.04 * c), max(x + s * 0.40, x + s * 0.43), P + 0.64, max(za + 0.01 * c, za + 0.04 * c), 'laiton_b', sans=('yYx' if s > 0 else 'yYX') + ('Z' if c > 0 else 'z'))
     # montant de bois et poignée de laiton en bout de dossier
     zb0 = za - 0.03 * c
-    p = [(x - 0.15, P), (x + 0.15, P), (x + 0.15, P + 0.55), (x + 0.11, P + 1.10), (x + 0.07, P + 1.33), (x - 0.07, P + 1.33), (x - 0.11, P + 1.10), (x - 0.15, P + 0.55)]
+    p = [(x - 0.15, P), (x + 0.15, P), (x + 0.15, P + 0.55), (x + 0.07, P + 1.33), (x - 0.07, P + 1.33), (x - 0.15, P + 0.55)]
     f = [(a, b, zb0) for a, b in p]
     m.disque_pts(f if c < 0 else f[::-1], 'acajou')
-    for i in (1, 2, 3, 4, 5, 6):
+    for i in (1, 2, 3, 4):
         a, b = p[i], p[i + 1]
         q = [(a[0], a[1], zb0), (a[0], a[1], za + 0.012 * c), (b[0], b[1], za + 0.012 * c), (b[0], b[1], zb0)]
         m.quad(q if c < 0 else q[::-1], sw='acajou_b')
-    m.tube([(x - 0.05, P + 1.30, zb0 + 0.02 * c), (x - 0.045, P + 1.40, zb0 + 0.02 * c), (x + 0.045, P + 1.40, zb0 + 0.02 * c), (x + 0.05, P + 1.30, zb0 + 0.02 * c)], 0.013, 'laiton', 5)
+    m.boite(x - 0.055, P + 1.325, min(zb0, zb0 + 0.03 * c), x + 0.055, P + 1.375, max(zb0, zb0 + 0.03 * c), 'laiton_p', sans='yxX')
 
 
 def tablette(m, f, c):
     za, zb = TABLE_Z * c, 2.06 * c
-    m.boite(f - 0.31, 1.865, min(za, zb), f + 0.31, 1.90, max(za, zb), 'acajou', sans='Z' if c > 0 else 'z')
-    m.boite(f - 0.315, 1.862, min(za - 0.008 * c, za), f + 0.315, 1.908, max(za - 0.008 * c, za), 'laiton_b', sans='Z' if c > 0 else 'z')
-    m.tube([(f, 1.87, za + 0.12 * c), (f, 1.62, za + 0.30 * c), (f, 1.50, 2.06 * c)], 0.018, 'laiton', 5)
-    m.tour((f, 1.93, 1.98 * c), (0, 1, 0), [(0.05, -0.03), (0.045, 0.0), (0.0, 0.0)], 'laiton_p', 6)
+    m.boite(f - 0.31, 1.865, min(za, zb), f + 0.31, 1.90, max(za, zb), 'acajou', sans='zZ')
+    q = [(f - 0.315, 1.862, za), (f + 0.315, 1.862, za), (f + 0.315, 1.904, za), (f - 0.315, 1.904, za)]; m.quad(q if c < 0 else q[::-1], sw='laiton_b')
+    m.tube([(f, 1.87, za + 0.12 * c), (f, 1.50, 2.06 * c)], 0.018, 'laiton', 3)
+    m.boite(f - 0.045, 1.90, 1.98 * c - 0.035, f + 0.045, 1.93, 1.98 * c + 0.035, 'laiton_p', sans='y' + ('Z' if c > 0 else 'z'))
 
 
 def filets(m, xa, xb):
@@ -165,7 +165,7 @@ def filets(m, xa, xb):
     for c in (1, -1):
         for i, (z, y) in enumerate(((1.98, 3.545), (1.88, 3.54), (1.78, 3.54), (1.68, 3.545), (1.58, 3.56))):
             r = 0.016 if i == 4 else 0.010
-            m.tube([(xa, y, z * c), ((xa + xb) / 2, y, z * c), (xb, y, z * c)], r, 'laiton', 4)
+            m.tube([(xa, y, z * c), (xb, y, z * c)], r, 'laiton', 3)
         m.tube([(xa, 3.63, 1.56 * c), (xb, 3.63, 1.56 * c)], 0.012, 'laiton', 4)
         for x in np.arange(xa + 0.02, xb, 1.99):
             q = [(x, 3.40, 2.07 * c), (x, 3.53, 2.07 * c), (x, 3.535, 1.56 * c), (x, 3.51, 1.56 * c)]
@@ -178,34 +178,33 @@ def filets(m, xa, xb):
 def rideaux(m, at, f, c, cotes=(1, -1), larg=0.20, haut=(2.10, 3.40), cle='rideau'):
     il = at.ilot(0.30, 1.30, M.rideau, cle=cle, instance=True, dens=112)
     for s in cotes:
-        n = 5; xs = [f + s * (0.80 - larg * i / n) for i in range(n + 1)]; zz = [(2.030 if i % 2 else 1.985) * c for i in range(n + 1)]
+        n = 4; xs = [f + s * (0.80 - larg * i / n) for i in range(n + 1)]; zz = [(2.030 if i % 2 else 1.985) * c for i in range(n + 1)]
         for i in range(n):
             q = [(xs[i], haut[0], zz[i]), (xs[i + 1], haut[0], zz[i + 1]), (xs[i + 1], haut[1], zz[i + 1]), (xs[i], haut[1], zz[i])]
             st = [(i / n * 0.3, 1.3), ((i + 1) / n * 0.3, 1.3), ((i + 1) / n * 0.3, 0), (i / n * 0.3, 0)]
             if (s > 0) == (c < 0): q, st = q[::-1], st[::-1]
             if c > 0 and s < 0 or c < 0 and s < 0: pass
             m.quad(q, il=il, st=st, dos=True)
-        m.boite(min(f + s * 0.80, f + s * (0.80 - larg)) - 0.006, 2.53, min(1.975 * c, 2.04 * c), max(f + s * 0.80, f + s * (0.80 - larg)) + 0.006, 2.585, max(1.975 * c, 2.04 * c), 'bordeaux_i', sans='Z' if c > 0 else 'z')
+        m.boite(min(f + s * 0.80, f + s * (0.80 - larg)) - 0.006, 2.53, min(1.975 * c, 2.04 * c), max(f + s * 0.80, f + s * (0.80 - larg)) + 0.006, 2.585, max(1.975 * c, 2.04 * c), 'bordeaux_i', sans='yYZ' if c > 0 else 'yYz')
     m.tube([(f - 0.86, 3.43, 2.005 * c), (f + 0.86, 3.43, 2.005 * c)], 0.012, 'laiton', 4)
 
 
 def lampes(m, morts=(), appliques_mortes=(), plafonniers=PLAFONNIERS, appliques=APPLIQUES):
-    dome = [(0.150, 0.0), (0.140, -0.055), (0.100, -0.095), (0.045, -0.115), (0.0, -0.118)]
+    dome = [(0.150, 0.0), (0.105, -0.09), (0.0, -0.118)]
     for allume in (True, False):
         m.groupe('lampes', LUMIERE) if allume else m.groupe('interieur', INTERIEUR)
         for x in plafonniers:
             if (x in morts) == allume: continue
-            m.tour((x, 4.80, 0), (0, 1, 0), dome[::-1], 'opale' if allume else 'opale_morte', 10, ton=None if allume else (0.7, 0.7, 0.7))
+            m.tour((x, 4.80, 0), (0, 1, 0), dome[::-1], 'opale' if allume else 'opale_morte', 7, ton=None if allume else (0.7, 0.7, 0.7))
         for x, c in appliques:
             if ((x, c) in appliques_mortes) == allume: continue
-            m.tour((x, 2.96, 1.955 * c), (0, 1, 0), [(0.030, 0.0), (0.052, 0.05), (0.060, 0.11), (0.050, 0.165), (0.0, 0.17)], 'opale' if allume else 'opale_morte', 7)
+            m.tour((x, 2.96, 1.955 * c), (0, 1, 0), [(0.034, 0.0), (0.060, 0.13), (0.0, 0.17)], 'opale' if allume else 'opale_morte', 6)
     m.groupe('interieur', INTERIEUR)
-    for x in plafonniers:
-        m.tour((x, 4.80, 0), (0, 1, 0), [(0.150, -0.012), (0.185, -0.018), (0.200, 0.004), (0.205, 0.05)][::1], 'laiton_p', 12)
+    for x in plafonniers: m.tour((x, 4.80, 0), (0, 1, 0), [(0.150, -0.014), (0.205, 0.03)], 'laiton_p', 7)
     for x, c in appliques:
-        m.tour((x, 2.90, 1.955 * c), (0, 1, 0), [(0.0, -0.05), (0.022, -0.03), (0.036, 0.05), (0.034, 0.065)], 'laiton_p', 7)
-        m.tube([(x, 2.86, 1.955 * c), (x, 2.80, 1.985 * c), (x, 2.84, 2.06 * c)], 0.011, 'laiton', 4)
-        m.tour((x, 2.84, 2.07 * c), (0, 0, -c), [(0.055, 0.0), (0.050, 0.016), (0.0, 0.022)], 'laiton_p', 8)
+        m.tour((x, 2.90, 1.955 * c), (0, 1, 0), [(0.0, -0.05), (0.036, 0.065)], 'laiton_p', 5)
+        m.tube([(x, 2.86, 1.955 * c), (x, 2.82, 2.06 * c)], 0.012, 'laiton', 3)
+        q = [(x - 0.05, 2.79, 2.05 * c), (x + 0.05, 2.79, 2.05 * c), (x + 0.05, 2.89, 2.05 * c), (x - 0.05, 2.89, 2.05 * c)]; m.quad(q if c < 0 else q[::-1], sw='laiton_p')
 
 
 def vestibule(m, at, s, cloisons=True):
@@ -233,8 +232,8 @@ def poele(m, avant=True):
     """Samovar sur son meuble (vestibule avant gauche), poubelle, extincteur : cotes des collisions (voitures.json)."""
     P = PLANCHER
     if avant: _samovar(m, P)
-    m.tour((-8.0, P, -1.83), (0, 1, 0), [(0.17, 0), (0.19, 0.52), (0.20, 0.55), (0.17, 0.55), (0.16, 0.30), (0, 0.28)], 'gris', 12)
-    m.tour((-7.60, P + 0.10, 1.85), (0, 1, 0), [(0, 0), (0.075, 0.0), (0.078, 0.44), (0.05, 0.50), (0.02, 0.52), (0.02, 0.56), (0, 0.565)], 'email_rouge', 10)
+    m.tour((-8.0, P, -1.83), (0, 1, 0), [(0.17, 0), (0.19, 0.55), (0.0, 0.45)], 'gris', 8)
+    m.tour((-7.60, P + 0.10, 1.85), (0, 1, 0), [(0.075, 0.0), (0.078, 0.44), (0, 0.55)], 'email_rouge', 6)
     m.boite(-7.62, P + 0.62, 1.78, -7.58, P + 0.65, 1.90, 'noir_i')
     m.tube([(-7.60, P + 0.62, 1.80), (-7.64, P + 0.50, 1.74), (-7.62, P + 0.30, 1.755)], 0.012, 'noir_i', 4)
 
@@ -242,5 +241,5 @@ def poele(m, avant=True):
 def _samovar(m, P):
     m.boite(7.56, P, -2.05, 7.99, P + 0.78, -1.29, 'acajou', sans='yz')
     m.boite(7.55, P + 0.78, -2.06, 8.0, P + 0.82, -1.27, 'laiton_p', sans='yz')
-    m.tour((7.78, P + 0.82, -1.66), (0, 1, 0), [(0.13, 0), (0.13, 0.03), (0.07, 0.07), (0.10, 0.12), (0.155, 0.20), (0.165, 0.34), (0.15, 0.42), (0.09, 0.46), (0.10, 0.50), (0.06, 0.54), (0.055, 0.62), (0, 0.64)], 'laiton', 12)
+    m.tour((7.78, P + 0.82, -1.66), (0, 1, 0), [(0.13, 0), (0.08, 0.08), (0.16, 0.25), (0.15, 0.42), (0.07, 0.50), (0, 0.64)], 'laiton', 8)
     m.tube([(7.93, P + 0.98, -1.66), (8.0, P + 0.98, -1.66), (8.0, P + 0.93, -1.66)], 0.013, 'laiton', 5)

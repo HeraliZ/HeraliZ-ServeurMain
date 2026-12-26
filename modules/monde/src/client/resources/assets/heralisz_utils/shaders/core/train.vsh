@@ -1,35 +1,31 @@
 #version 150
 
-// Rame du train HeraliZ (tampons du GPU, une matrice par véhicule) : éclairage directionnel des entités, lumière du
-// monde au niveau du véhicule (uniforme Lumiere : bloc, ciel en 0..15) lue dans la carte de lumière, brouillard.
-
-#moj_import <light.glsl>
-#moj_import <fog.glsl>
+// Rame du train HeraliZ (tampons du GPU, une matrice par véhicule). Tout ce qui peut l'être est calculé ici, une fois par sommet, ou d'avance par le jeu
+// (RameRendu) : les deux lumières de Minecraft dans le repère du véhicule, la lumière du monde à sa place, la brume.
 
 in vec3 Position;
 in vec2 UV0;
 in vec4 Color;
 in vec3 Normal;
 
-uniform sampler2D Sampler2;
-
 uniform mat4 ModelViewMat;
 uniform mat4 ProjMat;
-uniform vec3 Light0_Direction;
-uniform vec3 Light1_Direction;
-uniform int FogShape;
-uniform vec2 Lumiere;
+uniform vec3 Jour0;
+uniform vec3 Jour1;
+uniform vec3 LumDehors;
+uniform vec3 LumDedans;
+uniform vec3 LumPleine;
+uniform vec2 Brume;
 
-out float vertexDistance;
-out vec4 vertexColor;
-out vec2 texCoord0;
+out vec4 teinte;
+out vec2 uv;
 
 void main() {
     vec4 vue = ModelViewMat * vec4(Position, 1.0);
     gl_Position = ProjMat * vue;
-    vertexDistance = length(vue.xyz);
-    vec3 n = normalize(mat3(ModelViewMat) * Normal);
-    vec4 lm = texture(Sampler2, clamp(Lumiere / 16.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0)));   // comme les entités vanilla
-    vertexColor = minecraft_mix_light(Light0_Direction, Light1_Direction, n, Color) * lm;
-    texCoord0 = UV0;
+    float jour = min(1.0, (max(0.0, dot(Jour0, Normal)) + max(0.0, dot(Jour1, Normal))) * 0.6 + 0.4);
+    vec3 lumiere = Color.a > 0.75 ? LumDehors : Color.a > 0.25 ? LumDedans : LumPleine;     // caisse, intérieur, lampe
+    float b = clamp((length(vue.xyz) - Brume.x) * Brume.y, 0.0, 1.0);
+    teinte = vec4(Color.rgb * lumiere * jour, b * b * (3.0 - 2.0 * b));
+    uv = UV0;
 }
