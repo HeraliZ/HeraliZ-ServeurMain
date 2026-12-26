@@ -244,9 +244,13 @@ public final class Ciel {
         s.safeGetUniform("Brume").set(PaletteCiel.epaisseur(Brouillard.debut, Brouillard.fin, Brouillard.vue), PaletteCiel.BRUME_FORME, avant,
                 Ambiance.brume);
         s.safeGetUniform("Nuages").set((float) frac(t), (float) frac(t * 0.25), PaletteCiel.nuagesForce);
+        s.safeGetUniform("Soir").set(PaletteCiel.soir);
+        s.safeGetUniform("Rose").set(PaletteCiel.rose[0], PaletteCiel.rose[1], PaletteCiel.rose[2]);
+        s.safeGetUniform("Anneau").set(PaletteCiel.anneau[0], PaletteCiel.anneau[1], PaletteCiel.anneau[2]);
+        s.safeGetUniform("NuageLoin").set(PaletteCiel.nuageLoin[0], PaletteCiel.nuageLoin[1], PaletteCiel.nuageLoin[2]);
         s.safeGetUniform("NuageClair").set(PaletteCiel.nuageClair[0], PaletteCiel.nuageClair[1], PaletteCiel.nuageClair[2]);
         s.safeGetUniform("NuageOmbre").set(PaletteCiel.nuageOmbre[0], PaletteCiel.nuageOmbre[1], PaletteCiel.nuageOmbre[2]);
-        s.safeGetUniform("Seuil").set(PaletteCiel.nuagesSeuil, PaletteCiel.nuagesSeuil + PaletteCiel.nuagesBord);
+        s.safeGetUniform("Seuil").set(PaletteCiel.nuagesSeuil, 1f / PaletteCiel.nuagesBord);
         RenderSystem.setShaderTexture(0, TEX_NUAGES_CIEL);
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         RenderSystem.disableCull();

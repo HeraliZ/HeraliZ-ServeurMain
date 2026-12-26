@@ -17,10 +17,15 @@ uniform vec3 Halo;
 uniform vec4 Soleil;         // direction du soleil, force de sa lueur
 uniform vec4 Brume;          // épaisseur, forme, part du ciel d'avant (nuit, zones), brume du matin
 uniform vec3 Nuages;         // décalage (vent), force
+uniform float Soir;          // lever et coucher : force des couleurs ci-dessous (0 : aucune)
+uniform vec3 Rose;           // voile au-dessus de l'or, côté soleil
+uniform vec3 Anneau;         // anneau rose, dos au soleil
+uniform vec3 NuageClair;     // nuages au soleil : près de lui, puis loin de lui
+uniform vec3 NuageLoin;
 
-out vec3 ciel;
+out vec4 ciel;               // couleur du ciel, force des nuages
 out vec2 lieu;
-out float force;
+out vec3 nuage;              // couleur d'un nuage au soleil
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position * 100.0, 1.0);
@@ -32,19 +37,22 @@ void main() {
     float v = 1.0 / (1.0 + pow(h / Brume.x, Brume.y));
     v = max(mix(v, vAvant, Brume.z), Brume.w * vAvant);
 
-    float cote = pow(smoothstep(-0.35, 1.0, Position.x * sign(Soleil.x) / plan), 1.5);
+    float vers = Position.x * sign(Soleil.x) / plan, cote = pow(smoothstep(-0.35, 1.0, vers), 1.5);
     vec3 c = mix(Milieu, Haut, smoothstep(0.12, 0.85, h));
+    c = mix(c, Rose, Soir * 0.85 * cote * (1.0 - smoothstep(0.16, 0.62, h)));
+    c = mix(c, Anneau, Soir * 0.60 * smoothstep(0.1, 1.0, -vers) * (1.0 - smoothstep(0.14, 0.46, h)));
     c = mix(c, mix(Bas, BasSoleil, cote), v);
 
     // lueur du soleil : une large, une serrée
     float mu = clamp(dot(Position, Soleil.xyz), 0.0, 1.0);
-    c += (Halo - 0.55 * c) * clamp(Soleil.w * (0.30 * pow(mu, 5.0) + 0.42 * pow(mu, 40.0)), 0.0, 1.0);
+    c += (Halo - (0.55 + 0.45 * Soir) * c) * clamp(Soleil.w * (0.30 * pow(mu, 5.0) + 0.42 * pow(mu, 40.0)), 0.0, 1.0);
 
     // au ras de l'horizon : exactement la couleur de la brume, donc aucune ligne avec le terrain
     float ras = smoothstep(0.015, 0.17, h);
-    ciel = mix(FogColor.rgb, c, ras);
+    ciel.rgb = mix(FogColor.rgb, c, ras);
 
     // nuages : plan un peu courbe, jusqu'à l'horizon
     lieu = Position.xz * (0.20 / (h + 0.16)) + Nuages.xy + vec2(0.13, 0.41);
-    force = Nuages.z * smoothstep(0.13 * Brume.x, 0.9 * Brume.x, h) * ras * (1.0 - Brume.w);
+    ciel.a = Nuages.z * smoothstep(0.13 * Brume.x, 0.9 * Brume.x, h) * ras * (1.0 - Brume.w);
+    nuage = mix(NuageLoin, NuageClair, clamp(0.7 * mu * mu * mu + 0.5 * cote, 0.0, 1.0));      // hors du lever et du coucher, les deux sont pareils
 }

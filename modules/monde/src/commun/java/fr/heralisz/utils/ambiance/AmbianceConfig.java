@@ -12,7 +12,7 @@ public final class AmbianceConfig {
     private static final ForgeConfigSpec.BooleanValue FILTRE;
     private static final ForgeConfigSpec.BooleanValue FILANTES;
     private static final ForgeConfigSpec.BooleanValue ARBRES;
-    private static final ForgeConfigSpec.BooleanValue FACES, COULEURS, VENT, EAU;
+    private static final ForgeConfigSpec.BooleanValue FACES, COULEURS, VENT, EAU, CIEL;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -28,6 +28,7 @@ public final class AmbianceConfig {
         COULEURS = b.comment("Couleurs un peu plus franches le jour (terrain, joueurs, zombies). En jeu : /lumiere couleurs oui ou non.").define("couleurs_franches", true);
         VENT = b.comment("Vent dans les feuillages et les herbes. En jeu : /lumiere vent oui ou non.").define("vent_feuillages", true);
         EAU = b.comment("Eau vivante : reflet du ciel, profondeur, écume au bord. En jeu : /lumiere eau oui ou non.").define("eau_vivante", true);
+        CIEL = b.comment("Lever et coucher du soleil aux couleurs franches. En jeu : /lumiere ciel oui ou non.").define("ciel_du_soir", true);
         b.pop();
         SPEC = b.build();
     }
@@ -88,12 +89,17 @@ public final class AmbianceConfig {
         return lire(EAU);
     }
 
-    /** Choix du joueur (/lumiere), gardé d'une partie à l'autre ; quoi : faces, couleurs, vent, eau ou tout. */
+    public static boolean ciel() {
+        return lire(CIEL);
+    }
+
+    /** Choix du joueur (/lumiere), gardé d'une partie à l'autre ; quoi : faces, couleurs, vent, eau, ciel ou tout. */
     public static void lumiere(String quoi, boolean oui) {
         if (quoi.equals("faces") || quoi.equals("tout")) FACES.set(oui);
         if (quoi.equals("couleurs") || quoi.equals("tout")) COULEURS.set(oui);
         if (quoi.equals("vent") || quoi.equals("tout")) VENT.set(oui);
         if (quoi.equals("eau") || quoi.equals("tout")) EAU.set(oui);
+        if (quoi.equals("ciel") || quoi.equals("tout")) CIEL.set(oui);
         SPEC.save();
     }
 }

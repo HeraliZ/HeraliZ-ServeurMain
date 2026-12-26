@@ -17,7 +17,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec SPEC;
    private static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
-   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE;
+   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE, CIEL_DU_SOIR;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
    private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
    private static final ForgeConfigSpec.EnumValue<Noms> NOMS_CARTE;
@@ -40,14 +40,17 @@ public final class AffichageConfig {
             "change. Chez un seul joueur : /lumiere faces non.")
             .define("faces_selon_heure", true);
       COULEURS_FRANCHES = b.comment("Couleurs un peu plus franches le jour, les mêmes pour le terrain et pour les joueurs (26/12) ; false = comme avant. Chez un seul joueur :",
-            "/lumiere couleurs non. Si les quatre réglages sont à false, le terrain reprend le programme de dessin d'origine : à faire si le sol ou les",
+            "/lumiere couleurs non. Si faces, couleurs, vent et eau sont à false, le terrain reprend le programme de dessin d'origine : à faire si le sol ou les",
             "arbres disparaissent, clignotent ou changent de couleur chez quelqu'un.")
             .define("couleurs_franches", true);
       VENT_FEUILLAGES = b.comment("Vent dans les feuillages, les fourrés et les herbes (26/12) ; false = immobiles, comme avant. Chez un seul joueur : /lumiere vent non.")
             .define("vent_feuillages", true);
       EAU_VIVANTE = b.comment("Eau vivante (26/12) : elle reflète le ciel, s'assombrit avec la profondeur, scintille au soleil et écume au bord ; false = l'eau bleue unie",
             "d'avant. Le dessin seulement : on y nage et on y coule pareil. Chez un seul joueur : /lumiere eau non.")
-            .define("eau_vivante", true);
+            .define("eau_vivante", false);
+      CIEL_DU_SOIR = b.comment("Lever et coucher du soleil (26/12) : or, rose et violet, nuages éclairés par le soleil ; false = le ciel d'avant à ces heures. Le bas du",
+            "ciel et la brume ne changent pas. Chez un seul joueur : /lumiere ciel non.")
+            .define("ciel_du_soir", true);
       FOULE_GROUPEE = b.comment("Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les",
             "plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se",
             "voit à travers ce qui devrait la cacher.")
@@ -129,8 +132,13 @@ public final class AffichageConfig {
       return !SPEC.isLoaded() || VENT_FEUILLAGES.get();
    }
 
-   /** Eau vivante permise par le serveur (true tant que rien n'est reçu). */
+   /** Eau vivante permise par le serveur (false tant que rien n'est reçu, et par défaut : trop chère, version plus légère en cours). */
    public static boolean eauVivante() {
-      return !SPEC.isLoaded() || EAU_VIVANTE.get();
+      return SPEC.isLoaded() && EAU_VIVANTE.get();
+   }
+
+   /** Lever et coucher aux couleurs franches permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean cielDuSoir() {
+      return !SPEC.isLoaded() || CIEL_DU_SOIR.get();
    }
 }
