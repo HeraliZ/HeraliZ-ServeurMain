@@ -615,4 +615,6 @@ def textures():
     # seulement les textures des blocs gardés : les blocs jamais posés sur la carte ont été retirés le 11/10 (leurs
     # dessins restent ci-dessus, inutilisés)
     utiles = set(BLOCS) | {n + "_bout" for n, d in BLOCS.items() if d["forme"] == "pilier"}
-    return {n: v for n, v in TX.items() if n in utiles}
+    # repeintes le 26/12 (64 à 128 points par bloc) : images écrites par rue2/interieurs.py et rue2/matieres_blocs.py, jamais ici
+    fines = ("enduit_", "zellige_", "stuc_sculpte", "bois_cedre", "moucharabieh", "claustra", "toile_", "panneau_polaire_", "hublot")
+    return {n: v for n, v in TX.items() if n in utiles and not n.startswith(fines)}

@@ -1,64 +1,55 @@
 {
  "variants": {
   "facing=north,partie=avant_gauche": {
-   "model": "heraliz_decors:block/tracteur_portuaire_avant_gauche"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,partie=avant_droite": {
-   "model": "heraliz_decors:block/tracteur_portuaire_avant_droite"
+   "model": "heraliz_decors:block/tracteur_portuaire",
+   "y": 180
   },
   "facing=north,partie=arriere_gauche": {
-   "model": "heraliz_decors:block/tracteur_portuaire_arriere_gauche"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,partie=arriere_droite": {
-   "model": "heraliz_decors:block/tracteur_portuaire_arriere_droite"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=avant_gauche": {
-   "model": "heraliz_decors:block/tracteur_portuaire_avant_gauche",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=avant_droite": {
-   "model": "heraliz_decors:block/tracteur_portuaire_avant_droite",
-   "y": 90
+   "model": "heraliz_decors:block/tracteur_portuaire",
+   "y": 270
   },
   "facing=east,partie=arriere_gauche": {
-   "model": "heraliz_decors:block/tracteur_portuaire_arriere_gauche",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=arriere_droite": {
-   "model": "heraliz_decors:block/tracteur_portuaire_arriere_droite",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=avant_gauche": {
-   "model": "heraliz_decors:block/tracteur_portuaire_avant_gauche",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=avant_droite": {
-   "model": "heraliz_decors:block/tracteur_portuaire_avant_droite",
-   "y": 180
+   "model": "heraliz_decors:block/tracteur_portuaire"
   },
   "facing=south,partie=arriere_gauche": {
-   "model": "heraliz_decors:block/tracteur_portuaire_arriere_gauche",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=arriere_droite": {
-   "model": "heraliz_decors:block/tracteur_portuaire_arriere_droite",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=avant_gauche": {
-   "model": "heraliz_decors:block/tracteur_portuaire_avant_gauche",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=avant_droite": {
-   "model": "heraliz_decors:block/tracteur_portuaire_avant_droite",
-   "y": 270
+   "model": "heraliz_decors:block/tracteur_portuaire",
+   "y": 90
   },
   "facing=west,partie=arriere_gauche": {
-   "model": "heraliz_decors:block/tracteur_portuaire_arriere_gauche",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=arriere_droite": {
-   "model": "heraliz_decors:block/tracteur_portuaire_arriere_droite",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   }
  }
 }

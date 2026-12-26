@@ -16,7 +16,7 @@ import fabriquer_meubles as F  # noqa: E402
 import fabriquer_rue2 as R  # noqa: E402
 
 RACINES = {"heraliz_decors": A.ASSETS, "heralisz_utils": A.ASSETS.parent / "heralisz_utils", "heraliz_loot": A.ICI.parents[2] / "loot/src/client/resources/assets/heraliz_loot"}
-LOTS = {"objets_1": (1024, None, 1.5), "objets_2": (1024, None, 1.5), "engins": (1024, None)}                      # largeur, hauteur (au plus juste), finesse
+LOTS = {"objets_1": (1024, None, 1.5), "objets_2": (1024, None, 1.5), "engins": (1024, None), "engins_2": (1024, None)}                      # largeur, hauteur (au plus juste), finesse
 AILLEURS = {"herisson": "heralisz_utils", "echaf_croix": "heralisz_utils", "vanne": "heralisz_utils", "panneau_radiation": "heralisz_utils"}                                       # blocs d'un autre mod
 VIDE = "heraliz_decors:block/rue2/vide_metal"
 COTES = {"north": 0, "east": 90, "south": 180, "west": 270}
@@ -32,7 +32,8 @@ def partie(cle, qui, tour=True):
 
 # bloc -> règle : états -> (modèle ou None pour une case vide, quart de tour) ; sans règle : un seul modèle, tourné par « facing » s'il existe
 ETATS = {"lampe_mineur": pose("lampe_mineur"), "projecteur": pose("projecteur"), "fenetre_volets": lambda p: ("fenetre_volets_" + p["partie"], F.ANGLE[p["facing"]]),
-         "cuve_specimen": lambda p: ("cuve_specimen" + ("_cassee" if p["cassee"] == "true" else ""), F.ANGLE[p["facing"]]), "grand_groupe_ventilation": partie("partie", "so", False), "pompe_essence": partie("partie", "bas"), "chenillette": partie("partie", "avant_droite")}
+         "cuve_specimen": lambda p: ("cuve_specimen" + ("_cassee" if p["cassee"] == "true" else ""), F.ANGLE[p["facing"]]), "grand_groupe_ventilation": partie("partie", "so", False), "pompe_essence": partie("partie", "bas"), "chenillette": partie("partie", "avant_droite"),
+         "chariot_elevateur": partie("partie", "avant_bas"), "tracteur_portuaire": partie("partie", "avant_droite"), "grande_nacelle": partie("partie", "bas_avant_droite")}
 BARRIERES = ("balustrade_fer", "barriere_file_attente")                                                          # poteau et côtés, comme une barrière de Minecraft
 OBJET = {"balustrade_fer": "balustrade_fer_cote", "barriere_file_attente": "barriere_file_attente_poteau", "lampe_mineur": "lampe_mineur_sol", "projecteur": "projecteur_sol", "fenetre_volets": "fenetre_volets_seule"}    # modèle montré dans l'inventaire
 

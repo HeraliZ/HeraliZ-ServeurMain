@@ -1,0 +1,606 @@
+{
+ "_lisez_moi": [
+  "Lot 4 en place sur l'île : engins, hautes herbes et fougères de tout près, papiers peints, sols, enduits, flaques ; mesure dans la prairie et dans une rue. Vraie île, objets déjà posés, places trouvées par le recensement ; écrit par un programme de l'atelier du 26/12."
+ ],
+ "options": {
+  "carte": "carte-ile",
+  "lot": "ile_24dec",
+  "vue": 8,
+  "largeur": 1920
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "brume leger 0"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -398.42 66.00 -1318.6 115.0 12.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    115.0,
+    12.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_motoneige"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 198.58 76.00 -871.6 115.0 -4.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    115.0,
+    -4.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_chariot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 282.4 76.00 -889.58 25.0 9.1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    25.0,
+    9.1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_tracteur"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 405.13 74.00 -1611.19 65.0 14.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    65.0,
+    14.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_traineau"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1332.0 80.00 1363.5 -90.0 6.4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -90.0,
+    6.4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_nacelle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1298.98 76.00 1330.76 -155.0 12.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    12.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_auto"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1288.98 77.00 1383.24 -25.0 15.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -25.0,
+    15.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_cheval"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1347.7 81.00 1195.64 -139.9 20.0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -139.9,
+    20.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_groupe"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1446.02 91.00 -884.24 -155.0 22.9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    22.9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_flaque"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1835.71 64.00 1106.32 10.1 -13.1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    10.1,
+    -13.1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_hautes_herbes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1807.18 69.00 1042.05 25.1 -6.4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    25.1,
+    -6.4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_fougeres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -352.18 71.00 -1365.95 -25.1 37.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -25.1,
+    37.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_buisson"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1208.4 101.00 1367.14 -25.0 2.6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -25.0,
+    2.6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_papier_peint_fleurs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1088.02 107.00 1456.24 -80.0 4.6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -80.0,
+    4.6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_papier_peint_rayures"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1208.4 97.00 1367.14 -25.0 2.6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -25.0,
+    2.6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_papier_peint_vert"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -347.6 80.00 1425.86 -155.0 -18.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -155.0,
+    -18.7
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_papier_peint_enfant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1121.95 78.00 1533.94 10.0 23.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    10.0,
+    23.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_lambris_blanc"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1811.83 29.00 1733.51 -40.0 -47.9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -40.0,
+    -47.9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_plafond_dalles"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1205.83 100.00 1367.51 -40.0 -35.9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -40.0,
+    -35.9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_parquet_sombre"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1539.4 77.00 -1171.86 -25.0 -35.8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -25.0,
+    -35.8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_carrelage_vert"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1835.51 34.00 1763.83 -50.0 -35.9"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -50.0,
+    -35.9
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_enduit_gris"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1192.31 84.00 1537.73 65.1 -42.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    65.1,
+    -42.7
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_enduit_blanc_use"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1231.02 77.00 258.24 -80.0 4.6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -80.0,
+    4.6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_enduit_sable_use"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1165.37 73.00 1528.01 -55.0 23.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    -55.0,
+    23.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_enduit_bleu_use"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1561.13 85.00 -1108.86 24.9 4.6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    24.9,
+    4.6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_mur_prison"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 275.31 83.00 607.27 114.9 -42.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    114.9,
+    -42.7
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ile4_mur_prison_bas"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1782 140 -800 0 0"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1782 0 -800 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie_0",
+   "secondes": 8
+  },
+  {
+   "capture": "m_prairie_0"
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "prairie_180",
+   "secondes": 8
+  },
+  {
+   "capture": "m_prairie_180"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1104 140 1360 0 0"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1104 0 1360 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "rue_0",
+   "secondes": 8
+  },
+  {
+   "capture": "m_rue_0"
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "rue_180",
+   "secondes": 8
+  },
+  {
+   "capture": "m_rue_180"
+  }
+ ]
+}

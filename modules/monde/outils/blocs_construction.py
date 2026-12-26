@@ -998,7 +998,13 @@ def ecrire(rel, o):
     f.write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
+# images repeintes le 26/12 à 64 à 128 points par bloc par rue2/interieurs.py et rue2/matieres_blocs.py : ce programme n'écrit plus que leurs modèles
+FINES = ("papier_peint_", "lambris_blanc", "plafond_dalles", "parquet_", "linoleum_", "moquette_", "carrelage_", "enduit_gris", "enduit_terre", "treillis_")
+
+
 def image(nom, a):
+    if nom.startswith(FINES):
+        return
     f = A / ("textures/block/construction/%s.png" % nom)
     f.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(a, "RGBA" if a.shape[-1] == 4 else "RGB").save(f, "PNG", optimize=True)

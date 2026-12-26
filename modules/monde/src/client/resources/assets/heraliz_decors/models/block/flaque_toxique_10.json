@@ -1,0 +1,39 @@
+{
+ "textures": {
+  "f": "heraliz_decors:block/flaque_toxique_3",
+  "particle": "heraliz_decors:block/flaque_toxique_3"
+ },
+ "render_type": "minecraft:cutout_mipped",
+ "ambientocclusion": false,
+ "elements": [
+  {
+   "from": [
+    -7,
+    0.5,
+    -7
+   ],
+   "to": [
+    23,
+    0.5,
+    23
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "texture": "#f",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "forge_data": {
+      "block_light": 10,
+      "sky_light": 10,
+      "ambient_occlusion": false
+     }
+    }
+   }
+  }
+ ]
+}

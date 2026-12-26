@@ -1,124 +1,103 @@
 {
  "variants": {
   "facing=north,partie=bas_avant_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_avant_gauche"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,partie=bas_avant_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_avant_droite"
+   "model": "heraliz_decors:block/grande_nacelle",
+   "y": 180
   },
   "facing=north,partie=bas_arriere_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_arriere_gauche"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,partie=bas_arriere_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_arriere_droite"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,partie=haut_avant_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_avant_gauche"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,partie=haut_avant_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_avant_droite"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,partie=haut_arriere_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_arriere_gauche"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=north,partie=haut_arriere_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_arriere_droite"
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=bas_avant_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_avant_gauche",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=bas_avant_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_avant_droite",
-   "y": 90
+   "model": "heraliz_decors:block/grande_nacelle",
+   "y": 270
   },
   "facing=east,partie=bas_arriere_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_arriere_gauche",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=bas_arriere_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_arriere_droite",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=haut_avant_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_avant_gauche",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=haut_avant_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_avant_droite",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=haut_arriere_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_arriere_gauche",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=east,partie=haut_arriere_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_arriere_droite",
-   "y": 90
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=bas_avant_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_avant_gauche",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=bas_avant_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_avant_droite",
-   "y": 180
+   "model": "heraliz_decors:block/grande_nacelle"
   },
   "facing=south,partie=bas_arriere_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_arriere_gauche",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=bas_arriere_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_arriere_droite",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=haut_avant_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_avant_gauche",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=haut_avant_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_avant_droite",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=haut_arriere_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_arriere_gauche",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=south,partie=haut_arriere_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_arriere_droite",
-   "y": 180
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=bas_avant_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_avant_gauche",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=bas_avant_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_avant_droite",
-   "y": 270
+   "model": "heraliz_decors:block/grande_nacelle",
+   "y": 90
   },
   "facing=west,partie=bas_arriere_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_arriere_gauche",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=bas_arriere_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_bas_arriere_droite",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=haut_avant_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_avant_gauche",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=haut_avant_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_avant_droite",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=haut_arriere_gauche": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_arriere_gauche",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   },
   "facing=west,partie=haut_arriere_droite": {
-   "model": "heraliz_decors:block/grande_nacelle_haut_arriere_droite",
-   "y": 270
+   "model": "heraliz_decors:block/rue2/vide_metal"
   }
  }
 }

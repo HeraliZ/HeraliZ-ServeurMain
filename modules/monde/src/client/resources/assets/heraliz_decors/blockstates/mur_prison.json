@@ -1,7 +1,17 @@
 {
  "variants": {
-  "": {
-   "model": "heraliz_decors:block/mur_prison"
-  }
+  "": [
+   {
+    "model": "heraliz_decors:block/mur_prison",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/mur_prison_2",
+    "weight": 2
+   },
+   {
+    "model": "heraliz_decors:block/mur_prison_3"
+   }
+  ]
  }
 }
