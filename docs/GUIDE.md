@@ -451,9 +451,15 @@ monde).
 
   Les rampants restent ceux de Mutants & Zombies : un rampant maison demande d'abord des rendus.
 - **Nombre** : peuplement autour des joueurs (`[peuplement]`), plafond de 1 500 monstres sur la carte.
-  Choix du propriétaire (26/12) : `part_devant = 0.6` et `vue_portee = 44`. Six zombies sur dix apparaissent devant un joueur qui marche, à 46 blocs au moins
-  (son jeu n'en affiche un qu'à 38). Mesuré en dix minutes de marche, avant → après : route seul 2 → 24, forêt seul 5 → 16, ville seul 8 → 20 zombies rencontrés ;
-  à cinq, 10 → 63, 11 → 29 et 23 → 63 (`ci_zombies_marche.json`). Plafond du peuplement inchangé (`max_total`). Coût : `ci_zombies_cout.json`.
+  Choix du propriétaire (26/12) : `part_devant = 0.6`. Six zombies sur dix apparaissent devant un joueur qui marche, à 54 blocs au moins (son jeu en affiche un à 48).
+  Mesuré en dix minutes de marche, avant → après : route seul 2 → 33, forêt seul 5 → 22, ville seul 8 → 14 zombies rencontrés ; à cinq, 10 → 57, 11 → 26 et 23 → 73
+  (`ci_zombies_marche.json`). Plafond du peuplement inchangé (`max_total`). Coût : `ci_zombies_cout.json`, et banc à 150 (223 à 232 zombies à 20 TPS).
+  Affichage (26/12) : vus à 48 blocs au lieu de 38 (`affichage = 48`), apparition en fondu (`zombies_fondu`, `heraliz_affichage-server.toml`), aucune image perdue
+  (`ci_zombies_affichage.json`). `devant_min` et `vue_portee` restent 6 blocs au-dessus de `affichage`, sinon ils naissent à la vue. Chercher un point hors de vue est plus dur à 48 :
+  `essais = 5` garde leur nombre (à 3, 15 % de zombies en moins au banc). Retour à 38 : `affichage = 0`, `devant_min = 46`, `vue_portee = 44`, `vue_tour = 40`.
+  Rôdeur (choix du propriétaire, 26/12 ; `RodeurZombies`, section `[rodeur]`) : un joueur resté 2 min 30 au même endroit sans voir de zombie en voit venir un, déjà présent, jamais créé ;
+  un par groupe, jamais en véhicule, dans la zone d'une armoire, une zone VIP ou près d'une extraction ouverte. Il n'attaque que s'il voit quelqu'un. Arrêt : `actif = false`. Essais :
+  `ci_zombies_rodeur.json`, `ci_zombies_rodeur_base.json` ; compteurs dans `/zombies stats`.
   Eau (choix du propriétaire, 26/12) : les zombies ne poursuivent pas mieux dans l'eau, `nage` reste à 1 (très lents, comme dans Minecraft) ; ne pas l'augmenter sans son accord.
   Bases : un zombie n'entre jamais dans une base, même restée ouverte.
   Sang (choix du propriétaire, 26/12) : un joueur blessé n'attire plus les zombies (`sang = 0`, et `awareness_Scent = false` pour Zombie Awareness).
