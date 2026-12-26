@@ -1,9 +1,5 @@
 package fr.heraliz.airstrike.entity;
 
-import fr.heraliz.airstrike.particle.SmokeBudget;
-import fr.heraliz.airstrike.particle.SmokeParticleOptions;
-import fr.heraliz.airstrike.registry.ModParticles;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -15,7 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -44,18 +39,14 @@ public class EffectCloudEntity extends Entity {
     int age;
 
     /**
-     * Particle quality of the client ({@code client.fx.FxQuality}), plugged in by PartieClient
-     * (docs/METHODE_CLIENT_SERVEUR.md §6). Never null on a physical client; null elsewhere (no particles).
+     * What a cloud looks like ({@code client.Nuages}), plugged in by PartieClient (docs/METHODE_CLIENT_SERVEUR.md §6). Never null on a physical
+     * client; null elsewhere (nothing drawn).
      */
-    public interface QualiteFx {
-        float gameplay(double x, double y, double z);
-
-        float at(double x, double y, double z);
-
-        float grow(float q);
+    public interface RenduNuage {
+        void tick(EffectCloudEntity nuage);
     }
 
-    public static volatile QualiteFx QUALITE_FX;
+    public static volatile RenduNuage RENDU;
     /** Clouds currently loaded on this client: the fog lookup is skipped when there are none. */
     private static int clientClouds;
 
@@ -166,99 +157,11 @@ public class EffectCloudEntity extends Entity {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Client visuals (Level#addParticle is a no-op on the server, our particle types ignore the distance limiter)
+    // Client visuals: {@code client.Nuages}, plugged in by PartieClient (26/12)
 
     void clientParticles() {
-        RandomSource rnd = random;
-        float k = intensity();
-        if (k <= 0.01f) return;
-        // fewer, bigger puffs far away (client only class, never loaded on a server); smoke screens and gas hide the
-        // same whatever the particle setting, the napalm fire follows it
-        boolean screen = getKind() != NAPALM;
-        QualiteFx fx = QUALITE_FX;
-        if (fx == null) return;
-        float q = screen ? fx.gameplay(getX(), getY(), getZ()) : fx.at(getX(), getY(), getZ());
-        float grow = fx.grow(q);
-        float budget = SmokeBudget.factor() * q;
-        float r = effectiveRadius();
-        int color = getColor();
-        switch (getKind()) {
-            case SMOKE -> {
-                // few big puffs: the cloud stays opaque while costing a fraction of the fill rate
-                if (rnd.nextFloat() < 0.42f * budget) {
-                    Vec3 p = randomInDisc(rnd, r * 0.9f);
-                    float size = (4.2f + rnd.nextFloat() * 2.6f) * grow;
-                    int grey = 0xC4 + rnd.nextInt(0x24);
-                    int c = (grey << 16) | (grey << 8) | Math.min(255, grey + 6);
-                    level().addParticle(SmokeParticleOptions.of(c, size, 200 + rnd.nextInt(80), 0.01f, 0.95f * k),
-                            p.x, getY() + 0.6 + rnd.nextFloat() * 3.6, p.z, (rnd.nextFloat() - 0.5f) * 0.03f, 0, (rnd.nextFloat() - 0.5f) * 0.03f);
-                }
-                if (age < 300 && age % 3 == 0) {
-                    // dense jet from the canister itself
-                    level().addParticle(SmokeParticleOptions.of(0xF0F0F0, 1.5f, 45, 0.12f, 0.95f),
-                            getX(), getY() + 0.3, getZ(), (rnd.nextFloat() - 0.5f) * 0.12f, 0.18f, (rnd.nextFloat() - 0.5f) * 0.12f);
-                }
-            }
-            case GAS -> {
-                if (rnd.nextFloat() < 0.36f * budget) {
-                    Vec3 p = randomInDisc(rnd, r);
-                    float size = (3.6f + rnd.nextFloat() * 3.0f) * grow;
-                    int c = lerpColor(color, 0x7C8A3A, rnd.nextFloat() * 0.6f);
-                    level().addParticle(SmokeParticleOptions.of(c, size, 150 + rnd.nextInt(70), 0.003f, 0.78f * k),
-                            p.x, getY() + 0.3 + rnd.nextFloat() * 1.2, p.z, (rnd.nextFloat() - 0.5f) * 0.02f, 0, (rnd.nextFloat() - 0.5f) * 0.02f);
-                }
-                if (age < 240 && age % 4 == 0) {
-                    level().addParticle(SmokeParticleOptions.of(0xC9CF6A, 1.2f, 40, 0.08f, 0.8f),
-                            getX(), getY() + 0.3, getZ(), (rnd.nextFloat() - 0.5f) * 0.1f, 0.12f, (rnd.nextFloat() - 0.5f) * 0.1f);
-                }
-            }
-            case NAPALM -> {
-                for (int i = 0, n = Math.max(1, Math.round(4 * q)); i < n; i++) {
-                    Vec3 p = randomInDisc(rnd, r);
-                    level().addParticle(ParticleTypes.FLAME, p.x, getY() + 0.1 + rnd.nextFloat() * 0.6, p.z,
-                            (rnd.nextFloat() - 0.5f) * 0.02f, 0.05f + rnd.nextFloat() * 0.08f, (rnd.nextFloat() - 0.5f) * 0.02f);
-                }
-                if (rnd.nextFloat() < 0.6f * k * q) {
-                    Vec3 p = randomInDisc(rnd, r * 0.8f);
-                    level().addParticle(ModParticles.FIREBALL.get(), p.x, getY() + 0.5 + rnd.nextFloat(), p.z, 0, 0.04, 0);
-                }
-                if (rnd.nextFloat() < 0.35f * k * budget) {
-                    Vec3 p = randomInDisc(rnd, r * 0.7f);
-                    level().addParticle(SmokeParticleOptions.of(0x1E1B19, (3.0f + rnd.nextFloat() * 2f) * grow, 120, 0.09f, 0.85f),
-                            p.x, getY() + 1.5, p.z, 0, 0.02, 0);
-                }
-                if (rnd.nextFloat() < 0.125f * q) {
-                    Vec3 p = randomInDisc(rnd, r);
-                    level().addParticle(ParticleTypes.LAVA, p.x, getY() + 0.2, p.z, 0, 0, 0);
-                }
-            }
-            case MARKER -> {
-                if (age % 2 == 0) {
-                    float size = 1.2f + rnd.nextFloat() * 0.8f;
-                    level().addParticle(SmokeParticleOptions.of(color, size, 90 + rnd.nextInt(40), 0.11f, 0.95f * k),
-                            getX() + (rnd.nextFloat() - 0.5f) * 0.3, getY() + 0.2, getZ() + (rnd.nextFloat() - 0.5f) * 0.3,
-                            0.012f + (rnd.nextFloat() - 0.5f) * 0.02f, 0.1f, 0.006f + (rnd.nextFloat() - 0.5f) * 0.02f);
-                }
-                if (age % 5 == 0) {
-                    level().addParticle(ParticleTypes.FLAME, getX(), getY() + 0.1, getZ(), 0, 0.02, 0);
-                }
-            }
-            default -> {
-            }
-        }
-    }
-
-    Vec3 randomInDisc(RandomSource rnd, float r) {
-        double a = rnd.nextDouble() * Math.PI * 2;
-        double d = r * Math.sqrt(rnd.nextDouble());
-        return new Vec3(getX() + Math.cos(a) * d, getY(), getZ() + Math.sin(a) * d);
-    }
-
-    private static int lerpColor(int a, int b, float t) {
-        int r = (int) Mth.lerp(t, (a >> 16) & 255, (b >> 16) & 255);
-        int g = (int) Mth.lerp(t, (a >> 8) & 255, (b >> 8) & 255);
-        int bl = (int) Mth.lerp(t, a & 255, b & 255);
-        return (r << 16) | (g << 8) | bl;
+        RenduNuage r = RENDU;
+        if (r != null) r.tick(this);
     }
 
     // ------------------------------------------------------------------------------------------------------------

@@ -1,5 +1,12 @@
 package fr.heraliz.airstrike.client;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import fr.heraliz.airstrike.client.fx.NueeRendu;
+import fr.heraliz.airstrike.client.gpu.Aeronef;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.client.event.RegisterShadersEvent;
+import java.io.IOException;
 import fr.heraliz.airstrike.AirstrikeMod;
 import fr.heraliz.airstrike.client.hud.DesignatorHud;
 import fr.heraliz.airstrike.client.model.ModModels;
@@ -54,6 +61,24 @@ public final class ClientSetup {
     public static void onOverlays(RegisterGuiOverlaysEvent event) {
         event.registerBelow(VanillaGuiOverlay.HOTBAR.id(), "binoculars", DesignatorHud::render);
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "strike_toast", DesignatorHud::renderToast);
+    }
+
+    /** Programmes de dessin (26/12) : appareils, épaves et munitions ; particules. L'un manque : l'ancien dessin reprend sa place. */
+    @SubscribeEvent
+    public static void onShaders(RegisterShadersEvent event) {
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), new ResourceLocation(AirstrikeMod.MODID, "aeronef"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL),
+                    Aeronef::programme);
+        } catch (IOException e) {
+            Aeronef.programme(null);
+            AirstrikeMod.LOGGER.error("Programme de dessin des appareils illisible : ancien dessin", e);
+        }
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), new ResourceLocation(AirstrikeMod.MODID, "nuee"), DefaultVertexFormat.BLOCK), NueeRendu::programme);
+        } catch (IOException e) {
+            NueeRendu.programme(null);
+            AirstrikeMod.LOGGER.error("Programme de dessin des effets illisible : anciennes particules", e);
+        }
     }
 
     @SubscribeEvent

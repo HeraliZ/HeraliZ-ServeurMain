@@ -3,6 +3,9 @@ package fr.heraliz.airstrike.client;
 import fr.heraliz.airstrike.AirstrikeMod;
 import fr.heraliz.airstrike.client.fx.Deafen;
 import fr.heraliz.airstrike.client.fx.FxQuality;
+import fr.heraliz.airstrike.client.fx.Morceaux;
+import fr.heraliz.airstrike.client.fx.NueeRendu;
+import fr.heraliz.airstrike.client.fx.Traces;
 import fr.heraliz.airstrike.client.render.DesignatorHold;
 import fr.heraliz.airstrike.client.render.HorlogeJumelles;
 import fr.heraliz.airstrike.client.render.StrikeRenderer;
@@ -36,6 +39,9 @@ public final class ClientEvents {
         DesignatorClient.tick();
         CameraShake.tick();
         CloudFog.tick();
+        Morceaux.tick();
+        NueeRendu.tick();               // après les effets de ce tick : tout avance ensemble
+        Traces.tick();
         Deafen.tick();
         fr.heraliz.airstrike.particle.SmokeBudget.endTick();
         FxQuality.endTick();
@@ -52,8 +58,16 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        StrikeRenderer.render(event);
-        HelicoClient.rendre(event);
+        RenderLevelStageEvent.Stage etape = event.getStage();
+        if (etape == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
+            Traces.dessiner(event);
+        } else if (etape == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            StrikeRenderer.render(event);
+            HelicoClient.rendre(event);
+            Morceaux.dessiner(event);
+        } else if (etape == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            NueeRendu.dessiner(event);
+        }
     }
 
     @SubscribeEvent
@@ -115,6 +129,9 @@ public final class ClientEvents {
         HelicoClient.vider();
         HelicoCarte.vider();
         CloudFog.reset();
+        NueeRendu.vider();
+        Traces.vider();
+        Morceaux.vider();
         Deafen.reset();
         fr.heraliz.airstrike.entity.EffectCloudEntity.resetClientCount();
     }

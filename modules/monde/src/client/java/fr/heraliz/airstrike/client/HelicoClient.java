@@ -5,32 +5,29 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.airstrike.client.fx.Flares;
 import fr.heraliz.airstrike.client.fx.FxQuality;
-import fr.heraliz.airstrike.client.model.GeoModel;
-import fr.heraliz.airstrike.client.model.GeoPart;
+import fr.heraliz.airstrike.client.fx.Nuee;
+import fr.heraliz.airstrike.client.fx.NueeRendu;
+import fr.heraliz.airstrike.client.fx.Recettes;
+import fr.heraliz.airstrike.client.gpu.Aeronef;
+import fr.heraliz.airstrike.client.gpu.Maille;
 import fr.heraliz.airstrike.client.model.ModModels;
 import fr.heraliz.airstrike.client.render.HelicopterRenderer;
 import fr.heraliz.airstrike.client.render.ModRenderTypes;
 import fr.heraliz.airstrike.client.sound.HelicoSound;
 import fr.heraliz.airstrike.entity.Helicopter;
-import fr.heraliz.airstrike.entity.HelicopterWreck;
 import fr.heraliz.airstrike.network.HelicoPositionPacket;
 import fr.heraliz.airstrike.network.HelicoRoquettePacket;
 import fr.heraliz.airstrike.network.HelicoTirPacket;
-import fr.heraliz.airstrike.particle.SmokeParticleOptions;
-import fr.heraliz.airstrike.registry.ModParticles;
 import fr.heraliz.airstrike.registry.ModSounds;
 import fr.heraliz.airstrike.strike.FlightPath;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -40,7 +37,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
@@ -91,6 +87,14 @@ public final class HelicoClient {
         boolean fini;
         /** Tick client du dernier coup de chaque minigun. */
         long tirG = -1000, tirD = -1000;
+        /**
+         * Visée de chaque tourelle (26/12), radians, repère du modèle naturel : lacet (positif vers la gauche) et site (positif vers le haut), au
+         * tick d'avant, maintenant, et voulus (le dernier coup). Sans tir depuis {@link #REPOS_TOURELLE} ticks, elles reviennent devant.
+         */
+        final float[] visee = new float[4], viseeO = new float[4], viseeS = new float[4];
+        /** Chute : rotor de queue arraché, sol touché, morceaux déjà perdus. */
+        boolean sansQueue, touche;
+        int pertes;
         @Nullable
         HelicoSound pres, loin, alarme;
 
@@ -114,11 +118,12 @@ public final class HelicoClient {
         final float vie;
         int age;
 
-        Tracante(HelicoTirPacket p) {
-            x0 = p.x0;
-            y0 = p.y0;
-            z0 = p.z0;
-            double ex = p.x1 - p.x0, ey = p.y1 - p.y0, ez = p.z1 - p.z0;
+        /** (bx, by, bz) : la bouche du minigun telle qu'elle est dessinée (la tourelle tourne ; le serveur tire de sa place au repos). */
+        Tracante(HelicoTirPacket p, double bx, double by, double bz) {
+            x0 = bx;
+            y0 = by;
+            z0 = bz;
+            double ex = p.x1 - bx, ey = p.y1 - by, ez = p.z1 - bz;
             longueur = Math.max(1e-3, Math.sqrt(ex * ex + ey * ey + ez * ez));
             dx = ex / longueur;
             dy = ey / longueur;
@@ -159,20 +164,17 @@ public final class HelicoClient {
     private static final List<Tracante> TRACANTES = new ArrayList<>();
     private static final List<Roquette> ROQUETTES = new ArrayList<>();
     private static final RandomSource R = RandomSource.create();
-    /** Fumée et flammes au-delà de cette distance : rien (le modèle est déjà petit). */
-    private static final double PARTICULES_MAX = 200;
+    /** Rotule des tourelles minigun, repère naturel du modèle (blocs) : même x et même hauteur que leur bouche. */
+    public static final double PIVOT_ARME_Z = -1.70;
+    private static final int REPOS_TOURELLE = 45;
     /** Modèle sans entité jusqu'à cette distance (blocs) : celle des paquets de position ({@code HelicopterServeur.PORTEE_SON}). */
     private static final double LOIN_MAX = 320;
     /** Part de l'écart rattrapée chaque tick entre la position affichée et celle du serveur prolongée. */
     private static final float RAPPEL = 0.25f;
-    /** Lumière du modèle lointain et des roquettes : ciel plein (assombri la nuit), comme les avions des frappes. */
-    private static final int LUMIERE_CIEL = LightTexture.pack(0, 15);
     private static final ResourceLocation TEX_MUNITIONS = ModModels.texture("ordnance"), TEX_FLAMME = ModModels.texture("designator_display");
-    /** Roquette : le missile du modèle des munitions (1,9 bloc) à cette taille ; hauteur de son corps dans le modèle (blocs). */
-    private static final float ROQUETTE_ECHELLE = 0.6f, ROQUETTE_AXE = 6.3f / 16f;
+    private static final Matrix4f POSE_ROQUETTE = new Matrix4f();
     /** Vie d'une roquette chez le joueur s'il n'apprend pas sa fin (ticks ; 100 au serveur). */
     private static final int ROQUETTE_VIE = 110;
-    private static final Quaternionf ROT = new Quaternionf();
     private static final Vector3f CENTRE = new Vector3f();
     private static long ticks;
 
@@ -235,8 +237,9 @@ public final class HelicoClient {
         s.vuEntite = true;
         s.parEntite = true;
         s.sansNouvelles = 0;
+        tourelles(s);
         sons(s);
-        particules(h, s);
+        HelicoEffets.enVol(s);
     }
 
     /**
@@ -308,6 +311,47 @@ public final class HelicoClient {
         if (!ROQUETTES.isEmpty()) roquettes();
     }
 
+    /** Remplit ce qu'il faut pour dessiner cet hélicoptère depuis son entité ({@code HelicopterRenderer}). */
+    public static void pose(Helicopter h, float pt, HelicopterRenderer.Pose p) {
+        p.lacet = h.lacet(pt);
+        p.tangage = h.tangage(pt);
+        p.roulis = h.roulis(pt);
+        p.pales = h.pales(pt);
+        p.queue = h.rotorQueue(pt);
+        p.regime = h.rotor();
+        p.horloge = h.tickCount;
+        p.t = h.tickCount + pt;
+        p.pt = pt;
+        Suivi s = SUIVIS.get(h.getId());
+        if (s == null) {
+            p.tirG = p.tirD = 1000;
+            p.lacetG = p.lacetD = p.siteG = p.siteD = p.feu = 0f;
+            p.sansQueue = false;
+        } else {
+            armes(s, pt, p);
+        }
+    }
+
+    private static void armes(Suivi s, float pt, HelicopterRenderer.Pose p) {
+        p.tirG = ticks - s.tirG;
+        p.tirD = ticks - s.tirD;
+        p.lacetG = Mth.lerp(pt, s.viseeO[0], s.visee[0]);
+        p.siteG = Mth.lerp(pt, s.viseeO[1], s.visee[1]);
+        p.lacetD = Mth.lerp(pt, s.viseeO[2], s.visee[2]);
+        p.siteD = Mth.lerp(pt, s.viseeO[3], s.visee[3]);
+        p.sansQueue = s.sansQueue;
+        p.feu = s.phase == Helicopter.CHUTE ? 0.55f : s.sante < 0.25f ? 0.35f : 0f;
+    }
+
+    /** Un tick des tourelles : elles suivent leur cible sans à-coup, puis reviennent devant. */
+    private static void tourelles(Suivi s) {
+        for (int c = 0; c < 4; c++) {
+            if (ticks - (c < 2 ? s.tirG : s.tirD) > REPOS_TOURELLE) s.viseeS[c] = 0f;
+            s.viseeO[c] = s.visee[c];
+            s.visee[c] += Mth.clamp((s.viseeS[c] - s.visee[c]) * 0.45f, -0.5f, 0.5f);
+        }
+    }
+
     /** Un tick sans entité : position et cap prolongés, rappelés vers ceux du serveur ; assiette lissée ; pales. */
     private static void avancer(Suivi s) {
         s.xo = s.x;
@@ -338,12 +382,8 @@ public final class HelicoClient {
         s.queue = (s.queue + v * 1.7f) % (Mth.TWO_PI * 64);
         if (s.palesO > s.pales) s.palesO -= Mth.TWO_PI * 64;
         if (s.queueO > s.queue) s.queueO -= Mth.TWO_PI * 64;
-    }
-
-    /** Ticks depuis le dernier coup de ce minigun (grand s'il n'a pas tiré). */
-    public static long depuisTir(int id, boolean droite) {
-        Suivi s = SUIVIS.get(id);
-        return s == null ? 1000 : ticks - (droite ? s.tirD : s.tirG);
+        tourelles(s);
+        HelicoEffets.enVol(s);
     }
 
     /** Hélicoptère retiré (carte M : impact, départ, annulation) : ses sons et son modèle lointain s'arrêtent tout de suite. */
@@ -373,23 +413,53 @@ public final class HelicoClient {
             if (p.droite) s.tirD = ticks;
             else s.tirG = ticks;
         }
-        if (TRACANTES.size() < 64) TRACANTES.add(new Tracante(p));
+        double bx = p.x0, by = p.y0, bz = p.z0;
+        if (s != null && s.place) {
+            viser(s, p);
+            bx = BOUCHE[0];
+            by = BOUCHE[1];
+            bz = BOUCHE[2];
+        }
+        if (TRACANTES.size() < 64) TRACANTES.add(new Tracante(p, bx, by, bz));
         if (p.impact == HelicoTirPacket.AIR) return;
         Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
         double d = Math.sqrt(cam.distanceToSqr(p.x1, p.y1, p.z1));
-        if (d > 140) return;
-        float q = FxQuality.at(d);
+        if (d > 160) return;
         if (p.impact == HelicoTirPacket.BLOC) {
-            for (int i = 0, n = FxQuality.count(4, q, 1); i < n; i++) {
-                level.addParticle(ModParticles.SPARK.get(), p.x1, p.y1 + 0.1, p.z1, R.nextGaussian() * 0.3, 0.25 + R.nextFloat() * 0.3, R.nextGaussian() * 0.3);
-            }
-            level.addParticle(SmokeParticleOptions.of(0x7A6E5E, 0.9f + R.nextFloat() * 0.6f, 28, 0.04f, 0.75f), p.x1, p.y1 + 0.2, p.z1,
-                    R.nextGaussian() * 0.04, 0.06, R.nextGaussian() * 0.04);
+            if (NueeRendu.pret()) Recettes.obus(NueeRendu.NUEE, p.x1, p.y1, p.z1, 0.7f * FxQuality.at(d), NueeRendu.terre(level, p.x1, p.y1, p.z1), d < 90);
             if (d < 40 && R.nextInt(2) == 0) {
                 mc.getSoundManager().play(new SimpleSoundInstance(ModSounds.BULLET_IMPACT.get().getLocation(), SoundSource.HOSTILE, 0.8f,
                         0.9f + R.nextFloat() * 0.4f, R, false, 0, SoundInstance.Attenuation.LINEAR, p.x1, p.y1, p.z1, false));
             }
         }
+    }
+
+    private static final double[] BOUCHE = new double[3], DIR = new double[3];
+
+    /**
+     * Tourne la tourelle vers le point touché, et rend la place de sa bouche dans le monde ({@link #BOUCHE}) : direction du coup ramenée dans le
+     * repère du modèle (rotations inverses de {@link Helicopter#versMonde}), puis lacet et site. Bornée : elle ne tire pas à travers sa cabine.
+     */
+    private static void viser(Suivi s, HelicoTirPacket p) {
+        double[] c = p.droite ? Helicopter.CANON_D : Helicopter.CANON_G;
+        Helicopter.versMonde(c[0], c[1], PIVOT_ARME_Z, s.lacet, s.tangage, s.roulis, Helicopter.CENTRE, DIR);
+        double dx = p.x1 - s.x - DIR[0], dy = p.y1 - s.y - DIR[1], dz = p.z1 - s.z - DIR[2], v = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (v < 1e-3) return;
+        double k = Math.toRadians(180.0 - s.lacet), x = (dx * Math.cos(k) - dz * Math.sin(k)) / v, z = (dx * Math.sin(k) + dz * Math.cos(k)) / v, y = dy / v;
+        double b = Math.toRadians(s.tangage), y1 = y * Math.cos(b) - z * Math.sin(b), z1 = y * Math.sin(b) + z * Math.cos(b);
+        double r = Math.toRadians(s.roulis), x2 = x * Math.cos(r) - y1 * Math.sin(r), y2 = x * Math.sin(r) + y1 * Math.cos(r);
+        // lacet positif vers la gauche ; la tourelle droite s'arrête un peu avant de regarder vers la gauche, et l'autre de même
+        float lacet = (float) Math.atan2(-x2, -z1), site = (float) Math.asin(Mth.clamp(y2, -1, 1));
+        lacet = p.droite ? Mth.clamp(lacet, -2.4f, 0.35f) : Mth.clamp(lacet, -0.35f, 2.4f);
+        site = Mth.clamp(site, -1.2f, 0.35f);
+        int o = p.droite ? 2 : 0;
+        s.viseeS[o] = lacet;
+        s.viseeS[o + 1] = site;
+        double l = PIVOT_ARME_Z - c[2], cs = Math.cos(site);
+        Helicopter.versMonde(c[0] - cs * Math.sin(lacet) * l, c[1] + Math.sin(site) * l, PIVOT_ARME_Z - cs * Math.cos(lacet) * l, s.lacet, s.tangage, s.roulis, Helicopter.CENTRE, BOUCHE);
+        BOUCHE[0] += s.x;
+        BOUCHE[1] += s.y;
+        BOUCHE[2] += s.z;
     }
 
     // ------------------------------------------------------------------ roquettes (19/11)
@@ -432,14 +502,17 @@ public final class HelicoClient {
             r.z = vers.z;
             double d = Math.sqrt(cam.distanceToSqr(r.x, r.y, r.z));
             if (d > 160) continue;
-            float q = FxQuality.at(d);
-            // traînée de fumée claire, en deux bouffées par tick (une roquette fait 2 blocs par tick)
-            for (int k = 0, n = FxQuality.count(2, q, 1); k < n; k++) {
-                double f = (k + R.nextFloat()) / n;
-                level.addParticle(SmokeParticleOptions.of(0xBDB8B0, (0.7f + R.nextFloat() * 0.5f) * FxQuality.grow(q), 30 + R.nextInt(25), 0.01f, 0.7f),
-                        r.x - r.vx * f, r.y - r.vy * f, r.z - r.vz * f, R.nextGaussian() * 0.01, 0.01, R.nextGaussian() * 0.01);
+            if (!NueeRendu.pret()) continue;
+            Nuee n = NueeRendu.NUEE;
+            float q = FxQuality.at(d), gros = FxQuality.grow(q);
+            // traînée de fumée claire, serrée (une roquette fait 2 blocs par tick) ; encore chaude à la sortie du moteur
+            for (int k = 0, m = Math.max(1, Math.round(3 * q)); k < m; k++) {
+                float f = (k + n.r()) / m;
+                int j = n.naitre(Nuee.BOUFFEE, Nuee.I_BOUFFEE + (int) (n.r() * 8), Nuee.FUMEE, r.x - r.vx * f, r.y - r.vy * f, r.z - r.vz * f, n.g() * 0.012, 0.008, n.g() * 0.012,
+                        34 + (int) (n.r() * 24), true);
+                n.taille(j, 0.35f * gros, (1.35f + 0.6f * n.r()) * gros, 0.09f).vol(j, 0.94f, -0.0004f, 1f).couleur(j, 0xCFCAC2, 0.62f).chaleur(j, 0.95f, 2f).fondu(j, 0.5f, 0.1f)
+                        .tourne(j, n.r() * 6.28f, n.g() * 0.02f);
             }
-            if (d < 64 && R.nextFloat() < q) level.addParticle(ParticleTypes.FLAME, r.x - r.ux * 0.6, r.y - r.uy * 0.6, r.z - r.uz * 0.6, 0, 0, 0);
         }
     }
 
@@ -492,12 +565,13 @@ public final class HelicoClient {
      */
     private static void rendreLointains(Camera camera, Minecraft mc, ClientLevel level, Vec3 cam, PoseStack ps, float pt,
                                         MultiBufferSource.BufferSource buffers) {
-        GeoModel m = null;
+        boolean ouvert = false;
         float debut = 0f, fin = 0f;
         Vector3f regard = camera.getLookVector();
         float vue = mc.options.getEffectiveRenderDistance() * 16f;
         // plan lointain de la caméra de Minecraft : 4 fois la distance de vue
         double limite = Math.max(48.0, vue * 4.0 * 0.8);
+        HelicopterRenderer.Pose p = HelicopterRenderer.POSE;
         for (int i = 0; i < LISTE.size(); i++) {
             Suivi s = LISTE.get(i);
             // l'entité est là : c'est elle qu'on voit ; chute vue de près : l'entité vient de s'écraser, rien de plus
@@ -507,9 +581,8 @@ public final class HelicoClient {
             if (d2 > LOIN_MAX * LOIN_MAX || d2 < 1) continue;
             double d = Math.sqrt(d2);
             if (x * regard.x() + y * regard.y() + z * regard.z() < -0.35 * d - 12) continue;
-            if (m == null) {
-                m = ModModels.helicopter();
-                if (m.topLevel.isEmpty()) return;
+            if (!ouvert) {
+                ouvert = true;
                 buffers.endLastBatch();   // ce qui attend encore garde le brouillard normal
                 debut = RenderSystem.getShaderFogStart();
                 fin = RenderSystem.getShaderFogEnd();
@@ -517,22 +590,25 @@ public final class HelicoClient {
                 RenderSystem.setShaderFogStart((float) LOIN_MAX * 1.1f * k);
                 RenderSystem.setShaderFogEnd((float) LOIN_MAX * 1.6f * k);
             }
-            float echelle = 1f;
-            if (d > limite) {
-                echelle = (float) (limite / d);
-                x *= echelle;
-                y *= echelle;
-                z *= echelle;
-            }
-            ps.pushPose();
-            ps.translate(x, y, z);
-            if (echelle != 1f) ps.scale(echelle, echelle, echelle);
-            HelicopterRenderer.dessiner(m, ps, buffers, LUMIERE_CIEL, Mth.rotLerp(pt, s.lacetO, s.lacet), Mth.lerp(pt, s.tangageO, s.tangage),
-                    Mth.lerp(pt, s.roulisO, s.roulis), Mth.lerp(pt, s.palesO, s.pales), Mth.lerp(pt, s.queueO, s.queue), s.rotor, ticks,
-                    ticks - s.tirG, ticks - s.tirD, ticks + pt);
-            ps.popPose();
+            p.echelle = d > limite ? (float) (limite / d) : 1f;
+            p.x = x * p.echelle;
+            p.y = y * p.echelle;
+            p.z = z * p.echelle;
+            p.bloc = 0;
+            p.ciel = 15;
+            p.lacet = Mth.rotLerp(pt, s.lacetO, s.lacet);
+            p.tangage = Mth.lerp(pt, s.tangageO, s.tangage);
+            p.roulis = Mth.lerp(pt, s.roulisO, s.roulis);
+            p.pales = Mth.lerp(pt, s.palesO, s.pales);
+            p.queue = Mth.lerp(pt, s.queueO, s.queue);
+            p.regime = s.rotor;
+            p.horloge = ticks;
+            p.t = ticks + pt;
+            p.pt = pt;
+            armes(s, pt, p);
+            HelicopterRenderer.dessiner(p, ps.last().pose(), d > HelicopterRenderer.LOIN, ps, buffers);
         }
-        if (m != null) {
+        if (ouvert) {
             HelicopterRenderer.finir(buffers);
             RenderSystem.setShaderFogStart(debut);
             RenderSystem.setShaderFogEnd(fin);
@@ -541,21 +617,19 @@ public final class HelicoClient {
 
     /** Roquettes : le missile du modèle des munitions (sans son rail), tourné dans le sens du vol, et l'éclat du moteur. */
     private static void rendreRoquettes(Camera camera, Vec3 cam, PoseStack ps, float pt, MultiBufferSource.BufferSource buffers) {
-        GeoPart missile = ModModels.ordnance().topLevel.get("missile");
-        if (missile != null) {
-            VertexConsumer vc = buffers.getBuffer(RenderType.entityCutout(TEX_MUNITIONS));
+        if (Aeronef.pret()) {
+            Maille munitions = ModModels.maille(ModModels.MUNITIONS);
+            Maille.Piece missile = munitions.piece("roquette");
+            float echelle = missile == null ? 0.6f : 1f;
+            if (missile == null) missile = munitions.piece("missile");
+            Matrix4f vue = ps.last().pose();
+            Aeronef.commencer(vue, TEX_MUNITIONS, 0, 15, pt);
             for (int i = 0; i < ROQUETTES.size(); i++) {
                 Roquette r = ROQUETTES.get(i);
-                ps.pushPose();
-                ps.translate(Mth.lerp(pt, r.xo, r.x) - cam.x, Mth.lerp(pt, r.yo, r.y) - cam.y, Mth.lerp(pt, r.zo, r.z) - cam.z);
-                ps.mulPose(ROT.rotationY((float) Math.toRadians(180f - r.lacet)));
-                ps.mulPose(ROT.rotationX((float) Math.toRadians(-r.tangage)));
-                ps.scale(-ROQUETTE_ECHELLE, -ROQUETTE_ECHELLE, ROQUETTE_ECHELLE);
-                ps.translate(0f, -ROQUETTE_AXE, 0f);
-                missile.renderChildren(ps, vc, LUMIERE_CIEL, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-                ps.popPose();
+                Aeronef.dessiner(missile, Aeronef.poser(POSE_ROQUETTE, vue, Mth.lerp(pt, r.xo, r.x) - cam.x, Mth.lerp(pt, r.yo, r.y) - cam.y, Mth.lerp(pt, r.zo, r.z) - cam.z,
+                        r.lacet, r.tangage, (r.age + pt) * 24f, 0f, 0f, 0f, echelle));
             }
-            buffers.endBatch(RenderType.entityCutout(TEX_MUNITIONS));
+            Aeronef.finir();
         }
         VertexConsumer flamme = buffers.getBuffer(RenderType.eyes(TEX_FLAMME));
         Matrix4f mat = ps.last().pose();
@@ -584,75 +658,5 @@ public final class HelicoClient {
         vc.vertex(mat, (float) (ax + sx), (float) (ay + sy), (float) (az + sz)).color(r, g, b, 0f).endVertex();
         vc.vertex(mat, (float) (bx + sx), (float) (by + sy), (float) (bz + sz)).color(r, g, b, alpha).endVertex();
         vc.vertex(mat, (float) (bx - sx), (float) (by - sy), (float) (bz - sz)).color(r, g, b, alpha).endVertex();
-    }
-
-    // ------------------------------------------------------------------ fumée, feu, épave
-    /** Point du modèle (repère naturel, 1/16 de bloc), sinon la valeur par défaut (blocs). */
-    private static Vec3 point(GeoModel m, String nom, double[] defaut) {
-        Vec3 p = m.meta.points.get(nom);
-        return p != null ? p.scale(1.0 / 16.0) : new Vec3(defaut[0], defaut[1], defaut[2]);
-    }
-
-    /** Fumée grise sous 50 %, noire et flammes sous 25 %, traînée épaisse pendant la chute. */
-    private static void particules(Helicopter h, Suivi s) {
-        boolean chute = s.phase == Helicopter.CHUTE;
-        if (s.sante >= 0.5f && !chute) return;
-        Minecraft mc = Minecraft.getInstance();
-        ClientLevel level = mc.level;
-        if (level == null) return;
-        double d = Math.sqrt(mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(h.getX(), h.getY(), h.getZ()));
-        if (d > PARTICULES_MAX) return;
-        float q = FxQuality.at(d);
-        float g = FxQuality.grow(q);
-        GeoModel m = ModModels.helicopter();
-        float noir = chute ? 1f : Mth.clamp((0.5f - s.sante) / 0.25f, 0f, 1f);
-        int gris = (int) Mth.lerp(noir, 0x70, 0x1C);
-        int couleur = (gris << 16) | (gris << 8) | gris;
-        boolean feu = chute || s.sante < 0.25f;
-        for (int cote = 0; cote < 2; cote++) {
-            Vec3 l = cote == 0 ? point(m, "engine_l", Helicopter.MOTEUR_G) : point(m, "engine_r", Helicopter.MOTEUR_D);
-            Vec3 w = h.position().add(Helicopter.versMonde(l.x, l.y, l.z, h.getYRot(), h.tangage(0f), h.roulis(0f)));
-            if (R.nextFloat() < (chute ? 1f : 0.5f) * q) {
-                level.addParticle(SmokeParticleOptions.of(couleur, (1.4f + R.nextFloat()) * g * (chute ? 1.7f : 1f), 70 + R.nextInt(50), 0.05f, 0.85f),
-                        w.x, w.y, w.z, R.nextGaussian() * 0.02, 0.03, R.nextGaussian() * 0.02);
-            }
-            if (feu && R.nextFloat() < (chute ? 0.9f : 0.45f) * q) {
-                level.addParticle(ModParticles.FIREBALL.get(), w.x, w.y, w.z, R.nextGaussian() * 0.02, 0.04, R.nextGaussian() * 0.02);
-            }
-        }
-        if (chute && d < 120 && R.nextFloat() < 0.5f * q) {
-            // morceaux qui se détachent : étincelles qui tombent
-            level.addParticle(ModParticles.SPARK.get(), h.getX() + R.nextGaussian(), h.getY() + 2, h.getZ() + R.nextGaussian(),
-                    R.nextGaussian() * 0.25, -0.1 - R.nextFloat() * 0.2, R.nextGaussian() * 0.25);
-        }
-    }
-
-    /** Foyers de l'épave (points {@code fire_0} à {@code fire_3}) si le modèle ne les donne pas, en blocs. */
-    private static final double[][] FOYERS = {{-0.845, 2.724, 2.093}, {1.478, 2.438, 2.093}, {0.145, 1.180, 4.406}, {3.526, 1.428, 7.229}};
-
-    /** Chaque tick, pour chaque épave proche : flammes et fumée des foyers pendant le feu, puis une fumée légère. */
-    public static void epave(HelicopterWreck w) {
-        Minecraft mc = Minecraft.getInstance();
-        ClientLevel level = mc.level;
-        if (level == null) return;
-        double d = Math.sqrt(mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(w.getX(), w.getY(), w.getZ()));
-        if (d > PARTICULES_MAX) return;
-        float q = FxQuality.at(d);
-        boolean feu = w.enFeu();
-        if (!feu && R.nextFloat() > 0.25f * q) return;
-        GeoModel m = ModModels.helicopterWreck();
-        int i = R.nextInt(FOYERS.length);
-        Vec3 l = point(m, "fire_" + i, FOYERS[i]);
-        Vec3 p = w.position().add(Helicopter.versMonde(l.x, l.y, l.z, w.getYRot(), 0, 0));
-        if (feu) {
-            if (R.nextFloat() < 0.8f * q) level.addParticle(ModParticles.FIREBALL.get(), p.x, p.y, p.z, R.nextGaussian() * 0.02, 0.05, R.nextGaussian() * 0.02);
-            if (d < 32 && R.nextFloat() < 0.6f) level.addParticle(ParticleTypes.FLAME, p.x + R.nextGaussian() * 0.4, p.y, p.z + R.nextGaussian() * 0.4, 0, 0.04, 0);
-            if (R.nextFloat() < 0.5f * q) {
-                level.addParticle(SmokeParticleOptions.of(0x1E1B19, (2.2f + R.nextFloat() * 1.5f) * FxQuality.grow(q), 110 + R.nextInt(60), 0.08f, 0.85f),
-                        p.x, p.y + 0.8, p.z, 0, 0.03, 0);
-            }
-        } else {
-            level.addParticle(SmokeParticleOptions.of(0x5A5652, 1.2f + R.nextFloat(), 90 + R.nextInt(40), 0.05f, 0.6f), p.x, p.y + 0.3, p.z, 0, 0.02, 0);
-        }
     }
 }

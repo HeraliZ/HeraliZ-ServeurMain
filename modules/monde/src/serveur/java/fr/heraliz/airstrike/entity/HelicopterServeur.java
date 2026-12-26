@@ -190,8 +190,15 @@ public class HelicopterServeur extends Helicopter {
     // chute
     private Vec3 chuteA = Vec3.ZERO, chuteB = Vec3.ZERO;
     private int chuteT, chuteDuree = 1, sensChute = 1;
-    private float lacet0;
+    private float lacet0, tours;
     private double phi0;
+    /**
+     * Fin de la chute (26/12) : il touche le sol {@link #GLISSADE_BLOCS} blocs avant le point de crash et finit sa course en labourant, le nez
+     * devant, pendant {@link #GLISSADE} ticks ; le terrain autour du point est plat sur 9 x 9 ({@link PointCrash}). Durée totale inchangée.
+     */
+    private Vec3 chuteSol = Vec3.ZERO;
+    private static final int GLISSADE = 9;
+    private static final double GLISSADE_BLOCS = 4.0;
 
     public HelicopterServeur(EntityType<? extends Helicopter> type, Level level) {
         super(type, level);
@@ -798,6 +805,11 @@ public class HelicopterServeur extends Helicopter {
         chuteT = 0;
         lacet0 = getYRot();
         sensChute = random.nextBoolean() ? 1 : -1;
+        // sens de la glissade : celui de la chute (ou du vol s'il tombe à pic) ; trois tours de vrille, et le nez finit devant, à 20 degrés près
+        double gx = d > 3 ? (chuteB.x - chuteA.x) / d : fx, gz = d > 3 ? (chuteB.z - chuteA.z) / d : fz;
+        double tx = chuteB.x - gx * GLISSADE_BLOCS, tz = chuteB.z - gz * GLISSADE_BLOCS;
+        chuteSol = new Vec3(tx, Mth.clamp(fr.heraliz.airstrike.strike.StrikePlanner.groundY(level, tx, tz, chuteB.y), chuteB.y - 1.5, chuteB.y + 1.5), tz);
+        tours = sensChute * 1080f + Mth.wrapDegrees((float) FlightPath.yawOf(gx, gz) + (random.nextFloat() - 0.5f) * 40f - lacet0);
         phi0 = random.nextDouble() * Math.PI * 2;
         entityData.set(CHUTE_DEBUT, (int) (level.getGameTime() & 0x7FFFFFFFL));
         entityData.set(CHUTE_DUREE, chuteDuree);
@@ -814,24 +826,32 @@ public class HelicopterServeur extends Helicopter {
     }
 
     /**
-     * Chute scénarisée, calculée une fois, jouée tick par tick : la trajectoire va du point de destruction au point de crash
-     * (départ à la vitesse du vol, puis freinée), une spirale d'autorotation autour (nulle au départ et à l'arrivée), une
-     * descente qui accélère et une rotation sur lui-même de plus en plus rapide.
+     * Chute scénarisée, calculée une fois, jouée tick par tick : la trajectoire va du point de destruction au sol, juste avant le point de crash
+     * (départ à la vitesse du vol, puis freinée), une spirale d'autorotation autour (nulle au départ et à l'arrivée), une descente qui
+     * accélère et une rotation sur lui-même de plus en plus rapide ; puis il glisse sur le ventre jusqu'au point de crash (26/12).
      */
     private void chuter(ServerLevel level, long now) {
         chuteT++;
-        double u = Math.min(1.0, chuteT / (double) chuteDuree);
-        double e = 2 * u - u * u;
-        double rs = 6.0 * Math.sin(Math.PI * u);
-        double phi = phi0 + sensChute * Math.PI * 3 * u;
-        double x = Mth.lerp(e, chuteA.x, chuteB.x) + rs * Math.cos(phi);
-        double z = Mth.lerp(e, chuteA.z, chuteB.z) + rs * Math.sin(phi);
-        double y = chuteA.y + (chuteB.y - chuteA.y) * (0.15 * u + 0.85 * u * u);
-        setPos(x, y, z);
-        setYRot(lacet0 + sensChute * 360f * 3.2f * (float) (u * u));
-        majFloat(ROULIS, (float) (Math.sin(u * 11) * 22));
-        majFloat(TANGAGE, (float) (10 + 18 * u));
-        majFloat(ROTOR, (float) (1 - 0.55 * u));
+        int vol = Math.max(1, chuteDuree - GLISSADE);
+        if (chuteT <= vol) {
+            double u = chuteT / (double) vol;
+            double e = u * (1.6 - 0.6 * u);
+            double rs = 6.0 * Math.sin(Math.PI * u);
+            double phi = phi0 + sensChute * Math.PI * 3 * u;
+            setPos(Mth.lerp(e, chuteA.x, chuteSol.x) + rs * Math.cos(phi), chuteA.y + (chuteSol.y - chuteA.y) * (0.15 * u + 0.85 * u * u),
+                    Mth.lerp(e, chuteA.z, chuteSol.z) + rs * Math.sin(phi));
+            setYRot(lacet0 + tours * 0.985f * (float) (u * u));
+            majFloat(ROULIS, (float) (Math.sin(u * 11) * 22));
+            majFloat(TANGAGE, (float) (10 + 18 * u));
+            majFloat(ROTOR, (float) (1 - 0.55 * u));
+        } else {
+            double w = Math.min(1.0, (chuteT - vol) / (double) GLISSADE), f = 2 * w - w * w;
+            setPos(Mth.lerp(f, chuteSol.x, chuteB.x), Mth.lerp(f, chuteSol.y, chuteB.y), Mth.lerp(f, chuteSol.z, chuteB.z));
+            setYRot(lacet0 + tours * (0.985f + 0.015f * (float) f));
+            majFloat(ROULIS, (float) (Math.sin(11) * 22 * (1 - f) + 7 * f));
+            majFloat(TANGAGE, (float) Mth.lerp(f, 16, 3));
+            majFloat(ROTOR, (float) (0.45 - 0.25 * f));
+        }
         if (chuteT >= chuteDuree) {
             impact(level);
         } else if (chuteT % DIFFUSION == 0) {
@@ -842,7 +862,7 @@ public class HelicopterServeur extends Helicopter {
     private void impact(ServerLevel level) {
         Vec3 p = chuteB;
         setPos(p.x, p.y, p.z);
-        Network.sendImpact(level, new ImpactPacket(ImpactPacket.HEAVY, p.x, p.y + 1.0, p.z, 7f));
+        Network.sendImpact(level, new ImpactPacket(ImpactPacket.CRASH, p.x, p.y, p.z, getYRot()));
         level.playSound(null, p.x, p.y, p.z, ModSounds.HELICO_CRASH.get(), SoundSource.HOSTILE, 1f, 1f);
         blesser(level, p);
         // le bruit attire les zombies : une explosion sans puissance (rien de cassé, personne de touché) prévient les

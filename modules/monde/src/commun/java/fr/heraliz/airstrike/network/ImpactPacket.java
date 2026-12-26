@@ -14,6 +14,8 @@ public class ImpactPacket {
     public static final byte CANISTER = 5;
     public static final byte BULLET = 6;
     public static final byte CRATE_LAND = 7;
+    /** Écrasement de l'hélicoptère (26/12) ; {@code power} : lacet de l'épave (degrés), sens où la terre est jetée. */
+    public static final byte CRASH = 8;
 
     public final byte kind;
     public final double x, y, z;

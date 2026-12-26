@@ -220,6 +220,45 @@ public final class GeoPart {
     }
 
     /**
+     * Les faces de cette pièce et de ses enfants immobiles, dans son propre repère, pour un tampon de la carte graphique
+     * ({@code gpu.Maille}, 26/12). Un enfant cité dans {@code mobiles} n'est pas mêlé aux autres : son chemin est ajouté à
+     * {@code suite}. Rend le nombre de faces écrites.
+     */
+    public int emettre(Matrix4f m, Matrix3f n, VertexConsumer vc, String chemin, java.util.Set<String> mobiles, List<String> suite) {
+        Vector3f nv = new Vector3f();
+        Vector4f pv = new Vector4f();
+        int faces = quadCount + smoothCount;
+        for (int q = 0; q < quadCount; q++) {
+            int o = q * 23;
+            n.transform(nv.set(quads[o + 20], quads[o + 21], quads[o + 22]));
+            for (int i = 0; i < 4; i++) {
+                int k = o + i * 5;
+                m.transform(pv.set(quads[k], quads[k + 1], quads[k + 2], 1f));
+                vc.vertex(pv.x(), pv.y(), pv.z()).uv(quads[k + 3], quads[k + 4]).color(255, 255, 255, 255).normal(nv.x(), nv.y(), nv.z()).endVertex();
+            }
+        }
+        for (int q = 0; q < smoothCount; q++) {
+            for (int i = 0; i < 4; i++) {
+                int k = q * 32 + i * 8;
+                m.transform(pv.set(smooth[k], smooth[k + 1], smooth[k + 2], 1f));
+                n.transform(nv.set(smooth[k + 5], smooth[k + 6], smooth[k + 7]));
+                vc.vertex(pv.x(), pv.y(), pv.z()).uv(smooth[k + 3], smooth[k + 4]).color(255, 255, 255, 255).normal(nv.x(), nv.y(), nv.z()).endVertex();
+            }
+        }
+        for (Map.Entry<String, GeoPart> e : children.entrySet()) {
+            String c = chemin + "/" + e.getKey();
+            if (mobiles.contains(c)) {
+                suite.add(c);
+                continue;
+            }
+            GeoPart p = e.getValue();
+            Quaternionf r = new Quaternionf().rotationZYX(p.zRot, p.yRot, p.xRot);
+            faces += p.emettre(new Matrix4f(m).translate(p.x / 16f, p.y / 16f, p.z / 16f).rotate(r), new Matrix3f(n).rotate(r), vc, c, mobiles, suite);
+        }
+        return faces;
+    }
+
+    /**
      * Comme {@link #render}, sans les faces de la pièce elle-même : seulement ses enfants (19/11 : le missile du modèle des
      * munitions sans son rail d'accroche, pour les roquettes de l'hélicoptère).
      */
