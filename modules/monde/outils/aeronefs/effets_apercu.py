@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Peint les images écrites par EssaiEffets.java : même calcul que shaders/core/nuee.fsh, sur l'herbe, avec l'épave ou l'hélicoptère en option.
+"""Peint les images écrites par EssaiEffets.java avec le vrai programme du mod (shaders/core/nuee, lancé par gl.py), sur l'herbe, avec l'épave ou
+l'hélicoptère en option.
 
     python effets_apercu.py <sommets> <nuee.png> <dossier de sortie> <caméra x y z> <cible x y z> [--epave geo png tick] [--taille L H] [--foyer x y z force]
 """
@@ -11,6 +12,7 @@ import numpy as np
 from numba import njit, prange
 from PIL import Image
 
+import gl
 import rendu
 
 
@@ -119,9 +121,43 @@ def lire(chemin):
     while o < len(b):
         t, n = struct.unpack_from(">ii", b, o)
         o += 8
-        r.append((t, np.frombuffer(b, ">f4", n * 12, o).reshape(n, 12).astype(np.float64)))
-        o += n * 48
+        r.append((t, np.frombuffer(b, ">f4", n * 14, o).reshape(n, 14).astype(np.float64)))
+        o += n * 56
     return r
+
+
+def sommets(V):
+    """Sommets tels que BufferBuilder les écrit dans le jeu (NueeRendu.SORTIE, format NEW_ENTITY)."""
+    s = np.zeros(len(V), gl.SOMMET)
+    s["p"], s["uv"] = V[:, :3], V[:, 7:9]
+    s["c"] = (np.clip(V[:, 3:7], 0, 1) * 255).astype(np.uint8)
+    n = np.clip(np.stack([V[:, 9] / 1.27, V[:, 10], V[:, 11]], -1), -1, 1) * 127
+    s["n"] = n.astype(np.int8)
+    s["uv1"] = (V[:, 12:14] * 32767).astype(np.int16)
+    s["uv2"] = [0, 15 << 4]
+    return s
+
+
+def par_la_carte(s, V, tex, soleil, foyer, brume):
+    """Le vrai programme du mod (gl.py), sur l'image et la profondeur déjà là."""
+    if not hasattr(par_la_carte, "c") or (par_la_carte.c.L, par_la_carte.c.H) != (s.W2, s.H2):
+        c = par_la_carte.c = gl.Contexte(s.W2, s.H2)
+        c.p = c.programme("nuee")
+        c.texture(0, (tex * 255 + 0.5).astype(np.uint8))
+        c.texture(1, np.full((16, 16, 4), 255, np.uint8), 0)
+    c = par_la_carte.c
+    vue = np.eye(4)
+    vue[0, :3], vue[1, :3], vue[2, :3] = s.dr, s.ht, -s.av
+    pres, loin = 0.05, 384.0
+    pr = np.zeros((4, 4))
+    pr[0, 0], pr[1, 1], pr[2, 2], pr[2, 3], pr[3, 2] = 2 * s.f / s.W2, 2 * s.f / s.H2, -(loin + pres) / (loin - pres), -2 * loin * pres / (loin - pres), -1
+    z = np.clip(s.zb, pres, loin)
+    c.fond(s.img, ((loin + pres) / (loin - pres) - 2 * loin * pres / (loin - pres) / z) * 0.5 + 0.5)
+    fo = vue[:3, :3] @ foyer[:3]
+    for nom, v in (("ModelViewMat", vue.T), ("ProjMat", pr.T), ("Soleil", soleil), ("Foyer", [*fo, foyer[4]]), ("Braise", [foyer[3]]), ("FogStart", [brume[0]]), ("FogEnd", [brume[1]]), ("FogColor", [0.78, 0.85, 0.92, 1])):
+        c.uniforme(c.p, nom, v)
+    c.dessiner(sommets(V))
+    return c.lire() / 255.0
 
 
 def main():
@@ -135,6 +171,8 @@ def main():
     ap.add_argument("--taille", type=int, nargs=2, default=[960, 540])
     ap.add_argument("--foyer", type=float, nargs=5, default=[0, 1.5, 0, 0, 4])
     ap.add_argument("--focale", type=float, default=60)
+    ap.add_argument("--brume", type=float, nargs=2, default=[300, 400])
+    ap.add_argument("--calcul", action="store_true", help="l'ancien aperçu, qui refait le calcul au lieu de lancer le vrai programme")
     a = ap.parse_args()
     tex = np.asarray(Image.open(a.image), np.float64) / 255
     Path(a.sortie).mkdir(parents=True, exist_ok=True)
@@ -165,8 +203,11 @@ def main():
         sv = np.array([s.soleil @ s.dr, s.soleil @ s.ht, -(s.soleil @ s.av), 1.0])
         f = np.array(a.foyer)
         fo = np.concatenate([f[:3] - s.cam, f[3:]])
-        img = s.img.copy()
-        peindre(sp, V, tex, img, s.zb, sv, fo, 1.0)
+        if a.calcul:
+            img = s.img.copy()
+            peindre(sp, V, tex, img, s.zb, sv, fo, 1.0)
+        else:
+            img = par_la_carte(s, V, tex, sv, fo, a.brume)
         s.img = np.clip(img, 0, 1)
         s.image().save(Path(a.sortie) / f"t{t:03d}.png")
 

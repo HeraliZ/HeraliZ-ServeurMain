@@ -444,7 +444,7 @@ public final class Nuee {
             // son coeur, vraiment opaque, cache ce qui est derrière
             float age_ = age[i] + pt, u = age_ / vie[i], o = opaque[i] * Math.min(1f, age_ / entree[i]) * fondue[i] * visible, prof = d - t * 0.5f;
             if (u > sortie[i] || o < 0.5f || prof < t * 0.7f) continue;
-            float qx = t * 0.24f / d * ouvertureX, qy = t * 0.24f / d * ouvertureY;
+            float qx = t * 0.20f / d * ouvertureX, qy = t * 0.20f / d * ouvertureY;
             int u0 = Math.max(0, (int) Math.ceil((sx - qx + 1f) * 0.5f * GX)), u1 = Math.min(GX, (int) ((sx + qx + 1f) * 0.5f * GX));
             int v0 = Math.max(0, (int) Math.ceil((sy - qy + 1f) * 0.5f * GY)), v1 = Math.min(GY, (int) ((sy + qy + 1f) * 0.5f * GY));
             for (int b = v0; b < v1; b++) for (int a = u0; a < u1; a++) clair[b * GX + a] *= 1f - o * 0.94f;

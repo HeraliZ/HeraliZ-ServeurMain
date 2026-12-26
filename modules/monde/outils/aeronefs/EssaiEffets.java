@@ -42,7 +42,7 @@ public class EssaiEffets {
                     if (Integer.parseInt(a[i]) != t) continue;
                     java.util.ArrayList<float[]> v = new java.util.ArrayList<>();
                     q = System.nanoTime();
-                    n.dessiner(cx, cy, cz, ax, ay, az, lx, 0f, lz, hx, hy, hz, 0.5f, (x, y, z, r, g, b, al, u, w, bl, ci, ch, us, pe, co, si) -> v.add(new float[]{x, y, z, r, g, b, al, u, w, ch, us, pe}));
+                    n.dessiner(cx, cy, cz, ax, ay, az, lx, 0f, lz, hx, hy, hz, 0.5f, (x, y, z, r, g, b, al, u, w, bl, ci, ch, us, pe, co, si) -> v.add(new float[]{x, y, z, r, g, b, al, u, w, ch, us, pe, co, si}));
                     nsd += System.nanoTime() - q;
                     images++;
                     o.writeInt(t);
@@ -115,8 +115,9 @@ public class EssaiEffets {
     /** La bouffée de NueeRendu. */
     static void bouffee(Nuee n, double x, double y, double z, int couleur, float taille, int vie, float monte, float opaque) {
         int i = n.naitre(Nuee.BOUFFEE, Nuee.I_BOUFFEE + (int) (n.r() * 8), Nuee.FUMEE, x, y, z, (n.r() - 0.5) * 0.03, 0, (n.r() - 0.5) * 0.03, vie, true);
-        n.taille(i, taille, taille * 2.6f, 2.6f / vie).vol(i, 0.96f, -monte * 0.05f, 0.3f).couleur(i, couleur, opaque).fondu(i, Math.max(1f, vie * 0.08f), 0.5f).tourne(i, n.r() * 6.28f, n.g() * 0.006f);
-        if (taille > 2.5f) n.ecran(i);
+        boolean ecran = taille > 2.5f;
+        n.taille(i, taille * (ecran ? 0.80f : 1f), taille * (ecran ? 2.05f : 2.6f), 2.6f / vie).vol(i, 0.96f, -monte * 0.05f, 0.3f).couleur(i, couleur, opaque).fondu(i, Math.max(1f, vie * 0.08f), 0.5f).tourne(i, n.r() * 6.28f, n.g() * 0.006f);
+        if (ecran) n.ecran(i);
     }
 
     /** Neuf ticks de glissade, l'explosion, puis le feu de l'épave (comme HelicoEffets et Nuages). */

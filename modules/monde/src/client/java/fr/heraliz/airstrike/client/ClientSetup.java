@@ -74,7 +74,7 @@ public final class ClientSetup {
             AirstrikeMod.LOGGER.error("Programme de dessin des appareils illisible : ancien dessin", e);
         }
         try {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), new ResourceLocation(AirstrikeMod.MODID, "nuee"), DefaultVertexFormat.BLOCK), NueeRendu::programme);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), new ResourceLocation(AirstrikeMod.MODID, "nuee"), DefaultVertexFormat.NEW_ENTITY), NueeRendu::programme);
         } catch (IOException e) {
             NueeRendu.programme(null);
             AirstrikeMod.LOGGER.error("Programme de dessin des effets illisible : anciennes particules", e);
