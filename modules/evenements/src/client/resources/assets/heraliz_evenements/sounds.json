@@ -52,5 +52,38 @@
         "attenuation_distance": 24
       }
     ]
+  },
+  "cargo_sirene": {
+    "sounds": [
+      {
+        "name": "heraliz_evenements:cargo_sirene",
+        "attenuation_distance": 420,
+        "stream": true
+      }
+    ]
+  },
+  "cargo_machines": {
+    "sounds": [
+      {
+        "name": "heraliz_evenements:cargo_machines",
+        "attenuation_distance": 110
+      }
+    ]
+  },
+  "cargo_chaine": {
+    "sounds": [
+      {
+        "name": "heraliz_evenements:cargo_chaine",
+        "attenuation_distance": 90
+      }
+    ]
+  },
+  "cargo_serrure": {
+    "sounds": [
+      {
+        "name": "heraliz_evenements:cargo_serrure",
+        "attenuation_distance": 24
+      }
+    ]
   }
 }

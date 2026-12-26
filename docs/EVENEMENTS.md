@@ -205,6 +205,7 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
 
 | Largage public (25/10) | 8 au clan du premier qui ouvre la caisse | 3 par clan et par jour ; lancé par le staff : sans points sauf `avec_points` | `evenements` · `Largage` |
 | Hélicoptère abattu (25/10, rien testé en jeu) | aucun par lui-même : 12 à la revente de sa boîte noire (`objet_boite_noire_helico`) | 2 par clan et par jour ; lancé par le staff : boîte noire « essai » (sans points) sauf `avec_points` | `evenements` · `Helico` |
+| Cargo en mer (26/12, rien testé en jeu) | mallette de la passerelle 10, autres caisses 4 chacune, garde tué 0,25 | partagé selon le temps de tenue ; par clan et par jour : 2 mallettes, 6 caisses, 2 cargos pour les gardes (12 au plus par cargo) ; lancé par le staff : sans points sauf `avec_points` | `evenements` · `Escale` |
 
 **Ne rapporte rien aujourd'hui** :
 - le **largage d'une frappe aérienne demandée par un joueur** (jumelles) : sa caisse n'est pas un coffre T7 de HeraliZ
@@ -437,17 +438,33 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   encaissement.
 - **Complexité** : moyenne. **Priorité** : 4.
 
-### 4.6 Cargo en mer (comme le « Cargo Ship » de Rust)
-- **But** : un gros événement de clan en mer, visible de loin.
-- **Déroulement** : un navire entre par le bord de la carte, jette l'ancre au large ; on l'aborde en barque ou à la nage
-  (échelles sur la coque) ; des caisses verrouillées s'ouvrent après un temps passé à les **tenir** ; le navire repart
-  au bout de 20 à 30 min avec ce qui reste à bord.
-- **Points** : partagés selon le temps tenu près des caisses + coffres T7 + objet d'événement (« Manifeste du cargo »).
-- **Existe** : la **même logique que le train** : un objet qui n'est pas fait de blocs, calculé des deux côtés d'après
-  l'heure, sur lequel on marche et où les balles s'arrêtent (`train/`, `BallesTrain`, voyageurs).
-- **Manque** : modèle du navire (**rendus d'abord**), trajet en mer, marche à bord adaptée (pont, coursives, échelles),
-  caisses à tenir, tests de performance.
-- **Complexité** : élevée. **Priorité** : 5.
+### 4.6 Cargo en mer « BELCOURT » — **codé le 26/12** (rien testé en jeu par les propriétaires)
+- **But** : un lieu qui vient de la mer. Un cargo de 108 blocs entre par le bord de la carte, corne de brume, longe la côte, jette l'ancre à une centaine de blocs du rivage, reste
+  20 minutes, repart. On y va à la nage ou en barque, on monte par les échelles de corde de la coque.
+- **À bord** : pont et conteneurs, gaillard, deux cales, salle des machines, cabines, réfectoire, infirmerie, radio, passerelle. **Cinq caisses verrouillées à tenir** : mallette T7 de la
+  passerelle (4 min), conteneur T6 de la cale avant et caisson T6 des machines (2 min 30), caisses T5 du pont et du gaillard (1 min 30) ; quatre conteneurs T5 ouverts à tous.
+- **Tenir une caisse** : rester à côté, debout, à moins de 5 blocs. Une seconde comptée par seconde tant qu'un seul clan (ou un seul joueur sans clan) est là ; deux camps : contestée, le compte
+  s'arrête ; plus personne : après 6 s, il recule d'une demi-seconde par seconde. Tous ceux qui sont à bord voient les cinq comptes à rebours en haut de l'écran. À zéro : une minute pour ceux qui
+  l'ont tenue, puis ouverte à tous.
+- **Gardes** : une douzaine de soldats (même code que le convoi, `soldats.json`), en cinq groupes qui ne quittent pas leur partie du navire ; ils tirent à vue. Leurs armes ne se récupèrent pas.
+- **Départ** : corne et bandeau à 3 min, 1 min et 20 s. Ceux qui restent sont débarqués à l'eau du côté de la côte, vivants ; un joueur à terre, les corps des morts et les objets tombés sur le
+  pont sont déposés sur la plage la plus proche (le propriétaire du corps est prévenu, avec la place). Un joueur déconnecté à bord et revenu après le départ réapparaît sur cette plage.
+- **Points** (catégorie Événements, `saison.json`) : `cargo_t7` 10 (2 par clan et par jour), `cargo_caisse` 4 par caisse (6), partagés entre les clans selon leur temps de tenue ; `cargo_garde`
+  0,25 par garde tué, compté au départ, 12 gardes au plus (2 cargos par jour). Plus l'objet d'événement de chaque caisse, à revendre à Mila (`objets.json`, tirage `cargo`). Lancé par le staff :
+  aucun point, sauf `avec_points`.
+- **Quand** : toutes les 7 h, 8 joueurs sur la carte au moins (`planning.json`) ; refusé près d'une base de clan (`loin_des_bases`).
+- **Comment c'est fait** : en route, le navire est seulement dessiné ; sa place est calculée d'après l'heure du jeu, le même calcul des deux côtés (comme le train), rien n'est envoyé. À l'ancre,
+  son corps est fait de blocs invisibles (`heraliz_evenements:cargo_coque`) posés dans la **mémoire** du serveur seulement.
+- **Aucune trace sur la carte** : les tronçons du mouillage ne sont pas enregistrés tant que le navire est là (`TronconsDuCargoMixin`, `TronconsReserves`) ; il ne se pose que si toute sa boîte est
+  de la mer et de l'air, et chaque case redevient cela à son départ, contrôlée avant que les tronçons soient rendus. Coupure, plantage ou arrêt pendant l'escale : les fichiers n'ont jamais vu le
+  navire. Preuve : `ci_cargo_preuve.json` (vrai serveur, enregistrement forcé, coupure brutale, départ, arrêt ; fichiers de région comparés à la carte livrée par `outils/preuve_carte.py`).
+  Ne jamais retirer cette garde ; sans elle, le cargo refuse de partir.
+- **Lieux** : `cargo_mouillages.json` (5 mouillages, leurs routes et leurs plages), écrit par `modules/evenements/outils/cargo/mouillages.py` d'après la carte livrée : à refaire quand la côte change
+  (`fonds_marins.py` d'abord), puis `python outils/preuve_carte.py` pour vérifier que chaque place est de la mer nue.
+- **Dessin** : `modules/evenements/outils/cargo/` (`plan.py` le navire, `matieres.py` les tôles, `objets.py` les meubles, `lumiere.py` les lampes et les ombres) puis `fabriquer.py` ; après un
+  changement du plan, refaire aussi `grille.py` (le corps solide) et `reperes.py` (caisses et gardes bien posés). Chargé à l'annonce, oublié au départ.
+- **Commandes** : `/event cargo info`, `lancer [mouillage] [avec_points]`, `mouiller` (il jette l'ancre tout de suite), `partir` (dans 15 s), `verifier` (chaque mouillage est-il de la mer nue ?).
+- **Réglages** : `serveur/config/heraliz_evenements/cargo.json`. **Tests** : `docs/TESTS_EN_JEU_26DEC_cargo.md`.
 
 ### 4.7 Convoi militaire — **codé le 26/12** (jamais essayé en jeu)
 Demande du propriétaire : des véhicules militaires sur les routes avec une cargaison, qui ne se battent que si on les attaque ; plus c'est dur, plus il

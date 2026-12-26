@@ -1022,5 +1022,17 @@
   "gui.saison.c.plateforme_plafond": "selon les dégâts faits aux soldats ; %s fois par clan et par jour au plus",
   "gui.saison.c.plateforme": "selon les dégâts faits aux soldats",
   "historique.source.convoi": "Convoi militaire vaincu",
-  "historique.source.plateforme": "Plateforme pétrolière reprise"
+  "historique.source.plateforme": "Plateforme pétrolière reprise",
+  "gui.saison.l.cargo_t7": "Mallette de la passerelle du cargo tenue",
+  "gui.saison.c.cargo_t7_plafond": "partagé selon le temps de tenue de chaque clan ; %s fois par clan et par jour",
+  "gui.saison.c.cargo_t7": "partagé selon le temps de tenue de chaque clan",
+  "gui.saison.l.cargo_caisse": "Caisse du cargo tenue",
+  "gui.saison.c.cargo_caisse_plafond": "partagé selon le temps de tenue de chaque clan ; %s fois par clan et par jour",
+  "gui.saison.c.cargo_caisse": "partagé selon le temps de tenue de chaque clan",
+  "gui.saison.l.cargo_garde": "Garde du cargo tué",
+  "gui.saison.c.cargo_garde_plafond": "compté au départ du cargo, 12 gardes au plus ; %s cargos par clan et par jour",
+  "gui.saison.c.cargo_garde": "compté au départ du cargo, 12 gardes au plus",
+  "historique.source.cargo_t7": "Mallette du cargo tenue",
+  "historique.source.cargo_caisse": "Caisse du cargo tenue",
+  "historique.source.cargo_garde": "Gardes du cargo tués"
 }

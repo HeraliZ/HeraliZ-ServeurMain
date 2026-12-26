@@ -146,6 +146,13 @@ public final class Bareme {
         b.multiplicateurs.put("clashwar", 2.0);
         b.evenementsPoints.put("largage", 8.0);
         b.evenementsParJour.put("largage", 3);
+        // cargo en mer (26/12) : caisses tenues (partagées selon le temps de tenue) et gardes tués (12 au plus par cargo)
+        b.evenementsPoints.put("cargo_t7", 10.0);
+        b.evenementsParJour.put("cargo_t7", 2);
+        b.evenementsPoints.put("cargo_caisse", 4.0);
+        b.evenementsParJour.put("cargo_caisse", 6);
+        b.evenementsPoints.put("cargo_garde", 0.25);
+        b.evenementsParJour.put("cargo_garde", 2);
         // convoi militaire (26/12) : multiplié par la taille (convoi.json, « points » : 1, 2 ou 3)
         b.evenementsPoints.put("convoi", 4.0);
         b.evenementsParJour.put("convoi", 3);

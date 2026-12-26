@@ -24,6 +24,8 @@ public class HeralizEvenements {
 
     public HeralizEvenements() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        // cargo en mer (26/12) : bloc, sons, paquets, et ses deux parties
+        fr.heraliz.evenements.cargo.CargoMod.enregistrer(bus);
         ObjetsEvenement.enregistrer(bus);
         Entites.enregistrer(bus);
         Sons.enregistrer(bus);

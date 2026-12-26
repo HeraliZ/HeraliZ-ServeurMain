@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.heraliz.evenements.serveur.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "heraliz_evenements-serveur.refmap.json",
+  "mixins": [
+    "TronconsDuCargoMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

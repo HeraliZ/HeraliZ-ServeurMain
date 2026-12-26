@@ -32,6 +32,9 @@ fois de suite sur la même machine, sans les images proposées (textures, textur
 "temoin" au lieu de true : deux fois SANS les images (dit combien le deuxième passage perd ou gagne tout seul) ; "inverse" : avec, puis sans.
 {"carte": "carte-ile", "carte_avant": "carte-loot"} deux cartes l'une après l'autre sur la même machine : « etapes_avant » du script sur la
 première, puis « etapes » sur la seconde (le serveur redémarre entre les deux), et le même tableau des durées d'image.
+{"preuve": true} preuve « aucune trace » (outils/preuve_carte.py, cargo en mer) : les fichiers de région autour des mouillages comparés à la carte livrée, case par
+case, à chaque ligne {"console": "!preuve <nom>"}, après chaque arrêt brutal (« tuer ») avant que le serveur ne reparte, et après l'arrêt normal de la fin ; une seule
+case du navire différente, et la partie est comptée en échec.
 Étape « travelling » (film, outils/film_ile.py) : les images de chaque plan reviennent en vidéo, <rapport>/film/<plan>.mp4, et cinq d'entre elles en captures.
 
 Le client entre comme un nouveau joueur : /register, puis le créateur de personnage (PREAMBULE). Sans ça, AuthMe ne le dit
@@ -414,6 +417,8 @@ class Suivi(threading.Thread):
                 dire(self.nom + "|", l[:3000] if "BILAN" in l else l[:400])
                 if l == "console> !tuer":
                     self.serveur.tuer_et_relancer(Path(self.fichier).with_name("serveur_pret.txt"))
+                elif l.startswith("console> !preuve"):
+                    self.serveur.preuve(l[16:].strip() or "en cours")
                 elif l.startswith("console> "):
                     self.serveur.commande(l[9:].replace("@j", PSEUDO))
                 elif l.startswith("reseau> ") and self.relais:
@@ -567,6 +572,22 @@ def jouer(a):
         IMPORTANT = re.compile(demarrage_essai.ServeurEssai.IMPORTANT.pattern + "|" + PSEUDO + r"|\[armes\]|\[Spartan\]|\[CRac\]|\[tournoi\]|\[clashwar\]|\[matchs\]")
 
         en_relance = False
+        preuves = []
+
+        def preuve(self, nom):
+            """Option « preuve » : les fichiers du monde, tels qu'ils sont sur le disque à cet instant, comparés à la carte livrée."""
+            if not options.get("preuve"):
+                return
+            import preuve_carte
+            for essai in range(3):                 # serveur en marche : un fichier peut être en pleine écriture, on relit
+                try:
+                    a, b, c, detail = preuve_carte.comparer(d / monde, carte, dire=dire)
+                    break
+                except Exception as e:             # noqa: BLE001
+                    a, b, c, detail = -1, 0, 0, ["relecture impossible : %r" % e]
+                    time.sleep(3)
+            self.preuves.append((nom, a, b, c))
+            dire("[preuve] %s : %s · %d case(s) du navire différente(s), %d ailleurs, %d tronçon(s) absent(s)" % (nom, "RÉUSSI" if a == 0 else "RATÉ", a, b, c))
 
         def vivant(self):
             return self.en_relance or super().vivant()
@@ -587,6 +608,7 @@ def jouer(a):
             self.proc.wait(60)
             while not self.fini:
                 time.sleep(0.1)
+            self.preuve("coupure brutale")
             (self.dossier / monde / "session.lock").unlink(missing_ok=True)
             self.fini, n = False, self.nb()
             self.demarrer()
@@ -682,6 +704,10 @@ def jouer(a):
             if code:
                 break
         rates = [] if code else ratees(lignes + suivi.lignes) + bilan(options.get("bilan"), serveur.depuis(0))
+        if options.get("preuve") and not code:
+            serveur.arreter(120)                   # arrêt normal, navire encore à l'ancre
+            serveur.preuve("arrêt normal")
+            rates += ["preuve %s : %d case(s) du navire sur le disque" % (n, x) for n, x, _, _ in serveur.preuves if x]
         if rates:
             dire("ÉCHEC : %d étape(s) ratée(s)\n  " % len(rates) + "\n  ".join(rates))
             code = 2
