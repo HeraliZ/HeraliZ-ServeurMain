@@ -2,7 +2,7 @@
  "_lisez_moi": [
   "Photos du 24/12, 18 h 45 : les trois points de vue exacts des images du propriétaire (chaînes, grue, cordes), les autres passerelles, et une photo de chaque scène de bord de route. Écrit par un programme de l'atelier."
  ],
- "options": {
+ "options": {"carte": "carte-ile", 
   "vue": 8,
   "largeur": 1600
  },
