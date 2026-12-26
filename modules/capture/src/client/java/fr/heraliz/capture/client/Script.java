@@ -69,6 +69,8 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"mesurer": "nom", "secondes": 10}} : durée de chaque image pendant ce temps, faces et pixels calculés ({@link Mesure}) ;
  *     {@code {"decouper": "nom", "images": 15}} : ce que peint et coûte chaque morceau d'une image, interface comprise ({@link Decoupe}) ;
  *     {@code {"comparer": "nom", "avant": ["ordre"]}} : la même image dessinée des deux façons, comparées point par point ({@link Comparer}) ;
+ *     {@code {"peindre": false}} : plus rien n'est peint, il reste le travail du fil de rendu ({@link SansPeinture}) ; {@code {"acoups": "nom", "secondes": 60}} : les
+ *     images trop longues et leur cause ({@link Acoups}) ;
  *     {@code {"envois": "nom"}} : ce qu'une image envoie à la carte graphique, et pour quoi ({@link Envois}) ; {@code {"fenetre": [960, 540]}} : taille de la
  *     fenêtre ; {@code {"legers": "nom"}} : quels objets font les faces autour du joueur, par version (noyau) ;
  *     {@code {"embarquer": true}} : trois passants de la foule dans le véhicule le plus proche ; {@code "balles": 30} avec « comparer » : balles traçantes des
@@ -361,6 +363,11 @@ public final class Script {
             Foule.nomsForces = o.get("noms").getAsBoolean();
             journal(mc, "noms : " + Foule.constat);
             Foule.constat = null;
+        } else if (o.has("peindre")) {
+            SansPeinture.actif = !o.get("peindre").getAsBoolean();
+        } else if (o.has("acoups")) {
+            // le script continue pendant la mesure (faire suivre d'une course, puis d'une attente)
+            Acoups.lancer(mc, o.get("acoups").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 30, s -> journal(mc, s));
         } else if (o.has("envois")) {
             Envois.lancer(o.get("envois").getAsString(), s -> journal(mc, s));
         } else if (o.has("fenetre")) {
