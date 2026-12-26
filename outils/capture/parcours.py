@@ -480,6 +480,120 @@ def mains_11():
     ecrire("ci_vie_11_mains", "Au spawn, mains vides, pistolet en main, batte en main : Guide, Varga, Mila, caisse, machine, recycleur, table d'armurier et borne répondent au clic droit.", {}, l)
 
 
+# ------------------------------------------------------------------------------------------------ 12. soixante-huit meubles, plein ou vide, par niveau
+# lieu, niveau, bloc, place d'où un joueur l'ouvre (tirés au hasard dans les zones de loot de l'île du 26/12 : à retirer d'une nouvelle île si ces meubles bougent)
+MEUBLES_60 = [
+    ("campagne", 3, "t3_valise_arme", -12.5, 63, 1252.5, -90, 31),
+    ("campagne", 2, "t2_ruche", 211.5, 63, 1084.5, 90, 6),
+    ("campagne", 2, "t2_coffre_bois", 1404.5, 64, 764.5, -90, 31),
+    ("campagne", 1, "t1_chariot_menage", 377.5, 68, 1086.5, 0, 51),
+    ("campagne", 1, "t1_table_chevet", 381.5, 68, 1091.5, 45, 41),
+    ("campagne", 2, "t2_coffre_bois", 1110.5, 69, 618.5, -90, 31),
+    ("campagne", 3, "t3_sac_secours", -361.5, 72, 921.5, -90, 6),
+    ("campagne", 2, "t2_sac_randonnee", -76.5, 72, 799.5, -90, 31),
+    ("campagne", 3, "t3_boucliers", -1099.5, 73, -776.5, 0, 31),
+    ("campagne", 3, "t3_boucliers", 786.5, 83, 520.5, 0, 31),
+    ("campagne", 2, "t2_cartons_eventres", -1074.5, 85, 812.5, 0, 31),
+    ("campagne", 1, "t1_valise_ouverte", 652.5, 85, -307.5, -45, 41),
+    ("campagne", 2, "t2_sac_randonnee", -175.5, 86, -101.5, -90, 31),
+    ("campagne", 1, "t1_table_chevet", 673.5, 86, -702.5, -180, 31),
+    ("campagne", 2, "t2_caisse_outils", 902.5, 90, 1158.5, -90, 31),
+    ("campagne", 1, "t1_valise_ouverte", 508.5, 99, -287.5, -90, 31),
+    ("campagne", 1, "t1_tas_vetements", 508.5, 99, -287.5, 90, 31),
+    ("campagne", 1, "t1_valise_ouverte", -856.5, 109, -706.5, 45, 41),
+    ("campagne", 3, "t3_valise_scientifique", -212.5, 118, 282.5, -90, 31),
+    ("campagne", 3, "t3_mallette_radar", -742.5, 186, -520.5, -90, 51),
+    ("tcherno", 2, "t2_cartons_eventres", -63.5, 64, 1543.5, 0, 31),
+    ("tcherno", 3, "t3_cartons_eventres", -207.5, 65, 1584.5, -180, 31),
+    ("tcherno", 2, "t2_outils_jardin", -50.5, 67, 1429.5, -90, 31),
+    ("tcherno", 2, "t2_etagere_garage", -318.5, 68, 1463.5, 0, 51),
+    ("tcherno", 1, "t1_range_chaussures", -311.5, 68, 1442.5, -90, 31),
+    ("tcherno", 1, "t1_poussette", -280.5, 68, 1439.5, 0, 31),
+    ("tcherno", 1, "t1_sacs_poubelle", -141.5, 68, 1436.5, -180, 31),
+    ("tcherno", 3, "t3_etagere_vetements_penchee", -459.5, 69, 1608.5, 0, 31),
+    ("tcherno", 1, "t1_poubelle_metal", -441.5, 69, 1629.5, -180, 6),
+    ("tcherno", 2, "t2_casier_vin", -375.5, 69, 1480.5, 90, 51),
+    ("tcherno", 3, "t3_caisse_police", -200.5, 71, 1287.5, 117, 29),
+    ("tcherno", 2, "t2_clapier", -171.5, 71, 1630.5, 90, 31),
+    ("tcherno", 2, "t2_etabli", -162.5, 71, 1637.5, -90, 31),
+    ("tcherno", 3, "t3_table_chevet", -64.5, 71, 1462.5, -180, 31),
+    ("tcherno", 2, "t2_cartons_eventres", -486.5, 73, 1625.5, 90, 31),
+    ("tcherno", 2, "t2_table_chevet", -61.5, 73, 1603.5, 0, 31),
+    ("tcherno", 1, "t1_sacs_poubelle", -383.5, 74, 1507.5, -90, 31),
+    ("tcherno", 1, "t1_table_chevet_lampe", -403.5, 76, 1596.5, -180, 31),
+    ("tcherno", 3, "t3_casiers_ecole", -282.5, 76, 1332.5, -90, 31),
+    ("tcherno", 3, "t3_armoire_chambre", -481.5, 77, 1524.5, -90, 51),
+    ("tcherno", 2, "t2_poubelle_bureau", -476.5, 77, 1633.5, -90, 31),
+    ("tcherno", 1, "t1_table_chevet_lampe", -278.5, 78, 1406.5, 0, 51),
+    ("tcherno", 1, "t1_coffre_jouets", -435.5, 79, 1535.5, -90, 31),
+    ("tcherno", 3, "t3_cartons_eventres", -468.5, 85, 1628.5, 0, 31),
+    ("tcherno", 1, "t1_table_chevet_lampe", -332.5, 87, 1522.5, -90, 31),
+    ("tcherno", 3, "t3_armoire_chambre", -161.5, 94, 1413.5, 0, 31),
+    ("valdoree", 3, "t3_casier_militaire_ouvert", -203.5, 71, 610.5, -180, 31),
+    ("valdoree", 3, "t3_jerricans_essence", -195.5, 71, 608.5, -90, 31),
+    ("valdoree", 3, "t3_armoire_electrique_ouverte", -194.5, 71, 610.5, 0, 31),
+    ("valdoree", 3, "t3_etagere_atelier", -187.5, 71, 621.5, -90, 51),
+    ("valdoree", 1, "t1_presentoir_journaux", -210.5, 78, 588.5, -180, 31),
+    ("valdoree", 2, "t2_outils_jardin", -167.5, 82, 532.5, 90, 51),
+    ("valdoree", 1, "t1_machine_a_laver", -140.5, 82, 520.5, 90, 31),
+    ("valdoree", 2, "t2_malle", -119.5, 82, 543.5, 90, 31),
+    ("valdoree", 2, "t2_buffet", -206.5, 84, 531.5, -90, 51),
+    ("valdoree", 2, "t2_brouette", -180.5, 84, 527.5, -180, 6),
+    ("valdoree", 1, "t1_cartons_archives", -173.5, 85, 511.5, -90, 31),
+    ("valdoree", 2, "t2_meuble_tele", -207.5, 86, 479.5, -180, 31),
+    ("valdoree", 1, "t1_etagere_vetements_tombee", -138.5, 86, 521.5, 0, 31),
+    ("valdoree", 1, "t1_benne", -241.5, 87, 503.5, -90, 31),
+    ("valdoree", 2, "t2_etagere_archives_penchee", -230.5, 87, 505.5, 90, 31),
+    ("valdoree", 1, "t1_cartons_eventres", -227.5, 87, 502.5, -180, 51),
+    ("valdoree", 1, "t1_etagere_vetements_tombee", -140.5, 88, 506.5, 90, 31),
+    ("valdoree", 2, "t2_cartons_eventres", -173.5, 89, 514.5, -90, 31),
+    ("valdoree", 1, "t1_bibliotheque", -171.5, 89, 511.5, 90, 31),
+    ("valdoree", 1, "t1_table_chevet_lampe", -205.5, 92, 534.5, 90, 31),
+    ("valdoree", 2, "t2_trousse_secours", -175.5, 93, 469.5, 90, 31),
+    ("valdoree", 2, "t2_etagere_archives", -186.5, 97, 468.5, 0, 31)]
+
+
+def meubles_12():
+    l = debut() + [c("gamemode survival @j")]
+    avant = None
+    for i, (lieu, niv, bloc, x, y, z, lacet, haut) in enumerate(MEUBLES_60):
+        loin = avant is None or abs(avant[0] - x) + abs(avant[1] - z) > 90
+        avant = (x, z)
+        l += [c("clear @j")] if i % 10 == 0 else []
+        l += aller(x, y, z, lacet, haut, 260 if loin else 50) + [{"case": 8}, {"etat_court": "%s T%d %s" % (lieu, niv, bloc)}, {"viser_bloc": "^heraliz_loot:%s" % bloc, "rayon": 4}, a(4), CLIC, a(60), {"contenu": "%s T%d %s" % (lieu, niv, bloc)}] + FERMER
+    ecrire("ci_vie_12_meubles", "Soixante-huit meubles T1 à T3 tirés au hasard (Bellerive, Val-Dorée, fermes et maisons isolées) : pleins ou vides, par niveau.", {}, [e for e in l if "etat_court" not in e])
+
+
+# ------------------------------------------------------------------------------------------------ 13. les fourrés : bâtir dessus, courir dedans
+FOURRES = [  # famille, milieu (x, hauteur du sol, z), cases de fourré autour (île du 26/12)
+    ("fougere", -20, 79.0, 159, ((-22, 81, 156), (-21, 81, 156), (-21, 80, 157), (-21, 81, 157), (-21, 81, 158), (-21, 81, 159), (-20, 80, 157), (-20, 81, 158), (-20, 80, 159), (-20, 81, 160), (-19, 80, 158), (-19, 81, 159), (-19, 81, 161), (-18, 80, 160), (-18, 80, 161), (-18, 80, 162), (-17, 81, 161))),
+    ("buisson", -299, 78.0, 439, ((-299, 78, 439), (-297, 80, 436))),
+    ("arbuste", 226, 66.0, 967, ((226, 66, 967), (226, 67, 967), (226, 68, 967))),
+    ("ronce", -44, 76.0, -105, ((-45, 79, -108), (-45, 77, -105), (-44, 78, -108), (-44, 79, -107), (-44, 77, -106), (-44, 77, -105), (-43, 79, -108), (-43, 77, -105))),
+    ("noisetier", 249, 68.0, 999, ((246, 69, 999), (247, 68, 998), (247, 68, 999), (247, 68, 1000), (248, 69, 999), (248, 70, 999), (248, 70, 1000), (248, 68, 1002), (248, 69, 1002), (248, 70, 1002), (249, 69, 998), (249, 69, 999), (249, 70, 999), (250, 70, 999), (252, 69, 1002))),
+    ("haie", -799, 68.0, -59, ((-801, 70, -57), (-800, 70, -61), (-800, 69, -60), (-800, 69, -57), (-800, 70, -57), (-800, 69, -56), (-800, 70, -56), (-799, 69, -62), (-799, 69, -61), (-799, 70, -61), (-799, 69, -60), (-799, 70, -60), (-799, 69, -59), (-799, 70, -59), (-799, 70, -58), (-799, 70, -57), (-798, 70, -61)))]
+COURSES = [(16, 172, 72.0, 727, 0, 72.0), (14, 19, 76.0, 54, 180, 76.0), (13, 172, 72.0, 733, 0, 72.0)]  # fourrés traversés, départ (x, sol, z), lacet, hauteur à l'arrivée ; 60 blocs droits
+
+
+def fourres_13():
+    l = debut() + [c("gamemode survival @j"), c("effect give @j minecraft:saturation 3600 4 true"), c("clan admin argent @j 20000"), {"commande": "clan creer"}, {"attendre_ecran": "ClanCreateScreen", "max": 200}, a(20),
+                   {"champ": 0, "valeur": "HZT"}, {"champ": 1, "valeur": "Essai Auto"}, a(10), {"bouton": "Fonder le clan"}, a(80)] + FERMER
+    # trois courses dans les bosquets : un joueur qui court fait 11,2 blocs en 2 s ; moins, il est freiné
+    for k, (n, x, h, z, lacet, _) in enumerate(COURSES):
+        l += aller(x + 0.5, h + 0.1, z + 0.5, lacet, 5, 260) + main_vide(0) + [{"position": "course %d depart (%d fourres)" % (k + 1, n)}, photo("j_course_%d_a" % (k + 1)), {"maintenir": "key.sprint", "ticks": 220}, {"maintenir": "key.forward", "ticks": 220}]
+        for t in range(1, 6):
+            l += [a(40), {"position": "course %d, %d s" % (k + 1, 2 * t)}] + ([photo("j_course_%d_b" % (k + 1))] if t == 3 else [])
+        l += [a(40), {"etat": "course %d finie" % (k + 1)}]
+    for fam, x, h, z, cases in FOURRES:
+        verif = [c("execute in minecraft:overworld if block %d %d %d #heraliz_decors:arbres" % tuple(p)) for p in cases]
+        l += [c("base effacer @j"), c("clear @j")] + aller(x + 0.5, h + 0.1, z - 2.9, 0, 40, 260) + [c("cracbuild clear"), c("item replace entity @j hotbar.0 with crac:building_plan"), c("item replace entity @j hotbar.1 with crac:claim_block"),
+              c("item replace entity @j inventory.0 with heraliz_composants:brindilles 64"), c("item replace entity @j inventory.1 with heraliz_composants:brindilles 64"), a(10), photo("j_%s_1_avant" % fam), {"marque_console": fam}]
+        l += [c("say FOURRE %s AVANT" % fam)] + verif + [{"case": 0}, {"plan": "foundation", "rotation": 0}, {"viser": [x + 0.5, h, z + 0.5]}, a(16), {"pieces": "%s avant" % fam}, photo("j_%s_2_plan" % fam), appui("key.attack"), a(30), {"pieces": "%s apres" % fam},
+              {"marquer": "f", "bloc": "^crac:structure", "rayon": 8}, c("say FOURRE %s APRES" % fam)] + verif
+        l += [{"aller_marque": "f", "ecart": [0, 0.1, 0], "regard": [0, 62]}, a(16), {"case": 1}, a(12), CLIC, a(40), {"aller_marque": "f", "ecart": [-4.5, 3.0, -4.5], "regard": [-45, 30]}, a(6), photo("j_%s_3_base" % fam), a(10)]
+    ecrire("ci_vie_13_fourres", "Fourrés des sous-bois : une fondation posée sur six familles de fourrés (ils doivent disparaître), et trois courses de 60 blocs tout droit dans les bosquets.", {}, [e for e in l if "marque_console" not in e])
+
+
 # ------------------------------------------------------------------------------------------------ 8. y voit-on clair, et que trouve-t-on dans les salles ?
 DEDANS = [  # les 16 salles à carte et les deux bunkers, debout à l'intérieur
     ("aerodrome_rouge", 183.5, 76, -866.5, -50), ("arctique_rouge", -172.5, 48, -1404.5, 121), ("base_sentinelle_bleue", 1042.5, 89, -635.5, -144), ("belcourt_verte", -843.5, 99, -781.5, 127),
@@ -510,5 +624,7 @@ if __name__ == "__main__":
     pvp_8(RUE, 0)
     clics_10()
     mains_11()
+    meubles_12()
+    fourres_13()
     for k, suffixe in enumerate(("", "_b", "_c")):
         fondations_9(k, suffixe)
