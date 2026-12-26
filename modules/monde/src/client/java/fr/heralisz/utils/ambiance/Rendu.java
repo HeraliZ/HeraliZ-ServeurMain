@@ -23,7 +23,7 @@ import net.minecraftforge.fml.common.Mod;
  * vent dans les feuillages et les herbes, eau qui reflète le ciel ({@link EauTerrain}). Le dessin : {@link Terrain} (programme du terrain) et {@link ProgrammesEntites} (joueurs, zombies, objets).
  * <p>
  * Interrupteurs, un par effet : le serveur pour tout le monde ({@code faces_selon_heure}, {@code couleurs_franches}, {@code vent_feuillages}, {@code eau_vivante}, {@code ciel_du_soir}, {@code faces_pleines} de
- * heraliz_affichage-server.toml, reçus à la connexion ; false s'impose à tous) et le joueur chez lui ({@code /lumiere faces|couleurs|vent|eau|ciel|pleines|tout oui|non}, gardé
+ * heraliz_affichage-server.toml, reçus à la connexion ; false s'impose à tous) et le joueur chez lui ({@code /lumiere faces|couleurs|vent|eau|ciel|pleines|caches|tout oui|non}, gardé
  * d'une partie à l'autre). Tout change à l'image suivante sans refaire un morceau de carte, sauf {@link FacesPleines}. Les quatre premiers coupés, le terrain reprend le programme d'Embeddium.
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, value = Dist.CLIENT)
@@ -73,6 +73,7 @@ public final class Rendu {
             FacesPleines.actif = pleines;
             if (Minecraft.getInstance().level != null) Minecraft.getInstance().levelRenderer.allChanged();
         }
+        Caches.actif = AffichageConfig.morceauxCaches() && AmbianceConfig.caches();
         PaletteCiel.soirPermis = ciel = AffichageConfig.cielDuSoir() && AmbianceConfig.ciel();
         ancienX = 9f;                                                    // recalcul au prochain tick
     }
@@ -127,7 +128,7 @@ public final class Rendu {
     @SubscribeEvent
     public static void commandes(RegisterClientCommandsEvent e) {
         LiteralArgumentBuilder<CommandSourceStack> c = Commands.literal("lumiere").executes(x -> dire(x.getSource()));
-        for (String quoi : new String[]{"faces", "couleurs", "vent", "eau", "ciel", "pleines", "tout"}) {
+        for (String quoi : new String[]{"faces", "couleurs", "vent", "eau", "ciel", "pleines", "caches", "tout"}) {
             LiteralArgumentBuilder<CommandSourceStack> q = Commands.literal(quoi);
             for (boolean oui : new boolean[]{true, false}) {
                 q.then(Commands.literal(oui ? "oui" : "non").executes(x -> {
@@ -142,8 +143,8 @@ public final class Rendu {
     }
 
     private static int dire(CommandSourceStack s) {
-        MutableComponent m = Component.translatableWithFallback("heralisz_utils.lumiere.etat", "Lumière : faces selon l'heure %s, couleurs franches %s, vent %s, eau vivante %s, ciel du soir %s, faces pleines à part %s.",
-                etat(faces), etat(couleurs), etat(vent), etat(eau), etat(ciel), etat(FacesPleines.actif));
+        MutableComponent m = Component.translatableWithFallback("heralisz_utils.lumiere.etat", "Lumière : faces selon l'heure %s, couleurs franches %s, vent %s, eau vivante %s, ciel du soir %s, faces pleines à part %s, ce que les murs cachent laissé de côté %s.",
+                etat(faces), etat(couleurs), etat(vent), etat(eau), etat(ciel), etat(FacesPleines.actif), etat(Caches.actif));
         if (!Terrain.pret()) m.append(" ").append(Component.translatableWithFallback("heralisz_utils.lumiere.origine", "Le terrain garde son dessin d'origine."));
         s.sendSuccess(() -> m, false);
         return 1;

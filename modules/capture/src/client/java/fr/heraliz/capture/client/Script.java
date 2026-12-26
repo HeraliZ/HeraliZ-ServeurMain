@@ -71,6 +71,8 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"comparer": "nom", "avant": ["ordre"]}} : la même image dessinée des deux façons, comparées point par point ({@link Comparer}) ;
  *     {@code {"peindre": false}} : plus rien n'est peint, il reste le travail du fil de rendu ({@link SansPeinture}) ; {@code {"acoups": "nom", "secondes": 60}} : les
  *     images trop longues et leur cause ({@link Acoups}) ; {@code {"creations": "nom", "secondes": 15}} : qui crée de la mémoire ({@link Creations}) ;
+ *     {@code {"verifier": "nom", "secondes": 4, "avant": ["caches"], "tourner": true}} : chaque image dessinée des deux façons et comparée ({@link Verifier}) ;
+ *     {@code {"caches": "nom"}} : morceaux de carte laissés de côté derrière des murs, et durée du dernier calcul ;
  *     {@code {"illimite": true}} : sans la limite d'images par seconde du profil graphique ;
  *     {@code {"envois": "nom"}} : ce qu'une image envoie à la carte graphique, et pour quoi ({@link Envois}) ; {@code {"fenetre": [960, 540]}} : taille de la
  *     fenêtre ; {@code {"legers": "nom"}} : quels objets font les faces autour du joueur, par version (noyau) ;
@@ -375,6 +377,16 @@ public final class Script {
         } else if (o.has("acoups")) {
             // le script continue pendant la mesure (faire suivre d'une course, puis d'une attente)
             Acoups.lancer(mc, o.get("acoups").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 30, s -> journal(mc, s));
+        } else if (o.has("verifier")) {
+            // le script continue pendant la comparaison (faire suivre d'une course, ou d'une attente)
+            Verifier.lancer(o.get("verifier").getAsString().replaceAll("[^a-zA-Z0-9_-]", "_"), textes(o.getAsJsonArray("avant")), o.has("secondes") ? o.get("secondes").getAsInt() : 4,
+                    o.has("tourner") && o.get("tourner").getAsBoolean(), s -> journal(mc, s));
+        } else if (o.has("caches")) {
+            try {
+                journal(mc, "caches " + o.get("caches").getAsString() + " : " + Class.forName("fr.heralisz.utils.ambiance.Caches").getMethod("etat").invoke(null));
+            } catch (ReflectiveOperationException | LinkageError ex) {
+                journal(mc, "caches : " + ex);
+            }
         } else if (o.has("envois")) {
             Envois.lancer(o.get("envois").getAsString(), s -> journal(mc, s));
         } else if (o.has("fenetre")) {

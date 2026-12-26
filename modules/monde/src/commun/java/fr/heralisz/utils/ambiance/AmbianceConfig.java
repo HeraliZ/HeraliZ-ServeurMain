@@ -12,7 +12,7 @@ public final class AmbianceConfig {
     private static final ForgeConfigSpec.BooleanValue FILTRE;
     private static final ForgeConfigSpec.BooleanValue FILANTES;
     private static final ForgeConfigSpec.BooleanValue ARBRES;
-    private static final ForgeConfigSpec.BooleanValue FACES, COULEURS, VENT, EAU, CIEL, PLEINES;
+    private static final ForgeConfigSpec.BooleanValue FACES, COULEURS, VENT, EAU, CIEL, PLEINES, CACHES;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -30,6 +30,7 @@ public final class AmbianceConfig {
         EAU = b.comment("Eau vivante : reflet du ciel, profondeur, écume au bord. En jeu : /lumiere eau oui ou non.").define("eau_vivante", true);
         CIEL = b.comment("Lever et coucher du soleil aux couleurs franches. En jeu : /lumiere ciel oui ou non.").define("ciel_du_soir", true);
         PLEINES = b.comment("Faces sans trou des arbres et des meubles dessinées avec le terrain plein : même image, moins de travail. En jeu : /lumiere pleines oui ou non.").define("faces_pleines", true);
+        CACHES = b.comment("Morceaux de carte entièrement cachés derrière des murs pleins laissés de côté : même image, moins de travail en ville. En jeu : /lumiere caches oui ou non.").define("morceaux_caches", true);
         b.pop();
         SPEC = b.build();
     }
@@ -98,7 +99,11 @@ public final class AmbianceConfig {
         return lire(PLEINES);
     }
 
-    /** Choix du joueur (/lumiere), gardé d'une partie à l'autre ; quoi : faces, couleurs, vent, eau, ciel, pleines ou tout. */
+    public static boolean caches() {
+        return lire(CACHES);
+    }
+
+    /** Choix du joueur (/lumiere), gardé d'une partie à l'autre ; quoi : faces, couleurs, vent, eau, ciel, pleines, caches ou tout. */
     public static void lumiere(String quoi, boolean oui) {
         if (quoi.equals("faces") || quoi.equals("tout")) FACES.set(oui);
         if (quoi.equals("couleurs") || quoi.equals("tout")) COULEURS.set(oui);
@@ -106,6 +111,7 @@ public final class AmbianceConfig {
         if (quoi.equals("eau") || quoi.equals("tout")) EAU.set(oui);
         if (quoi.equals("ciel") || quoi.equals("tout")) CIEL.set(oui);
         if (quoi.equals("pleines") || quoi.equals("tout")) PLEINES.set(oui);
+        if (quoi.equals("caches") || quoi.equals("tout")) CACHES.set(oui);
         SPEC.save();
     }
 }

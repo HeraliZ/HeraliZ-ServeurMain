@@ -32,7 +32,7 @@ C = {
     "render.chunk.vertex.format.ChunkVertexEncoder": "public interface ChunkVertexEncoder { public static class Vertex { public float x, y, z, u, v; public int color, light; } }",
     "render.chunk.vertex.builder.ChunkMeshBufferBuilder": "public class ChunkMeshBufferBuilder { public void push(ChunkVertexEncoder.Vertex[] vertices, Material material) {} }",
     "render.chunk.compile.buffers.ChunkModelBuilder": "public interface ChunkModelBuilder { ChunkMeshBufferBuilder getVertexBuffer(ModelQuadFacing facing); }",
-    "render.chunk.compile.pipeline.BlockRenderContext": "public class BlockRenderContext { public BlockState state() { return null; } public BlockPos pos() { return null; } public org.joml.Vector3fc origin() { return null; } }",
+    "render.chunk.compile.pipeline.BlockRenderContext": "public class BlockRenderContext { public BlockState state() { return null; } public BlockPos pos() { return null; } public net.minecraft.client.resources.model.BakedModel model() { return null; } public org.joml.Vector3fc origin() { return null; } }",
     "render.chunk.compile.pipeline.BlockRenderer": "public class BlockRenderer { public void renderModel(BlockRenderContext ctx, ChunkBuildBuffers buffers) {} private void writeGeometry(BlockRenderContext ctx, ChunkModelBuilder builder, Vec3 offset, Material material, BakedQuadView quad, "
         "int[] colors, QuadLightData light) { new ChunkMeshBufferBuilder().push(null, material); } }",
     "world.WorldSlice": "public class WorldSlice {}",
@@ -44,6 +44,18 @@ C = {
     "model.quad.properties.ModelQuadFacing": "public enum ModelQuadFacing { POS_X, POS_Y, POS_Z, NEG_X, NEG_Y, NEG_Z, UNASSIGNED }",
     "model.quad.ModelQuadView": "public interface ModelQuadView { float getX(int i); float getY(int i); float getZ(int i); float getTexU(int i); float getTexV(int i); int getLight(int i); TextureAtlasSprite getSprite(); Direction getLightFace(); "
         "int getComputedFaceNormal(); int getModFaceNormal(); boolean hasColor(); }",
+    "util.task.CancellationToken": "public interface CancellationToken {}",
+    "render.viewport.Viewport": "public final class Viewport {}",
+    "render.chunk.RenderSection": "public class RenderSection { public int getChunkX() { return 0; } public int getChunkY() { return 0; } public int getChunkZ() { return 0; } public int getFlags() { return 0; } }",
+    "render.chunk.data.BuiltSectionInfo": "public class BuiltSectionInfo {}",
+    "render.chunk.compile.ChunkBuildContext": "public class ChunkBuildContext {}",
+    "render.chunk.compile.ChunkBuildOutput": "public class ChunkBuildOutput { public final BuiltSectionInfo info = null; }",
+    "render.chunk.compile.tasks.ChunkBuilderMeshingTask": "public class ChunkBuilderMeshingTask { public ChunkBuildOutput execute(ChunkBuildContext c, CancellationToken t) { return null; } }",
+    "render.chunk.RenderSectionManager": "public class RenderSectionManager { public RenderSectionManager(net.minecraft.client.multiplayer.ClientLevel world, int renderDistance, CommandList commandList) {} "
+        "private void updateSectionInfo(RenderSection render, BuiltSectionInfo info) {} }",
+    "render.chunk.lists.VisibleChunkCollector": "public class VisibleChunkCollector { public VisibleChunkCollector(int frame) {} public void visit(RenderSection section, boolean visible) { section.getFlags(); } }",
+    "render.SodiumWorldRenderer": "public class SodiumWorldRenderer { public void scheduleTerrainUpdate() {} public void setupTerrain(net.minecraft.client.Camera camera, Viewport viewport, int frame, "
+        "boolean spectator, boolean updateChunksImmediately) {} }",
     "model.quad.BakedQuadView": "public interface BakedQuadView extends ModelQuadView { ModelQuadFacing getNormalFace(); boolean hasShade(); }",
 }
 

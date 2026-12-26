@@ -1,5 +1,6 @@
 package fr.heralisz.utils.ambiance.mixin;
 
+import fr.heralisz.utils.ambiance.Caches;
 import fr.heralisz.utils.ambiance.FacesPleines;
 import fr.heralisz.utils.ambiance.FacesTerrain;
 import me.jellysquid.mods.sodium.client.model.light.data.QuadLightData;
@@ -30,6 +31,7 @@ public abstract class FacesTerrainMixin {
     @Inject(method = "renderModel", at = @At("HEAD"), remap = false)
     private void heraliz$retenir(BlockRenderContext ctx, ChunkBuildBuffers tampons, CallbackInfo ci) {
         this.heraliz$tampons = tampons;
+        Caches.bloc(ctx.state(), ctx.model(), ctx.pos());
     }
 
     @Redirect(method = "writeGeometry", remap = false, at = @At(value = "INVOKE", remap = false,

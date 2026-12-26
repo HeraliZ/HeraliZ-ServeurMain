@@ -66,6 +66,11 @@ public final class FacesPleines {
         Block b = etat.getBlock();
         // ce que le vent balance reste avec les images trouées : seule leur passe sait plier (FacesTerrain)
         if (b instanceof LeavesBlock || b instanceof BushBlock || b instanceof Arbre && q.hasColor() || b == BlocsCouches.TOUFFE.get()) return false;
+        return sansTrou(q);
+    }
+
+    /** Le bout d'image de cette face n'a aucun trou, même vu de loin. */
+    static boolean sansTrou(BakedQuadView q) {
         TextureAtlasSprite s = q.getSprite();
         if (s == null) return false;
         Trous t = IMAGES.get(s);

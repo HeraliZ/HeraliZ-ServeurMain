@@ -53,6 +53,11 @@ public final class Comparer {
         return instant;
     }
 
+    /** Arrête l'heure des animations à cet instant ; négatif : elle avance. */
+    static void arreter(double heure) {
+        instant = heure;
+    }
+
     private static NativeImage dessiner(Minecraft mc, float partiel, List<String> interrupteurs) {
         Cacher.bascules(interrupteurs);
         mc.getMainRenderTarget().bindWrite(true);

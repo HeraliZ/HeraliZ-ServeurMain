@@ -39,7 +39,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * « deux_paliers » : les tenues des joueurs les plus proches partent d'abord ; « tableau » : à bord d'un véhicule, l'affichage d'origine de son mod
  * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant ; « pleines » : faces sans trou des arbres et des meubles laissées avec
  * les images trouées, comme avant le 26/12 (même image ; seulement avec « cacher », qui refait la carte) ;
- * « tri_corps » : faces de chaque corps triées à chaque image, comme avant le 26/12.
+ * « tri_corps » : faces de chaque corps triées à chaque image, comme avant le 26/12 ; « caches » : morceaux de carte cachés derrière
+ * des murs envoyés quand même, comme avant le 26/12 (même image).
  * « train » : la rame n'est plus dessinée (la voie reste) ; « epave », « feux » : l'épave du refuge, ses trois feux.
  * « convoi », « soldats », « armes_soldats », « vitres_convoi » (vitres pleines, sans habitacle) : morceaux d'un convoi militaire plus dessinés ; « ordre_convoi » : ses
  * véhicules dessinés après les entités au lieu d'avant le terrain (même image).
@@ -84,6 +85,7 @@ final class Cacher {
         ordre("fr.heraliz.evenements.client.ConvoiRendu", "avantTerrain", !noms.contains("ordre") && !noms.contains("ordre_convoi"));
         ordre("fr.heraliz.interfaces.client.VignetteUtile", "active", !noms.contains("interface"));
         ordre("fr.heralisz.utils.ambiance.FacesPleines", "actif", !noms.contains("pleines"));
+        ordre("fr.heralisz.utils.ambiance.Caches", "actif", !noms.contains("caches"));
         ordre("com.caracrea.client.DetailLayer", "sansTri", !noms.contains("tri_corps"));
         ordre("fr.heraliz.noyau.client.ContoursUtiles", "actifs", !noms.contains("contours"));
         ordre("fr.heraliz.noyau.client.EnvoisGroupes", "actifs", !noms.contains("foule"));

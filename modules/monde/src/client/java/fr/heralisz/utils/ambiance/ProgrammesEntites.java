@@ -51,7 +51,9 @@ public final class ProgrammesEntites {
     private static final String[] NOMS = {"rendertype_entity_solid", "rendertype_entity_cutout", "rendertype_entity_cutout_no_cull", "rendertype_entity_cutout_no_cull_z_offset",
             "rendertype_entity_smooth_cutout", "rendertype_entity_no_outline", "rendertype_entity_decal", "rendertype_entity_translucent", "rendertype_entity_translucent_cull",
             "rendertype_item_entity_translucent_cull", "rendertype_armor_cutout_no_cull", "rendertype_solid", "rendertype_cutout", "rendertype_cutout_mipped",
-            "rendertype_translucent", "particle", "heralisz_utils:train"};
+            "rendertype_translucent", "particle", "heralisz_utils:train",
+            // soldats et véhicules d'événement : leurs programmes déclarent eux-mêmes les deux réglages (module evenements)
+            "heraliz_evenements:vehicule", "heraliz_evenements:vehicule_opaque"};
     private static final int[] PROGRAMMES = new int[NOMS.length], PLACE_COTES = new int[NOMS.length], PLACE_COULEUR = new int[NOMS.length];
     private static ShaderInstance temoin;
     private static int version, ajoutes;
