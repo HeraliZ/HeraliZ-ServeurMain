@@ -46,6 +46,22 @@
 	#demi-tour vers le debut du chemin, ni a travers une cloture ou un plancher), et la poursuite en ligne droite tient
 	#compte de la largeur du corps (plus de zombie qui pousse contre un coin). false : comme avant.
 	chemins_precis = false
+	#26/12 : le chemin fait le tour des objets que Minecraft prend pour du vide (bancs, tables, barricades, conteneurs, epaves),
+	#et le zombie saute les marches de couches de 0,625 a 0,875 bloc au lieu de rester contre la pente. false : comme avant.
+	terrain_precis = false
+	#26/12 : une recherche de chemin ne relit plus les 26 cases autour de chaque case (feu, cactus, bord de l'eau), la moitie de
+	#son temps. Un zombie n'entre toujours ni dans le feu ni dans un cactus, mais peut passer a cote. false : comme avant.
+	chemins_legers = false
+	#26/12 : deux zombies coinces de front dans une porte se cedent le passage. false : comme avant.
+	ceder_passage = false
+	#26/12 : quand un chemin n'atteint pas sa cible, une recherche tant de fois plus large (Minecraft : 1.0), au plus une tous
+	#les 5 ticks sur tout le serveur, dans le meme budget de temps ; son chemin sert a toute la horde. 0 : jamais (comme avant).
+	#Range: 0.0 ~ 8.0
+	recherche_large = 0.0
+	#26/12 : vitesse dans l'eau (Minecraft : 1.0 ; mesure : 0,35 bloc par seconde pour un marcheur, contre 1,9 sur le sable).
+	#Lu a l'arrivee de chaque zombie.
+	#Range: 0.1 ~ 5.0
+	nage = 1.0
 	#Niveaux d'IA selon le joueur le plus proche (blocs) : proche (IA complete), moyen, loin, puis endormi au-dela de lod_sommeil.
 	#Range: 4 ~ 128
 	lod_proche = 16

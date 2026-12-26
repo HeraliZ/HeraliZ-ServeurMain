@@ -110,6 +110,27 @@ final class EssaiZombies {
         int mesuresC, prochesC;
     }
 
+    /** Corrections du 26/12 allumées ({@code /bots zombies corrections}) ; null : réglages du serveur tels quels, noms sans suffixe. */
+    @Nullable
+    private static Boolean corrections;
+    /** Trou déjà creusé (hauteur du fond) ou base déjà posée (NaN) à ce lieu : le même lieu est joué avant et après. */
+    private static final Map<String, Double> DECORS = new java.util.HashMap<>();
+
+    /** Allume ou éteint d'un coup toutes les corrections de déplacement, pour comparer avant et après dans la même partie. */
+    static void corriger(boolean oui) {
+        corrections = oui;
+        ZombiesConfig.CHEMINS_PRECIS.set(oui);
+        ZombiesConfig.TERRAIN_PRECIS.set(oui);
+        ZombiesConfig.CHEMINS_LEGERS.set(oui);
+        ZombiesConfig.CEDER.set(oui);
+        ZombiesConfig.RECHERCHE_LARGE.set(oui ? 3.0 : 0.0);
+        note("corrections " + (oui ? "allumées" : "éteintes"));
+    }
+
+    private static String nom() {
+        return lieu.nom + (corrections == null ? "" : corrections ? "_apres" : "_avant");
+    }
+
     /** Un chemin calculé commence sous les pieds du zombie, un chemin copié sur un voisin commence ailleurs, une ligne droite n'a qu'un point. */
     private static final String[] SORTES = {"calcule", "copie", "droit"};
     /** Par sorte : reçus et jugés, puis ceux après lesquels le zombie s'est éloigné d'un pas ou plus en {@value #APRES} ticks ; copies qui commençaient derrière lui. */
@@ -333,7 +354,9 @@ final class EssaiZombies {
             }
             note(lieu.nom + " : " + n + " porte(s) " + lieu.portes);
         }
-        if (lieu.trou > 0) {
+        if (lieu.trou > 0 && DECORS.containsKey(lieu.nom)) {
+            place = new Vec3(place.x, DECORS.get(lieu.nom), place.z);
+        } else if (lieu.trou > 0) {
             int sol = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ());
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
@@ -342,8 +365,9 @@ final class EssaiZombies {
                 }
             }
             place = new Vec3(place.x, sol - lieu.trou, place.z);
+            DECORS.put(lieu.nom, place.y);
         }
-        if (lieu.base) {
+        if (lieu.base && DECORS.putIfAbsent(lieu.nom, Double.NaN) == null) {
             // la base est posée huit blocs devant le regard du bot (Bots.construire) : il recule d'autant
             j.absMoveTo(place.x, place.y, place.z - 8, 0, 0);
             boolean ok = false;
@@ -570,7 +594,7 @@ final class EssaiZombies {
     private static void detail(Suivi s, ZombieSurvie z, String quoi, float pas) {
         s.details++;
         JsonObject o = new JsonObject();
-        o.addProperty("lieu", lieu.nom);
+        o.addProperty("lieu", nom());
         o.addProperty("quoi", quoi);
         o.addProperty("phase", etat == Etat.COURSE ? "course" : "immobile");
         o.addProperty("t", t);
@@ -653,7 +677,7 @@ final class EssaiZombies {
 
     private static void finir() {
         JsonObject o = new JsonObject();
-        o.addProperty("lieu", lieu.nom);
+        o.addProperty("lieu", nom());
         o.addProperty("atteignable", atteignable);
         int n = SUIVIS.size(), arrives = 0, seuls = 0, bloque = 0, rond = 0, coinces = 0, demi = 0, chutes = 0, pertes = 0, jamais = 0, coups = 0, bC = 0, rC = 0, garde = 0, proches = 0, mesures = 0;
         double retard = 0, temps = 0;
@@ -720,6 +744,10 @@ final class EssaiZombies {
         String[] noms = {"calcules", "partages", "refuses", "directs", "refuses_temps", "gardes"};
         for (int i = 0; i < noms.length; i++) o.addProperty(noms[i], c[i] - comptesAvant[i]);
         o.addProperty("pire_tick_ms", Math.round(c[6] / 10_000.0) / 100.0);
+        o.addProperty("chemins_ms", Math.round((c[8] - comptesAvant[8]) / 1.0E6));
+        o.addProperty("larges", c[9] - comptesAvant[9]);
+        o.addProperty("larges_trouves", c[10] - comptesAvant[10]);
+        o.addProperty("larges_partages", c[11] - comptesAvant[11]);
         for (int i = 0; i < 3; i++) {
             o.addProperty("chemins_" + SORTES[i], RECUS[i]);
             o.addProperty("recule_apres_" + SORTES[i], RECULS[i]);
@@ -735,12 +763,12 @@ final class EssaiZombies {
         tout.add("joueur", tj);
         tout.add("suivis", z);
         JsonArray det = new JsonArray();
-        for (var d : DETAILS) if (d.getAsJsonObject().get("lieu").getAsString().equals(lieu.nom)) det.add(d);
+        for (var d : DETAILS) if (d.getAsJsonObject().get("lieu").getAsString().equals(nom())) det.add(d);
         tout.add("details", det);
         try {
             java.nio.file.Path f = srv.getServerDirectory().toPath().resolve("diag/essai_zombies");
             Files.createDirectories(f);
-            Files.writeString(f.resolve(lieu.nom + ".json"), GSON.toJson(tout), StandardCharsets.UTF_8);
+            Files.writeString(f.resolve(nom() + ".json"), GSON.toJson(tout), StandardCharsets.UTF_8);
         } catch (java.io.IOException ex) {
             note("RATÉ : trajets de " + lieu.nom + " pas écrits (" + ex + ")");
         }

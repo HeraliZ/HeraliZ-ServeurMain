@@ -101,7 +101,20 @@ public final class CheminsZombies {
         if (tick % 40 == 0) {
             CACHE.values().removeIf(en -> tick - en.tick > 20);
             CACHE_CIBLE.values().removeIf(en -> tick - en.tick > CIBLE_TICKS);
+            LARGES.values().removeIf(l -> tick - l.tick > LARGE_ECHEC);
         }
+    }
+
+    /**
+     * Budget épuisé : ce zombie peut-il garder le chemin qu'il suit ? 26/12 : seulement s'il mène à peu près là où il veut aller (trois
+     * blocs). Avant, une attaque qui commençait recevait le chemin de sa promenade, et le zombie partait à l'opposé jusqu'au bout.
+     */
+    public static boolean encoreUtile(Path p, Set<BlockPos> cibles) {
+        if (p == null || p.isDone()) return false;
+        if (!ZombiesConfig.CHEMINS_PRECIS.get()) return true;
+        BlockPos b = p.getTarget();
+        for (BlockPos c : cibles) if (b.distSqr(c) <= 9) return true;
+        return false;
     }
 
     /** Reste-t-il de quoi calculer un chemin ce tick (nombre et temps) ? */
@@ -207,7 +220,10 @@ public final class CheminsZombies {
      * obstacle) ; il calculera le sien.
      */
     private static Path rejoindre(Mob mob, Path p) {
-        if (!ZombiesConfig.CHEMINS_PRECIS.get()) return copie(p);
+        return ZombiesConfig.CHEMINS_PRECIS.get() ? prendre(mob, p) : copie(p);
+    }
+
+    private static Path prendre(Mob mob, Path p) {
         if (!mob.onGround() || mob.isInWaterOrBubble()) return null;
         int essais = 0;
         for (int i = p.getNodeCount() - 1; i >= 0 && essais < ESSAIS_REJOINDRE; i--) {
@@ -257,8 +273,55 @@ public final class CheminsZombies {
         return s.getCollisionShape(lv, p).isEmpty() && s.getFluidState().isEmpty();
     }
 
+    // ------------------------------------------------------------------ recherche plus large (26/12)
+    /** Par créature visée : où elle était à la dernière recherche large, quand, et le chemin trouvé (null : vraiment hors d'atteinte). */
+    private record Large(Path chemin, int tick, double x, double y, double z) {
+    }
+
+    private static final Int2ObjectOpenHashMap<Large> LARGES = new Int2ObjectOpenHashMap<>();
+    /** Un chemin large sert 5 s à toute la horde ; un échec n'est pas refait avant 10 s ; une recherche large au plus tous les 5 ticks. */
+    private static final int LARGE_BON = 100, LARGE_ECHEC = 200, LARGE_ECART = 5;
+    private static int derniereLarge;
+    private static boolean largeEnCours;
+    private static long larges, largesTrouves, largesPartages;
+
+    /**
+     * Le chemin de ce zombie n'atteint pas sa cible : recherche trop courte (joueur au fond d'une maison : le chemin le plus « proche »
+     * menait dehors, contre le mur de sa chambre) ou cible vraiment hors d'atteinte (toit). Une seule recherche large répond pour toute
+     * la horde : son chemin est gardé, et chaque zombie le prend au point qu'il peut rejoindre ({@link #rejoindre}). null : garder l'autre.
+     */
+    static Path large(Mob mob, net.minecraft.world.entity.Entity e, java.util.function.Supplier<Path> chercher) {
+        Large l = LARGES.get(e.getId());
+        boolean memePlace = l != null && e.distanceToSqr(l.x, l.y, l.z) <= 4;
+        if (memePlace && l.chemin != null && tick - l.tick <= LARGE_BON) {
+            Path p = prendre(mob, l.chemin);
+            if (p != null) {
+                largesPartages++;
+                return p;
+            }
+        }
+        if (memePlace && l.chemin == null && tick - l.tick <= LARGE_ECHEC || tick - derniereLarge < LARGE_ECART && tick >= derniereLarge || !peutCalculer()) return null;
+        derniereLarge = tick;
+        larges++;
+        restant--;
+        debutCalcul = System.nanoTime();
+        largeEnCours = true;
+        Path p;
+        try {
+            p = chercher.get();
+        } finally {
+            largeEnCours = false;
+        }
+        boolean bon = p != null && p.canReach();
+        LARGES.put(e.getId(), new Large(bon ? p : null, tick, e.getX(), e.getY(), e.getZ()));
+        if (!bon) return null;
+        largesTrouves++;
+        return copie(p);
+    }
+
     /** null : laisser Minecraft calculer ; {@link #REFUS} : rien ce tick ; sinon le chemin repris d'un autre zombie. */
     public static Path avant(Mob mob, Set<BlockPos> cibles) {
+        if (largeEnCours) return null;   // recherche large : toujours calculée, déjà comptée
         LivingEntity c = cible(mob, cibles);
         if (c != null && ligneLibre(mob, c)) {
             directs++;
@@ -318,7 +381,9 @@ public final class CheminsZombies {
 
     /** Un calcul plus long que ça (3 ms) est regardé de près : 560 cases au plus en prennent bien moins. */
     private static final long LONG_NS = 3_000_000L;
-    private static long plusLongNs, pausesNs, prochaineLigneMs;
+    private static long plusLongNs, froidNs, pausesNs, prochaineLigneMs;
+    /** Les premiers calculs après le démarrage : Java les lit encore ligne à ligne (39,7 ms pour le tout premier, 26/12) ; comptés à part. */
+    private static final int FROID = 300;
     private static String plusLong = "aucun";
 
     /**
@@ -330,6 +395,10 @@ public final class CheminsZombies {
         long pause = Math.min(ns, pauseNs(ns));
         pausesNs += pause;
         long vrai = ns - pause;
+        if (calcules <= FROID) {
+            froidNs = Math.max(froidNs, vrai);
+            return vrai;
+        }
         if (vrai > plusLongNs) {
             plusLongNs = vrai;
             BlockPos b = cibles.isEmpty() ? BlockPos.ZERO : cibles.iterator().next();
@@ -355,9 +424,9 @@ public final class CheminsZombies {
         return pris * 1_000_000L;
     }
 
-    /** Le plus long calcul isolé depuis le démarrage, sans les pauses de Java, et le total de ces pauses (ms) ({@code /zombies stats}). */
+    /** Le plus long calcul isolé une fois Java échauffé, le plus long des premiers, sans les pauses de Java, et le total de ces pauses (ms) ({@code /zombies stats}). */
     static String plusLong() {
-        return plusLong + String.format(java.util.Locale.ROOT, " ; pauses de Java tombees dans des calculs : %.0f ms en tout", pausesNs / 1.0E6);
+        return plusLong + String.format(java.util.Locale.ROOT, " ; dans les %d premiers apres le demarrage : %.1f ms ; pauses de Java tombees dans des calculs : %.0f ms en tout", FROID, froidNs / 1.0E6, pausesNs / 1.0E6);
     }
 
     private static Path copie(Path p) {
@@ -369,9 +438,10 @@ public final class CheminsZombies {
     /**
      * Compteurs depuis le démarrage : {calculés, repris d'un autre, refusés faute de budget, tout droit, refusés faute de
      * temps, gardés (cible loin ou hors d'atteinte), pire temps de calcul sur un tick de la dernière minute (ns), chemins de
-     * voisins que rien ne permettait de rejoindre, temps de calcul depuis le démarrage (ns)}.
+     * voisins que rien ne permettait de rejoindre, temps de calcul depuis le démarrage (ns), recherches larges,
+     * celles qui ont abouti, et zombies servis par le chemin large d'un autre}.
      */
     public static long[] compteurs() {
-        return new long[]{calcules, partages, refuses, directs, refusesTemps, gardes, Math.max(pireNs, pireMinuteNs), pasRejoints, nsTout};
+        return new long[]{calcules, partages, refuses, directs, refusesTemps, gardes, Math.max(pireNs, pireMinuteNs), pasRejoints, nsTout, larges, largesTrouves, largesPartages};
     }
 }

@@ -20,7 +20,8 @@ public final class ZombiesConfig {
     public static final ForgeConfigSpec.DoubleValue IA_CHEMINS;
     // budget et partage des chemins (voir CheminsZombies), niveaux d'IA selon la distance (IaZombies)
     public static final ForgeConfigSpec.IntValue CHEMINS_BUDGET, LOD_PROCHE, LOD_MOYEN, LOD_SOMMEIL;
-    public static final ForgeConfigSpec.BooleanValue CHEMINS_PARTAGE, CHEMINS_PRECIS;
+    public static final ForgeConfigSpec.BooleanValue CHEMINS_PARTAGE, CHEMINS_PRECIS, TERRAIN_PRECIS, CHEMINS_LEGERS, CEDER;
+    public static final ForgeConfigSpec.DoubleValue RECHERCHE_LARGE, NAGE;
     public static final ForgeConfigSpec.DoubleValue CHEMINS_BUDGET_MS;
     // chemin gardé vers une cible loin ou hors d'atteinte (voir NavigationZombie), Zombie Awareness (SensAwareness)
     public static final ForgeConfigSpec.IntValue CHEMIN_PRES, ATTENTE_MOYEN, ATTENTE_LOIN, ATTENTE_BLOQUE;
@@ -99,6 +100,18 @@ public final class ZombiesConfig {
                         "de demi-tour vers le debut du chemin, ni a travers une cloture ou un plancher), et la poursuite en ligne droite",
                         "tient compte de la largeur du corps (plus de zombie qui pousse contre un coin). false : comme avant.")
                 .define("chemins_precis", false);
+        TERRAIN_PRECIS = b.comment("26/12 : le chemin fait le tour des objets que Minecraft prend pour du vide (bancs, tables, barricades, conteneurs, epaves),",
+                        "et le zombie saute les marches de couches de 0,625 a 0,875 bloc au lieu de rester contre la pente. false : comme avant.")
+                .define("terrain_precis", false);
+        CHEMINS_LEGERS = b.comment("26/12 : une recherche de chemin ne relit plus les 26 cases autour de chaque case (feu, cactus, bord de l'eau), la moitie",
+                        "de son temps. Un zombie n'entre toujours ni dans le feu ni dans un cactus, mais peut passer a cote. false : comme avant.")
+                .define("chemins_legers", false);
+        CEDER = b.comment("26/12 : deux zombies coinces de front dans une porte se cedent le passage. false : comme avant.").define("ceder_passage", false);
+        RECHERCHE_LARGE = b.comment("26/12 : quand un chemin n'atteint pas sa cible, une recherche tant de fois plus large (Minecraft : 1.0), au plus une tous",
+                        "les 5 ticks sur tout le serveur, dans le meme budget de temps ; son chemin sert a toute la horde. 0 : jamais (comme avant).")
+                .defineInRange("recherche_large", 0.0, 0.0, 8.0);
+        NAGE = b.comment("26/12 : vitesse dans l'eau (Minecraft : 1.0 ; mesure : 0,35 bloc par seconde pour un marcheur, contre 1,9 sur le sable).",
+                        "Lu a l'arrivee de chaque zombie.").defineInRange("nage", 1.0, 0.1, 5.0);
         LOD_PROCHE = b.comment("Niveaux d'IA selon le joueur le plus proche : jusqu'à lod_proche blocs, IA complète (objectifs revus tous les",
                         "3 ticks comme Minecraft, chemins complets) ; jusqu'à lod_moyen, ia_chemins ; jusqu'à lod_sommeil,",
                         "objectifs tous les 20 ticks et chemins quatre fois plus courts ; au-delà, endormi (objectifs toutes les 2 s, plus de",

@@ -322,7 +322,8 @@ public final class Peuplement {
             // derrière et sur les côtés (60° à 300° du regard) de préférence ; sinon n'importe où
             double a = rnd.nextDouble() < horsVue ? cap + Math.toRadians(60 + rnd.nextDouble() * 240) : rnd.nextDouble() * Math.PI * 2;
             double dist = dMin + rnd.nextDouble() * (dMax - dMin);
-            if (!Double.isNaN(capMarche) && rnd.nextDouble() < ZombiesConfig.PEUPLEMENT_DEVANT.get()) {
+            boolean devant = !Double.isNaN(capMarche) && rnd.nextDouble() < ZombiesConfig.PEUPLEMENT_DEVANT.get();
+            if (devant) {
                 double loin = Math.min(dMax, Math.max(dMin, ZombiesConfig.DEVANT_MIN.get()));
                 a = capMarche + Math.toRadians((rnd.nextDouble() - 0.5) * 80);
                 dist = loin + rnd.nextDouble() * (dMax - loin);
@@ -330,6 +331,9 @@ public final class Peuplement {
             int bx = Mth.floor(p.getX() + Math.cos(a) * dist), bz = Mth.floor(p.getZ() + Math.sin(a) * dist);
             if (proche(bx + 0.5, bz + 0.5, tous, dj2)) continue;
             if (pres(bx + 0.5, bz + 0.5, ZombiesConfig.EXTRACTION_VIDE.get())) continue;
+            // devant un joueur qui marche vers une extraction ouverte : aussi rare que lorsqu'il y est (le tirage de chaque joueur ne
+            // regarde que sa propre place, encore loin)
+            if (devant && pres(bx + 0.5, bz + 0.5, ZombiesConfig.EXTRACTION_RAYON.get()) && rnd.nextDouble() >= ZombiesConfig.EXTRACTION_FACTEUR.get()) continue;
             long cle = ReservesZombies.cle(bx + 0.5, bz + 0.5);
             if (ReservesZombies.disponible(cle, now) <= 0) {
                 refusReserve++;

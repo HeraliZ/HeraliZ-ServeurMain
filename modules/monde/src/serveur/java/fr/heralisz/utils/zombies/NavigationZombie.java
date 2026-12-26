@@ -3,10 +3,15 @@ package fr.heralisz.utils.zombies;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Set;
 
 /**
  * Navigation des zombies HeraliZ (serveur, {@link ZombieSurvieServeur} ; 01/11, « pathfinding des zombies ultra opti »).
@@ -25,6 +30,11 @@ import org.jetbrains.annotations.Nullable;
  * Entre deux calculs, le zombie suit son chemin (vers l'endroit où était sa cible) et l'attaque de Minecraft le croit en
  * route. Nouvelle cible, chemin fini, rompu ou remplacé (promenade, bruit, Zombie Awareness) : calcul tout de suite, comme
  * avant. Réglages : {@code heraliz_zombies-server.toml} ; {@code ia_allegee = false} : comme Minecraft.
+ * <p>
+ * 26/12 (essai du comportement sur la nouvelle île) : le terrain est lu par {@link EvaluateurZombie} (meubles, couches), le zombie saute
+ * les marches de couches trop hautes pour son pas ({@link #getGroundY}), une cible jugée hors d'atteinte a droit de temps en temps à
+ * une recherche plus large, partagée par toute la horde ({@link CheminsZombies#large}), et deux zombies coincés de front dans une porte
+ * se cèdent le passage ({@link #ceder}).
  */
 final class NavigationZombie extends GroundPathNavigation {
     /** Au-delà, la cible est « loin » (blocs). */
@@ -41,6 +51,89 @@ final class NavigationZombie extends GroundPathNavigation {
 
     NavigationZombie(Mob mob, Level level) {
         super(mob, level);
+    }
+
+    @Override
+    protected PathFinder createPathFinder(int noeuds) {
+        nodeEvaluator = new EvaluateurZombie();
+        nodeEvaluator.setCanPassDoors(true);
+        return new PathFinder(nodeEvaluator, noeuds);
+    }
+
+    /** Hauteur visée au prochain point : la couche posée dans la case compte, sinon le zombie ne saute pas une marche de 0,625 à 0,875. */
+    @Override
+    protected double getGroundY(Vec3 v) {
+        double y = super.getGroundY(v);
+        return ZombiesConfig.TERRAIN_PRECIS.get() ? Math.max(y, EvaluateurZombie.sol(level, BlockPos.containing(v))) : y;
+    }
+
+    /** Chemin vers une créature ; s'il n'y arrive pas, celui d'une recherche plus large ({@link CheminsZombies#large}). */
+    @Override
+    @Nullable
+    public Path createPath(Entity e, int precision) {
+        Path p = super.createPath(e, precision);
+        // arrivé assez près pour frapper (joueur collé à un meuble) : rien à chercher de plus
+        if (p == null || p.canReach() || p.getDistToTarget() <= 2.0F || ZombiesConfig.RECHERCHE_LARGE.get() <= 0) return p;
+        Path q = CheminsZombies.large(mob, e, () -> chercherLoin(p.getTarget(), precision));
+        return q != null ? q : p;
+    }
+
+    /** La même recherche avec plus de cases et une marche plus longue (Minecraft : jamais plus loin que la portée de suivi, 35 pas). */
+    @Nullable
+    private Path chercherLoin(BlockPos but, int precision) {
+        Path avant = path;
+        float taille = multiplicateur, large = ZombiesConfig.RECHERCHE_LARGE.get().floatValue();
+        super.setMaxVisitedNodesMultiplier(large);
+        path = null;   // sinon Minecraft rend le chemin en cours vers la même case
+        try {
+            return createPath(Set.of(but), 16, true, precision, (float) mob.getAttributeValue(Attributes.FOLLOW_RANGE) * 1.7F);
+        } finally {
+            path = avant;
+            super.setMaxVisitedNodesMultiplier(taille);
+        }
+    }
+
+    // ------------------------------------------------------------------ portes
+    /** Ticks passés contre un mur sans avancer, et ticks pendant lesquels ce zombie laisse passer l'autre. */
+    private int contre, cede;
+    private double px, pz;
+
+    @Override
+    public void tick() {
+        if (ZombiesConfig.CEDER.get() && ceder()) return;
+        super.tick();
+    }
+
+    /**
+     * Deux zombies de front dans un passage d'un bloc : chacun pousse, aucun ne passe (essai du 26/12 : 19 s devant la même porte). Au
+     * bout d'une demi-seconde sans avancer, celui qui est le plus loin du prochain point s'arrête un instant et laisse passer l'autre.
+     * Vrai : il attend ce tick. La recherche du voisin n'a lieu que pour un zombie arrêté contre un mur.
+     */
+    private boolean ceder() {
+        if (cede > 0) {
+            cede--;
+            return true;
+        }
+        double dx = mob.getX() - px, dz = mob.getZ() - pz;
+        px = mob.getX();
+        pz = mob.getZ();
+        if (!mob.horizontalCollision || isDone() || dx * dx + dz * dz > 0.03 * 0.03) {
+            contre = Math.max(0, contre - 2);
+            return false;
+        }
+        if (++contre < 10) return false;
+        contre = 0;
+        Vec3 n = Vec3.atBottomCenterOf(path.getNextNodePos());
+        double ici = mob.distanceToSqr(n.x, mob.getY(), n.z);
+        for (ZombieSurvie z : level.getEntitiesOfClass(ZombieSurvie.class, mob.getBoundingBox().inflate(0.35, 0.2, 0.35))) {
+            if (z == mob || !z.isAlive() || z.getNavigation().isDone()) continue;
+            double la = z.distanceToSqr(n.x, z.getY(), n.z);
+            if (la < ici || la == ici && z.getId() < mob.getId()) {
+                cede = 12 + mob.getRandom().nextInt(10);
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

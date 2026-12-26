@@ -5,7 +5,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.heralisz.utils.zombies.CheminsZombies;
 import fr.heralisz.utils.zombies.ZombieSurvie;
-import fr.heralisz.utils.zombies.ZombiesConfig;
 import fr.heralisz.utils.zombies.ZombiesSurvie;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,7 +44,8 @@ import java.util.Map;
  * Ce qu'ils coûtent : {@code /bots zombies cout [observateur]}, {@code config/heraliz_banc/cout_zombies.json} : les mêmes bots
  * avancent lentement, et à chaque palier le nombre voulu de zombies, tous éveillés et une cible en vue, est posé autour d'eux ; durée
  * de chaque tick (moyenne, 95 %, pire), calculs de chemin et temps qu'ils prennent. Un palier peut aussi taper une commande de
- * console (soldats de la plateforme) et choisir {@code chemins_precis} : avant et après se comparent dans la même partie.
+ * console (soldats de la plateforme) et allumer ou éteindre les corrections ({@link EssaiZombies#corriger}) : avant et après se
+ * comparent dans la même partie.
  */
 final class MarcheZombies {
     private MarcheZombies() {
@@ -74,6 +74,10 @@ final class MarcheZombies {
         Boolean precis;
         /** Profil du serveur (diag/profil-….txt) pendant la mesure. */
         boolean profil;
+        /** Après la commande : ce groupe va là ({@code vers}, à la hauteur {@code y}) ; l'événement refuse de partir si un joueur y est déjà. */
+        String groupe = "";
+        double[][] vers;
+        double y;
     }
 
     private static final class Fichier {
@@ -341,9 +345,17 @@ final class MarcheZombies {
         Palier p = paliers.get(palier);
         int avant = p.attente * 20;
         if (tp == 0) {
-            if (p.precis != null) ZombiesConfig.CHEMINS_PRECIS.set(p.precis);
+            if (p.precis != null) EssaiZombies.corriger(p.precis);
             if (!p.commande.isBlank()) console(p.commande);
             for (int i = 0, essais = 0; i < p.zombies && essais < p.zombies * 12; essais++) if (poser(lv, essais)) i++;
+        }
+        if (tp == 40 && p.vers != null) {
+            for (Suivi s : SUIVIS) {
+                if (!s.g.nom.equals(p.groupe)) continue;
+                s.g.points = p.vers;
+                s.avance = 0;
+                for (double[] h : s.hauteurs) h[0] = p.y;
+            }
         }
         // tous une cible : celle qu'ils ont perdue leur est rendue (le pire cas, mille zombies qui poursuivent)
         if (tp % 20 == 10) {
@@ -378,6 +390,7 @@ final class MarcheZombies {
         String[] noms = {"calcules", "partages", "refuses", "directs", "refuses_temps", "gardes"};
         for (int i = 0; i < noms.length; i++) o.addProperty(noms[i] + "_par_tick", r2((double) (c[i] - comptes[i]) / n));
         o.addProperty("pas_rejoints_par_tick", r2((double) (c[7] - comptes[7]) / n));
+        o.addProperty("larges_par_tick", r2((double) (c[9] - comptes[9]) / n));
         note("COUT " + GSON.toJson(o));
         note("RÉUSSI : palier " + p.nom + " : " + o.get("ms_moyenne") + " ms par tick (95 % " + o.get("ms_95") + ", pire " + o.get("ms_pire") + "), dont chemins " + o.get("chemins_ms_par_tick") + " ; "
                 + o.get("eveilles_moyenne") + " zombies éveillés, " + o.get("calcules_par_tick") + " calculs par tick, " + o.get("directs_par_tick") + " en ligne droite, " + o.get("partages_par_tick") + " partagés");

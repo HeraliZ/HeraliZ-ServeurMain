@@ -350,6 +350,10 @@ public final class Bots {
                         .then(Commands.literal("cout").executes(x -> MarcheZombies.lancer(x.getSource().getServer(), "", "cout_zombies") ? 1 : 0)
                                 .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> MarcheZombies.lancer(x.getSource().getServer(),
                                         StringArgumentType.getString(x, "observateur"), "cout_zombies") ? 1 : 0)))
+                        .then(Commands.literal("corrections").then(Commands.argument("oui", BoolArgumentType.bool()).executes(x -> {
+                            EssaiZombies.corriger(BoolArgumentType.getBool(x, "oui"));
+                            return 1;
+                        })))
                         .then(Commands.literal("jouer").then(Commands.argument("lieu", StringArgumentType.word())
                                 .executes(x -> EssaiZombies.jouer(x.getSource().getServer(), StringArgumentType.getString(x, "lieu"), "") ? 1 : 0)
                                 .then(Commands.argument("observateur", StringArgumentType.word()).executes(x -> EssaiZombies.jouer(x.getSource().getServer(),

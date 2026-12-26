@@ -40,7 +40,8 @@ public abstract class CheminsZombiesMixin {
         Path p = CheminsZombies.avant(this.mob, cibles);
         // pas de calcul ce tick : le zombie garde le chemin qu'il suit (01/11 ; avant : null, il s'arrêtait net jusqu'au
         // prochain essai de son objectif)
-        if (p == CheminsZombies.REFUS) cir.setReturnValue(this.path != null && !this.path.isDone() ? this.path : null);
+        // 26/12 : seulement s'il mène là où il veut aller (CheminsZombies.encoreUtile)
+        if (p == CheminsZombies.REFUS) cir.setReturnValue(CheminsZombies.encoreUtile(this.path, cibles) ? this.path : null);
         else if (p != null) cir.setReturnValue(p);
     }
 

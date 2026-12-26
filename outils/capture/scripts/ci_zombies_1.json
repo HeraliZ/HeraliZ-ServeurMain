@@ -260,7 +260,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "rue_bellerive_3_trente_secondes"
@@ -274,7 +274,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -305,7 +305,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "place_mirage_3_trente_secondes"
@@ -319,7 +319,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -350,7 +350,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "cloture_3_trente_secondes"
@@ -364,7 +364,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -395,7 +395,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "maison_rdc_3_trente_secondes"
@@ -409,7 +409,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -440,7 +440,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "maison_fermee_3_trente_secondes"
@@ -454,7 +454,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -485,7 +485,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "maison_etage_3_trente_secondes"
@@ -499,7 +499,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -530,7 +530,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "immeuble_etage_3_trente_secondes"
@@ -544,7 +544,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -575,7 +575,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "supermarche_3_trente_secondes"
@@ -589,7 +589,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -620,7 +620,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "foret_fourres_3_trente_secondes"
@@ -634,7 +634,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -665,7 +665,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "pente_3_trente_secondes"
@@ -679,7 +679,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -710,7 +710,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "plage_3_trente_secondes"
@@ -724,7 +724,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -755,7 +755,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "pont_3_trente_secondes"
@@ -769,7 +769,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -800,7 +800,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "toit_3_trente_secondes"
@@ -814,7 +814,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -845,7 +845,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "trou_3_trente_secondes"
@@ -859,7 +859,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
@@ -890,7 +890,7 @@
   },
   {
    "attendre_niveau": 3,
-   "max": 900
+   "max": 1500
   },
   {
    "capture": "base_3_trente_secondes"
@@ -904,7 +904,7 @@
   },
   {
    "attendre_niveau": 5,
-   "max": 700
+   "max": 900
   },
   {
    "attendre": 10
