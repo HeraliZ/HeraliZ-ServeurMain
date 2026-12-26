@@ -588,6 +588,7 @@ def banc(a):
     (d / "logs").mkdir(exist_ok=True)
     gc_log = d / "logs" / "gc_banc.log"
     gc_log.unlink(missing_ok=True)
+    arrets_log(gc_log).unlink(missing_ok=True)
     tas = int(a.memoire) if str(a.memoire).isdigit() else memoire_auto()
     bots = max(1, min(200, a.bots))
     tuto = a.tuto if a.tuto >= 0 else (round(bots * 0.10) if bots >= 10 else 0)
@@ -634,6 +635,7 @@ def banc(a):
             info["tas_mo"] = tas
         opts = ["-Xms%dM" % tas, "-Xmx%dM" % tas] + AIKAR + [
             "-Xlog:gc:file=%s:timemillis,uptime:filecount=0" % gc_log.relative_to(d).as_posix(),
+            "-Xlog:safepoint:file=%s:timemillis,uptime:filecount=0" % arrets_log(gc_log).relative_to(d).as_posix(),
             "-Dheraliz.essai.sansAuthme=true", "-Dfile.encoding=UTF-8"]
         env = environnement(a.java)
         env["JDK_JAVA_OPTIONS"] = " ".join(opts)
@@ -782,8 +784,9 @@ def banc(a):
 RX_RETARD = re.compile(r"Can't keep up! Is the server overloaded\? Running (\d+)ms or (\d+) ticks behind")
 RX_ERREUR = re.compile(r"[/ ](ERROR|FATAL)\]")
 RX_EXCEPTION = re.compile(r"((?:[a-zA-Z_$][\w$]*\.)+[A-Z][\w$]*(?:Exception|Error))(?::\s*(.*))?")
-# -Xlog:gc:...:timemillis,uptime → « [1730479808123ms][12.345s] GC(5) Pause Young (Normal) ... 12.345ms »
-RX_PAUSE = re.compile(r"^\[(\d+)ms\]\[[\d.,]+s\].*Pause (\w+).*?([\d.,]+)ms\s*$")
+# -Xlog:gc:...:timemillis,uptime → « [12.345s][1730479808123ms] GC(5) Pause Young (Normal) ... 12.345ms » (Java écrit toujours
+# la durée de marche d'abord, quel que soit l'ordre demandé : l'autre ordre, attendu ici jusqu'au 26/12, ne trouvait rien)
+RX_PAUSE = re.compile(r"^(?:\[[\d.,]+s\])?\[(\d+)ms\](?:\[[\d.,]+s\])?.*Pause (\w+).*?([\d.,]+)ms\s*$")
 
 
 def journal(lignes):
@@ -828,6 +831,41 @@ def gc_pauses(fichier, debut_ms=None, fin_ms=None):
             if (debut_ms is None or t >= debut_ms) and (fin_ms is None or t <= fin_ms):
                 pauses.append((t, m.group(2), float(m.group(3).replace(",", "."))))
     return pauses
+
+
+def arrets_log(gc_log):
+    """Journal des arrêts de Java (26/12) : tous les moments où la machine Java fige le serveur, ramasse-miettes ou non."""
+    return gc_log.with_name("arrets_banc.log")
+
+
+# -Xlog:safepoint → « [12.345s][1730479808123ms] Safepoint "ICBufferFull", Time since last: 1 ns, Reaching safepoint: 2 ns, ...
+# At safepoint: 3 ns, Total: 4 ns » ; « Reaching » : attente du dernier fil, « At » : travail pendant l'arrêt
+RX_ARRET = re.compile(r'^(?:\[[\d.,]+s\])?\[(\d+)ms\](?:\[[\d.,]+s\])? Safepoint "(\w+)".*?Reaching safepoint: (\d+) ns,.*?Total: (\d+) ns')
+
+
+def arrets_java(fichier, debut_ms, fin_ms, seuil_ms=10.0):
+    """Arrêts de Java d'au moins seuil_ms entre deux heures : [(heure ms, cause, attente ms, total ms)], et le nombre d'arrêts en tout."""
+    longs, nombre = [], 0
+    if not fichier.exists():
+        return longs, None
+    for l in fichier.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = RX_ARRET.match(l)
+        if m and debut_ms <= int(m.group(1)) <= fin_ms:
+            nombre += 1
+            if int(m.group(4)) >= seuil_ms * 1e6:
+                longs.append((int(m.group(1)), m.group(2), int(m.group(3)) / 1e6, int(m.group(4)) / 1e6))
+    return longs, nombre
+
+
+def table_arrets(o, longs, nombre):
+    if nombre is None:
+        return
+    o += ["**Arrêts de Java** (le serveur entier figé) : %d pendant la mesure, dont %d de 10 ms ou plus." % (nombre, len(longs)), ""]
+    if longs:
+        o += ["| heure (UTC) | cause | attente du dernier fil, ms | arrêt entier, ms |", "|---|---|---|---|"]
+        for t, cause, attente, total in sorted(longs, key=lambda x: -x[3])[:15]:
+            o.append("| %s | %s | %.1f | %.1f |" % (time.strftime("%H:%M:%S", time.gmtime(t / 1000)), cause, attente, total))
+        o.append("")
 
 
 def ok(b):
@@ -925,6 +963,8 @@ def finir(a, d, rapport, res, serveur, gc_log):
     r_banc, e_banc, ex_banc = journal(apres_done)
     if gc_log.exists():
         shutil.copy2(gc_log, rapport / "gc.log")
+    if arrets_log(gc_log).exists():
+        shutil.copy2(arrets_log(gc_log), rapport / "arrets.log")
     diag = d / "diag"
     debut_mesures = res["mesures"][0]["debut"] if res.get("mesures") else None
     rapports = nouveaux_rapports(diag, debut_mesures) if debut_mesures else []
@@ -1021,6 +1061,7 @@ def finir(a, d, rapport, res, serveur, gc_log):
         pauses = gc_pauses(gc_log, int(mm["debut"] * 1000), int(mm["fin"] * 1000))
         titre = "Ticks pendant la mesure" if len(res["mesures"]) == 1 else "Mesure %s" % mm["etiquette"]
         table_mesure(o, titre, jm, r_mesure, pauses)
+        table_arrets(o, *arrets_java(arrets_log(gc_log), int(mm["debut"] * 1000), int(mm["fin"] * 1000)))
     if len([m for m in res.get("mesures") or [] if m.get("mesure")]) == 2:
         A, B = res["mesures"][0]["mesure"], res["mesures"][1]["mesure"]
         o += ["### Essai A/B : %s" % ", ".join("`%s %s`" % r for r in info.get("regles") or []), "",
