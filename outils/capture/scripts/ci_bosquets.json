@@ -1,0 +1,275 @@
+{
+ "_lisez_moi": "Bosquets de fourrés sur l'île (26/12) : quatre forêts, à hauteur d'œil, dans quatre directions. « _0 » : même place et même direction que « avant_… » de ci_fourres.json sur l'île sans bosquets.",
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1633.7 90 -210.8 168 -3"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1633.7 0 -210.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 168 -3"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    168,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "sapins_0"
+  },
+  {
+   "regard": [
+    -102,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "sapins_1"
+  },
+  {
+   "regard": [
+    -12,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "sapins_2"
+  },
+  {
+   "regard": [
+    78,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "sapins_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -595.3 85 1188.8 127 -3"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -595.3 0 1188.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 127 -3"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    127,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "chenes_0"
+  },
+  {
+   "regard": [
+    -143,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "chenes_1"
+  },
+  {
+   "regard": [
+    -53,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "chenes_2"
+  },
+  {
+   "regard": [
+    37,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "chenes_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 520.1 110 -1297.1 65 -3"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 520.1 0 -1297.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 65 -3"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    65,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "neige_0"
+  },
+  {
+   "regard": [
+    155,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "neige_1"
+  },
+  {
+   "regard": [
+    -115,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "neige_2"
+  },
+  {
+   "regard": [
+    -25,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "neige_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1635.2 80 577.8 154 -3"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1635.2 0 577.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 154 -3"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    154,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "bouleaux_0"
+  },
+  {
+   "regard": [
+    -116,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "bouleaux_1"
+  },
+  {
+   "regard": [
+    -26,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "bouleaux_2"
+  },
+  {
+   "regard": [
+    64,
+    -3
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "bouleaux_3"
+  }
+ ]
+}
