@@ -12,7 +12,6 @@ MUR, SOCLE, PIERRE, BORD = M + "green_terracotta", D + "beton_banche", M + "ston
 PLAT, TOLE, TOIT, BOIS = M + "sponge", D + "tole_grise", M + "deepslate_tile", M + "coal_block"
 SOL, NEIGE, PLACE, PISTE = M + "coarse_dirt", D + "neige_tassee", D + "beton_piste", M + "gravel"
 SACS, BLANC = "heralizcasino:sacs_sable", D + "enduit_blanc"
-CLARTE = etat("light", level="15", waterlogged="false")
 
 K.init(101, 30, 125, {}, {}, graine=52)
 K.ENCEINTE.update(mur=MUR, poteau=PIERRE, socle=SOCLE, chaperon=M + "stone_brick")
@@ -63,11 +62,8 @@ def caserne():
     neons([(x, z) for x in (37, 43, 50, 57, 63) for z in (55, 69)] + [(37, 62), (63, 62)], S + 3)
     neons([(x, z) for x in (37, 43, 50, 57, 63) for z in (55, 62, 69)], S + 7)
     # and unseen lights between them: as clear inside as outside, the same in every corner
-    for x in range(36, 66, 4):
-        for z in (52, 57, 60, 64, 67, 72):
-            for y in (S + 2, S + 6):
-                if K.W.get(x, y, z) is None:
-                    pose(x, y, z, CLARTE)
+    clarte(36, 52, 65, 72, S + 2)
+    clarte(36, 52, 65, 72, S + 6)
 
 
 def hangar():
@@ -109,6 +105,7 @@ def construire():
     K.enceinte()
     batiment(38, 2, 62, 11, 4, MUR, SOCLE, PIERRE, BORD, pas=8, ouvertures=(("o", 6, 7, 3), ("e", 8, 9, 3)), toit=PLAT, couronne=BORD)
     neons([(42, 6), (50, 6), (58, 6)], S + 3)
+    clarte(39, 3, 61, 10, S + 2, 3)
     caserne()
     hangar()
     mirador()

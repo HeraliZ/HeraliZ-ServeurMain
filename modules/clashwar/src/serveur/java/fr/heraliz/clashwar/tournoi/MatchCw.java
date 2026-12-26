@@ -509,7 +509,13 @@ public final class MatchCw extends Partie {
     /** Temps vraiment écoulé : le plus de vivants gagne la manche, puis le plus de dégâts infligés. */
     private void departager() {
         if (ea.nbVivants() != eb.nbVivants()) finManche(ea.nbVivants() > eb.nbVivants() ? ea : eb);
-        else finManche(degatsA >= degatsB ? ea : eb);
+        else finManche(parDegats());
+    }
+
+    /** Le plus de dégâts infligés ; 26/12 : à égalité parfaite, tiré au sort (avant : toujours la première équipe du tableau). */
+    private Equipe parDegats() {
+        if (degatsA == degatsB) return tournoi.rnd.nextBoolean() ? ea : eb;
+        return degatsA > degatsB ? ea : eb;
     }
 
     /** Manche gagnée : point marqué ; match fini à {@link CwConfig#manchesGagnantes}, sinon pause puis manche suivante. */
@@ -601,7 +607,7 @@ public final class MatchCw extends Partie {
         }
         if (a) finManche(ea);
         else if (b) finManche(eb);
-        else finManche(degatsA >= degatsB ? ea : eb);
+        else finManche(parDegats());
     }
 
     @Override

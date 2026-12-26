@@ -80,7 +80,8 @@ def construire():
     bloc(69, G, 2, 72, G, 53, HERBE)
     K.enceinte()
     batiment(29, 2, 45, 9, 4, BUNGALOW, BETON, BORD, D + "linoleum_gris", ouvertures=(("o", 5, 6, 3), ("e", 5, 6, 3)), toit=PLAT, couronne=BORD)
-    neons([(33, 5), (41, 5)], S + 3)
+    neons([(32, 5), (37, 5), (42, 5)], S + 3)
+    clarte(30, 3, 44, 8, S + 2, 3)
     immeuble()
     grue()
     # yard: a brick screen beside each exit of the office, a long low wall, two low blocks

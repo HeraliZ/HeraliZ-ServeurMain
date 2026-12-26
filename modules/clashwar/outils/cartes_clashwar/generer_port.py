@@ -42,6 +42,8 @@ def chaland():
     bloc(31, S, 56, 33, S + 1, 57, M + "orange_wool")
     bloc(33, S, 60, 35, S + 1, 61, M + "orange_wool")
     neons([(33, 55), (51, 55), (33, 61), (51, 61)], S + 2)
+    clarte(31, 54, 35, 62, S + 2, 4)
+    clarte(49, 54, 53, 62, S + 2, 4)
     # gangway of team A: stair along the hull, rising east, then a gap in the bulwark
     escalier(39, 51, "east", 4, BETON + "_escalier", BETON, largeur=2)
     bloc(43, S, 51, 44, S + 3, 52, BETON)
@@ -87,6 +89,7 @@ def construire():
     K.enceinte()
     batiment(32, 2, 52, 11, 4, ENDUIT, BETON, BORD, D + "linoleum_gris", ouvertures=(("o", 6, 7, 3), ("e", 8, 9, 3)), toit=PLAT, couronne=BORD)
     neons([(36, 6), (42, 6), (48, 6)], S + 3)
+    clarte(33, 3, 51, 10, S + 2, 3)
     chaland()
     portique()
     # centre: two containers end to end, two low blocks

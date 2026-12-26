@@ -23,6 +23,9 @@ salles à carte, extractions, arrivées, territoires, zones de zombies) ; {"mond
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
 mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) pareil pour plusieurs mods, un sous-dossier par mod ;
 {"configs": {"heraliz_loot-client.toml": "[rendu]\\n..."}} réglages du joueur, écrits dans config/ de son jeu ;
+{"fichiers": {"heraliz_clashwar/clashwar.json": {...}}} fichiers écrits dans le dossier de CE serveur d'essai avant son démarrage (texte, ou JSON) ;
+{"bilan": "tournoi"} essai joué par des bots du banc (/bots tournoi) : une ligne « [tournoi] RATÉ » du serveur, ou pas de « [tournoi] BILAN », et la partie
+est comptée en échec ;
 {"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon) ; {"avant_apres": true} le même script deux
 fois de suite sur la même machine, sans les images proposées (textures, textures_bases, modeles) puis avec : photos « avant_… » et
 « apres_… », et tableau des durées d'image (étapes « mesurer ») ; seule façon sûre de comparer la fluidité (les machines de GitHub ont jusqu'à 25 % d'écart) ;
@@ -309,6 +312,13 @@ def preparer_serveur(d, carte, options):
         for f in fichiers:
             banc_charge.remplacer(f, [(r"^(\s*%s\s*=\s*)\S.*$" % re.escape(c), r"\g<1>" + v) for c, v in cles.items()])
         dire("réglages de l'essai : %s %s" % (nom, cles))
+    for nom, contenu in options.get("fichiers", {}).items():
+        f = (d / nom).resolve()
+        if d.resolve() not in f.parents:
+            raise SystemExit("[jeu] fichier hors du serveur : %s" % nom)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(contenu if isinstance(contenu, str) else json.dumps(contenu, ensure_ascii=False, indent=1), encoding="utf-8")
+        dire("fichier de l'essai : %s" % nom)
     # accès réservé au launcher officiel (jeton, Gardien, jeu identique) : levé ici seulement, ce client d'essai a un mod en plus
     # (HeraliZ Capture) et n'est pas lancé par le launcher. Les contrôles de jeu (combat, déplacements, joueurs cachés) restent.
     banc_charge.remplacer(d / "config" / "spartan-common.toml",
@@ -552,7 +562,7 @@ def jouer(a):
     relance = banc_charge.installation_prevue(d, jar[-1])
     class ServeurJeu(demarrage_essai.ServeurEssai):
         """Aussi dans le journal de la tâche : tout ce qui touche le joueur d'essai (tirs refusés, poses jugées, alertes)."""
-        IMPORTANT = re.compile(demarrage_essai.ServeurEssai.IMPORTANT.pattern + "|" + PSEUDO + r"|\[armes\]|\[Spartan\]|\[CRac\]")
+        IMPORTANT = re.compile(demarrage_essai.ServeurEssai.IMPORTANT.pattern + "|" + PSEUDO + r"|\[armes\]|\[Spartan\]|\[CRac\]|\[tournoi\]|\[clashwar\]|\[matchs\]")
 
         en_relance = False
 
@@ -669,7 +679,7 @@ def jouer(a):
                 dire("ÉCHEC : script pas fini (client ouvert : %s, serveur vivant : %s)" % (client.poll() is None, serveur.vivant()))
             if code:
                 break
-        rates = [] if code else ratees(lignes + suivi.lignes)
+        rates = [] if code else ratees(lignes + suivi.lignes) + bilan(options.get("bilan"), serveur.depuis(0))
         if rates:
             dire("ÉCHEC : %d étape(s) ratée(s)\n  " % len(rates) + "\n  ".join(rates))
             code = 2
@@ -745,6 +755,20 @@ def ratees(lignes):
         elif c and json.loads(c[2])["resultat"].startswith("RATÉ"):
             r.append("conduite %s : %s" % (c[1], json.loads(c[2])["resultat"][:300]))
     return r
+
+
+def bilan(essai, lignes):
+    """Option « bilan » : ce que les bots du banc ont raté, d'après le journal du serveur ; tableau dans le résumé de la tâche GitHub."""
+    if not essai:
+        return []
+    vus = [(m[1], m[2]) for m in (re.search(r"\[%s\] (RÉUSSI|RATÉ|BILAN) ?:? ?(.*)$" % re.escape(essai), l) for l in lignes) if m]
+    print("\n".join(["===== %s" % essai] + ["%s : %s" % v for v in vus]), flush=True)
+    s = os.environ.get("GITHUB_STEP_SUMMARY")
+    if s and vus:
+        with open(s, "a", encoding="utf-8") as f:
+            f.write("### %s\n\n| résultat | essai |\n|---|---|\n" % essai + "\n".join("| %s | %s |" % (r, t.replace("|", "/")[:400]) for r, t in vus) + "\n")
+    r = ["%s : %s" % (essai, t[:400]) for etat, t in vus if etat == "RATÉ"]
+    return r if any(etat == "BILAN" for etat, _ in vus) else r + ["%s : aucun bilan, l'essai ne s'est pas terminé" % essai]
 
 
 def conduite(lignes):

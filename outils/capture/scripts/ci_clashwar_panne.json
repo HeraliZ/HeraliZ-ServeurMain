@@ -1,0 +1,71 @@
+{
+ "_lisez_moi": [
+  "ClashWar et arrêt brutal du serveur en plein combat (24/12) : après le redémarrage, chacun doit retrouver exactement son inventaire d'avant et sa place au spawn (/bots tournoi panne, puis reprise)."
+ ],
+ "options": {
+  "monde": "plat",
+  "banc": true,
+  "bilan": "tournoi",
+  "vue": 6,
+  "largeur": 960,
+  "fichiers": {
+   "heraliz_clashwar/clashwar.json": {
+    "choix_secondes": 6,
+    "preparation_secondes": 3,
+    "combat_secondes": 900,
+    "mort_subite_secondes": 10,
+    "limite_secondes": 10,
+    "pause_tours_secondes": 8,
+    "retour_secondes": 4,
+    "fin_secondes": 15,
+    "manches_gagnantes": 2
+   }
+  }
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 285 2.5 0 90"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "bots tournoi panne 2v2"
+  },
+  {
+   "attendre": 3000
+  },
+  {
+   "capture": "avant_panne"
+  },
+  {
+   "reconnecter": 60,
+   "tuer": true
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "bots tournoi reprise"
+  },
+  {
+   "attendre": 1200
+  },
+  {
+   "capture": "apres_panne"
+  }
+ ]
+}

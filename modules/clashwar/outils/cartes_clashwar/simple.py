@@ -151,6 +151,14 @@ def neons(cases, y):
         pose(x, y, z, LUMIERE)
 
 
+def clarte(x0, z0, x1, z1, y, pas=4):
+    """Unseen lights (level 15, no lamp: xl_carte.lampes) between the lamps of a room: as clear in every corner as outside."""
+    for x in range(x0, x1 + 1, pas):
+        for z in range(z0, z1 + 1, pas):
+            if K.W.get(x, y, z) is None:
+                pose(x, y, z, etat("light", level="15", waterlogged="false"))
+
+
 # ------------------------------------------------------------------------------------------------ card of the map
 def fiche(ident, nom_fr, nom_en, fmt, theme, haut, spawns, barriere, rayon_depart, rayon_min, generateur):
     """JSON of an arena: same keys as before for everything the game reads."""

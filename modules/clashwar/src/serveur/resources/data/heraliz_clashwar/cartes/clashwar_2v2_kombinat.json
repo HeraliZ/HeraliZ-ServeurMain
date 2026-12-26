@@ -110,6 +110,6 @@
   "rayon_min": 7.0
  },
  "symetrie": "centrale (demi-tour autour du point x = 37.5, z = 53.5)",
- "blocs": 22640,
+ "blocs": 22662,
  "generateur": "modules/clashwar/outils/cartes_clashwar/generer_kombinat.py"
 }

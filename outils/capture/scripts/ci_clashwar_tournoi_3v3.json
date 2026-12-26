@@ -1,0 +1,256 @@
+{
+ "_lisez_moi": [
+  "Tournoi ClashWar complet 3v3 joué par des bots (24/12, /bots tournoi, EssaiClashWar) : inscriptions et refus, salle, classes, manches, balles, déconnexion, zone, égalité, forfait, podium, primes, retour de l'inventaire."
+ ],
+ "options": {
+  "monde": "plat",
+  "banc": true,
+  "bilan": "tournoi",
+  "vue": 6,
+  "largeur": 960,
+  "fichiers": {
+   "heraliz_clashwar/clashwar.json": {
+    "choix_secondes": 6,
+    "preparation_secondes": 3,
+    "combat_secondes": 30,
+    "mort_subite_secondes": 10,
+    "limite_secondes": 10,
+    "pause_tours_secondes": 8,
+    "retour_secondes": 4,
+    "fin_secondes": 15,
+    "manches_gagnantes": 2
+   }
+  }
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 285 2.5 0 90"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "bots tournoi jouer 3v3 3"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 118
+  },
+  {
+   "capture": "t08"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 118
+  },
+  {
+   "capture": "t16"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 118
+  },
+  {
+   "capture": "t24"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 118
+  },
+  {
+   "capture": "t32"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 118
+  },
+  {
+   "capture": "t40"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 118
+  },
+  {
+   "capture": "t48"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 118
+  },
+  {
+   "capture": "t56"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "attendre": 120
+  }
+ ]
+}

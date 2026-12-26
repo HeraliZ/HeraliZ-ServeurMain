@@ -98,6 +98,6 @@
   "rayon_min": 4.0
  },
  "symetrie": "centrale (demi-tour autour du point x = 30.5, z = 44.5)",
- "blocs": 16873,
+ "blocs": 16895,
  "generateur": "modules/clashwar/outils/cartes_clashwar/generer_depot.py"
 }

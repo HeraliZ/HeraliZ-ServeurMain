@@ -134,6 +134,6 @@
   "rayon_min": 9.0
  },
  "symetrie": "centrale (demi-tour autour du point x = 50.5, z = 62.5)",
- "blocs": 37792,
+ "blocs": 37838,
  "generateur": "modules/clashwar/outils/cartes_clashwar/generer_garnison.py"
 }

@@ -122,6 +122,6 @@
   "rayon_min": 10.0
  },
  "symetrie": "centrale (demi-tour autour du point x = 42.5, z = 58.5)",
- "blocs": 28459,
+ "blocs": 28513,
  "generateur": "modules/clashwar/outils/cartes_clashwar/generer_port.py"
 }

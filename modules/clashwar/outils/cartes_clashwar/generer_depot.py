@@ -54,7 +54,8 @@ def construire():
     KT.voie(51, 2, 51, 44)
     # locker room of team A
     batiment(23, 2, 37, 9, 4, BRIQUE, SOCLE, PIERRE, BORD, ouvertures=(("o", 5, 6, 3), ("e", 5, 6, 3)), toit=PLAT, couronne=BORD)
-    neons([(26, 5), (34, 5)], S + 3)
+    neons([(25, 5), (30, 5), (35, 5)], S + 3)
+    clarte(24, 3, 36, 8, S + 2, 3)
     remise()
     # yard: one long wall between the locker room and the shed, one cover on each side
     couvert(23, 21, 37, 21, 2, BRIQUE)
