@@ -22,9 +22,9 @@ import net.minecraftforge.fml.common.Mod;
  * Lumière du terrain et des entités (26/12), sans passe ni calque de plus : faces éclairées selon l'heure ({@link TableFaces}), couleurs un peu plus franches,
  * vent dans les feuillages et les herbes, eau qui reflète le ciel ({@link EauTerrain}). Le dessin : {@link Terrain} (programme du terrain) et {@link ProgrammesEntites} (joueurs, zombies, objets).
  * <p>
- * Interrupteurs, un par effet : le serveur pour tout le monde ({@code faces_selon_heure}, {@code couleurs_franches}, {@code vent_feuillages}, {@code eau_vivante}, {@code ciel_du_soir} de
- * heraliz_affichage-server.toml, reçus à la connexion ; false s'impose à tous) et le joueur chez lui ({@code /lumiere faces|couleurs|vent|eau|ciel|tout oui|non}, gardé
- * d'une partie à l'autre). Tout change à l'image suivante : aucun morceau de carte n'est refait. Les quatre premiers coupés, le terrain reprend le programme d'Embeddium.
+ * Interrupteurs, un par effet : le serveur pour tout le monde ({@code faces_selon_heure}, {@code couleurs_franches}, {@code vent_feuillages}, {@code eau_vivante}, {@code ciel_du_soir}, {@code faces_pleines} de
+ * heraliz_affichage-server.toml, reçus à la connexion ; false s'impose à tous) et le joueur chez lui ({@code /lumiere faces|couleurs|vent|eau|ciel|pleines|tout oui|non}, gardé
+ * d'une partie à l'autre). Tout change à l'image suivante sans refaire un morceau de carte, sauf {@link FacesPleines}. Les quatre premiers coupés, le terrain reprend le programme d'Embeddium.
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, value = Dist.CLIENT)
 public final class Rendu {
@@ -68,6 +68,11 @@ public final class Rendu {
         couleurs = AffichageConfig.couleursFranches() && AmbianceConfig.couleurs();
         vent = AffichageConfig.ventFeuillages() && AmbianceConfig.vent();
         eau = AffichageConfig.eauVivante() && AmbianceConfig.eau();
+        boolean pleines = AffichageConfig.facesPleines() && AmbianceConfig.pleines();
+        if (pleines != FacesPleines.actif) {                             // seul réglage écrit dans les morceaux de carte : ils sont refaits
+            FacesPleines.actif = pleines;
+            if (Minecraft.getInstance().level != null) Minecraft.getInstance().levelRenderer.allChanged();
+        }
         PaletteCiel.soirPermis = ciel = AffichageConfig.cielDuSoir() && AmbianceConfig.ciel();
         ancienX = 9f;                                                    // recalcul au prochain tick
     }
@@ -122,7 +127,7 @@ public final class Rendu {
     @SubscribeEvent
     public static void commandes(RegisterClientCommandsEvent e) {
         LiteralArgumentBuilder<CommandSourceStack> c = Commands.literal("lumiere").executes(x -> dire(x.getSource()));
-        for (String quoi : new String[]{"faces", "couleurs", "vent", "eau", "ciel", "tout"}) {
+        for (String quoi : new String[]{"faces", "couleurs", "vent", "eau", "ciel", "pleines", "tout"}) {
             LiteralArgumentBuilder<CommandSourceStack> q = Commands.literal(quoi);
             for (boolean oui : new boolean[]{true, false}) {
                 q.then(Commands.literal(oui ? "oui" : "non").executes(x -> {
@@ -137,8 +142,8 @@ public final class Rendu {
     }
 
     private static int dire(CommandSourceStack s) {
-        MutableComponent m = Component.translatableWithFallback("heralisz_utils.lumiere.etat", "Lumière : faces selon l'heure %s, couleurs franches %s, vent %s, eau vivante %s, ciel du soir %s.",
-                etat(faces), etat(couleurs), etat(vent), etat(eau), etat(ciel));
+        MutableComponent m = Component.translatableWithFallback("heralisz_utils.lumiere.etat", "Lumière : faces selon l'heure %s, couleurs franches %s, vent %s, eau vivante %s, ciel du soir %s, faces pleines à part %s.",
+                etat(faces), etat(couleurs), etat(vent), etat(eau), etat(ciel), etat(FacesPleines.actif));
         if (!Terrain.pret()) m.append(" ").append(Component.translatableWithFallback("heralisz_utils.lumiere.origine", "Le terrain garde son dessin d'origine."));
         s.sendSuccess(() -> m, false);
         return 1;

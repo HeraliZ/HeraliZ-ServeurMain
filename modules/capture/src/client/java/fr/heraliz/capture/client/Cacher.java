@@ -37,7 +37,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * armures placées cube par cube, comme avant (même image) ; « dos » : leurs faces cachées envoyées quand même (même image) ; « loin » : toutes les
  * « tous_entiers » : dans une foule, tenues entières jusqu'à 24 blocs, comme avant ; « un_palier »,
  * « deux_paliers » : les tenues des joueurs les plus proches partent d'abord ; « tableau » : à bord d'un véhicule, l'affichage d'origine de son mod
- * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant.
+ * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant ; « pleines » : faces sans trou des arbres et des meubles laissées avec
+ * les images trouées, comme avant le 26/12 (même image ; seulement avec « cacher », qui refait la carte).
  */
 final class Cacher {
     private Cacher() {}
@@ -69,6 +70,7 @@ final class Cacher {
         ordre("fr.heralisz.utils.ambiance.Ciel", "apresTerrain", !noms.contains("ordre"));
         ordre("fr.heralisz.utils.routes.RoutesRendu", "avantTerrain", !noms.contains("ordre"));
         ordre("fr.heraliz.interfaces.client.VignetteUtile", "active", !noms.contains("interface"));
+        ordre("fr.heralisz.utils.ambiance.FacesPleines", "actif", !noms.contains("pleines"));
         ordre("fr.heraliz.noyau.client.ContoursUtiles", "actifs", !noms.contains("contours"));
         ordre("fr.heraliz.noyau.client.EnvoisGroupes", "actifs", !noms.contains("foule"));
         ordre("fr.heraliz.armory.client.SetArmorLayer", "seule", !noms.contains("foule"));

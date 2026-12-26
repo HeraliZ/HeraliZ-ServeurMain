@@ -25,6 +25,9 @@
 	#Lever et coucher du soleil (26/12) : or, rose et violet, nuages éclairés par le soleil ; false = le ciel d'avant à ces heures. Le bas du
 	#ciel et la brume ne changent pas. Chez un seul joueur : /lumiere ciel non.
 	ciel_du_soir = true
+	#Images par seconde (26/12) : les faces sans trou des arbres et des meubles (troncs, planches) sont dessinées avec le terrain plein, plus vite ;
+	#même image. false = comme avant : à essayer si un meuble ou un tronc s'affiche mal. Chez un seul joueur : /lumiere pleines non.
+	faces_pleines = true
 	#Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les
 	#plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se
 	#voit à travers ce qui devrait la cacher.

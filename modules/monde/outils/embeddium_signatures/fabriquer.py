@@ -31,18 +31,18 @@ C = {
         "protected void begin(TerrainRenderPass pass) {} public void delete(CommandList commandList) {} }",
     "render.chunk.vertex.format.ChunkVertexEncoder": "public interface ChunkVertexEncoder { public static class Vertex { public float x, y, z, u, v; public int color, light; } }",
     "render.chunk.vertex.builder.ChunkMeshBufferBuilder": "public class ChunkMeshBufferBuilder { public void push(ChunkVertexEncoder.Vertex[] vertices, Material material) {} }",
-    "render.chunk.compile.buffers.ChunkModelBuilder": "public interface ChunkModelBuilder {}",
+    "render.chunk.compile.buffers.ChunkModelBuilder": "public interface ChunkModelBuilder { ChunkMeshBufferBuilder getVertexBuffer(ModelQuadFacing facing); }",
     "render.chunk.compile.pipeline.BlockRenderContext": "public class BlockRenderContext { public BlockState state() { return null; } public BlockPos pos() { return null; } public org.joml.Vector3fc origin() { return null; } }",
-    "render.chunk.compile.pipeline.BlockRenderer": "public class BlockRenderer { private void writeGeometry(BlockRenderContext ctx, ChunkModelBuilder builder, Vec3 offset, Material material, BakedQuadView quad, "
+    "render.chunk.compile.pipeline.BlockRenderer": "public class BlockRenderer { public void renderModel(BlockRenderContext ctx, ChunkBuildBuffers buffers) {} private void writeGeometry(BlockRenderContext ctx, ChunkModelBuilder builder, Vec3 offset, Material material, BakedQuadView quad, "
         "int[] colors, QuadLightData light) { new ChunkMeshBufferBuilder().push(null, material); } }",
     "world.WorldSlice": "public class WorldSlice {}",
-    "render.chunk.compile.ChunkBuildBuffers": "public class ChunkBuildBuffers {}",
+    "render.chunk.compile.ChunkBuildBuffers": "public class ChunkBuildBuffers { public ChunkModelBuilder get(Material material) { return null; } }",
     "render.chunk.compile.pipeline.FluidRenderer": "public class FluidRenderer { public void render(WorldSlice world, net.minecraft.world.level.material.FluidState fluidState, BlockPos blockPos, BlockPos offset, "
         "ChunkBuildBuffers buffers) {} private void writeQuad(ChunkModelBuilder builder, Material material, BlockPos offset, ModelQuadView quad, ModelQuadFacing facing, boolean flip) { "
         "new ChunkMeshBufferBuilder().push(null, material); } }",
     "model.light.data.QuadLightData": "public class QuadLightData { public final int[] lm = null; public final float[] br = null; }",
     "model.quad.properties.ModelQuadFacing": "public enum ModelQuadFacing { POS_X, POS_Y, POS_Z, NEG_X, NEG_Y, NEG_Z, UNASSIGNED }",
-    "model.quad.ModelQuadView": "public interface ModelQuadView { float getX(int i); float getY(int i); float getZ(int i); int getLight(int i); TextureAtlasSprite getSprite(); Direction getLightFace(); "
+    "model.quad.ModelQuadView": "public interface ModelQuadView { float getX(int i); float getY(int i); float getZ(int i); float getTexU(int i); float getTexV(int i); int getLight(int i); TextureAtlasSprite getSprite(); Direction getLightFace(); "
         "int getComputedFaceNormal(); int getModFaceNormal(); boolean hasColor(); }",
     "model.quad.BakedQuadView": "public interface BakedQuadView extends ModelQuadView { ModelQuadFacing getNormalFace(); boolean hasShade(); }",
 }

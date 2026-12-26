@@ -17,7 +17,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec SPEC;
    private static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
-   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE, CIEL_DU_SOIR;
+   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE, CIEL_DU_SOIR, FACES_PLEINES;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
    private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
    private static final ForgeConfigSpec.EnumValue<Noms> NOMS_CARTE;
@@ -51,6 +51,9 @@ public final class AffichageConfig {
       CIEL_DU_SOIR = b.comment("Lever et coucher du soleil (26/12) : or, rose et violet, nuages éclairés par le soleil ; false = le ciel d'avant à ces heures. Le bas du",
             "ciel et la brume ne changent pas. Chez un seul joueur : /lumiere ciel non.")
             .define("ciel_du_soir", true);
+      FACES_PLEINES = b.comment("Images par seconde (26/12) : les faces sans trou des arbres et des meubles (troncs, planches) sont dessinées avec le terrain plein, plus vite ;",
+            "même image. false = comme avant : à essayer si un meuble ou un tronc s'affiche mal. Chez un seul joueur : /lumiere pleines non.")
+            .define("faces_pleines", true);
       FOULE_GROUPEE = b.comment("Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les",
             "plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se",
             "voit à travers ce qui devrait la cacher.")
@@ -140,5 +143,10 @@ public final class AffichageConfig {
    /** Lever et coucher aux couleurs franches permis par le serveur (true tant que rien n'est reçu). */
    public static boolean cielDuSoir() {
       return !SPEC.isLoaded() || CIEL_DU_SOIR.get();
+   }
+
+   /** Faces sans trou rangées avec le terrain plein, permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean facesPleines() {
+      return !SPEC.isLoaded() || FACES_PLEINES.get();
    }
 }
