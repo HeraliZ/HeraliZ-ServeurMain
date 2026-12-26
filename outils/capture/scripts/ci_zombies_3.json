@@ -895,7 +895,7 @@
    "attendre": 10
   },
   {
-   "console": "bots zombies ceder false"
+   "console": "bots zombies ceder true"
   },
   {
    "console": "bots zombies marcher @j"

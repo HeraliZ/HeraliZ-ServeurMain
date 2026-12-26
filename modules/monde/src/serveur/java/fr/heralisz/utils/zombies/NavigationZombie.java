@@ -73,7 +73,11 @@ final class NavigationZombie extends GroundPathNavigation {
     /** Chemin vers une créature ; s'il n'y arrive pas, celui d'une recherche plus large ({@link CheminsZombies#large}). */
     @Override
     @Nullable
-    public Path createPath(Entity e, int precision) {
+    public Path createPath(Entity e, int voulue) {
+        // À un bloc près (26/12) : joueur debout sur une couche de sol, Minecraft vise la case AU-DESSUS de la sienne, où l'on ne marche pas. En
+        // demandant cette case exacte, l'attaque qui commence parcourait toutes les cases permises alors que le zombie était déjà contre lui
+        // (essai de la pente : 1,8 ms par calcul, le lieu le plus cher). La poursuite, elle, se contentait déjà d'un bloc.
+        int precision = ZombiesConfig.CHEMINS_PRECIS.get() && !CheminsZombies.cibleDansEau(mob) ? Math.max(1, voulue) : voulue;
         Path p = super.createPath(e, precision);
         if (p == null) return null;
         if (CheminsZombies.cibleDansEau(mob)) return CheminsZombies.refuge(p) ? auBord(p) : p;

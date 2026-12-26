@@ -107,7 +107,7 @@ public final class ZombiesConfig {
         CHEMINS_LEGERS = b.comment("26/12 : une recherche de chemin ne relit plus les 26 cases autour de chaque case (feu, cactus, bord de l'eau), la moitie",
                         "de son temps. Un zombie n'entre toujours ni dans le feu ni dans un cactus, mais peut passer a cote. false : comme avant.")
                 .define("chemins_legers", true);
-        CEDER = b.comment("26/12 : deux zombies coinces de front dans une porte se cedent le passage. false : comme avant.").define("ceder_passage", false);
+        CEDER = b.comment("26/12 : deux zombies coinces de front dans une porte se cedent le passage. false : comme avant.").define("ceder_passage", true);
         ATTENDRE = b.comment("26/12 : devant une cible hors d'atteinte (base fermee, toit), un zombie rendu au plus pres attend sur place, tourne vers elle, au lieu",
                         "de pietiner. false : comme avant.").define("attendre_au_plus_pres", true);
         RECHERCHE_LARGE = b.comment("26/12 : quand un chemin n'atteint pas sa cible, une recherche tant de fois plus large (Minecraft : 1.0), au plus une tous",

@@ -135,7 +135,7 @@ final class EssaiZombies {
     /** Suite du nom des résultats quand un réglage de plus est essayé ({@code /bots zombies nage}). */
     private static String suffixe = "";
 
-    /** Zombies qui se cèdent le passage devant une porte (réglage {@code ceder_passage}, livré éteint), jugés à part. */
+    /** Zombies qui se cèdent le passage devant une porte (réglage {@code ceder_passage}), jugés à part. */
     static void ceder(boolean oui) {
         ZombiesConfig.CEDER.set(oui);
         suffixe = oui ? "_cede" : "";

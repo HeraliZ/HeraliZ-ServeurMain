@@ -53,7 +53,7 @@
 	#son temps. Un zombie n'entre toujours ni dans le feu ni dans un cactus, mais peut passer a cote. false : comme avant.
 	chemins_legers = true
 	#26/12 : deux zombies coinces de front dans une porte se cedent le passage. false : comme avant.
-	ceder_passage = false
+	ceder_passage = true
 	#26/12 : devant une cible hors d'atteinte (base fermee, toit), un zombie rendu au plus pres attend sur place, tourne vers elle,
 	#au lieu de pietiner. false : comme avant.
 	attendre_au_plus_pres = true

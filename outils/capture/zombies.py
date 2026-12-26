@@ -73,9 +73,9 @@ vue += [{"console": FUSIL}, {"attendre": 60}, {"appui": "key.tacz.aim.desc", "ti
 vue += [{"console": "kill @e[type=heralisz_utils:zombie_survie]"}, {"console": "item replace entity @j weapon.mainhand with air"}, {"console": "gamemode spectator @j"}, {"attendre": 20}]
 fixes = [{"nom": n, "joueurs": k, "vitesse": 0, "points": [[x, z], [x + 4, z]]} for n, k, x, z in (("piste_seul", 1, 213.5, -786.5), ("foret_seul", 1, 520.0, 900.0), ("nationale_seul", 1, 726.7, -307.5), ("champ_a_cinq", 5, 1165.0, 1407.0),
                                                                                               ("rue_a_cinq", 5, -330.0, 1480.0))]
-# deux zombies de front dans la même porte : corrections livrées, sans puis avec ceder_passage (livré éteint)
+# deux zombies de front dans la même porte : corrections livrées, sans puis avec ceder_passage
 porte = [e for oui in (False, True) for e in [{"console": "bots zombies ceder " + str(oui).lower()}, {"attendre": 10}]
-         + jouer(next(q for q in LIEUX if q["nom"] == "maison_etage"), "_cede" if oui else "_sans_ceder", False)] + [{"console": "bots zombies ceder false"}]
+         + jouer(next(q for q in LIEUX if q["nom"] == "maison_etage"), "_cede" if oui else "_sans_ceder", False)] + [{"console": "bots zombies ceder true"}]
 immobiles = [{"console": "bots zombies marcher @j"}, {"attendre_niveau": 0, "max": 200}, {"attendre_niveau": 5, "max": 13000}, {"attendre": 20}]
 ecrire("ci_zombies_3.json", ["Distance d'affichage des zombies à l'œil nu et dans une lunette ; attente devant une base, un toit, une maison fermée, un joueur dans l'eau, corrections éteintes puis allumées ; deux zombies dans la même porte ; huit minutes de joueurs immobiles à découvert "
                              "(où apparaissent les zombies, et sous leurs yeux ou non). Environ 25 minutes."],
