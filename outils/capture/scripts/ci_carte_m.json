@@ -1,5 +1,6 @@
 {
  "_lisez_moi": [
+  "« z01_compte_final » : après la recherche des recycleurs, 28 extractions et 8 recycleurs attendus.",
   "Carte du monde, touche M, en pixels de Minecraft (24/12). Photos : île entière jusqu'aux maisons, Construction allumée et éteinte, extractions ouvertes (vert vif) et fermées, liste et fiche des territoires, panneau replié, interface 1 à 4, écran large, petites fenêtres, anglais et russe.",
   "« mesure carte__fermee », « carte__ile », « carte__pres » : durée d'une image, carte fermée et ouverte, trois tours dans la même partie. « memoire » : carte fermée, « fond de la carte » doit être à 0 et rien ne doit s'accumuler après dix ouvertures.",
   "« bunker_bois » et « bunker_pic » : rien ne doit s'y voir (contrôle automatique : outils/bunkers_caches.py). Le lot donne les vrais lieux, territoires et extractions de l'île."
@@ -263,6 +264,24 @@
   {"attendre": 30},
   {"langue": "fr_fr"},
   {"attendre": 60},
+  {"attendre": 6600},
+  {"console": "carte recycleurs"},
+  {"console": "extraction list"},
+  {"attendre": 20},
+  {"touche": "key.heraliz_carte.ouvrir"},
+  {"attendre": 50},
+  {"souris": [1500, 700]},
+  {"carte_vue": [0, 0, 0.0735]},
+  {"attendre": 30},
+  {"capture": "z01_compte_final"},
+  {"carte_vue": [-349, 180, 0.8]},
+  {"attendre": 30},
+  {"capture": "z02_bunker_bois"},
+  {"carte_vue": [292, -585, 0.8]},
+  {"attendre": 30},
+  {"capture": "z03_bunker_pic"},
+  {"fermer": true},
+  {"attendre": 30},
   {"fin": true}
  ]
 }
