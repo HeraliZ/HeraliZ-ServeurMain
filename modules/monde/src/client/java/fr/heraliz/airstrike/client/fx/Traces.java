@@ -192,7 +192,7 @@ public final class Traces {
 
     /** Après le terrain plein, avant les entités : une commande. */
     public static void dessiner(RenderLevelStageEvent e) {
-        if (TRACES.isEmpty() || !NueeRendu.pret() || !Reglage.fumee) return;
+        if (TRACES.isEmpty() || !NueeRendu.pret() || !Reglage.fumee()) return;
         Vec3 o = e.getCamera().getPosition();
         boolean vue = false;
         for (int i = 0; i < TRACES.size() && !vue; i++) {

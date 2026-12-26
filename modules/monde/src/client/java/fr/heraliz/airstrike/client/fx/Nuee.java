@@ -230,6 +230,15 @@ public final class Nuee {
         return this;
     }
 
+    /**
+     * Écran de fumée et gaz : ils cachent des joueurs, rien ne doit les alléger. Pas de fondu au sol (les pieds restent cachés), jamais effacés par le
+     * plafond de surface, et de près le même effacement que l'ancienne bouffée. Contrôle : outils/aeronefs/Opacite.java.
+     */
+    public Nuee ecran(int i) {
+        if (i >= 0) traine[i] = 2;
+        return this;
+    }
+
     /** Grande bouffée ou lueur qui traverse le sol : elle y fond doucement au lieu d'être coupée net. */
     public Nuee fondAuSol(int i, double hauteur) {
         if (i >= 0) {
@@ -407,8 +416,8 @@ public final class Nuee {
             int x0 = Math.max(0, (int) ((sx - rx + 1f) * 0.5f * GX)), x1 = Math.min(GX - 1, (int) ((sx + rx + 1f) * 0.5f * GX));
             int y0 = Math.max(0, (int) ((sy - ry + 1f) * 0.5f * GY)), y1 = Math.min(GY - 1, (int) ((sy + ry + 1f) * 0.5f * GY));
             float passe = 0f;
-            for (int b = y0; b <= y1 && passe < 0.05f; b++) for (int a = x0; a <= x1; a++) passe = Math.max(passe, clair[b * GX + a]);
-            if (passe < 0.05f) {
+            for (int b = y0; b <= y1 && passe < 1f; b++) for (int a = x0; a <= x1; a++) passe = Math.max(passe, clair[b * GX + a]);
+            if (passe < (traine[i] == 2 ? 0.012f : 0.05f)) {
                 ordre[k] = -1L;
                 continue;
             }
@@ -424,7 +433,7 @@ public final class Nuee {
             // surface vraiment à l'écran, d'après son contour (un peu moins de la moitié du carré)
             float w = Math.min(1f, sx + rx) - Math.max(-1f, sx - rx), h = Math.min(1f, sy + ry) - Math.max(-1f, sy - ry);
             surface += w * h * 0.25f * 0.62f;
-            if (surface > SURFACE) {
+            if (surface > SURFACE && traine[i] != 2) {
                 // celles qu'on voit encore nettement restent, les autres s'effacent
                 fondue[i] *= Math.max(Math.min(1f, Math.max(0f, (passe - 0.12f) / 0.35f)), 1f - (surface - SURFACE) / (SURFACE * 0.4f));
                 if (fondue[i] <= 0f) {
@@ -469,7 +478,7 @@ public final class Nuee {
             float d = (float) Math.sqrt(px * px + py * py + pz * pz);
             if (d - t * 0.5f > loinCache) return false;
             if (d > LOIN && (teinte[i] >> 8 & 255) < 0x50) t *= 1f + 0.22f * Math.min(1f, (d - LOIN) / 20f);
-            float pres = (d - t * (0.30f + presDeLoeil)) / (t * 0.75f);
+            float pres = traine[i] == 2 ? (d - t * 0.5f * (0.35f + presDeLoeil)) / (t * 0.4f) : (d - t * (0.30f + presDeLoeil)) / (t * 0.75f);
             pres = pres < 0f ? 0f : Math.min(1f, pres);
             o *= pres * pres * (3f - 2f * pres) * visible;
         } else {
@@ -545,7 +554,7 @@ public final class Nuee {
             float[] q = COINS[k];
             float mu = (u0 + u1) * 0.5f, mv = (v0 + v1) * 0.5f, du = (u1 - u0) * 0.5f, dv = (v0 - v1) * 0.5f;
             boolean fond = sol[i] > -1e8f;
-            float bas = (float) (sol[i] - cy), haut = 1f / Math.min(t * 0.24f, traine[i] == 1 ? 0.6f : 9f);   // écran de fumée : 60 cm au plus, il doit cacher jusqu'aux pieds
+            float bas = (float) (sol[i] - cy), haut = 1f / Math.min(t * 0.24f, traine[i] == 1 ? 0.6f : 9f);
             for (int e8 = 0; e8 < 12; e8++) {
                 int j = ORDRE8[e8] * 2;
                 float a0 = q[j], b0 = q[j + 1];

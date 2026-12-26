@@ -73,7 +73,7 @@ public final class StrikeRenderer {
             for (ClientStrikes.ClientStrike cs : ClientStrikes.all()) {
                 double t = cs.time(pt);
                 Strike s = cs.strike;
-                if (Reglage.modeles && t >= 0 && t <= s.path.duration) {
+                if (Reglage.modeles() && t >= 0 && t <= s.path.duration) {
                     Vec3 pos = s.path.position(t);
                     boolean cargo = s.type.plane == PlaneType.CARGO;
                     if (frustum.isVisible(new AABB(pos, pos).inflate(cargo ? 24 : 12))) {
@@ -85,9 +85,9 @@ public final class StrikeRenderer {
                     s.path.orientation(t, ORI);
                     OmbreAuSol.dessiner(cargo ? OmbreAuSol.CARGO : OmbreAuSol.JET, pos.x, pos.y, pos.z, ORI[0], ORI[2], 75, 0.55f, sky, ps, buffers, cam, frustum);
                 }
-                if (Reglage.fumee) cs.sillage.dessiner(cs, t, ps, buffers, cam, frustum, sky);
+                if (Reglage.fumee()) cs.sillage.dessiner(cs, t, ps, buffers, cam, frustum, sky);
                 Flares.render(cs, t, ps, buffers, cam, frustum, sky);
-                if (Reglage.modeles) renderDrops(cs, t, ps, buffers, cam, frustum, pt);
+                if (Reglage.modeles()) renderDrops(cs, t, ps, buffers, cam, frustum, pt);
                 if (cs.isMine() && t < s.firstImpactTime() + 10) renderMarker(cs, t, ps, buffers, cam);
             }
         } finally {

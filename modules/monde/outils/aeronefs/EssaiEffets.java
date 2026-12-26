@@ -97,10 +97,10 @@ public class EssaiEffets {
                     if (n.r() < (gaz ? 0.36f : 0.42f)) {
                         double a = n.r() * Math.PI * 2, d = r * Math.sqrt(n.r());
                         int gris = 0xC4 + (int) (n.r() * 0x24);
-                        bouffee(n, x + Math.cos(a) * d, gaz ? 0.3 + n.r() * 1.2 : 0.6 + n.r() * 3.6, Math.sin(a) * d, gaz ? melange(0xA9B83E, 0x666C42, 0.45f + n.r() * 0.45f) : gris << 16 | gris << 8 | gris + 6,
+                        bouffee(n, x + Math.cos(a) * d, gaz ? 0.3 + n.r() * 1.2 : 0.6 + n.r() * 3.6, Math.sin(a) * d, gaz ? melange(0xA9B83E, 0x5C6140, 0.62f + n.r() * 0.38f) : gris << 16 | gris << 8 | gris + 6,
                                 gaz ? 3.6f + n.r() * 3f : 4.2f + n.r() * 2.6f, gaz ? 150 + (int) (n.r() * 70) : 200 + (int) (n.r() * 80), gaz ? 0.003f : 0.01f, gaz ? 0.78f * k : 0.95f * k);
                     }
-                    if (t % 3 == 0) bouffee(n, x, 0.3, 0, gaz ? 0xA3A868 : 0xF0F0F0, 1.4f, 45, 0.12f, 0.9f);
+                    if (t % 3 == 0) bouffee(n, x, 0.3, 0, gaz ? 0x8E9364 : 0xF0F0F0, 1.4f, 45, 0.12f, 0.9f);
                 }
             }
             default -> { }
@@ -116,7 +116,7 @@ public class EssaiEffets {
     static void bouffee(Nuee n, double x, double y, double z, int couleur, float taille, int vie, float monte, float opaque) {
         int i = n.naitre(Nuee.BOUFFEE, Nuee.I_BOUFFEE + (int) (n.r() * 8), Nuee.FUMEE, x, y, z, (n.r() - 0.5) * 0.03, 0, (n.r() - 0.5) * 0.03, vie, true);
         n.taille(i, taille, taille * 2.6f, 2.6f / vie).vol(i, 0.96f, -monte * 0.05f, 0.3f).couleur(i, couleur, opaque).fondu(i, Math.max(1f, vie * 0.08f), 0.5f).tourne(i, n.r() * 6.28f, n.g() * 0.006f);
-        if (taille > 2.5f) n.fondAuSol(i, 0);
+        if (taille > 2.5f) n.ecran(i);
     }
 
     /** Neuf ticks de glissade, l'explosion, puis le feu de l'épave (comme HelicoEffets et Nuages). */

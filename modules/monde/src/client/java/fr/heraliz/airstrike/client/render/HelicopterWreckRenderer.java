@@ -36,7 +36,7 @@ public class HelicopterWreckRenderer extends EntityRenderer<HelicopterWreck> {
 
     @Override
     public void render(HelicopterWreck w, float yaw, float pt, PoseStack ps, MultiBufferSource buffers, int light) {
-        if (!Reglage.modeles) return;
+        if (!Reglage.modeles()) return;
         if (Aeronef.pret()) {
             double d2 = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(w.getX(), w.getY(), w.getZ());
             Maille m = ModModels.maille(d2 > LOIN * LOIN ? ModModels.EPAVE_LOIN : ModModels.EPAVE);

@@ -319,6 +319,13 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   loin suit la même position (il baisse avec la distance, jusqu'à ~260 blocs). Le dessin ne coûte pas plus que celui de
   l'entité (rien de plus alloué à l'image). Un hélicoptère vu de loin ne peut pas être touché (ses morceaux n'existent que
   là où l'entité est envoyée).
+- **Dessin** (26/12) : hélicoptère, épave, avions des frappes, cargo du largage et munitions sont écrits par
+  `modules/monde/outils/aeronefs/` (`helicoptere.py`, `epave.py`, `avion_attaque.py`, `avion_cargo.py`, `munitions.py`, `ombres.py` ;
+  `controle.py` compare leurs cotes à celles du serveur : canons, moteurs, zones touchables, points d'emport) et dessinés par la carte graphique
+  (`airstrike/client/gpu`, version légère de loin). Explosions, feux et fumées : une seule nuée de particules, un seul dessin par image
+  (`client/fx/Nuee`, recettes dans `Recettes`, image `effets.py`) ; un nouvel événement s'en sert tel quel : `Recettes.explosion`, `flamme`,
+  `fumeeDeFeu`, `Traces.brulure`. Une fumée cachée derrière une autre n'est pas dessinée. `/appareils carte|fumee|modeles oui|non` (chez un joueur ; fumée et modèles : seulement en créatif ou en spectateur) :
+  ancien dessin par le processeur, ou mesure avec et sans ; essais : `ci_helico_1.json`, `ci_helico_2.json`, `ci_frappes_1.json`.
 - **Carte M** : tous les joueurs de la carte voient l'hélicoptère en direct (pictogramme vu de dessus, tourné dans son
   sens de vol, rouge orangé, halo qui pulse) et l'épave tant qu'elle est là (pictogramme ambre), au-dessus des
   extractions ; infobulles « Hélicoptère militaire · abats-le pour récupérer sa boîte noire » et « Épave d'hélicoptère ·
@@ -350,7 +357,7 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   moins jusqu'au bord (rayon **4,5**), multipliés par la part visible du corps (le calcul des explosions de Minecraft :
   derrière un mur ou sous un toit, rien) ; armure contre les explosions comprise (type de dégâts `airstrike:helico_roquette`,
   dans `is_explosion`) ; petit recul ; **seulement ses agresseurs** debout et en survie ; aucun bloc cassé, aucun feu.
-  Chez le joueur : la roquette (missile du modèle des munitions des frappes, sans nouveau modèle), sa flamme, sa traînée
+  Chez le joueur : la roquette (pièce `roquette` du modèle des munitions), sa flamme, sa traînée
   de fumée, le « whoosh » du napalm au départ, et l'explosion des frappes (petite) à l'impact. Les roquettes en vol finissent
   leur vol si l'hélicoptère est abattu ; une roquette qui sort de la zone chargée disparaît (jamais de chargement).
 - **Rage** (19/11, demande du propriétaire : « plus il a peu de vie, plus il attaque vite et longtemps ») : en proportion
@@ -362,7 +369,8 @@ les 10 minutes). Le détail reste dans `heralisz_clans/saison_journal.log` (`/sa
   feuillage, plat à 3 blocs près sur 9 × 9, 3 blocs pleins sous la surface au centre et aux 4 coins, surface à ±3 blocs de
   la hauteur médiane d'un anneau à 12 blocs (jamais un toit), tronçons déjà chargés, loin des bases (24), du point
   d'apparition (64) et des zones VIP ; zones VIP ou bases illisibles : point REFUSÉ, une ligne au journal, nouvelle lecture
-  plus tard. Chute scénarisée de 5 à 8 s (spirale, rotation, descente qui accélère ; le bruit du rotor au loin s'arrête) ;
+  plus tard. Chute scénarisée de 5 à 8 s (spirale, rotation, descente qui accélère ; le bruit du rotor au loin s'arrête ; 26/12 : le rotor de queue
+  saute, des morceaux se détachent, le nez touche 4 blocs avant le point de crash et laboure le sol jusqu'à lui) ;
   impact : explosion sans casse, petits dégâts tout près, bruit pour les zombies ; épave en feu 2 min à 3 min 30 (zone
   `NAPALM` sans bloc de feu, fumée noire `MARKER`) ; épave et fumée retirées 15 min après le feu (heures de jeu absolues,
   vérifiées même quand l'épave ne tourne pas). Aucun point valide : explosion en l'air, boîte noire posée sur le dernier

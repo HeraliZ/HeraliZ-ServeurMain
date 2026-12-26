@@ -100,7 +100,7 @@ public class HelicopterRenderer extends EntityRenderer<Helicopter> {
 
     /** Le modèle à la place et dans l'attitude de {@code p} ; {@code vue} : repère où cette place est donnée. */
     public static void dessiner(Pose p, Matrix4f vue, boolean loin, PoseStack ps, MultiBufferSource buffers) {
-        if (!Reglage.modeles) return;
+        if (!Reglage.modeles()) return;
         float flou = lisse(FLOU_DEBUT, FLOU_PLEIN, p.regime);
         if (Aeronef.pret()) parLaCarte(p, vue, loin, flou);
         else parLeProcesseur(p, ps, buffers, flou);

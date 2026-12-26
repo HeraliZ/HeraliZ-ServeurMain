@@ -620,7 +620,7 @@ public final class HelicoClient {
 
     /** Ombre de l'hélicoptère au sol quand il vole bas ({@link OmbreAuSol}) : elle dit où il est mieux que tout. */
     private static void ombres(RenderLevelStageEvent e, ClientLevel level, Vec3 cam, PoseStack ps, float pt, MultiBufferSource.BufferSource buffers) {
-        if (!fr.heraliz.airstrike.client.fx.Reglage.modeles) return;
+        if (!fr.heraliz.airstrike.client.fx.Reglage.modeles()) return;
         float ciel = Mth.clamp((level.getSkyDarken(pt) - 0.2f) / 0.8f, 0f, 1f) * 0.85f + 0.15f;
         for (int i = 0; i < LISTE.size(); i++) {
             Suivi s = LISTE.get(i);

@@ -37,6 +37,8 @@ import org.lwjgl.opengl.GL30;
 public final class NueeRendu {
     public static final Nuee NUEE = new Nuee();
     private static final ResourceLocation IMAGE = new ResourceLocation(AirstrikeMod.MODID, "textures/effets/nuee.png");
+    /** Lumière d'un décor fermé (cinématique jouée en plein ciel) : bloc * 16 + ciel, la même partout et sans soleil ; −1 : celle du monde. */
+    public static int scene = -1;
     private static ShaderInstance programme;
     private static boolean lissee;
     private static BufferBuilder tampon;
@@ -70,6 +72,7 @@ public final class NueeRendu {
 
         @Override
         public int lumiere(double x, double y, double z) {
+            if (scene >= 0) return scene;
             ClientLevel l = Minecraft.getInstance().level;
             if (l == null) return 15;
             P.set(x, y, z);
@@ -93,6 +96,8 @@ public final class NueeRendu {
         return r << 16 | g << 8 | b;
     }
 
+    private static final float ECRAN_0 = 0.80f, ECRAN_1 = 2.05f;
+
     /** Bouffée demandée par l'ancien nom de particule ({@code airstrike:smoke}) : même taille, même durée, même opacité. */
     public static void bouffee(SmokeParticleOptions o, double x, double y, double z, double vx, double vy, double vz) {
         int vie = Math.max(4, (int) (o.lifetime() * (0.85f + NUEE.r() * 0.3f)));
@@ -100,12 +105,9 @@ public final class NueeRendu {
         NUEE.taille(i, o.size() * 1.0f, o.size() * 2.6f, 2.6f / vie).vol(i, 0.96f, -o.rise() * 0.05f, 0.3f)
                 .couleur(i, Math.round(o.r() * 255) << 16 | Math.round(o.g() * 255) << 8 | Math.round(o.b() * 255), o.alpha()).fondu(i, Math.max(1f, vie * 0.08f), 0.5f)
                 .tourne(i, NUEE.r() * 6.28f, NUEE.g() * 0.006f);
-        // les grandes bouffées (écran de fumée, gaz) fondent dans le sol au lieu d'y être coupées net
-        ClientLevel l = Minecraft.getInstance().level;
-        if (l != null && o.size() > 2.5f) {
-            float s = sol(l, x, z);
-            if (s < y + 1.5 && s > y - 12) NUEE.fondAuSol(i, s);
-        }
+        // bouffées de l'écran de fumée et du gaz (Nuages) : elles cachent des joueurs, rien ne les allège ; un peu plus petites, elles sont plus denses
+        // que les anciennes : le nuage cache autant, au même endroit, sans déborder (contrôle : outils/aeronefs/Opacite.java)
+        if (o.size() > 2.5f) NUEE.taille(i, o.size() * ECRAN_0, o.size() * ECRAN_1, 2.6f / vie).ecran(i);
     }
 
     /** Étincelle demandée par l'ancien nom ({@code airstrike:spark} : balles sur la carlingue, sur l'épave). */
@@ -156,7 +158,7 @@ public final class NueeRendu {
             tampon.vertex(x, y, z, r, g, b, a, u, v, (int) (co * 32767f) & 0xFFFF | (int) (si * 32767f) << 16, bloc << 4 | ciel << 20, chaleur / 1.27f, usure, peinture);
 
     public static void dessiner(RenderLevelStageEvent e) {
-        if (NUEE.vide() || !pret() || !Reglage.fumee) return;
+        if (NUEE.vide() || !pret() || !Reglage.fumee()) return;
         Camera c = e.getCamera();
         Vec3 o = c.getPosition();
         Vector3f av = c.getLookVector(), ga = c.getLeftVector(), ha = c.getUpVector();
@@ -200,7 +202,7 @@ public final class NueeRendu {
         }
         mc.gameRenderer.lightTexture().turnOnLightLayer();
         Aeronef.soleil(vue, pt, V);
-        s.safeGetUniform("Soleil").set(V.x, V.y, V.z, Aeronef.force());
+        s.safeGetUniform("Soleil").set(V.x, V.y, V.z, scene >= 0 ? 0f : Aeronef.force());
         vue.transformPosition(V.set((float) (fx - o.x), (float) (fy - o.y), (float) (fz - o.z)));
         s.safeGetUniform("Foyer").set(V.x, V.y, V.z, fRayon);
         s.safeGetUniform("Braise").set(fForce);

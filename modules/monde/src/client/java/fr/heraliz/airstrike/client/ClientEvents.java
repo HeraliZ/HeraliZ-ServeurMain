@@ -135,6 +135,7 @@ public final class ClientEvents {
         HelicoCarte.vider();
         CloudFog.reset();
         NueeRendu.vider();
+        NueeRendu.scene = -1;           // une cinématique coupée par une déconnexion
         Traces.vider();
         Morceaux.vider();
         Deafen.reset();

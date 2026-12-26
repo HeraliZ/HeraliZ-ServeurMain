@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Hélicoptère militaire de l'événement « hélico » : modèle en vol et épave brûlée, avec leurs textures.
+"""ANCIEN hélicoptère de l'événement (25/10 au 26/12), gardé pour comparer. Le modèle du mod est écrit par outils/aeronefs/helicoptere.py et epave.py.
 
-    python modules/monde/outils/modele/helico.py                 écrit les modèles et les textures du mod
-    python modules/monde/outils/modele/helico.py <dossier>       les écrit ailleurs (aperçu avant validation)
+    python modules/monde/outils/modele/helico.py <dossier>       écrit l'ancien modèle ailleurs (jamais dans le mod)
 
 Besoin de Pillow et numpy (pip install pillow numpy). Rendus hors du jeu : rendu_geo.py, à côté de ce fichier.
 
@@ -1296,7 +1295,9 @@ def deborder(a, marge=2):
 
 
 def main():
-    dossier = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    if len(sys.argv) < 2:
+        raise SystemExit("ancien modèle : donner un dossier (celui du mod est écrit par modules/monde/outils/aeronefs/helicoptere.py et epave.py)")
+    dossier = Path(sys.argv[1])
     geo_dir = dossier if dossier else ASSETS / "geo"
     tex_dir = dossier if dossier else ASSETS / "textures" / "entity"
     geo_dir.mkdir(parents=True, exist_ok=True)

@@ -48,11 +48,11 @@ final class Nuages {
             }
             case EffectCloudEntity.GAS -> {
                 if (R.nextFloat() < 0.36f * budget) {
-                    int c = melange(e.getColor(), 0x666C42, 0.45f + R.nextFloat() * 0.45f);
+                    int c = melange(e.getColor(), 0x5C6140, 0.62f + R.nextFloat() * 0.38f);
                     bouffee(l, e, r, 0.3 + R.nextFloat() * 1.2, c, (3.6f + R.nextFloat() * 3.0f) * gros, 150 + R.nextInt(70), 0.003f, 0.78f * k, 0.02f);
                 }
                 if (age < 240 && age % 4 == 0) {
-                    l.addParticle(SmokeParticleOptions.of(0xA3A868, 1.2f, 40, 0.08f, 0.8f), x, y + 0.3, z, (R.nextFloat() - 0.5f) * 0.1f, 0.12f, (R.nextFloat() - 0.5f) * 0.1f);
+                    l.addParticle(SmokeParticleOptions.of(0x8E9364, 1.2f, 40, 0.08f, 0.8f), x, y + 0.3, z, (R.nextFloat() - 0.5f) * 0.1f, 0.12f, (R.nextFloat() - 0.5f) * 0.1f);
                 }
             }
             case EffectCloudEntity.NAPALM -> feu(l, e, k, q, budget, r, x, y, z);

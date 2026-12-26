@@ -1,6 +1,8 @@
 package fr.heraliz.airstrike.client.fx;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -9,22 +11,36 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 /**
  * Interrupteurs des appareils et de leurs effets, chez un joueur ({@code /appareils}, 26/12) : revenir à l'ancien dessin par le processeur sans nouvelle
  * version, et mesurer « avec » et « sans » au même endroit de la même partie (scripts {@code ci_helico_2.json}, {@code ci_frappes_1.json}).
+ * <p>Cacher la fumée ou les modèles ne marche qu'en créatif ou en spectateur : un écran de fumée et une épave cachent des joueurs, personne ne doit
+ * pouvoir les effacer en jeu.</p>
  */
 public final class Reglage {
     /** Appareils dessinés par la carte graphique (sinon : par le processeur, comme avant). */
     public static boolean carte = true;
-    /** Fumées, feux, explosions et traces au sol dessinés. */
-    public static boolean fumee = true;
-    /** Appareils et épaves dessinés. */
-    public static boolean modeles = true;
+    private static boolean fumee = true, modeles = true;
 
     private Reglage() {
+    }
+
+    /** Fumées, feux, explosions et traces au sol dessinés (toujours vrai pour qui joue). */
+    public static boolean fumee() {
+        return fumee || !essai();
+    }
+
+    /** Appareils et épaves dessinés (toujours vrai pour qui joue). */
+    public static boolean modeles() {
+        return modeles || !essai();
+    }
+
+    private static boolean essai() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        return p != null && (p.isCreative() || p.isSpectator());
     }
 
     public static void commandes(RegisterClientCommandsEvent e) {
         LiteralArgumentBuilder<CommandSourceStack> c = Commands.literal("appareils").executes(x -> dire(x.getSource()));
         for (String quoi : new String[]{"carte", "fumee", "modeles"}) {
-            LiteralArgumentBuilder<CommandSourceStack> q = Commands.literal(quoi);
+            LiteralArgumentBuilder<CommandSourceStack> q = Commands.literal(quoi).requires(x -> quoi.equals("carte") || essai());
             for (boolean oui : new boolean[]{true, false}) {
                 q.then(Commands.literal(oui ? "oui" : "non").executes(x -> {
                     if (quoi.equals("carte")) carte = oui;
@@ -39,7 +55,7 @@ public final class Reglage {
     }
 
     private static int dire(CommandSourceStack s) {
-        s.sendSuccess(() -> Component.translatableWithFallback("airstrike.appareils.etat", "Appareils : carte graphique %s, fumées et feux %s, modèles %s.", etat(carte), etat(fumee), etat(modeles)), false);
+        s.sendSuccess(() -> Component.translatableWithFallback("airstrike.appareils.etat", "Appareils : carte graphique %s, fumées et feux %s, modèles %s.", etat(carte), etat(fumee()), etat(modeles())), false);
         return 1;
     }
 
