@@ -156,11 +156,15 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   interdites à la construction, les deux bunkers jamais montrés sur la carte. Arbres : feuilles ajourées, vraies branches.
 - **Demandes du 28/12** : barre d'objets d'avant le 24/12 remise (cases penchées à la craie, `HotbarOverlay`), vie et nourriture en deux capsules lisses, croix et
   couverts blancs, petite police (`Capsules`, « excellent » ; cœur et canette en pixels refusés, cœurs gardés en option, `gaugeStyle`). Plein jour 15 % moins clair (`clarte_jour` de `heraliz_affichage-server.toml`) et sols plus sombres (`modules/monde/outils/sols_clarte.py`, à relancer si une image de
-  sol est refaite). Île gardée, mais montagnes bien plus basses, moins pentues, arrondies (`maquettes/relief_28dec`). Un conteneur fouillé reste ouvert jusqu'à son remplissage (`Fouilles`, état
+  sol est refaite). Île gardée, mais montagnes bien plus basses, moins pentues, arrondies : version D choisie (« collines rondes », `maquettes/relief_28dec`, `outils/ile/terrain/collines.py`). Un conteneur fouillé reste ouvert jusqu'à son remplissage (`Fouilles`, état
   `fouille` ; un conteneur n'y passe que s'il a un modèle ouvert). Masque à gaz, ghillies et brassards lui plaisent : ne pas y toucher.
 - **Personnages (28/12)** : zombies façon « L'Éventré » (os, côtes, crâne visibles) : « exactement ce qu'il nous faut, il en faut plein » ; doigts fins, jamais en pavés, plus adultes, corps
   toujours en blocs ; démembrement voulu (chair qui part, os, jambe cassée, sans tête il marche encore). PNJ façon MMO RPG avec gestes et vraie bulle dessinée : validé. Joueur : créateur à
   refaire entièrement, peinture très nette et peu pixelisée (yeux, nez, coupes propres), sans être réaliste. Sang : sombre, presque brun, dégoulinant, jamais rouge vif.
+- **Zombies, suite (28/12, 10 h)** : la famille de L'Éventré lui plaît ; il en veut 20 à 30, différents selon la zone (bord de l'eau, sable, zone radioactive, militaire, police, prison, gardiens, forêt, citoyens), et
+  des animaux sauvages zombies (chèvre, mouton, bouc, gazelle, cerf, chien…). Démembrement sur tout le corps (mains, bras, cou, torse, jambes) : chaque tir détruit l'endroit précis touché, sauf sous une protection
+  (un casque sauve la tête) ; blessures variées (un coin de crâne creusé, pas seulement « la tête manque net »). Maquettes : `maquettes/zombies_28dec`. Les mains des PNJ et du nouveau personnage ne lui plaisent pas
+  (à reproposer : `maquettes/mains_28dec`).
 - ClashWar (24/12, 19 h 30) : arènes et salle d'accueil « assez simples mais propres » : un plan compris en dix secondes, peu d'objets, trois ou quatre
   matières par lieu, sols nets, lumière égale ; les quatre arènes et la salle d'accueil sont validées en images. Jamais de sable ni de gravier au-dessus du vide.
 - Forêts (26/12) : nouveaux feuillages validés partout (branches visibles, ciel à travers, neige posée sur les branches), et des bosquets de fourrés entre les
