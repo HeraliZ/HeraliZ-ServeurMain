@@ -12,6 +12,15 @@ import net.minecraft.commands.arguments.EntityArgument;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import fr.heralisz.utils.zombies.ZombiesSurvie.Tenue;
+import fr.heralisz.utils.zombies.animaux.AnimalZombie;
+import fr.heralisz.utils.zombies.animaux.CorpsAnimal;
+import fr.heralisz.utils.zombies.animaux.DemembrementAnimaux;
+import fr.heralisz.utils.zombies.animaux.Espece;
+import fr.heralisz.utils.zombies.animaux.MorceauxAnimal;
+import fr.heralisz.utils.zombies.animaux.ReglagesAnimaux;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -38,6 +47,8 @@ import java.util.Locale;
  *     {@code corps <cibles> morceau <nom> <intact|creuse|os|parti>}, {@code corps <cibles> casque <neuf|cabosse|parti>},
  *     {@code corps <cibles> gilet <neuf|touche|perce>}, {@code corps <cibles> tete <partie|remise>}, {@code corps <cibles> balles <nombre>}
  *     (autant de balles de fusil au hasard, mêmes règles que les vraies), {@code corps <cibles> neuf} ({@link DemembrementServeur}).</li>
+ *     <li>(28/12) {@code animal <espece> [nombre]} : pose des animaux zombies autour de soi ;
+ *     {@code animal_corps <cibles> <tete|patte_avant_d|...|tout> <intact|os|parti>} : change leur corps ({@link DemembrementAnimaux}).</li>
  * </ul>
  * 02/11 (audit point 36) : {@code banc <nombre> [rayon]} et {@code banc retirer} sont retirés (jusqu'à 3 000 zombies
  * jamais retirés d'eux-mêmes, « jamais en production » ; le banc de charge de GitHub a ses bots). Des zombies déjà posés
@@ -68,6 +79,12 @@ public final class CommandeZombies {
                                 .executes(c -> corps(c, "tete"))))
                         .then(Commands.literal("balles").then(Commands.argument("nombre", IntegerArgumentType.integer(1, 200))
                                 .executes(c -> corps(c, "balles"))))))
+                .then(Commands.literal("animal").then(Commands.argument("espece", StringArgumentType.word()).suggests(parmi(especes()))
+                        .executes(c -> animal(c, 1))
+                        .then(Commands.argument("nombre", IntegerArgumentType.integer(1, 40)).executes(c -> animal(c, IntegerArgumentType.getInteger(c, "nombre"))))))
+                .then(Commands.literal("animal_corps").then(Commands.argument("cibles", EntityArgument.entities())
+                        .then(Commands.argument("nom", StringArgumentType.word()).suggests(parmi(morceauxAnimal()))
+                                .then(Commands.argument("etat", StringArgumentType.word()).suggests(parmi(ETATS_ANIMAL)).executes(CommandeZombies::corpsAnimal)))))
                 .then(Commands.literal("zone")
                         .then(Commands.literal("liste").executes(CommandeZombies::zones))
                         .then(Commands.literal("retirer").then(Commands.argument("id", StringArgumentType.word())
@@ -118,6 +135,10 @@ public final class CommandeZombies {
                 ro[0], ro[1], ro[2], ro[3], ro[4], ro[5], ro[6]));
         ok(s, t("stats.bruit", "Bruits : %s, zombies attires : %s ; coups retenus (3 attaquants au plus) : %s",
                 st[0], st[1], JetonsAttaque.refuses()));
+        int[] an = PeuplementAnimaux.comptes();
+        ok(s, ReglagesAnimaux.lus().actif()
+                ? t("stats.animaux", "Animaux zombies : %s sur la carte (peuplement) ; %s poses et %s retires depuis le demarrage", an[0], an[1], an[2])
+                : t("stats.animaux_coupes", "Animaux zombies : coupes (actif = false dans config/heraliz_zombies/animaux.json) ; %s encore sur la carte", an[0]));
         ok(s, t("stats.tick", "Tick moyen : %s ms", String.format(Locale.ROOT, "%.1f", srv.getAverageTickTime())));
         return 1;
     }
@@ -268,5 +289,75 @@ public final class CommandeZombies {
         }
         if (!l.isEmpty()) ok(c.getSource(), t("corps.ok", "%s zombie(s) : corps change.", l.size()));
         return l.size();
+    }
+
+    // ------------------------------------------------------------------------------------------------ animaux zombies (28/12)
+    private static final String[] ETATS_ANIMAL = {"intact", "os", "parti"};
+
+    private static String[] especes() {
+        String[] noms = new String[Espece.nombre()];
+        for (int i = 0; i < noms.length; i++) noms[i] = Espece.de(i).cle;
+        return noms;
+    }
+
+    /**
+     * {@code /zombies animal <espece> [nombre]} : pose des animaux zombies autour de soi (essais du staff). Ils ne portent pas l'étiquette
+     * du peuplement : ni butin ni points, et Minecraft les retire de lui-même loin des joueurs.
+     */
+    private static int animal(CommandContext<CommandSourceStack> c, int nombre) {
+        CommandSourceStack s = c.getSource();
+        String nom = StringArgumentType.getString(c, "espece");
+        Espece espece = Espece.parNom(nom);
+        if (espece == null) return inconnu(c, nom, especes());
+        ServerLevel sl = s.getLevel();
+        Vec3 p = s.getPosition();
+        RandomSource rnd = sl.getRandom();
+        double rayon = nombre == 1 ? 0 : 1.5 + Math.sqrt(nombre);
+        int poses = 0;
+        for (int i = 0; i < nombre; i++) {
+            AnimalZombie a = ZombiesSurvie.ANIMAL.get().create(sl);
+            if (a == null) break;
+            double angle = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * rayon;
+            a.espece(espece);
+            a.moveTo(p.x + Math.cos(angle) * d, p.y, p.z + Math.sin(angle) * d, rnd.nextFloat() * 360f, 0f);
+            a.finalizeSpawn(sl, sl.getCurrentDifficultyAt(a.blockPosition()), MobSpawnType.COMMAND, null, null);
+            if (sl.addFreshEntity(a)) poses++;
+        }
+        ok(s, t("animal.ok", "%s animal(aux) zombie(s) : %s.", poses, espece.cle));
+        return poses;
+    }
+
+    /** Les cinq morceaux d'un animal, et « tout ». */
+    private static String[] morceauxAnimal() {
+        String[] m = MorceauxAnimal.noms(), l = java.util.Arrays.copyOf(m, m.length + 1);
+        l[m.length] = "tout";
+        return l;
+    }
+
+    /**
+     * {@code /zombies animal_corps <cibles> <tete|patte_avant_d|...|tout> <intact|os|parti>} : change le corps d'animaux zombies (essais,
+     * captures). {@code tout intact} : le corps de départ de l'espèce. Tête partie : l'animal tombe.
+     */
+    private static int corpsAnimal(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        String nom = StringArgumentType.getString(c, "nom").toLowerCase(Locale.ROOT), mot = StringArgumentType.getString(c, "etat").toLowerCase(Locale.ROOT);
+        boolean tout = nom.equals("tout");
+        int morceau = MorceauxAnimal.parNom(nom);
+        if (morceau < 0 && !tout) return inconnu(c, nom, morceauxAnimal());
+        int k = place(ETATS_ANIMAL, mot);
+        if (k < 0) return inconnu(c, mot, ETATS_ANIMAL);
+        int etat = k == 0 ? MorceauxAnimal.INTACT : k == 1 ? MorceauxAnimal.OS : MorceauxAnimal.PARTI;
+        int n = 0;
+        for (Entity e : EntityArgument.getEntities(c, "cibles")) {
+            if (!(e instanceof AnimalZombie a) || !a.isAlive()) continue;
+            int corps = a.etat();
+            if (!tout) corps = MorceauxAnimal.mettre(corps, morceau, etat);
+            else if (etat == MorceauxAnimal.INTACT) corps = CorpsAnimal.de(a.espece()).etat0;
+            else for (int m = 0; m < MorceauxAnimal.NOMBRE; m++) corps = MorceauxAnimal.mettre(corps, m, etat);
+            DemembrementAnimaux.poser(a, corps);
+            n++;
+        }
+        if (n == 0) c.getSource().sendFailure(t("animal.aucun", "Aucun animal zombie dans la selection."));
+        else ok(c.getSource(), t("animal.corps", "%s animal(aux) zombie(s) : corps change.", n));
+        return n;
     }
 }

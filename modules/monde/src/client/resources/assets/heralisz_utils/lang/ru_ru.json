@@ -452,5 +452,20 @@
   "heralisz_utils.lumiere.oui": "вкл.",
   "heralisz_utils.lumiere.non": "выкл.",
   "heralisz_utils.zombies.cmd.stats.plus_long": "Самый долгий расчёт пути: %s; пути соседей, к которым не удалось присоединиться: %s",
-  "heralisz_utils.zombies.cmd.stats.rodeur": "Бродячие: отправлено %s, в пути %s, дошли %s, увидели кого-то %s, сдались %s; некому было прийти: %s; цель выбрана не видя её: %s"
+  "heralisz_utils.zombies.cmd.stats.rodeur": "Бродячие: отправлено %s, в пути %s, дошли %s, увидели кого-то %s, сдались %s; некому было прийти: %s; цель выбрана не видя её: %s",
+  "entity.heralisz_utils.animal_zombie": "Животное-зомби",
+  "entity.heralisz_utils.animal_zombie.chevre": "Коза-зомби",
+  "entity.heralisz_utils.animal_zombie.bouc": "Козёл-зомби",
+  "entity.heralisz_utils.animal_zombie.mouton": "Овца-зомби",
+  "entity.heralisz_utils.animal_zombie.gazelle": "Газель-зомби",
+  "entity.heralisz_utils.animal_zombie.cerf": "Олень-зомби",
+  "entity.heralisz_utils.animal_zombie.chien": "Собака-зомби",
+  "entity.heralisz_utils.animal_zombie.loup": "Волк-зомби",
+  "entity.heralisz_utils.animal_zombie.sanglier": "Кабан-зомби",
+  "entity.heralisz_utils.animal_zombie.vache": "Корова-зомби",
+  "heralisz_utils.zombies.cmd.stats.animaux": "Животные-зомби: на карте %s (заселение); появилось %s, убрано %s с запуска",
+  "heralisz_utils.zombies.cmd.stats.animaux_coupes": "Животные-зомби: выключены (actif = false в config/heraliz_zombies/animaux.json); ещё на карте: %s",
+  "heralisz_utils.zombies.cmd.animal.ok": "Животные-зомби: %s, вид %s.",
+  "heralisz_utils.zombies.cmd.animal.aucun": "В выборке нет животных-зомби.",
+  "heralisz_utils.zombies.cmd.animal.corps": "Животные-зомби: %s, тело изменено."
 }

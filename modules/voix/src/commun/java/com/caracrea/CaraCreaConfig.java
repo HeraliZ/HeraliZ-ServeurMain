@@ -144,6 +144,9 @@ public final class CaraCreaConfig {
         public final ForgeConfigSpec.DoubleValue voiceSensitivity;
         public final ForgeConfigSpec.BooleanValue detailedBody;
         public final ForgeConfigSpec.BooleanValue hideHairUnderHelmet;
+        public final ForgeConfigSpec.BooleanValue newCharacter;
+        public final ForgeConfigSpec.BooleanValue fineCharacters;
+        public final ForgeConfigSpec.IntValue finePlayers;
         public final ForgeConfigSpec.BooleanValue voiceChat;
         public final ForgeConfigSpec.BooleanValue pushToTalk;
         public final ForgeConfigSpec.DoubleValue activationThreshold;
@@ -171,6 +174,17 @@ public final class CaraCreaConfig {
             hideHairUnderHelmet = builder
                     .comment("Hide the 3D hair when a helmet is worn (otherwise it can poke through).")
                     .define("hideHairUnderHelmet", true);
+            newCharacter = builder
+                    .comment("Personnage du 28/12 : peinture nette aux bords lisses, vraie main a doigts, coupes en volume.",
+                            "false : le personnage d'avant (aussi repris tout seul si le nouveau ne se fabrique pas).")
+                    .define("newCharacter", true);
+            fineCharacters = builder
+                    .comment("Image des personnages en pleine finesse (1024 points de cote, 5,3 Mo de memoire video par joueur dessine).",
+                            "false : image legere pour tous (512 points, 1,3 Mo), pour les petites cartes graphiques.")
+                    .define("fineCharacters", true);
+            finePlayers = builder
+                    .comment("Nombre de joueurs dessines en pleine finesse en meme temps (les suivants ont l'image legere).")
+                    .defineInRange("finePlayers", 12, 0, 64);
             builder.pop();
 
             builder.comment("Face animation").push("animation");

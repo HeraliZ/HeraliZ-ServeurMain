@@ -191,7 +191,7 @@ public final class Debris {
         pieces++;
     }
 
-    private static void eclat(double x, double y, double z, float dehorsX, float dehorsZ, float sol, int lum) {
+    static void eclat(double x, double y, double z, float dehorsX, float dehorsZ, float sol, int lum) {
         if (eclats >= ECLATS || Corps.eclats.length < 4) return;
         int i = 0;
         while (eLa[i]) i++;

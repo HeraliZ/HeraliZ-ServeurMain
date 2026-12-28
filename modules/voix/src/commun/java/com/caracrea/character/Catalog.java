@@ -107,6 +107,8 @@ public final class Catalog {
     public static final List<Option> MOUTH_STYLES = List.of(
             Option.both("neutral"), Option.both("full"), Option.both("thin"), Option.both("smile"), Option.both("frown"));
 
+    // 28/12 : carré, queue de cheval, chignon et tresse sont de nouveau proposés (coupes longues permises, corps unique) ; les autres coupes
+    // longues restent retirées. L'ordre de la liste ne change jamais : les personnages sauvés gardent leur numéro de coupe.
     public static final List<HairStyle> HAIR_STYLES = List.of(
             //            id                pool         fringe shape                side temple back torso top    volume texture           extra
             new HairStyle("bald",            Pool.MALE,   0, Fringe.NONE,        0,  0,  0,  0, false, false, Texture.STRAIGHT, Extra.NONE),
@@ -122,13 +124,13 @@ public final class Catalog {
             new HairStyle("afro",            Pool.BOTH,  10, Fringe.STRAIGHT,   18, 16, 20,  0, true,  true,  Texture.CURLY,    Extra.AFRO),
             new HairStyle("dreads",          Pool.BOTH,   6, Fringe.STRAIGHT,   24, 16, 32,  0, true,  true,  Texture.DREADS,   Extra.NONE),
             new HairStyle("shoulder_length", Pool.BOTH,   8, Fringe.CURTAIN,    30, 16, 32,  0, true,  true,  Texture.STRAIGHT, Extra.NONE),
-            new HairStyle("bob",             Pool.FEMALE, 11, Fringe.STRAIGHT,  26, 26, 26,  0, true,  true,  Texture.STRAIGHT, Extra.NONE),
+            new HairStyle("bob",             Pool.BOTH,   11, Fringe.STRAIGHT,  26, 26, 26,  0, true,  true,  Texture.STRAIGHT, Extra.NONE),
             new HairStyle("pixie",           Pool.FEMALE, 9, Fringe.SIDE_SWEPT, 12, 14, 12,  0, true,  true,  Texture.STRAIGHT, Extra.NONE),
             new HairStyle("long_straight",   Pool.FEMALE, 9, Fringe.CURTAIN,    32, 14, 32, 18, true,  true,  Texture.STRAIGHT, Extra.NONE),
             new HairStyle("long_wavy",       Pool.FEMALE, 8, Fringe.MIDDLE_PART, 32, 14, 32, 16, true, true,  Texture.WAVY,     Extra.NONE),
-            new HairStyle("ponytail",        Pool.FEMALE, 5, Fringe.SIDE_SWEPT, 20, 16, 24, 12, true,  true,  Texture.STRAIGHT, Extra.PONYTAIL),
-            new HairStyle("bun",             Pool.FEMALE, 4, Fringe.MIDDLE_PART, 20, 14, 24,  0, true, true,  Texture.STRAIGHT, Extra.BUN),
-            new HairStyle("braid",           Pool.FEMALE, 7, Fringe.MIDDLE_PART, 20, 14, 24, 26, true, true,  Texture.STRAIGHT, Extra.BRAID),
+            new HairStyle("ponytail",        Pool.BOTH,   5, Fringe.SIDE_SWEPT, 20, 16, 24, 12, true,  true,  Texture.STRAIGHT, Extra.PONYTAIL),
+            new HairStyle("bun",             Pool.BOTH,   4, Fringe.MIDDLE_PART, 20, 14, 24,  0, true, true,  Texture.STRAIGHT, Extra.BUN),
+            new HairStyle("braid",           Pool.BOTH,   7, Fringe.MIDDLE_PART, 20, 14, 24, 26, true, true,  Texture.STRAIGHT, Extra.BRAID),
             new HairStyle("lob",             Pool.FEMALE, 9, Fringe.SIDE_SWEPT, 32, 28, 32,  0, true,  true,  Texture.STRAIGHT, Extra.NONE));
 
     public static final List<Option> FACIAL_HAIR = List.of(

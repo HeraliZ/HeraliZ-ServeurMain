@@ -106,6 +106,16 @@ Le propriétaire a choisi la version D de `maquettes/relief_28dec` : montagnes b
 (70 blocs) et le bunker du Pic (24 blocs) sont descendus avec leur sommet ; château, mine, bunker du Bois et éoliennes gardent leur butte. Un nouveau lieu se pose
 donc sur des collines : plus de sommet au-dessus de 145, plus de falaise à contourner. Photos : `outils/capture/scripts/ci_collines.json`.
 
+### Mini collines (28/12, 14 h)
+
+Retour du propriétaire sur les photos des collines D : « ça monte d'un coup, c'est pas une colline, c'est une falaise, c'est un pic » ; il veut « vraiment des sortes de mini
+collines ». `terrain/buttes.py` a retouché `terrain.xz` une deuxième fois (lire son en-tête) : l'observatoire (38 blocs de plus) et le château (28 blocs) descendent avec leur
+plateau, le terrain libre est plafonné vers y 103, aucune pente ne dépasse 0,42 bloc par bloc (les côtes gardent au plus une dizaine de blocs de falaise), et le sol ne
+descend d'un lieu bâti qu'en pente douce. L'eau n'a pas bougé. Le passage secret du château n'est plus posé (il descendait 40 blocs dans une falaise), la gare haute du
+téléphérique de Belcourt ne tient plus son sommet (Belcourt est reprise de l'ancienne carte). Restent hauts, parce que ce sont leurs bâtiments : le piton du Bunker du Pic
+(114, et sa gorge au nord) et la colline du Bunker des Bois. Règle pour un nouveau lieu : jamais de butte de plus d'une quinzaine de blocs, jamais de falaise.
+Image : `maquettes/relief_28dec/mini_collines_coupes.jpg`.
+
 ## Vérifier avant un envoi (24/12)
 
 - `python assembler.py verifier 3` : construit une fois chaque bâtiment posé (2 minutes) et dit ceux qui échouent. La fabrication s'arrête si un seul lieu manque.

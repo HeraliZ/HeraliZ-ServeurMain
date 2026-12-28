@@ -29,10 +29,14 @@
     "danger": ["CASQUE", "ANTIEMEUTE", "LIQUIDATEUR", "ENCHAINE"],
     "village": ["CIVIL", "CUISINIER", "MECANO", "BUCHERON"],
     "port": ["PECHEUR", "PECHEUR", "NOYE", "OUVRIER", "LIVREUR"],
-    "aerodrome": ["PILOTE", "PILOTE", "SOLDAT", "MECANO", "OFFICIER"]
+    "aerodrome": ["PILOTE", "PILOTE", "SOLDAT", "MECANO", "OFFICIER"],
+    "mirage": ["DESSECHE", "DESSECHE", "BEDOUIN", "BEDOUIN", "CIVIL", "LIVREUR", "MECANO"],
+    "silo": ["SOLDAT", "CASQUE", "OFFICIER", "LIQUIDATEUR"]
   },
   "villes": {
     "port": "port",
-    "aerodrome": "aerodrome"
+    "aerodrome": "aerodrome",
+    "mirage": "mirage",
+    "silo": "silo"
   }
 }

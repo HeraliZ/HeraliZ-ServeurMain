@@ -46,6 +46,7 @@
   ],
   "plafond_jour_joueur": 50.0,
   "entites": {
+    "heralisz_utils:animal_zombie": "zombie",
     "heralisz_utils:zombie_survie": "zombie",
     "minecraft:zombie": "zombie",
     "mutantszombies:blister_zombie": "zombie_mutant",

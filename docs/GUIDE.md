@@ -478,6 +478,34 @@ monde).
     `gilet <neuf|touche|perce>`, `tete <partie|remise>`, `balles <nombre>`, `neuf`.
   - Essais dans le vrai jeu automatique : `ci_zombies_28dec.json` (photos de chaque tenue et des blessures), `ci_zombies_fps.json` (durée d'une image
     devant 40 zombies, anciens et nouveaux alternés, puis abîmés).
+- **Animaux sauvages zombies (28/12)** : chèvre, bouc, mouton, gazelle, cerf, chien, loup, sanglier, vache. Rien n'a encore été essayé en jeu.
+  - Une seule entité, `heralisz_utils:animal_zombie` (identifiant figé), avec son espèce ; code dans `fr.heralisz.utils.zombies.animaux` (commun et serveur),
+    dessin `RenduAnimaux` et `FacesAnimaux` (client). Corps en blocs de la planche `maquettes/zombies_28dec/planches/animaux_zombies.jpg`.
+  - Fabrication : `python modules/monde/outils/zombies_28dec/fabriquer_animaux.py` écrit la grande image (`animaux.png`, 2048 × 1024, trois finesses), les
+    faces (`animaux.bin`) et les corps (`animaux.json` : os, boîtes de collision et de tir) ; `apercu_animaux.py` les relit et les dessine sans le jeu
+    (`apercu_animaux.py`, `blessures`, `gestes`). Images gardées : `maquettes/zombies_28dec/planches/animaux_du_jeu*.jpg`. Jamais de retouche à la main.
+  - Faces : 84 à 108 de près, 69 à 93 de loin (au pire 126, blessé) ; image deux fois moins fine à 12 blocs, quatre fois à 26. 13 os posés par image,
+    liste des faces refaite seulement quand le corps change. La pose (`RenduAnimaux.poser`) a son jumeau dans `apercu_animaux.py` (`gestes`) : les changer ensemble.
+  - Réglages : `serveur/config/heraliz_zombies/animaux.json`, relu quand il change (vie, vitesse, dégâts, vue, meute et caractère par espèce ; part et
+    espèces par lieu ; plafonds). **Retour en arrière : `"actif": false`** (plus aucun animal, ceux de la carte sont retirés).
+  - Caractères : meute (chien, loup, sanglier : attaque à vue, prévient les siens à 12 blocs) ; charge (cerf, bouc, vache : seulement à moins de `approche`
+    blocs, 6, ou blessé) ; paisible (chèvre, mouton, gazelle : erre, s'écarte, ne mord que le joueur collé à lui). Sans joueur à moins de `reveil` blocs
+    (48), l'animal dort : plus aucune IA.
+  - Apparition : dans le peuplement des zombies (`PeuplementAnimaux`). Un animal **prend la place d'un zombie**, jamais une place de plus : mêmes endroits,
+    mêmes places par secteur, même plafond de monstres ; en plus `max_carte` (40) et `max_autour` (5 à moins de 48 blocs). Lieu = type de la zone de
+    `/zombies zone ajouter`, sinon « ville » dans une ville, sinon deviné sur le terrain (cote, desert, foret), sinon « campagne ». Fermes : une zone `village`.
+  - Démembrement (`DemembrementAnimaux`) : tête et quatre pattes seulement (le tronc et le cou prennent les dégâts, sans blessure dessinée). Patte à l'os
+    puis partie (1 puis 3 balles de fusil ; poids des armes : `[demembrement]` des zombies) : il boite, deux pattes parties : il se traîne ; crâne à nu ; le coup
+    qui tue par la tête l'emporte et l'animal tombe. Une balle dans une patte fait un tiers des dégâts. `TaczToucheAnimalMixin` fait toucher aussi ce qui
+    dépasse de la boîte du jeu (la tête d'un cerf, d'une vache) ; une balle dans la boîte du jeu compte toujours, le morceau est alors le plus proche de son
+    trajet ; `require = 0` : si TaCZ change, seule la boîte du jeu est touchée.
+  - Butin, points, armes : compté comme un zombie (`heralisz_utils:animal_zombie` dans `zombies.json` du butin, `saison.json` des clans et le tag
+    `heraliz_tactique:zombies`). Table `zombies_animaux` (viande avariée, os, cuir de Minecraft, sans valeur à la revente), fragments de carte comme un zombie.
+    Pour les quêtes du jour, sa « tenue » est le nom de l'espèce (`CERF`…).
+  - Staff : `/zombies animal <espece> [nombre]` (1 à 40, autour de soi), `/zombies animal_corps <cibles> <tete|patte_avant_d|patte_avant_g|patte_arriere_d|patte_arriere_g|tout> <intact|os|parti>` ;
+    `/summon heralisz_utils:animal_zombie ~ ~ ~ {HeralizEspece:"CERF"}` ; ligne « Animaux zombies » de `/zombies stats`.
+  - Essais dans le vrai jeu automatique, écrits par `python outils/capture/animaux.py` : `ci_animaux_28dec.json` (photos de face, de profil, de dos, de près, à
+    14 et 30 blocs, puis blessés), `ci_animaux_fps.json` (durée d'une image devant 0 animal, 40 animaux et 40 zombies aux mêmes places, puis abîmés).
 
 ## 14. Butin des zombies (26/10)
 

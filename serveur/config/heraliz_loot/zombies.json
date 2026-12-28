@@ -1,7 +1,8 @@
 {
   "_aide": "Règles lues par fr.heraliz.loot.ButinZombies. Un zombie ne donne rien s'il n'est pas né du peuplement (étiquette heraliz_peuple) ou d'une apparition naturelle (heraliz_naturel) ; s'il a été frappé surtout par autre chose qu'un joueur (chute, feu, cactus, lave...) ; s'il n'est pas tué par un vrai joueur en survie à moins de distance_max blocs ; hors de la carte. Puis, par joueur : au-delà de kills_heure_plein zombies comptés dans l'heure (moyenne glissante), les chances baissent jusqu'à chance_min à kills_heure_zero ; même chose par carré de case_blocs blocs (kills_case_plein, kills_case_zero, mémoire case_minutes).",
   "entites": [
-    "heralisz_utils:zombie_survie"
+    "heralisz_utils:zombie_survie",
+    "heralisz_utils:animal_zombie"
   ],
   "origines": [
     "heraliz_peuple",
@@ -14,6 +15,15 @@
   ],
   "tables": {
     "MILITAIRE": "zombies_militaire",
+    "CHEVRE": "zombies_animaux",
+    "BOUC": "zombies_animaux",
+    "MOUTON": "zombies_animaux",
+    "GAZELLE": "zombies_animaux",
+    "CERF": "zombies_animaux",
+    "CHIEN": "zombies_animaux",
+    "LOUP": "zombies_animaux",
+    "SANGLIER": "zombies_animaux",
+    "VACHE": "zombies_animaux",
     "*": "zombies"
   },
   "part_joueur_min": 0.5,

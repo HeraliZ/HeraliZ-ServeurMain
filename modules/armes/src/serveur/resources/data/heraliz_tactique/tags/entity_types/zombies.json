@@ -10,6 +10,10 @@
       "required": false
     },
     {
+      "id": "heralisz_utils:animal_zombie",
+      "required": false
+    },
+    {
       "id": "mutantszombies:zombie_brute",
       "required": false
     },

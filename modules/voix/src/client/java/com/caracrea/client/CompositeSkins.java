@@ -1,6 +1,7 @@
 package com.caracrea.client;
 
 import com.caracrea.CaraCrea;
+import com.caracrea.CaraCreaConfig;
 import com.caracrea.character.Appearance;
 import com.caracrea.character.BodyType;
 import com.caracrea.character.FaceState;
@@ -9,6 +10,8 @@ import com.caracrea.paint.Colors;
 import com.caracrea.paint.Rect;
 import com.caracrea.paint.SkinLayout;
 import com.caracrea.paint.SkinPainter;
+import com.caracrea.perso2.Atelier2;
+import com.caracrea.perso2.Perso2;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
@@ -43,6 +46,11 @@ import java.util.concurrent.atomic.AtomicInteger;
  * list, the voice HUD or a menu gets the skin alone. On a full server (150
  * players online, most of them far away) that saves about 1 MB of video
  * memory and 8 ms of painting per player never met (audit of 20/11).
+ *
+ * <p>Personnage version 2 (28/12, {@link Atelier2}) : même déroulement, mais l'image du corps est plus fine (1024 points de côté, 512 au-delà
+ * de {@code finePlayers} joueurs ou si {@code fineCharacters} est éteint), gardée seulement par la carte graphique avec ses réductions, et le
+ * corps a ses propres volumes ({@link Corps2}). Un joueur seulement listé ne reçoit que sa peau à plat, fabriquée en petit. Si le nouveau
+ * personnage ne se fabrique pas, l'ancien reprend tout seul ({@link Perso2#enPanne}).
  */
 public final class CompositeSkins {
     private static final Map<UUID, Entry> ENTRIES = new HashMap<>();
@@ -87,6 +95,20 @@ public final class CompositeSkins {
         NativeImage[] hdFaces;
         NativeImage[][] flatFaces;
         int shownFace = -1;
+        /** Personnage version 2 : son image (créée au premier besoin), son corps prêt à dessiner (null : pas encore, ou personnage d'avant). */
+        ResourceLocation image2Location;
+        Image2 image2;
+        Corps2 corps2;
+        /** Dessiné en pleine finesse (compte dans {@code finePlayers}). */
+        boolean fin;
+        /** Où est le visage sur l'image, pour les bandes animées. */
+        int visageX, visageY, visagePx;
+        /** Les bandes des yeux (3 états) et de la bouche (8 formes), à chaque niveau de réduction ; null tant qu'elles ne sont pas peintes. */
+        NativeImage[][] yeux2;
+        NativeImage[][] bouches2;
+        Atelier2.Visages bandes;
+        int yeuxMontres = FaceState.EYES_OPEN;
+        int boucheMontree = FaceState.MOUTH_REST;
 
         Entry(UUID uuid) {
             this.uuid = uuid;
@@ -118,7 +140,73 @@ public final class CompositeSkins {
             hdFaces = null;
             flatFaces = null;
             shownFace = -1;
+            fermer(yeux2);
+            fermer(bouches2);
+            yeux2 = null;
+            bouches2 = null;
+            bandes = null;
+            yeuxMontres = FaceState.EYES_OPEN;
+            boucheMontree = FaceState.MOUTH_REST;
         }
+
+        Image2 image2() {
+            if (image2 == null) {
+                image2 = new Image2();
+                image2Location = new ResourceLocation(CaraCrea.MOD_ID, "perso2/" + uuid);
+                Minecraft.getInstance().getTextureManager().register(image2Location, image2);
+            }
+            return image2;
+        }
+    }
+
+    private static void fermer(NativeImage[][] images) {
+        if (images != null) {
+            for (NativeImage[] niveaux : images) {
+                for (NativeImage image : niveaux) {
+                    image.close();
+                }
+            }
+        }
+    }
+
+    /** Le nouveau personnage sert : demandé dans les réglages, et il se fabrique. */
+    /** Le personnage du 28/12 est en service (réglage, et sa recette lue sans panne) : sinon, l'ancien personnage et l'ancien créateur. */
+    public static boolean nouveau() {
+        return CaraCreaConfig.CLIENT.newCharacter.get() && Perso2.disponible();
+    }
+
+    /** Côté de l'image du corps d'un joueur : pleine finesse pour soi, l'aperçu et les premiers joueurs rencontrés, légère ensuite. */
+    private static int taille(Entry entry) {
+        if (!CaraCreaConfig.CLIENT.fineCharacters.get()) {
+            entry.fin = false;
+            return 512;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (ClientAppearances.isPreview(entry.uuid) || mc.player != null && mc.player.getUUID().equals(entry.uuid)) {
+            return 1024;
+        }
+        if (!entry.fin) {
+            int fins = 0;
+            for (Entry autre : ENTRIES.values()) {
+                if (autre.fin) {
+                    fins++;
+                }
+            }
+            entry.fin = fins < CaraCreaConfig.CLIENT.finePlayers.get();
+        }
+        return entry.fin ? 1024 : 512;
+    }
+
+    /**
+     * Le corps version 2 d'un joueur dessiné dans le monde, ou null : pas encore peint (le corps d'avant est alors dessiné en gris, comme
+     * toujours, le temps d'une ou deux images) ou personnage d'avant.
+     */
+    public static Corps2 corps2(UUID uuid) {
+        if (uuid == null || !RenderSystem.isOnRenderThread()) {
+            return null;
+        }
+        Entry entry = entry(uuid, true);
+        return entry.detailPainted ? entry.corps2 : null;
     }
 
     /**
@@ -172,6 +260,10 @@ public final class CompositeSkins {
         Appearance appearance = entry.appearance;
         boolean withDetail = entry.detailWanted;
         Minecraft mc = Minecraft.getInstance();
+        if (nouveau()) {
+            fabriquer(entry, version, appearance, withDetail ? taille(entry) : 256);
+            return;
+        }
         executor(entry).execute(() -> {
             if (entry.wanted.get() != version) {
                 return; // a newer look is already waiting
@@ -191,6 +283,7 @@ public final class CompositeSkins {
                     }
                     entry.skin.setPixels(skin);
                     entry.skin.upload();
+                    entry.corps2 = null;
                     if (detail != null) {
                         entry.detail.upload(detail);
                         entry.detailPainted = true;
@@ -210,11 +303,73 @@ public final class CompositeSkins {
     }
 
     /**
+     * Personnage version 2 : fabrique en arrière-plan la peau à plat et, si {@code taille} vaut 512 ou 1024, l'image et les volumes du corps
+     * ({@code taille} 256 : un joueur seulement listé, sa peau seule, en petit). Un échec fait revenir au personnage d'avant.
+     */
+    private static void fabriquer(Entry entry, int version, Appearance appearance, int taille) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean corps = taille > 256;
+        executor(entry).execute(() -> {
+            if (entry.wanted.get() != version) {
+                return;
+            }
+            try {
+                Atelier2.Resultat res = Atelier2.fabriquer(appearance, taille);
+                if (res == null) {
+                    throw new IllegalStateException("personnage version 2 absent");
+                }
+                NativeImage skin = toImage(res.peau, Canvas.SKIN_SIZE, Canvas.SKIN_SIZE);
+                NativeImage image = corps ? toImage(res.atlas, taille, taille) : null;
+                res.atlas = null;
+                res.peau = null;
+                mc.execute(() -> {
+                    if (!entry.wants(version)) {
+                        skin.close();
+                        if (image != null) {
+                            image.close();
+                        }
+                        return;
+                    }
+                    entry.skin.setPixels(skin);
+                    entry.skin.upload();
+                    if (image != null) {
+                        entry.image2().envoyer(image);
+                        entry.corps2 = new Corps2(res.maille, entry.image2Location);
+                        entry.visageX = res.visageX;
+                        entry.visageY = res.visageY;
+                        entry.visagePx = res.visagePx;
+                        entry.detailPainted = true;
+                    }
+                    entry.closeFaces();
+                    entry.facesPainting = 0;
+                    entry.shownFace = SkinPainter.index(FaceState.NEUTRAL);
+                    entry.painted = true;
+                    if (entry.facesWanted) {
+                        scheduleFaces(entry);
+                    }
+                    CaraCrea.LOGGER.debug("Personnage fabrique en {} ms ({} points de cote, {} faces)", res.micros / 1000, taille, res.maille.nombre);
+                });
+            } catch (RuntimeException | LinkageError | OutOfMemoryError e) {
+                Perso2.enPanne(e);
+                mc.execute(() -> {
+                    if (entry.wants(version)) {
+                        schedule(entry);      // avec le personnage d'avant
+                    }
+                });
+            }
+        });
+    }
+
+    /**
      * Paints only the 3D body atlas of the entry's current look (its skin is painted or on its way): a player first
      * listed, now drawn in the world. Queued behind the paint job of that look, if one is waiting; a newer look
      * makes it give up (that look's own job paints the atlas, now wanted).
      */
     private static void scheduleDetail(Entry entry) {
+        if (nouveau()) {
+            schedule(entry);    // personnage version 2 : la peau était fabriquée en petit, tout est refait à la bonne taille
+            return;
+        }
         int version = entry.wanted.get();
         Appearance appearance = entry.appearance;
         Minecraft mc = Minecraft.getInstance();
@@ -251,12 +406,20 @@ public final class CompositeSkins {
      */
     private static void scheduleFaces(Entry entry) {
         int version = entry.wanted.get();
-        if (entry.facesPainting == version || entry.hdFaces != null) {
+        if (entry.facesPainting == version || entry.hdFaces != null || entry.yeux2 != null) {
             return;
         }
         entry.facesPainting = version;
         Appearance appearance = entry.appearance;
         Minecraft mc = Minecraft.getInstance();
+        if (entry.corps2 != null) {
+            bandes(entry, version, appearance);
+            return;
+        }
+        if (nouveau()) {
+            entry.facesPainting = 0;     // personnage version 2 pas encore dessiné dans le monde : pas de visage à animer
+            return;
+        }
         executor(entry).execute(() -> {
             if (entry.wanted.get() != version) {
                 return;
@@ -297,6 +460,56 @@ public final class CompositeSkins {
         });
     }
 
+    /** Personnage version 2 : peint en arrière-plan les bandes des yeux et de la bouche dans tous leurs états. */
+    private static void bandes(Entry entry, int version, Appearance appearance) {
+        Minecraft mc = Minecraft.getInstance();
+        Atelier2.Resultat ou = new Atelier2.Resultat();
+        ou.visageX = entry.visageX;
+        ou.visageY = entry.visageY;
+        ou.visagePx = entry.visagePx;
+        executor(entry).execute(() -> {
+            if (entry.wanted.get() != version) {
+                return;
+            }
+            try {
+                Atelier2.Visages v = Atelier2.visages(appearance, ou);
+                if (v == null) {
+                    return;
+                }
+                NativeImage[][] yeux = images(v.yeux, v.yeuxW, v.yeuxH);
+                NativeImage[][] bouches = images(v.bouches, v.boucheW, v.boucheH);
+                mc.execute(() -> {
+                    if (entry.facesPainting == version) {
+                        entry.facesPainting = 0;
+                    }
+                    if (!entry.wants(version) || !entry.facesWanted || entry.corps2 == null) {
+                        fermer(yeux);
+                        fermer(bouches);
+                        return;
+                    }
+                    entry.closeFaces();
+                    entry.yeux2 = yeux;
+                    entry.bouches2 = bouches;
+                    entry.bandes = v;
+                    showFace(entry);
+                });
+            } catch (RuntimeException e) {
+                CaraCrea.LOGGER.error("Could not paint the faces of {}", appearance, e);
+            }
+        });
+    }
+
+    private static NativeImage[][] images(int[][][] points, int w, int h) {
+        NativeImage[][] images = new NativeImage[points.length][];
+        for (int i = 0; i < points.length; i++) {
+            images[i] = new NativeImage[points[i].length];
+            for (int n = 0; n < points[i].length; n++) {
+                images[i][n] = toImage(points[i][n], Math.max(1, w >> n), Math.max(1, h >> n));
+            }
+        }
+        return images;
+    }
+
     private static NativeImage toImage(int[] pixels, int width, int height) {
         NativeImage image = new NativeImage(width, height, false);
         for (int y = 0; y < height; y++) {
@@ -320,6 +533,28 @@ public final class CompositeSkins {
 
     /** Uploads the face matching the entry's state, if it is not shown yet (a few kilobytes, no painting). */
     private static void showFace(Entry entry) {
+        if (entry.corps2 != null) {
+            // personnage version 2 : deux petites bandes de l'image, à chaque niveau de réduction
+            Atelier2.Visages v = entry.bandes;
+            if (!entry.painted || v == null) {
+                return;
+            }
+            int yeux = Math.max(0, Math.min(2, entry.state.eyes()));
+            int bouche = Math.max(0, Math.min(7, entry.state.mouth()));
+            if (yeux != entry.yeuxMontres) {
+                for (int n = 0; n < entry.yeux2[yeux].length && n <= Image2.NIVEAUX; n++) {
+                    entry.image2.envoyerBande(entry.yeux2[yeux][n], n, v.yeuxX >> n, v.yeuxY >> n);
+                }
+                entry.yeuxMontres = yeux;
+            }
+            if (bouche != entry.boucheMontree) {
+                for (int n = 0; n < entry.bouches2[bouche].length && n <= Image2.NIVEAUX; n++) {
+                    entry.image2.envoyerBande(entry.bouches2[bouche][n], n, v.boucheX >> n, v.boucheY >> n);
+                }
+                entry.boucheMontree = bouche;
+            }
+            return;
+        }
         int index = SkinPainter.index(entry.state);
         if (!entry.painted || entry.hdFaces == null || index == entry.shownFace) {
             return;
@@ -441,6 +676,9 @@ public final class CompositeSkins {
             entry.closeFaces();
             Minecraft.getInstance().getTextureManager().release(entry.skinLocation);
             Minecraft.getInstance().getTextureManager().release(entry.detailLocation);
+            if (entry.image2Location != null) {
+                Minecraft.getInstance().getTextureManager().release(entry.image2Location);
+            }
         }
     }
 
