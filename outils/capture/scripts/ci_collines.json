@@ -538,6 +538,9 @@
    "capture": "mine_de_la_combe"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j -300.0 112.00 -700.0 90 12"
+  },
+  {
    "attendre": 150
   },
   {
@@ -557,6 +560,9 @@
   },
   {
    "capture": "fosse_comblee_au_nord_de_l_observatoire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -560.0 112.00 -520.0 220 12"
   },
   {
    "attendre": 150
@@ -580,6 +586,9 @@
    "capture": "cuvette_comblee_a_l_ouest_de_l_observatoire"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j 250.0 112.00 -370.0 180 12"
+  },
+  {
    "attendre": 150
   },
   {
@@ -599,6 +608,9 @@
   },
   {
    "capture": "presqu_ile_du_lac_du_pic"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 420.0 112.00 -640.0 150 12"
   },
   {
    "attendre": 150
