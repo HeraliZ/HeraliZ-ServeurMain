@@ -158,6 +158,9 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   couverts blancs, petite police (`Capsules`, « excellent » ; cœur et canette en pixels refusés, cœurs gardés en option, `gaugeStyle`). Plein jour 15 % moins clair (`clarte_jour` de `heraliz_affichage-server.toml`) et sols plus sombres (`modules/monde/outils/sols_clarte.py`, à relancer si une image de
   sol est refaite). Île gardée, mais montagnes bien plus basses, moins pentues, arrondies (`maquettes/relief_28dec`). Un conteneur fouillé reste ouvert jusqu'à son remplissage (`Fouilles`, état
   `fouille` ; un conteneur n'y passe que s'il a un modèle ouvert). Masque à gaz, ghillies et brassards lui plaisent : ne pas y toucher.
+- **Personnages (28/12)** : zombies façon « L'Éventré » (os, côtes, crâne visibles) : « exactement ce qu'il nous faut, il en faut plein » ; doigts fins, jamais en pavés, plus adultes, corps
+  toujours en blocs ; démembrement voulu (chair qui part, os, jambe cassée, sans tête il marche encore). PNJ façon MMO RPG avec gestes et vraie bulle dessinée : validé. Joueur : créateur à
+  refaire entièrement, peinture très nette et peu pixelisée (yeux, nez, coupes propres), sans être réaliste. Sang : sombre, presque brun, dégoulinant, jamais rouge vif.
 - ClashWar (24/12, 19 h 30) : arènes et salle d'accueil « assez simples mais propres » : un plan compris en dix secondes, peu d'objets, trois ou quatre
   matières par lieu, sols nets, lumière égale ; les quatre arènes et la salle d'accueil sont validées en images. Jamais de sable ni de gravier au-dessus du vide.
 - Forêts (26/12) : nouveaux feuillages validés partout (branches visibles, ciel à travers, neige posée sur les branches), et des bosquets de fourrés entre les
