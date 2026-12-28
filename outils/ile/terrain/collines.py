@@ -101,6 +101,8 @@ def collines(T):
     fondu = nue & ~E & ~froid & ((W > 0.3) | (D0 < 0)) & (pente < 1.2) & (hf - Sn > 2) & ~tenu & ~obs
     dalle = fondu & (champ(60.0, 3, 131) + 0.25 * br > 0.34) & np.isin(m, (MA.ROCHE, MA.ROCHE_BRUNE, MA.FALAISE))       # quelques dalles de roche à fleur de sol
     m[fondu] = MA.HERBE; m[fondu & (champ(520.0, 3, 86) + 0.16 * br > 0.25)] = MA.HERBE_SECHE; m[dalle] = MA.ROCHE
+    for a, b in ((MA.NEIGE, MA.HERBE), (MA.CORNICHE_NEIGE, MA.CORNICHE_HERBE), (MA.CORNICHE_NEIGE_BRUNE, MA.CORNICHE_HERBE_BRUNE)): m[(m == a) & ~froid & ~E] = b   # plus de neige sur des collines, même sur une butte gardée
+    m[(T["mat"] == MA.NEIGE) & ~froid & ~E & (pente >= 1.2)] = MA.ROCHE; es[(es == 8) & ~froid] = 4
     # forêt : l'altitude et la pente ne la retiennent plus ; mêmes grandes taches que le reste de l'île, clairières gardées pour les bases
     gagne = ~E & ~froid & (W > 0.3) & (hf - Sn > 2) & ~dalle & np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.MOUSSE))
     f = lisse(-0.10, 0.16, champ(330.0, 4, 82) + 0.15) * (0.65 + 0.6 * np.clip(champ(60.0, 3, 83) + 0.45, 0, 1)) * lisse(-0.02, 0.10, champ(34.0, 3, 140) + 0.22)

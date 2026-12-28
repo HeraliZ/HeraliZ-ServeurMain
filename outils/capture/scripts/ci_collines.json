@@ -34,13 +34,13 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -490.0 102.00 -510.0 222 2"
+   "console": "execute in minecraft:overworld run tp @j -490.0 102.00 -510.0 222 -6"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -490.0 0 -510.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.00 ~ 222 2"
+   "console": "execute in minecraft:overworld positioned -490.0 0 -510.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.00 ~ 222 -6"
   },
   {
    "attendre": 20
@@ -48,7 +48,7 @@
   {
    "regard": [
     222,
-    2
+    -6
    ]
   },
   {
@@ -58,13 +58,37 @@
    "capture": "observatoire_vu_du_sud_ouest"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -415.0 158.00 -600.0 90 10"
+   "console": "execute in minecraft:overworld run tp @j -300.0 95.00 -590.0 95 -8"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -415.0 0 -600.0 positioned over motion_blocking_no_leaves run tp @j ~ ~26.00 ~ 90 10"
+   "console": "execute in minecraft:overworld positioned -300.0 0 -590.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.00 ~ 95 -8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    95,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "observatoire_vu_de_l_est"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -430.0 140.00 -600.0 90 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -430.0 0 -600.0 positioned over motion_blocking_no_leaves run tp @j ~ ~8.00 ~ 90 6"
   },
   {
    "attendre": 20
@@ -72,7 +96,7 @@
   {
    "regard": [
     90,
-    10
+    6
    ]
   },
   {
@@ -82,37 +106,13 @@
    "capture": "depuis_observatoire_vers_ouest"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -405.0 158.00 -600.0 270 10"
+   "console": "execute in minecraft:overworld run tp @j -410.0 140.00 -580.0 0 6"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -405.0 0 -600.0 positioned over motion_blocking_no_leaves run tp @j ~ ~26.00 ~ 270 10"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    270,
-    10
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "depuis_observatoire_vers_est"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -410.0 158.00 -590.0 0 10"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -410.0 0 -590.0 positioned over motion_blocking_no_leaves run tp @j ~ ~26.00 ~ 0 10"
+   "console": "execute in minecraft:overworld positioned -410.0 0 -580.0 positioned over motion_blocking_no_leaves run tp @j ~ ~8.00 ~ 0 6"
   },
   {
    "attendre": 20
@@ -120,7 +120,7 @@
   {
    "regard": [
     0,
-    10
+    6
    ]
   },
   {
@@ -154,13 +154,37 @@
    "capture": "ancien_grand_sommet"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -760.0 162.00 -420.0 150 28"
+   "console": "execute in minecraft:overworld run tp @j -952.0 103.00 -592.0 200 8"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -760.0 0 -420.0 positioned over motion_blocking_no_leaves run tp @j ~ ~70.00 ~ 150 28"
+   "console": "execute in minecraft:overworld positioned -952.0 0 -592.0 positioned over motion_blocking_no_leaves run tp @j ~ ~10.00 ~ 200 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    200,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ancien_grand_sommet_de_pres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -760.0 114.00 -420.0 150 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -760.0 0 -420.0 positioned over motion_blocking_no_leaves run tp @j ~ ~22.00 ~ 150 10"
   },
   {
    "attendre": 20
@@ -168,23 +192,23 @@
   {
    "regard": [
     150,
-    28
+    10
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "collines_de_l_ouest_vue_haute"
+   "capture": "collines_de_l_ouest"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 375.0 109.00 -520.0 128 4"
+   "console": "execute in minecraft:overworld run tp @j 375.0 109.00 -520.0 128 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 375.0 0 -520.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.00 ~ 128 4"
+   "console": "execute in minecraft:overworld positioned 375.0 0 -520.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.00 ~ 128 0"
   },
   {
    "attendre": 20
@@ -192,7 +216,7 @@
   {
    "regard": [
     128,
-    4
+    0
    ]
   },
   {
@@ -202,13 +226,13 @@
    "capture": "bunker_du_pic_et_sa_route"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1040.0 86.00 1320.0 138 0"
+   "console": "execute in minecraft:overworld run tp @j -1040.0 86.00 1320.0 138 -4"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1040.0 0 1320.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.00 ~ 138 0"
+   "console": "execute in minecraft:overworld positioned -1040.0 0 1320.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.00 ~ 138 -4"
   },
   {
    "attendre": 20
@@ -216,7 +240,7 @@
   {
    "regard": [
     138,
-    0
+    -4
    ]
   },
   {
@@ -226,13 +250,13 @@
    "capture": "chateau_sur_sa_butte"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1150.0 102.00 -500.0 180 6"
+   "console": "execute in minecraft:overworld run tp @j -1150.0 105.00 -500.0 180 10"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1150.0 0 -500.0 positioned over motion_blocking_no_leaves run tp @j ~ ~9.00 ~ 180 6"
+   "console": "execute in minecraft:overworld positioned -1150.0 0 -500.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.00 ~ 180 10"
   },
   {
    "attendre": 20
@@ -240,7 +264,7 @@
   {
    "regard": [
     180,
-    6
+    10
    ]
   },
   {
@@ -250,21 +274,21 @@
    "capture": "train_ancien_grand_tunnel"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -395.0 80.00 -770.0 126 6"
+   "console": "execute in minecraft:overworld run tp @j -380.0 62.00 -760.0 125 10"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -395.0 0 -770.0 positioned over motion_blocking_no_leaves run tp @j ~ ~9.00 ~ 126 6"
+   "console": "execute in minecraft:overworld positioned -380.0 0 -760.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.00 ~ 125 10"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    126,
-    6
+    125,
+    10
    ]
   },
   {
@@ -346,13 +370,13 @@
    "capture": "route_dans_les_collines"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -150.0 170.00 -380.0 120 30"
+   "console": "execute in minecraft:overworld run tp @j -150.0 117.00 -380.0 120 10"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -150.0 0 -380.0 positioned over motion_blocking_no_leaves run tp @j ~ ~75.00 ~ 120 30"
+   "console": "execute in minecraft:overworld positioned -150.0 0 -380.0 positioned over motion_blocking_no_leaves run tp @j ~ ~22.00 ~ 120 10"
   },
   {
    "attendre": 20
@@ -360,23 +384,23 @@
   {
    "regard": [
     120,
-    30
+    10
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "centre_de_l_ile_vue_haute"
+   "capture": "centre_de_l_ile"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 330.0 112.00 -330.0 349 12"
+   "console": "execute in minecraft:overworld run tp @j 330.0 96.00 -330.0 349 6"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 330.0 0 -330.0 positioned over motion_blocking_no_leaves run tp @j ~ ~30.00 ~ 349 12"
+   "console": "execute in minecraft:overworld positioned 330.0 0 -330.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.00 ~ 349 6"
   },
   {
    "attendre": 20
@@ -384,7 +408,7 @@
   {
    "regard": [
     349,
-    12
+    6
    ]
   },
   {
