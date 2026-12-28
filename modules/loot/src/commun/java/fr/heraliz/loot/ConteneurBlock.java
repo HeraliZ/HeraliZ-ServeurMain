@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -46,6 +47,9 @@ public class ConteneurBlock extends HorizontalDirectionalBlock implements Encomb
 
     public static volatile Rotation ROTATION;
 
+    /** Déjà fouillé : porte ou couvercle ouvert, jusqu'à ce qu'il se remplisse (28/12, demande du propriétaire) ; posé par le serveur ({@code Fouilles}). */
+    public static final BooleanProperty FOUILLE = BooleanProperty.create("fouille");
+
     private final Encombrement encombrement;
     /** Nom du bloc sans le namespace (t2_frigo...), tel qu'il figure dans les zones et les tables. */
     public final String nom;
@@ -62,7 +66,7 @@ public class ConteneurBlock extends HorizontalDirectionalBlock implements Encomb
         this.nom = nom;
         this.vehicule = nom.startsWith("vehicules_");
         this.encombrement = encombrement;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FOUILLE, false));
     }
 
     private static Encombrement encombrement(List<double[]> boites) {
@@ -94,6 +98,11 @@ public class ConteneurBlock extends HorizontalDirectionalBlock implements Encomb
         return n >= 1 && n <= 7 ? n : 0;
     }
 
+    /** Ce conteneur a une version ouverte à montrer : sans elle, son état ne change jamais (pas de morceau de carte refait pour rien). */
+    public boolean ouvrable() {
+        return false;
+    }
+
     /** Conteneur portant ce nom (sans namespace), ou null. */
     @Nullable
     public static ConteneurBlock parNom(String nom) {
@@ -123,7 +132,7 @@ public class ConteneurBlock extends HorizontalDirectionalBlock implements Encomb
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(FACING);
+        b.add(FACING, FOUILLE);
     }
 
     @Override

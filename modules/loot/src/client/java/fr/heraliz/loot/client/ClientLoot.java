@@ -59,8 +59,10 @@ public final class ClientLoot {
             int n = 0;
             for (String nom : Conteneurs.noms()) {
                 ResourceLocation rl = new ResourceLocation(HeralizLoot.MODID, nom);
-                for (Direction d : Direction.Plane.HORIZONTAL) {
-                    ModelResourceLocation cle = new ModelResourceLocation(rl, "facing=" + d.getName());
+                if (!(BuiltInRegistries.BLOCK.get(rl) instanceof ConteneurBlock bloc)) continue;
+                for (BlockState s : bloc.getStateDefinition().getPossibleStates()) {
+                    Direction d = s.getValue(ConteneurBlock.FACING);
+                    ResourceLocation cle = BlockModelShaper.stateToModelLocation(s);
                     BakedModel ancien = e.getModels().get(cle);
                     if (ancien != null) {
                         ModeleConteneur m = new ModeleConteneur(ancien, nom, -d.toYRot(), false);

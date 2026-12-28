@@ -207,6 +207,8 @@ public final class RotationLoot extends SavedData {
         }
     }
     private int versionVue = -1;
+    /** Conteneurs fouillés laissés ouverts. */
+    private final Fouilles fouilles = new Fouilles();
     @Nullable
     private ServerLevel niveau;
 
@@ -230,6 +232,7 @@ public final class RotationLoot extends SavedData {
                 r.tire(k);
             }
             r.actifs.put(k, a);
+            if (a.contenu == null) r.fouilles.rempli(k, a.nom);
             r.indexer(k);
         }
         for (Tag x : t.getList("Attentes", Tag.TAG_COMPOUND)) {
@@ -468,6 +471,7 @@ public final class RotationLoot extends SavedData {
         if (avant == null) indexer(k);
         else compterActif(avant.zone, -1);
         compterActif(a.zone, 1);
+        fouilles.rempli(k, a.nom);
         setDirty();
     }
 
@@ -1090,6 +1094,7 @@ public final class RotationLoot extends SavedData {
     static void tick(ServerLevel l) {
         RotationLoot e = get(l);
         e.aJour(l);
+        e.fouilles.tick(l);
         if (!e.attentes.isEmpty()) {
             long now = l.getGameTime();
             List<Attente> dues = new ArrayList<>();
@@ -1305,6 +1310,7 @@ public final class RotationLoot extends SavedData {
             e.invalider(l, k, cb.nom, false);
             a = null;
         }
+        e.fouilles.fouille(l, pos, st);
         if (a == null) {
             p.displayClientMessage(Component.translatableWithFallback("heraliz_loot.conteneur.vide", "Vide.").withStyle(ChatFormatting.GRAY), true);
             return;

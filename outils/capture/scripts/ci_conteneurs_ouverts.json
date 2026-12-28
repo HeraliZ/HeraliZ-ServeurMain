@@ -1,0 +1,245 @@
+{
+ "_lisez_moi": [
+  "Conteneurs fouillés qui restent ouverts (28/12) : fermés, fouillés un par un, ouverts, puis refermés quand la rotation les remplit (délai réduit pour l'essai)."
+ ],
+ "options": {
+  "largeur": 1600,
+  "monde": "plat",
+  "reglages": {
+   "heraliz_loot-server.toml": {
+    "delai_min_secondes": "20",
+    "delai_max_secondes": "25",
+    "restes_secondes": "15"
+   }
+  }
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "tp @j 0.5 -60 -200.5 0 12"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "fill -8 -61 -206 8 -61 -190 minecraft:stone"
+  },
+  {
+   "console": "setblock -3 -60 -196 heraliz_loot:t3_casier_militaire[facing=north]"
+  },
+  {
+   "console": "setblock 0 -60 -196 heraliz_loot:nourriture2_refrigerateur[facing=north]"
+  },
+  {
+   "console": "setblock 3 -60 -196 heraliz_loot:t2_casiers_ecole[facing=north]"
+  },
+  {
+   "console": "tp @j 0.5 -60 -200.5 0 12"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    0,
+    12
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "1_fermes"
+  },
+  {
+   "lire": [
+    -3,
+    -60,
+    -196
+   ]
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "tp @j -2.5 -60 -198.5 0 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "bloc": [
+    -3,
+    -60,
+    -196
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "2_fouille"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "tp @j 0.5 -60 -198.5 0 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "bloc": [
+    0,
+    -60,
+    -196
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "tp @j 3.5 -60 -198.5 0 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "bloc": [
+    3,
+    -60,
+    -196
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "tp @j 0.5 -60 -200.5 0 12"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    12
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "3_ouverts"
+  },
+  {
+   "lire": [
+    -3,
+    -60,
+    -196
+   ]
+  },
+  {
+   "lire": [
+    0,
+    -60,
+    -196
+   ]
+  },
+  {
+   "lire": [
+    3,
+    -60,
+    -196
+   ]
+  },
+  {
+   "console": "say MARQUE attente"
+  },
+  {
+   "attendre": 1500
+  },
+  {
+   "regard": [
+    0,
+    12
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "4_apres_remplissage"
+  },
+  {
+   "lire": [
+    -3,
+    -60,
+    -196
+   ]
+  },
+  {
+   "lire": [
+    0,
+    -60,
+    -196
+   ]
+  },
+  {
+   "lire": [
+    3,
+    -60,
+    -196
+   ]
+  },
+  {
+   "fin": true
+  }
+ ]
+}

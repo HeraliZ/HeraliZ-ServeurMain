@@ -39,7 +39,13 @@ final class ModelesMeubles {
                 BlockState s = meuble.defaultBlockState().setValue(sens, d);
                 BakedModel b = modeles.get(BlockModelShaper.stateToModelLocation(s));
                 if (b == null || b == manquant) tout = false;
-                else modeles.put(BlockModelShaper.stateToModelLocation(m.defaultBlockState().setValue(MeubleFouillable.FACING, d)), b);
+                else {
+                    BlockState pose = m.defaultBlockState().setValue(MeubleFouillable.FACING, d);
+                    modeles.put(BlockModelShaper.stateToModelLocation(pose), b);
+                    // fouillé : le même meuble, ouvert ; sinon le même qu'avant
+                    BakedModel o2 = modeleDecor(modeles, m.ouvert(), d);
+                    modeles.put(BlockModelShaper.stateToModelLocation(pose.setValue(MeubleFouillable.FOUILLE, true)), o2 == null || o2 == manquant ? b : o2);
+                }
             }
             BakedModel objet = modeles.get(new ModelResourceLocation(DECORS, m.meuble, "inventory"));
             if (tout && objet != null && objet != manquant) modeles.put(new ModelResourceLocation(HeralizLoot.MODID, m.nom, "inventory"), objet);
@@ -47,6 +53,13 @@ final class ModelesMeubles {
             else attendus++;
         }
         HeralizLoot.LOG.info("Meubles à fouiller : {} au modèle de leur meuble, {} en caisse de secours", poses, attendus);
+    }
+
+    /** Modèle d'un meuble de décor dans ce sens, ou null. */
+    private static BakedModel modeleDecor(Map<ResourceLocation, BakedModel> modeles, String nom, Direction d) {
+        Block b = nom == null ? null : BuiltInRegistries.BLOCK.getOptional(new ResourceLocation(DECORS, nom)).orElse(null);
+        DirectionProperty sens = b == null ? null : sens(b);
+        return sens == null ? null : modeles.get(BlockModelShaper.stateToModelLocation(b.defaultBlockState().setValue(sens, d)));
     }
 
     private static DirectionProperty sens(Block b) {

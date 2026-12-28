@@ -39,6 +39,21 @@ public final class MeubleFouillable extends ConteneurBlock {
         this.carton = carton;
     }
 
+    /** Meubles qui existent aussi ouverts dans les décors : une fois fouillés, ils en prennent le modèle ({@code client/ModelesMeubles}). */
+    private static final Map<String, String> OUVERTS = Map.of("casier_militaire", "casier_militaire_ouvert", "casiers_ecole", "casiers_ecole_ouverts",
+            "refrigerateur", "refrigerateur_ouvert");
+
+    /** Meuble de décor dont il a le modèle une fois fouillé, ou null. */
+    @Nullable
+    public String ouvert() {
+        return OUVERTS.get(meuble);
+    }
+
+    @Override
+    public boolean ouvrable() {
+        return OUVERTS.containsKey(meuble);
+    }
+
     /** Un meuble du fichier : ses propriétés et son encombrement, partagés par tous ses niveaux. */
     private record Fiche(String matiere, int lumiere, Encombrement encombrement) {
     }
