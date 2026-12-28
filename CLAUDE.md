@@ -169,6 +169,9 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   couleurs sourdes), PNJ compris. Bâtiments de la nouvelle île : il n'en veut pas tels quels (objets posés devant les portes ou en travers du passage, toits « cassés » en demi-dalles et escaliers, trous dans les toits, style pas
   cohérent par zone). « Tous nos anciens bâtiments étaient bons » : reprendre les bâtiments, voire les villes entières, de l'ancienne carte (Release `carte-loot`, « Île 4 ») et les poser sur le nouveau terrain, en changeant les blocs
   qui ont changé. Il a dit aussi : « ne me demande pas de retour, prends les meilleures idées » (toujours rien sur `main` sans son accord).
+- **Sur la branche de travail depuis le 28/12, jamais essayé par un joueur** : 28 zombies par zone et démembrement précis (`fr.heralisz.utils.zombies`, générateur `modules/monde/outils/zombies_28dec/`, réglages `heraliz_zombies-server.toml`,
+  retour à l'ancien : `zombies_nouveaux = false`) ; nouveau personnage « survivant », créateur refait (`com.caracrea.perso2`, générateur `modules/voix/outils/perso_28dec/`, retour : `newCharacter = false`) ; PNJ avec gestes et bulle crème
+  (`modules/pnj`) ; train à l'intérieur soigné (`TRAIN_INTERIEUR` de `modules/monde/outils/train/fabriquer.py`). Choix pris pour lui : main J4, hommes seulement, bulle crème, intérieur 1 et extérieur A du train.
 - ClashWar (24/12, 19 h 30) : arènes et salle d'accueil « assez simples mais propres » : un plan compris en dix secondes, peu d'objets, trois ou quatre
   matières par lieu, sols nets, lumière égale ; les quatre arènes et la salle d'accueil sont validées en images. Jamais de sable ni de gravier au-dessus du vide.
 - Forêts (26/12) : nouveaux feuillages validés partout (branches visibles, ciel à travers, neige posée sur les branches), et des bosquets de fourrés entre les
