@@ -188,7 +188,7 @@ def preparer():
     R.charger()
     T = lire_terrain()
     GREFFE.terrain(T)                                                 # sous les villes reprises de l'ancienne carte : leur sol d'origine, raccordé autour
-    villes = [(n, GREFFE.voies(n), []) if GREFFE.reprise(n) else (n, l, p) for n, l, p in lire_villes()]
+    villes = GREFFE.composer(lire_villes())                           # villes reprises : leurs raccords et le bâtiment de leur salle à carte ; hameaux remplacés : plus rien de neuf
     if not LEGER:                                                     # maisons d'un plan avec les jardins d'un autre (24/12) : on s'arrête avant tout calcul
         pb = depareilles()
         if pb:
@@ -203,7 +203,7 @@ def preparer():
     ap = module(ICI / "routes/appliquer.py", "ile_appliquer")
     if ap:
         res = json.loads((ICI / "routes/reseau.json").read_text()) if (ICI / "routes/reseau.json").exists() else {}
-        T, extra = ap.appliquer(T, {"general": res, "villes": voies})
+        T, extra = ap.appliquer(T, {"general": res, "villes": voies, "presentes": [n for n, _, _ in villes]})
         import eau_sure                                                  # terrain/eau_sure.py : sous un départ de pont, la rive rabotée se remplit de l'eau d'à côté
         eau_sure.combler(T, etape="après les routes")
     GREFFE.terrain(T, apres=True)
@@ -238,6 +238,7 @@ def preparer():
             poses.append(dict(nom=nom, graine=graine, x=x, y=int(y), z=z, quarts=quarts % 4, opts=opts, l=L, p=D, cave=v.cave, h=v.h, ville=ville, sol=v.notes.get("sol", ""), genre=b["genre"]))
     # chevauchements
     occ = np.zeros((4096, 4096), np.int32)
+    sur_voie = set()
     for i, p in enumerate(poses):
         r = occ[p["z"] + DEMI:p["z"] + DEMI + p["p"], p["x"] + DEMI:p["x"] + DEMI + p["l"]]
         for j in np.unique(r[r > 0]):
@@ -249,7 +250,12 @@ def preparer():
         rv = T["occupe"][p["z"] + DEMI:p["z"] + DEMI + p["p"], p["x"] + DEMI:p["x"] + DEMI + p["l"]]
         n = int(np.isin(rv, (1, 2, 4)).sum())                       # chaussée, trottoir, voie ferrée (3 : talus, libre)
         if n > 4 and not p["sol"] and "route" not in p["opts"]:
-            avis.append("%s : %s (%d, %d) mord sur une voie (%d blocs)" % (p["ville"], p["nom"], p["x"], p["z"], n))
+            if GREFFE.VILLES and p["ville"] in GREFFE.PETITS:        # une petite scène ne reste jamais en travers d'une rue ou d'un raccord d'une ville reprise
+                sur_voie.add(i)
+                avis.append("%s : %s (%d, %d) laisse la place à une rue d'une ancienne ville (%d blocs)" % (p["ville"], p["nom"], p["x"], p["z"], n))
+            else:
+                avis.append("%s : %s (%d, %d) mord sur une voie (%d blocs)" % (p["ville"], p["nom"], p["x"], p["z"], n))
+    poses = [p for i, p in enumerate(poses) if i not in sur_voie]
     plateforme(T, poses)
     # aménagements d'une ville (jardins, clôtures, places, mobilier de rue), posés sur le sol final : villes/<nom>.py : amenager(T, poses) -> (points [n, 4], loot)
     pj = []
@@ -277,17 +283,22 @@ def preparer():
     if not LEGER:                                                     # arbres coupés net au bord d'un volume : couronnes complétées en tout dernier (terrain/couronnes.py)
         import couronnes
         cour = couronnes.Releve(T, extra, module(ICI / "terrain/vegetation.py", "ile_vegetation"))
+    GREFFE.recentrer()                                                # le plan suit les villes reprises : lieu de chaque pose, niveaux du butin, puis jeu.py
     for i_, p in enumerate(poses):
         v = volume(p["nom"], p["graine"], p["quarts"], p["opts"])
         if cour:
             cour.voir(i_, p, v)
         pj.append({"nom": p["nom"], "x": p["x"], "y": p["y"], "z": p["z"], "quarts": p["quarts"], "zone": zone_de(p["x"] + p["l"] // 2, p["z"] + p["p"] // 2), "ville": p["ville"], "genre": p["genre"],
                    "taille": [p["l"], p["h"], p["p"], p["cave"]], "loot": [[x + p["x"], y + p["y"], z + p["z"], n] for x, y, z, n in v.loot], "notes": v.notes})
+    for e in pj:                                                      # le bâtiment de la salle à carte d'une ville reprise, reposé à son bord, est de cette ville
+        if GREFFE.SALLES.get(e["ville"]) == e["nom"] and GREFFE.reprise(e["ville"]):
+            e["zone"] = GREFFE._lieu(e["ville"])
+    greffes = GREFFE.blocs()
     pj += GREFFE.butin()
     montee = [] if LEGER else niveaux.monter(pj, T)                      # quelques meubles passent de T2 à T3 et de T3 à T4 (surprises des petits lieux comprises)
     (SORTIES / "poses.json").write_text(json.dumps(pj, ensure_ascii=False))
     cour = cour.finir(poses, zone, extra) if cour else np.zeros((0, 4), np.int64)
-    d = {"poses": poses, "extra": extra, "couronnes": cour, "greffes": GREFFE.blocs(), "noms": list(B.NOMS), "montee": montee}
+    d = {"poses": poses, "extra": extra, "couronnes": cour, "greffes": greffes, "noms": list(B.NOMS), "montee": montee}
     if LEGER:                                                         # essai d'une ville : seulement les cases changées du terrain (3 Mo au lieu de 170)
         base = lire_terrain()
         d["cases"] = {k: (lambda q: (q.astype(np.uint32), np.ravel(T[k])[q]))(np.flatnonzero(T[k] != base[k])) for k in base}
@@ -419,7 +430,7 @@ def loot_():
     return _LOOT
 
 
-def zone(P, x0, z0, L, D, vegetation=True):
+def zone(P, x0, z0, L, D, vegetation=True, anciens=None):
     """Blocs [384, D, L] du rectangle (x0, z0), et entités de bloc {(x, y, z): données}."""
     global _VEG
     T = P["T"]
@@ -472,6 +483,13 @@ def zone(P, x0, z0, L, D, vegetation=True):
                 be[(X, Y, Z)] = {k: (M.Octet(w) if k in ("state", "locked") else w) for k, w in d.items()}
     for g in P.get("greffes", {}).values():                           # villes de l'ancienne carte, bloc pour bloc, par-dessus tout
         points(g)
+    if anciens is not None and P.get("greffes"):                     # pour la dernière passe (asseoir.py) : ces cases-là viennent de l'ancienne carte
+        m = np.zeros(A.shape, bool)
+        for g in P["greffes"].values():
+            q = g[(g[:, 0] >= x0) & (g[:, 0] < x0 + L) & (g[:, 2] >= z0) & (g[:, 2] < z0 + D) & (g[:, 1] >= -64) & (g[:, 1] < 320)]
+            m[q[:, 1] + 64, q[:, 2] - z0, q[:, 0] - x0] = True
+        if m.any():
+            anciens.append(m)
     points(P.get("couronnes", ()))                                   # en dernier : cases de couronne qui manquaient (24/12)
     niveaux.poser(A, x0, z0, P.get("montee", ()))
     return A, be
@@ -574,7 +592,8 @@ def finitions(A):
 
 
 def ecrire(P, rx, rz):
-    A, be = zone(P, rx * 512 - 1, rz * 512 - 1, 514, 514)
+    anc = []
+    A, be = zone(P, rx * 512 - 1, rz * 512 - 1, 514, 514, anciens=anc)
     B.raccorder(A, rx * 512 - 1, rz * 512 - 1)
     q = finitions(A)
     if any(q):
@@ -594,7 +613,7 @@ def ecrire(P, rx, rz):
     m = (zz >= 0) & (zz < 4096) & (xx >= 0) & (xx < 4096)
     noms = np.array(mm.BIOMES, dtype=object)
     q[m] = noms[P["T"]["bio"][zz[m], xx[m]]]
-    return M.region(SORTIES / "monde/region", rx, rz, A, q, be)
+    return M.region(SORTIES / "monde/region", rx, rz, A, q, be, anciens=anc[0][:, 1:-1, 1:-1] if anc else None)
 
 
 def _un(a):

@@ -5,7 +5,8 @@
    -1183,
    746,
    -264
-  ]
+  ],
+  "large": 320
  },
  "arctique": {
   "boite": [
@@ -29,7 +30,8 @@
    -1079,
    -621,
    -527
-  ]
+  ],
+  "large": 560
  },
  "clairval": {
   "boite": [
@@ -53,7 +55,8 @@
    -385,
    -1208,
    68
-  ]
+  ],
+  "large": 300
  },
  "mirage": {
   "boite": [
@@ -69,7 +72,8 @@
    710,
    -1515,
    1185
-  ]
+  ],
+  "large": 300
  },
  "prison": {
   "boite": [
@@ -77,7 +81,8 @@
    -1244,
    1911,
    -929
-  ]
+  ],
+  "large": 300
  },
  "radio": {
   "boite": [
@@ -109,6 +114,141 @@
    397,
    -804,
    910
+  ],
+  "large": 300,
+  "fixe": [
+   508,
+   139
   ]
+ },
+ "vertigny": {
+  "boite": [
+   -1328,
+   1522,
+   -977,
+   1869
+  ],
+  "ancienne": "parc",
+  "large": 300
+ },
+ "rochebrune": {
+  "boite": [
+   -558,
+   -436,
+   -339,
+   -85
+  ],
+  "ancienne": "faille",
+  "large": 300
+ },
+ "lavandou": {
+  "boite": [
+   -1903,
+   1664,
+   -1733,
+   1887
+  ],
+  "ancienne": "v_0",
+  "large": 140
+ },
+ "valdoree": {
+  "boite": [
+   -156,
+   -257,
+   43,
+   -83
+  ],
+  "ancienne": "v_17",
+  "large": 140
+ },
+ "les_etangs": {
+  "boite": [
+   44,
+   1095,
+   189,
+   1225
+  ],
+  "ancienne": "v_13",
+  "large": 140
+ },
+ "fontclaire": {
+  "boite": [
+   837,
+   640,
+   1031,
+   817
+  ],
+  "ancienne": "v_7",
+  "large": 140
+ },
+ "montoire": {
+  "boite": [
+   -1277,
+   -1232,
+   -1139,
+   -1013
+  ],
+  "ancienne": "v_1",
+  "large": 140
+ },
+ "pont_rouge": {
+  "boite": [
+   -1595,
+   1264,
+   -1436,
+   1438
+  ],
+  "ancienne": "v_8",
+  "large": 140
+ },
+ "saint_aubert": {
+  "boite": [
+   -1701,
+   342,
+   -1533,
+   487
+  ],
+  "ancienne": "v_9",
+  "large": 140
+ },
+ "rive_est": {
+  "boite": [
+   1132,
+   1618,
+   1301,
+   1780
+  ],
+  "ancienne": "v_12",
+  "large": 140
+ },
+ "la_combe": {
+  "boite": [
+   -399,
+   -760,
+   -269,
+   -622
+  ],
+  "ancienne": "v_15",
+  "large": 140
+ },
+ "bois_noir": {
+  "boite": [
+   -574,
+   1034,
+   -442,
+   1161
+  ],
+  "ancienne": "v_10",
+  "large": 140
+ },
+ "hautecol": {
+  "boite": [
+   -829,
+   -1009,
+   -734,
+   -913
+  ],
+  "ancienne": "v_3",
+  "large": 140
  }
 }
