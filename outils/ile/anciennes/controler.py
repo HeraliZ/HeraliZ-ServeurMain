@@ -16,10 +16,11 @@ import numpy as np
 ICI = Path(__file__).resolve().parent
 ILE = ICI.parent
 sys.path[:0] = [str(ILE), str(ICI)]
-import carte_monde as CM  # noqa: E402
 import comparer_cartes as CC  # noqa: E402
 import greffer as G  # noqa: E402
 import lire  # noqa: E402
+
+CM = CC.CM
 
 MONDE = ILE / "sorties" / "monde" / "region"
 
@@ -84,12 +85,16 @@ def une(nom):
     voulu = np.array([q.startswith("heraliz_loot:") and r.startswith("heraliz_loot:") or r in ("heraliz_quetes:recycleur_carte", "heraliz_quetes:recycleur_carte_partie")
                       or q in ("minecraft:snow", "minecraft:ice", "minecraft:packed_ice", "minecraft:powder_snow") for q, r in zip(an[autre], bn[autre])], bool)
     c = Counter(zip(an[autre][~voulu].tolist(), bn[autre][~voulu].tolist()))
+    if "--ou" in sys.argv:                                              # où sont les différences (coordonnées de la nouvelle île)
+        i = np.flatnonzero(autre)[~voulu][:12]
+        for k in i:
+            print("   %s -> %s en %d %d %d (sol de la ville à y %d)" % (a[k], b[k], xs[k] + X0, ys[k] - 64 + dy, zs[k] + Z0, base[zs[k], xs[k]] + dy))
     return len(a), int(pareil.sum()), int(meme.sum()), int(autre.sum()) - int(voulu.sum()), int(voulu.sum()), c
 
 
 if __name__ == "__main__":
     tout = [0, 0, 0, 0, 0]
-    for nom in sys.argv[1:] or list(G.VILLES):
+    for nom in [q for q in sys.argv[1:] if not q.startswith("--")] or list(G.VILLES):
         r = une(nom)
         if r is None:
             if sys.argv[1:]:

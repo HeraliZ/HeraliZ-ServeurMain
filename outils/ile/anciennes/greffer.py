@@ -1,12 +1,15 @@
-"""Greffe des villes de l'ancienne carte (« Île 4 ») sur le nouveau terrain. Demande du propriétaire (28/12) : « tous nos anciens bâtiments étaient bons ».
+"""Greffe des villes et villages de l'ancienne carte (« Île 4 ») sur le nouveau terrain. Demande du propriétaire (28/12) : « tous nos anciens bâtiments étaient bons ».
 
-Chaque ville de `villes.json` est reprise bloc pour bloc : rues, bâtiments, objets, meubles à fouiller. Le sol naturel sous la ville prend les hauteurs de l'ancienne
-carte (décalées de `dy`), raccordées en pente douce au nouveau terrain. Les anciens arbres en blocs de feuilles (refusés) sont remplacés par des arbres modelés, au
-même pied. Ce qui tomberait sur la voie ferrée, une gare ou une route générale de la nouvelle île n'est pas repris.
+Chaque entrée de `villes.json` est reprise bloc pour bloc : rues, bâtiments, objets, meubles à fouiller. Un bâtiment est pris entier ou pas du tout : ce qui toucherait
+l'eau, la voie ferrée, une gare, une route générale, un lieu spécial gardé ou une ville voisine n'est pas repris ; l'ancienne voie ferrée et ses gares non plus. Le sol sous
+la ville prend les hauteurs de l'ancienne carte (décalées de `dy`), fondues autour dans le nouveau terrain (0,3 bloc par bloc au plus). Les anciens arbres en blocs de
+feuilles (refusés) sont remplacés par des arbres modelés, au même pied. Un ancien village (`"ancienne": "v_…"`) remplace un hameau du plan.
 
-  python anciennes/greffer.py caler [ville…]     cherche la place de chaque ville sur la nouvelle île (écrit villes.json)
-  python anciennes/greffer.py extraire [ville…]  refait cache/ancienne/<ville>.npz (fait tout seul quand il manque)
-Branché dans assembler.py : terrain() avant les routes, apres_routes(), pris() pour écarter les nouveaux bâtiments, blocs() et butin() à la fin du plan.
+  python anciennes/greffer.py caler [N] [ville…]   cherche la place de chaque ville sur la nouvelle île (écrit villes.json ; N : montrer aussi N autres places)
+  python anciennes/greffer.py extraire [ville…]    refait cache/ancienne/<ville>.npz (fait tout seul quand il manque)
+Branché dans assembler.py : terrain() avant et après les routes, composer() (raccords, salle à carte reposée, hameaux remplacés), pris() pour écarter les bâtiments neufs,
+blocs() et butin() à la fin du plan, recentrer() pour que le plan suive ; jeu.py lit recentrer(), masques() et SALLES. Règles et marche à suivre : LISEZMOI.md,
+« Villes de l'ancienne carte ». HZ_GREFFES= (vide) : aucune ville reprise ; HZ_GREFFES=a,b : seulement celles-là.
 """
 import json
 import os

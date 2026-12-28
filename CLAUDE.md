@@ -108,7 +108,8 @@ clan » (`fr.heraliz.noyau.client.kit`). Ces classes sont lues par réflexion pa
 ## La nouvelle île (`outils/ile`, 24/12)
 
 La carte de loot est écrite par des programmes et refabriquée par GitHub (`ile.yml`, Release `carte-ile`) : jamais de retouche à la main dans le monde.
-Vue d'ensemble : `ARCHITECTURE.md` section 7 ; règles et goûts : `outils/ile/LISEZMOI.md`. À chaque version livrée, recopier dans le mod les tracés de
+Vue d'ensemble : `ARCHITECTURE.md` section 7 ; règles et goûts : `outils/ile/LISEZMOI.md`. Depuis le 28/12, les villes et hameaux sont ceux de l'ancienne carte, repris bloc pour bloc
+(`outils/ile/anciennes/` : `greffer.py caler` après tout changement du terrain ou des routes, `HZ_GREFFES=` pour revenir aux villes neuves) ; restent neufs les lieux qui portent du jeu (gares, bunkers, barrage, observatoire, château, mine, quais…). À chaque version livrée, recopier dans le mod les tracés de
 `pour_le_mod.tar.gz` (lignes de route, rails), toujours AVANT de lancer des photos : sinon trottoirs et lignes manquent par endroits. Après un nouveau meuble : `python modules/loot/outils/meubles_fouillables.py`. Plus aucun arbre en blocs de
 feuilles, ni damier, ni toit orange, bleu ou vert (refusés par le propriétaire).
 

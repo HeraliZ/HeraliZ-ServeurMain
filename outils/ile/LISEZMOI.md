@@ -116,6 +116,32 @@ téléphérique de Belcourt ne tient plus son sommet (Belcourt est reprise de l'
 (114, et sa gorge au nord) et la colline du Bunker des Bois. Règle pour un nouveau lieu : jamais de butte de plus d'une quinzaine de blocs, jamais de falaise.
 Image : `maquettes/relief_28dec/mini_collines_coupes.jpg`.
 
+## Villes de l'ancienne carte (28/12)
+
+Le propriétaire ne veut plus des bâtiments écrits par programme dans les villes (objets devant les portes, toits « cassés », trous) : « tous nos anciens bâtiments étaient
+bons ». Les villes et villages de l'ancienne carte (« Île 4 », Release `carte-loot`, lue seulement, jamais modifiée) sont donc repris bloc pour bloc et posés sur le nouveau
+terrain : `anciennes/` (`lire.py` lit l'ancienne carte, `greffer.py` fait tout le reste, `boites.json` dit quoi prendre, `villes.json` où le poser).
+
+- **Ce qui est repris** : les 14 villes (Bellerive, Port-Margot, Valmont, Marbois, Belcourt, Clairval, Gaz, Mirage, Aérodrome, Base Sentinelle, Silo, Prison, Arctique,
+  Radio), Vertigny (l'ancien « parc »), Rochebrune (l'ancienne « faille ») et 11 anciens villages à la place des autres hameaux. Une ville reprise ne garde de neuf que ses
+  raccords aux routes générales et, si elle en portait une, le bâtiment de sa salle à carte (`SALLES` de `greffer.py`), reposé tout seul au bord de l'ancienne ville.
+- **Restent neufs** (ils portent du jeu) : gares et voie ferrée, bunkers des Bois et du Pic, barrage, observatoire, château, mine, quais du port et cargo, plateforme, labo,
+  casse, camping, carrière, éoliennes, oasis, ponts, et les petites scènes au bord des routes, sur les plages et dans la nature.
+- **Règles de la reprise** : un bâtiment est pris entier ou pas du tout (ce qui toucherait l'eau, la voie ferrée, une gare, une route générale, un lieu gardé ou une ville
+  voisine n'est pas repris) ; l'ancienne voie ferrée et ses gares ne viennent pas ; les anciens arbres en blocs de feuilles sont remplacés par des arbres modelés au même pied
+  (les haies basses restent) ; le sol sous la ville prend ses anciennes hauteurs (+ `dy`), fondu autour à 0,3 bloc par bloc au plus (ni butte ni marche) ; une ville verte
+  posée dans le froid reçoit une couche de neige, une ville de neige posée au chaud la perd.
+- **Changer la place d'une ville** : `python anciennes/greffer.py caler [ville…]` cherche la meilleure place (peu de terre à bouger, peu de bâtiments perdus, pas de rivière
+  au milieu, près de sa zone du plan) et écrit `villes.json` (dx, dz, dy). Dans `boites.json` : `"large"` (jusqu'où chercher), `"vers": [x, z]` (viser ailleurs que le centre
+  du plan), `"fixe": [dx, dz]` (place imposée). Sans nom, tout est recalé, les grandes villes d'abord : à refaire après tout changement du terrain ou du réseau de routes.
+- **Refaire ensuite** : `assembler.py plan`, `jeu.py`, puis `python anciennes/vues.py photos` (script des photos du vrai jeu, `outils/capture/scripts/ci_villes_anciennes.json`)
+  et `python anciennes/vues.py planches [ville]` (une planche par ville, `maquettes/villes_anciennes_28dec/`). Après `assembler.py regions` :
+  `python anciennes/controler.py` compare les blocs écrits à ceux de l'ancienne carte.
+- **Plan recentré** : `greffer.recentrer()` déplace le centre et le rayon des lieux de `plan.py` sur ce qui est vraiment posé (appelé par l'assembleur puis par `jeu.py`) :
+  zones de loot, territoires, drapeaux, arrivées et noms de la carte suivent tout seuls. `plan.py` lui-même garde la place des villes neuves.
+- **Butin** : les anciennes maisons ont 14 à 19 meubles ; `jeu.py` ramène donc le nombre de meubles pleins à la fois à celui de l'ancienne carte (`PLAFOND_ANCIEN`).
+- **Sans les villes reprises** : `HZ_GREFFES=` (vide) rend l'île aux villes neuves ; `HZ_GREFFES=gaz,radio` ne pose que celles-là.
+
 ## Vérifier avant un envoi (24/12)
 
 - `python assembler.py verifier 3` : construit une fois chaque bâtiment posé (2 minutes) et dit ceux qui échouent. La fabrication s'arrête si un seul lieu manque.
