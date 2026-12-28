@@ -215,7 +215,7 @@ final class RenduAnimaux extends EntityRenderer<AnimalZombie> {
         float hx = V.x, hy = V.y, hz = V.z;
         ps.popPose();
         VertexConsumer vc = buf.getBuffer(plein);
-        int teinte = OverlayTexture.pack(OverlayTexture.u(0f), OverlayTexture.v(z.hurtTime > 0 || z.deathTime > 0));
+        int teinte = OverlayTexture.pack(OverlayTexture.u(0f), OverlayTexture.v(z.hurtTime > 0 && z.deathTime <= 0));     // éclair du coup reçu, mais jamais un cadavre rouge vif (goût du propriétaire : sang sombre)
         FacesAnimaux.Faces f = d.f;
         float[] coins = f.coins, uv = f.uv, normales = f.normales;
         int[] faces = d.faces;

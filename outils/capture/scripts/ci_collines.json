@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Collines rondes (28/12, version D) : photos du nouveau relief sur la carte de la Release « carte-ile ». Écrit par un programme."
+  "Mini collines (28/12) : photos du relief sans pic sur la carte de la Release « carte-ile », dont le dôme du Bunker du Pic. Écrit par un programme."
  ],
  "options": {
   "vue": 8,
@@ -224,6 +224,102 @@
   },
   {
    "capture": "bunker_du_pic_et_sa_route"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 165.0 112.00 -585.0 270 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 165.0 0 -585.0 positioned over motion_blocking_no_leaves run tp @j ~ ~10.00 ~ 270 6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "dome_du_pic_vu_de_l_ouest"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 290.0 102.00 -495.0 180 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 290.0 0 -495.0 positioned over motion_blocking_no_leaves run tp @j ~ ~10.00 ~ 180 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "dome_du_pic_vu_du_sud"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 388.0 105.00 -585.0 90 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 388.0 0 -585.0 positioned over motion_blocking_no_leaves run tp @j ~ ~6.00 ~ 90 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "dome_du_pic_vu_de_l_est"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 290.0 135.00 -455.0 180 28"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 290.0 0 -455.0 positioned over motion_blocking_no_leaves run tp @j ~ ~45.00 ~ 180 28"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    28
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "dome_du_pic_vu_de_haut"
   },
   {
    "console": "execute in minecraft:overworld run tp @j -1040.0 86.00 1320.0 138 -4"

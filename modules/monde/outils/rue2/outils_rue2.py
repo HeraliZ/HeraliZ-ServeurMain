@@ -1,5 +1,6 @@
 """Petites pièces communes aux objets d'industrie, de port, de jardin et de camp (nouvelle île) : tubes, câbles, brides, volants, voyants, plaques.
 Formes et peinture : l'atelier des meubles (modules/monde/outils/meubles). Même repère : x à droite, y en haut, z vers celui qui regarde, en points."""
+import contextlib
 import math
 import sys
 from pathlib import Path
@@ -28,7 +29,7 @@ _ajoute = Meuble._ajoute
 
 def _ajoute_a_moi(self, f, cle, *a, **k):
     """Une clé d'image ne vaut que dans son objet (ou dans sa pièce répétée) : deux objets d'une même planche ne se mélangent jamais."""
-    return _ajoute(self, f, (self._piece or self.nom, cle) if cle is not None else None, *a, **k)
+    return _ajoute(self, f, (self._piece or self.images or self.nom, cle) if cle is not None else None, *a, **k)
 
 
 Meuble._ajoute = _ajoute_a_moi
@@ -43,6 +44,118 @@ _atelier._ombres = lambda m, recoit, porte, dirs, taille: _ombres_pleines(m, rec
 def ajouree(f):
     """Marque une face ajourée : pas d'ombre portée."""
     f.ajouree = True; return f
+
+
+# ------------------------------------------------------------------------------------------------ conteneurs fouillés (28/12)
+# Un conteneur fouillé reste ouvert jusqu'à son remplissage (état « fouille » du bloc, module loot) : il lui faut un second modèle, « nom_ouvert ».
+# Le même programme monte les deux : o.ouvert dit lequel. Tout est monté dans les deux cas, dans le même ordre (les images se partagent par leur rang) :
+# les faces montées sous « with o.si_ferme(): » ne restent que dans le modèle fermé, celles sous « with o.si_ouvert(): » que dans l'ouvert ; une pièce
+# qui bouge garde ses images (o.ouv(angle fermé, angle ouvert)). Une face peinte autrement dans les deux états se monte deux fois, une sous chacun.
+OUVRABLES = {}                                                                                                  # conteneur -> son modèle ouvert
+Meuble.ouvert, Meuble.images = False, None
+
+
+def _cle_partagee(self):
+    self._n += 1; return (self._piece or self.images or self.nom, self._n)
+
+
+Meuble._cle = _cle_partagee
+
+
+@contextlib.contextmanager
+def _si(self, etat):
+    n = len(self.faces); yield
+    if self.ouvert != etat: del self.faces[n:]
+
+
+Meuble.si_ferme = lambda self: _si(self, False)
+Meuble.si_ouvert = lambda self: _si(self, True)
+Meuble.ouv = lambda self, ferme, ouvert: ouvert if self.ouvert else ferme
+
+
+def ouvrable(nom, cases=(1, 1, 1), **k):
+    """Comme « meuble », pour un conteneur qui a une partie à ouvrir : déclare aussi « nom_ouvert », monté par la même fonction avec o.ouvert vrai."""
+    def deco(fn):
+        def monter(etat):
+            def f():
+                o = Meuble(nom + "_ouvert" if etat else nom, cases, **k); o.ouvert, o.images = etat, nom; fn(o); return o
+            return f
+        FACES[nom], FACES[nom + "_ouvert"] = monter(False), monter(True); OUVRABLES[nom] = nom + "_ouvert"; return FACES[nom]
+    return deco
+
+
+def fond_fouille(coul="#1c1b19", g=1, restes=3, papier="#b9b29c"):
+    """Fond d'un conteneur qui vient d'être vidé : sombre, poussière dans les coins, deux ou trois restes sans valeur (papier, ficelle)."""
+    def f(T):
+        T.fond(coul); T.grain(0.10, 2.2, g, 3); q = bruit3(T.P, 0.45, g + 1, 3); T.c *= (0.80 + 0.45 * q)[..., None]; b = np.minimum(np.minimum(T.s, T.w - T.s), np.minimum(T.t, T.h_ - T.t)); T.c = mel(T.c, hexa("#6b6455"), 0.38 * lisse(1.3, 0.0, b + 1.2 * (q - 0.5)))
+        a = np.random.default_rng(g)
+        for i in range(restes if min(T.w, T.h_) > 2.2 else 0):
+            x, y, t = a.uniform(1.0, T.w - 1.0), a.uniform(0.8, T.h_ - 0.8), a.uniform(0, 3.1); l, h = a.uniform(0.5, 1.1), a.uniform(0.3, 0.6); u, w = (T.s - x) * math.cos(t) + (T.t - y) * math.sin(t), -(T.s - x) * math.sin(t) + (T.t - y) * math.cos(t)
+            T.mettre(np.maximum(np.abs(u) - l, np.abs(w) - h), (papier, "#8a7a58", "#6f6a5c")[i % 3], 0.85, haut=0.05)
+    return f
+
+
+def caisse_vide(o, x0, x1, z0, z1, y0, y1, p, e=0.4, D=2.6, fond=None, g=1, bord=True, faces="agdr", ombre=0.6, Db=4.0):
+    """Dedans d'une caisse ouverte par le dessus, vide : tranche du bord (un cadre percé), quatre parois vues de l'intérieur (peintre p, dans l'ombre) et le fond."""
+    if bord:
+        def cadre(T): p(T); T.a = np.minimum(T.a, 1 - T.m(T.rect(e, e, T.w - e, T.h_ - e), 0.1))
+        ajouree(o.plan([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], cadre, D=Db))
+    def paroi(T): p(T); T.c *= ombre * (0.72 + 0.28 * lisse(T.h_, 0.0, T.t))[..., None]
+    n = len(o.faces); o.boite((x0 + e, y0, z0 + e), (x1 - e, y1 - 0.02, z1 - e), (paroi, {"ao": 0.5}), faces, D=D, rond=0.0)
+    for f in o.faces[n:]: f.tl = f.tl + f.eu * f.w; f.eu = -f.eu; f.n = -f.n
+    o.plan([(x0 + e, y0, z0 + e), (x1 - e, y0, z0 + e), (x1 - e, y0, z1 - e), (x0 + e, y0, z1 - e)], fond or fond_fouille(g=g), D=D + 0.6, ao=0.5)
+
+
+def tourner(F, pivot, rx=0, ry=0, rz=0):
+    """Tourne des faces déjà montées autour de « pivot » (couvercle ou porte d'un conteneur fouillé) : leurs images ne changent pas."""
+    R, pv = _atelier.rot(rx, ry, rz), np.asarray(pivot, float)
+    for f in F:
+        f.tl = R @ (f.tl - pv) + pv; f.eu, f.ev, f.n = R @ f.eu, R @ f.ev, R @ f.n
+        if getattr(f, "exact", None) is not None: f.exact = (f.exact - pv) @ R.T + pv
+
+
+def a_soi(o, *F):
+    """Dans le modèle ouvert, ces faces reçoivent leurs propres images : leurs ombres sont recalculées sans ce qui est parti (sinon l'ombre d'un objet retiré y reste peinte)."""
+    for f in F if o.ouvert else ():
+        if f is not None and f.cle is not None: f.cle = (o.nom, f.cle[1])
+
+
+@contextlib.contextmanager
+def _refait(self):
+    """Ce qui est monté ici (un couvercle, une porte qui bouge) reçoit ses propres images dans le modèle ouvert : voir « a_soi »."""
+    n = len(self.faces); yield; a_soi(self, *self.faces[n:])
+
+
+Meuble.refait = _refait
+
+
+@contextlib.contextmanager
+def _pivote(self, pivot, rx=0, ry=0, rz=0):
+    """Porte ou couvercle fermé d'un conteneur : fouillé, tout ce qui est monté ici tourne autour de « pivot » (dans le repère en cours) et reçoit ses propres images."""
+    n = len(self.faces); yield
+    if self.ouvert: tourner(self.faces[n:], pivot, rx, ry, rz); a_soi(self, *self.faces[n:])
+
+
+Meuble.pivote = _pivote
+
+
+def creux(o, x0, x1, z0, z1, y, c, parois, dedans, D=4.6, ao=0.4, plus=2.6, fond=None, g=1, Dp=2.2):
+    """Dedans d'une caisse ouverte par le dessus : quatre parois sur « c » de profondeur et, au fond, ce qu'elle contient (peintre « dedans »).
+    Conteneur fouillé : parois plus profondes de « plus », fond vide (deux ou trois restes)."""
+    cr = o.ouv(c, c + plus); n = len(o.faces); o.boite((x0, y - cr, z0), (x1, y, z1), (parois, {"ao": 0.6}), "agdr", D=Dp)
+    for f in o.faces[n:]: f.tl = f.tl + f.eu * f.w; f.eu = -f.eu; f.n = -f.n
+    pl = [(x0, y - cr, z0), (x1, y - cr, z0), (x1, y - cr, z1), (x0, y - cr, z1)]
+    with o.si_ferme(): o.plan(pl, dedans, D=D, ao=ao)
+    with o.si_ouvert(): o.plan(pl, fond or fond_fouille(g=g), D=3.2, ao=0.5)
+
+
+def couvercle_leve(o, dessus, x0, x1, z0, z1, y, p, angle=-66, creux=3.0, fond=None, g=1, e=0.45, D=2.2, bord=True, dessous=None):
+    """Caisse fermée dont le couvercle est sa face du dessus (« dessus », rendue par o.boite) : conteneur fouillé, cette face se lève autour de son arête arrière, on voit
+    son dessous et la caisse vide (parois, fond, deux ou trois restes). À appeler juste après la boîte ; ce qui est posé sur le couvercle se monte sous « o.si_ferme() »."""
+    with o.si_ouvert():
+        caisse_vide(o, x0, x1, z0, z1, max(y - creux, 0.4), y, p, e, D, fond or fond_fouille(g=g), bord=bord)
+        d = o.plan([(x0, y, z1), (x1, y, z1), (x1, y, z0), (x0, y, z0)], dessous or (lambda T: (p(T), setattr(T, "c", T.c * 0.8))), D=D)
+        if o.ouvert: tourner([dessus, d], (0, y, z0), rx=angle); a_soi(o, dessus)
 
 
 GRIS_CLAIR, GRIS, ANTHRA, NOIR = "#a9aca6", "#83898a", "#3a3e42", "#1d1f21"
@@ -244,3 +357,8 @@ def feuillage(T, g=1, tiges=26, verts=("#4e6b35", "#6c8142", "#3c552c"), fleurs=
         if fleurs and a.random() < 0.55:
             c = hexa(fleurs[a.integers(len(fleurs))])
             for _ in range(7): u, w = a.uniform(-0.75, 0.75), a.uniform(-0.55, 0.55); pose(T.disque(x1 + u, H - h + 0.6 + w, 0.27), c * a.uniform(0.7, 1.15))
+
+
+def cuve_vide(o, haut, bas, p, fond=None, g=1, D=2.4, ombre=0.55):
+    """Dedans d'une cuve à pans (glacière, bac) vidée : parois vues de l'intérieur entre les contours « haut » et « bas » (donnés comme pour le dehors), et le fond."""
+    o.gaine([haut[::-1], bas[::-1]], lambda T: (p(T), setattr(T, "c", T.c * (ombre + 0.3 * lisse(T.h_, 0.0, T.t))[..., None])), D=D, ao=0.5); o.bouchon(bas[::-1], fond or fond_fouille(g=g), D=D + 0.8, ao=0.5)

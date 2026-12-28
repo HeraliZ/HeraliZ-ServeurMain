@@ -30,7 +30,7 @@ def etiquette_voyage(T, cx, cy, v=0, r=1.15):
 
 
 # ------------------------------------------------------------------------------------------------ valise de cuir
-@meuble("t2_valise", (1, 1, 1), matiere="tissu")
+@ouvrable("t2_valise", (1, 1, 1), matiere="tissu")
 def t2_valise(o):
     """Valise de cuir debout, deux sangles à boucles, coins renforcés, vignettes de voyage, une manche coincée."""
     C = "#7a4a2a"; x0, x1, y0, y1, z0, z1 = 4.0, 12.0, 0.2, 12.2, 0.6, 5.6
@@ -40,12 +40,19 @@ def t2_valise(o):
         for x in (1.9, T.w - 1.9): sangle_(T, np.abs(T.s - x) - 0.55); boucle_(T, x, 6.4)
     def fl(T): cuir(T, C, 2); T.mettre(np.abs(T.s - T.w * 0.5) - 0.09, "#24150b", 0.9, haut=-0.12, rond=0.05); T.mettre(np.minimum(T.t, T.h_ - T.t) - 0.4, "#4a2c19", 0.8); [T.mettre(T.rect(T.w / 2 - 0.5, y - 0.4, T.w / 2 + 0.5, y + 0.4, 0.08), "#b99a4e", 1, haut=0.15, rond=0.1) for y in (2.4, T.h_ - 2.4)]
     def ha(T): cuir(T, C, 3); T.mettre(np.abs(T.t - T.h_ * 0.5) - 0.09, "#24150b", 0.9, haut=-0.12); [sangle_(T, np.abs(T.s - x) - 0.55) for x in (1.9, T.w - 1.9)]
-    f = (fl, {"D": 4.4}); o.boite((x0, y0, z0), (x1, y1, z1), None, "", a=(av, {"D": 6}), g=f, d=f, h=(ha, {"D": 5}), r=(avec(cuir, C, 4), {"D": 1.6}))
+    f = (fl, {"D": 4.4}); zc = 3.6; do = lambda T: (tissu(T, "#9a8a66", 5955, 0.04, 0.10, 0.2), T.ombre_bord(0.3, 0.9)); cu = (avec(cuir, C, 2), {"D": 4.4})
+    with o.si_ferme(): o.boite((x0, y0, z0), (x1, y1, z1), None, "", a=(av, {"D": 6}), g=f, d=f, h=(ha, {"D": 5}), r=(avec(cuir, C, 4), {"D": 1.6}))
+    with o.si_ouvert():
+        o.boite((x0, y0, z0), (x1, y1, zc), None, "", g=cu, d=cu, h=(avec(cuir, C, 3), {"D": 5}), r=(avec(cuir, C, 4), {"D": 1.6}), cle="corps_o")
+        cavite(o, x0 + 0.4, y0 + 0.4, z0 + 0.5, x1 - 0.4, y1 - 0.4, zc, do, "gdhb", 2.6, 0.5); o.plan([(x0 + 0.4, y1 - 0.4, z0 + 0.5), (x1 - 0.4, y1 - 0.4, z0 + 0.5), (x1 - 0.4, y0 + 0.4, z0 + 0.5), (x0 + 0.4, y0 + 0.4, z0 + 0.5)], do, D=3, ao=0.6)
+        with o.place(8.0, y0, zc, rx=90): bord_ouvert(o, x0 - 8.0, x1 - 8.0, -(y1 - y0), 0, 0, avec(cuir, "#4a2c19", 5), 0.4, 4)
+        with o.pivote((x1, 0, zc), ry=84): o.boite((x0, y0, zc), (x1, y1, z1), None, "", a=(av, {"D": 6}), g=cu, h=cu, b=cu, r=(do, {"D": 3}), cle="couv_o")
     for x in (6.7, 9.3): o.boite((x - 0.3, y1, 2.6), (x + 0.3, y1 + 0.7, 3.6), avec(acier, "#b99a4e", 5951, "s", 0.5), "agd", D=5, cle="patte")
     o.boite((6.4, y1 + 0.7, 2.6), (9.6, y1 + 1.4, 3.6), avec(cuir, "#4a2c19", 5), "agdhb", D=4.6)
-    ma = avec(tissu, "#8f9fae", 5953, 0.04, 0.14, 0.1); o.plan([(x1 + 0.05, 9.2, 4.4), (x1 + 0.05, 9.0, 2.2), (x1 + 0.55, 6.0, 2.0), (x1 + 0.6, 6.3, 4.2)], ma, D=5, double=True)
+    ma = avec(tissu, "#8f9fae", 5953, 0.04, 0.14, 0.1)
+    with o.si_ferme(): o.plan([(x1 + 0.05, 9.2, 4.4), (x1 + 0.05, 9.0, 2.2), (x1 + 0.55, 6.0, 2.0), (x1 + 0.6, 6.3, 4.2)], ma, D=5, double=True)
     def tag(T): T.fond("#c9b98a"); T.mettre(T.disque(T.w / 2, 0.35, 0.16), "#3a2a18", 1); lignes(T, 0.2, 0.8, T.w - 0.2, T.h_ - 0.2, 0.42, "#4a4238", 0.85, 3, 0.14, 0)
-    with o.place(6.6, 11.9, z1 + 0.14, rz=9): o.plan([(-0.8, 0, 0), (0.8, 0, 0), (0.8, -2.5, 0), (-0.8, -2.5, 0)], tag, D=6)
+    with o.si_ferme(), o.place(6.6, 11.9, z1 + 0.14, rz=9): o.plan([(-0.8, 0, 0), (0.8, 0, 0), (0.8, -2.5, 0), (-0.8, -2.5, 0)], tag, D=6)
 
 
 # ------------------------------------------------------------------------------------------------ tonneau
@@ -244,23 +251,24 @@ def bouilloire_bleue(o):
 
 
 # ------------------------------------------------------------------------------------------------ coffre de bout de lit
-@meuble("t2_coffre_bois", (1, 1, 1), matiere="bois")
+@ouvrable("t2_coffre_bois", (1, 1, 1), matiere="bois")
 def t2_coffre_bois(o):
     """Coffre de bout de lit en chêne à panneaux, couvercle entrouvert sur des couvertures."""
     p = fil_bois("#7d5a38", "#4a3320", 6101, 0.7, 0.7); x0, x1, z0, z1, y0, y1 = 1.0, 15.0, 0.9, 9.0, 1.2, 7.0
     def losange(T, cx, cy, a, b): T.mettre(np.abs(np.abs(T.s - cx) / a + np.abs(T.t - cy) / b - 1) * min(a, b) - 0.10, "#2b1a0d", 0.7, haut=-0.12); T.mettre((np.abs(T.s - cx) / a + np.abs(T.t - cy) / b - 0.42) * min(a, b), "#94704a", 0.7, haut=0.12, rond=0.15)
     def av(T): p(T); [(moulure(T, x + 0.3, 1.0, x + T.w / 3 - 0.3, T.h_ - 0.9, bombe=0), losange(T, x + T.w / 6, T.h_ * 0.51, 1.35, 1.35)) for x in (0.2, T.w / 3, 2 * T.w / 3 - 0.2)]; T.mettre(T.rect(T.w / 2 - 0.75, 0.05, T.w / 2 + 0.75, 1.5, 0.1), "#4a4640", 1, haut=0.16, rond=0.1); T.mettre(np.minimum(T.disque(T.w / 2, 0.65, 0.2), T.rect(T.w / 2 - 0.08, 0.65, T.w / 2 + 0.08, 1.15)), "#0c0a08", 1)
     def cote(T): p(T); moulure(T, 0.7, 1.0, T.w - 0.7, T.h_ - 0.9, bombe=0)
-    c = (cote, {"D": 3.8}); o.boite((x0, y0, z0), (x1, y1, z1), None, "", a=(av, {"D": 5}), g=c, d=c, r=(p, {"D": 1.2}))
+    c = (cote, {"D": 3.8}); a_soi(o, o.boite((x0, y0, z0), (x1, y1, z1), None, "", a=(av, {"D": 5}), g=c, d=c, r=(p, {"D": 1.2}))["a"])
     for x in (x0 - 0.15, x1 - 1.15): o.boite((x, 0, z1 - 1.1), (x + 1.3, y0 + 0.4, z1 + 0.15), p, "agd", D=3.6, cle="pied"); o.boite((x, 0, z0), (x + 1.3, y0, z0 + 1.2), p, "gd", D=2.4, cle="piedr")
-    o.plan([(x0 + 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z1 - 0.2), (x0 + 0.3, y1 - 0.3, z1 - 0.2)], lambda T: linge_vrac(T, 6103, ("#6b5a44", "#8a7f6a", "#7a3a32", "#4a5a46")), D=2.6)
-    with o.place(0, y1, z0, rx=-13):
+    with o.si_ferme(): o.plan([(x0 + 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z1 - 0.2), (x0 + 0.3, y1 - 0.3, z1 - 0.2)], lambda T: linge_vrac(T, 6103, ("#6b5a44", "#8a7f6a", "#7a3a32", "#4a5a46")), D=2.6)
+    with o.si_ouvert(): caisse_vide(o, x0, x1, z0, z1, y0 + 0.5, y1, p, 0.4, 2.4, fond_fouille("#2a1d12", 6111, 2, "#8a7f6a"))
+    with o.place(0, y1, z0 + o.ouv(0, 1.2), rx=o.ouv(-13, -58)):
         def cv(T): p(T); poussiere(T, 0.25, 6105); [T.mettre(np.abs(T.s - x) - 0.4, "#4a4640", 1, haut=0.12, rond=0.1) for x in (2.6, T.w - 2.6)]
         o.boite((x0 - 0.4, 0, -0.2), (x1 + 0.4, 0.95, z1 - z0 + 0.5), p, "agd", D=4, h=(cv, {"D": 3.8}), b=(assombri(p, 0.45), {"D": 1.6}), r=(p, {"D": 1.4}))
     def couv(T): plaid(T); T.ombre_bord(0.15, 0.3); T.mettre(T.h_ - T.t - 0.35, "#c9b98a", 0.0)
-    bande(o, [(6.0, 7.3, 6.6), (6.0, 7.75, 9.35), (5.8, 3.0, 9.7)], 4.6, couv, 4.6)
+    with o.si_ferme(): bande(o, [(6.0, 7.3, 6.6), (6.0, 7.75, 9.35), (5.8, 3.0, 9.7)], 4.6, couv, 4.6)
     def lai(T): tissu(T, "#c9bf9c", 6107, 0.02, 0.05, 0); u = np.abs(((T.s + (T.t % 1.0 - 0.5) * 0.7 * np.sign((T.t // 1.0) % 2 - 0.5)) / 0.8) % 1 - 0.5); T.c *= (0.76 + 0.5 * u)[..., None]
-    bande(o, [(11.0, 7.4, 6.8), (11.0, 7.7, 9.35), (11.1, 5.0, 9.65)], 2.8, lai, 4.6)
+    with o.si_ferme(): bande(o, [(11.0, 7.4, 6.8), (11.0, 7.7, 9.35), (11.1, 5.0, 9.65)], 2.8, lai, 4.6)
 
 
 # ------------------------------------------------------------------------------------------------ matériel de pêche

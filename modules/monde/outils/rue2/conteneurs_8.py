@@ -14,10 +14,14 @@ BLEU_P, BLANC_P = "#24416b", "#dcdcd2"
 def noir_p(T, g=6500, coul="#23262a"): plastique(T, coul, g, 0.28, 0.5); T.grain(0.03, 5, g + 1); T.crasse(0.16, g + 2, 0.6, 0.6, (0.34, 0.31, 0.24))
 
 
-def coffre(o, w, h, p, coque, dedans, creux=1.6, ch=1.0, angle=100, devant=None, dedans_couv=None, dos=None, bord=0.45, D=4.0, DD=5.0, dessous=False):
-    """Boîte au couvercle ouvert, charnière derrière, centre au sol ; dedans : ce qu'elle contient vu de dessus ; dedans_couv : doublure du couvercle ; dos : dessus du couvercle fermé."""
-    x, z = w / 2, p / 2; c = (coque, {"D": D}); o.boite((-x, 0, -z), (x, h, z), None, "", a=(devant or coque, {"D": DD}), g=c, d=c, r=(coque, {"D": 1.4})); i = x - bord, z - bord
-    dedans_boite(o, -i[0], h - creux, -i[1], i[0], h, i[1], assombri(coque, 0.7), 2.2); o.plan([(-i[0], h - creux, -i[1]), (i[0], h - creux, -i[1]), (i[0], h - creux, i[1]), (-i[0], h - creux, i[1])], dedans, D=DD, ao=0.45); bord_ouvert(o, -x, x, -z, z, h, coque, bord, D)
+def coffre(o, w, h, p, coque, dedans, creux=1.6, ch=1.0, angle=100, devant=None, dedans_couv=None, dos=None, bord=0.45, D=4.0, DD=5.0, dessous=False, vide=None):
+    """Boîte au couvercle ouvert, charnière derrière, centre au sol ; dedans : ce qu'elle contient vu de dessus ; dedans_couv : doublure du couvercle ; dos : dessus du couvercle fermé.
+    Conteneur fouillé (o.ouvert, voir « ouvrable ») : la même boîte, vidée ; on voit ses parois plus bas et son fond (peintre « vide », sinon un fond sombre et deux restes)."""
+    x, z = w / 2, p / 2; c = (coque, {"D": D}); o.boite((-x, 0, -z), (x, h, z), None, "", a=(devant or coque, {"D": DD}), g=c, d=c, r=(coque, {"D": 1.4})); i = x - bord, z - bord; cr = o.ouv(creux, max(creux, min(h - 0.5, creux + 2.4)))
+    dedans_boite(o, -i[0], h - cr, -i[1], i[0], h, i[1], assombri(coque, 0.7), 2.2)
+    with o.si_ferme(): o.plan([(-i[0], h - creux, -i[1]), (i[0], h - creux, -i[1]), (i[0], h - creux, i[1]), (-i[0], h - creux, i[1])], dedans, D=DD, ao=0.45)
+    with o.si_ouvert(): o.plan([(-i[0], h - cr, -i[1]), (i[0], h - cr, -i[1]), (i[0], h - cr, i[1]), (-i[0], h - cr, i[1])], vide or fond_fouille("#1d1f20", int(w * 10 + p), 3), D=DD * 0.7, ao=0.45)
+    bord_ouvert(o, -x, x, -z, z, h, coque, bord, D)
     with o.place(0, h, -z, rx=-angle): o.boite((-x, 0, 0), (x, ch, p), coque, "agd", D=D, b=(dedans_couv or assombri(coque, 0.75), {"D": DD}), h=(dos or coque, {"D": 1.6}))
 
 
@@ -45,7 +49,7 @@ def rouleaux_bande(T, x, y, r=0.8): T.mettre(T.disque(x, y, r), "#dcd8cb", 1, ha
 
 
 # ------------------------------------------------------------------------------------------------ sac de secours
-@meuble("t3_sac_secours", (1, 1, 1), matiere="tissu")
+@ouvrable("t3_sac_secours", (1, 1, 1), matiere="tissu")
 def t3_sac_secours(o):
     """Grand sac de secours rouge ouvert : pochettes de couleur, bandes, ampoules au rabat, sangle au sol."""
     r = avec(tissu, "#9a2f26", 6511, 0.035, 0.08, 0.35); no = avec(tissu, "#1f2225", 6512, 0.03, 0.05, 0.2)
@@ -66,7 +70,7 @@ def t3_sac_secours(o):
 
 
 # ------------------------------------------------------------------------------------------------ police scientifique
-@meuble("t3_valise_scientifique", (1, 1, 1), matiere="metal")
+@ouvrable("t3_valise_scientifique", (1, 1, 1), matiere="metal")
 def t3_valise_scientifique(o):
     """Mallette d'aluminium de la police scientifique : pinceaux, poudres, loupe, lampe ; repères numérotés au sol."""
     al = avec(acier, "#9ba1a3", 6521, "s", 0.35)
@@ -114,14 +118,14 @@ def t3_sac_carabine(o):
 
 
 # ------------------------------------------------------------------------------------------------ caisse de police
-@meuble("t3_caisse_police", (1, 1, 1), matiere="metal")
+@ouvrable("t3_caisse_police", (1, 1, 1), matiere="metal")
 def t3_caisse_police(o):
     """Malle de police noire à bandeau bleu, sauterelles d'acier ; menottes et lampe posées à côté."""
     def cote(T): noir_p(T); T.mettre(np.abs(T.t - T.h_ * 0.60) - 0.95, BLEU_P, 1, haut=0.05); T.mettre(np.abs(T.t - 1.35) - 0.08, "#0e1012", 0.9, haut=-0.12); [T.mettre(np.abs(T.s - x) - 0.35, "#1b1e21", 1, haut=0.25, rond=0.15) for x in (0.5, T.w - 0.5)]; T.mettre(T.rect(T.w / 2 - 1.3, 1.7, T.w / 2 + 1.3, 2.3, 0.25), "#0e1012", 1, haut=0.3, rond=0.15) if T.w < 9 else None
     def devant(T): cote(T); T.texte("POLICE", T.w / 2, T.h_ * 0.605, 1.45, BLANC_P, force=0.95, etire=1.0); [T.mettre(T.rect(x - 0.55, 0.7, x + 0.55, 2.1, 0.1), "#a5aaac", 1, haut=0.25, rond=0.1) for x in (2.6, T.w - 2.6)]
     def dessus(T): noir_p(T); [T.mettre(np.abs(T.t - T.h_ * q) - 0.22, None, haut=0.3, rond=0.15) for q in (0.2, 0.4, 0.6, 0.8)]; T.mettre(T.rect(T.w / 2 - 2.2, T.h_ / 2 - 0.9, T.w / 2 + 2.2, T.h_ / 2 + 0.9, 0.4), "#15181a", 1, haut=-0.2); T.mettre(np.abs(T.rect(T.w / 2 - 1.7, T.h_ / 2 - 0.4, T.w / 2 + 1.7, T.h_ / 2 + 0.4, 0.3)) - 0.18, "#8d9294", 1, haut=0.2, rond=0.12); poussiere(T, 0.22, 6541)
-    with o.place(7.8, 0, 4.4, ry=2): c = (cote, {"D": 4}); o.boite((-5.3, 0, -3.7), (5.3, 6.0, 3.7), None, "", a=(devant, {"D": 5.4}), g=c, d=c, r=(cote, {"D": 1.4}), h=(dessus, {"D": 4.4}))
-    with o.place(10.6, 6.0, 5.4, ry=-34): lampe_torche(o)
+    with o.place(7.8, 0, 4.4, ry=2): c = (cote, {"D": 4}); B_ = o.boite((-5.3, 0, -3.7), (5.3, 6.0, 3.7), None, "", a=(devant, {"D": 5.4}), g=c, d=c, r=(cote, {"D": 1.4}), h=(dessus, {"D": 4.4})); couvercle_leve(o, B_["h"], -5.3, 5.3, -3.7, 3.7, 6.0, noir_p, -64, 3.4, g=6546)
+    with o.si_ferme(), o.place(10.6, 6.0, 5.4, ry=-34): lampe_torche(o)
     ac = avec(acier, "#b3b7b9", 6543, "s", 0.5)
     def men(T): vide(T); decoupe(T, ac, np.minimum(np.abs(T.disque(1.3, 1.4, 1.0)), np.abs(T.disque(5.0, 1.7, 1.0))) - 0.20); decoupe(T, ac, np.minimum(T.rect(2.0, 1.0, 2.9, 1.9, 0.15), T.rect(3.5, 1.3, 4.3, 2.2, 0.15))); decoupe(T, ac, T.trait(2.9, 1.5, 3.6, 1.7, 0.22)); T.mettre(np.minimum(T.disque(2.45, 1.45, 0.14), T.disque(3.9, 1.75, 0.14)), "#26282b", 1)
     with o.place(7.4, 0.14, 9.8, ry=14): ajouree(o.plan([(-3.1, 0, -1.6), (3.1, 0, -1.6), (3.1, 0, 1.6), (-3.1, 0, 1.6)], men, D=6, ao=0.2))
@@ -204,7 +208,7 @@ def t3_extincteurs(o):
 
 
 # ------------------------------------------------------------------------------------------------ casier de commissariat
-@meuble("t3_casier_police", (1, 2, 1), matiere="metal")
+@ouvrable("t3_casier_police", (1, 2, 1), matiere="metal")
 def t3_casier_police(o):
     """Casier de commissariat grand ouvert : gilet, képi, ceinturon, rangers ; carton d'archives posé dessus."""
     m = avec(peinture, "#566572", 6601, 0.45, 0.2); x0, x1, z0, z1, y0, H = 1.9, 13.3, 0.5, 9.0, 1.0, 28.0; n = lambda T: (T.fond("#4a565f"), voile(T, 0.12, 6602), T.ombre_bord(0.35, 1.1))
@@ -213,13 +217,13 @@ def t3_casier_police(o):
     ajouree(o.plan([(x0, H, z1), (x1, H, z1), (x1, y0, z1), (x0, y0, z1)], face, D=3)); cavite(o, x0 + 0.5, y0 + 0.5, 1.0, x1 - 0.5, H - 0.5, z1 - 0.03, n, "rgdbh", 2, 0.5)
     for y in (22.0, 6.4): o.boite((x0 + 0.5, y, 1.1), (x1 - 0.5, y + 0.4, z1 - 0.3), m, "ab", h=(m, {"D": 2.6}), D=3)
     def gilet(T): tissu(T, "#26364c", 6605, 0.04, 0.10, 0.2); T.mettre(T.rect(0.9, T.h_ * 0.24, T.w - 0.9, T.h_ * 0.24 + 1.9), "#1a2636", 1, haut=0.1); T.texte("POLICE", T.w / 2, T.h_ * 0.24 + 0.98, 1.25, BLANC_P, force=0.95, etire=0.95); [T.mettre(np.abs(T.rect(x, T.h_ * 0.56, x + 2.6, T.h_ * 0.80, 0.2)) - 0.08, "#141c28", 0.9) for x in (0.8, T.w - 3.4)]; T.mettre(T.poly([(T.w * 0.32, 0), (T.w / 2, 2.4), (T.w * 0.68, 0)]), "#10161f", 1); T.mettre(np.abs(T.s - T.w / 2) - 0.08, "#10161f", 0.9); T.mettre(np.abs(T.t - T.h_ * 0.90) - 0.3, "#c9ccbd", 0.9)
-    vs = avec(tissu, "#26364c", 6605, 0.04, 0.10, 0.2); o.coussin((4.0, 9.4, 3.0), (11.2, 20.8, 5.8), vs, 0.9, "agd", D=4.2, a=gilet, sa=vs, ao=0.45); o.boite((7.3, 20.4, 4.0), (7.8, 22.0, 4.5), avec(uni("#b9bcbe")), "agd", D=4)
-    with o.place(5.4, 22.4, 5.0, ry=12):                                                              # képi
+    with o.si_ferme(): vs = avec(tissu, "#26364c", 6605, 0.04, 0.10, 0.2); o.coussin((4.0, 9.4, 3.0), (11.2, 20.8, 5.8), vs, 0.9, "agd", D=4.2, a=gilet, sa=vs, ao=0.45); o.boite((7.3, 20.4, 4.0), (7.8, 22.0, 4.5), avec(uni("#b9bcbe")), "agd", D=4)
+    with o.si_ferme(), o.place(5.4, 22.4, 5.0, ry=12):                                                              # képi
         b = avec(tissu, "#1f2c3f", 6607, 0.03, 0.06, 0.1); o.cylindre((0, 0, 0), (0, 1, 0), [(1.9, 2.0), (1.7, 0)], 8, lambda T: (b(T), T.mettre(T.h_ - T.t - 0.5, "#8f8a78", 1)), haut=b, D=4.2, plein=False); o.boite((-1.5, 0.05, 1.4), (1.5, 0.3, 3.0), avec(plastique, "#101214", 6608, 0.6), "ah", D=4.4)
-    with o.place(10.2, 22.4, 5.4, ry=-16): o.boite((-1.7, 0, -1.6), (1.7, 2.4, 1.6), avec(carton, KRAFT, 6609, 0.1), "agdh", D=4.4)
+    with o.si_ferme(), o.place(10.2, 22.4, 5.4, ry=-16): o.boite((-1.7, 0, -1.6), (1.7, 2.4, 1.6), avec(carton, KRAFT, 6609, 0.1), "agdh", D=4.4)
     for x, a in ((4.6, 5), (7.0, -6)):
-        with o.place(x, y0 + 0.55, 5.4, ry=a): soulier(o, "#1f1d1b", 1, 17, "#141210")
-    with o.place(10.6, y0 + 0.55, 5.4, ry=30): matraque(o)
+        with o.si_ferme(), o.place(x, y0 + 0.55, 5.4, ry=a): soulier(o, "#1f1d1b", 1, 17, "#141210")
+    with o.si_ferme(), o.place(10.6, y0 + 0.55, 5.4, ry=30): matraque(o)
     def dehors(T): m(T); T.mettre(np.abs(T.rect(0.12, 0.12, T.w - 0.12, T.h_ - 0.12)) - 0.07, "#2b353d", 0.6); [T.mettre(T.rect(2.4, y + 0.7 * i, T.w - 2.4, y + 0.7 * i + 0.3, 0.1), "#1c2429", 1, haut=-0.1) for y in (1.4, T.h_ - 4.0) for i in range(4)]; T.mettre(T.rect(T.w / 2 - 2.0, 5.6, T.w / 2 + 2.0, 7.4, 0.05), "#d9d4c4", 1); lignes(T, T.w / 2 - 1.7, 5.9, T.w / 2 + 1.7, 7.2, 0.55, "#2b2d30", 0.85, 4, 0.18, 0)
     def dedans(T): m(T); T.c *= 0.85; T.mettre(T.rect(1.6, 3.0, T.w - 1.6, 9.4), "#d9d4c4", 1); T.mettre(T.rect(1.6, 3.0, T.w - 1.6, 4.1), BLEU_P, 1); [(T.mettre(T.rect(2.1 + 2.9 * (i % 2), 4.6 + 2.4 * (i // 2), 4.4 + 2.9 * (i % 2), 6.6 + 2.4 * (i // 2)), "#8d8a80", 1), T.mettre(T.disque(3.25 + 2.9 * (i % 2), 5.4 + 2.4 * (i // 2), 0.6), "#c9a585", 1), T.mettre(T.rect(2.5 + 2.9 * (i % 2), 6.0 + 2.4 * (i // 2), 4.0 + 2.9 * (i % 2), 6.6 + 2.4 * (i // 2)), "#3a4a5e", 1)) for i in range(4)]; T.mettre(T.rect(2.0, 11.4, 5.6, 15.6), "#cfc79f", 1); lignes(T, 2.3, 11.9, 5.3, 15.2, 0.6, "#3a3d42", 0.8, 9, 0.18, 0); T.mettre(np.abs(T.rect(0.6, 0.6, T.w - 0.6, T.h_ - 0.6)) - 0.12, "#36434d", 0.8)
     with o.place(x1 - 0.1, 0, z1 + 0.05, ry=112): w = x1 - x0 - 5.6; o.boite((-w, y0 + 0.3, 0), (0, H - 0.3, 0.5), m, "gh", D=2.6, a=(dehors, {"D": 3.6}), r=(dedans, {"D": 4.4}))
@@ -233,7 +237,7 @@ def matraque(o):
 
 
 # ------------------------------------------------------------------------------------------------ sécurité civile
-@meuble("t3_caisse_securite_civile", (1, 1, 1), matiere="metal")
+@ouvrable("t3_caisse_securite_civile", (1, 1, 1), matiere="metal")
 def t3_caisse_securite_civile(o):
     """Caisse orange de la sécurité civile ouverte : couverture de survie, casque blanc, corde et lampes."""
     O_ = "#b5562a"; c = lambda T: (plastique(T, O_, 6621, 0.3, 0.6), T.mettre(np.abs((T.s / 2.4) % 1 - 0.5) * 2.4 - 0.22, None, haut=0.25, rond=0.15), T.crasse(0.2, 6622, 0.6, 0.6, (0.28, 0.2, 0.13)), T.ombre_bord(0.1, 0.4))
@@ -243,10 +247,11 @@ def t3_caisse_securite_civile(o):
         for r in (1.6, 1.15, 0.7): T.mettre(np.abs(T.disque(4.6, 3.6, r)) - 0.18, "#c9b98a", 1, haut=0.25, rond=0.15)
     def couv(T): c(T); T.c *= 0.75; T.mettre(np.abs(T.rect(0.6, 0.6, T.w - 0.6, T.h_ - 0.6, 0.3)) - 0.12, "#5b2a14", 0.8); T.mettre(T.rect(1.6, 1.4, 6.4, 5.4, 0.05), "#dcd7c6", 1); lignes(T, 2.0, 2.4, 6.0, 5.1, 0.6, "#3a3d42", 0.8, 5, 0.18, 0); T.mettre(T.rect(1.6, 1.4, 6.4, 2.1), BLEU_P, 1); T.mettre(np.abs(T.t - 3.4) - 0.3 + 9 * (T.s < 7.4), "#23262a", 1, haut=0.15); [T.mettre(T.rect(8.0 + 1.5 * i, 2.0, 8.8 + 1.5 * i, 5.0, 0.2), ("#c9992c", "#9f2a20", "#c9992c")[i], 1, haut=0.35, rond=0.3) for i in range(3)]
     with o.place(8.0, 0, 5.2, ry=1): coffre(o, 14.2, 6.0, 7.0, c, dedans, 1.4, 1.2, 97, devant, couv, c, 0.5, 3.8, 5)
-    with o.place(4.2, 4.9, 4.8, ry=20): casque_chantier(o, "#dcd8cb")
+    with o.si_ferme(), o.place(4.2, 4.9, 4.8, ry=20): casque_chantier(o, "#dcd8cb")
     # couverture de survie qui déborde
     def surv(T): q = or_froisse(T); T.a = np.where(T.t > T.h_ - 0.9 * bruit3(P3(T.s * 0.9, 0 * T.s, 3.0), 1, 6626, 2), 0.0, 1.0) if T.h_ > 3 else T.a
-    for i, q in enumerate((((7.8, 6.1, 7.6), (12.6, 6.1, 7.6), (12.6, 6.25, 9.0), (7.8, 6.25, 9.0)), ((7.8, 6.25, 9.0), (12.6, 6.25, 9.0), (12.9, 0.5, 9.9), (7.3, 0.6, 9.9)), ((7.3, 0.6, 9.9), (12.9, 0.5, 9.9), (12.4, 0.12, 13.0), (8.0, 0.12, 13.0)))): f = o.plan(q, surv, ("surv", i), 4); ajouree(f) if i == 2 else None
+    for i, q in enumerate((((7.8, 6.1, 7.6), (12.6, 6.1, 7.6), (12.6, 6.25, 9.0), (7.8, 6.25, 9.0)), ((7.8, 6.25, 9.0), (12.6, 6.25, 9.0), (12.9, 0.5, 9.9), (7.3, 0.6, 9.9)), ((7.3, 0.6, 9.9), (12.9, 0.5, 9.9), (12.4, 0.12, 13.0), (8.0, 0.12, 13.0)))):
+      with o.si_ferme(): f = o.plan(q, surv, ("surv", i), 4); ajouree(f) if i == 2 else None
 
 
 def or_froisse(T):
@@ -261,7 +266,7 @@ def casque_chantier(o, coul):
 
 
 # ------------------------------------------------------------------------------------------------ pièces à conviction
-@meuble("t3_caisse_preuves", (1, 1, 1), matiere="metal")
+@ouvrable("t3_caisse_preuves", (1, 1, 1), matiere="metal")
 def t3_caisse_preuves(o):
     """Bacs à scellés empilés, ruban jaune, celui du dessus ouvert sur les sachets."""
     g = lambda T: (plastique(T, "#7d8588", 6641, 0.3, 0.5), T.mettre(np.abs(T.t - 0.45) - 0.45, None, haut=0.25, rond=0.1), T.crasse(0.2, 6642))
@@ -273,12 +278,12 @@ def t3_caisse_preuves(o):
             f = (fl, {"D": 4}); o.boite((-5.2, 0, -3.7), (5.2, 3.3, 3.7), None, "", a=(av, {"D": 5}), g=f, d=f, r=(g, {"D": 1.4}), h=None if ouvert else (couvercle, {"D": 3}))
             if ouvert:
                 def sachets(T): T.fond("#1d2022"); [SE.sachet(T, x, y_, a, ob, 3.6, 3.0) for x, y_, a, ob in ((2.0, 1.9, 0.2, 2), (8.0, 1.8, -0.25, 3), (5.0, 2.6, 0.1, 0), (3.0, 5.0, -0.2, 1), (7.6, 5.2, 0.2, 0))]; T.ombre_bord(0.35, 0.7)
-                dedans_boite(o, -4.9, 2.4, -3.4, 4.9, 3.3, 3.4, assombri(g, 0.7), 2); o.plan([(-4.9, 2.4, -3.4), (4.9, 2.4, -3.4), (4.9, 2.4, 3.4), (-4.9, 2.4, 3.4)], sachets, D=5.4, ao=0.35); bord_ouvert(o, -5.2, 5.2, -3.7, 3.7, 3.3, g, 0.3, 4)
+                creux(o, -4.9, 4.9, -3.4, 3.4, 3.3, 0.9, assombri(g, 0.7), sachets, 5.4, 0.35, 1.9, g=6646); bord_ouvert(o, -5.2, 5.2, -3.7, 3.7, 3.3, g, 0.3, 4)
     bac_(0, 1); bac_(3.35, -4); bac_(6.7, 3, True)
     def sa(ob):
         def p(T): vide(T); SE.sachet(T, T.w / 2, T.h_ / 2, 0, ob, T.w - 0.2, T.h_ - 0.2, True)
         return p
-    with o.place(11.4, 8.8, 7.9, rx=-12, rz=-8): ajouree(o.plan([(-1.7, 1.4, 0), (1.7, 1.4, 0), (1.7, -1.8, 0), (-1.7, -1.8, 0)], sa(1), D=6, double=True, ao=0.2))
+    with o.si_ferme(), o.place(11.4, 8.8, 7.9, rx=-12, rz=-8): ajouree(o.plan([(-1.7, 1.4, 0), (1.7, 1.4, 0), (1.7, -1.8, 0), (-1.7, -1.8, 0)], sa(1), D=6, double=True, ao=0.2))
 
 
 # ------------------------------------------------------------------------------------------------ extincteur sur roues
@@ -327,7 +332,7 @@ def demi(T, p, haut):
 
 
 # ------------------------------------------------------------------------------------------------ armoire à fusils
-@meuble("t3_armoire_fusils", (1, 2, 1), matiere="bois")
+@ouvrable("t3_armoire_fusils", (1, 2, 1), matiere="bois")
 def t3_armoire_fusils(o):
     """Armoire à fusils de chasseur en noyer, vitre brisée, deux fusils restés au râtelier, tiroir à cartouches."""
     p = fil_bois("#6f4326", "#3f2412", 6671, 0.6); x0, x1, z0, z1, H = 2.9, 13.1, 0.5, 7.2, 26.0; n = lambda T: (T.fond("#3d4a34"), T.grain(0.08, 4, 6672, 2), T.ombre_bord(0.35, 1.0))
@@ -338,9 +343,10 @@ def t3_armoire_fusils(o):
     ajouree(o.plan([(x0, H, z1), (x1, H, z1), (x1, 1.2, z1), (x0, 1.2, z1)], face, D=4.4)); cavite(o, x0 + 0.8, 6.8, 1.4, x1 - 0.8, H - 1.0, z1 - 0.03, n, "rgdb", 2.2, 0.5)
     o.boite((x0 + 0.8, 19.0, 1.5), (x1 - 0.8, 19.9, 3.6), p, "ah", D=4, h=(lambda T: (p(T), [T.mettre(T.rect(1.0 + 2.2 * i, 0.6, 2.0 + 2.2 * i, 9, 0.4), "#1d120a", 1) for i in range(4)]), {"D": 4}))
     for x, a in ((5.6, 0), (9.9, 1)):
-        with o.place(x, 7.0, 1.7, rz=(0.6, -1.0)[a]): fusil_chasse(o)
-    ajouree(o.plan([(x0 + 1.0, H - 1.1, z1 + 0.04), (x1 - 1.0, H - 1.1, z1 + 0.04), (x1 - 1.0, 7.1, z1 + 0.04), (x0 + 1.0, 7.1, z1 + 0.04)], lambda T: vitre(T, 2, 21, 0.3), D=4, ao=0.0))
-    with o.place(8.0, 6.85, 5.4, ry=8): MI.boite_cart(o, 0, "agdh")
+        with o.si_ferme(), o.place(x, 7.0, 1.7, rz=(0.6, -1.0)[a]): fusil_chasse(o)
+    def porte(T): vitre(T, 2, 21, 0.3); k = T.rect(0.45, 0.45, T.w - 0.45, T.h_ - 0.45); L = Copie(T); p(L); T.c = np.where((k > 0)[..., None], L.c, T.c); T.a = np.where(k > 0, 1.0, T.a)
+    with o.pivote((x1 - 0.7, 0, z1 + 0.04), ry=82): ajouree(o.plan([(x0 + 1.0, H - 1.1, z1 + 0.04), (x1 - 1.0, H - 1.1, z1 + 0.04), (x1 - 1.0, 7.1, z1 + 0.04), (x0 + 1.0, 7.1, z1 + 0.04)], o.ouv(lambda T: vitre(T, 2, 21, 0.3), porte), D=4, ao=0.0, double=o.ouv(False, True)))
+    with o.si_ferme(), o.place(8.0, 6.85, 5.4, ry=8): MI.boite_cart(o, 0, "agdh")
 
 
 def fusil_chasse(o, h=17.0):
@@ -395,7 +401,7 @@ def t3_trousse_soins(o):
 
 
 # ------------------------------------------------------------------------------------------------ caisse saisie en douane
-@meuble("t3_caisse_douane", (1, 1, 1), matiere="bois")
+@ouvrable("t3_caisse_douane", (1, 1, 1), matiere="bois")
 def t3_caisse_douane(o):
     """Caisse de contrebande forcée : bouteilles dans la paille, cartouches de cigarettes, scellé rouge et pied-de-biche."""
     b = lambda T: (bois(T, "#8d6f49", "#5f4729", g=6711, planches=2.4, contraste=0.8, use=0.4), T.crasse(0.25, 6712, 0.5, 0.7, (0.2, 0.15, 0.09)))
@@ -407,7 +413,7 @@ def t3_caisse_douane(o):
         for i, (x, y) in enumerate(((7.4, 0.6), (7.4, 3.0), (7.4, 5.4))): T.mettre(T.rect(x, y, x + 4.4, y + 2.1, 0.05), ("#a5382b", "#d9d4c4", "#2f4a6d")[i], 1, haut=0.35, rond=0.1); T.mettre(T.rect(x + 0.5, y + 0.5, x + 2.4, y + 1.6), ("#d9d4c4", "#a5382b", "#d9d4c4")[i], 0.95); T.mettre(np.abs(T.s - x - 3.4) - 0.1, "#c9a24a", 0.9 if i != 1 else 0.0)
         T.ombre_bord(0.35, 0.9)
     with o.place(8.0, 0, 6.0, ry=2):
-        w, h, p = 6.4, 8.4, 5.0; c = (cote, {"D": 3.6}); o.boite((-w, 0, -p), (w, h, p), None, "", a=(devant, {"D": 5}), g=c, d=c, r=(b, {"D": 1.4})); dedans_boite(o, -w + 0.5, h - 1.8, -p + 0.5, w - 0.5, h, p - 0.5, assombri(b, 0.6), 2.2); o.plan([(-w + 0.5, h - 1.8, -p + 0.5), (w - 0.5, h - 1.8, -p + 0.5), (w - 0.5, h - 1.8, p - 0.5), (-w + 0.5, h - 1.8, p - 0.5)], dedans, D=4.6, ao=0.4); bord_ouvert(o, -w, w, -p, p, h, b, 0.5, 3.6)
+        w, h, p = 6.4, 8.4, 5.0; c = (cote, {"D": 3.6}); o.boite((-w, 0, -p), (w, h, p), None, "", a=(devant, {"D": 5}), g=c, d=c, r=(b, {"D": 1.4})); creux(o, -w + 0.5, w - 0.5, -p + 0.5, p - 0.5, h, 1.8, assombri(b, 0.6), dedans, 4.6, 0.4, 3.2, fond_fouille("#3a2c1a", 6716, 3, "#a08a52")); bord_ouvert(o, -w, w, -p, p, h, b, 0.5, 3.6)
         with o.place(-1.6, h + 0.05, -2.6, ry=-9, rz=0): o.boite((-5.2, 0, -2.3), (5.6, 0.7, 2.3), b, "agdr", D=3.6, h=(lambda T: (b(T), T.mettre(np.abs(T.s - 1.2) - 0.7, "#7a5f3c", 1, haut=0.2), T.mettre(np.abs(T.s - T.w + 1.2) - 0.7, "#7a5f3c", 1, haut=0.2), poussiere(T, 0.2, 6714)), {"D": 3.6}), b=(assombri(b, 0.5), {"D": 1.2}))
     with o.place(4.4, 0, 13.4, ry=12): o.boite((-3.4, 0, -0.75), (3.4, 0.6, 0.75), b, "agdh", D=3.6)
     fe = avec(fonte, "#3a4046", 6715, 0.4)
@@ -470,7 +476,7 @@ def t3_boucliers(o):
 
 
 # ------------------------------------------------------------------------------------------------ valise d'arme
-@meuble("t3_valise_arme", (1, 2, 1), matiere="metal")
+@ouvrable("t3_valise_arme", (1, 2, 1), matiere="metal")
 def t3_valise_arme(o):
     """Longue valise d'arme rigide debout contre le mur, sauterelles, cadenas et étiquette de transport, boîte de cartouches."""
     n = lambda T: (noir_p(T, 6761, "#2b3230"), [T.mettre(np.abs(T.s - T.w * q) - 0.30, None, haut=0.35, rond=0.15) for q in ((0.24, 0.76) if T.w > 4 else ())])
@@ -478,7 +484,12 @@ def t3_valise_arme(o):
         n(T); d = T.rect(0.5, 0.5, T.w - 0.5, T.h_ - 0.5, 0.6); T.mettre(np.abs(d) - 0.10, "#131716", 0.8, haut=-0.12); [T.mettre(np.abs(T.t - T.h_ * q) - 0.35, None, haut=0.3, rond=0.15) for q in (0.12, 0.5, 0.88)]; T.mettre(T.rect(T.w * 0.32, T.h_ * 0.20, T.w * 0.68, T.h_ * 0.34, 0.05), "#ddd6c0", 1); T.mettre(T.rect(T.w * 0.32, T.h_ * 0.20, T.w * 0.68, T.h_ * 0.235), "#8f2c26", 1); lignes(T, T.w * 0.35, T.h_ * 0.25, T.w * 0.65, T.h_ * 0.33, 0.55, "#3a3d42", 0.85, 5, 0.17, 0); T.mettre(T.poly([(T.w * 0.5, T.h_ * 0.61), (T.w * 0.5 + 1.0, T.h_ * 0.70), (T.w * 0.5 - 1.0, T.h_ * 0.70)]), "#c9a22c", 0.95); T.mettre(T.rect(T.w * 0.5 - 0.12, T.h_ * 0.637, T.w * 0.5 + 0.12, T.h_ * 0.672), "#1d1f21", 1); T.mettre(T.disque(T.w * 0.5, T.h_ * 0.687, 0.14), "#1d1f21", 1)
     def tr(T): n(T); T.mettre(np.abs(T.s - T.w / 2) - 0.10, "#0e1110", 1, haut=-0.15); [T.mettre(T.rect(T.w / 2 - 0.65, y - 0.6, T.w / 2 + 0.65, y + 0.6, 0.1), "#8d9294", 1, haut=0.3, rond=0.12) for y in (T.h_ * 0.16, T.h_ * 0.40, T.h_ * 0.84)]
     with o.place(8.3, 0, 3.7, rx=-6, ry=-3):
-        f = (tr, {"D": 4.4}); o.boite((-3.4, 0.4, -1.5), (3.4, 18.8, 1.5), None, "", a=(av, {"D": 5}), g=f, d=f, r=(n, {"D": 1.2}), h=(n, {"D": 4})); [o.boite((x - 0.6, 0, -1.3), (x + 0.6, 1.2, -0.2), avec(caoutchouc, "#1b1d1f"), "agd", D=4, cle="rouev") for x in (-2.4, 2.4)]
+        f = (tr, {"D": 4.4}); mo = lambda T: (T.fond("#2a2d2f"), T.grain(0.10, 3, 6766, 2), T.mettre(T.rect(T.w / 2 - 0.9, 1.6, T.w / 2 + 0.9, T.h_ - 1.8, 0.5), "#131516", 1, haut=-0.5), T.ombre_bord(0.3, 0.8)); nn = (n, {"D": 4.4})
+        with o.si_ferme(): o.boite((-3.4, 0.4, -1.5), (3.4, 18.8, 1.5), None, "", a=(av, {"D": 5}), g=f, d=f, r=(n, {"D": 1.2}), h=(n, {"D": 4}))
+        with o.si_ouvert():
+            o.boite((-3.4, 0.4, -1.5), (3.4, 18.8, 0), None, "", a=(mo, {"D": 3.4}), g=nn, d=nn, r=(n, {"D": 1.2}), h=(n, {"D": 4}), cle="corps_o")
+            with o.pivote((-3.4, 0, 0), ry=-84): o.boite((-3.4, 0.4, 0), (3.4, 18.8, 1.5), None, "", a=(av, {"D": 5}), d=nn, h=(n, {"D": 4}), r=(mo, {"D": 3.4}), cle="couv_o")
+        [o.boite((x - 0.6, 0, -1.3), (x + 0.6, 1.2, -0.2), avec(caoutchouc, "#1b1d1f"), "agd", D=4, cle="rouev") for x in (-2.4, 2.4)]
         o.boite((3.4, 9.6, -0.45), (4.3, 13.0, 0.45), avec(plastique, "#17191b", 6763, 0.3), "agdhb", D=4)
         def cad(T): vide(T); decoupe(T, avec(acier, "#a48c4e", 6764, "s", 0.5), T.rect(0.2, 1.1, T.w - 0.2, T.h_ - 0.1, 0.2)); decoupe(T, avec(acier, "#b9bcbe", 6765, "s", 0.5), np.where(T.t < 1.2, np.abs(T.disque(T.w / 2, 1.0, 0.6)) - 0.15, 9)); T.mettre(T.disque(T.w / 2, 1.7, 0.18), "#17191b", 1)
-        with o.place(3.95, 9.2, 0.6): ajouree(o.plan([(-0.85, 0, 0), (0.85, 0, 0), (0.85, -2.4, 0), (-0.85, -2.4, 0)], cad, D=6, double=True, ao=0.2))
+        with o.si_ferme(), o.place(3.95, 9.2, 0.6): ajouree(o.plan([(-0.85, 0, 0), (0.85, 0, 0), (0.85, -2.4, 0), (-0.85, -2.4, 0)], cad, D=6, double=True, ao=0.2))

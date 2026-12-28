@@ -261,7 +261,7 @@ final class RenduZombies28 extends EntityRenderer<ZombieSurvie> {
         ps.popPose();
         float visible = ZombiesSurvieClient.visible(z, partiel);
         VertexConsumer vc = buf.getBuffer(visible < 1f ? fondu : plein);
-        int teinte = OverlayTexture.pack(OverlayTexture.u(0f), OverlayTexture.v(z.hurtTime > 0 || z.deathTime > 0));
+        int teinte = OverlayTexture.pack(OverlayTexture.u(0f), OverlayTexture.v(z.hurtTime > 0 && z.deathTime <= 0));     // éclair du coup reçu, mais jamais un cadavre rouge vif (goût du propriétaire : sang sombre)
         FacesZombies.Faces f = d.f;
         float[] coins = f.coins, uv = f.uv, normales = f.normales;
         int[] faces = d.faces;

@@ -8,6 +8,7 @@
 Sources : la liste et les cases (outils/ile/donnees/meubles_fouillables.json et conteneurs.json, écrits par faire_fouillables.py) ; les collisions et la
 lumière des meubles livrés (toutes les tables Java du module monde : BlocsMeubles…, BlocsRue2, FormesRue) ; les noms et matières ci-dessous. Un meuble pas encore livré reçoit
 une boîte simple : à relancer quand il arrive (outils/verifier.py loot le demande).
+Contrôle aussi les conteneurs qui restent ouverts une fois fouillés (28/12) : liste conteneurs_ouvrables.json contre états de bloc et modèles « _ouvert ».
 
     python modules/loot/outils/meubles_fouillables.py [--verifier] [--donnees DOSSIER] [--monde DOSSIER]"""
 import argparse
@@ -272,6 +273,25 @@ def langue(t, noms):
     return t
 
 
+def ouverts():
+    """Conteneurs qui restent ouverts une fois fouillés (28/12) : la liste lue par le serveur (conteneurs_ouvrables.json, écrite avec les modèles par
+    modules/monde/outils/rue2/fabriquer_rue2.py) et les états de bloc doivent dire la même chose. Rend (nombre, défauts)."""
+    liste = COMMUN / "assets/heraliz_loot/conteneurs_ouvrables.json"; noms = json.loads(liste.read_text(encoding="utf-8")) if liste.exists() else []; D = []
+    connus = {c["nom"] for c in json.loads((COMMUN / "assets/heraliz_loot/conteneurs.json").read_text(encoding="utf-8"))}
+    for n in noms:
+        e = ASSETS / ("blockstates/%s.json" % n)
+        if n not in connus or not e.exists(): D.append("%s : dans conteneurs_ouvrables.json, mais %s" % (n, "inconnu de conteneurs.json" if n not in connus else "sans état de bloc")); continue
+        V = json.loads(e.read_text(encoding="utf-8")).get("variants", {}); cles = {"facing=%s,fouille=%s" % (f, o) for f in ("south", "west", "north", "east") for o in ("false", "true")}
+        if set(V) != cles: D.append("%s : états de bloc sans « fouille » (attendu : quatre sens × fouille=false et true)" % n); continue
+        for c, v in V.items():
+            m = v["model"].split(":", 1)[1]; f = ASSETS / ("models/%s.json" % m)
+            if not f.exists() or not (ASSETS / json.loads(f.read_text(encoding="utf-8")).get("model", "x:x").split(":", 1)[1]).exists(): D.append("%s : modèle absent pour « %s » (%s)" % (n, c, m)); break
+            if ("fouille=true" in c) != m.endswith("_ouvert"): D.append("%s : « %s » ne montre pas le bon modèle (%s)" % (n, c, m)); break
+    for e in sorted((ASSETS / "blockstates").glob("*.json")):
+        if e.stem not in noms and "fouille=true" in e.read_text(encoding="utf-8") and "meuble_secours" not in e.read_text(encoding="utf-8"): D.append("%s : un état « fouille=true », mais absent de conteneurs_ouvrables.json (le serveur ne l'ouvrirait jamais)" % e.stem)
+    return len(noms), D
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--verifier", action="store_true", help="n'écrit rien ; code de sortie 1 si un fichier n'est pas à jour")
@@ -280,8 +300,13 @@ def main():
     a = ap.parse_args()
     S, meubles, conteneurs, attendus = fabriquer(a.donnees, a.monde)
     vieux = [f for d in (ASSETS / "blockstates", ASSETS / "models/item") for f in d.glob("*.json") if f not in S and "heraliz_loot:block/meuble_secours" in f.read_text(encoding="utf-8")]
-    faux = [f for f, t in S.items() if not f.exists() or f.read_bytes() != t.encode("utf-8")]
+    faux = [f for f, t in S.items() if not f.exists() or f.read_bytes() != t.encode("utf-8")]; n_ouverts, defauts = ouverts()
+    for d in defauts[:12]:
+        print("[ouverts] %s" % d)
+    if defauts:
+        print("[ouverts] %d défaut(s) : relancer python modules/monde/outils/rue2/fabriquer_rue2.py pour les familles concernées" % len(defauts))
     if a.verifier:
+        if defauts: sys.exit(1)
         for f in (faux + vieux)[:12]:
             print("[meubles] pas à jour : %s" % f.relative_to(DEPOT))
         if faux or vieux:
@@ -292,6 +317,8 @@ def main():
     for f in faux:
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_bytes(S[f].encode("utf-8"))
+    print("[ouverts] %d conteneurs ont un modèle ouvert (fouillés, ils restent ouverts jusqu'à leur remplissage)" % n_ouverts)
+    if defauts: sys.exit(1)
     print("[meubles] %d conteneurs, %d meubles, %d fichiers écrits, %d retirés ; boîte simple en attendant le meuble : %d%s" % (
         len(conteneurs), len(meubles), len(faux), len(vieux), len(attendus), " (" + ", ".join(attendus[:6]) + "…)" if attendus else ""))
 

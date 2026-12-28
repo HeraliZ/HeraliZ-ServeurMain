@@ -118,6 +118,12 @@ redescendent ; c'est très chiant, les reliefs ». Le Bunker du Pic a donc suivi
 de 44 blocs est devenu un dôme de 30 (`batiments/bunker_pic.py`, `massif`), pris sur trois côtés dans une colline douce (`villes/bunkers.py`, `_colline_du_pic`). Le Bunker
 des Bois garde sa colline (13 blocs). Point le plus haut du terrain : y 113, contre 143.
 Règle pour un nouveau lieu : jamais de pic, jamais de falaise ; une bosse ronde d'une quinzaine de blocs au plus, au sommet plat.
+Cuvettes comblées (28/12, 16 h) : en comparant les photos du jeu au terrain, des trous sont apparus là où des buttes avaient été rabotées au bord de l'eau (une fosse de
+57 blocs au nord de l'observatoire, descendue sous le niveau de la mer, une cuvette de 36 blocs à l'ouest, une presqu'île enfoncée de 16 blocs dans le lac du Pic derrière une
+digue de deux blocs, des rivières perchées sur une levée). `terrain/cuvettes.py` les a comblés jusqu'à leur niveau de débordement, avec un léger bombé : il ne fait que monter,
+ne touche ni l'eau ni ce qui est bâti, et peut être relancé. Après toute retouche du relief, chercher ces cuvettes fermées (le terrain d'origine n'en avait aucune de plus de
+6 blocs). Restent, connues : une falaise de bord de mer sous les éoliennes du nord (vers 585, -1010, une trentaine de blocs) et sous la base du Silo (vers -1390, -1040) : le
+plateau bâti y arrive jusqu'au rivage, il faudrait descendre ces deux lieux comme le Bunker du Pic.
 Image : `maquettes/relief_28dec/mini_collines_coupes.jpg`.
 
 ## Villes de l'ancienne carte (28/12)

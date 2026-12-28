@@ -1,18 +1,33 @@
 {
  "variants": {
-  "facing=south": {
+  "facing=south,fouille=false": {
    "model": "heraliz_loot:block/ark/civilian_vehicle_2"
   },
-  "facing=west": {
+  "facing=south,fouille=true": {
+   "model": "heraliz_loot:block/ark/civilian_vehicle_2_ouvert"
+  },
+  "facing=west,fouille=false": {
    "model": "heraliz_loot:block/ark/civilian_vehicle_2",
    "y": 90
   },
-  "facing=north": {
+  "facing=west,fouille=true": {
+   "model": "heraliz_loot:block/ark/civilian_vehicle_2_ouvert",
+   "y": 90
+  },
+  "facing=north,fouille=false": {
    "model": "heraliz_loot:block/ark/civilian_vehicle_2",
    "y": 180
   },
-  "facing=east": {
+  "facing=north,fouille=true": {
+   "model": "heraliz_loot:block/ark/civilian_vehicle_2_ouvert",
+   "y": 180
+  },
+  "facing=east,fouille=false": {
    "model": "heraliz_loot:block/ark/civilian_vehicle_2",
+   "y": 270
+  },
+  "facing=east,fouille=true": {
+   "model": "heraliz_loot:block/ark/civilian_vehicle_2_ouvert",
    "y": 270
   }
  }

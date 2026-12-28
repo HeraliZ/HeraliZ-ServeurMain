@@ -13,7 +13,7 @@ def anneau(cx, y, cz, rx, rz, n, g, jeu=0.12, dep=0.5):
 
 
 # ------------------------------------------------------------------------------------------------ caisse à outils
-@meuble("t2_caisse_outils", (1, 1, 1), matiere="metal")
+@ouvrable("t2_caisse_outils", (1, 1, 1), matiere="metal")
 def t2_caisse_outils(o):
     """Caisse à outils en tôle verte, couvercle en toit, fermoirs ; une clé et un tournevis à côté."""
     V = "#3f6b45"; v = avec(peinture, V, 2801, 0.9, 0.2); x0, x1, z0, z1 = 3.4, 12.0, 0.6, 5.2
@@ -22,11 +22,14 @@ def t2_caisse_outils(o):
     c = (cote, {"D": 4.5}); o.boite((x0, 0, z0), (x1, 2.9, z1), None, "", a=(av, {"D": 6}), g=c, d=c, r=(v, {"D": 2}))
     e, ym, yh = 0.22, 3.0, 4.2; a0, a1, b0, b1 = x0 - e, x1 + e, z0 - e, z1 + e; h0, h1 = 1.6, 4.2
     def toit(T): v(T); T.mettre(T.h_ - T.t - 0.35, None, haut=0.10, rond=0.1); T.mettre(np.abs(T.t - T.h_ + 0.40) - 0.05, "#23402a", 0.7)
-    o.plan([(a0, yh, h1), (a1, yh, h1), (a1, 2.75, b1), (a0, 2.75, b1)], toit, D=5); o.plan([(a1, yh, h0), (a0, yh, h0), (a0, 2.75, b0), (a1, 2.75, b0)], v, D=2); o.plan([(a0, yh, h0), (a1, yh, h0), (a1, yh, h1), (a0, yh, h1)], lambda T: (v(T), poussiere(T, 0.2, 2805)), D=4.5)
-    o.plan([(a0, yh, h0), (a0, yh, h1), (a0, 2.75, b1), (a0, 2.75, b0)], v, "pignon", D=4); o.plan([(a1, yh, h1), (a1, yh, h0), (a1, 2.75, b0), (a1, 2.75, b1)], v, "pignond", D=4)
-    n = avec(plastique, "#1f2123", 2806, 0.3, 0.4); m = avec(acier, "#b0b3b2", 2807, "t", 0.5)
-    for x in (5.4, 10.0): o.boite((x - 0.25, yh, 2.65), (x + 0.25, 4.85, 3.15), m, "agd", D=4, cle="patte")
-    o.boite((5.0, 4.75, 2.5), (10.4, 5.25, 3.3), n, "agdhr", D=5)
+    n = avec(plastique, "#1f2123", 2806, 0.3, 0.4); m = avec(acier, "#b0b3b2", 2807, "t", 0.5); sombre = lambda T: (v(T), setattr(T, "c", T.c * 0.5))
+    with o.si_ouvert(): caisse_vide(o, x0, x1, z0, z1, 0.5, 2.9, v, 0.22, 4, fond_fouille("#262a27", 2812, 3, "#9da2a5"))                      # fouillée : il reste deux bricoles au fond
+    with o.place(0, 0, o.ouv(0, 1.1), rx=o.ouv(0, -66), pivot=(0, 2.75, b0)):                                           # le couvercle tourne sur sa charnière arrière
+        o.plan([(a0, yh, h1), (a1, yh, h1), (a1, 2.75, b1), (a0, 2.75, b1)], toit, D=5); o.plan([(a1, yh, h0), (a0, yh, h0), (a0, 2.75, b0), (a1, 2.75, b0)], v, D=2); o.plan([(a0, yh, h0), (a1, yh, h0), (a1, yh, h1), (a0, yh, h1)], lambda T: (v(T), poussiere(T, 0.2, 2805)), D=4.5)
+        o.plan([(a0, yh, h0), (a0, yh, h1), (a0, 2.75, b1), (a0, 2.75, b0)], v, "pignon", D=4); o.plan([(a1, yh, h1), (a1, yh, h0), (a1, 2.75, b0), (a1, 2.75, b1)], v, "pignond", D=4)
+        for x in (5.4, 10.0): o.boite((x - 0.25, yh, 2.65), (x + 0.25, 4.85, 3.15), m, "agd", D=4, cle="patte")
+        o.boite((5.0, 4.75, 2.5), (10.4, 5.25, 3.3), n, "agdhr", D=5)
+        with o.si_ouvert(): o.plan([(a0, 2.75, b1), (a1, 2.75, b1), (a1, 2.75, b0), (a0, 2.75, b0)], sombre, D=3, ao=0.5)
     for x in (4.9, 10.5):
         def fermoir(T): m(T); T.mettre(T.rect(0.18, T.h_ * 0.55, T.w - 0.18, T.h_ - 0.2, 0.05), "#6d7170", 1, haut=-0.08, rond=0.05); T.vis(T.w / 2, 0.35, 0.14)
         o.boite((x - 0.55, 1.75, z1), (x + 0.55, 3.35, z1 + 0.4), m, "gdh", a=(fermoir, {"D": 7}), D=4, cle="fermoir")
@@ -84,7 +87,7 @@ def t2_outils_jardin(o):
 
 
 # ------------------------------------------------------------------------------------------------ boîte aux lettres
-@meuble("t2_boite_aux_lettres", (1, 2, 1), matiere="metal")
+@ouvrable("t2_boite_aux_lettres", (1, 2, 1), matiere="metal")
 def t2_boite_aux_lettres(o):
     """Boîte aux lettres de campagne sur son poteau, porte pendante, courrier jamais relevé."""
     b = fil_bois("#7f6a50", "#54412d", 2871, 0.7, 0.7, 0.3); v = avec(peinture, "#4b7350", 2872, 1.0, 0.2); x0, x1, y0, ym, z0, z1 = 5.3, 10.1, 12.6, 15.8, 3.6, 12.0; cx = (x0 + x1) / 2; r = (x1 - x0) / 2
@@ -95,12 +98,14 @@ def t2_boite_aux_lettres(o):
     for i, ((xa, ya), (xb, yb)) in enumerate(zip(arc[:-1], arc[1:])): o.plan([(xb, yb, z0), (xb, yb, z1), (xa, ya, z1), (xa, ya, z0)] if i < 3 else [(xa, ya, z1), (xa, ya, z0), (xb, yb, z0), (xb, yb, z1)] if i > 3 else [(xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1)], flanc if i in (0, 6) else tole_, D=4.2)
     o.bouchon([(x, y, z0) for x, y in arc[::-1]], v, D=2)
     # dedans : fond noir, courrier
-    S_ = lambda T: (T.fond("#1d221d"), T.grain(0.1, 3, 5)); o.bouchon([(x, y, z1 - 0.05) for x, y in arc], lambda T: (S_(T), liasse(T)), D=5, ao=0.4)
+    S_ = lambda T: (T.fond("#1d221d"), T.grain(0.1, 3, 5)); 
+    with o.si_ferme(): o.bouchon([(x, y, z1 - 0.05) for x, y in arc], lambda T: (S_(T), liasse(T)), D=5, ao=0.4)
+    with o.si_ouvert(): o.bouchon([(x, y, z1 - 0.05) for x, y in arc], lambda T: (S_(T), T.ombre_bord(0.3, 0.8)), D=5, ao=0.4)
     def enveloppe(T, g=1): papier(T, ("#e2dcca", "#d6c29a", "#dfe3e0")[g % 3], 2873 + g, 0.15); T.mettre(np.minimum(T.trait(0, 0, T.w / 2, T.h_ * 0.55), T.trait(T.w, 0, T.w / 2, T.h_ * 0.55)) - 0.05, "#8a8472", 0.6); T.mettre(T.rect(T.w - 0.9, 0.2, T.w - 0.2, 0.9), ("#8d3a30", "#3b5f7a", "#4b7350")[g % 3], 0.9); lignes(T, T.w * 0.3, T.h_ * 0.6, T.w * 0.75, T.h_ * 0.9, 0.3, "#4a4e55", 0.8, g, 0.1, 0)
     for i, (x, y, rz, l) in enumerate(((7.0, 13.0, 3, 1.6), (8.2, 13.5, -7, 1.1), (7.6, 14.1, 5, 1.9))):
-        with o.place(x, y, z1 - 0.6, rz=rz): o.boite((-1.5, 0, -1), (1.5, 0.16, l), None, "", h=((lambda T, i=i: enveloppe(T, i)), {"D": 6}), a=(avec(uni("#b9b29c")), {"D": 4}), b=(avec(uni("#a8a18c")), {"D": 2}))
+        with o.si_ferme(), o.place(x, y, z1 - 0.6, rz=rz): o.boite((-1.5, 0, -1), (1.5, 0.16, l), None, "", h=((lambda T, i=i: enveloppe(T, i)), {"D": 6}), a=(avec(uni("#b9b29c")), {"D": 4}), b=(avec(uni("#a8a18c")), {"D": 2}))
     def battant_(T): vide(T); d = np.minimum(T.poly([(0, 0), (T.w, 0), (T.w, T.h_ * 0.52), (0, T.h_ * 0.52)]), np.maximum(np.hypot(T.s - T.w / 2, T.t - T.h_ * 0.52) - T.w / 2, 0 * T.s - 9)); k = T.m(d, 0.2); L = Copie(T); v(L); T.c = mel(T.c, L.c, k); T.a = np.maximum(T.a, k); T.mettre(np.abs(d + 0.45) - 0.08, "#2c4a32", 0.7, haut=-0.1, rond=0.05); T.mettre(T.rect(T.w / 2 - 0.5, T.h_ - 1.5, T.w / 2 + 0.5, T.h_ - 1.0, 0.15), "#a9ada9", 1, haut=0.2, rond=0.1)
-    with o.place(cx, y0 + 0.1, z1, rx=68): o.plan([(-r, 0, 0), (r, 0, 0), (r, -5.4, 0), (-r, -5.4, 0)], battant_, D=4.6, double=True)
+    with o.place(cx, y0 + 0.1, z1, rx=o.ouv(68, 86)): o.plan([(-r, 0, 0), (r, 0, 0), (r, -5.4, 0), (-r, -5.4, 0)], battant_, D=4.6, double=True)
     rg = avec(peinture, "#a5382b", 2876, 0.6, 0.15); o.boite((x1 + 0.02, 14.0, 6.4), (x1 + 0.3, 18.3, 6.9), rg, "adgh", D=4); o.boite((x1 + 0.02, 16.8, 6.9), (x1 + 0.3, 18.3, 9.0), rg, "adhb", D=4)
     with o.place(8.6, 0.06, 11.6, ry=24): o.plan([(-1.5, 0, -1), (1.5, 0, -1), (1.5, 0, 1), (-1.5, 0, 1)], lambda T: enveloppe(T, 1), D=6)
     with o.place(6.6, 0.12, 12.8, ry=-38): o.plan([(-1.5, 0, -1), (1.5, 0, -1), (1.5, 0, 1), (-1.5, 0, 1)], lambda T: enveloppe(T, 0), D=6)
@@ -129,7 +134,7 @@ def bloc_arrondi(o, x0, x1, y0, y1, zb, zf, b, e, h, pf, pc, D=3.6, dos=None, de
     if dos: o.plan([H_[5], H_[0], B_[0], B_[5]], dos, c("dos"), D=1.4)
 
 
-@meuble("t2_frigo", (1, 2, 1), matiere="metal")
+@ouvrable("t2_frigo", (1, 2, 1), matiere="metal")
 def t2_frigo(o):
     """Réfrigérateur vert pâle des années cinquante, arrondi, porte entrebâillée ; un poste de radio et une bouteille dessus."""
     def em(T): tole(T, "#9db59a", 2901, 0.45, "#7a5a3c", 0.12, 0.25); T.c = mel(T.c, hexa("#7a5a3c"), 0.75 * lisse(4.5, 0.4, T.P[..., 1]) * lisse(0.50, 0.66, bruit3(T.P, 0.9, 2902, 4))); T.c = mel(T.c, hexa("#c9d2bb"), 0.25 * lisse(0.55, 0.8, bruit3(T.P, 0.2, 2903, 2)))
@@ -140,14 +145,15 @@ def t2_frigo(o):
     cavite(o, x0 + 0.9, 2.2, 1.6, x1 - 0.9, 28.2, 7.55, ded, "rgdb", 2.4, 0.7)
     def grille(T): vide(T); d = np.minimum(np.abs((T.s / 0.9) % 1 - 0.5) * 0.9 - 0.10, np.minimum(T.t, T.h_ - T.t) - 0.18); k = d < 0; T.c = np.where(k[..., None], hexa("#aeb3b0"), T.c); T.a = np.where(k, 1.0, 0.0)
     for y in (9.6, 17.2): ajouree(o.plan([(x0 + 0.9, y, 1.7), (x1 - 0.9, y, 1.7), (x1 - 0.9, y, 7.3), (x0 + 0.9, y, 7.3)], grille, "grille", 4, double=True, ao=0.3))
-    with o.place(4.4, 9.7, 6.9): boite_seule(o, "", 1)
-    with o.place(4.3, 17.3, 7.0): silhouettes(o, "lait", 4.4, 5.4, lait, ((-0.7, 0), (-2.4, 1)), 6)
+    with o.si_ferme():
+        with o.place(4.4, 9.7, 6.9): boite_seule(o, "", 1)
+        with o.place(4.3, 17.3, 7.0): silhouettes(o, "lait", 4.4, 5.4, lait, ((-0.7, 0), (-2.4, 1)), 6)
     # porte
     def face(T):
         em(T); m = T.w / 2; T.mettre(np.abs(T.t - 9.3) - 0.10, "#5f7560", 0.8, haut=-0.12, rond=0.06); [T.mettre(np.abs(T.s - m - a) - 0.16, "#c3c7c5", 0.95, haut=0.14, rond=0.12) for a in (-1.3, 0, 1.3)] if False else None; T.mettre(T.rect(m - 2.2, 2.0, m + 2.2, 3.1, 0.3), "#c3c7c5", 1, haut=0.12, rond=0.15, brillant=0.5); lignes(T, m - 1.8, 2.25, m + 1.8, 2.9, 0.6, "#5a6a5a", 0.7, 4, 0.24, 0)
         T.mettre(T.rect(1.0, 11.6, 4.4, 15.9, 0.03), "#e8e3d2", 1); T.mettre(T.disque(2.7, 11.9, 0.32), "#a5382b", 1, haut=0.12, rond=0.2); T.mettre(np.minimum(T.trait(1.6, 15.0, 3.8, 15.0) - 0.08, np.minimum(np.abs(T.disque(2.1, 13.3, 0.5)) - 0.07, T.poly([(2.7, 14.9), (3.3, 13.6), (3.9, 14.9)]))), "#3f6f9a", 0.85); T.mettre(T.trait(1.9, 14.9, 1.9, 14.0) - 0.07, "#4f7a3f", 0.85); T.mettre(T.disque(6.6, 12.6, 0.36), "#c79f2b", 1, haut=0.12, rond=0.2); T.mettre(T.rect(5.6, 12.9, 7.7, 14.6, 0.02), "#d9d2b2", 1); lignes(T, 5.8, 13.2, 7.5, 14.4, 0.34, "#5a5a60", 0.85, 6, 0.12, 0)
     with o.place(0, 0, 0):
-        with o.place(x1, 0, 7.7, ry=17):
+        with o.place(x1, 0, 7.7, ry=o.ouv(17, 74)):
             w = x1 - x0; bloc_arrondi(o, -w, 0, 1.3, 29.3, 0, 1.5, 1.0, 0.8, 1.1, face, em, 3.4)
             def joint(T): T.fond("#c9cabd"); T.crasse(0.3, 2911, 0.6, 0.6, (0.3, 0.26, 0.16)); T.mettre(np.abs(T.rect(0.5, 0.5, T.w - 0.5, T.h_ - 0.5, 0.5)) - 0.22, "#5a5f58", 0.8, haut=0.1, rond=0.1); [T.mettre(np.abs(T.t - y) - 0.35, "#e2e4da", 0.9, haut=0.2, rond=0.1) for y in (8, 15, 22)]
             o.plan([(0, 28.2, 0), (-w, 28.2, 0), (-w, 1.3, 0), (0, 1.3, 0)], joint, D=2.4); o.boite((-w + 0.7, 15.4, 1.5), (-w + 1.5, 20.0, 2.4), ch, "agdhb", D=4.5)
@@ -200,7 +206,7 @@ def t2_sacs_grain(o):
 
 
 # ------------------------------------------------------------------------------------------------ glacière
-@meuble("t2_glaciere", (1, 1, 1), matiere="metal")
+@ouvrable("t2_glaciere", (1, 1, 1), matiere="metal")
 def t2_glaciere(o):
     """Glacière de pique-nique verte, couvercle blanc posé de travers sur des bouteilles."""
     ve = lambda T: (plastique(T, "#3f7a55", 2961, 0.3, 0.5), T.crasse(0.22, 2962, 0.6, 0.8, (0.25, 0.21, 0.13)), T.usure("#7fae8c", 0.5, 0.10, 2963, 1.6)); bl = lambda T: (plastique(T, "#d9d7ca", 2964, 0.3, 0.2), T.crasse(0.22, 2965, 0.5, 0.3, (0.40, 0.34, 0.22)))
@@ -213,17 +219,22 @@ def t2_glaciere(o):
     def dedans(T):
         T.fond("#b9c1bd"); T.ombre_bord(0.3, 0.6); T.mettre(-T.rect(0.55, 0.55, T.w - 0.55, T.h_ - 0.55, 0.8), "#d9d7ca", 1)
         for x, y, c in ((2.0, 2.2, "#3f5a34"), (2.2, 4.6, "#a8322a"), (3.9, 3.3, "#7a4a22"), (4.2, 5.4, "#3f5a34"), (5.7, 2.0, "#c9ccce")): T.mettre(T.disque(x, y, 0.82), c, 1, haut=0.35, rond=0.6); T.mettre(T.disque(x, y, 0.34), "#d0a02c", 1, haut=0.2, rond=0.2)
-    o.bouchon(R(4.88, 5.33, 3.83)[::-1], dedans, D=4.4, ao=0.5)
-    with o.place(3.9, 4.8, 5.2, rz=10): bouteille(o, "#3f5a34", h=1.6, r=0.5)
-    with o.place(9.0, 4.85, 3.9, ry=-13, rz=-3, rx=2):
-        L = lambda y, k: coins(0, y, 0, 4.5 * k, 3.75 * k, 1.0 * k); o.gaine([L(1.25, 0.90), L(0.85, 1.0), L(0.0, 1.0)], bl, D=3.8); o.bouchon(L(1.25, 0.90)[::-1], lambda T: (bl(T), T.mettre(np.abs(T.rect(1.0, 0.9, T.w - 1.0, T.h_ - 0.9, 0.6)) - 0.14, None, haut=-0.12, rond=0.1), poussiere(T, 0.15, 2969)), D=3.8)
+    with o.si_ferme():
+        o.bouchon(R(4.88, 5.33, 3.83)[::-1], dedans, D=4.4, ao=0.5)
+        with o.place(3.9, 4.8, 5.2, rz=10): bouteille(o, "#3f5a34", h=1.6, r=0.5)
+    with o.si_ouvert():                                                                                     # fouillée : cuve vide, un fond d'eau
+        cuve_vide(o, R(4.88, 5.0, 3.5), R(1.0, 4.5, 3.1), bl, lambda T: (T.fond("#8f9a97"), T.grain(0.06, 3, 2971), T.mettre(bruit3(T.P, 0.5, 2972, 3) - 0.52, "#5f7078", 0.7), T.ombre_bord(0.4, 0.9)))
+    with o.place(*o.ouv((9.0, 4.85, 3.9), (7.8, 4.95, 4.25)), **o.ouv(dict(ry=-13, rz=-3, rx=2), dict(rx=-76, pivot=(0, 0, -3.75)))):
+        L = lambda y, k: coins(0, y, 0, 4.5 * k, 3.75 * k, 1.0 * k)
+        with o.si_ouvert(): o.bouchon(L(0.0, 1.0), lambda T: (bl(T), setattr(T, "c", T.c * 0.62), T.mettre(np.abs(T.rect(0.8, 0.8, T.w - 0.8, T.h_ - 0.8, 0.6)) - 0.12, "#8d8f84", 0.7)), D=3)
+        o.gaine([L(1.25, 0.90), L(0.85, 1.0), L(0.0, 1.0)], bl, D=3.8); o.bouchon(L(1.25, 0.90)[::-1], lambda T: (bl(T), T.mettre(np.abs(T.rect(1.0, 0.9, T.w - 1.0, T.h_ - 0.9, 0.6)) - 0.14, None, haut=-0.12, rond=0.1), poussiere(T, 0.15, 2969)), D=3.8)
     gr = avec(plastique, "#c9c7ba", 2970, 0.3, 0.3)
     for x in (2.42, 13.18): o.barre((x, 3.5, 4.1), (x, 1.9, 7.75), 0.45, 0.3, gr, "arh", haut=(1 if x > 8 else -1, 0, 0), D=4, cle="bras")
     o.barre((2.3, 1.85, 7.85), (13.3, 1.85, 7.85), 0.3, 0.5, gr, "ahbgd", D=4)
 
 
 # ------------------------------------------------------------------------------------------------ coffre de jardin
-@meuble("t2_coffre_jardin", (2, 1, 1), matiere="bois")
+@ouvrable("t2_coffre_jardin", (2, 1, 1), matiere="bois")
 def t2_coffre_jardin(o):
     """Coffre à coussins en lames vertes, couvercle entrouvert ; un tuyau d'arrosage en sort."""
     v = lambda T: (peinture(T, "#5d7f5f", 2981, 0.5, 0.2)); x0, x1, z0, z1, y1 = 4.2, 27.6, 0.5, 9.8, 7.4
@@ -232,8 +243,9 @@ def t2_coffre_jardin(o):
         for x in ((0.5, T.w / 2, T.w - 0.5) if T.w > 12 else (0.5, T.w - 0.5)): T.mettre(np.abs(T.s - x) - 0.45, "#5d7f5f", 0.85, haut=0.16, rond=0.1); [T.vis(x, y, 0.15) for y in (T.h_ * 0.125, T.h_ * 0.375, T.h_ * 0.625, T.h_ * 0.875)]
     c = (lames, {"D": 3.4}); o.boite((x0, 0.4, z0), (x1, y1, z1), None, "", a=(lames, {"D": 4}), g=c, d=c, r=(lames, {"D": 1.2}))
     def dedans(T): T.fond("#1f2520"); linge_vrac(T, 2986, ("#a8a08a", "#7f9a86", "#a8a08a", "#c9b98f")); T.ombre_bord(0.45, 1.2)
-    o.plan([(x0 + 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z1 - 0.1), (x0 + 0.3, y1 - 0.3, z1 - 0.1)], dedans, D=2.4)
-    with o.place((x0 + x1) / 2, y1, z0, rx=-7.5):
+    with o.si_ferme(): o.plan([(x0 + 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z1 - 0.1), (x0 + 0.3, y1 - 0.3, z1 - 0.1)], dedans, D=2.4)
+    with o.si_ouvert(): caisse_vide(o, x0, x1, z0, z1, 1.2, y1, lames, 0.4, 2.2, fond_fouille("#232822", 2992, 3, "#a8a08a"))
+    with o.place((x0 + x1) / 2, y1, z0 + o.ouv(0, 0.6), rx=o.ouv(-7.5, -54)):
         w = (x1 - x0) / 2 + 0.4; o.coussin((-w, 0, -0.2), (w, 1.4, 10.0), v, 0.6, "agdr", D=3.4, h=lambda T: (lames(T), poussiere(T, 0.3, 2988))); o.boite((-w + 0.1, 0, 0), (w - 0.1, 0.05, 9.8), avec(uni("#39503c")), "b", D=1); o.boite((-1.6, -0.7, 10.0), (1.6, 0.6, 10.4), avec(acier, "#8d9290", 2989, "s", 0.4), "agdhb", D=5)
     for x in (x0 + 0.4, x1 - 1.9): o.boite((x, 0, z1 - 2.0), (x + 1.5, 0.45, z1 - 0.3), avec(uni("#33382f")), "agd", D=2, cle="pied")
     tu = lambda T: (T.fond("#7a9a3f"), T.mettre(np.abs(T.t % 1.4 - 0.7) - 0.12, "#a9c25a", 0.7), T.c.__imul__((0.85 + 0.3 * bruit3(T.P, 1.2, 2990, 2))[..., None]))
@@ -241,7 +253,7 @@ def t2_coffre_jardin(o):
 
 
 # ------------------------------------------------------------------------------------------------ mini-frigo
-@meuble("t1_mini_frigo", (1, 1, 1), matiere="metal")
+@ouvrable("t1_mini_frigo", (1, 1, 1), matiere="metal")
 def t1_mini_frigo(o):
     """Petit réfrigérateur de chambre grand ouvert : canettes, brique de lait, reste de repas oublié."""
     em = lambda T: (tole(T, "#d6d3c6", 3001, 0.4, "#8a7a5c", 0.20, 0.25), setattr(T, "c", mel(T.c, hexa("#7a5a3c"), 0.65 * lisse(2.6, 0.2, T.P[..., 1]) * lisse(0.45, 0.62, bruit3(T.P, 1.0, 3002, 4))))); x0, x1, y0, y1, z0, z1 = 4.0, 12.2, 0.6, 9.0, 0.6, 7.8
@@ -254,10 +266,10 @@ def t1_mini_frigo(o):
     ajouree(o.plan([(x0 + 0.6, 4.4, 1.5), (x1 - 0.6, 4.4, 1.5), (x1 - 0.6, 4.4, 7.5), (x0 + 0.6, 4.4, 7.5)], clayette, D=5, ao=0.3))
     def canettes(T, k):
         for i, c in enumerate(("#a8322a", "#2f5a8f", "#a8322a")): peindre_corps(T, T.rect(0.1 + 1.25 * i + 0.3 * k, T.h_ - 2.0, 1.25 + 1.25 * i + 0.3 * k, T.h_, 0.15), c, 0.68 + 1.25 * i + 0.3 * k, 1.2, 0.25); T.mettre(T.rect(0.2 + 1.25 * i + 0.3 * k, T.h_ - 1.4, 1.15 + 1.25 * i + 0.3 * k, T.h_ - 1.0), "#e2ddcd", 0.9); T.mettre(T.rect(0.2 + 1.25 * i + 0.3 * k, T.h_ - 2.05, 1.15 + 1.25 * i + 0.3 * k, T.h_ - 1.85), "#c3c7c9", 1); T.a = np.maximum(T.a, T.m(T.rect(0.2 + 1.25 * i + 0.3 * k, T.h_ - 2.05, 1.15 + 1.25 * i + 0.3 * k, T.h_ - 1.85), 0.15))
-    with o.place(4.8, y0 + 0.8, 7.0): silhouettes(o, "canettes", 4.4, 2.2, canettes, ((-0.5, 0), (-1.9, 1)), 7)
+    with o.si_ferme(), o.place(4.8, y0 + 0.8, 7.0): silhouettes(o, "canettes", 4.4, 2.2, canettes, ((-0.5, 0), (-1.9, 1)), 7)
     def plat(T): plastique(T, "#c9ccc6", 3008, 0.3); T.mettre(T.t - 0.35, "#3f7a9a", 0.9)
-    o.boite((8.9, y0 + 0.8, 3.0), (11.4, y0 + 1.9, 6.6), plat, "agh", D=5, h=(lambda T: (T.fond("#7a7a4a"), T.grain(0.25, 2.4, 3009, 3), T.c.__iadd__(0.06 * (bruit3(T.P, 2.2, 3010, 2)[..., None] - 0.5)), T.mettre(-T.rect(0.25, 0.25, T.w - 0.25, T.h_ - 0.25, 0.2), "#c9ccc6", 1)), {"D": 5}))
-    with o.place(5.0, 4.45, 6.8): silhouettes(o, "lait_m", 4.4, 2.4, lambda T, k: (T.mettre(T.rect(0.2, 0.3, 1.7, T.h_, 0.04), "#dfe2dc", 1), T.__setattr__("a", np.maximum(T.a, T.m(T.rect(0.2, 0.3, 1.7, T.h_, 0.04), 0.15))), T.mettre(T.rect(0.25, 1.1, 1.65, 1.8), "#3f7fae", 1), peindre_corps(T, T.rect(2.3, 1.2, 4.1, T.h_, 0.25), "#c9a24a", 3.2, 1.8), peindre_corps(T, T.rect(2.4, 0.8, 4.0, 1.3, 0.1), "#a5382b", 3.2, 1.6)), ((-0.8, 0),), 7)
+    with o.si_ferme(): o.boite((8.9, y0 + 0.8, 3.0), (11.4, y0 + 1.9, 6.6), plat, "agh", D=5, h=(lambda T: (T.fond("#7a7a4a"), T.grain(0.25, 2.4, 3009, 3), T.c.__iadd__(0.06 * (bruit3(T.P, 2.2, 3010, 2)[..., None] - 0.5)), T.mettre(-T.rect(0.25, 0.25, T.w - 0.25, T.h_ - 0.25, 0.2), "#c9ccc6", 1)), {"D": 5}))
+    with o.si_ferme(), o.place(5.0, 4.45, 6.8): silhouettes(o, "lait_m", 4.4, 2.4, lambda T, k: (T.mettre(T.rect(0.2, 0.3, 1.7, T.h_, 0.04), "#dfe2dc", 1), T.__setattr__("a", np.maximum(T.a, T.m(T.rect(0.2, 0.3, 1.7, T.h_, 0.04), 0.15))), T.mettre(T.rect(0.25, 1.1, 1.65, 1.8), "#3f7fae", 1), peindre_corps(T, T.rect(2.3, 1.2, 4.1, T.h_, 0.25), "#c9a24a", 3.2, 1.8), peindre_corps(T, T.rect(2.4, 0.8, 4.0, 1.3, 0.1), "#a5382b", 3.2, 1.6)), ((-0.8, 0),), 7)
     for x in (x0 + 0.3, x1 - 1.3): o.boite((x, 0, z1 - 1.4), (x + 1.0, y0, z1 - 0.4), avec(uni("#1d1e1e")), "agd", D=3, cle="pied")
     # porte grande ouverte
     with o.place(x1, 0, z1 + 0.1, ry=116):
@@ -265,8 +277,10 @@ def t1_mini_frigo(o):
         def contre(T): ded(T); T.mettre(np.abs(T.rect(0.35, 0.35, T.w - 0.35, T.h_ - 0.35, 0.3)) - 0.16, "#7d8078", 0.8, haut=0.1, rond=0.1)
         o.plan([(0, y1 - 0.05, 0), (-w, y1 - 0.05, 0), (-w, y0 + 0.1, 0), (0, y0 + 0.1, 0)], contre, D=4)
         for y, h in ((1.5, 1.3), (5.0, 1.1)): o.boite((-w + 0.7, y, -1.3), (-0.7, y + h, -0.05), avec(plastique, "#b9c6c8", 3012, 0.35), "rgdh", D=4, h=(lambda T: (T.fond("#5f6866"), T.ombre_bord(0.2, 0.3)), {"D": 3}))
-        with o.place(-4.6, 2.8, -0.65): bouteille(o, "#3f5a34", h=3.6, r=0.55)
-        with o.place(-2.6, 2.8, -0.65): bouteille(o, "#c9a24a", h=3.0, r=0.55, eti="#a5382b")
+        with o.si_ferme():
+            with o.place(-4.6, 2.8, -0.65): bouteille(o, "#3f5a34", h=3.6, r=0.55)
+            with o.place(-2.6, 2.8, -0.65): bouteille(o, "#c9a24a", h=3.0, r=0.55, eti="#a5382b")
+    with o.si_ouvert(), o.place(8.6, y0 + 0.8, 5.2, ry=30, rz=90): bouteille(o, "#3f5a34", h=3.0, r=0.5)                   # fouillé : une bouteille vide couchée
     with o.place(7.4, y1, 4.0, ry=-14): livre(o, 3, 3.4, 4.6, 0.25)
     page(o, 7.4, 0.12, 10.4, 24, 0, w=2.8, h=3.6, D=5)
 
@@ -302,7 +316,7 @@ def t1_bibliotheque(o):
 
 
 # ------------------------------------------------------------------------------------------------ cuisinière
-@meuble("t1_cuisiniere", (1, 1, 1), matiere="metal")
+@ouvrable("t1_cuisiniere", (1, 1, 1), matiere="metal")
 def t1_cuisiniere(o):
     """Cuisinière émaillée crème, porte du four à moitié ouverte sur une grille brûlée, casserole sur le feu."""
     em = lambda T: (tole(T, "#d3cbb4", 3071, 0.5, "#7d6a4e", 0.24, 0.3), setattr(T, "c", mel(T.c, hexa("#6d4a2e"), 0.55 * lisse(3.4, 0.2, T.P[..., 1]) * lisse(0.45, 0.65, bruit3(T.P, 0.9, 3072, 4))))); x0, x1, z0, z1 = 1.8, 12.7, 0.5, 11.4
@@ -318,9 +332,9 @@ def t1_cuisiniere(o):
     def grille(T): vide(T); d = np.minimum(np.abs((T.s / 0.85) % 1 - 0.5) * 0.85 - 0.10, np.minimum(np.minimum(T.t, T.h_ - T.t), np.minimum(T.s, T.w - T.s)) - 0.2); k = d < 0; T.c = np.where(k[..., None], hexa("#83827c"), T.c); T.a = np.where(k, 1.0, 0.0)
     ajouree(o.plan([(x0 + 1.0, 7.4, 2.8), (x1 - 1.0, 7.4, 2.8), (x1 - 1.0, 7.4, 11.0), (x0 + 1.0, 7.4, 11.0)], grille, D=5, double=True, ao=0.3))
     def lechefrite(T): fonte(T, "#3a3633", 3079, 0.6); T.ombre_bord(0.4, 0.8)
-    o.boite((x0 + 1.8, 7.45, 4.4), (x1 - 2.6, 8.5, 9.6), avec(fonte, "#45403c", 3080, 0.4), "agd", h=(lechefrite, {"D": 4}), D=4)
+    with o.si_ferme(): o.boite((x0 + 1.8, 7.45, 4.4), (x1 - 2.6, 8.5, 9.6), avec(fonte, "#45403c", 3080, 0.4), "agd", h=(lechefrite, {"D": 4}), D=4)
     # porte du four, à moitié ouverte
-    with o.place((x0 + x1) / 2, 4.4, z1, rx=52):
+    with o.place((x0 + x1) / 2, 4.4, z1, rx=o.ouv(52, 84)):
         w = (x1 - x0) / 2 - 0.4
         def ext(T): em(T); T.mettre(T.rect(1.5, 1.7, T.w - 1.5, T.h_ - 0.9, 0.3), "#141516", 1, haut=-0.06, rond=0.1, brillant=0.6); q = (T.s * 0.8 + T.t) / T.h_; T.c = mel(T.c, hexa("#5e6468"), 0.35 * T.m(T.rect(1.5, 1.7, T.w - 1.5, T.h_ - 0.9, 0.3)) * lisse(0.55, 0.58, q) * lisse(0.85, 0.82, q))
         def inte(T): fo(T); T.c *= 1.2; T.mettre(np.abs(T.rect(0.5, 0.5, T.w - 0.5, T.h_ - 0.5, 0.2)) - 0.12, "#8f908a", 0.6); T.mettre(T.rect(1.6, 1.4, T.w - 1.6, T.h_ - 1.4, 0.3), "#17181a", 1, haut=-0.05, brillant=0.5)

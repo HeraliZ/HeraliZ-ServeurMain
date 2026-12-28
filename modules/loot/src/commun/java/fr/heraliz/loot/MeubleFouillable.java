@@ -41,7 +41,7 @@ public final class MeubleFouillable extends ConteneurBlock {
 
     /** Meubles qui existent aussi ouverts dans les décors : une fois fouillés, ils en prennent le modèle ({@code client/ModelesMeubles}). */
     private static final Map<String, String> OUVERTS = Map.of("casier_militaire", "casier_militaire_ouvert", "casiers_ecole", "casiers_ecole_ouverts",
-            "refrigerateur", "refrigerateur_ouvert");
+            "refrigerateur", "refrigerateur_ouvert", "classeur_metal", "classeur_ouvert");
 
     /** Meuble de décor dont il a le modèle une fois fouillé, ou null. */
     @Nullable

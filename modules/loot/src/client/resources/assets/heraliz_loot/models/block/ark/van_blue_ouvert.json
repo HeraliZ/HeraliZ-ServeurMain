@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/vehicules_2/van_blue_ouvert.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.571,
+    -0.859,
+    -1.59
+   ],
+   "scale": [
+    0.173,
+    0.173,
+    0.173
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.645,
+    -0.822
+   ],
+   "scale": [
+    0.142,
+    0.142,
+    0.142
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -3.289,
+    1.644
+   ],
+   "scale": [
+    0.284,
+    0.284,
+    0.284
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.381,
+    1.185,
+    -0.544
+   ],
+   "scale": [
+    0.09,
+    0.09,
+    0.09
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.381,
+    1.185,
+    -0.544
+   ],
+   "scale": [
+    0.09,
+    0.09,
+    0.09
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.429,
+    0.825,
+    -0.415
+   ],
+   "scale": [
+    0.102,
+    0.102,
+    0.102
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.429,
+    0.825,
+    -0.415
+   ],
+   "scale": [
+    0.102,
+    0.102,
+    0.102
+   ]
+  }
+ }
+}

@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/conteneurs/t1_cuisiniere_ouvert.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.271,
+    -0.122,
+    -1.08
+   ],
+   "scale": [
+    0.738,
+    0.738,
+    0.738
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.737,
+    0.972,
+    -0.369
+   ],
+   "scale": [
+    0.447,
+    0.447,
+    0.447
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -1.473,
+    -0.055,
+    0.738
+   ],
+   "scale": [
+    0.893,
+    0.893,
+    0.893
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.04,
+    2.028,
+    -0.795
+   ],
+   "scale": [
+    0.458,
+    0.458,
+    0.458
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.04,
+    2.028,
+    -0.795
+   ],
+   "scale": [
+    0.458,
+    0.458,
+    0.458
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.045,
+    1.968,
+    -0.905
+   ],
+   "scale": [
+    0.517,
+    0.517,
+    0.517
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.045,
+    1.968,
+    -0.905
+   ],
+   "scale": [
+    0.517,
+    0.517,
+    0.517
+   ]
+  }
+ }
+}

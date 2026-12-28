@@ -684,3 +684,6 @@ Ce que l'île a apporté aux mods :
 - **Conteneurs de loot** : les 246 anciens, dessinés en Java, sont devenus des modèles (184 599 faces → 15 559) ; programmes : `modules/monde/outils/rue2/conteneurs_*.py`.
 - **Meubles à fouiller** `heraliz_loot:<niveau>_<meuble>` : même modèle que le meuble, écrits par `python modules/loot/outils/meubles_fouillables.py` (à relancer après
   chaque nouveau meuble).
+- **Conteneurs fouillés qui restent ouverts** (28/12) : l'état `fouille` de `ConteneurBlock` montre un second modèle `<nom>_ouvert` jusqu'au remplissage (`Fouilles`). Quatre meubles
+  (`MeubleFouillable.OUVERTS`), et 98 conteneurs, 9 voitures et la camionnette dont le modèle ouvert est écrit par `modules/monde/outils/rue2` (`@ouvrable`) avec la liste lue par le serveur
+  (`assets/heraliz_loot/conteneurs_ouvrables.json`) ; `meubles_fouillables.py` contrôle que liste, états de bloc et modèles disent la même chose.

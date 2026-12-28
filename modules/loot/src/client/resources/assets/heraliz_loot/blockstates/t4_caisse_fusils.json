@@ -1,18 +1,33 @@
 {
  "variants": {
-  "facing=south": {
+  "facing=south,fouille=false": {
    "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils"
   },
-  "facing=west": {
+  "facing=south,fouille=true": {
+   "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils_ouvert"
+  },
+  "facing=west,fouille=false": {
    "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils",
    "y": 90
   },
-  "facing=north": {
+  "facing=west,fouille=true": {
+   "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils_ouvert",
+   "y": 90
+  },
+  "facing=north,fouille=false": {
    "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils",
    "y": 180
   },
-  "facing=east": {
+  "facing=north,fouille=true": {
+   "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils_ouvert",
+   "y": 180
+  },
+  "facing=east,fouille=false": {
    "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils",
+   "y": 270
+  },
+  "facing=east,fouille=true": {
+   "model": "heraliz_loot:block/conteneurs/t4_caisse_fusils_ouvert",
    "y": 270
   }
  }

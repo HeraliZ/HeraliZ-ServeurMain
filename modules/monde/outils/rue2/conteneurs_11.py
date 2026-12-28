@@ -42,7 +42,7 @@ def grenade(o, couchee=False):
     with o.piece("grenade%d" % couchee): o.cylindre((0, 0, 0), (0, 1, 0), [(0.36, 1.75), (0.8, 1.35), (0.85, 0.5), (0.42, 0)], 6, c, bas=c if couchee else None, D=5, plein=False); o.boite((-0.28, 1.75, -0.28), (0.28, 2.3, 0.28), a, "agdhr", D=5); o.barre((0.3, 2.2, 0), (0.98, 0.7, 0), 0.3, 0.14, a, "ahr", D=5)
 
 
-@meuble("t4_caisse_grenades", (1, 1, 1), matiere="bois")
+@ouvrable("t4_caisse_grenades", (1, 1, 1), matiere="bois")
 def t4_caisse_grenades(o):
     """Deux caisses de grenades, celle du dessus ouverte sur ses alvéoles, couvercle au sol, une grenade échappée."""
     P1, P2 = bois_m("GRENADES", "", (JAUNE_M, 0.14, 0.24), (), 13, JAUNE_M, 1.25, 1.75, y=0.60), bois_m("GRENADES", "", (JAUNE_M, 0.14, 0.24), (), 14, JAUNE_M, 1.25, 1.75, y=0.60)
@@ -61,7 +61,7 @@ def t4_caisse_grenades(o):
 
 
 # ------------------------------------------------------------------------------------------------ conserves
-@meuble("t4_caisse_conserves", (1, 1, 1), matiere="bois")
+@ouvrable("t4_caisse_conserves", (1, 1, 1), matiere="bois")
 def t4_caisse_conserves(o):
     """Caisse de grosses conserves de l'armée, plusieurs roulées devant, une rouillée."""
     def ded(T):
@@ -79,7 +79,7 @@ def t4_caisse_conserves(o):
 
 
 # ------------------------------------------------------------------------------------------------ cantine ouverte
-@meuble("t4_cantine_ouverte", (1, 1, 1), matiere="metal")
+@ouvrable("t4_cantine_ouverte", (1, 1, 1), matiere="metal")
 def t4_cantine_ouverte(o):
     """Cantine de soldat ouverte, carte et photo dans le couvercle, ceinturon et vêtements ; gourde et lampe au sol."""
     m = lambda T: (peinture(T, "#566040", 7641, 0.55, 0.25), T.ombre_bord(0.1, 0.35))
@@ -118,14 +118,14 @@ def t4_gilets_pare_balles(o):
 
 
 # ------------------------------------------------------------------------------------------------ caisse à fusils
-@meuble("t4_caisse_fusils", (2, 1, 1), matiere="bois")
+@ouvrable("t4_caisse_fusils", (2, 1, 1), matiere="bois")
 def t4_caisse_fusils(o):
     """Longue caisse à fusils, couvercle glissé, crosses et canons rangés tête-bêche dans leurs berceaux."""
     P_ = bois_m("FUSILS", "", None, (0.28, 0.72), 19, JAUNE_M, 1.7, 2.4, y=0.52)
     def ded(T): bois(T, "#7d6a48", "#5a4a30", g=7661, contraste=0.5, use=0.1); T.c *= 0.6; [T.mettre(np.abs(T.s - T.w * q) - 0.5, "#8a7550", 1, haut=0.3) for q in (0.18, 0.5, 0.82)]; crosse(T, 0.9, 1.5, 9.0); crosse(T, T.w - 0.9, 3.3, 9.0, -1); crosse(T, 0.9, 5.1, 9.0); T.ombre_bord(0.35, 0.8)
     with o.place(16.0, 0, 4.6): caisse_ouverte(o, 21.0, 4.8, 8.0, P_, ded, 0.8, 0.5, 3.6, 4.6)
     cv = lambda T: bois(T, *VERT_B, g=7663, sens="s", planches=2.4, contraste=0.45, use=0.8)
-    with o.place(18.2, 4.85, 3.2, ry=-4): o.boite((-8.6, 0, -2.9), (8.6, 0.75, 2.4), cv, "agdr", D=3.4, h=(P_[2], {"D": 3.6}), b=(assombri(cv, 0.45), {"D": 1}))
+    with o.refait(), o.place(18.2, 4.85, o.ouv(3.2, 4.0), ry=-4), o.place(rx=o.ouv(0, -80), pivot=(0, 0, -2.9)): o.boite((-8.6, 0, -2.9), (8.6, 0.75, 2.4), cv, "agdr", D=3.4, h=(P_[2], {"D": 3.6}), b=(assombri(cv, 0.45), {"D": 1}))
 
 
 # ------------------------------------------------------------------------------------------------ norvégiens de cuisine
@@ -250,7 +250,7 @@ def obus(o):
             with o.place(-4.6, 1.35, 0, rx=r + 45): o.plan([(0, 1.3, 0), (1.5, 1.3, 0), (1.5, -1.3, 0), (0, -1.3, 0)], a, "ailettes", 5, double=True, ao=0.2)
 
 
-@meuble("t4_caisse_obus", (1, 1, 1), matiere="bois")
+@ouvrable("t4_caisse_obus", (1, 1, 1), matiere="bois")
 def t4_caisse_obus(o):
     """Caisse d'obus de mortier ouverte, consignes dans le couvercle, un obus sorti devant."""
     P_ = bois_m("OBUS 81", "", None, (0.16, 0.84), 23, JAUNE_M, 1.4, 2.0, y=0.52)
@@ -304,7 +304,7 @@ def fumigene(o, c="#6d3f8a"):
     with o.piece("fumi" + c): o.cylindre((-1.9, 0.95, 0), (1, 0, 0), [(0.95, 3.8), (0.95, 0)], 7, p, haut=d, bas=lambda T: peinture(T, "#59603f", 7811, 0.3, 0.12), D=4.6, plein=False)
 
 
-@meuble("t4_caisse_fumigenes", (1, 1, 1), matiere="bois")
+@ouvrable("t4_caisse_fumigenes", (1, 1, 1), matiere="bois")
 def t4_caisse_fumigenes(o):
     """Caisse de pots fumigènes à têtes de couleur, deux échappés, poudre violette au sol."""
     def ded(T):
@@ -321,7 +321,7 @@ def t4_caisse_fumigenes(o):
 
 
 # ------------------------------------------------------------------------------------------------ rangers
-@meuble("t4_caisse_rangers", (1, 1, 1), matiere="carton")
+@ouvrable("t4_caisse_rangers", (1, 1, 1), matiere="carton")
 def t4_caisse_rangers(o):
     """Grand carton de rangers neuves, rabats ouverts, une paire essayée devant."""
     c = avec(carton, "#8f7850", 7821, 0.18, apres=lambda T: T.ombre_bord(0.14, 0.35))
@@ -329,11 +329,13 @@ def t4_caisse_rangers(o):
     f = (c, {"D": 3.4}); w, h, p = 11.0, 5.8, 8.6
     def ded(T): T.fond("#2b2014"); [(T.mettre(T.rect(x - 0.75, y - 1.3, x + 0.75, y + 1.4, 0.4), "#2b2722", 1, haut=0.5, rond=0.5), T.mettre(T.rect(x - 0.45, y - 1.0, x + 0.45, y + 0.1, 0.3), "#0f0d0b", 1), [T.mettre(T.trait(x - 0.4, y + 0.3 + 0.3 * k, x + 0.4, y + 0.3 + 0.3 * k, 0.12), "#8a8062", 1) for k in range(3)]) for x in (1.2, 3.0, 5.2, 7.0, 9.3) for y in (2.0, 5.6) if (x, y) != (5.2, 5.6)]; T.ombre_bord(0.3, 0.7)
     with o.place(8.0, 0, 5.6, ry=1):
-        o.boite((-w / 2, 0, -p / 2), (w / 2, h, p / 2), None, "", a=(av, {"D": 5}), g=f, d=f, r=(c, {"D": 1.4})); i, k = w / 2 - 0.1, p / 2 - 0.1; dedans_boite(o, -i, h - 1.2, -k, i, h, k, assombri(c, 0.7), 2); o.plan([(-i, h - 1.2, -k), (i, h - 1.2, -k), (i, h - 1.2, k), (-i, h - 1.2, k)], ded, D=4.6, ao=0.4)
+        o.boite((-w / 2, 0, -p / 2), (w / 2, h, p / 2), None, "", a=(av, {"D": 5}), g=f, d=f, r=(c, {"D": 1.4})); i, k = w / 2 - 0.1, p / 2 - 0.1; cr = o.ouv(1.2, 4.4); dedans_boite(o, -i, h - cr, -k, i, h, k, assombri(c, 0.7), 2)
+        with o.si_ferme(): o.plan([(-i, h - 1.2, -k), (i, h - 1.2, -k), (i, h - 1.2, k), (-i, h - 1.2, k)], ded, D=4.6, ao=0.4)
+        with o.si_ouvert(): o.plan([(-i, h - cr, -k), (i, h - cr, -k), (i, h - cr, k), (-i, h - cr, k)], fond_fouille("#3a2c1a", 7823, 3, "#c9bfa6"), D=3.2, ao=0.5)
         for (l, dx, dz, ry, a) in ((w, 0, p / 2, 0, 164), (p, w / 2, 0, 90, 112), (w, 0, -p / 2, 180, 6), (p, -w / 2, 0, 270, 100)):
             with o.place(dx, h, dz, ry=ry):
                 with o.place(0, 0, 0, rx=a): o.plan([(-l / 2, 2.8, 0), (l / 2, 2.8, 0), (l / 2, 0, 0), (-l / 2, 0, 0)], c, ("rabat", l == w), 3.4, double=True)
-        with o.place(1.4, h - 0.9, 0.6, ry=24): soulier(o, "#26221d", 1, 21, "#14120f")
+        with o.si_ferme(), o.place(1.4, h - 0.9, 0.6, ry=24): soulier(o, "#26221d", 1, 21, "#14120f")
     for x, z, a in ((9.4, 12.4, 14), (12.0, 12.2, -12)):
         with o.place(x, 0, z - 0.4, ry=a): soulier(o, "#26221d", 1, 21, "#14120f")
 
@@ -348,7 +350,7 @@ def lanterne(o, coul="#59603f"):
         ajouree(o.plan([(-1.35, 5.2, 0), (1.35, 5.2, 0), (1.35, 1.0, 0), (-1.35, 1.0, 0)], anse, "anse", 6, double=True, ao=0.1))
 
 
-@meuble("t4_caisse_lampes", (1, 1, 1), matiere="bois")
+@ouvrable("t4_caisse_lampes", (1, 1, 1), matiere="bois")
 def t4_caisse_lampes(o):
     """Caisse de lampes de campagne dans la paille, lampes-tempête et torches, l'une posée devant."""
     def ded(T):
@@ -357,7 +359,7 @@ def t4_caisse_lampes(o):
         for x, y, a in ((5.6, 1.8, 0.2), (9.0, 6.0, -0.3), (12.0, 6.4, 0.5)): u, v = math.cos(a), math.sin(a); T.mettre(T.trait(x - 1.4 * u, y - 1.4 * v, x + 0.8 * u, y + 0.8 * v, 0.7), "#4a5134", 1, haut=0.5, rond=0.3); T.mettre(T.trait(x + 0.8 * u, y + 0.8 * v, x + 1.6 * u, y + 1.6 * v, 1.1), "#2b2e22", 1, haut=0.55, rond=0.3)
         T.ombre_bord(0.35, 0.7)
     with o.place(8.0, 0, 7.0): caisse_ouverte(o, 15.0, 3.8, 9.0, bois_m("LAMPES", "", None, (), 27, JAUNE_M, 1.4, 1.9, y=0.52), ded, 0.8)
-    with o.place(10.6, 3.7, 5.4, ry=14, rz=90): lanterne(o)
+    with o.si_ferme(), o.place(10.6, 3.7, 5.4, ry=14, rz=90): lanterne(o)
     with o.place(12.4, 0, 13.6, ry=-20): lanterne(o)
     with o.place(6.0, 0, 13.4, ry=20): lampe_torche(o, "#4a5134")
 
@@ -376,7 +378,7 @@ def mine_dirigee(o):
         for x in (-1.9, 1.9): [o.barre((x, 1.4, -0.3), (x + s * 0.9, 0, 0.5 * s - 0.3), 0.18, 0.3, a, "ahr", D=4, cle="pied") for s in (-1, 1)]
 
 
-@meuble("t4_caisse_claymore", (1, 1, 1), matiere="bois")
+@ouvrable("t4_caisse_claymore", (1, 1, 1), matiere="bois")
 def t4_caisse_claymore(o):
     """Caisse de mines à effet dirigé, l'une dressée devant, dévidoir de fil et poignée de mise à feu."""
     def ded(T):
