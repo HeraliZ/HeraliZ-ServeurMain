@@ -538,6 +538,90 @@
    "capture": "mine_de_la_combe"
   },
   {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -300.0 0 -700.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.00 ~ 90 12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "fosse_comblee_au_nord_de_l_observatoire"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -560.0 0 -520.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.00 ~ 220 12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    220,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "cuvette_comblee_a_l_ouest_de_l_observatoire"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 250.0 0 -370.0 positioned over motion_blocking_no_leaves run tp @j ~ ~10.00 ~ 180 12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "presqu_ile_du_lac_du_pic"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 420.0 0 -640.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.00 ~ 150 12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    150,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vallee_au_nord_du_pic"
+  },
+  {
    "console": "diag etat"
   },
   {
