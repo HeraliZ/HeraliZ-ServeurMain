@@ -18,7 +18,7 @@ import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * Vie, nourriture, armure et air : deux barres ({@link Barres}, depuis le 28/12), ou, avec {@code gaugeStyle = "COEURS"}, en vrais pixels de Minecraft (24/12, choix du propriétaire : « garder un UI un peu Minecraft, genre avec les cœurs »), à la
+ * Vie, nourriture, armure et air : deux capsules ({@link Capsules}, depuis le 28/12), ou, avec {@code gaugeStyle = "COEURS"}, en vrais pixels de Minecraft (24/12, choix du propriétaire : « garder un UI un peu Minecraft, genre avec les cœurs »), à la
  * place exacte de ceux du jeu, avec le nombre au bout de chaque rangée : un cœur vaut 10 points de vie, le nombre dit le reste.
  * <ul>
  *     <li>Dix cœurs, dix boîtes de conserve, demi-signes ; l'armure au-dessus de la vie, les bulles au-dessus de la nourriture.</li>
@@ -100,16 +100,10 @@ public final class Coeurs implements IGuiOverlay {
         vie = v;
         boolean blanc = m < clignote && (clignote - m) / BATTEMENT_MS % 2 == 1, bas = coeurs <= 4, affame = faim <= 3;
         int teinte = couleur(p);
-        if (HotbarConfig.GAUGE_STYLE.get() == HotbarConfig.Style.BARRES) {
-            int cases = height - 22;
-            float air = hAir >= 0 ? Mth.clamp(p.getAirSupply() / (float) Math.max(1, p.getMaxAirSupply()), 0f, 1f) : -1f;
-            float or = hOr >= 0 ? Math.min(1f, p.getAbsorptionAmount() / max) : 0f, part = v > 0f ? Math.max(0.01f, v) : 0f;
-            Pixels.debut(g);
-            Barres.dessiner(width / 2, cases, (float) Math.tan(Math.toRadians(HotbarConfig.SKEW.get())), hVie >= 0 ? part : -1f, avant > coeurs ? avant / 20f : 0f, or,
-                    hFaim >= 0 ? faim / 20f : -1f, hArmure >= 0 ? Mth.clamp(p.getArmorValue(), 0, 20) / 20f : 0f, air, teinte, p.hasEffect(MobEffects.HUNGER), blanc);
-            Pixels.fin();
-            Barres.nombres(g, mc.font, width / 2, cases, hVie >= 0 ? (v > 0f ? Math.max(1, Math.round(v * 100f)) : 0) : -1, hFaim >= 0 ? faim * 5 : -1, bas ? ROUGE : BLANC, affame ? ROUGE : BLANC);
-            g.flush();
+        if (HotbarConfig.GAUGE_STYLE.get() == HotbarConfig.Style.CAPSULES) {
+            Capsules.dessiner(g, mc.font, width, height, hVie >= 0 ? v : -1f, avant > coeurs ? avant / 20f : 0f, hOr >= 0 ? Math.round(p.getAbsorptionAmount() / max * 100f) : 0,
+                    hFaim >= 0 ? faim / 20f : -1f, hArmure >= 0 ? Mth.clamp(p.getArmorValue(), 0, 20) / 20f : 0f,
+                    hAir >= 0 ? Mth.clamp(p.getAirSupply() / (float) Math.max(1, p.getMaxAirSupply()), 0f, 1f) : -1f, teinte, p.hasEffect(MobEffects.HUNGER));
             return;
         }
 

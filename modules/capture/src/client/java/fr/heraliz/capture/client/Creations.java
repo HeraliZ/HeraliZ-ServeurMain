@@ -53,10 +53,20 @@ final class Creations {
     private static void lire(Path f, String fil, String nom, int secondes, Path sortie, Consumer<String> journal) throws IOException {
         Map<String, Long> methodes = new HashMap<>(), nos = new HashMap<>(), sortes = new HashMap<>(), piles = new HashMap<>();
         long total = 0;
+        // chaque relevé pèse ce que le fil a créé depuis son relevé d'avant : le tout premier compte donc depuis le lancement du jeu (28/12, casino : 1,5 Go par
+        // seconde qui n'existaient pas, mis sur une ligne au hasard). Il est laissé de côté.
+        java.time.Instant premierReleve = null;
         try (RecordingFile l = new RecordingFile(f)) {
             while (l.hasMoreEvents()) {
                 RecordedEvent e = l.readEvent();
-                if (!e.getEventType().getName().equals("jdk.ObjectAllocationSample") || e.getThread() == null || !fil.equals(e.getThread().getJavaName()) || e.getStackTrace() == null) continue;
+                if (!e.getEventType().getName().equals("jdk.ObjectAllocationSample") || e.getThread() == null || !fil.equals(e.getThread().getJavaName())) continue;
+                if (premierReleve == null || e.getStartTime().isBefore(premierReleve)) premierReleve = e.getStartTime();
+            }
+        }
+        try (RecordingFile l = new RecordingFile(f)) {
+            while (l.hasMoreEvents()) {
+                RecordedEvent e = l.readEvent();
+                if (!e.getEventType().getName().equals("jdk.ObjectAllocationSample") || e.getThread() == null || !fil.equals(e.getThread().getJavaName()) || e.getStackTrace() == null || !e.getStartTime().isAfter(premierReleve)) continue;
                 long poids = e.getLong("weight");
                 RecordedClass c = e.getClass("objectClass");
                 total += poids;

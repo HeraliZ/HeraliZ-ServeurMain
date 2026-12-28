@@ -25,8 +25,12 @@ import net.minecraft.world.phys.Vec3;
 public class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     /** Au-dela de cette distance (blocs), version allegee du modele. */
     public static final double LOD_DISTANCE = 24.0;
-    /** Au-dela, les parties animees sont figees dans des tampons graphiques rafraichis quelques fois par seconde. */
-    public static final double SNAPSHOT_DISTANCE = 9.0;
+    /**
+     * Au-dela, les parties animees sont figees dans des tampons graphiques, rafraichis a chaque tick jusqu'a 16 blocs. 9 blocs avant le 28/12 : dans une
+     * salle, plusieurs machines a la fois refaisaient tout leur ecran a chaque image (0,75 ms pour huit machines, contre 0,17 un peu plus loin). Celle ou
+     * l'on joue reste toujours dessinee a chaque image.
+     */
+    public static final double SNAPSHOT_DISTANCE = 4.5;
 
     private final DrawList list = new DrawList();
     /** Machines dont le rendu a deja echoue (erreur journalisee une seule fois). */

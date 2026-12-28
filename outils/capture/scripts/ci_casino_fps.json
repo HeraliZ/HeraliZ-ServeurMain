@@ -586,6 +586,106 @@
    "attendre": 40
   },
   {
+   "console": "execute in heralisz:spawn run setblock -73 265 -9 heralizcasino:portes_olympe"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -70 265 -9 heralizcasino:rotten"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -67 265 -9 heralizcasino:souffle_loup"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -64 265 -9 heralizcasino:la_niche"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -60 265 -9 heralizcasino:plinko"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -57 265 -9 heralizcasino:crash"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -54 265 -9 heralizcasino:mines"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -51 265 -9 heralizcasino:caisse"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -73 265 0 heralizcasino:course"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -70 265 0 heralizcasino:roulette"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -67 265 0 heralizcasino:blackjack"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -64 265 0 heralizcasino:bataille_navale"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -60 265 0 heralizcasino:portes_olympe"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -57 265 0 heralizcasino:rotten"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -54 265 0 heralizcasino:souffle_loup"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -51 265 0 heralizcasino:la_niche"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -73 265 9 heralizcasino:plinko"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -70 265 9 heralizcasino:crash"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -67 265 9 heralizcasino:mines"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -64 265 9 heralizcasino:caisse"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -60 265 9 heralizcasino:course"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -57 265 9 heralizcasino:roulette"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -54 265 9 heralizcasino:blackjack"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -51 265 9 heralizcasino:bataille_navale"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 -5 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "sans_peinture_salle_24",
+   "secondes": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 -28 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 40
+  },
+  {
    "mesurer": "sans_peinture_vide_2",
    "secondes": 6
   },

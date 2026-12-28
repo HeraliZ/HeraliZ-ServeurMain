@@ -102,8 +102,7 @@ public final class DrawList {
     }
 
     /**
-     * Pose vide des copies, jamais modifiee. Une neuve par commande copiee (64 matrices) creait 1,5 Go de memoire par seconde devant huit
-     * machines : le ramassage faisait des a-coups (28/12, ci_casino_fps.json).
+     * Pose vide des copies, jamais modifiee : plus de pose neuve par commande copiee (28/12).
      */
     private static final Pose NEUTRE = new Pose();
 
