@@ -149,9 +149,18 @@ terrain : `anciennes/` (`lire.py` lit l'ancienne carte, `greffer.py` fait tout l
 - **Refaire ensuite** : `assembler.py plan`, `jeu.py`, puis `python anciennes/vues.py photos` (script des photos du vrai jeu, `outils/capture/scripts/ci_villes_anciennes.json`)
   et `python anciennes/vues.py planches [ville]` (une planche par ville, `maquettes/villes_anciennes_28dec/`). Après `assembler.py regions` :
   `python anciennes/controler.py [ville] [--ou] [--quoi=mot]` compare les blocs écrits à ceux de l'ancienne carte (`--ou` : où sont les différences). Ce qui reste
-  « différent » : des petits morceaux qui ne tenaient plus à rien (clôture d'un ancien arbre, trappe), retirés par la dernière passe de l'île (`asseoir.py`).
-- **Petites scènes** : celle qui tomberait dans une ville reprise ou en travers d'une de ses rues n'est pas posée (avis « laisse la place »). La dernière passe
-  (`asseoir.py`) ne retire jamais un toit d'une ville reprise posé une demi-case au-dessus de ses poteaux (mirador, auvent) : elle n'y enlève que les restes d'anciens arbres.
+  « différent » : les branches des anciens arbres en blocs, qui ne tenaient plus à rien.
+- **Petites scènes** : celle qui tomberait dans une ville reprise ou en travers d'une de ses rues n'est pas posée (avis « laisse la place »).
+- **Rien en l'air** : un amas de blocs d'une ancienne ville qui ne tient à rien (aucun chemin de blocs, même en diagonale, jusqu'au sol ou à l'eau) n'est pas repris
+  (`_tient` de `greffer.py`) : ce sont les branches en clôtures, murets, portillons et trappes des anciens arbres en blocs, dont le tronc et les feuilles sont retirés. Ce
+  qui est accroché à un bâtiment reste. La dernière passe (`asseoir.py`) ne retire donc plus rien d'un morceau d'ancienne ville. Compter, après `plan`, sans écrire de
+  région : `python anciennes/controler.py --en-l-air [ville] [--ou]` (0 amas attendu partout).
+- **Anciens arbres à tronc de murets** (`_arbres_en_murets` de `greffer.py`) : l'ancienne carte a aussi des arbres « dessinés », tronc en murets (andésite, briques de
+  boue), branches en clôtures, portillons et trappes. Ils sont retirés en entier et remplacés par un arbre modelé au même pied, comme les arbres à tronc de bois ; sans
+  cela ils restaient debout, nus, une fois leurs feuilles parties. N'est pris pour un arbre qu'un amas isolé de murets et de clôtures, haut d'au moins 6 blocs, qui part
+  du sol, qui portait des feuilles, sans clôture courant à son pied, et qui ne touche aucun bâtiment : pilier de portail, poteau, mur bas, pied de mirador restent. Les
+  arbres morts voulus de la zone radio (même forme, sans feuilles) deviennent des arbres morts modelés. Un cas douteux est laissé et dit à chaque plan
+  (« amas de murets laissé en … »). Changer cette règle : augmenter `VERSION` de `greffer.py`, pour que `cache/ancienne/` soit refait.
 - **Plan recentré** : `greffer.recentrer()` déplace le centre et le rayon des lieux de `plan.py` sur ce qui est vraiment posé (appelé par l'assembleur puis par `jeu.py`) :
   zones de loot, territoires, drapeaux, arrivées et noms de la carte suivent tout seuls. `plan.py` lui-même garde la place des villes neuves.
 - **Butin** : les anciennes maisons ont 14 à 19 meubles ; `jeu.py` ramène donc le nombre de meubles pleins à la fois à celui de l'ancienne carte (`PLAFOND_ANCIEN`).
