@@ -152,8 +152,12 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   `maquettes/skins_24dec`. Les skins de couteaux lui conviennent.
 - Interface pendant le jeu (24/12, 19 h) : rester dans la direction artistique de Minecraft (« un truc MC, avec les cœurs »), en pixels ; la craie
   (`dayzhotbar.client.JaugeArt`) et les styles trop modernes ne lui plaisent plus pour la vie et la nourriture. Choisi en images (24/12, 19 h 15) :
-  cœurs et boîtes de conserve en pixels avec le chiffre au bout, barre d'objets façon Minecraft, carte M « vue du ciel » avec contour rouge des zones
+  cœurs et boîtes de conserve en pixels avec le chiffre au bout, barre d'objets façon Minecraft (ces deux-là remplacés le 28/12, voir plus bas), carte M « vue du ciel » avec contour rouge des zones
   interdites à la construction, les deux bunkers jamais montrés sur la carte. Arbres : feuilles ajourées, vraies branches.
+- **Demandes du 28/12** : barre d'objets d'avant le 24/12 remise (cases penchées à la craie, `HotbarOverlay`), vie et nourriture en deux barres propres (`Barres` ; les cœurs restent en
+  option, `gaugeStyle`). Plein jour 15 % moins clair (`clarte_jour` de `heraliz_affichage-server.toml`) et sols plus sombres (`modules/monde/outils/sols_clarte.py`, à relancer si une image de
+  sol est refaite). Île gardée, mais montagnes bien plus basses, moins pentues, arrondies (`maquettes/relief_28dec`). Un conteneur fouillé reste ouvert jusqu'à son remplissage (`Fouilles`, état
+  `fouille` ; un conteneur n'y passe que s'il a un modèle ouvert). Masque à gaz, ghillies et brassards lui plaisent : ne pas y toucher.
 - ClashWar (24/12, 19 h 30) : arènes et salle d'accueil « assez simples mais propres » : un plan compris en dix secondes, peu d'objets, trois ou quatre
   matières par lieu, sols nets, lumière égale ; les quatre arènes et la salle d'accueil sont validées en images. Jamais de sable ni de gravier au-dessus du vide.
 - Forêts (26/12) : nouveaux feuillages validés partout (branches visibles, ciel à travers, neige posée sur les branches), et des bosquets de fourrés entre les
@@ -176,6 +180,7 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   passage à l'autre) ; pour un interrupteur, alterner dans la même partie (`ci_arbres.json`). La brume est tirée au sort par le serveur : `jeu_essai.py` la fixe
   (`brume leger 0`), sinon deux parties ne se comparent pas.
 - Rien ne tourne pour rien : un système sans travail sort tout de suite de son tick (exemple : ClashWar hors tournoi).
+- Une saccade vient souvent de la mémoire, pas du dessin : étape « creations » de Capture (28/12, casino : 1,5 Go créés par seconde par une ligne, `ci_casino_fps.json`).
 - Pas d'allocation par tick dans les boucles chaudes ; pas de parcours de tous les joueurs ou entités à chaque tick.
 - Ce qui peut être une donnée (loot, prix, zones, réglages) va dans un fichier rechargeable plutôt que dans le code.
 - Armes TaCZ (24/12) : le modèle de chaque arme est mis à plat une fois et gardé (`fr.heralisz.camo.client.maillage`), et l'animation
