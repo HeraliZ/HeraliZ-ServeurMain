@@ -263,7 +263,8 @@ def empreinte(nom, T=None):
     perdus = np.unique(bat[mal & (bat > 0)])
     # un ruisseau (moins de 9 blocs de large) ne coupe pas une rue : elle passe dessus en remblai, comme sur une buse ; une vraie rivière, la mer, si
     gue = _resume()["route"][a] & nd.binary_dilation(eau, iterations=1) & ~nd.binary_dilation(nd.binary_opening(eau, iterations=4), iterations=2) & ~dur
-    G = F & ~nd.binary_dilation(np.isin(bat, perdus), iterations=2) & (~mal | gue)
+    pb = np.isin(bat, perdus)                                          # bâtiments non repris, entiers (sols dallés compris) ; la rue qui les longe reste
+    G = F & ~pb & ~(nd.binary_dilation(pb, iterations=2) & ~_resume()["route"][a] & (bat == 0)) & (~mal | gue)      # jamais une tranche d'un bâtiment voisin
     lab, nb = nd.label(F)
     village = _village(v)
     base = _resume()["base"][a]

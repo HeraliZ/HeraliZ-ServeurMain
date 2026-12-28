@@ -47,7 +47,7 @@ def points(nom):
     out.append(("haut", c[0] - r * 0.7, c[1] + r * 0.7, 30, lacet(0.7, -0.7), 30, sol(cz, cx)))
     # la rue : la plus longue ligne droite de chaussée près du milieu, vue d'un bout
     nb = [str(n).split("[")[0] for n in D["noms"]]
-    libre = lambda z, x: 0 <= z - z0 < A.shape[1] and 0 <= x - x0 < A.shape[2] and (A[int(base[z, x]) + 2 - bas:int(base[z, x]) + 4 - bas, z - z0, x - x0] == -1).all()  # noqa: E731
+    libre = lambda z, x: 0 <= z - z0 < A.shape[1] and 0 <= x - x0 < A.shape[2] and (A[int(base[z, x]) + 2 - bas:, z - z0, x - x0] == -1).all()  # noqa: E731     dehors : rien au-dessus (un couloir dallé n'est pas une rue)
     mieux = None
     zz, xx = np.nonzero(route[z0 + 2:z0 + A.shape[1] - 2, x0 + 2:x0 + A.shape[2] - 2])
     ordre = np.argsort(np.hypot(zz + z0 + 2 - cz, xx + x0 + 2 - cx))[:4000:7]
