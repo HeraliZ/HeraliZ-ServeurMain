@@ -1,4 +1,5 @@
-"""Bunker du Pic : base de recherche creusée dans un piton rocheux, au bord de la falaise.
+"""Bunker du Pic : base de recherche creusée dans un dôme de roche bas, à moitié pris dans sa colline (28/12 : le propriétaire ne veut plus de pic ni de falaise ;
+le piton de 44 blocs est devenu une bosse ronde de 30, « une sorte de sphère qui monte un peu, un peu plat, et qui redescend » ; villes/bunkers.py pose la colline autour).
 
 Façade sud (z grand) : l'aire bétonnée et l'écluse sous un surplomb. Côté ouest (x petit) : falaise à pic et baie vitrée de l'observatoire ; à la pose, `quarts=3`
 met l'entrée à l'est (le chemin arrive par là) et la baie au sud, au-dessus de la vallée.
@@ -28,7 +29,7 @@ ARCT, ME, BU = "d:porte_arctique", "b:metal_door", "b:door_bunker"
 
 
 @batiment("bunker_pic", "bunker", (96, 48, 102), niveau=6, zones=("bunker_pic",), cave=14, unique=True, variantes=1,
-          note="base de recherche dans un piton ; entrée au sud (carte) ; baie de l'observatoire à l'ouest : poser avec quarts=3 au bord de la falaise")
+          note="base de recherche dans un dôme de roche bas ; entrée au sud (carte) ; baie de l'observatoire à l'ouest : poser avec quarts=3 au bord de la falaise")
 def bunker_pic(v, alea, o):
     massif(v, alea)
     S = {}
@@ -92,17 +93,17 @@ def massif(v, alea):
     Y = np.maximum(y, 0)
     z, x = np.mgrid[0:v.p, 0:v.l].astype(np.float32)
     lim = lambda a, b: np.interp(Y, a, b)[:, None, None].astype(np.float32)  # noqa: E731
-    xo, xe = lim([0, 6, 14, 22, 30, 36, 44], [1.0, 1.5, 3.4, 4.5, 7, 13, 24]), lim([0, 6, 15, 19, 25, 31, 38, 44], [94.5, 94.5, 92, 83, 68, 56, 44, 34])
-    zn, zs = lim([0, 10, 16, 22, 30, 38, 44], [3, 3, 4.5, 11, 18, 25, 31]), lim([0, 8, 16, 22, 28, 36, 44], [74, 73, 70, 64, 58, 51, 43])
+    # un dôme : les mêmes parois jusqu'aux pièces du haut (plafonds à 23), puis une calotte ronde au lieu de la flèche (sommet à 30)
+    xo, xe = lim([0, 6, 14, 22, 27, 31], [1.0, 1.5, 3.4, 4.5, 6.5, 11]), lim([0, 6, 15, 19, 25, 28, 31], [94.5, 94.5, 92, 83, 70, 64, 58])
+    zn, zs = lim([0, 10, 16, 22, 27, 31], [3, 3, 4.5, 11, 16, 21]), lim([0, 8, 16, 22, 26, 31], [74, 73, 70, 64, 60, 56])
     p = 3.2
     r = (np.abs((x - (xo + xe) / 2) / ((xe - xo) / 2)) ** p + np.abs((z - (zn + zs) / 2) / ((zs - zn) / 2)) ** p) ** (1 / p)
     n = bruit3(alea, (H, v.p, v.l), (6, 11, 11)) * 0.042 + bruit3(alea, (H, v.p, v.l), (3, 4, 4)) * 0.018 + (np.sin(y * 1.05)[:, None, None] * 0.010).astype(np.float32)
     n[: v.cave] = 0
-    plein = r + n < 1
+    plein = r + n * (1 - np.clip((Y - 22) / 6, 0, 1)[:, None, None]).astype(np.float32) + (np.clip((Y - 22) / 8.6, 0, None) ** 3)[:, None, None].astype(np.float32) < 1
     yy = y[:, None, None].astype(np.float32)
     brosse = np.sqrt(((x - 48) / 27) ** 2 + ((yy - 14) / 7.5) ** 2 + ((z - 69) / 14) ** 2) + n * 2.2          # le surplomb
     plein |= (brosse < 1) & (yy >= 8)
-    plein &= ~((yy >= 24) & (n > 0.075))                                          # quelques brèches près de la cime
     # ne garder que ce qui touche le sol
     from scipy import ndimage as nd
     lab, k = nd.label(plein)
@@ -1155,7 +1156,7 @@ def aire(v, alea):
 
 
 def verdure(v, alea, arbres):
-    """Replats du piton : mousse, herbe et pins accrochés ; éboulis au pied."""
+    """Replats du dôme : mousse, herbe et pins accrochés ; éboulis au pied."""
     a = v.a[v.cave:]
     plein = a > 1
     # dessus de chaque colonne de roche

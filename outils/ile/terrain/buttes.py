@@ -5,12 +5,13 @@ deuxième passe, après terrain/collines.py. Les buttes gardées autour des lieu
 
 - L'observatoire et le château descendent avec leur plateau (PLATEAUX : bâtiment, parvis, esplanade ; hauteurs écrites baissées d'autant dans villes/observatoire.py,
   villes/chateau.py et plan.py). Le passage secret du château n'est plus posé : il descendait 40 blocs dans une falaise qui n'existe plus.
-- Ce qui n'a plus de raison de tenir l'ancien relief est lâché (LACHES et tout ce qui est bâti au-dessus de y 104 hors des deux bunkers) : gare haute du téléphérique
+- Ce qui n'a plus de raison de tenir l'ancien relief est lâché (tout ce qui est bâti au-dessus de y 104 hors des plateaux) : gare haute du téléphérique
   de Belcourt (la ville est reprise de l'ancienne carte), bouts de route perchés.
 - Le terrain libre est plafonné en douceur (PLAFOND), puis aucune pente ne dépasse PENTE : on ne fait que baisser, à partir des points bas (mer, rivières, lieux bâtis).
   Une côte peut garder une petite falaise (COTE blocs), une rive RIVE blocs.
 - Autour de ce qui est bâti, le sol ne descend jamais plus vite que JUPE : aucun mur de terre au pied d'une maison ou d'un plateau.
-- L'eau ne bouge pas. Le Bunker du Pic garde son piton et le Bunker des Bois sa colline : ce sont leurs bâtiments (le volume apporte la roche).
+- L'eau ne bouge pas. Le Bunker du Pic descend aussi : sa terrasse est ramenée à y 86, 21 blocs plus bas (TERRASSES ; pas plus : le lac voisin est à y 92) ; le piton du Pic
+  est devenu un dôme bas (batiments/bunker_pic.py, massif) : « jamais de vrai pic, des sortes de sphères qui montent un peu, un peu plat, et qui redescendent ».
 Comme collines.py : une seule fois (refusé la deuxième), la voie ferrée garde son tracé et ses hauteurs sont recalées, matières et forêt refaites là où la roche a fondu."""
 import sys
 from pathlib import Path
@@ -30,7 +31,9 @@ PENTE, JUPE = 0.42, 0.30                       # pente la plus forte d'une colli
 COTE, RIVE = 10.0, 5.0                         # petite falaise permise au bord de la mer, berge permise au bord d'une rivière
 # nom, boîte (x0, z0, x1, z1), hauteur du sol au-dessus de laquelle on est sur le plateau, blocs retirés
 PLATEAUX = (("observatoire", (-500, -690, -320, -510), 130, -38), ("chateau", (-1150, 1180, -1053, 1254), 123, -28))
-GARDES = ((289, -585, 170), (-341, 178, 170))  # Bunker du Pic, Bunker des Bois : tout ce qui est bâti là garde sa hauteur
+# nom, boîte où plus rien d'autre ne tient le relief, boîte de la terrasse, hauteur de la terrasse : tout ce qui y est bâti plus haut est ramené à ce niveau
+TERRASSES = (("bunker_pic", (150, -700, 450, -470), (230, -645, 356, -525), 86),)
+GARDES = ((-341, 178, 150),)                   # x, z, rayon : le Bunker des Bois garde sa cour et sa colline (elle ne monte que de 13 blocs)
 HAUT = 104                                     # ailleurs, rien de bâti ne tient le relief au-dessus
 SOMMET_AVANT = 125                             # garde-fou : après collines.py, le terrain monte à y 143
 f32 = np.float32
@@ -57,6 +60,9 @@ def buttes(T):
     for x, z, r in GARDES: garde |= np.hypot(xx - x, zz - z) < r
     for _, (x0, z0, x1, z1), y, d in PLATEAUX:
         b = (xx >= x0) & (xx <= x1) & (zz >= z0) & (zz <= z1); pl = b & tenu & (h0 >= y); desc[pl] = d; tenu &= ~b | pl
+    for _, (x0, z0, x1, z1), (a0, c0, a1, c1), y in TERRASSES:
+        b = (xx >= x0) & (xx <= x1) & (zz >= z0) & (zz <= z1); pl = tenu & (xx >= a0) & (xx <= a1) & (zz >= c0) & (zz <= c1) & (h0 > y)
+        desc[pl] = (y - h0)[pl]; tenu &= ~b | pl
     tenu &= garde | (desc != 0) | (h0 <= HAUT); tenu &= ~E
     Ha = np.where(tenu, hf + desc, f32(0)).astype(f32)
     # ---------------------------------------------------------------- au pas de P blocs : plafond, pentes, jupes

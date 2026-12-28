@@ -1,7 +1,9 @@
 """Souterrains de l'île : Bunker des Bois, Bunker du Pic, Mine de la Combe, abris et égouts : poses, chemins d'accès et points de vue pour le vrai jeu.
 
-Bois et Pic : `quarts=3`, entrée à l'est, où arrivent les chemins C1 et C3 ; hauteurs imposées (le sol de la cour et de l'aire est au niveau du plateau). Le volume apporte
-sa colline ou son piton (`v.notes["sol"] = "enterre"`). Au Pic, la baie de l'observatoire regarde au sud, au-dessus de la falaise."""
+Bois et Pic : `quarts=3`, entrée à l'est, où arrivent les chemins C1 et C3 ; hauteurs imposées (le sol de la cour et de l'aire). Le volume apporte
+sa colline ou son dôme (`v.notes["sol"] = "enterre"`). Au Pic, la baie de l'observatoire regarde au sud, vers le lac.
+28/12 (« jamais de vrai pic ») : le Pic est descendu de 21 blocs (terrain/buttes.py, TERRASSES : pas plus bas, le lac du sud est à y 92 et la gorge du nord à y 72-76) ;
+ce n'est plus un piton sur un plateau mais un dôme bas, pris sur trois côtés dans une colline douce (`_colline_du_pic`). Le Bois n'a pas bougé : sa colline ne monte que de 13 blocs."""
 
 VOIES = [
     {"classe": "chemin", "points": [[-273.45, 206.55], [-272.0, 199.0], [-270.0, 191.0], [-270.5, 184.0], [-275.5, 179.5]]},
@@ -9,7 +11,7 @@ VOIES = [
 
 POSES = [
     ["bunker_bois", 0, -427, 130, 3, {"y": 100}],
-    ["bunker_pic", 0, 242, -633, 3, {"y": 107}],
+    ["bunker_pic", 0, 242, -633, 3, {"y": 86}],
     ["mine_combe", 0, -1099, 96, 2, {"y": 95}],
     ["abri_collectif", 0, -224, 597, 2, {"y": 77}],
     ["abri_collectif", 0, 44, 654, 1, {"y": 73}],
@@ -42,19 +44,19 @@ VUES = [
     ["bois_commandement", -353.5, 86.62, 171.5, 40, -2],
     ["bois_bureau", -323.6, 92.62, 189.6, 60, 14],
     ["bois_refectoire", -323.7, 86.62, 211.4, 140, 8],
-    ["pic_aire", 341, 109.62, -584.5, 90, -6],
-    ["pic_ecluse", 316.5, 109.62, -584.5, 90, -4],
-    ["pic_caverne", 295.5, 109.62, -584.5, 90, -6],
-    ["pic_passerelle", 289, 141.62, -568.6, 153, 14],
-    ["pic_labo", 276.4, 109.62, -606.6, 125, 8],
-    ["pic_serveurs", 263.5, 109.62, -584.5, 90, 2],
-    ["pic_archives", 263, 141.62, -593.5, 95, 5],
-    ["pic_specimens", 269.5, 125.62, -570, 230, 6],
-    ["pic_salle_blanche", 295.4, 109.62, -612.6, 125, 10],
-    ["pic_controle", 288.6, 141.62, -616.4, 28, 8],
-    ["pic_observatoire", 281.5, 149.62, -561.5, 5, 4],
-    ["pic_armurerie", 306.4, 141.62, -577.4, 145, 8],
-    ["pic_directeur", 276.4, 141.62, -607.4, 142, 10],
+    ["pic_aire", 341, 88.62, -584.5, 90, -6],
+    ["pic_ecluse", 316.5, 88.62, -584.5, 90, -4],
+    ["pic_caverne", 295.5, 88.62, -584.5, 90, -6],
+    ["pic_passerelle", 289, 120.62, -568.6, 153, 14],
+    ["pic_labo", 276.4, 88.62, -606.6, 125, 8],
+    ["pic_serveurs", 263.5, 88.62, -584.5, 90, 2],
+    ["pic_archives", 263, 120.62, -593.5, 95, 5],
+    ["pic_specimens", 269.5, 104.62, -570, 230, 6],
+    ["pic_salle_blanche", 295.4, 88.62, -612.6, 125, 10],
+    ["pic_controle", 288.6, 120.62, -616.4, 28, 8],
+    ["pic_observatoire", 281.5, 128.62, -561.5, 5, 4],
+    ["pic_armurerie", 306.4, 120.62, -577.4, 145, 8],
+    ["pic_directeur", 276.4, 120.62, -607.4, 142, 10],
     ["abri_collectif_kiosque", -206, 79.62, 591, 340, 2],
     ["abri_collectif_salle", -194.4, 72.62, 624.6, 135, 11],
     ["abri_collectif_reserve", -187.4, 72.62, 626.6, 150, 10],
@@ -79,7 +81,7 @@ VUES = [
     ["mine_cristaux", -1014.4, 75.62, 143.6, 165, 9],
     ["mine_triage", -1033.5, 103.62, 141.5, 160, 4],
     ["mine_machine", -1044.5, 97.62, 183.5, 55, -6],
-    ["pic_falaise", 285, 150, -474, 180, 2],
+    ["pic_falaise", 285, 129, -474, 180, 2],
     ["bois_colline", -250, "+34", 250, 140, 24],
 ]
 
@@ -126,48 +128,52 @@ def _rampe_du_carreau(T, w, p, v, neuf, s, cible, voie):
     return np.where(ici, axe * (1 - t) + neuf * t, neuf), ici
 
 
-def _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie):
-    """Le piton ne sort plus d'une pelouse : éboulis et ressauts de roche sur trois côtés, et au sud la falaise commence à son pied, en gradins."""
+def _colline_du_pic(T, w, p, v, neuf, cible, dist, F, voie):
+    """Le dôme ne sort ni d'une pelouse ni d'une falaise : sur trois côtés, une colline douce monte contre sa roche et n'en laisse dépasser que la calotte.
+    Rien devant l'entrée, l'aire ni la bouche de secours ; moins haut au sud, sous la baie de l'observatoire ; jamais de berge raide au-dessus de la gorge ou du lac."""
     import numpy as np
     from scipy import ndimage as nd
     import blocs as B
     import matieres as MA
     D = 2048
+    HAUT, SOUS_LA_BAIE, LONG, PENTE = 17.0, 12.0, 54.0, 0.40
     zz, xx = np.mgrid[w[0], w[1]]
     g = np.random.default_rng(31)
-
-    def bruit(t):
-        b = nd.gaussian_filter(g.random(F.shape), t)
-        return (b - b.min()) / (np.ptp(b) + 1e-6)
-    n1, n2, n3 = bruit(7), bruit(3.2), bruit(11)
+    n = nd.gaussian_filter(g.random(F.shape), 6)
+    n = (n - n.min()) / (np.ptp(n) + 1e-6)
     aire = np.zeros(F.shape, bool)
-    q = v.a[v.cave] == B.ID("d:beton_piste")
     x0, z0 = p["x"] + D - xx[0, 0], p["z"] + D - zz[0, 0]
-    aire[z0:z0 + p["p"], x0:x0 + p["l"]] = q
+    aire[z0:z0 + p["p"], x0:x0 + p["l"]] = v.a[v.cave] == B.ID("d:beton_piste")
     e = v.notes.get("sortie_secours", {}).get("p", [79, 4, 70])                  # bouche de secours : repère d'avant rotation (quarts = 3)
     sx, sz = p["x"] + D + e[2], p["z"] + D + p["p"] - 1 - e[0]
-    poids = np.clip((nd.distance_transform_edt(~aire) - 4) / 9, 0, 1) * np.clip((np.hypot(xx - sx, zz - sz) - 4) / 6, 0, 1)
+    poids = np.clip((nd.distance_transform_edt(~aire) - 10) / 30, 0, 1) * np.clip((np.hypot(xx - sx, zz - sz) - 6) / 26, 0, 1)
     if voie.any():
-        poids = poids * np.clip((nd.distance_transform_edt(~voie) - 3) / 6, 0, 1)
-    # éboulis : talus de 3 à 8 de haut au pied des parois, des langues de 8 à 22 de long
-    n4 = bruit(4.5)
-    haut, large = 0.5 + 9.5 * n1 ** 1.5, 3 + 24 * np.clip(n3 * 1.5 - 0.35, 0, 1) + 7 * n4
-    talus = haut * np.clip(1 - dist / large, 0, 1) ** 1.35 * poids
-    gradin = np.where(n2 > 0.56, np.ceil(talus / 2.0) * 2.0, talus)              # ressauts : bancs de roche de deux blocs
-    neuf = np.where(~F, neuf + gradin, neuf)                                      # posé SUR la pente : aucune marche là où l'éboulis s'arrête
-    # au sud, la pente part du pied même du piton
-    bas = p["z"] + D + p["p"]
-    sud = np.clip((zz - (bas - 9)) / 9, 0, 1) * np.clip((xx - (p["x"] + D - 26)) / 16, 0, 1) * np.clip((p["x"] + D + p["l"] + 10 - xx) / 16, 0, 1) * np.clip((nd.distance_transform_edt(~aire) - 5) / 8, 0, 1)
-    chute = sud * (1.0 + 0.62 * np.maximum(0, dist - 1)) * (0.55 + 0.9 * n1)
-    chute = np.where(n2 > 0.45, np.floor(chute / 3.0) * 3.0, chute)
-    neuf = np.where(~F & (dist < 34) & (sud > 0), np.minimum(neuf, cible - chute + gradin * (1 - sud)), neuf)
-    # matières, par nappes : pierrier au pied, roche nue sur les bancs et au sud, herbe ailleurs
-    m = T["mat"][w].copy()
-    libre = ~F & ~voie & ~aire & (T["eau"][w] < -90)
-    roc = libre & ((gradin > 0.5) & (n2 > 0.56) | (sud > 0.35) & (dist < 34) & (n3 > 0.30))
-    pierrier = libre & (gradin > 0.5) & ~roc & (n4 > 0.5) & (dist < 1 + large * 0.7)
-    m[pierrier] = MA.GALETS
-    m[roc] = np.where(n3 > 0.62, MA.ROCHE_BRUNE, MA.FALAISE)[roc] if hasattr(MA, "ROCHE_BRUNE") else MA.FALAISE
+        poids = poids * np.clip((nd.distance_transform_edt(~voie) - 4) / 14, 0, 1)
+    poids = poids * poids * (3 - 2 * poids)
+    sud = np.clip((zz - (p["z"] + D + p["p"] - 12)) / 12, 0, 1)
+    haut = (HAUT - (HAUT - SOUS_LA_BAIE) * sud) * (0.86 + 0.28 * n)
+    # la colline se pose sur le sol qu'elle trouve : là où il est bien plus bas que la cour (côté gorge), elle s'efface, sinon elle ferait un mur
+    doux = nd.gaussian_filter(np.where(F, cible, neuf).astype(np.float32), 30)
+    haut = haut * np.clip(1 - (cible - doux) / 10.0, 0, 1)
+    bosse = np.maximum(neuf, np.minimum(neuf, cible) + haut * poids * np.clip(1 - dist / LONG, 0, 1) ** 1.25)
+    E = T["eau"][w] > -90
+    if E.any():                                                                  # au-dessus de l'eau, la colline ne monte jamais plus vite que PENTE
+        de, (iz, ix) = nd.distance_transform_edt(~E, return_indices=True)
+        bosse = np.minimum(bosse, T["eau"][w][iz, ix] + 2.0 + PENTE * de)
+    colline = ~F & ~E & (bosse > neuf + 0.06)
+    neuf = np.where(colline, bosse, neuf)
+    lac = E & (T["eau"][w] > cible - 2)                                          # le lac du sud est plus haut que la cour : plus de fosse sèche entre lui et le bunker
+    if lac.any():
+        dl, (iz, ix) = nd.distance_transform_edt(~lac, return_indices=True)
+        rive = T["eau"][w][iz, ix] + 1.0
+        k = np.clip((60 - dl) / 15, 0, 1) * np.clip((nd.distance_transform_edt(~aire) - 6) / 10, 0, 1)
+        fosse = ~F & ~E & (neuf < rive) & (k > 0)
+        neuf = np.where(fosse, neuf + (rive - neuf) * k, neuf)
+        colline |= fosse & (k > 0.5)
+    m = T["mat"][w].copy()                                                       # la roche du dôme affleure au contact, en dalles ; le reste est de l'herbe
+    dalle = colline & ~voie & (dist < 2.5 + 5 * n) & (n > 0.52)
+    m[colline & ~voie] = MA.HERBE
+    m[dalle] = MA.ROCHE
     T["mat"][w] = m
     return neuf
 
@@ -226,7 +232,7 @@ def amenager(T, poses):
                 neuf = np.where(voie, np.maximum(neuf, rampe), np.where(libre & ~F, np.maximum(neuf, s + leve * k * k * (3 - 2 * k)), neuf))
                 fait = voie
         if p["nom"] == "bunker_pic":
-            neuf = _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie)
+            neuf = _colline_du_pic(T, w, p, v, neuf, cible, dist, F, voie)
             libre = libre | (np.isin(occ, (0, 3, 8, 9)) & ~F)
         if p["nom"] == "mine_combe":
             neuf, rampe = _rampe_du_carreau(T, w, p, v, neuf, s, cible, voie)
