@@ -375,10 +375,11 @@ def cerf():
         t = nu(8., 12., .5)
         bois(t)
         im = fin(t)
-        if s > 0:
+        if s < 0:                                                               # le pied du bois (bas de l'image, côté x petit) va du côté du crâne, jamais dehors
             im[AVANT] = im[AVANT][:, ::-1].copy()
         im[ARRIERE] = im[AVANT][:, ::-1].copy()
-        B.append(Bt("atete", s * 4.4 - 4., -th * .62 - 11.6, tl * .22 - 1.7, t.w, t.h, t.d, im, AVANT | ARRIERE, r=(-.25, s * -.75, s * .12), piv=(s * 1.2, -th * .62 + .2, tl * .22 - 1.4), nom="bois"))
+        # le pied est au pivot, enfoncé d'un demi-point dans le crâne : quelle que soit l'inclinaison, le bois tient à la tête
+        B.append(Bt("atete", s * 4.4 - 4., -th * .62 - 11.1, tl * .22 - 1.7, t.w, t.h, t.d, im, AVANT | ARRIERE, r=(-.25, s * -.55, s * .16), piv=(s * 1.02, -th * .62 + .5, tl * .22 - 1.45), nom="bois"))
     return B, P
 
 
