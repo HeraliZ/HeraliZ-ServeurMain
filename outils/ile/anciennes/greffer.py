@@ -818,7 +818,7 @@ def _candidats(zo, nom, T, prises, L, pas=8):
 def caler(noms=(), voir=0):
     """Place de chaque ville sur la nouvelle île. On cale le CŒUR de la ville (son plus gros morceau) : le moins de terre à déplacer, le moins possible de bâtiments
     perdus (ceux qui tomberaient dans l'eau, sur la voie ferrée, une gare, un lieu spécial ou chez une voisine ne sont pas repris), aucune rue coupée par la voie
-    ferrée, et le plus près possible du centre de sa zone. Les morceaux à l'écart (faubourgs) suivent ; ceux qui tombent mal ne sont pas repris (empreinte).
+    ferrée, aucun côté qui dépasse du terrain de plus de 6 blocs (ni butte ni trou : règle du 28/12), pas de rivière au milieu, et le plus près possible du centre de sa zone. Les morceaux à l'écart (faubourgs) suivent ; ceux qui tombent mal ne sont pas repris (empreinte).
     `voir` : montre aussi les meilleures autres places. Dans boites.json : "large" (jusqu'où chercher, 200 blocs), "vers" ([x, z] à viser au lieu du centre de la
     zone), "fixe" ([dx, dz] : place imposée, seul dy est calculé)."""
     T = dict(np.load(ILE / "terrain" / "terrain.npz"))

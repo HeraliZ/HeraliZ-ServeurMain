@@ -28,8 +28,6 @@ jobs:
     env:
       PYTHONIOENCODING: utf-8
       NUMBA_NUM_THREADS: "4"
-      # villes de l'ancienne carte : aucune tant que leur calage n'est pas fini (retirer cette ligne pour les poser toutes ; « a,b » : seulement celles-là)
-      HZ_GREFFES: ""
     steps:
       - uses: actions/checkout@v4
         with:

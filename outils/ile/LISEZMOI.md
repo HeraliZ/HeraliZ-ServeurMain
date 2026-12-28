@@ -135,8 +135,8 @@ terrain : `anciennes/` (`lire.py` lit l'ancienne carte, `greffer.py` fait tout l
   voisine n'est pas repris) ; l'ancienne voie ferrée et ses gares ne viennent pas ; les anciens arbres en blocs de feuilles sont remplacés par des arbres modelés au même pied
   (les haies basses restent) ; le sol sous la ville prend ses anciennes hauteurs (+ `dy`), fondu autour à 0,3 bloc par bloc au plus (ni butte ni marche) ; une ville verte
   posée dans le froid reçoit une couche de neige, une ville de neige posée au chaud la perd.
-- **Changer la place d'une ville** : `python anciennes/greffer.py caler [ville…]` cherche la meilleure place (peu de terre à bouger, peu de bâtiments perdus, pas de rivière
-  au milieu, près de sa zone du plan) et écrit `villes.json` (dx, dz, dy). Dans `boites.json` : `"large"` (jusqu'où chercher), `"vers": [x, z]` (viser ailleurs que le centre
+- **Changer la place d'une ville** : `python anciennes/greffer.py caler [ville…]` cherche la meilleure place (peu de terre à bouger, aucun côté qui dépasse du terrain de plus de 6 blocs : ni butte
+  ni trou, peu de bâtiments perdus, pas de rivière au milieu, près de sa zone du plan) et écrit `villes.json` (dx, dz, dy). Dans `boites.json` : `"large"` (jusqu'où chercher), `"vers": [x, z]` (viser ailleurs que le centre
   du plan), `"fixe": [dx, dz]` (place imposée). Sans nom, tout est recalé, les grandes villes d'abord : à refaire après tout changement du terrain ou du réseau de routes.
 - **Refaire ensuite** : `assembler.py plan`, `jeu.py`, puis `python anciennes/vues.py photos` (script des photos du vrai jeu, `outils/capture/scripts/ci_villes_anciennes.json`)
   et `python anciennes/vues.py planches [ville]` (une planche par ville, `maquettes/villes_anciennes_28dec/`). Après `assembler.py regions` :
