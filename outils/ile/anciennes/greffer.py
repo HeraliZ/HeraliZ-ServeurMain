@@ -806,10 +806,12 @@ def _candidats(zo, nom, T, prises, L, pas=8):
             ec = (hh[n] - base)[bon]
             dy = int(np.round(np.median(ec)))
             terre = float(np.abs(ec - dy).mean())
-            au_bord = float(np.abs((hh[n] - base)[bord & bon] - dy).mean()) if (bord & bon).any() else terre
+            eb = np.abs((hh[n] - base)[bord & bon] - dy) if (bord & bon).any() else np.array([terre])
+            au_bord = float(eb.mean())
+            pire = float(np.percentile(eb, 95))                        # le côté où la ville dépasse le plus du terrain : au-delà de 6 blocs, c'est une butte ou un trou
             coupe = int((rue & rail[n]).sum())
-            cout = terre + 1.0 * au_bord + 45 * perdu + 150 * float((dedans & ~sec).sum()) / nC      # une rivière ne traverse pas la ville (le bord de mer, lui, ne coûte que ce qu'il fait perdre) + 0.02 * coupe + 0.012 * float(np.hypot(ex, ez))
-            out.append((cout, vx - cx + ex, vz - cz + ez, dy, terre, au_bord, perdu, coupe, float(np.hypot(ex, ez))))
+            cout = terre + 1.0 * au_bord + 0.8 * max(0.0, pire - 6) + 45 * perdu + 150 * float((dedans & ~sec).sum()) / nC      # une rivière ne traverse pas la ville (le bord de mer, lui, ne coûte que ce qu'il fait perdre) + 0.02 * coupe + 0.012 * float(np.hypot(ex, ez))
+            out.append((cout, vx - cx + ex, vz - cz + ez, dy, terre, au_bord, perdu, coupe, float(np.hypot(ex, ez)), pire))
     return sorted(out)
 
 
@@ -838,8 +840,8 @@ def caler(noms=(), voir=0):
             print("%-16s : aucune place, la ville n'est pas posée" % nom)
             VILLES.pop(nom, None)
             continue
-        dit = lambda o: "place (%+5d, %+5d) dy %+3d : %4.1f blocs de terre en moyenne (%4.1f au bord), %4.1f %% de la ville perdu, %3d cases de rue sur la voie ferrée, à %3d blocs du centre visé" \
-            % (o[1], o[2], o[3], o[4], o[5], 100 * o[6], o[7], o[8])  # noqa: E731
+        dit = lambda o: "place (%+5d, %+5d) dy %+3d : %4.1f blocs de terre en moyenne (%4.1f au bord, %4.1f au pire côté), %4.1f %% de la ville perdu, à %3d blocs du centre visé" \
+            % (o[1], o[2], o[3], o[4], o[5], o[9], 100 * o[6], o[8])  # noqa: E731
         o = l[0]
         VILLES[nom] = {k: w for k, w in zo.items() if k in ("boite", "ancienne", "lieu")} | {"dx": int(o[1]), "dz": int(o[2]), "dy": int(o[3])}
         prises[_fenetre(VILLES[nom])[1]] |= nd.binary_dilation(empreinte0(dict(VILLES[nom], zone=nom))[0], iterations=40)

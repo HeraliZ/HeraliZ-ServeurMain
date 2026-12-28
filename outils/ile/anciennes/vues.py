@@ -126,7 +126,7 @@ def photos():
         for nom, x, z, h, la, ta, y in l:
             y0 = (y if y is not None else 90) + h + 6
             e += [{"console": "execute in minecraft:overworld run tp @j %.1f %.2f %.1f %d %d" % (x, y0, z, la, ta)}, {"attendre": 150},
-                  {"console": "execute in minecraft:overworld positioned %.1f 0 %.1f positioned over motion_blocking_no_leaves run tp @j ~ ~%.2f ~ %d %d" % (x, z, h, la, ta)},
+                  {"console": "execute in minecraft:overworld positioned %.1f 0 %.1f positioned over motion_blocking_no_leaves run tp @j ~ ~%.2f ~ %d %d" % (x, z, h if h >= 10 else 0.1, la, ta)},      # à pied : les pieds sur le sol
                   {"attendre": 20}, {"regard": [la, ta]}, {"attendre": 14}, {"capture": nom if ville == "raccords" else "%s_%s" % (ville, nom)}]
             n += 1
     d = {"_lisez_moi": ["Villes et villages repris de l'ancienne carte (28/12), posés sur la nouvelle île : pour chacun une vue haute de biais, une rue et une entrée de",
