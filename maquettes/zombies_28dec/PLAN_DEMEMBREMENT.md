@@ -4,8 +4,17 @@ Images : `planches/demembrement_v2.jpg` (le principe), `planches/zombies_par_zon
 `planches/animaux_zombies.jpg` (9 bêtes). Premières planches, toujours valables : `planche_zombies_v2.jpg`, `gros_plans.jpg`,
 `planche_demembrement.jpg`.
 
-Rien n'est fait dans le jeu : ce sont des images de programme et des règles à valider. Tous les nombres seront réglables sans
-nouvelle version.
+**Où on en est (28/12 au soir).** Ce plan a été suivi sur la branche de travail ; rien n'a encore été essayé par un joueur, et rien
+n'est en ligne.
+- Zombies : les 28 tenues et le démembrement précis sont écrits (`fr.heralisz.utils.zombies`, `docs/GUIDE.md` section 13, « Famille du
+  28/12 »). Retour à l'ancien : `zombies_nouveaux = false`.
+- Animaux : les 9 bêtes sont de vraies entités du jeu (`heralisz_utils:animal_zombie`), avec leur marche, leur caractère, leur
+  apparition par lieu, leur butin et leur démembrement **de la tête et des quatre pattes** (`docs/GUIDE.md` section 13, « Animaux
+  sauvages zombies »). Images des modèles du jeu : `planches/animaux_du_jeu.jpg`, `animaux_du_jeu_blessures.jpg`,
+  `animaux_du_jeu_gestes.jpg`. Retour en arrière : `"actif": false` dans `serveur/config/heraliz_zombies/animaux.json`.
+
+Les règles ci-dessous restent la référence ; la partie technique plus bas a été écrite avant le code, et dit donc encore « proposé »
+et « rien n'existe » : ce qui est vrai aujourd'hui est dans le guide. Tous les nombres sont réglables sans nouvelle version.
 
 ## Le principe
 
@@ -69,8 +78,11 @@ que mordre, de tout près.
 - Hache, machette, batte : pas de démembrement au début (elles ne disent pas quelle partie est touchée).
 - Le costaud (60 points de vie) : deux fois plus de balles à chaque étape.
 
-**Animaux.** Même idée, en plus simple : 8 morceaux (tête, cou, avant du corps, arrière du corps, quatre pattes). Une patte
-partie : la bête boite ; deux : elle se traîne.
+**Animaux.** Même idée, en plus simple. Prévu : 8 morceaux (tête, cou, avant du corps, arrière du corps, quatre pattes). **Fait
+dans le jeu : 5 morceaux, la tête et les quatre pattes**, trois états (intact, os à nu, parti) ; le cou et le tronc prennent les
+dégâts sans blessure dessinée (leurs côtes à vif sont déjà sur le modèle). Une patte à l'os ou partie : la bête boite ; deux
+parties : elle se traîne. Crâne à nu à la première balle ; le coup qui tue par la tête l'emporte, et la bête tombe tout de suite
+(pas de « marche sans tête » pour les animaux). Une balle dans une patte enlève un tiers de la vie d'une balle au corps.
 
 ## Cinq questions
 
@@ -80,6 +92,9 @@ partie : la bête boite ; deux : elle se traîne.
 4. Un bras ou un casque tombé : il **disparaît en 2 secondes** (proposé, le plus léger) ou il reste par terre 10 secondes ?
 5. Les animaux zombies : ils **attaquent** comme les zombies (proposé pour le chien, le loup et le sanglier) ou ils errent
    seulement et ne mordent que si on s'approche (proposé pour chèvre, mouton, bouc, gazelle, cerf, vache) ?
+   Choix pris le 28/12 (réglable par espèce dans `animaux.json`) : chien, loup, sanglier attaquent en meute ; cerf, bouc, vache
+   chargent seulement si on vient à moins de 6 blocs ou si on les blesse ; chèvre, mouton, gazelle errent, s'écartent, et ne
+   mordent que le joueur collé à eux.
 
 ## Partie technique (lue dans le code le 28/12 ; rien n'est écrit ni essayé en jeu)
 
@@ -151,8 +166,9 @@ mâchoire à part, 78 faces.
 - Zones : `ZonesZombies` connaît 5 types (police, militaire, danger, village, calme) et n'impose une tenue que pour police et
   militaire. Il faut de nouveaux types (côte, désert, radioactive, prison, gardiens, forêt, hôpital, ateliers), chacun avec sa
   liste de tenues, dans un fichier rechargeable plutôt que dans le code. La commande `/zombies zone ajouter` ne change pas.
-- Animaux : ce sont de nouvelles entités (leur identifiant sera figé le jour où elles sont posées en jeu), avec leur propre
-  boîte de collision et leur propre comportement. Rien n'existe encore : ni déplacement, ni attaque, ni butin.
+- Animaux : une nouvelle entité, `heralisz_utils:animal_zombie` (identifiant figé dès qu'elle sera en ligne), une espèce par
+  animal, avec sa boîte de collision et son comportement. Écrit le 28/12 : déplacement, attaque, apparition par lieu, butin,
+  démembrement de la tête et des pattes. Jamais essayé en jeu.
 
 ### À mesurer dans le vrai jeu avant toute mise en ligne
 

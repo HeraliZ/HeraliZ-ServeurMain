@@ -77,6 +77,7 @@ public final class ZombiesSurvieClient {
     @SubscribeEvent
     public static void rendus(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ZombiesSurvie.ZOMBIE.get(), RenduZombies28::new);
+        e.registerEntityRenderer(ZombiesSurvie.ANIMAL.get(), RenduAnimaux::new);       // animaux zombies (28/12)
     }
 
     /** Durée du fondu d'un zombie que le serveur vient d'annoncer, en ticks (réglage {@code zombies_fondu}). */

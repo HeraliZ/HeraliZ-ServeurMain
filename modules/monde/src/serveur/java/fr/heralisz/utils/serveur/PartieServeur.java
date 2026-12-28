@@ -33,6 +33,7 @@ public final class PartieServeur implements Partie {
         Train.VOYAGEUR_USINE.serveur(VoyageurServeur::new);
         fr.heralisz.utils.spawn.Depart.BORNE_USINE.serveur(fr.heralisz.utils.spawn.BorneDepartServeur::new);
         fr.heralisz.utils.zombies.ZombiesSurvie.ZOMBIE_USINE.serveur(fr.heralisz.utils.zombies.ZombieSurvieServeur::new);   // sa navigation
+        fr.heralisz.utils.zombies.ZombiesSurvie.ANIMAL_USINE.serveur(fr.heralisz.utils.zombies.animaux.AnimalZombieServeur::new);   // animaux zombies : caractère, sommeil
         // logique serveur (à l'origine : CineReseau.init puis Train.init, dans le constructeur @Mod)
         CineReseauServeur.init();
         fr.heralisz.utils.spawn.DepartServeur.init();               // borne de départ, monde du spawn, /depart

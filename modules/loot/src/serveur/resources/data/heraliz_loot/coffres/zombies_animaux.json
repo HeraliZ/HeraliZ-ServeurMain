@@ -1,0 +1,45 @@
+{
+ "_note": "Écrit par outils/loot_zombies.py (jamais à la main). Un tirage par zombie compté ; minecraft:air = rien.",
+ "emplacements": [
+  1,
+  1
+ ],
+ "objets": [
+  {
+   "item": "minecraft:air",
+   "nombre": [
+    1,
+    1
+   ],
+   "poids": 200000,
+   "_cat": "rien"
+  },
+  {
+   "item": "minecraft:rotten_flesh",
+   "nombre": [
+    1,
+    2
+   ],
+   "poids": 450000,
+   "_pour_100": 45.0
+  },
+  {
+   "item": "minecraft:bone",
+   "nombre": [
+    1,
+    2
+   ],
+   "poids": 250000,
+   "_pour_100": 25.0
+  },
+  {
+   "item": "minecraft:leather",
+   "nombre": [
+    1,
+    1
+   ],
+   "poids": 100000,
+   "_pour_100": 10.0
+  }
+ ]
+}

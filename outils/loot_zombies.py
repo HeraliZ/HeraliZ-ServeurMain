@@ -1,7 +1,7 @@
 """Butin des zombies de la survie (26/10, demande du propriétaire) : tables, fragments et règles anti-farm.
 
 Écrit, jamais à la main :
-- modules/loot/src/serveur/resources/data/heraliz_loot/coffres/zombies.json et zombies_militaire.json (copie dans
+- modules/loot/src/serveur/resources/data/heraliz_loot/coffres/zombies.json, zombies_militaire.json et zombies_animaux.json (copie dans
   serveur/config/heraliz_loot/coffres/) : même format et même moteur que les conteneurs (TablesCoffres de HeraliZ Loot) ;
   UN tirage par zombie (la case « rien » est l'entrée minecraft:air) ;
 - serveur/config/heraliz_loot/zombies.json : règles lues par le serveur (fr.heraliz.loot.ButinZombies) : quels zombies,
@@ -147,14 +147,23 @@ TABLES = {
         "kits": (0.60, [("heraliz_usure:kit_fortune", None, [1, 1], 3), ("heraliz_usure:kit_standard", None, [1, 1], 1)]),
         "armes": (0.30, ARMES_MILITAIRES),
     }),
+    # animaux sauvages zombies (28/12 : chèvre, bouc, mouton, gazelle, cerf, chien, loup, sanglier, vache) : rien de nouveau, trois objets de
+    # Minecraft sans valeur à la revente (viande avariée, os, cuir) ; une bête n'a ni montre ni cartouches sur elle
+    "zombies_animaux": lignes({
+        "viande": (45.0, [("minecraft:rotten_flesh", None, [1, 2], 1)]),
+        "os": (25.0, [("minecraft:bone", None, [1, 2], 1)]),
+        "cuir": (10.0, [("minecraft:leather", None, [1, 1], 1)]),
+    }),
 }
+# espèces d'animaux zombies (fr.heralisz.utils.zombies.animaux.Espece) : leur « tenue » pour le butin et les quêtes
+ANIMAUX = ["CHEVRE", "BOUC", "MOUTON", "GAZELLE", "CERF", "CHIEN", "LOUP", "SANGLIER", "VACHE"]
 
 # Échelle des tables (26/10, recalage après l'enrichissement des conteneurs du 26/10 : quantités comptées pour tout objet,
 # plus de matériaux et de munitions) : (facteur sur le nombre d'objets pour 100 zombies, facteur sur les quantités des
 # composants, objets de récupération, matériaux et munitions). Recalé pour tenir RAPPORT_VISE (net, munitions déduites)
 # chez les zombies ordinaires ; les militaires restent un peu meilleurs (« légère différenciation »), sans suivre les
 # conteneurs T5-T6 de leurs zones (ce sont eux, la vraie raison d'y aller).
-ECHELLE = {"zombies": (1.6, 3.8), "zombies_militaire": (1.3, 3.5)}
+ECHELLE = {"zombies": (1.6, 3.8), "zombies_militaire": (1.3, 3.5), "zombies_animaux": (1.0, 1.0)}
 
 
 RECUP = {c for liste in VENTE.values() for c in liste if c not in ("plastique", "planche")}
@@ -202,10 +211,10 @@ ANTI_FARM = {
              "moins de distance_max blocs ; hors de la carte. Puis, par joueur : au-delà de kills_heure_plein zombies "
              "comptés dans l'heure (moyenne glissante), les chances baissent jusqu'à chance_min à kills_heure_zero ; "
              "même chose par carré de case_blocs blocs (kills_case_plein, kills_case_zero, mémoire case_minutes).",
-    "entites": ["heralisz_utils:zombie_survie"],
+    "entites": ["heralisz_utils:zombie_survie", "heralisz_utils:animal_zombie"],
     "origines": ["heraliz_peuple", "heraliz_naturel"],
     "exclus": ["heraliz_assaut", "heraliz_banc_zombie", "heraliz_bot"],
-    "tables": {"MILITAIRE": "zombies_militaire", "*": "zombies"},
+    "tables": {"MILITAIRE": "zombies_militaire", **{a: "zombies_animaux" for a in ANIMAUX}, "*": "zombies"},
     "part_joueur_min": 0.5,
     "distance_max": 96,
     "kills_heure_plein": 100,

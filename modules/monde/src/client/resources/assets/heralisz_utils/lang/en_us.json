@@ -452,5 +452,20 @@
   "heralisz_utils.lumiere.oui": "on",
   "heralisz_utils.lumiere.non": "off",
   "heralisz_utils.zombies.cmd.stats.plus_long": "Longest single path calculation: %s; neighbours' paths that could not be joined: %s",
-  "heralisz_utils.zombies.cmd.stats.rodeur": "Prowlers: %s sent, %s on their way, %s arrived, %s spotted someone, %s gave up; nobody could come: %s; target taken without seeing it: %s"
+  "heralisz_utils.zombies.cmd.stats.rodeur": "Prowlers: %s sent, %s on their way, %s arrived, %s spotted someone, %s gave up; nobody could come: %s; target taken without seeing it: %s",
+  "entity.heralisz_utils.animal_zombie": "Zombie animal",
+  "entity.heralisz_utils.animal_zombie.chevre": "Zombie goat",
+  "entity.heralisz_utils.animal_zombie.bouc": "Zombie billy goat",
+  "entity.heralisz_utils.animal_zombie.mouton": "Zombie sheep",
+  "entity.heralisz_utils.animal_zombie.gazelle": "Zombie gazelle",
+  "entity.heralisz_utils.animal_zombie.cerf": "Zombie stag",
+  "entity.heralisz_utils.animal_zombie.chien": "Zombie dog",
+  "entity.heralisz_utils.animal_zombie.loup": "Zombie wolf",
+  "entity.heralisz_utils.animal_zombie.sanglier": "Zombie boar",
+  "entity.heralisz_utils.animal_zombie.vache": "Zombie cow",
+  "heralisz_utils.zombies.cmd.stats.animaux": "Zombie animals: %s on the map (population); %s spawned and %s removed since startup",
+  "heralisz_utils.zombies.cmd.stats.animaux_coupes": "Zombie animals: off (actif = false in config/heraliz_zombies/animaux.json); %s still on the map",
+  "heralisz_utils.zombies.cmd.animal.ok": "%s zombie animal(s): %s.",
+  "heralisz_utils.zombies.cmd.animal.aucun": "No zombie animal in the selection.",
+  "heralisz_utils.zombies.cmd.animal.corps": "%s zombie animal(s): body changed."
 }
