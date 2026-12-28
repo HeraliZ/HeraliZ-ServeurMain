@@ -1,3 +1,22 @@
 {
- "parent": "heralisz_utils:block/moulin_corps_use_2"
+ "parent": "heralisz_utils:block/moulin_corps_use_2",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -0.95,
+    -0.55
+   ],
+   "scale": [
+    0.2503,
+    0.2503,
+    0.2503
+   ]
+  }
+ }
 }

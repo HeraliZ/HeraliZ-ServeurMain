@@ -1,3 +1,22 @@
 {
- "parent": "heralisz_utils:block/generateur"
+ "parent": "heralisz_utils:block/generateur",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -1.08,
+    -0.62
+   ],
+   "scale": [
+    0.312,
+    0.312,
+    0.312
+   ]
+  }
+ }
 }

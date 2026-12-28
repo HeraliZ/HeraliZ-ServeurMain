@@ -1,12 +1,16 @@
 package fr.heralisz.utils.client;
 
 import fr.heralisz.utils.HeraliszUtils;
+import java.lang.reflect.Field;
 import java.util.Set;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -39,6 +43,7 @@ public final class OngletMeubles {
             tries = -1;
             ResourceLocation id = t == null ? null : BuiltInRegistries.CREATIVE_MODE_TAB.getKey(t);
             notre = id != null && "cfm".equals(id.getNamespace());
+            if (notre) icones(s);
         }
         CreativeModeInventoryScreen.ItemPickerMenu menu = s.getMenu();
         if (!notre || menu.items.size() == tries) return;
@@ -48,6 +53,23 @@ public final class OngletMeubles {
             menu.scrollTo(0f);
         }
         tries = menu.items.size();
+    }
+
+    /** Boutons des filtres dont l'icône est un meuble sans image (la fontaine des extérieurs) : un meuble gardé à la place. */
+    private static void icones(CreativeModeInventoryScreen s) {
+        Set<String> gardes = HeraliszUtils.meublesGardes();
+        Item autre = ForgeRegistries.ITEMS.getValue(new ResourceLocation("cfm", "halloween_scarecrow"));
+        if (gardes.isEmpty() || autre == null || autre == Items.AIR) return;
+        for (GuiEventListener b : s.children()) {
+            if (!b.getClass().getName().equals("com.mrcrayfish.furniture.client.gui.widget.button.TagButton")) continue;
+            try {
+                Field f = b.getClass().getDeclaredField("stack");
+                f.setAccessible(true);
+                if (inutile((ItemStack) f.get(b), gardes)) f.set(b, new ItemStack(autre));
+            } catch (ReflectiveOperationException | RuntimeException ex) {
+                return;                                                  // autre version du mod : l'icône d'origine reste
+            }
+        }
     }
 
     private static boolean inutile(ItemStack o, Set<String> gardes) {

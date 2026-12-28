@@ -1,3 +1,22 @@
 {
- "parent": "heralisz_utils:block/filet_camouflage"
+ "parent": "heralisz_utils:block/filet_camouflage",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -0.4,
+    -0.23
+   ],
+   "scale": [
+    0.221,
+    0.221,
+    0.221
+   ]
+  }
+ }
 }
