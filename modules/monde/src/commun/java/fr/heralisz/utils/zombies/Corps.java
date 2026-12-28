@@ -27,6 +27,10 @@ public final class Corps {
             CUISSE_G = 9, TIBIA_G = 10, MACHOIRE = 11;
     private static final int[] PARENTS = {-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9, 2};
 
+    /** Taille de la grande image, et les parts pleines (en points : x0, y0, x1, y1) où le dessin prend ses éclats de chair. */
+    public static int imageL = 4096, imageH = 1536;
+    public static float[] eclats = new float[0];
+
     private static final Corps[] PAR_TENUE = new Corps[Tenue.values().length];
     private static boolean lu;
 
@@ -44,8 +48,33 @@ public final class Corps {
     public final float semelleD, semelleG;
     /** Lieu de la tenue : cote, desert, radioactif, police, militaire, prison, gardiens, foret, ville, hopital, chantier. */
     public final String lieu;
-    /** Passage du modèle au repos vers le repère de chaque os (pour retrouver le morceau touché). */
-    private Matrix4f[] versOs;
+    /** Passage du modèle au repos vers le repère de chaque os (pour retrouver le morceau touché) ; le même, à plat ventre. */
+    private Matrix4f[] versOs, versOsRampe;
+
+    /**
+     * La pose à plat ventre (une jambe partie) : les mêmes nombres que le dessin (RenduZombies28.poser, sans les gestes) et que son
+     * jumeau apercu.py : les trois se changent ensemble. Lue par le serveur pour savoir où est la tête d'un zombie qui rampe.
+     */
+    public static void poseRampe(float[] pose) {
+        int x = 0, y = 1, z = 2, ty = 4;
+        pose[BASSIN * 6 + x] = 1.2f;
+        pose[BASSIN * 6 + y] = 0f;
+        pose[BASSIN * 6 + z] = 0f;
+        pose[BASSIN * 6 + ty] = 9.6f;
+        pose[TORSE * 6 + x] = -0.12f;
+        pose[TORSE * 6 + y] = 0f;
+        pose[TORSE * 6 + z] = 0f;
+        pose[TETE * 6 + x] = -0.8f;
+        pose[TETE * 6 + y] = 0f;
+        pose[BRAS_D * 6 + x] = -2.8f;
+        pose[BRAS_G * 6 + x] = -2.8f;
+        pose[AVANT_BRAS_D * 6 + x] = -0.2f;
+        pose[AVANT_BRAS_G * 6 + x] = -0.2f;
+        pose[CUISSE_D * 6 + x] = 0.22f;
+        pose[CUISSE_G * 6 + x] = 0.3f;
+        pose[TIBIA_D * 6 + x] = 0.08f;
+        pose[TIBIA_G * 6 + x] = 0.05f;
+    }
 
     private Corps(JsonObject o) {
         lire(o.getAsJsonArray("pose"), pose, 6);
@@ -91,7 +120,16 @@ public final class Corps {
         if (lu) return;
         Corps premier = null;
         try (Reader r = new InputStreamReader(Corps.class.getResourceAsStream("/data/heralisz_utils/zombies_28dec/corps.json"), StandardCharsets.UTF_8)) {
-            JsonObject tenues = JsonParser.parseReader(r).getAsJsonObject().getAsJsonObject("tenues");
+            JsonObject tout = JsonParser.parseReader(r).getAsJsonObject();
+            JsonObject tenues = tout.getAsJsonObject("tenues");
+            if (tout.has("image") && tout.has("eclats")) {
+                imageL = tout.getAsJsonArray("image").get(0).getAsInt();
+                imageH = tout.getAsJsonArray("image").get(1).getAsInt();
+                JsonArray ec = tout.getAsJsonArray("eclats");
+                float[] lus = new float[ec.size() * 4];
+                lire(ec, lus, 4);
+                eclats = lus;
+            }
             for (var e : tenues.entrySet()) {
                 Tenue t;
                 try {
@@ -136,21 +174,40 @@ public final class Corps {
         return o;
     }
 
-    /** Repère de chaque os au repos, dans le modèle (une fois par tenue). */
-    private Matrix4f[] versOs() {
-        Matrix4f[] v = versOs;
+    /** Repère de chaque os au repos (ou à plat ventre), dans le modèle : calculé une fois par tenue. */
+    private Matrix4f[] versOs(boolean rampe) {
+        Matrix4f[] v = rampe ? versOsRampe : versOs;
         if (v == null) {
+            float[] p = pose.clone();
+            if (rampe) poseRampe(p);
             Matrix4f[] m = new Matrix4f[OS];
             v = new Matrix4f[OS];
             for (int i = 0; i < OS; i++) {
                 m[i] = PARENTS[i] < 0 ? new Matrix4f() : new Matrix4f(m[PARENTS[i]]);
-                m[i].translate(pivots[i * 3] + pose[i * 6 + 3], pivots[i * 3 + 1] + pose[i * 6 + 4], pivots[i * 3 + 2] + pose[i * 6 + 5])
-                        .rotateZ(pose[i * 6 + 2]).rotateY(pose[i * 6 + 1]).rotateX(pose[i * 6]);
+                m[i].translate(pivots[i * 3] + p[i * 6 + 3], pivots[i * 3 + 1] + p[i * 6 + 4], pivots[i * 3 + 2] + p[i * 6 + 5])
+                        .rotateZ(p[i * 6 + 2]).rotateY(p[i * 6 + 1]).rotateX(p[i * 6]);
                 v[i] = new Matrix4f(m[i]).invert();
             }
-            versOs = v;
+            if (rampe) versOsRampe = v;
+            else versOs = v;
         }
         return v;
+    }
+
+    /** Vrai si la tenue a une boîte pour ce morceau (un morceau sans boîte n'existe pas sur cette tenue). */
+    public boolean existe(int morceau) {
+        for (int m : boiteMorceau) if (m == morceau) return true;
+        return false;
+    }
+
+    /** Centre de la première boîte d'un morceau, dans le repère de son os : (x, y, z, os) ; null si la tenue n'en a pas. */
+    public float[] centre(int morceau) {
+        for (int i = 0; i < boiteMorceau.length; i++) {
+            if (boiteMorceau[i] != morceau) continue;
+            int k = i * 6;
+            return new float[]{(boites[k] + boites[k + 3]) * 0.5f, (boites[k + 1] + boites[k + 4]) * 0.5f, (boites[k + 2] + boites[k + 5]) * 0.5f, boiteOs[i]};
+        }
+        return null;
     }
 
     /**
@@ -159,9 +216,10 @@ public final class Corps {
      * encore là le plus proche de sa ligne. -1 seulement si plus rien n'est là.
      *
      * @param partis un bit par morceau qu'une balle traverse sans rien toucher ({@link Morceaux#partis} de l'état effectif)
+     * @param rampe  vrai si le zombie est à plat ventre
      */
-    public int morceauTouche(float ox, float oy, float oz, float dx, float dy, float dz, long partis) {
-        Matrix4f[] v = versOs();
+    public int morceauTouche(float ox, float oy, float oz, float dx, float dy, float dz, long partis, boolean rampe) {
+        Matrix4f[] v = versOs(rampe);
         Vector3f o = new Vector3f(), d = new Vector3f();
         int mieux = -1, proche = -1;
         float tMieux = Float.MAX_VALUE, ecart = Float.MAX_VALUE;

@@ -53,6 +53,12 @@ public final class ZombiesConfig {
     // combat juste (voir JetonsAttaque et AttaquesZombiesServeur)
     public static final ForgeConfigSpec.IntValue JETONS, JETONS_FENETRE;
     public static final ForgeConfigSpec.BooleanValue ESQUIVE_SURVIE;
+    // démembrement (voir DemembrementServeur)
+    public static final ForgeConfigSpec.BooleanValue DEMEMBREMENT, PRECISION_CASQUE;
+    public static final ForgeConfigSpec.DoubleValue SEUIL_CREUSE, SEUIL_OS, SEUIL_PARTI, USURE_FUSIL, USURE_PISTOLET, USURE_PRECISION, USURE_POMPE_PRES,
+            USURE_POMPE_LOIN, POMPE_PRES, COSTAUD_BALLES, DEGATS_MEMBRE, CASQUE_BALLES, GILET_BALLES, GILET_DEGATS, SANS_TETE_CHANCE, VITESSE_BOITE,
+            VITESSE_RAMPE, DEGATS_UN_BRAS, DEGATS_SANS_BRAS, DEGATS_RAMPE, VUE_DEMI_TETE;
+    public static final ForgeConfigSpec.IntValue SANS_TETE_MIN, SANS_TETE_MAX;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -266,6 +272,47 @@ public final class ZombiesConfig {
         ESQUIVE_SURVIE = b.comment("Les zombies HeraliZ frappent a la fin de leur geste, seulement si la cible est encore a portee et en vue",
                 "(on peut esquiver en reculant), comme ceux de Mutants & Zombies. false : coup au contact de Minecraft.")
                 .define("esquive", true);
+        b.pop();
+        b.comment("Démembrement (28/12) : le corps d'un zombie HeraliZ est coupé en 31 morceaux ; une balle abîme le morceau qu'elle touche, et lui seul",
+                "(intact, creusé, os à nu, parti). Tout se règle ici, sans nouvelle version.").push("demembrement");
+        DEMEMBREMENT = b.comment("false : les balles ne font plus que des dégâts, comme avant le 28/12 (les zombies gardent leurs blessures déjà reçues).")
+                .define("actif", true);
+        SEUIL_CREUSE = b.comment("Balles de fusil reçues par un morceau pour qu'il soit creusé, puis à l'os, puis parti (un marcheur ou un coureur).",
+                "Le torse ne part jamais : il s'arrête à l'os.").defineInRange("balles_creuse", 1.0, 0.1, 100.0);
+        SEUIL_OS = b.defineInRange("balles_os", 2.0, 0.1, 100.0);
+        SEUIL_PARTI = b.defineInRange("balles_parti", 4.0, 0.1, 100.0);
+        USURE_FUSIL = b.comment("Ce que vaut une balle selon l'arme (type de l'arme dans TaCZ) : fusil d'assaut, mitrailleuse et le reste.")
+                .defineInRange("balle_fusil", 1.0, 0.0, 100.0);
+        USURE_PISTOLET = b.comment("Pistolet et pistolet-mitrailleur : deux fois plus de balles à chaque étape.").defineInRange("balle_pistolet", 0.5, 0.0, 100.0);
+        USURE_PRECISION = b.comment("Fusil de précision : un coup emporte le morceau.").defineInRange("balle_precision", 4.0, 0.0, 100.0);
+        USURE_POMPE_PRES = b.comment("Fusil à pompe, chaque plomb, de près (deux plombs au même endroit l'emportent) puis de loin (il creuse seulement).")
+                .defineInRange("plomb_pres", 2.0, 0.0, 100.0);
+        USURE_POMPE_LOIN = b.defineInRange("plomb_loin", 0.25, 0.0, 100.0);
+        POMPE_PRES = b.comment("« De près » pour un fusil à pompe : à moins de tant de blocs.").defineInRange("pompe_pres_blocs", 6.0, 0.0, 64.0);
+        COSTAUD_BALLES = b.comment("Un zombie qui a plus de vie qu'un marcheur demande plus de balles à chaque étape, dans la même proportion, au plus tant de fois",
+                "(le costaud, 60 points de vie : deux fois plus).").defineInRange("costaud_balles", 2.0, 1.0, 10.0);
+        DEGATS_MEMBRE = b.comment("Part des dégâts d'une balle dans un bras ou une jambe (elle abîme le membre mais tue moins vite).")
+                .defineInRange("degats_membre", 0.34, 0.0, 1.0);
+        CASQUE_BALLES = b.comment("Casque : il prend les balles du haut de la tête ; à la tantième, il saute (cabossé dès la première).")
+                .defineInRange("casque_balles", 3.0, 1.0, 100.0);
+        PRECISION_CASQUE = b.comment("Un fusil de précision fait sauter le casque et touche la tête du même coup. false : le casque l'arrête aussi.")
+                .define("precision_perce_casque", true);
+        GILET_BALLES = b.comment("Gilet : il prend les balles de la poitrine et des côtes ; percé à cet endroit après tant de balles.")
+                .defineInRange("gilet_balles", 4.0, 1.0, 100.0);
+        GILET_DEGATS = b.comment("Part des dégâts d'une balle arrêtée par le gilet.").defineInRange("gilet_degats", 0.5, 0.0, 1.0);
+        SANS_TETE_CHANCE = b.comment("Tête partie : chance qu'il marche encore un moment avant de tomber (jamais après un fusil de précision). 0 : jamais.")
+                .defineInRange("sans_tete_chance", 0.3334, 0.0, 1.0);
+        SANS_TETE_MIN = b.comment("... pendant tant de ticks au moins, et au plus (20 ticks = 1 seconde). La moindre balle le finit.")
+                .defineInRange("sans_tete_ticks_min", 80, 1, 1200);
+        SANS_TETE_MAX = b.defineInRange("sans_tete_ticks_max", 160, 1, 1200);
+        VITESSE_BOITE = b.comment("Vitesse d'un zombie qui boite (une jambe à l'os ou un pied parti), puis d'un zombie qui rampe (une jambe partie).")
+                .defineInRange("vitesse_boite", 0.5, 0.05, 1.0);
+        VITESSE_RAMPE = b.defineInRange("vitesse_rampe", 0.3, 0.05, 1.0);
+        DEGATS_UN_BRAS = b.comment("Dégâts de ses coups : un bras parti, les deux, et quand il rampe (se multiplient).").defineInRange("degats_un_bras", 0.5, 0.0, 1.0);
+        DEGATS_SANS_BRAS = b.defineInRange("degats_sans_bras", 0.25, 0.0, 1.0);
+        DEGATS_RAMPE = b.defineInRange("degats_rampe", 0.5, 0.0, 1.0);
+        VUE_DEMI_TETE = b.comment("Distance à laquelle il suit sa cible quand la moitié de la tête est partie (1.0 : comme avant).")
+                .defineInRange("vue_demi_tete", 0.5, 0.1, 1.0);
         b.pop();
         SPEC = b.build();
     }

@@ -49,6 +49,11 @@ final class RenduZombies28 extends EntityRenderer<ZombieSurvie> {
 
     private final ZombiesSurvieClient.Rendu ancien;
 
+    /** Le réglage d'envoi de la grande image (morceaux tombés : {@link Debris}) ; null avant le premier chargement. */
+    static RenderType plein() {
+        return plein;
+    }
+
     RenduZombies28(EntityRendererProvider.Context ctx) {
         super(ctx);
         ancien = new ZombiesSurvieClient.Rendu(ctx);
@@ -68,7 +73,7 @@ final class RenduZombies28 extends EntityRenderer<ZombieSurvie> {
         boolean rampe, boiteD, boiteG, sansJambeD, sansJambeG, sansPiedD, sansPiedG, sansTete;
         /** Âge du zombie (ticks) quand il s'est mis à ramper. */
         float rampeDepuis = -1000f;
-        /** État déjà dessiné une fois : au changement suivant, ce qui part tombe par terre. */
+        /** État déjà dessiné une fois : au changement suivant, ce qui part tombe par terre ({@link Debris}). */
         boolean vu;
         long etat;
         int protections;
@@ -91,7 +96,11 @@ final class RenduZombies28 extends EntityRenderer<ZombieSurvie> {
             if (d == null) z.dessin = d = new Dessin();
             double d2 = entityRenderDispatcher.distanceToSqr(z) * zoom * zoom;
             int loin = d2 < PRES * PRES ? 0 : d2 < MOYEN * MOYEN ? 1 : 2;
-            if (d.version != z.versionCorps || d.loin != loin || d.f != f) changer(z, d, f, loin, partiel);
+            if (d.version != z.versionCorps || d.loin != loin || d.f != f) {
+                // une blessure de plus sur un zombie déjà vu : ce qui part tombe par terre (jamais pour un zombie qui arrive déjà abîmé)
+                if (d.vu && d.f == f && (d.etat != z.etat() || d.protections != z.protections())) Debris.changement(z, d, f, z.etat(), z.protections(), partiel);
+                changer(z, d, f, loin, partiel);
+            }
             dessiner(z, d, partiel, ps, buf, lumiere);
         }
         super.render(z, lacet, partiel, ps, buf, lumiere);          // le nom au-dessus de la tête, s'il en a un
@@ -112,8 +121,10 @@ final class RenduZombies28 extends EntityRenderer<ZombieSurvie> {
         d.sansJambeG = Morceaux.jambePartie(ef, 1);
         d.sansPiedD = Morceaux.etat(ef, Morceaux.PIED) == Morceaux.PARTI;
         d.sansPiedG = Morceaux.etat(ef, Morceaux.PIED + Morceaux.GAUCHE) == Morceaux.PARTI;
-        d.boiteD = Morceaux.jambeCassee(ef, 0) || d.sansPiedD;
-        d.boiteG = Morceaux.jambeCassee(ef, 1) || d.sansPiedG;
+        // il boite pour les blessures reçues, pas pour celles que sa tenue montre depuis toujours (comme le serveur : DemembrementServeur.effets)
+        long recu = z.blessures();
+        d.boiteD = Morceaux.jambeCassee(recu, 0) || Morceaux.etat(recu, Morceaux.PIED) == Morceaux.PARTI;
+        d.boiteG = Morceaux.jambeCassee(recu, 1) || Morceaux.etat(recu, Morceaux.PIED + Morceaux.GAUCHE) == Morceaux.PARTI;
         d.sansTete = (p & Morceaux.SANS_TETE) != 0;
         d.etat = e;
         d.protections = p;
@@ -193,23 +204,15 @@ final class RenduZombies28 extends EntityRenderer<ZombieSurvie> {
         float k = d.rampe ? Mth.clamp((age - d.rampeDepuis) / 8f, 0f, 1f) : 0f;
         if (k > 0f) {
             System.arraycopy(c.pose, 0, R, 0, R.length);
-            R[BASSIN + X] = 1.2f;
-            R[BASSIN + Y] = 0f;
+            Corps.poseRampe(R);                                       // la même pose que celle où le serveur cherche le morceau touché
             R[BASSIN + Z] = sin * 0.08f * amp;
-            R[BASSIN + TY] = 9.6f;
-            R[TORSE + X] = -0.12f;
             R[TORSE + Y] = sin * 0.12f * amp;
-            R[TORSE + Z] = 0f;
-            R[TETE + X] = -0.8f + regard * 0.5f;
+            R[TETE + X] += regard * 0.5f;
             R[TETE + Y] = tete;
-            R[BRAS_D + X] = -2.8f + cos * 0.25f * amp - frappe * 0.3f;
-            R[BRAS_G + X] = -2.8f - cos * 0.25f * amp - frappe * 0.3f;
-            R[AVANT_D + X] = -0.2f - Math.max(0f, sin) * 0.4f * amp;
-            R[AVANT_G + X] = -0.2f - Math.max(0f, -sin) * 0.4f * amp;
-            R[CUISSE_D + X] = 0.22f;
-            R[CUISSE_G + X] = 0.3f;
-            R[TIBIA_D + X] = 0.08f;
-            R[TIBIA_G + X] = 0.05f;
+            R[BRAS_D + X] += cos * 0.25f * amp - frappe * 0.3f;
+            R[BRAS_G + X] += -cos * 0.25f * amp - frappe * 0.3f;
+            R[AVANT_D + X] -= Math.max(0f, sin) * 0.4f * amp;
+            R[AVANT_G + X] -= Math.max(0f, -sin) * 0.4f * amp;
             R[MACHOIRE + X] = A[MACHOIRE + X];
             for (int i = 0; i < A.length; i++) A[i] += (R[i] - A[i]) * k;
         }
@@ -288,7 +291,7 @@ final class RenduZombies28 extends EntityRenderer<ZombieSurvie> {
         }
     }
 
-    private static void sommet(VertexConsumer vc, Matrix4f m, float x, float y, float z, float a, float u, float v, int teinte, int lum, float nx, float ny, float nz) {
+    static void sommet(VertexConsumer vc, Matrix4f m, float x, float y, float z, float a, float u, float v, int teinte, int lum, float nx, float ny, float nz) {
         vc.vertex(m.m00() * x + m.m10() * y + m.m20() * z + m.m30(), m.m01() * x + m.m11() * y + m.m21() * z + m.m31(),
                 m.m02() * x + m.m12() * y + m.m22() * z + m.m32(), 1f, 1f, 1f, a, u, v, teinte, lum, nx, ny, nz);
     }

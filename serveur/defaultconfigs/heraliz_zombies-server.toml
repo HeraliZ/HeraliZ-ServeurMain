@@ -267,3 +267,75 @@
 	#Range: 1 ~ 200
 	fenetre_ticks = 30
 	esquive = true
+
+#Démembrement (28/12) : le corps d'un zombie HeraliZ est coupé en 31 morceaux ; une balle abîme le morceau qu'elle touche, et lui seul
+#(intact, creusé, os à nu, parti). Tout se règle ici, sans nouvelle version.
+[demembrement]
+	#false : les balles ne font plus que des dégâts, comme avant le 28/12 (les zombies gardent leurs blessures déjà reçues).
+	actif = true
+	#Balles de fusil reçues par un morceau pour qu'il soit creusé, puis à l'os, puis parti (un marcheur ou un coureur).
+	#Le torse ne part jamais : il s'arrête à l'os.
+	#Range: 0.1 ~ 100.0
+	balles_creuse = 1.0
+	#Range: 0.1 ~ 100.0
+	balles_os = 2.0
+	#Range: 0.1 ~ 100.0
+	balles_parti = 4.0
+	#Ce que vaut une balle selon l'arme (type de l'arme dans TaCZ) : fusil d'assaut, mitrailleuse et le reste.
+	#Range: 0.0 ~ 100.0
+	balle_fusil = 1.0
+	#Pistolet et pistolet-mitrailleur : deux fois plus de balles à chaque étape.
+	#Range: 0.0 ~ 100.0
+	balle_pistolet = 0.5
+	#Fusil de précision : un coup emporte le morceau.
+	#Range: 0.0 ~ 100.0
+	balle_precision = 4.0
+	#Fusil à pompe, chaque plomb, de près (deux plombs au même endroit l'emportent) puis de loin (il creuse seulement).
+	#Range: 0.0 ~ 100.0
+	plomb_pres = 2.0
+	#Range: 0.0 ~ 100.0
+	plomb_loin = 0.25
+	#« De près » pour un fusil à pompe : à moins de tant de blocs.
+	#Range: 0.0 ~ 64.0
+	pompe_pres_blocs = 6.0
+	#Un zombie qui a plus de vie qu'un marcheur demande plus de balles à chaque étape, dans la même proportion, au plus tant de fois
+	#(le costaud, 60 points de vie : deux fois plus).
+	#Range: 1.0 ~ 10.0
+	costaud_balles = 2.0
+	#Part des dégâts d'une balle dans un bras ou une jambe (elle abîme le membre mais tue moins vite).
+	#Range: 0.0 ~ 1.0
+	degats_membre = 0.34
+	#Casque : il prend les balles du haut de la tête ; à la tantième, il saute (cabossé dès la première).
+	#Range: 1.0 ~ 100.0
+	casque_balles = 3.0
+	#Un fusil de précision fait sauter le casque et touche la tête du même coup. false : le casque l'arrête aussi.
+	precision_perce_casque = true
+	#Gilet : il prend les balles de la poitrine et des côtes ; percé à cet endroit après tant de balles.
+	#Range: 1.0 ~ 100.0
+	gilet_balles = 4.0
+	#Part des dégâts d'une balle arrêtée par le gilet.
+	#Range: 0.0 ~ 1.0
+	gilet_degats = 0.5
+	#Tête partie : chance qu'il marche encore un moment avant de tomber (jamais après un fusil de précision). 0 : jamais.
+	#Range: 0.0 ~ 1.0
+	sans_tete_chance = 0.3334
+	#... pendant tant de ticks au moins, et au plus (20 ticks = 1 seconde). La moindre balle le finit.
+	#Range: 1 ~ 1200
+	sans_tete_ticks_min = 80
+	#Range: 1 ~ 1200
+	sans_tete_ticks_max = 160
+	#Vitesse d'un zombie qui boite (une jambe à l'os ou un pied parti), puis d'un zombie qui rampe (une jambe partie).
+	#Range: 0.05 ~ 1.0
+	vitesse_boite = 0.5
+	#Range: 0.05 ~ 1.0
+	vitesse_rampe = 0.3
+	#Dégâts de ses coups : un bras parti, les deux, et quand il rampe (se multiplient).
+	#Range: 0.0 ~ 1.0
+	degats_un_bras = 0.5
+	#Range: 0.0 ~ 1.0
+	degats_sans_bras = 0.25
+	#Range: 0.0 ~ 1.0
+	degats_rampe = 0.5
+	#Distance à laquelle il suit sa cible quand la moitié de la tête est partie (1.0 : comme avant).
+	#Range: 0.1 ~ 1.0
+	vue_demi_tete = 0.5

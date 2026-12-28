@@ -106,13 +106,17 @@ if __name__ == "__main__":
         d.Q.sort(key=lambda q: q.os)
         for q in d.Q:
             images[id(q.img)] = q.img
+    # éclats de chair qui volent à l'impact (Debris, chez le joueur) : des bouts de trois images pleines, déjà dans la grande image
+    eclats = [C["vif"][1], C["moignon"][0][1][2], C["cervelle"][1]]
+    assert all(id(im) in images for im in eclats)
     grande, place, part, haut = ranger(images)
     IMAGE.parent.mkdir(parents=True, exist_ok=True); FACES.parent.mkdir(parents=True, exist_ok=True); CORPS.parent.mkdir(parents=True, exist_ok=True)
     grande.save(IMAGE, optimize=True)
     # ---- faces.bin : entiers et réels « gros bout d'abord » (DataInputStream de Java), le tout compressé
     o = bytearray()
     o += struct.pack(">4siii", b"HZZ2", LARGEUR, HAUTEUR, len(TENUES))
-    corps = {"os": ANIMES, "parents": PARENTS, "morceaux": NOMS, "tenues": {}}
+    corps = {"os": ANIMES, "parents": PARENTS, "morceaux": NOMS, "image": [LARGEUR, HAUTEUR],
+             "eclats": [[x, y, x + w, y + h] for x, y, w, h in (place[id(im)][0] for im in eclats)], "tenues": {}}
     for nom, f, titre, zone, prot in TENUES:
         d = D[nom]
         b = nom.encode()

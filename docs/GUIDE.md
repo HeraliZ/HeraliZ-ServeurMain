@@ -463,6 +463,21 @@ monde).
   Eau (choix du propriétaire, 26/12) : les zombies ne poursuivent pas mieux dans l'eau, `nage` reste à 1 (très lents, comme dans Minecraft) ; ne pas l'augmenter sans son accord.
   Bases : un zombie n'entre jamais dans une base, même restée ouverte.
   Sang (choix du propriétaire, 26/12) : un joueur blessé n'attire plus les zombies (`sang = 0`, et `awareness_Scent = false` pour Zombie Awareness).
+- **Famille du 28/12** (28 tenues façon « L'Éventré », démembrement) : rien n'a encore été essayé en jeu.
+  - Fabrication : `python modules/monde/outils/zombies_28dec/fabriquer.py` écrit la grande image (`zombies.png`), les faces (`faces.bin`) et les corps
+    (`corps.json`) ; `apercu.py` les relit et les dessine sans le jeu (`apercu.py`, `apercu.py blessures`, `apercu.py gestes`). Jamais de retouche à la main.
+  - Tenues selon l'endroit : `serveur/config/heraliz_zombies/tenues.json` (relu quand il change) ; types de zone de `/zombies zone ajouter` : police,
+    militaire, danger, village, calme, cote, desert, radioactif, prison, gardiens, foret, ville, hopital, chantier. Hors des zones : bord de l'eau, sable et
+    forêt d'après l'endroit, sinon citoyens. Les dix tenues d'avant gardent leur numéro ; le butin et les quêtes lisent toujours la tenue d'avant.
+  - Démembrement (`DemembrementServeur`, section `[demembrement]`) : 31 morceaux, quatre états ; casque et gilet prennent d'abord les balles ; jambe à
+    l'os : il boite ; jambe partie : il rampe ; bras parti : il frappe moitié moins fort ; tête : une fois sur trois il marche encore 4 à 8 s.
+    `actif = false` : les balles ne font plus que des dégâts.
+  - Retour à l'ancien dessin sans nouvelle version : `zombies_nouveaux = false` (`heraliz_affichage-server.toml`, tout le monde), `/zombiesvus anciens`
+    (un joueur, pour la partie en cours).
+  - Staff : `/zombies tenue <cibles> <tenue>`, `/zombies corps <cibles> morceau <nom> <intact|creuse|os|parti>`, `casque <neuf|cabosse|parti>`,
+    `gilet <neuf|touche|perce>`, `tete <partie|remise>`, `balles <nombre>`, `neuf`.
+  - Essais dans le vrai jeu automatique : `ci_zombies_28dec.json` (photos de chaque tenue et des blessures), `ci_zombies_fps.json` (durée d'une image
+    devant 40 zombies, anciens et nouveaux alternés, puis abîmés).
 
 ## 14. Butin des zombies (26/10)
 

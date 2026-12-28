@@ -8,6 +8,11 @@ import fr.heralisz.utils.HeraliszUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import fr.heralisz.utils.zombies.ZombiesSurvie.Tenue;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -16,6 +21,8 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -26,7 +33,11 @@ import java.util.Locale;
  *     <li>{@code zone ajouter <id> <police|militaire|danger|village|calme|cote|desert|radioactif|prison|gardiens|foret|ville|hopital|chantier>
  *     <rayon>} à l'endroit où on se tient,
  *     {@code zone retirer <id>}, {@code zone liste} ({@link ZonesZombies}) ;</li>
- *     <li>{@code reserves} : capacité et places disponibles des secteurs autour de soi ({@link ReservesZombies}).</li>
+ *     <li>{@code reserves} : capacité et places disponibles des secteurs autour de soi ({@link ReservesZombies}) ;</li>
+ *     <li>(28/12, essais et captures) {@code tenue <cibles> <nom>} : donne une tenue à des zombies HeraliZ ;
+ *     {@code corps <cibles> morceau <nom> <intact|creuse|os|parti>}, {@code corps <cibles> casque <neuf|cabosse|parti>},
+ *     {@code corps <cibles> gilet <neuf|touche|perce>}, {@code corps <cibles> tete <partie|remise>}, {@code corps <cibles> balles <nombre>}
+ *     (autant de balles de fusil au hasard, mêmes règles que les vraies), {@code corps <cibles> neuf} ({@link DemembrementServeur}).</li>
  * </ul>
  * 02/11 (audit point 36) : {@code banc <nombre> [rayon]} et {@code banc retirer} sont retirés (jusqu'à 3 000 zombies
  * jamais retirés d'eux-mêmes, « jamais en production » ; le banc de charge de GitHub a ses bots). Des zombies déjà posés
@@ -43,6 +54,20 @@ public final class CommandeZombies {
         d.register(Commands.literal("zombies").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("stats").executes(CommandeZombies::stats))
                 .then(Commands.literal("reserves").executes(CommandeZombies::reserves))
+                .then(Commands.literal("tenue").then(Commands.argument("cibles", EntityArgument.entities())
+                        .then(Commands.argument("nom", StringArgumentType.word()).suggests(parmi(tenues())).executes(CommandeZombies::tenue))))
+                .then(Commands.literal("corps").then(Commands.argument("cibles", EntityArgument.entities())
+                        .then(Commands.literal("neuf").executes(c -> corps(c, "neuf")))
+                        .then(Commands.literal("morceau").then(Commands.argument("nom", StringArgumentType.word()).suggests(parmi(Morceaux.noms()))
+                                .then(Commands.argument("etat", StringArgumentType.word()).suggests(parmi(ETATS)).executes(c -> corps(c, "morceau")))))
+                        .then(Commands.literal("casque").then(Commands.argument("etat", StringArgumentType.word()).suggests(parmi(CASQUE))
+                                .executes(c -> corps(c, "casque"))))
+                        .then(Commands.literal("gilet").then(Commands.argument("etat", StringArgumentType.word()).suggests(parmi(GILET))
+                                .executes(c -> corps(c, "gilet"))))
+                        .then(Commands.literal("tete").then(Commands.argument("etat", StringArgumentType.word()).suggests(parmi(TETE))
+                                .executes(c -> corps(c, "tete"))))
+                        .then(Commands.literal("balles").then(Commands.argument("nombre", IntegerArgumentType.integer(1, 200))
+                                .executes(c -> corps(c, "balles"))))))
                 .then(Commands.literal("zone")
                         .then(Commands.literal("liste").executes(CommandeZombies::zones))
                         .then(Commands.literal("retirer").then(Commands.argument("id", StringArgumentType.word())
@@ -149,5 +174,99 @@ public final class CommandeZombies {
         }
         ok(c.getSource(), t("zone.retiree", "Zone %s retiree.", id));
         return 1;
+    }
+
+    // ------------------------------------------------------------------------------------------------ tenues et corps (28/12)
+    private static final String[] ETATS = {"intact", "creuse", "os", "parti"}, CASQUE = {"neuf", "cabosse", "parti"}, GILET = {"neuf", "touche", "perce"},
+            TETE = {"partie", "remise"};
+
+    private static String[] tenues() {
+        Tenue[] t = Tenue.values();
+        String[] noms = new String[t.length];
+        for (int i = 0; i < t.length; i++) noms[i] = t[i].name().toLowerCase(Locale.ROOT);
+        return noms;
+    }
+
+    private static SuggestionProvider<CommandSourceStack> parmi(String[] mots) {
+        return (c, b) -> {
+            for (String m : mots) if (m.startsWith(b.getRemainingLowerCase())) b.suggest(m);
+            return b.buildFuture();
+        };
+    }
+
+    private static int place(String[] mots, String mot) {
+        for (int i = 0; i < mots.length; i++) if (mots[i].equals(mot)) return i;
+        return -1;
+    }
+
+    /** Les zombies HeraliZ de la sélection ; message d'erreur et liste vide s'il n'y en a aucun. */
+    private static List<ZombieSurvie> cibles(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        List<ZombieSurvie> l = new ArrayList<>();
+        for (Entity e : EntityArgument.getEntities(c, "cibles")) if (e instanceof ZombieSurvie z && z.isAlive()) l.add(z);
+        if (l.isEmpty()) c.getSource().sendFailure(t("corps.aucun", "Aucun zombie HeraliZ dans la selection."));
+        return l;
+    }
+
+    private static int inconnu(CommandContext<CommandSourceStack> c, String mot, String[] possibles) {
+        c.getSource().sendFailure(t("corps.inconnu", "Inconnu : %s. Possibles : %s.", mot, String.join(", ", possibles)));
+        return 0;
+    }
+
+    private static int tenue(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        String nom = StringArgumentType.getString(c, "nom").toLowerCase(Locale.ROOT);
+        int n = place(tenues(), nom);
+        if (n < 0) return inconnu(c, nom, tenues());
+        List<ZombieSurvie> l = cibles(c);
+        Tenue tenue = Tenue.values()[n];
+        for (ZombieSurvie z : l) {
+            z.tenue(tenue);
+            DemembrementServeur.poser(z, z.etat(), 0);
+        }
+        if (!l.isEmpty()) ok(c.getSource(), t("tenue.ok", "%s zombie(s) : tenue %s.", l.size(), nom));
+        return l.size();
+    }
+
+    private static int corps(CommandContext<CommandSourceStack> c, String quoi) throws CommandSyntaxException {
+        int morceau = -1, etat = -1, nombre = 0;
+        if (quoi.equals("morceau")) {
+            String nom = StringArgumentType.getString(c, "nom").toLowerCase(Locale.ROOT);
+            morceau = Morceaux.parNom(nom);
+            if (morceau < 0) return inconnu(c, nom, Morceaux.noms());
+        }
+        if (quoi.equals("balles")) {
+            nombre = IntegerArgumentType.getInteger(c, "nombre");
+        } else if (!quoi.equals("neuf")) {
+            String[] possibles = quoi.equals("morceau") ? ETATS : quoi.equals("casque") ? CASQUE : quoi.equals("gilet") ? GILET : TETE;
+            String mot = StringArgumentType.getString(c, "etat").toLowerCase(Locale.ROOT);
+            etat = place(possibles, mot);
+            if (etat < 0) return inconnu(c, mot, possibles);
+        }
+        List<ZombieSurvie> l = cibles(c);
+        for (ZombieSurvie z : l) {
+            long e = z.etat();
+            int p = z.protections();
+            switch (quoi) {
+                case "neuf" -> {
+                    e = Corps.de(z.apparence()).etat0;
+                    p = 0;
+                }
+                case "morceau" -> e = Morceaux.mettre(e, morceau, etat);
+                case "casque" -> p = (p & ~3) | (etat == 0 ? 0 : etat == 1 ? Morceaux.COIFFE_CABOSSEE : Morceaux.COIFFE_PARTIE);
+                case "gilet" -> {
+                    for (int q = 0; q < 4; q++) {
+                        p &= ~(Morceaux.giletTouche(q) | Morceaux.giletPerce(q));
+                        if (etat >= 1) p |= Morceaux.giletTouche(q);
+                        if (etat == 2) p |= Morceaux.giletPerce(q);
+                    }
+                }
+                case "tete" -> p = etat == 0 ? p | Morceaux.SANS_TETE | Morceaux.COIFFE_PARTIE : p & ~Morceaux.SANS_TETE;
+                default -> {
+                }
+            }
+            if (quoi.equals("balles")) DemembrementServeur.rafale(z, nombre);
+            else DemembrementServeur.poser(z, e, p);
+        }
+        if (!l.isEmpty()) ok(c.getSource(), t("corps.ok", "%s zombie(s) : corps change.", l.size()));
+        return l.size();
     }
 }

@@ -30,6 +30,8 @@ public class ZombieSurvie extends Zombie {
     public int versionCorps;
     /** Réservé au dessin, chez le joueur (fr.heralisz.utils.zombies.client.RenduZombies28). */
     public Object dessin;
+    /** Réservé au serveur (DemembrementServeur) : balles reçues par chaque morceau, créé à la première blessure, jamais envoyé ni sauvé. */
+    public float[] usure;
 
     /** Faux tant que la tenue n'a pas ete choisie selon l'endroit (zombie des vagues de drapeau, /summon sans tenue). */
     public boolean tenueChoisie;
@@ -93,6 +95,11 @@ public class ZombieSurvie extends Zombie {
         this.protections = protections;
     }
 
+    /** Les blessures reçues depuis son arrivée ({@link Morceaux#acquis}), membres pendants compris. */
+    public long blessures() {
+        return Morceaux.acquis(Morceaux.effectif(etat), Morceaux.effectif(Corps.de(apparence).etat0));
+    }
+
     /** Un des quatre dessins de blessure, le même pour tous les joueurs et pour toute la vie du zombie. */
     public int style() {
         return (int) (getUUID().getLeastSignificantBits() & 3L);
@@ -116,6 +123,8 @@ public class ZombieSurvie extends Zombie {
         // zombie d'avant le 28/12 : pas de corps gardé, il prend celui de sa tenue
         if (tag.contains("HeralizCorps")) corps(tag.getLong("HeralizCorps"), tag.getInt("HeralizProtections"));
         else corps(Corps.de(apparence).etat0, 0);
+        // sans tête, il ne marchait plus que quelques secondes : le serveur s'est arrêté ou il est sorti de la carte entre-temps
+        if ((protections & Morceaux.SANS_TETE) != 0 && !level().isClientSide) setHealth(0f);
     }
 
     /** Pas de bebes ni de conversion en noye : un seul modele, une seule taille. */

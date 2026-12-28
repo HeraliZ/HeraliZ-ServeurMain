@@ -102,6 +102,32 @@ public final class Morceaux {
         return etat(e, b) == OS || etat(e, b + 1) == OS || etat(e, b + 2) == OS;
     }
 
+    /** Vrai pour les quatre coins du haut de la tête, ceux qu'un casque couvre. */
+    public static boolean hautDeTete(int m) {
+        return m < COU && (m & 2) == 0;
+    }
+
+    /**
+     * Les blessures reçues depuis l'arrivée du zombie : un morceau resté comme sur sa tenue (un tibia déjà à l'os, un bras déjà
+     * arraché sur la maquette) compte comme intact. C'est ce nombre-là qui fait boiter ou frapper moins fort : deux zombies de la
+     * même tenue partent à égalité avec les autres.
+     */
+    public static long acquis(long e, long depart) {
+        long d = e ^ depart;
+        long change = (d | (d >>> 1)) & BAS;
+        return e & (change | (change << 1));
+    }
+
+    /** Vrai si la mâchoire est partie (les deux coins du bas, à l'avant). */
+    public static boolean sansMachoire(long e) {
+        return etat(e, 2) == PARTI && etat(e, 3) == PARTI;
+    }
+
+    /** Nombre de coins de la tête partis (0 à 8). */
+    public static int coinsDeTetePartis(long e) {
+        return Long.bitCount(partis(e) & TETE);
+    }
+
     /** Vrai si le bras (0 droit, 1 gauche) ne frappe plus : épaule, bras ou avant-bras parti. */
     public static boolean brasParti(long e, int cote) {
         int b = EPAULE + GAUCHE * cote;
