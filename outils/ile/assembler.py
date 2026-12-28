@@ -27,6 +27,7 @@ import recycleurs  # noqa: E402
 import plan as PLAN  # noqa: E402
 import registre as R  # noqa: E402
 from volume import CONT, OPP, cellule  # noqa: E402
+from anciennes import greffer as GREFFE  # noqa: E402     villes reprises de l'ancienne carte (28/12)
 
 DEMI = 2048
 CACHE = ICI / "cache"
@@ -186,7 +187,8 @@ def preparer():
     t0 = time.time()
     R.charger()
     T = lire_terrain()
-    villes = lire_villes()
+    GREFFE.terrain(T)                                                 # sous les villes reprises de l'ancienne carte : leur sol d'origine, raccordé autour
+    villes = [(n, GREFFE.voies(n), []) if GREFFE.reprise(n) else (n, l, p) for n, l, p in lire_villes()]
     if not LEGER:                                                     # maisons d'un plan avec les jardins d'un autre (24/12) : on s'arrête avant tout calcul
         pb = depareilles()
         if pb:
@@ -204,6 +206,7 @@ def preparer():
         T, extra = ap.appliquer(T, {"general": res, "villes": voies})
         import eau_sure                                                  # terrain/eau_sure.py : sous un départ de pont, la rive rabotée se remplit de l'eau d'à côté
         eau_sure.combler(T, etape="après les routes")
+    GREFFE.terrain(T, apres=True)
     s = surface(T)
     poses, avis = [], []
     for ville, _, l in villes:
@@ -218,6 +221,9 @@ def preparer():
             if quarts % 2:
                 L, D = D, L
             x, z = int(x), int(z)
+            if ville != "gares" and GREFFE.pris(x, z, L, D):
+                avis.append("%s : %s (%d, %d) laisse la place à l'ancienne ville de %s" % (ville, nom, x, z, GREFFE.pris(x, z, L, D)))
+                continue
             if not (0 <= x + DEMI and x + DEMI + L <= 4096 and 0 <= z + DEMI and z + DEMI + D <= 4096):
                 avis.append("%s : %s hors de l'île (%d, %d)" % (ville, nom, x, z))
                 continue
@@ -249,7 +255,7 @@ def preparer():
     pj = []
     for ville, _, _ in villes:
         m = sys.modules.get("ville_" + ville)
-        if m is not None and hasattr(m, "amenager"):
+        if m is not None and hasattr(m, "amenager") and not GREFFE.reprise(ville):
             try:
                 pts, loot = m.amenager(T, [p for p in poses if p["ville"] == ville])
                 extra = np.concatenate([np.asarray(extra, np.int64).reshape(-1, 4), np.asarray(pts, np.int64).reshape(-1, 4)])
@@ -277,10 +283,11 @@ def preparer():
             cour.voir(i_, p, v)
         pj.append({"nom": p["nom"], "x": p["x"], "y": p["y"], "z": p["z"], "quarts": p["quarts"], "zone": zone_de(p["x"] + p["l"] // 2, p["z"] + p["p"] // 2), "ville": p["ville"], "genre": p["genre"],
                    "taille": [p["l"], p["h"], p["p"], p["cave"]], "loot": [[x + p["x"], y + p["y"], z + p["z"], n] for x, y, z, n in v.loot], "notes": v.notes})
+    pj += GREFFE.butin()
     montee = [] if LEGER else niveaux.monter(pj, T)                      # quelques meubles passent de T2 à T3 et de T3 à T4 (surprises des petits lieux comprises)
     (SORTIES / "poses.json").write_text(json.dumps(pj, ensure_ascii=False))
     cour = cour.finir(poses, zone, extra) if cour else np.zeros((0, 4), np.int64)
-    d = {"poses": poses, "extra": extra, "couronnes": cour, "noms": list(B.NOMS), "montee": montee}
+    d = {"poses": poses, "extra": extra, "couronnes": cour, "greffes": GREFFE.blocs(), "noms": list(B.NOMS), "montee": montee}
     if LEGER:                                                         # essai d'une ville : seulement les cases changées du terrain (3 Mo au lieu de 170)
         base = lire_terrain()
         d["cases"] = {k: (lambda q: (q.astype(np.uint32), np.ravel(T[k])[q]))(np.flatnonzero(T[k] != base[k])) for k in base}
@@ -463,6 +470,8 @@ def zone(P, x0, z0, L, D, vegetation=True):
                     q = d.pop("ControllerRel")
                     d["ControllerPos"] = {"X": X + q[0], "Y": Y + q[1], "Z": Z + q[2]}
                 be[(X, Y, Z)] = {k: (M.Octet(w) if k in ("state", "locked") else w) for k, w in d.items()}
+    for g in P.get("greffes", {}).values():                           # villes de l'ancienne carte, bloc pour bloc, par-dessus tout
+        points(g)
     points(P.get("couronnes", ()))                                   # en dernier : cases de couronne qui manquaient (24/12)
     niveaux.poser(A, x0, z0, P.get("montee", ()))
     return A, be
@@ -612,9 +621,12 @@ def charger_plan():
         _PLAN["T"] = T
     definitions()
     noms = _PLAN.pop("noms", None)                                    # numéros de blocs du programme qui a fait le plan -> les nôtres
+    if noms:
+        num = np.array([B.ID(n) for n in noms], np.int64)
+        for g in _PLAN.get("greffes", {}).values():
+            g[:, 3] = num[g[:, 3]]
     if noms and len(_PLAN["extra"]):
         e = np.asarray(_PLAN["extra"], np.int64).reshape(-1, 4)
-        num = np.array([B.ID(n) for n in noms], np.int64)
         e[:, 3] = num[e[:, 3]]
         _PLAN["extra"] = e
         if len(_PLAN.get("couronnes", ())):

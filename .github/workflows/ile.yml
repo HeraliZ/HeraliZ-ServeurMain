@@ -43,6 +43,15 @@ jobs:
       - name: Terrain
         run: python outils/ile/terrain/coffre.py sortir
 
+      # villes reprises de l'ancienne carte (28/12, outils/ile/anciennes) : lue dans la Release « carte-loot », jamais modifiée
+      - name: Ancienne carte (Île 4)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p outils/ile/cache/ancienne
+          gh release download carte-loot -p carte_nouvelle.zip -D outils/ile/cache/ancienne
+          python outils/ile/anciennes/lire.py resume
+
       - name: Routes, villes et bâtiments
         run: |
           mkdir -p outils/ile/cache outils/ile/sorties
