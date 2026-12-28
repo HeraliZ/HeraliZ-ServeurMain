@@ -75,12 +75,20 @@ def points(nom):
         fait = False
         for dx, dz in PAS.values():
             l = [(z + dz * k, x + dx * k) for k in range(1, 8)]
-            if all(0 <= a_ < F.shape[0] and 0 <= b_ < F.shape[1] and F[a_, b_] and int(base[a_, b_]) + 2 == y and libre(a_, b_) for a_, b_ in l):
+            if all(0 <= a_ < F.shape[0] and 0 <= b_ < F.shape[1] and F[a_, b_] and int(base[a_, b_]) + 2 == y and libre(a_, b_) for a_, b_ in l) \
+                    and all((A[y - bas:, a_ - z0, b_ - x0] == -1).all() for a_, b_ in l[2:]):          # dehors : rien au-dessus de la tête
                 out.append(("entree", x + dx * 6 + ox + 0.5, z + dz * 6 + oz + 0.5, 1.7, lacet(-dx, -dz), -4, y + v["dy"]))
                 fait = True
                 break
         if fait:
             break
+    if nom in G.recycleurs_voulus():                                  # le recycleur de terrain, vu de la rue
+        import recycleurs as RC
+        r = G._recycleur(nom, v, D, F)
+        if r:
+            x, y, z, face = r
+            dx, dz = RC.DEVANT[face]
+            out.append(("recycleur", x + dx * 5 + ox + 1.0, z + dz * 5 + oz + 1.0, 1.7, lacet(-dx, -dz), 8, y + v["dy"]))
     return out
 
 
@@ -157,7 +165,7 @@ def planches(noms):
             r = 100 if h > 10 else 56
             try:
                 sc = E.scene(P, int(x) - r, int(z) - r, int(x) + r, int(z) + r)
-                y = float(s[int(z) + 2048, int(x) + 2048]) + h
+                y = (q[6] if q[6] is not None and h < 10 else float(s[int(z) + 2048, int(x) + 2048])) + h       # debout sur le bloc de la rue
                 im.append((q[0], E.photo(sc, (x, y, z), la, ta, 640, 360)))
             except Exception as ex:  # noqa: BLE001
                 print("%s, vue %s : %s: %s" % (nom, q[0], type(ex).__name__, ex))

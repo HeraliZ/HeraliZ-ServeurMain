@@ -24,6 +24,9 @@ import lire  # noqa: E402
 import plan as PLAN  # noqa: E402
 
 DEMI = 2048
+# Le plan tel qu'il est écrit (place des lieux neufs) : le calage et la réserve des lieux le lisent ; recentrer() déplace ensuite PLAN.ZONE pour le reste des outils.
+ZONES0, LIEUX0, HAMEAUX0 = [dict(q) for q in PLAN.ZONES], [dict(q) for q in PLAN.LIEUX], [dict(q) for q in PLAN.HAMEAUX]
+ZONE0 = {q["id"]: q for q in ZONES0 + LIEUX0 + HAMEAUX0}
 FICHIER = ICI / "villes.json"
 VILLES = json.loads(FICHIER.read_text()) if FICHIER.exists() else {}
 if os.environ.get("HZ_GREFFES") is not None:                           # essai : seulement ces villes (vide : aucune)
@@ -166,11 +169,11 @@ def _reserve(sauf=""):
         m = np.zeros((4096, 4096), bool)
         for x, z, l, p in _gardes():
             m[max(0, z + DEMI - 14):z + DEMI + p + 14, max(0, x + DEMI - 14):x + DEMI + l + 14] = True
-        for q in PLAN.LIEUX:
+        for q in LIEUX0:
             _disque(m, q["x"], q["z"], q["r"] + 36)
-        for q in PLAN.ZONES + PLAN.HAMEAUX:
+        for q in ZONES0 + HAMEAUX0:
             if q["id"] != sauf:
-                _disque(m, q["x"], q["z"], q["r"] * (0.8 if q in PLAN.ZONES else 1.0) + 10)
+                _disque(m, q["x"], q["z"], q["r"] * (0.8 if q in ZONES0 else 1.0) + 10)
         _E[k] = m
     return _E[k]
 
@@ -386,7 +389,7 @@ def terrain(T, apres=False):
         if not apres:
             d, (iz, ix) = nd.distance_transform_edt(~F, return_indices=True)
             ecart = np.abs(s - vieux)[iz, ix]                           # ce qu'il faut rattraper au bord de la ville, vu d'ici
-            large = np.clip(ecart * 3.5, BANDE, 120)
+            large = np.clip(ecart * 5.0, BANDE, 170)                    # 0,3 bloc par bloc au plus : ni butte ni marche au bord d'une ville (28/12)
             w = np.clip(d / large, 0, 1)
             w = w * w * (3 - 2 * w)
             w = np.maximum(w, _couloirs()[n])                           # la voie ferrée et les routes générales gardent leur sol
@@ -431,7 +434,7 @@ def pris(x, z, l, p):
 
 def _hameaux():
     """Hameaux du plan remplacés par un ancien village : {id: (x, z, demi-côté du carré où plus rien de neuf n'est posé)}."""
-    H = {q["id"]: q for q in PLAN.HAMEAUX}
+    H = {q["id"]: q for q in HAMEAUX0}
     return {_lieu(n): (H[_lieu(n)]["x"], H[_lieu(n)]["z"], H[_lieu(n)]["r"] + 40) for n in VILLES if _lieu(n) in H}
 
 
@@ -467,7 +470,10 @@ def _bord_rues(nom):
     v = VILLES[nom]
     a, _ = _fenetre(v)
     F = empreinte(nom)
-    rz, rx = np.nonzero(_resume()["route"][a] & F & ~nd.binary_erosion(F, iterations=3))
+    bord = F & ~nd.binary_erosion(F, iterations=3)
+    rz, rx = np.nonzero(_resume()["route"][a] & bord)
+    if not len(rz):                                                    # base sans rue (Arctique) : le bord libre de la base
+        rz, rx = np.nonzero(bord & ~_resume()["bati"][a])
     return rx + v["boite"][0] + v["dx"], rz + v["boite"][1] + v["dz"]
 
 
@@ -500,6 +506,10 @@ def annexe(nom, villes):
         w = np.zeros((4096, 4096), bool)
         w[_fenetre(v2)[1]] = empreinte(n2)
         mal |= nd.binary_dilation(w[n], iterations=5)
+    liens = np.zeros((4096, 4096), bool)                               # les raccords de la ville aux routes générales passent avant
+    for w in voies(nom):
+        _trait(liens, w["points"], 9)
+    mal |= liens[n]
     rx, rz = _bord_rues(nom)
     if not len(rx):
         return None
@@ -603,27 +613,26 @@ def _recycleur(nom, v, D, F):
     trottoir = np.array([b == "minecraft:smooth_stone" for b in nb] + [False])
     porte = np.array([("door" in b or "porte" in b or "gate" in b) for b in nb] + [False])
     base = D["base"]
+    # le sol de chaque case : le dessus du pavé posé sur la terre (rue, trottoir, dalle), sinon la terre elle-même ; -1 : rien à ciel ouvert
+    K = np.arange(A.shape[0])[:, None, None]
+    yb = (base[z0:z1, x0:x1].astype(np.int32) + 1 - bas)[None]
+    pave = np.take_along_axis(A, np.clip(yb, 0, A.shape[0] - 1), axis=0)[0]
+    sol = np.where(pave == -1, yb[0], np.where(plein[pave], yb[0] + 1, -1))
+    sol[((A >= 0) & (K >= sol[None])).any(0) | ~F[z0:z1, x0:x1] | (sol < 1) | (sol + 3 >= A.shape[0])] = -1
     mieux = None
-    for z, x in zip(*np.nonzero(F[z0 + 3:z1 - 3, x0 + 3:x1 - 3])):
+    for z, x in zip(*np.nonzero(sol[3:-3, 3:-3] >= 0)):
         z, x = int(z) + 3, int(x) + 3                                  # indices dans la fenêtre
-        y = int(base[z + z0, x + x0]) + 1 - bas                         # le bloc du trottoir
-        if y < 0 or y + 4 >= A.shape[0] or not plein[A[y, z, x]] or (A[y + 1:, z, x] >= 0).any():      # dehors, sur un sol plein
-            continue
+        y = int(sol[z, x])                                              # là où se pose la machine
         for face, (dx, dz) in RC.DEVANT.items():
             sx, sz = RC.DEVANT[RC.HORAIRE[face]]
-            ok = True
-            for cz_, cx_ in ((z, x), (z + sz, x + sx)):
-                ok = ok and base[cz_ + z0, cx_ + x0] + 1 - bas == y and plein[A[y, cz_, cx_]] and (A[y + 1:, cz_, cx_] == -1).all() \
-                    and plein[A[y + 1, cz_ - dz, cx_ - dx]] and plein[A[y + 2, cz_ - dz, cx_ - dx]] \
-                    and all(F[cz_ + dz * k + z0, cx_ + dx * k + x0] and (A[y + 1:y + 3, cz_ + dz * k, cx_ + dx * k] == -1).all() and A[y, cz_ + dz * k, cx_ + dx * k] >= 0
-                            and base[cz_ + dz * k + z0, cx_ + dx * k + x0] + 1 - bas == y for k in (1, 2))
-                if not ok:
-                    break
-            if not ok or porte[A[y + 1:y + 3, z - 3:z + 4, x - 3:x + 4]].any():
+            if sol[z + sz, x + sx] != y or not all(plein[A[y + k, c - dz, e - dx]] for c, e in ((z, x), (z + sz, x + sx)) for k in (0, 1)) \
+                    or not all(sol[c + dz * k, e + dx * k] == y for c, e in ((z, x), (z + sz, x + sx)) for k in (1, 2)):
                 continue
-            d = float(np.hypot(x + x0 - cx, z + z0 - cz)) + (0 if trottoir[A[y, z, x]] else 60) + (0 if route[z + z0, x + x0] else 60)      # un trottoir d'abord
+            if porte[A[y:y + 2, z - 3:z + 4, x - 3:x + 4]].any():
+                continue
+            d = float(np.hypot(x + x0 - cx, z + z0 - cz)) + (0 if trottoir[pave[z, x]] else 60 if pave[z, x] >= 0 else 120)      # un trottoir d'abord, puis un sol pavé
             if mieux is None or d < mieux[0]:
-                mieux = (d, x + x0, y + bas + 1, z + z0, face)
+                mieux = (d, x + x0, y + bas, z + z0, face)
     return mieux and mieux[1:]
 
 
@@ -705,7 +714,7 @@ def centre(nom):
     v, F = VILLES[nom], empreinte(nom)
     fz, fx = np.nonzero(F)
     if not len(fz):
-        q = PLAN.ZONE[_lieu(nom)]
+        q = ZONE0[_lieu(nom)]
         return [q["x"], q["z"], q["r"]]
     x, z = fx.mean() + v["boite"][0] + v["dx"], fz.mean() + v["boite"][1] + v["dz"]
     r = np.percentile(np.hypot(fx + v["boite"][0] + v["dx"] - x, fz + v["boite"][1] + v["dz"] - z), 90)
@@ -715,6 +724,16 @@ def centre(nom):
 def masques():
     """[(ville, x0, z0, cases posées [bool])] en coordonnées de la nouvelle île."""
     return [(n, v["boite"][0] + v["dx"], v["boite"][1] + v["dz"], empreinte(n)) for n, v in VILLES.items()]
+
+
+def recentrer():
+    """Le plan suit les villes et villages repris : centre et rayon de leur lieu (PLAN.ZONE, lu par niveaux.py et jeu.py : zones de loot, territoires, drapeaux,
+    arrivées, noms sur la carte) deviennent ceux de ce qui est vraiment posé. À appeler une fois, quand les villes sont connues."""
+    for nom in VILLES:
+        q, c = PLAN.ZONE.get(_lieu(nom)), centre(nom)
+        if q is not None and empreinte(nom).any():
+            q["x"], q["z"] = c[0], c[1]
+            q["r"] = int(min(ZONE0[q["id"]]["r"] * 1.3, max(ZONE0[q["id"]]["r"] * 0.7, c[2] + 20)))
 
 
 def voies(nom):
@@ -756,7 +775,7 @@ def _candidats(zo, nom, T, prises, L, pas=8):
     a, _ = _fenetre(v)
     base = R["base"][a].astype(np.float32)
     rue = R["route"][a] & C
-    q = PLAN.ZONE[zo.get("lieu", nom)]
+    q = ZONE0[zo.get("lieu", nom)]
     vx, vz = zo.get("vers", (q["x"], q["z"]))
     fz, fx = np.nonzero(C)
     cx, cz = x0 + int(fx.mean()), z0 + int(fz.mean())                  # le milieu du cœur se cale sur le milieu de sa nouvelle zone
@@ -766,6 +785,7 @@ def _candidats(zo, nom, T, prises, L, pas=8):
     batC = np.where(C, bat, 0)
     taille = np.bincount(batC.ravel())
     nC = C.sum()
+    dedans = nd.binary_erosion(C, iterations=12)
     out = []
     for ex in range(-L, L + 1, pas):
         for ez in range(-L, L + 1, pas):
@@ -785,7 +805,7 @@ def _candidats(zo, nom, T, prises, L, pas=8):
             terre = float(np.abs(ec - dy).mean())
             au_bord = float(np.abs((hh[n] - base)[bord & bon] - dy).mean()) if (bord & bon).any() else terre
             coupe = int((rue & rail[n]).sum())
-            cout = terre + 0.5 * au_bord + 45 * perdu + 0.02 * coupe + 0.012 * float(np.hypot(ex, ez))
+            cout = terre + 1.0 * au_bord + 45 * perdu + 150 * float((dedans & ~sec).sum()) / nC      # une rivière ne traverse pas la ville (le bord de mer, lui, ne coûte que ce qu'il fait perdre) + 0.02 * coupe + 0.012 * float(np.hypot(ex, ez))
             out.append((cout, vx - cx + ex, vz - cz + ez, dy, terre, au_bord, perdu, coupe, float(np.hypot(ex, ez))))
     return sorted(out)
 
@@ -803,14 +823,17 @@ def caler(noms=(), voir=0):
     for nom in zones:
         if noms and nom not in noms and nom in VILLES:                  # déjà placée : sa place compte pour les suivantes
             prises[_fenetre(VILLES[nom])[1]] |= nd.binary_dilation(empreinte0(dict(VILLES[nom], zone=nom))[0], iterations=40)
-    ordre = sorted((n for n in zones if not noms or n in noms), key=lambda n: -(zones[n]["boite"][2] - zones[n]["boite"][0]) * (zones[n]["boite"][3] - zones[n]["boite"][1]))
+    # les villes d'abord, les plus grandes en premier ; celles qu'on déplace loin de leur zone (« large » de plus de 300) passent après : elles ne prennent la place de personne
+    ordre = sorted((n for n in zones if not noms or n in noms), key=lambda n: (_village(zones[n]), zones[n].get("large", 200) > 300,
+                                                                               -(zones[n]["boite"][2] - zones[n]["boite"][0]) * (zones[n]["boite"][3] - zones[n]["boite"][1])))
     for nom in ordre:
         zo = zones[nom]
         l = _candidats(zo, nom, T, prises, zo.get("large", 200))
         if "fixe" in zo:
             l = [o for o in l if abs(o[1] - zo["fixe"][0]) <= 4 and abs(o[2] - zo["fixe"][1]) <= 4][:1]
         if not l:
-            print("%-16s : aucune place" % nom)
+            print("%-16s : aucune place, la ville n'est pas posée" % nom)
+            VILLES.pop(nom, None)
             continue
         dit = lambda o: "place (%+5d, %+5d) dy %+3d : %4.1f blocs de terre en moyenne (%4.1f au bord), %4.1f %% de la ville perdu, %3d cases de rue sur la voie ferrée, à %3d blocs du centre visé" \
             % (o[1], o[2], o[3], o[4], o[5], 100 * o[6], o[7], o[8])  # noqa: E731

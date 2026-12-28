@@ -277,12 +277,16 @@ def preparer():
     if not LEGER:                                                     # arbres coupés net au bord d'un volume : couronnes complétées en tout dernier (terrain/couronnes.py)
         import couronnes
         cour = couronnes.Releve(T, extra, module(ICI / "terrain/vegetation.py", "ile_vegetation"))
+    GREFFE.recentrer()                                                # le plan suit les villes reprises : lieu de chaque pose, niveaux du butin, puis jeu.py
     for i_, p in enumerate(poses):
         v = volume(p["nom"], p["graine"], p["quarts"], p["opts"])
         if cour:
             cour.voir(i_, p, v)
         pj.append({"nom": p["nom"], "x": p["x"], "y": p["y"], "z": p["z"], "quarts": p["quarts"], "zone": zone_de(p["x"] + p["l"] // 2, p["z"] + p["p"] // 2), "ville": p["ville"], "genre": p["genre"],
                    "taille": [p["l"], p["h"], p["p"], p["cave"]], "loot": [[x + p["x"], y + p["y"], z + p["z"], n] for x, y, z, n in v.loot], "notes": v.notes})
+    for e in pj:                                                      # le bâtiment de la salle à carte d'une ville reprise, reposé à son bord, est de cette ville
+        if GREFFE.SALLES.get(e["ville"]) == e["nom"] and GREFFE.reprise(e["ville"]):
+            e["zone"] = GREFFE._lieu(e["ville"])
     greffes = GREFFE.blocs()
     pj += GREFFE.butin()
     montee = [] if LEGER else niveaux.monter(pj, T)                      # quelques meubles passent de T2 à T3 et de T3 à T4 (surprises des petits lieux comprises)

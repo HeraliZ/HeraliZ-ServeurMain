@@ -142,13 +142,7 @@ class Ile:
         bords = np.unique(np.concatenate([mer[5], mer[-6], mer[:, 5], mer[:, -6]]))
         large = nd.binary_dilation(np.isin(mer, bords[bords > 0]), iterations=6)[8:-8, 8:-8]
         self.mer = np.repeat(np.repeat(large, 4, 0), 4, 1) & self.eau
-        # villes et villages repris de l'ancienne carte : leur vraie place (le plan ne donnait que celle de la ville neuve), pour tout ce qui suit
-        for p in self.poses:
-            c = p["notes"].get("centre") if p["nom"].startswith("ancienne_") else None
-            q = PLAN.ZONE.get(p["zone"])
-            if c and q and p["loot"]:
-                q["x"], q["z"] = c[0], c[1]
-                q["r"] = int(min(q["r"] * 1.3, max(q["r"] * 0.7, c[2] + 20)))
+        GREFFE.recentrer()                                              # villes et villages repris de l'ancienne carte : leur vraie place, pour tout ce qui suit
         self.lieux = [dict(z, sorte="zone") for z in PLAN.ZONES] + [dict(z, sorte="lieu") for z in PLAN.LIEUX] + [dict(z, sorte="hameau") for z in PLAN.HAMEAUX]
         # hameaux et petits lieux : leur vraie place, là où les bâtiments ont été posés (le plan ne donne qu'une idée)
         for q in self.lieux:
@@ -795,6 +789,8 @@ def salles(I):
             po = [s["porte"][k] + o[k] for k in range(3)] if s.get("porte") else None
             q = I.lieu(p["x"] + p["taille"][0] / 2, p["z"] + p["taille"][2] / 2)
             id_ = q["id"] if q else p["zone"] or "campagne"
+            if GREFFE.SALLES.get(p.get("ville")) == p["nom"]:           # ville reprise : le bâtiment de sa salle est reposé à son bord, parfois hors du cercle
+                id_ = GREFFE._lieu(p["ville"])
             vus[id_] += 1
             nom = slug(PLAN.ZONE[id_]["nom"] if id_ in PLAN.ZONE else id_) + ("" if vus[id_] == 1 else "_%d" % vus[id_])
             n = sum(bo[0] <= x <= bo[3] and bo[1] <= y <= bo[4] and bo[2] <= z <= bo[5] for x, y, z, _ in p["loot"])
