@@ -55,6 +55,8 @@ public class ConteneurBlock extends HorizontalDirectionalBlock implements Encomb
     public final String nom;
     /** Véhicule de décor : jamais de loot. */
     public final boolean vehicule;
+    /** Il a un modèle ouvert (liste écrite avec les modèles : {@link HeralizLoot#ouvrable}). */
+    private final boolean ouvrable;
 
     public ConteneurBlock(Properties p, List<double[]> boites, String nom) {
         this(p, encombrement(boites), nom);
@@ -65,6 +67,7 @@ public class ConteneurBlock extends HorizontalDirectionalBlock implements Encomb
         super(p);
         this.nom = nom;
         this.vehicule = nom.startsWith("vehicules_");
+        this.ouvrable = HeralizLoot.ouvrable(nom);
         this.encombrement = encombrement;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FOUILLE, false));
     }
@@ -100,7 +103,7 @@ public class ConteneurBlock extends HorizontalDirectionalBlock implements Encomb
 
     /** Ce conteneur a une version ouverte à montrer : sans elle, son état ne change jamais (pas de morceau de carte refait pour rien). */
     public boolean ouvrable() {
-        return false;
+        return ouvrable;
     }
 
     /** Conteneur portant ce nom (sans namespace), ou null. */

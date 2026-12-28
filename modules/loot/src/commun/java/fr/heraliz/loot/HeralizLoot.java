@@ -8,7 +8,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
@@ -164,6 +166,22 @@ public final class HeralizLoot {
 
     private static JsonArray lire(String fichier) {
         return ressource(fichier) instanceof JsonArray a ? a : new JsonArray();
+    }
+
+    /** Lu une fois, au premier conteneur créé (pas de valeur de départ : les blocs se créent pendant le chargement de cette classe). */
+    private static Set<String> ouvrables;
+
+    /**
+     * Conteneurs qui ont un modèle ouvert ({@code conteneurs_ouvrables.json}, écrit avec les modèles par
+     * {@code modules/monde/outils/rue2/fabriquer_rue2.py}) : une fois fouillés, ils restent ouverts jusqu'à leur remplissage.
+     */
+    static boolean ouvrable(String nom) {
+        if (ouvrables == null) {
+            Set<String> s = new HashSet<>();
+            for (JsonElement e : lire("conteneurs_ouvrables.json")) s.add(e.getAsString());
+            ouvrables = s;
+        }
+        return ouvrables.contains(nom);
     }
 
     private static JsonObject lireObjet(String fichier) {

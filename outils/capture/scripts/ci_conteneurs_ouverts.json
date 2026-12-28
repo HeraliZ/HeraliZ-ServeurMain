@@ -1,6 +1,8 @@
 {
  "_lisez_moi": [
-  "Conteneurs fouillés qui restent ouverts (28/12) : fermés, fouillés un par un, ouverts, puis refermés quand la rotation les remplit (délai réduit pour l'essai)."
+  "Conteneurs fouillés qui restent ouverts (28/12) : fermés, fouillés un par un, ouverts, puis refermés quand la rotation les remplit (délai réduit pour l'essai).",
+  "Suite (28/12, modèles ouverts écrits par modules/monde/outils/rue2) : seize conteneurs classiques posés deux fois, fermé à gauche et fouillé à droite (état « fouille=true » posé par la console : on juge le dessin, sans attendre) ; les neuf voitures à fouiller vues de l'arrière, fermée à gauche, coffre ouvert à droite ; puis une vraie fouille au clic droit sur une malle et sur une voiture (« lire » écrit l'état du bloc dans le journal : fouille=false avant, true après, false de nouveau après le remplissage).",
+  "Jamais lancé au moment de son écriture : les places de la caméra sont à régler à la première série de captures."
  ],
  "options": {
   "largeur": 1600,
@@ -236,6 +238,659 @@
     3,
     -60,
     -196
+   ]
+  },
+  {
+   "console": "say MARQUE conteneurs classiques"
+  },
+  {
+   "console": "fill -18 -61 -166 18 -61 -154 minecraft:stone"
+  },
+  {
+   "console": "fill -18 -60 -166 18 -57 -154 minecraft:air"
+  },
+  {
+   "console": "setblock -15 -60 -160 heraliz_loot:t2_malle[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -13 -60 -160 heraliz_loot:t2_malle[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -11 -60 -160 heraliz_loot:t2_caisse_outils[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -9 -60 -160 heraliz_loot:t2_caisse_outils[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -7 -60 -160 heraliz_loot:t2_glaciere[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -5 -60 -160 heraliz_loot:t2_glaciere[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -3 -60 -160 heraliz_loot:t1_bac_roulant[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -1 -60 -160 heraliz_loot:t1_bac_roulant[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 1 -60 -160 heraliz_loot:t2_armoire[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 3 -60 -160 heraliz_loot:t2_armoire[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 5 -60 -160 heraliz_loot:t2_frigo[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 7 -60 -160 heraliz_loot:t2_frigo[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 9 -60 -160 heraliz_loot:t4_cantine_officier[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 11 -60 -160 heraliz_loot:t4_cantine_officier[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 13 -60 -160 heraliz_loot:t5_glaciere_vaccins[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 15 -60 -160 heraliz_loot:t5_glaciere_vaccins[facing=north,fouille=true]"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "tp @j 0.5 -57.5 -168.5 0 24"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "5_conteneurs_a"
+  },
+  {
+   "console": "tp @j -8.5 -58.5 -164.5 0 22"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "5_conteneurs_a_gauche"
+  },
+  {
+   "console": "tp @j 8.5 -58.5 -164.5 0 22"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "5_conteneurs_a_droite"
+  },
+  {
+   "console": "fill -18 -61 -136 18 -61 -124 minecraft:stone"
+  },
+  {
+   "console": "fill -18 -60 -136 18 -57 -124 minecraft:air"
+  },
+  {
+   "console": "setblock -15 -60 -130 heraliz_loot:t2_commode[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -13 -60 -130 heraliz_loot:t2_commode[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -11 -60 -130 heraliz_loot:t2_servante[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -9 -60 -130 heraliz_loot:t2_servante[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -7 -60 -130 heraliz_loot:t1_classeur_metal[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -5 -60 -130 heraliz_loot:t1_classeur_metal[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -3 -60 -130 heraliz_loot:t1_vestiaire[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -1 -60 -130 heraliz_loot:t1_vestiaire[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 1 -60 -130 heraliz_loot:t2_coffre_jardin[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 3 -60 -130 heraliz_loot:t2_coffre_jardin[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 5 -60 -130 heraliz_loot:t3_malle_pompier[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 7 -60 -130 heraliz_loot:t3_malle_pompier[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 9 -60 -130 heraliz_loot:t5_caisse_medicale_onu[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 11 -60 -130 heraliz_loot:t5_caisse_medicale_onu[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 13 -60 -130 heraliz_loot:t6_malle_bijoux[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 15 -60 -130 heraliz_loot:t6_malle_bijoux[facing=north,fouille=true]"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "tp @j 0.5 -57.5 -138.5 0 24"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "6_conteneurs_b"
+  },
+  {
+   "console": "tp @j -8.5 -58.5 -134.5 0 22"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "6_conteneurs_b_gauche"
+  },
+  {
+   "console": "tp @j 8.5 -58.5 -134.5 0 22"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "6_conteneurs_b_droite"
+  },
+  {
+   "console": "say MARQUE voitures"
+  },
+  {
+   "console": "fill -24 -61 -100 40 -61 -30 minecraft:stone"
+  },
+  {
+   "console": "fill -24 -60 -100 40 -56 -30 minecraft:air"
+  },
+  {
+   "console": "setblock -18 -60 -90 heraliz_loot:t1_vehicule_civil_1[facing=south,fouille=false]"
+  },
+  {
+   "console": "setblock -11 -60 -90 heraliz_loot:t1_vehicule_civil_1[facing=south,fouille=true]"
+  },
+  {
+   "console": "setblock 2 -60 -90 heraliz_loot:t1_vehicule_civil_2[facing=south,fouille=false]"
+  },
+  {
+   "console": "setblock 9 -60 -90 heraliz_loot:t1_vehicule_civil_2[facing=south,fouille=true]"
+  },
+  {
+   "console": "setblock 22 -60 -90 heraliz_loot:t1_vehicule_civil_3[facing=south,fouille=false]"
+  },
+  {
+   "console": "setblock 29 -60 -90 heraliz_loot:t1_vehicule_civil_3[facing=south,fouille=true]"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "tp @j -13.5 -56.5 -80.5 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    30
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "7_voiture_1"
+  },
+  {
+   "console": "tp @j 6.5 -56.5 -80.5 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    30
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "7_voiture_2"
+  },
+  {
+   "console": "tp @j 26.5 -56.5 -80.5 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    30
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "7_voiture_3"
+  },
+  {
+   "console": "tp @j 6.5 -52.0 -73.5 180 35"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    35
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "8_voitures_rang_1"
+  },
+  {
+   "console": "setblock -18 -60 -70 heraliz_loot:t1_vehicule_civil_4[facing=south,fouille=false]"
+  },
+  {
+   "console": "setblock -11 -60 -70 heraliz_loot:t1_vehicule_civil_4[facing=south,fouille=true]"
+  },
+  {
+   "console": "setblock 2 -60 -70 heraliz_loot:t1_vehicule_civil_5[facing=south,fouille=false]"
+  },
+  {
+   "console": "setblock 9 -60 -70 heraliz_loot:t1_vehicule_civil_5[facing=south,fouille=true]"
+  },
+  {
+   "console": "setblock 22 -60 -70 heraliz_loot:t1_vehicule_civil_6[facing=south,fouille=false]"
+  },
+  {
+   "console": "setblock 29 -60 -70 heraliz_loot:t1_vehicule_civil_6[facing=south,fouille=true]"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "tp @j -13.5 -56.5 -60.5 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    30
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "7_voiture_4"
+  },
+  {
+   "console": "tp @j 6.5 -56.5 -60.5 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    30
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "7_voiture_5"
+  },
+  {
+   "console": "tp @j 26.5 -56.5 -60.5 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    30
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "7_voiture_6"
+  },
+  {
+   "console": "tp @j 6.5 -52.0 -53.5 180 35"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    35
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "8_voitures_rang_2"
+  },
+  {
+   "console": "setblock -18 -60 -50 heraliz_loot:t1_vehicule_civil_7[facing=south,fouille=false]"
+  },
+  {
+   "console": "setblock -11 -60 -50 heraliz_loot:t1_vehicule_civil_7[facing=south,fouille=true]"
+  },
+  {
+   "console": "setblock 2 -60 -50 heraliz_loot:t1_vehicule_civil_8[facing=south,fouille=false]"
+  },
+  {
+   "console": "setblock 9 -60 -50 heraliz_loot:t1_vehicule_civil_8[facing=south,fouille=true]"
+  },
+  {
+   "console": "setblock 22 -60 -50 heraliz_loot:t1_vehicule_civil_9[facing=south,fouille=false]"
+  },
+  {
+   "console": "setblock 29 -60 -50 heraliz_loot:t1_vehicule_civil_9[facing=south,fouille=true]"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "tp @j -13.5 -56.5 -40.5 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    30
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "7_voiture_7"
+  },
+  {
+   "console": "tp @j 6.5 -56.5 -40.5 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    30
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "7_voiture_8"
+  },
+  {
+   "console": "tp @j 26.5 -56.5 -40.5 180 30"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    30
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "7_voiture_9"
+  },
+  {
+   "console": "tp @j 6.5 -52.0 -33.5 180 35"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    35
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "8_voitures_rang_3"
+  },
+  {
+   "console": "say MARQUE vraie fouille"
+  },
+  {
+   "console": "fill -6 -61 -20 14 -61 0 minecraft:stone"
+  },
+  {
+   "console": "fill -6 -60 -20 14 -56 0 minecraft:air"
+  },
+  {
+   "console": "setblock 0 -60 -10 heraliz_loot:t2_malle[facing=north]"
+  },
+  {
+   "console": "setblock 8 -60 -10 heraliz_loot:t1_vehicule_civil_2[facing=south]"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "tp @j 4.5 -60 -16.5 0 14"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    14
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "9_avant_fouille"
+  },
+  {
+   "lire": [
+    0,
+    -60,
+    -10
+   ]
+  },
+  {
+   "lire": [
+    8,
+    -60,
+    -10
+   ]
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "tp @j 0.5 -60 -12.5 0 35"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "bloc": [
+    0,
+    -60,
+    -10
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "10_fouille_malle"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "tp @j 8.5 -60 -5.5 180 20"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "bloc": [
+    8,
+    -60,
+    -7
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "11_fouille_voiture"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "tp @j 4.5 -57.0 -1.5 180 28"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    28
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "12_apres_fouille"
+  },
+  {
+   "lire": [
+    0,
+    -60,
+    -10
+   ]
+  },
+  {
+   "lire": [
+    8,
+    -60,
+    -10
+   ]
+  },
+  {
+   "console": "say MARQUE attente 2"
+  },
+  {
+   "attendre": 1500
+  },
+  {
+   "regard": [
+    180,
+    28
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "13_apres_remplissage"
+  },
+  {
+   "lire": [
+    0,
+    -60,
+    -10
+   ]
+  },
+  {
+   "lire": [
+    8,
+    -60,
+    -10
    ]
   },
   {
