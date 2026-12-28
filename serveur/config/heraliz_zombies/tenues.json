@@ -1,0 +1,38 @@
+{
+  "aide": [
+    "Tenues des zombies selon l'endroit (28/12). Relu tout seul quand il change, sans redémarrer.",
+    "lieux : pour chaque lieu, les tenues tirées au hasard (répéter un nom le rend plus fréquent). Un lieu porte le nom d'un type de zone",
+    "de /zombies zone ajouter (cote, desert, radioactif, police, militaire, prison, gardiens, foret, ville, hopital, chantier, danger, village)",
+    "ou un nom libre cité dans « villes ». Hors de toute zone et de toute ville, le lieu est deviné : eau à moins de eau_rayon blocs, plage,",
+    "rivière ou marais = cote ; sable ou désert = desert ; forêt = foret ; sinon ville. arctique : ville et zones « froid ». Une zone calme",
+    "garde les tenues de l'endroit.",
+    "villes : identifiant d'une ville de config/heralisz_clans/zones.json -> lieu (passe avant tout le reste dans le cercle de la ville).",
+    "part_zone : part des zombies d'une zone qui portent ses tenues (le reste : celles de l'endroit).",
+    "Tenues : NOYE PECHEUR DESSECHE BEDOUIN LIQUIDATEUR IRRADIE POLICIER ANTIEMEUTE SOLDAT CASQUE OFFICIER PILOTE DETENU ENCHAINE GARDIEN VIGILE",
+    "RANDONNEUR CHASSEUR BUCHERON CAMPEUR CIVIL LIVREUR MARIEE CUISINIER PATIENTE INFIRMIERE MECANO OUVRIER."
+  ],
+  "part_zone": 0.85,
+  "eau_rayon": 8,
+  "lieux": {
+    "cote": ["NOYE", "PECHEUR"],
+    "desert": ["DESSECHE", "BEDOUIN"],
+    "radioactif": ["LIQUIDATEUR", "IRRADIE"],
+    "police": ["POLICIER", "ANTIEMEUTE", "GARDIEN"],
+    "militaire": ["SOLDAT", "CASQUE", "OFFICIER", "PILOTE"],
+    "prison": ["DETENU", "DETENU", "ENCHAINE", "GARDIEN"],
+    "gardiens": ["GARDIEN", "VIGILE"],
+    "foret": ["RANDONNEUR", "CHASSEUR", "BUCHERON", "CAMPEUR"],
+    "ville": ["CIVIL", "CIVIL", "LIVREUR", "LIVREUR", "MARIEE", "CUISINIER", "CUISINIER", "MECANO", "OUVRIER", "PATIENTE", "INFIRMIERE", "VIGILE"],
+    "hopital": ["PATIENTE", "PATIENTE", "INFIRMIERE"],
+    "chantier": ["MECANO", "OUVRIER"],
+    "arctique": ["CHASSEUR", "RANDONNEUR", "CAMPEUR"],
+    "danger": ["CASQUE", "ANTIEMEUTE", "LIQUIDATEUR", "ENCHAINE"],
+    "village": ["CIVIL", "CUISINIER", "MECANO", "BUCHERON"],
+    "port": ["PECHEUR", "PECHEUR", "NOYE", "OUVRIER", "LIVREUR"],
+    "aerodrome": ["PILOTE", "PILOTE", "SOLDAT", "MECANO", "OFFICIER"]
+  },
+  "villes": {
+    "port": "port",
+    "aerodrome": "aerodrome"
+  }
+}

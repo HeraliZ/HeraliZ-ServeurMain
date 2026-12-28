@@ -21,7 +21,8 @@ import java.util.Locale;
 
 /**
  * Zones de population des zombies posées EN JEU par le staff ({@code /zombies zone ajouter <id> <type> <rayon>} à l'endroit
- * où il se tient) : commissariats, bases militaires, zones dangereuses, villages, zones calmes. Gardées hors de config/ (la
+ * où il se tient) : commissariats, bases militaires, zones dangereuses, villages, zones calmes et, depuis le 28/12, côte, désert,
+ * zone radioactive, prison, gardiens, forêt, ville, hôpital, chantier (tenues de {@link TenuesZombies}). Gardées hors de config/ (la
  * mise en ligne réécrit config/) : {@code heraliz_zombies/zones.json} à la racine du serveur. Une zone change la capacité et
  * la recharge des secteurs qu'elle couvre ({@link ReservesZombies}), la tenue et la part de costauds des zombies qui y
  * apparaissent ({@link Peuplement}). Fil serveur seulement.
@@ -41,7 +42,26 @@ public final class ZonesZombies {
         /** village hors des cercles de villes : capacité de 3 par secteur */
         VILLAGE(1.0, 1.0, 0.0, 0, "village"),
         /** zone calme (autour d'un camp, d'une route...) : quatre fois moins de zombies */
-        CALME(0.25, 1.0, 0.0, 0, "calme");
+        CALME(0.25, 1.0, 0.0, 0, "calme"),
+        // 28/12 : zones qui ne changent que les tenues (config/heraliz_zombies/tenues.json), ajoutées à la fin : les zones déjà posées gardent leur nom
+        /** port, plage, rivière : noyés et pêcheurs */
+        COTE(1.0, 1.0, 0.0, 1, "cote"),
+        /** dunes, carrière de sable : desséchés et bédouins */
+        DESERT(1.0, 1.0, 0.0, 1, "desert"),
+        /** zone radioactive : liquidateurs et irradiés, un peu plus de costauds */
+        RADIOACTIF(1.0, 1.2, 0.10, 2, "radioactif"),
+        /** prison : détenus, enchaînés, gardiens */
+        PRISON(1.2, 1.0, 0.10, 2, "prison"),
+        /** poste de garde, entrepôt surveillé : gardiens et vigiles */
+        GARDIENS(1.0, 1.0, 0.0, 1, "gardiens"),
+        /** forêt, camping : randonneurs, chasseurs, bûcherons, campeurs */
+        FORET(1.0, 1.0, 0.0, 0, "foret"),
+        /** quartier d'habitation : citoyens */
+        VILLE(1.0, 1.0, 0.0, 0, "ville"),
+        /** hôpital, clinique : patientes et infirmières */
+        HOPITAL(1.2, 1.0, 0.0, 1, "hopital"),
+        /** atelier, garage, chantier : mécanos et ouvriers */
+        CHANTIER(1.0, 1.0, 0.0, 1, "chantier");
 
         /** multiplicateur de la capacité des secteurs */
         public final double capacite;
@@ -164,14 +184,13 @@ public final class ZonesZombies {
         return true;
     }
 
-    /** Tenue imposée par la zone (police, militaire), sinon null (tenue de l'endroit). */
+    /**
+     * Une tenue de la zone, tirée dans le lieu du même nom ({@link TenuesZombies}), sinon null (tenue de l'endroit) : zone calme,
+     * lieu absent du fichier, ou la part des zombies qui gardent la tenue de l'endroit.
+     */
     @Nullable
-    static Tenue tenue(@Nullable Zone z) {
-        if (z == null) return null;
-        return switch (z.type()) {
-            case POLICE -> Tenue.POLICE;
-            case MILITAIRE -> Tenue.MILITAIRE;
-            default -> null;
-        };
+    static Tenue tenue(@Nullable Zone z, net.minecraft.util.RandomSource rnd) {
+        if (z == null || z.type() == Type.CALME || rnd.nextDouble() >= TenuesZombies.partZone()) return null;
+        return TenuesZombies.tirer(z.type().nom, rnd);
     }
 }

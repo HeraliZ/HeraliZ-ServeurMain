@@ -363,8 +363,8 @@ public final class Peuplement {
             ZombieSurvie z = ZombiesSurvie.ZOMBIE.get().create(sl);
             if (z == null || !ReservesZombies.prendre(cle, now)) return false;
             ZonesZombies.Zone zone = ZonesZombies.ici(place.x, place.z);
-            ZombiesSurvie.Tenue tenue = ZonesZombies.tenue(zone);
-            z.tenue(tenue != null && rnd.nextDouble() < 0.85 ? tenue : SpawnZombiesServeur.tenueIci(place.x, place.z, rnd));
+            ZombiesSurvie.Tenue tenue = ZonesZombies.tenue(zone, rnd);
+            z.tenue(tenue != null ? tenue : SpawnZombiesServeur.tenueIci(sl, place.x, place.y, place.z, rnd));
             if (zone != null && zone.type().costauds > 0) z.getPersistentData().putDouble(IaZombies.BONUS_COSTAUDS, zone.type().costauds);
             z.getPersistentData().putLong(SECTEUR, cle);
             z.moveTo(place.x, place.y, place.z, rnd.nextFloat() * 360f, 0f);

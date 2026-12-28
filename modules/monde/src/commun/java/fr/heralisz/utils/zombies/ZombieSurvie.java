@@ -11,9 +11,27 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Zombie de Minecraft avec une tenue (voir {@link ZombiesSurvie}). Rien d'autre ne change. */
+/**
+ * Zombie de Minecraft avec une tenue (voir {@link ZombiesSurvie}) et, depuis le 28/12, un corps en 31 morceaux ({@link Morceaux}) :
+ * deux petits nombres envoyés aux joueurs seulement quand ils changent.
+ */
 public class ZombieSurvie extends Zombie {
     public static final EntityDataAccessor<Integer> VARIANTE = SynchedEntityData.defineId(ZombieSurvie.class, EntityDataSerializers.INT);
+    /** État des 31 morceaux, deux bits chacun. */
+    public static final EntityDataAccessor<Long> ETAT = SynchedEntityData.defineId(ZombieSurvie.class, EntityDataSerializers.LONG);
+    /** Coiffe ou casque, gilet, tête entière partie. */
+    public static final EntityDataAccessor<Integer> PROTECTIONS = SynchedEntityData.defineId(ZombieSurvie.class, EntityDataSerializers.INT);
+
+    /** Copies des trois valeurs ci-dessus, tenues à jour quand elles changent : le dessin les lit à chaque image sans rien chercher. */
+    private ZombiesSurvie.Tenue apparence = ZombiesSurvie.Tenue.VILLE_0;
+    private long etat;
+    private int protections;
+    /** Compte les changements d'allure (tenue, morceaux, protections). */
+    public int versionCorps;
+    /** Réservé au dessin, chez le joueur (fr.heralisz.utils.zombies.client.RenduZombies28). */
+    public Object dessin;
+    /** Réservé au serveur (DemembrementServeur) : balles reçues par chaque morceau, créé à la première blessure, jamais envoyé ni sauvé. */
+    public float[] usure;
 
     /** Faux tant que la tenue n'a pas ete choisie selon l'endroit (zombie des vagues de drapeau, /summon sans tenue). */
     public boolean tenueChoisie;
@@ -26,15 +44,65 @@ public class ZombieSurvie extends Zombie {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(VARIANTE, 0);
+        entityData.define(ETAT, 0L);
+        entityData.define(PROTECTIONS, 0);
     }
 
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> cle) {
+        super.onSyncedDataUpdated(cle);
+        if (VARIANTE.equals(cle)) apparence = ZombiesSurvie.Tenue.de(entityData.get(VARIANTE));
+        else if (ETAT.equals(cle)) etat = entityData.get(ETAT);
+        else if (PROTECTIONS.equals(cle)) protections = entityData.get(PROTECTIONS);
+        else return;
+        versionCorps++;
+    }
+
+    /**
+     * La tenue d'avant le 28/12 à laquelle ce zombie se rattache (« MILITAIRE », « VILLE_0 »...). Lue par réflexion par HeraliZ
+     * Loot (butin des zombies) et par les quêtes du jour : ne jamais renommer, ne jamais lui faire rendre une tenue du 28/12.
+     */
     public ZombiesSurvie.Tenue tenue() {
-        return ZombiesSurvie.Tenue.de(entityData.get(VARIANTE));
+        return apparence.famille();
     }
 
+    /** La tenue qui se dessine (une des 28 du 28/12). */
+    public ZombiesSurvie.Tenue apparence() {
+        return apparence.visuel();
+    }
+
+    /** Choisit la tenue ; le corps repart de l'état de départ de cette tenue. */
     public void tenue(ZombiesSurvie.Tenue t) {
         entityData.set(VARIANTE, t.ordinal());
+        apparence = t;
+        corps(Corps.de(t).etat0, 0);
         tenueChoisie = true;
+    }
+
+    public long etat() {
+        return etat;
+    }
+
+    public int protections() {
+        return protections;
+    }
+
+    /** Change le corps (serveur) : envoyé aux joueurs seulement si quelque chose a changé. */
+    public void corps(long etat, int protections) {
+        entityData.set(ETAT, etat);
+        entityData.set(PROTECTIONS, protections);
+        this.etat = etat;
+        this.protections = protections;
+    }
+
+    /** Les blessures reçues depuis son arrivée ({@link Morceaux#acquis}), membres pendants compris. */
+    public long blessures() {
+        return Morceaux.acquis(Morceaux.effectif(etat), Morceaux.effectif(Corps.de(apparence).etat0));
+    }
+
+    /** Un des quatre dessins de blessure, le même pour tous les joueurs et pour toute la vie du zombie. */
+    public int style() {
+        return (int) (getUUID().getLeastSignificantBits() & 3L);
     }
 
     @Override
@@ -42,13 +110,21 @@ public class ZombieSurvie extends Zombie {
         super.addAdditionalSaveData(tag);
         tag.putInt("HeralizTenue", entityData.get(VARIANTE));
         tag.putBoolean("HeralizTenueChoisie", tenueChoisie);
+        tag.putLong("HeralizCorps", etat);
+        tag.putInt("HeralizProtections", protections);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(VARIANTE, tag.getInt("HeralizTenue"));
+        apparence = ZombiesSurvie.Tenue.de(tag.getInt("HeralizTenue"));
         tenueChoisie = tag.contains("HeralizTenue") || tag.getBoolean("HeralizTenueChoisie");
+        // zombie d'avant le 28/12 : pas de corps gardé, il prend celui de sa tenue
+        if (tag.contains("HeralizCorps")) corps(tag.getLong("HeralizCorps"), tag.getInt("HeralizProtections"));
+        else corps(Corps.de(apparence).etat0, 0);
+        // sans tête, il ne marchait plus que quelques secondes : le serveur s'est arrêté ou il est sorti de la carte entre-temps
+        if ((protections & Morceaux.SANS_TETE) != 0 && !level().isClientSide) setHealth(0f);
     }
 
     /** Pas de bebes ni de conversion en noye : un seul modele, une seule taille. */

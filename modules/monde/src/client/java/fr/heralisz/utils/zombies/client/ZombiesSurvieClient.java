@@ -34,7 +34,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Rendu des zombies de la survie : corps de joueur (decoupage 64 x 64, calques du dessus compris), bras tendus du zombie de
+ * Zombies de la survie chez le joueur. Depuis le 28/12, ils sont dessinés par {@link RenduZombies28} (famille de « L'Éventré »,
+ * démembrement) ; ce qui suit est l'ancien zombie, gardé en secours et pour comparer ({@code zombies_nouveaux}, {@code /zombiesvus}).
+ * <p>Ancien rendu : corps de joueur (decoupage 64 x 64, calques du dessus compris), bras tendus du zombie de
  * Minecraft, et machoire 3D (6 x 2 x 3, decoupage 32 x 32 a part, dents du bas) accrochee sous la tete : entrouverte au
  * repos, grogne quand il chasse, grande ouverte quand il frappe. Textures : textures/entity/zombies/, 4 points par unite,
  * ecrites par outils/zombies/tenues.py ({@link PeauZombie} : images reduites pour le lointain).
@@ -47,11 +49,14 @@ public final class ZombiesSurvieClient {
     static final ModelLayerLocation CORPS = new ModelLayerLocation(new ResourceLocation(HeraliszUtils.MODID, "zombie_survie"), "main");
     static final ModelLayerLocation MACHOIRE = new ModelLayerLocation(new ResourceLocation(HeraliszUtils.MODID, "zombie_survie"), "machoire");
 
-    private static final ResourceLocation[] PEAUX = new ResourceLocation[Tenue.values().length];
-    private static final ResourceLocation[] MACHOIRES = new ResourceLocation[Tenue.values().length];
+    /** Les dix tenues d'avant le 28/12 ({@link ZombieSurvie#tenue()} n'en rend jamais d'autre). */
+    private static final int ANCIENNES = 10;
+    private static final ResourceLocation[] PEAUX = new ResourceLocation[ANCIENNES];
+    private static final ResourceLocation[] MACHOIRES = new ResourceLocation[ANCIENNES];
 
     static {
-        for (Tenue t : Tenue.values()) {
+        for (int i = 0; i < ANCIENNES; i++) {
+            Tenue t = Tenue.de(i);
             String n = t.ordinal() < Tenue.VILLES ? "ville_" + t.ordinal() : t.name().toLowerCase(java.util.Locale.ROOT);
             PEAUX[t.ordinal()] = new ResourceLocation(HeraliszUtils.MODID, "textures/entity/zombies/" + n + ".png");
             MACHOIRES[t.ordinal()] = new ResourceLocation(HeraliszUtils.MODID, "textures/entity/zombies/machoire_" + n + ".png");
@@ -71,7 +76,7 @@ public final class ZombiesSurvieClient {
 
     @SubscribeEvent
     public static void rendus(EntityRenderersEvent.RegisterRenderers e) {
-        e.registerEntityRenderer(ZombiesSurvie.ZOMBIE.get(), Rendu::new);
+        e.registerEntityRenderer(ZombiesSurvie.ZOMBIE.get(), RenduZombies28::new);
     }
 
     /** Durée du fondu d'un zombie que le serveur vient d'annoncer, en ticks (réglage {@code zombies_fondu}). */
