@@ -109,13 +109,17 @@ final class TexteScene {
         // Minecraft pose la ligne de base a « montante - 3 » sous le point de dessin
         float y = -(TAILLES[n] / TOTAL * MONTANTE - 3 - haut / 2f);
         FormattedCharSequence q = suite(t, n);
-        if ((contour >>> 24) != 0) {
+        // contour plus fin que 0,6 point d'ecran : il ne se voit pas, on ne le dessine pas ; sous 1,6 point, quatre passes (les diagonales) le
+        // couvrent autant que huit (28/12 : dans une salle, les textes des machines coutaient neuf dessins chacun, a chaque image)
+        float trait = ecran * CONTOUR;
+        if ((contour >>> 24) != 0 && trait >= 0.6f) {
+            int pas = trait < 1.6f ? 2 : 1;
             pose.pushPose();
             pose.translate(0, 0, (face ? RECUL : -RECUL) * unite);
             pose.scale(face ? -kx : kx, -k, k);
             Matrix4f m = pose.last().pose();
             float e = haut * CONTOUR;
-            for (int i = 0; i < DX.length; i++) {
+            for (int i = pas - 1; i < DX.length; i += pas) {
                 font.drawInBatch(q, x + DX[i] * e, y + DY[i] * e, contour, false, m, buf, Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
             }
             pose.popPose();
