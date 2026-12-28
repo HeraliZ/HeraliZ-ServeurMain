@@ -102,7 +102,7 @@ def t3_sac_police(o):
 
 
 # ------------------------------------------------------------------------------------------------ malle de pompier
-@meuble("t3_malle_pompier", (1, 1, 1), matiere="metal")
+@ouvrable("t3_malle_pompier", (1, 1, 1), matiere="metal")
 def t3_malle_pompier(o):
     """Malle rouge des pompiers ouverte : tuyau roulé, casque, raccords et hachette."""
     r = lambda T: (peinture(T, "#8f2820", 6851, 0.4, 0.2), T.ombre_bord(0.12, 0.35))
@@ -114,7 +114,7 @@ def t3_malle_pompier(o):
         T.mettre(T.trait(8.2, 5.6, 13.6, 4.8, 0.5), "#a5834f", 1, haut=0.3, rond=0.2); T.mettre(T.poly([(12.4, 3.6), (14.2, 3.4), (14.3, 6.0), (12.8, 5.7)]), "#9f2a20", 1, haut=0.35, rond=0.15); [(T.mettre(T.disque(9.4 + 1.9 * i, 1.5, 0.85), "#b09a4e", 1, haut=0.35, rond=0.15), T.mettre(T.disque(9.4 + 1.9 * i, 1.5, 0.45), "#1c140c", 1)) for i in range(2)]; T.ombre_bord(0.35, 0.8)
     def cv(T): r(T); T.c *= 0.7; T.mettre(np.abs(T.rect(0.6, 0.6, T.w - 0.6, T.h_ - 0.6, 0.2)) - 0.12, "#3f1410", 0.8); T.mettre(T.rect(1.4, 1.2, 5.6, 5.6, 0.05), "#ddd6c0", 1); T.mettre(T.rect(1.4, 1.2, 5.6, 2.0), "#8f2820", 1); lignes(T, 1.8, 2.4, 5.2, 5.3, 0.6, "#3a3d42", 0.8, 6, 0.18, 0); T.mettre(np.abs(T.t - 3.6) - 0.3 + 9 * (T.s < 7.0), "#1d1f21", 1, haut=0.15); T.mettre(T.trait(8.0, 3.0, 12.4, 4.2, 0.55), "#b9bcbe", 1, haut=0.35, rond=0.2)
     with o.place(8.0, 0, 5.5, ry=0): coffre(o, 15.0, 6.4, 7.4, cote, ded, 1.3, 1.0, 96, dv, cv, cote, 0.45, 3.8, 5)
-    with o.place(11.2, 5.3, 5.4, ry=-20): SE.casque_feu(o, "#c9a22c", 2)
+    with o.si_ferme(), o.place(11.2, 5.3, 5.4, ry=-20): SE.casque_feu(o, "#c9a22c", 2)
 
 
 # ------------------------------------------------------------------------------------------------ motopompe
@@ -177,7 +177,7 @@ def t3_gilet_caisse(o):
 
 
 # ------------------------------------------------------------------------------------------------ malle de balisage
-@meuble("t3_malle_balisage", (1, 1, 1), matiere="metal")
+@ouvrable("t3_malle_balisage", (1, 1, 1), matiere="metal")
 def t3_malle_balisage(o):
     """Malle orange de balisage ouverte : cônes, lampe à éclats, gilets fluorescents ; deux cônes tombés devant."""
     c = lambda T: (plastique(T, "#b5541f", 6891, 0.3, 0.6), T.crasse(0.22, 6892, 0.6, 0.7), T.ombre_bord(0.1, 0.35))
@@ -187,7 +187,7 @@ def t3_malle_balisage(o):
         L = ligne_souple(T, [(0.8, 5.4), (3.2, 4.6), (5.6, 5.6), (9.6, 2.4), (11.4, 3.4)]); T.mettre(L - 0.35, "#dcd8cb", 1, haut=0.3); T.mettre(np.maximum(L - 0.35, np.abs(((T.s + T.t) * 0.7) % 1 - 0.5) - 0.25), "#9f2a20", 1); T.ombre_bord(0.35, 0.8)
     def cv(T): c(T); T.c *= 0.78; T.mettre(np.abs(T.rect(0.6, 0.6, T.w - 0.6, T.h_ - 0.6, 0.3)) - 0.12, "#5b2a14", 0.8); x, y = T.w / 2, T.h_ / 2; tri = T.poly([(x, y - 2.2), (x + 2.4, y + 1.9), (x - 2.4, y + 1.9)]); T.mettre(tri, "#c9a22c", 1); T.mettre(np.abs(tri + 0.32) - 0.12, "#1d1f21", 1); T.mettre(T.rect(x - 0.2, y - 0.9, x + 0.2, y + 0.55), "#1d1f21", 1); T.mettre(T.disque(x, y + 1.05, 0.24), "#1d1f21", 1)
     with o.place(8.0, 0, 7.6): coffre(o, 12.6, 5.4, 6.6, c, ded, 1.3, 0.9, 98, dv, cv, c, 0.45, 3.8, 5)
-    with o.place(11.2, 3.6, 7.0, rx=-8, rz=-5): cone_route(o, 1.5, 5.6)
+    with o.si_ferme(), o.place(11.2, 3.6, 7.0, rx=-8, rz=-5): cone_route(o, 1.5, 5.6)
     for x, z, a in ((6.4, 13.6, 164), (9.2, 14.6, -18)):
         with o.place(x, 0, z, ry=a, rz=-73, sol=0): cone_route(o, 1.7, 5.0, True)
 
@@ -386,7 +386,7 @@ def t3_mallette_radar(o):
 
 
 # ------------------------------------------------------------------------------------------------ top-case de moto
-@meuble("t3_topcase_moto", (1, 1, 1), matiere="metal")
+@ouvrable("t3_topcase_moto", (1, 1, 1), matiere="metal")
 def t3_topcase_moto(o):
     """Top-case blanc et bleu d'une moto de police, ouvert : gants, carnets, gyrophare ; platine et boulons au sol."""
     b = lambda T: (plastique(T, "#c9cac4", 7061, 0.4, 0.5), T.crasse(0.22, 7062, 0.6, 0.7), T.ombre_bord(0.08, 0.3))

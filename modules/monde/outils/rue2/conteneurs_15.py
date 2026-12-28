@@ -41,7 +41,7 @@ def t6_conteneur_securise(o):
 
 
 # ------------------------------------------------------------------------------------------------ drone
-@meuble("t6_valise_drone", (2, 1, 1), matiere="metal")
+@ouvrable("t6_valise_drone", (2, 1, 1), matiere="metal")
 def t6_valise_drone(o):
     """Longue valise ouverte : drone de reconnaissance à quatre rotors, télécommande, hélices et batteries dans la mousse."""
     n = lambda T: (noir_p(T), T.ombre_bord(0.1, 0.35)); g_ = avec(plastique, "#6d7364", 9231, 0.3, 0.4); no = avec(plastique, "#1d2022", 9232, 0.4)
@@ -55,7 +55,7 @@ def t6_valise_drone(o):
         for i in range(3): d = T.trait(1.0, 1.6 + 2.2 * i, 6.4, 1.2 + 2.6 * i, 0.55); creuse(T, d); T.mettre(d, "#8d9294", 1, haut=0.4, rond=0.2)
     with o.place(15.6, 0, 6.6): coffre(o, 29.4, 5.4, 9.2, cote, ded, 1.0, 1.0, 97, dv, lambda T: mousse(T, "#2b2f32", 1.5), n, 0.5, 3.2, 4.4)
     # drone posé dans la mousse
-    with o.place(14.6, 4.7, 6.6):
+    with o.si_ferme(), o.place(14.6, 4.7, 6.6):
         o.coussin((-2.6, 0, -1.2), (2.6, 1.8, 1.2), g_, 0.5, "agdr", D=4.4, a=lambda T: (g_(T), T.mettre(T.disque(T.w / 2, T.h_ * 0.55, 0.45), "#17191a", 1, haut=0.3), T.mettre(T.disque(T.w / 2, T.h_ * 0.55, 0.26), "#4f7486", 1)))
         for sx in (-1, 1):
             for sz in (-1, 1): x, z = sx * 4.4, sz * 2.7; o.barre((sx * 1.8, 1.0, sz * 0.8), (x, 1.2, z), 0.5, 0.4, g_, "ahrb", D=4, cle="bras%d" % (sx * sz)); o.boite((x - 0.45, 0.9, z - 0.45), (x + 0.45, 1.9, z + 0.45), no, "agdh", D=4, cle="moteur"); ajouree(o.plan([(x - 2.4, 2.05, z - 0.6), (x + 2.4, 2.05, z - 0.6), (x + 2.4, 2.05, z + 0.6), (x - 2.4, 2.05, z + 0.6)], lambda T: (vide(T), decoupe(T, avec(plastique, "#b9bcbe", 9236, 0.4), np.abs(T.t - T.h_ / 2 - 0.16 * np.sin((T.s - T.w / 2) * 1.4)) - 0.34 + 0.05 * np.abs(T.s - T.w / 2)), T.mettre(T.disque(T.w / 2, T.h_ / 2, 0.3), "#33383a", 1)), "helice", 5, double=True, ao=0.2))
@@ -140,7 +140,7 @@ def t6_valise_diplomatique(o):
 
 
 # ------------------------------------------------------------------------------------------------ coffre à munitions blindé
-@meuble("t6_coffre_munitions_blinde", (2, 1, 1), matiere="metal")
+@ouvrable("t6_coffre_munitions_blinde", (2, 1, 1), matiere="metal")
 def t6_coffre_munitions_blinde(o):
     """Grand coffre blindé rouge sombre ouvert : bandes de 12,7, chargeurs, grenades rangées ; boîte posée sur le bord."""
     r = lambda T: blinde(T, "#7d2620", 16, 0.6)
@@ -158,7 +158,7 @@ def t6_coffre_munitions_blinde(o):
         T.ombre_bord(0.3, 0.7)
     def cv(T): r(T); T.c *= 0.8; T.mettre(np.abs(T.rect(1.0, 1.0, T.w - 1.0, T.h_ - 1.0, 0.2)) - 0.14, "#3f1210", 0.9, haut=-0.25); T.mettre(T.rect(3.0, 2.0, 9.0, T.h_ - 2.0, 0.05), "#ddd8c6", 1); T.mettre(T.rect(3.0, 2.0, 9.0, 3.0), "#a5281e", 1); lignes(T, 3.5, 3.5, 8.5, T.h_ - 2.4, 0.6, ENCRE, 0.85, 6, 0.18, 0); [T.mettre(np.abs(T.s - T.w * q) - 0.6, "#8f3a32", 1, haut=0.35, rond=0.2) for q in (0.45, 0.72, 0.94)]
     with o.place(16.0, 0, 6.6): coffre(o, 29.6, 6.8, 8.8, cote, ded, 0.9, 1.0, 95, dv, cv, r, 0.6, 3.2, 4.4)
-    with o.place(25.4, 6.4, 6.6, ry=-12): boite_mun(o, "7.62")
+    with o.si_ferme(), o.place(25.4, 6.4, 6.6, ry=-12): boite_mun(o, "7.62")
     with o.place(9.4, 0, 12.6, ry=8): MI.bande(o, 9.4)
 
 
@@ -284,7 +284,7 @@ def t6_vitrine_arme(o):
 
 
 # ------------------------------------------------------------------------------------------------ lingots
-@meuble("t6_caisse_lingots", (1, 1, 1), matiere="metal")
+@ouvrable("t6_caisse_lingots", (1, 1, 1), matiere="metal")
 def t6_caisse_lingots(o):
     """Petit coffre noir cerclé ouvert sur ses lingots, un tombé devant."""
     n = lambda T: blinde(T, "#26292c", 21, 0.45); la = "#a48c4e"
@@ -296,7 +296,8 @@ def t6_caisse_lingots(o):
     def ling(x, y, z, a):
         with o.place(x, y, z, ry=a), o.piece("lingot"):
             A_, B_ = [(-1.6, 1.2, -0.55), (-1.6, 1.2, 0.55), (1.6, 1.2, 0.55), (1.6, 1.2, -0.55)], [(-1.95, 0, -0.9), (-1.95, 0, 0.9), (1.95, 0, 0.9), (1.95, 0, -0.9)]; o.gaine([A_, B_], l, D=5); o.plan([A_[0], A_[3], A_[2], A_[1]], lh, D=7)
-    ling(6.0, 3.0, 4.6, 6); ling(9.0, 3.0, 4.0, -14); ling(10.4, 0, 9.4, 28)
+    with o.si_ferme(): ling(6.0, 3.0, 4.6, 6); ling(9.0, 3.0, 4.0, -14)
+    ling(10.4, 0, 9.4, 28)
 
 
 # ------------------------------------------------------------------------------------------------ baie de serveurs
@@ -393,7 +394,7 @@ def t6_chariot_fonds(o):
 
 
 # ------------------------------------------------------------------------------------------------ malle à bijoux
-@meuble("t6_malle_bijoux", (1, 1, 1), matiere="bois")
+@ouvrable("t6_malle_bijoux", (1, 1, 1), matiere="bois")
 def t6_malle_bijoux(o):
     """Malle à bijoux de la banque : cuir, clous de laiton, velours rouge ; colliers, bagues et perles, plateau posé devant."""
     cu = lambda T: (cuir(T, "#5a3622", 9381), T.ombre_bord(0.12, 0.35)); la = "#b99a4e"

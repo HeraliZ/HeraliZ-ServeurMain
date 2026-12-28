@@ -72,7 +72,8 @@ def depassement(bloc, Qf, Qo):
 def vues(bloc, L, H, yaw=None, pitch=None):
     """Les deux images (fermé, ouvert), cadrées de la même façon, et les nombres de faces."""
     f, o = modeles(bloc); Qf, _ = lire(f); Qo, img = lire(o); P = np.concatenate([q[0] for q in Qf + Qo]); lo, hi = P.min(0), P.max(0); c = (lo + hi) / 2; r = float(np.linalg.norm(hi - lo)) / 2 * 1.04
-    grand = hi[2] - lo[2] > 40; yaw = (38 if grand else 28) if yaw is None else yaw; pitch = (24 if grand else 22) if pitch is None else pitch
+    grand = hi[2] - lo[2] > 40; yaw = (30 if grand else 28) if yaw is None else yaw; pitch = (27 if grand else 22) if pitch is None else pitch
+    if grand: c = np.array([7.5, 13.0, hi[2] - 27.0]); r = 37.0                                             # voiture : on regarde l'arrière, de près
     sol = (int(lo[0] // 16) * 16 - 16, int(lo[2] // 16) * 16 - 16, int(hi[0] // 16) * 16 + 32, int(hi[2] // 16) * 16 + 32)
     return [AP.image([(Q, img)], yaw, pitch, L, H, c, r, sol, cacher=False) for Q in (Qf, Qo)], len(Qf), len(Qo), depassement(bloc, Qf, Qo)
 
@@ -89,7 +90,7 @@ def planche(titre, sous, blocs, sortie, col=4, L=300, H=250, noms=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("--essai"); ap.add_argument("--sortie", type=Path); a = ap.parse_args()
-    if a.essai: planche("Essai", "", a.essai.split(","), a.sortie or ICI.parent / "planches/essai.jpg"); return
+    if a.essai: v = "vehicule" in a.essai; planche("Essai", "", a.essai.split(","), a.sortie or ICI.parent / "planches/essai.jpg", **(dict(col=3, L=380, H=300) if v else {})); return
     V = [b for b in OUVRABLES if "vehicule" in b]; C = [b for b in OUVRABLES if b not in V]; S = "À gauche : plein, tel qu'il est aujourd'hui. À droite : fouillé, il reste ouvert jusqu'à ce qu'il se remplisse. Rendus calculés avec les fichiers du jeu (pas des captures)."
     T = planche("Voitures fouillées : le coffre, le hayon ou la ridelle reste ouvert", S, V, ICI.parent / "planches/1_voitures.jpg", col=3, L=380, H=300)
     n = 24

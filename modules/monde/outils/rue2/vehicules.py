@@ -3,6 +3,10 @@ Voitures d'aujourd'hui, sans marque, abandonnées depuis des années : peinture 
 Repère d'un véhicule : x vers l'avant, y en haut, z vers sa droite, une unité = ECH points ; dans le bloc (« facing=south »), l'avant regarde le nord."""
 from outils_rue2 import *
 
+FOUILLEES = {"civilian_vehicle_%d" % i for i in range(1, 10)}                                                 # les neuf voitures à fouiller (blocs t1_vehicule_civil_1 à 9) : elles ont un modèle « coffre ouvert »
+# ce qui s'ouvre, par silhouette, et de combien : « malle » (le dessus du coffre, charnière au pied de la lunette), « hayon » (la lunette seule, charnière au toit),
+# « grand_hayon » (lunette et dessus du coffre ensemble), « ridelle » (rabattue vers l'arrière). Tout reste dans les cases de la voiture.
+OUVERTURES = {"berline": ("malle", 78), "grande": ("malle", 78), "coupe": ("grand_hayon", 33), "compacte": ("hayon", 58), "break": ("hayon", 76), "pickup": ("ridelle", -86)}
 ECH = 1.957                                                                                                   # une voiture longue de 46 unités fait 90 points : l'encombrement d'origine
 NOIR = "#141516"
 
@@ -24,6 +28,18 @@ class Vehicule:
         self.ech = ech; self.o, self.coul, self.g, self.D, self.milieu, self.c, self.tole, self.brulee = o, coul, g, D, milieu, np.asarray(centre, float), tole_ or (lambda p: p), brulee; self.W, self.B, self.T = W, B, T
 
     def P(self, x, y, z): x, y, z = self.tole(np.array([x, y, z], float)); return self.c + np.array([z, y, self.milieu - x]) * self.ech
+
+    ouverture = None                                                                                          # (genre, angle) si ce n'est pas celui de la silhouette (OUVERTURES)
+    ouvert = False                                                                                            # voiture fouillée : malle, hayon ou ridelle ouverts (modèle « _ouvert »)
+
+    @contextlib.contextmanager
+    def leve(self, xh, yh, angle):
+        """Ce qui est monté dedans tourne autour d'une charnière en travers de la voiture, en (xh, yh) : angle > 0 lève ce qui est derrière elle (malle, hayon), < 0 le rabat (ridelle).
+        Voiture fermée (ou angle nul) : rien ne bouge. Les faces gardent leurs images : celles de la voiture fermée."""
+        if not self.ouvert or not angle: yield; return
+        av = self.tole; a = math.radians(angle); c, s = math.cos(a), math.sin(a)
+        def tourne(p): x, y, z = av(p); dx, dy = x - xh, y - yh; return np.array([xh + dx * c + dy * s, yh - dx * s + dy * c, z])
+        self.tole = tourne; yield; self.tole = av
 
     def lire(self, T):
         """Coordonnées de la toile dans le repère du véhicule, et sa normale."""
@@ -219,8 +235,15 @@ class Auto(Vehicule):
         def vt(T, y0, y1): c(T); X, Y, Z, n = self.lire(T); self.vitres(T, Z, Y, [(d_poly(T, Z, Y, [(1.6 - B, y0), (B - 1.6, y0), (T_ - 1.0, y1), (1.0 - T_, y1)]), "s")])
         for s in (-1, 1): cote(s, [(xt, b(xt), B), (xp, b(xp), B), (xp, 0, B), (xt, 0, B)], c); cote(s, [(xr, yr, T_), (xa, ya, T_), (cow, b(cow), B), (L, b(L), B)], vf)
         q([(xp, b(xp), B), (xp, b(xp), -B), (xp, bas, -B), (xp, bas, B)], c); q([(xt, b(xt), -B), (xt, b(xt), B), (xt, bas, B), (xt, bas, -B)], c); q([(cow, b(cow), -B), (xp, b(xp), -B), (xp, b(xp), B), (cow, b(cow), B)], c)
-        if L > xt + 1: q([(xt, b(xt) - 0.1, -B), (L, b(L) - 0.1, -B), (L, b(L) - 0.1, B), (xt, b(xt) - 0.1, B)], c if not ouvert else lambda T: self.fond_benne(T))
-        q([(xr, yr, -T_), (xa, ya, -T_), (xa, ya, T_), (xr, yr, T_)], c); q([(xa, ya, T_), (xa, ya, -T_), (cow, b(cow), -B), (cow, b(cow), B)], lambda T: vt(T, b(cow) + 0.6, ya - 0.8)); q([(xr, yr, -T_), (xr, yr, T_), (L, b(L), B), (L, b(L), -B)], lambda T: vt(T, b(L) + 0.7, yr - 0.8)); return self
+        o2 = self.ouvert; genre, angle = self.ouverture or OUVERTURES[self.forme]; malle = genre in ("malle", "grand_hayon") and L > xt + 1; noir = lambda T: T.fond("#17181a" if not self.brulee else "#120f0d"); ch = (xr, yr, angle) if "hayon" in genre else (L, b(L), angle)
+        if L > xt + 1:
+            with self.leve(*(ch if malle else (0, 0, 0))): q([(xt, b(xt) - 0.1, -B), (L, b(L) - 0.1, -B), (L, b(L) - 0.1, B), (xt, b(xt) - 0.1, B)], c if not ouvert else lambda T: self.fond_benne(T), double=o2 and malle)
+            if o2 and malle: q([(xt, b(xt) - 1.6, -B), (L, b(L) - 1.6, -B), (L, b(L) - 1.6, B), (xt, b(xt) - 1.6, B)], noir, "coffre_loin")
+        q([(xr, yr, -T_), (xa, ya, -T_), (xa, ya, T_), (xr, yr, T_)], c); q([(xa, ya, T_), (xa, ya, -T_), (cow, b(cow), -B), (cow, b(cow), B)], lambda T: vt(T, b(cow) + 0.6, ya - 0.8))
+        with self.leve(*(ch if "hayon" in genre else (0, 0, 0))): q([(xr, yr, -T_), (xr, yr, T_), (L, b(L), B), (L, b(L), -B)], lambda T: vt(T, b(L) + 0.7, yr - 0.8), double=o2 and "hayon" in genre)
+        if o2 and "hayon" in genre: q([(xr - 0.6, yr - 1.2, 0.6 - T_), (xr - 0.6, yr - 1.2, T_ - 0.6), (L + 0.4, b(L), B - 0.6), (L + 0.4, b(L), 0.6 - B)], noir, "coffre_loin")
+        if o2 and ouvert: q([(xt - 3.4, 7.0, B - 1.9), (xt - 3.4, 7.0, 1.9 - B), (xt, 6.9, 1.9 - B), (xt, 6.9, B - 1.9)], c, "ridelle_loin", double=True)
+        return self
 
     def fond_benne(self, T): fonte(T, "#3d3c37", self.g + 71, 0.5); T.mettre(np.abs((T.t / T.h_ * 9) % 1 - 0.5) * 2 - 0.4, None); poussiere(T, 0.45, self.g + 72)
 
@@ -231,7 +254,8 @@ class Auto(Vehicule):
         def paroi(T): self.laque(T, "#4a4a45")
         q([(x1, y, -w), (L, y, -w), (L, y, w), (x1, y, w)], f)
         for s in (-1, 1): q([(L, b(L), w), (x1, b(x1), w), (x1, y, w), (L, y, w)] if s > 0 else [(x1, b(x1), -w), (L, b(L), -w), (L, y, -w), (x1, y, -w)], paroi, D=1.6); q([(x1, b(x1), w * s), (L, b(L), w * s), (L, b(L), B * s), (x1, b(x1), B * s)] if s > 0 else [(x1, b(x1), -B), (L, b(L), -B), (L, b(L), -w), (x1, b(x1), -w)], self.laque, D=1.6)
-        q([(L, b(L), -w), (L, b(L), w), (L, y, w), (L, y, -w)][::1], paroi, D=1.6); q([(x1, b(x1), w), (x1, b(x1), -w), (x1, y, -w), (x1, y, w)], paroi, D=1.6)
+        q([(L, b(L), -w), (L, b(L), w), (L, y, w), (L, y, -w)][::1], paroi, D=1.6)
+        with self.leve(*self.ridelle): q([(x1, b(x1), w), (x1, b(x1), -w), (x1, y, -w), (x1, y, w)], paroi, D=1.6)
 
     def monter(self, capot=True):
         G = self.G; x0, x1, L, cow, ail, nez, pc = G["x"]; q, cote, b, c, B, W, T_ = self.q, self.cote, self.b, self.caisse, self.B, self.W, self.T; yq = b(x1) - 0.2; (xa, ya), (xm, ym), (xr, yr) = G["toit"]; bas = 2.4
@@ -239,11 +263,16 @@ class Auto(Vehicule):
             cote(s, [(x1, b(x1), B), (ail, b(ail), B), (ail, bas, W), (x1, bas, W)], c); cote(s, [(ail, b(ail), B), (nez, 8.1, B - 2.0), (pc, 6.2, B - 2.3), (pc, 6.2, B - 2.3)], c); cote(s, [(ail, b(ail), B), (pc, 6.2, B - 2.3), (pc - 0.4, bas, B - 2.3), (ail, bas, W)], c)
             cote(s, [(x0 + 0.6, yq, B - 1.5), (x1, b(x1), B), (x0, 6.8, B - 1.9), (x0, 6.8, B - 1.9)], c); cote(s, [(x0, 6.8, B - 1.9), (x1, b(x1), B), (x1, bas, W), (x0 + 0.4, bas, B - 1.9)], c)
         q([(nez, 8.1, B - 2.0), (nez, 8.1, 2.0 - B), (pc, 6.2, 2.3 - B), (pc, 6.2, B - 2.3)], c); q([(pc, 6.2, B - 2.3), (pc, 6.2, 2.3 - B), (pc - 0.4, bas, 2.3 - B), (pc - 0.4, bas, B - 2.3)], c)
-        q([(x0 + 0.6, yq, 1.5 - B), (x0 + 0.6, yq, B - 1.5), (x0, 6.8, B - 1.9), (x0, 6.8, 1.9 - B)], c); q([(x0, 6.8, 1.9 - B), (x0, 6.8, B - 1.9), (x0 + 0.4, bas, B - 1.9), (x0 + 0.4, bas, 1.9 - B)], c)
+        genre, angle = self.ouverture or OUVERTURES[self.forme]; pick = genre == "ridelle"; rien = (0, 0, 0); o2 = self.ouvert; self.genre = genre
+        self.ridelle = (x0 + 0.3, 6.9, angle) if pick else rien; self.malle = (L, b(L), angle) if genre == "malle" else (xr, yr, angle) if genre == "grand_hayon" else rien; self.hayon = (xr, yr, angle) if "hayon" in genre else rien
+        with self.leve(*self.ridelle): q([(x0 + 0.6, yq, 1.5 - B), (x0 + 0.6, yq, B - 1.5), (x0, 6.8, B - 1.9), (x0, 6.8, 1.9 - B)], c, double=o2 and pick)
+        q([(x0, 6.8, 1.9 - B), (x0, 6.8, B - 1.9), (x0 + 0.4, bas, B - 1.9), (x0 + 0.4, bas, 1.9 - B)], c)
         if capot: q([(cow, b(cow), -B), (ail, b(ail), -B), (ail, b(ail), B), (cow, b(cow), B)], c); q([(ail, b(ail), -B), (nez, 8.1, 2.0 - B), (nez, 8.1, B - 2.0), (ail, b(ail), B)], c)
         if self.forme == "pickup": self.benne()
-        elif L > x1 + 0.5: q([(x1, b(x1), -B), (L, b(L), -B), (L, b(L), B), (x1, b(x1), B)], c)
-        q([(x0 + 0.6, yq, 1.5 - B), (x1, b(x1), -B), (x1, b(x1), B), (x0 + 0.6, yq, B - 1.5)], c); self.parechocs()
+        elif L > x1 + 0.5:
+            with self.leve(*self.malle): q([(x1, b(x1), -B), (L, b(L), -B), (L, b(L), B), (x1, b(x1), B)], c, double=o2)
+        with self.leve(*(self.ridelle if pick else self.malle)): q([(x0 + 0.6, yq, 1.5 - B), (x1, b(x1), -B), (x1, b(x1), B), (x0 + 0.6, yq, B - 1.5)], c, double=o2 and genre != "hayon")
+        self.parechocs()
         if L <= x1 + 0.5: self.L = L = x1
         # pavillon et vitres
         q([(xm, ym, -T_), (xa, ya, -T_), (xa, ya, T_), (xm, ym, T_)], c); q([(xr, yr, -T_), (xm, ym, -T_), (xm, ym, T_), (xr, yr, T_)], c); pm = G["por"][1]; v = self.v; bb = lambda x: b(x) + 0.42
@@ -254,7 +283,23 @@ class Auto(Vehicule):
             cote(s, [(xm, ym, T_), (xa, ya, T_), (cow, b(cow), B), (xm, b(xm), B)], p, ajour=True, double=True); cote(s, [(xr, yr, T_), (xm, ym, T_), (xm, b(xm), B), (L, b(L), B)], p, ajour=True, double=True)
         def pb(T): c(T); X, Y, Z, n = self.lire(T); y0, y1 = b(cow) + 0.5, ya - 0.65; self.vitres(T, Z, Y, [(d_poly(T, Z, Y, [(1.3 - B, y0), (B - 1.3, y0), (T_ - 0.9, y1), (0.9 - T_, y1)]), v[0])])
         def lu(T): c(T); X, Y, Z, n = self.lire(T); y0, y1 = b(L) + 0.6, yr - 0.65; self.vitres(T, Z, Y, [(d_poly(T, Z, Y, [(1.7 - B, y0), (B - 1.7, y0), (T_ - 1.1, y1), (1.1 - T_, y1)]), v[1])])
-        q([(xa, ya, T_), (xa, ya, -T_), (cow, b(cow), -B), (cow, b(cow), B)], pb, ajour=True, double=True); q([(xr, yr, -T_), (xr, yr, T_), (L, b(L), B), (L, b(L), -B)], lu, ajour=True, double=True); self.plancher(x0 + 0.4, pc - 0.4); return self
+        q([(xa, ya, T_), (xa, ya, -T_), (cow, b(cow), -B), (cow, b(cow), B)], pb, ajour=True, double=True); 
+        with self.leve(*self.hayon): q([(xr, yr, -T_), (xr, yr, T_), (L, b(L), B), (L, b(L), -B)], lu, ajour=True, double=True)
+        if o2 and not pick: xb = (L if genre == "malle" else min(xr, L + 4.6)) - 0.1; self.coffre(x0 + 0.9, xb, yq, None if genre == "malle" else min(yr - 0.5, yr + (b(L) - yr) * (xr - xb) / (xr - L) - 0.3))
+        self.plancher(x0 + 0.4, pc - 0.4); return self
+
+    def coffre(self, xa, xb, yq, haut=None, y=5.6):
+        """Coffre ouvert, vide : la cuve (plancher de feutre, fond côté sièges, deux flancs, seuil), vue par la malle ou le hayon levés."""
+        q, b, w, g = self.q, self.b, self.B - 0.25, self.g
+        def feutre(T):
+            if self.brulee: self.cendre(T, self.lire(T)[1]); T.c *= 0.6; return
+            tissu(T, "#2f3033", g + 81, 0.05, 0.4); T.c = mel(T.c, hexa("#6b5f4c"), 0.35 * lisse(0.45, 0.8, bruit3(T.P, 0.2, g + 82, 3))); T.ombre_bord(0.45, 1.6)
+        def flanc(T):
+            if self.brulee: self.cendre(T, self.lire(T)[1]); T.c *= 0.45; return
+            self.laque(T, "#3a3b3d"); T.c *= (0.55 + 0.3 * lisse(T.h_, 0.0, T.t))[..., None]
+        def sol(T): feutre(T); None if self.brulee else fond_fouille("#2f3033", g + 83, 3, "#8a7a58")(T)
+        h = haut or b(xb) - 0.1; q([(xa, y, -w), (xb, y, -w), (xb, y, w), (xa, y, w)], sol, "coffre_sol", 1.6); q([(xb, h, w), (xb, h, -w), (xb, y, -w), (xb, y, w)], flanc, "coffre_fond", 1.4); q([(xa, yq - 0.1, -w), (xa, yq - 0.1, w), (xa, y, w), (xa, y, -w)], flanc, "coffre_seuil", 1.4)
+        for s in (-1, 1): q([(xa, yq - 0.1, w), (xb, b(xb) - 0.1, w), (xb, y, w), (xa, y, w)] if s > 0 else [(xb, b(xb) - 0.1, -w), (xa, yq - 0.1, -w), (xa, y, -w), (xb, y, -w)], flanc, "coffre_flanc%d" % s, 1.4)
 
     def dedans(self):
         """Habitacle : caisson sombre, sièges, planche de bord (seulement si une vitre est ouverte)."""
@@ -474,13 +519,20 @@ class Citerne(Fourgon):
 # ------------------------------------------------------------------------------------------------ la liste
 def vehicule(modele, fabrique, monter, *noms):
     """Déclare un véhicule (et sa version de loin) : modele, fichier de modèle remplacé."""
-    def pres(o): monter(fabrique(o))
-    def loin(o): v = fabrique(o); v.D = 0.85; v.loin = True; (v.monter_loin if isinstance(v, Auto) else v.monter)()
+    def pres(o): v = fabrique(o); v.ouvert = o.ouvert; monter(v)
+    def loin(o): v = fabrique(o); v.ouvert = o.ouvert; v.D = 0.85; v.loin = True; (v.monter_loin if isinstance(v, Auto) else v.monter)()
     meuble(modele, (1, 1, 1), matiere="metal")(pres); meuble(modele + "_loin", (1, 1, 1), matiere="metal")(loin)
+    if modele in FOUILLEES:                                                                                   # voiture à fouiller : la même, coffre ouvert, de près et de loin (mêmes images que la voiture fermée)
+        def ouverte(nom, images, fn):
+            def f(): o = Meuble(nom, (1, 1, 1), matiere="metal"); o.ouvert, o.images = True, images; fn(o); return o
+            FACES[nom] = f
+        ouverte(modele + "_ouvert", modele, pres); ouverte(modele + "_ouvert_loin", modele + "_loin", loin); OUVRABLES[modele] = modele + "_ouvert"
 
 
 class Cabriolet(Auto):
     """Coupé sans toit : cadre de pare-brise, capote repliée derrière les sièges."""
+
+    ouverture = ("malle", 80)                                                                                 # pas de lunette : seule la malle se lève
 
     def monter(self, capot=True):
         t = self.G["toit"]; q, b, B, T_ = self.q, self.b, self.B, self.T; cow, L = self.G["x"][3], self.G["x"][2]; pose = self.cote; vraie = self.q; saut = lambda pts, *a, **k: None if min(p[1] for p in pts) > 13.4 or (max(p[1] for p in pts) > 13.4 and "ajour" in k) else vraie(pts, *a, **k); self.q = saut; Auto.monter(self, capot); self.q = vraie; xa, ya = t[0]; y0, y1 = b(cow) + 0.5, ya - 0.65
