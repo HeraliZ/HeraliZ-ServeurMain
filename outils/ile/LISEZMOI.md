@@ -99,6 +99,13 @@ entasser. Rien d'animé. Blocs à données (lits de Minecraft, bannières, tête
 Aucun prénom, pseudo, marque, enseigne réelle, adresse. Pas de croix rouge sur fond blanc (croix blanche sur fond vert ou rouge). Pas de lieu de culte hors église et chapelle, pas de symbole politique ni
 d'armée réelle. Blocs de commande, barrières, blocs de structure, spawners, blocs de base (`crac:`) : jamais.
 
+## Collines rondes (28/12)
+
+Le propriétaire a choisi la version D de `maquettes/relief_28dec` : montagnes bien plus basses, moins pentues, arrondies ; le reste de l'île ne bouge pas.
+`terrain/collines.py` a retouché une fois `terrain.xz` (lire son en-tête avant d'y revenir) : villes, hameaux, côte, rivières, lac et barrage gardés ; l'observatoire
+(70 blocs) et le bunker du Pic (24 blocs) sont descendus avec leur sommet ; château, mine, bunker du Bois et éoliennes gardent leur butte. Un nouveau lieu se pose
+donc sur des collines : plus de sommet au-dessus de 145, plus de falaise à contourner. Photos : `outils/capture/scripts/ci_collines.json`.
+
 ## Vérifier avant un envoi (24/12)
 
 - `python assembler.py verifier 3` : construit une fois chaque bâtiment posé (2 minutes) et dit ceux qui échouent. La fabrication s'arrête si un seul lieu manque.
