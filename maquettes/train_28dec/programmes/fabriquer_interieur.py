@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True; sys.path[:0] = [str(T), str(Path(__file__).paren
 if __name__ == '__main__':
     v, vers, vite = int(sys.argv[1]), Path(sys.argv[2]).resolve(), '--vite' in sys.argv; assert R / 'modules' not in vers.parents, 'jamais dans modules/'
     (vers / 'train').mkdir(parents=True, exist_ok=True); (vers / 'textures/train').mkdir(parents=True, exist_ok=True); t = time.time()
-    import matieres_neuves as N, voitures as V
+    import matieres_28dec as N, voitures as V
     N.poser(v)
 
     def finir(at, ms):

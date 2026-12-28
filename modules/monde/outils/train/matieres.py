@@ -18,7 +18,8 @@ def col(r, g, b):
     return np.array([r, g, b], float) / 255
 
 
-BORDEAUX, CREME, FILET, NOIR = col(128, 20, 26), col(236, 213, 158), col(214, 168, 74), col(34, 33, 36)
+BORDEAUX, CREME, FILET, NOIR = col(179, 32, 42), col(236, 233, 223), col(226, 177, 60), col(34, 33, 36)      # 28/12 : peinture remise à neuf (avant : 128 20 26, 236 213 158, 214 168 74)
+USURE = 0.3                                                                      # 28/12 : « le train fait trop vieux » : éclats, coulures, rouille et boue de la caisse (1 : comme avant)
 TOIT, ACIER, BOIS_C = col(98, 100, 99), col(122, 124, 124), col(120, 66, 36)
 
 
@@ -212,16 +213,16 @@ def usure(X, c, u, v, coutures=(), bas=None, gouttes=(), force=1.0, g=40, fond=N
             l = long * (0.35 + 0.9 * bruit(u, u * 0, (0.045, 1), g + 1))
             h = np.where(v < y0, np.clip(1 - (y0 - v) / l, 0, 1), 0)
             s = np.maximum(s, dans * h * f * (0.35 + 0.65 * bruit(u, u * 0, (0.022, 1), g + 2)))
-        c = melange(c, c * np.array([0.50, 0.46, 0.42]), np.clip(s * force, 0, 0.85))
+        c = melange(c, c * np.array([0.50, 0.46, 0.42]), np.clip(s * force * USURE, 0, 0.85))
     if bas is not None:
         k = (1 - pas(bas[0], bas[1], v)) * (0.30 + 0.55 * fbm(u, v, (0.7, 0.35), g + 3))
-        c = melange(c, col(104, 92, 74) * (0.85 + 0.3 * fbm(u, v, 0.06, g + 4, 2))[..., None], np.clip(k * force, 0, 0.75))
+        c = melange(c, col(104, 92, 74) * (0.85 + 0.3 * fbm(u, v, 0.06, g + 4, 2))[..., None], np.clip(k * force * (0.35 + 0.65 * USURE), 0, 0.75))
     return c
 
 
 def eclats(X, c, u, v, zone, seuil=0.62, g=60):
     """Peinture partie (zone 0..1) : apprêt gris clair au bord, rouille au cœur."""
-    n = fbm(u, v, 0.16, g, 4) + (zone - 1) * 0.5
+    n = fbm(u, v, 0.16, g, 4) + (zone * (0.55 + 0.45 * USURE) - 1) * 0.5
     k = pas(seuil, seuil + 0.02, n)
     c = melange(c, c * 0.45 + col(150, 140, 126) * 0.5, k)
     k2 = pas(seuil + 0.035, seuil + 0.055, n)
@@ -919,7 +920,7 @@ def carrosserie(X, u, v, coutures=(), fen=(), portes=(), roues=(), g=1, bas=0.72
     for x0, x1, y0, y1 in fen:
         for x in (x0, x1): zone = np.maximum(zone, 0.95 * pas(0.17, 0.06, np.hypot(u - x, v - y0 + 0.02)))
     for x in coutures: zone = np.maximum(zone, pas(0.07, 0.03, np.abs(u - x)) * pas(1.9, 1.1, v) * 0.90)
-    k, r2 = ecailles(u, v, zone, 0.61, g + 60, 0.10)
+    k, r2 = ecailles(u, v, zone * (0.55 + 0.45 * USURE), 0.61, g + 60, 0.10); k, r2 = k * USURE ** 0.5, r2 * USURE ** 0.5
     c = melange(c, col(176, 160, 138) * (1 + (fbm(u, v, 0.03, g + 61, 2) - 0.5) * 0.3)[..., None], k); c = melange(c, rouille(u, v), r2); h -= 0.0016 * k
     c = cuire(X, c, h, 1.0, 1.0)
     # reflet doux du ciel en haut des bandes, sol sombre dans le bas
@@ -929,15 +930,15 @@ def carrosserie(X, u, v, coutures=(), fen=(), portes=(), roues=(), g=1, bas=0.72
         d = pas(x0 - 0.02, x0 + 0.06, u) * (1 - pas(x1 - 0.06, x1 + 0.02, u)); cn = np.maximum(np.exp(-((u - x0 - 0.03) / 0.045) ** 2), np.exp(-((u - x1 + 0.03) / 0.045) ** 2))
         l = 0.12 + 0.45 * f1 + 0.65 * cn; s = np.maximum(s, d * np.where(v < y0 - 0.05, np.clip(1 - (y0 - 0.05 - v) / l, 0, 1), 0) ** 0.8 * (0.10 + 0.40 * pas(0.35, 0.75, f2) + 0.55 * cn))
     l = 0.20 + 0.8 * f1; s = np.maximum(s, np.where(v < YHAUT - 0.05, np.clip(1 - (YHAUT - 0.05 - v) / l, 0, 1), 0) * (0.05 + 0.40 * pas(0.45, 0.8, f2)))
-    c = melange(c, c * np.array([0.44, 0.37, 0.30]), np.clip(s, 0, 0.80))
+    c = melange(c, c * np.array([0.44, 0.37, 0.30]), np.clip(s, 0, 0.80) * USURE)
     rr = np.zeros(u.shape)                                                        # quelques larmes de rouille sous les rivets
     for x in coutures:
         for q in (-0.026, 0.026):
             i = np.floor(v / 0.095); a = _h(i * 0 + round((x + q) * 100), i + 1, g + 23) > 0.86; dv = 1 - ((v / 0.095) % 1)
             rr = np.maximum(rr, a * np.exp(-((u - x - q) / 0.007) ** 2) * pas(0.45, 0.60, dv) * (1.0 - 0.4 * dv))
-    c = melange(c, col(132, 60, 26), np.clip(rr, 0, 0.6))
+    c = melange(c, col(132, 60, 26), np.clip(rr, 0, 0.6) * USURE)
     k, cb = boue(u, v, bas, 0.40 + sum(0.55 * np.exp(-((u - x) / 0.9) ** 2) for x in roues), g)
-    return melange(c, cb, k)
+    return melange(c, cb, k * (0.35 + 0.65 * USURE))
 
 
 YHAUT = 4.35

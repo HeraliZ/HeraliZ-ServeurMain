@@ -1,7 +1,8 @@
 """Refabrique la rame : python fabriquer.py [voitures] [motrice] [loco] [bogies] [soufflet] [--vers DOSSIER]
 
 Écrit train/<véhicule>.bin (HZT1) et textures/train/<image>.png dans les ressources du module Monde (ou DOSSIER). Matières : dossiers
-de photos CC0 (ambientCG) donnés par la variable MATIERES, séparés par « : ». Compter deux à quatre minutes. Contrôle : verifier.py."""
+de photos CC0 (ambientCG, fichiers « 1K-JPG ») donnés par la variable MATIERES, séparés par « : ». Compter deux à quatre minutes. Contrôle : verifier.py.
+Depuis le 28/12 : intérieur « train soigné » (matieres_28dec.py, version 1) et peinture remise à neuf (matieres.py : couleurs de la livrée, USURE)."""
 import os
 import sys
 import time
@@ -14,6 +15,8 @@ def main():
     if '--vers' in a:
         i = a.index('--vers'); vers = a[i + 1]; del a[i:i + 2]
     quoi = a or ['voitures', 'motrice', 'loco', 'bogies', 'soufflet']
+    v = int(os.environ.get('TRAIN_INTERIEUR', '1'))                              # 1 : « train soigné » (28/12, chêne clair, lin, bleu nuit, laiton) ; 2 : « train actuel » ; 0 : l'intérieur d'avant
+    if v: import matieres_28dec; matieres_28dec.poser(v)
     import voitures, motrice, loco, bogies, soufflet
     os.makedirs(vers + '/train', exist_ok=True); os.makedirs(vers + '/textures/train', exist_ok=True)
     t = time.time()
