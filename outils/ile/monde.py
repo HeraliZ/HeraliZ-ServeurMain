@@ -129,14 +129,14 @@ def troncon(A, cx, cz, bio16, be):
     return b"".join(p)
 
 
-def asseoir_region(dossier, rx, rz, A):
+def asseoir_region(dossier, rx, rz, A, anciens=None):
     """Dernière passe (asseoir.py) : rien ne flotte, ce qui pend touche son plafond. Un souci : la région est écrite telle quelle, et c'est dit."""
     import json
     import blocs as B
     try:
         import asseoir
         a = np.array(A, dtype=np.int32)
-        n = asseoir.asseoir(a, B.NOMS, B.ID)
+        n = asseoir.asseoir(a, B.NOMS, B.ID, anciens)
         f = Path(dossier).parent / "asseoir" / ("r.%d.%d.json" % (rx, rz))
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(n, ensure_ascii=False), encoding="utf-8")
@@ -146,9 +146,10 @@ def asseoir_region(dossier, rx, rz, A):
         return A
 
 
-def region(dossier, rx, rz, A, bio, be, niveau=6):
-    """A [384, 512, 512] ; bio [128, 128] noms de biomes par quart (z, x) ; be : {(x, y, z) monde: dict sans x y z}."""
-    A = asseoir_region(dossier, rx, rz, A)
+def region(dossier, rx, rz, A, bio, be, niveau=6, anciens=None):
+    """A [384, 512, 512] ; bio [128, 128] noms de biomes par quart (z, x) ; be : {(x, y, z) monde: dict sans x y z} ; anciens [384, 512, 512] bool : cases des
+    villes reprises de l'ancienne carte (voir asseoir.py)."""
+    A = asseoir_region(dossier, rx, rz, A, anciens)
     par = {}
     for (x, y, z), d in be.items():
         par.setdefault((x >> 4, z >> 4), []).append({**d, "x": x, "y": y, "z": z, "keepPacked": Octet(0)})

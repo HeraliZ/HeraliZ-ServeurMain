@@ -17,6 +17,8 @@ PAS_POSE = re.compile(r":(voie_pleine|rail\w*|partie|ambiance|light|barrier|stru
 RETIRER = re.compile(r":(chain|cable_pente|cables_pendants|chemin_cables|echaf_croix|barricade|ampoule_fil|corde|vanne|conduit|tuyau|lightning_rod|iron_bars|glass|\w*glass_pane|bone_block|lantern|end_rod|"
                      r"neon_\w+|lampe_\w+|lanterne_\w+|gyrophare|treillis_\w+|poutre_\w+|bout_poutre|mousse_pendante|gravats|jonchee|papiers_au_sol|garde_corps\w*|grillage\w*|gaine_\w+|gros_tuyau_\w+|"
                      r"\w+_(?:slab|dalle|fence|fence_gate|wall|mur|trapdoor|planks|button|carpet|wool|stairs|escalier))$")
+# dans une ville reprise de l'ancienne carte (28/12) : seulement ce qui tenait à un ancien arbre en blocs, retiré ; jamais un toit posé une demi-case au-dessus de ses poteaux
+ANCIEN = re.compile(r":(chain|cable_pente|cables_pendants|chemin_cables|ampoule_fil|corde|lightning_rod|iron_bars|lantern|end_rod|mousse_pendante|\w+_(?:fence|fence_gate|wall|mur|trapdoor|button))$")
 MONTER = re.compile(r":(neon_plafonnier|neon_plafonnier_eteint|neon_plafond|lampe_urgence|chemin_cables|faux_plafond|glacons)$")
 # jamais touchés, vérifié case par case à la fin : contenants, portes, lecteurs de carte, bornes, recycleurs, drapeaux, blocs des autres mods (« :partie » : le reste d'un grand objet)
 GARDER = re.compile(r"^(?!minecraft:|heraliz_decors:|heralisz_utils:|heralizcasino:)|_door|porte(?!_serviettes)|:partie$|coffre|chest|barrel|keypad|clavier|lecteur|borne(?!_incendie)|terminal|drapeau|recycleur|bourse|distributeur|vehicule|voie_|rail|command|spawner")
@@ -25,8 +27,10 @@ HAUTE = re.compile(r"_(?:slab|dalle)\[(?:.*,)?type=top")
 _F = None
 
 
-def asseoir(a, noms, ident):
-    """a [haut, sud, est] : numéros d'états, rangs dans noms ; ident(état) -> numéro. Modifie a ; rend le compte des corrections."""
+def asseoir(a, noms, ident, anciens=None):
+    """a [haut, sud, est] : numéros d'états, rangs dans noms ; ident(état) -> numéro. Modifie a ; rend le compte des corrections.
+    `anciens` [haut, sud, est] bool : cases écrites par une ville reprise de l'ancienne carte ; un morceau en l'air qui en contient n'est retiré que s'il est fait
+    de clôtures, murets, trappes ou chaînes (les restes d'un ancien arbre en blocs)."""
     global _F
     _F = _F or AC.Formes()
     n = Counter()
@@ -181,6 +185,8 @@ def asseoir(a, noms, ident):
                 if BASSE.search(q) and R[a[y, z, x], 1]:
                     a[y - 1, z, x] = nouveau(q.replace("type=bottom", "type=double"))
             n["demi-dalle remplie sous un objet"] += 1
+        elif anciens is not None and any(anciens[k] for k in g) and not (len(g) <= 60 and all(ANCIEN.search(q.split("[")[0]) for q in e)):
+            n["morceau d'une ville reprise laissé"] += 1
         elif len(g) <= 60 and all(RETIRER.search(q.split("[")[0]) for q in e) or len(g) <= 24 and not any(GARDER.search(q) for q in e):
             for k in g:
                 a[k] = 0

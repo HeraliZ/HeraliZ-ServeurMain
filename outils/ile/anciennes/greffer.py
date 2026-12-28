@@ -200,6 +200,25 @@ def _resume():
     return _E["resume"]
 
 
+def _batiments(b, route, d):
+    """Numéro du bâtiment de chaque case (0 : aucun), pour « repris en entier ou pas du tout ». `b` : cases bâties, `d` : hauteur du plus haut bloc au-dessus du sol.
+    Un bâtiment : un bloc couvert d'au moins 4 de haut et 3 de large (murs, toit et dedans, que le sol y soit dallé comme un trottoir ou non), avec ce qui le
+    touche à 2 cases (perron, marches, clôture qui part du mur ; le bord de toit au-dessus d'un trottoir, lui, est traité à la pose). Le reste (clôtures, murets,
+    objets, poteaux, câbles) : par petits morceaux entiers ; un grand morceau (longue clôture, mur d'enceinte) peut être coupé là où passe une route."""
+    solide = nd.binary_opening(b & (d >= 4), iterations=1)
+    bat, n = nd.label(solide)
+    if n:
+        _, (iz, ix) = nd.distance_transform_edt(~solide, return_indices=True)
+        autour = b & ~solide & ~route & nd.binary_dilation(solide, iterations=2)
+        bat[autour] = bat[iz[autour], ix[autour]]
+    menu, m = nd.label(nd.binary_closing(b & ~route, iterations=1) & b & (bat == 0))
+    if m:
+        t = nd.sum(menu > 0, menu, range(1, m + 1))
+        petit = np.isin(menu, 1 + np.flatnonzero(t < 300))
+        bat[petit] = menu[petit] + n
+    return bat
+
+
 def empreinte0(v):
     """Ce qui fait la ville dans sa boîte, avant de savoir où elle sera posée : (cases [bool], bâtiments numérotés, cœur [bool]).
     Ville : les rues et tout ce qu'elles entourent, à moins de 30 blocs d'un meuble à fouiller de sa zone ; le cœur est son plus gros morceau, les autres sont
@@ -222,12 +241,12 @@ def empreinte0(v):
     F = nd.binary_fill_holes(nd.binary_closing(b, iterations=3 if village else 5) & pres) & ~riviere & ~voie
     if not village:
         F = nd.binary_opening(F, iterations=2)
-    bat, _ = nd.label(nd.binary_closing(b & ~R["route"][a], iterations=1) & F)
-    gares = np.unique(bat[nd.binary_dilation(R["rail"][a], iterations=14) & (bat > 0)])       # anciennes gares, quais et abris au bord de l'ancienne voie
+    tout, _ = nd.label(nd.binary_closing(b & ~R["route"][a], iterations=1) & F)                # tout ce qui se touche : murs, clôtures, quais
+    gares = np.unique(tout[nd.binary_dilation(R["rail"][a], iterations=14) & (tout > 0)])     # anciennes gares, quais et abris au bord de l'ancienne voie
     if len(gares):
-        g = np.isin(bat, gares)
-        F &= ~nd.binary_dilation(g, iterations=2)
-        bat[g] = 0
+        F &= ~nd.binary_dilation(np.isin(tout, gares), iterations=2)
+    del tout
+    bat = _batiments(b & F, R["route"][a], R["haut"][a].astype(np.int32) - R["base"][a])
     lab, n = nd.label(F)
     t = nd.sum(F, lab, range(1, n + 1)) if n else np.zeros(0)
     F = np.isin(lab, 1 + np.flatnonzero(t >= (40 if village else 400)))
@@ -277,6 +296,7 @@ def empreinte(nom, T=None):
             G &= ~m
     lab, nb = nd.label(G)
     G = np.isin(lab, 1 + np.flatnonzero(nd.sum(G, lab, range(1, nb + 1)) >= (30 if village else 60)))
+    _E["bord_" + nom] = G & nd.binary_dilation(pb, iterations=2) & (bat == 0)      # rue gardée au pied d'un bâtiment non repris : son bord de toit ne reste pas en l'air (blocs)
     _E[k] = G
     return G
 
@@ -671,6 +691,15 @@ def blocs():
         col[D["pz"][f], D["px"][f]] = True
         col = nd.binary_dilation(col, iterations=1)
         m &= ~(f | ((cl == lire.C_TRONC) & dehors & col[D["pz"], D["px"]]))
+        # rue gardée au pied d'un bâtiment non repris : ce qui ne tient pas au sol par la même colonne (bord de toit, enseigne, auvent) s'en va avec lui
+        i = np.flatnonzero(m & _E["bord_" + nom][D["pz"], D["px"]])
+        if len(i):
+            c = D["pz"][i].astype(np.int64) * 8192 + D["px"][i]
+            o = np.lexsort((D["py"][i], c))
+            cs = c[o]
+            debut = np.flatnonzero(np.r_[True, cs[1:] != cs[:-1]])
+            rang = np.arange(len(o)) - np.repeat(debut, np.diff(np.r_[debut, len(o)])) + 1
+            m[i[o[rang != haut[i[o]]]]] = False                        # le n-ième bloc de la colonne n'est pas à n blocs du sol : il y a un vide dessous
         froid, neige = _climat(nom)
         if neige and not froid:                                         # ville de neige posée au chaud : plus de neige
             m &= ~np.array([q.split("[")[0] in ("minecraft:snow", "minecraft:powder_snow", "minecraft:ice", "minecraft:packed_ice") for q in noms])[D["pid"]]

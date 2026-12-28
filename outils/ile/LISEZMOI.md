@@ -138,7 +138,9 @@ terrain : `anciennes/` (`lire.py` lit l'ancienne carte, `greffer.py` fait tout l
 - **Restent neufs** (ils portent du jeu) : gares et voie ferrée, bunkers des Bois et du Pic, barrage, observatoire, château, mine, quais du port et cargo, plateforme, labo,
   casse, camping, carrière, éoliennes, oasis, ponts, et les petites scènes au bord des routes, sur les plages et dans la nature.
 - **Règles de la reprise** : un bâtiment est pris entier ou pas du tout (ce qui toucherait l'eau, la voie ferrée, une gare, une route générale, un lieu gardé ou une ville
-  voisine n'est pas repris) ; l'ancienne voie ferrée et ses gares ne viennent pas ; les anciens arbres en blocs de feuilles sont remplacés par des arbres modelés au même pied
+  voisine n'est pas repris). Un bâtiment, c'est un bloc couvert d'au moins 4 de haut et 3 de large, murs, toit et dedans, avec ce qui le touche à 2 cases
+  (`_batiments` de `greffer.py`) ; les clôtures, murets et objets vont par petits morceaux entiers, et une longue clôture peut être coupée par une route. La rue au pied
+  d'un bâtiment non repris reste, sans son bord de toit ; une rue passe en remblai sur un ruisseau de moins de 9 blocs ; l'ancienne voie ferrée et ses gares ne viennent pas ; les anciens arbres en blocs de feuilles sont remplacés par des arbres modelés au même pied
   (les haies basses restent) ; le sol sous la ville prend ses anciennes hauteurs (+ `dy`), fondu autour à 0,3 bloc par bloc au plus (ni butte ni marche) ; une ville verte
   posée dans le froid reçoit une couche de neige, une ville de neige posée au chaud la perd.
 - **Changer la place d'une ville** : `python anciennes/greffer.py caler [ville…]` cherche la meilleure place (peu de terre à bouger, aucun côté qui dépasse du terrain de plus de 6 blocs : ni butte
@@ -146,7 +148,10 @@ terrain : `anciennes/` (`lire.py` lit l'ancienne carte, `greffer.py` fait tout l
   du plan), `"fixe": [dx, dz]` (place imposée). Sans nom, tout est recalé, les grandes villes d'abord : à refaire après tout changement du terrain ou du réseau de routes.
 - **Refaire ensuite** : `assembler.py plan`, `jeu.py`, puis `python anciennes/vues.py photos` (script des photos du vrai jeu, `outils/capture/scripts/ci_villes_anciennes.json`)
   et `python anciennes/vues.py planches [ville]` (une planche par ville, `maquettes/villes_anciennes_28dec/`). Après `assembler.py regions` :
-  `python anciennes/controler.py` compare les blocs écrits à ceux de l'ancienne carte.
+  `python anciennes/controler.py [ville] [--ou] [--quoi=mot]` compare les blocs écrits à ceux de l'ancienne carte (`--ou` : où sont les différences). Ce qui reste
+  « différent » : des petits morceaux qui ne tenaient plus à rien (clôture d'un ancien arbre, trappe), retirés par la dernière passe de l'île (`asseoir.py`).
+- **Petites scènes** : celle qui tomberait dans une ville reprise ou en travers d'une de ses rues n'est pas posée (avis « laisse la place »). La dernière passe
+  (`asseoir.py`) ne retire jamais un toit d'une ville reprise posé une demi-case au-dessus de ses poteaux (mirador, auvent) : elle n'y enlève que les restes d'anciens arbres.
 - **Plan recentré** : `greffer.recentrer()` déplace le centre et le rayon des lieux de `plan.py` sur ce qui est vraiment posé (appelé par l'assembleur puis par `jeu.py`) :
   zones de loot, territoires, drapeaux, arrivées et noms de la carte suivent tout seuls. `plan.py` lui-même garde la place des villes neuves.
 - **Butin** : les anciennes maisons ont 14 à 19 meubles ; `jeu.py` ramène donc le nombre de meubles pleins à la fois à celui de l'ancienne carte (`PLAFOND_ANCIEN`).

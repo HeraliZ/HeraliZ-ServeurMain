@@ -1,6 +1,6 @@
 """Contrôle des villes reprises, après « assembler.py regions » : les blocs écrits dans sorties/monde/region sont-ils bien ceux de l'ancienne carte ?
 
-  python anciennes/controler.py [ville…]     (sans nom : toutes les villes dont les régions sont écrites)
+  python anciennes/controler.py [ville…] [--ou] [--quoi=mot]     (sans nom : toutes les villes dont les régions sont écrites ; --ou : où sont les différences)
 
 Pour chaque colonne reprise, chaque bloc bâti de l'ancienne carte (murs, toits, rues, objets, meubles) est comparé au bloc écrit à la même place (décalée de dx, dy, dz).
 Ne sont pas comptés : les anciens arbres en blocs et l'ancienne voie ferrée (retirés exprès), la neige ajoutée ou retirée, les meubles dont le niveau a été relevé.
@@ -84,9 +84,12 @@ def une(nom):
     autre = ~pareil & ~meme
     voulu = np.array([q.startswith("heraliz_loot:") and r.startswith("heraliz_loot:") or r in ("heraliz_quetes:recycleur_carte", "heraliz_quetes:recycleur_carte_partie")
                       or q in ("minecraft:snow", "minecraft:ice", "minecraft:packed_ice", "minecraft:powder_snow") for q, r in zip(an[autre], bn[autre])], bool)
+    voulu |= G._E["bord_" + nom][zs[autre], xs[autre]] & (bn[autre] == "minecraft:air")      # bord de toit d'un bâtiment non repris, au-dessus d'une rue gardée
     c = Counter(zip(an[autre][~voulu].tolist(), bn[autre][~voulu].tolist()))
     if "--ou" in sys.argv:                                              # où sont les différences (coordonnées de la nouvelle île)
-        i = np.flatnonzero(autre)[~voulu][:12]
+        quoi = [q[7:] for q in sys.argv if q.startswith("--quoi=")]         # --quoi=tole : seulement les blocs dont le nom contient ce mot
+        i = np.flatnonzero(autre)[~voulu]
+        i = [k for k in i if not quoi or quoi[0] in a[k]][:40 if quoi else 12]
         for k in i:
             print("   %s -> %s en %d %d %d (sol de la ville à y %d)" % (a[k], b[k], xs[k] + X0, ys[k] - 64 + dy, zs[k] + Z0, base[zs[k], xs[k]] + dy))
     return len(a), int(pareil.sum()), int(meme.sum()), int(autre.sum()) - int(voulu.sum()), int(voulu.sum()), c
@@ -102,7 +105,7 @@ if __name__ == "__main__":
             continue
         n, p, m, a, w, c = r
         tout = [t + q for t, q in zip(tout, (n, p, m, a, w))]
-        print("%-16s %8d blocs bâtis comparés : %8d identiques (%.2f %%), %6d même bloc tourné ou raccordé autrement, %5d changés exprès (butin relevé, recycleur, neige), %5d différents"
+        print("%-16s %8d blocs bâtis comparés : %8d identiques (%.2f %%), %6d même bloc tourné ou raccordé autrement, %5d changés exprès (butin relevé, recycleur, neige, bord de toit sans bâtiment), %5d différents"
               % (nom, n, p, 100 * p / max(1, n), m, w, a) + ("" if not a else " : " + ", ".join("%s -> %s × %d" % (k[0].split(":")[1], k[1].split(":")[1], q) for k, q in c.most_common(5))), flush=True)
     if tout[0]:
         print("TOTAL %d blocs comparés, %d identiques (%.2f %%), %d autrement raccordés, %d changés exprès, %d différents" % (tout[0], tout[1], 100 * tout[1] / tout[0], tout[2], tout[4], tout[3]))
