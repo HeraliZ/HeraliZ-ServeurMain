@@ -327,6 +327,23 @@ def j1(t, pose, larg=1.62):
     return P_
 
 
+def bloc(t, pose, larg=1.62):
+    """La main la plus simple (demande du propriétaire, 28/12 : la J4 est « beaucoup trop réaliste ») : le bout du bras de Minecraft, couleur de la peau,
+    trois traits pour les doigts et un pour le pouce. Ni ongles, ni plis, ni doigts en volume ; la même pour toutes les poses."""
+    a, b = larg, larg - .08
+    W, h = 2 * a, 3.0
+    q = W / 4
+    fond = R(-W / 2 - .1, -.1, W + .2, h + .2, t["c"])
+    traits = "".join(L(f"M{-W / 2 + q * i},{h * .66} V{h + .1}", t["o2"], .10, .75) for i in (1, 2, 3))
+    dos = fond + R(-W / 2 - .1, h * .66, W + .2, h * .5, t["o1"], .22) + traits
+    pa = fond + R(-W / 2 - .1, -.1, W + .2, h + .2, t["po"], .45) + traits
+    av = fond + L(f"M{-W * .12},{h * .22} V{h * .62} H{-W / 2 - .1}", t["o2"], .10, .75)
+    ar = fond + R(-W / 2 - .1, -.1, W + .2, h + .2, t["o1"], .30)
+    tx = {DROITE: reg(W, h, en_z(W, dos, True)), GAUCHE: reg(W, h, en_z(W, pa, False)), AVANT: reg(W, h, en_x(W, av, True)), ARRIERE: reg(W, h, en_x(W, ar, False)),
+          DESSOUS: reg(1, 1, R(-.1, -.1, 1.2, 1.2, t["o1"]), 16)}
+    return [Piece(boite((-a, a, -a, a), (-b, b, -b, b), .15, 3.15), tx, COTES | DESSOUS, "main")]
+
+
 # ------------------------------------------------------------------------------------------------ J2 : la moufle
 PAUME = ((-1.34, 1.34, -1.50, 1.50), (-.98, .98, -1.60, 1.60))                       # épaisse au poignet, plus fine aux jointures
 YB = 1.72                                                                              # bas de la paume
@@ -362,9 +379,9 @@ def j4(t, pose):
     return P_ + pouce_de(t, pose, 1.10, yb, -1.74, taille=((.62, .56), (.58, .52), (.42, .34)))
 
 
-VARIANTES = {"J1": j1, "J2": j2, "J3": j3, "J4": j4}
-POIGNET = {"J1": None, "J2": (1.50, 1.60), "J3": (1.50, 1.60), "J4": (1.32, 1.56)}
-MANCHE = {"J1": None, "J2": 1.56, "J3": 1.56, "J4": 1.46}                               # demi-épaisseur du bas d'une manche longue, resserrée au poignet       # demi-épaisseur et demi-largeur de l'avant-bras au poignet
+VARIANTES = {"J1": j1, "J2": j2, "J3": j3, "J4": j4, "BLOC": bloc}
+POIGNET = {"BLOC": None, "J1": None, "J2": (1.50, 1.60), "J3": (1.50, 1.60), "J4": (1.32, 1.56)}
+MANCHE = {"BLOC": None, "J1": None, "J2": 1.56, "J3": 1.56, "J4": 1.46}                               # demi-épaisseur du bas d'une manche longue, resserrée au poignet       # demi-épaisseur et demi-largeur de l'avant-bras au poignet
 
 
 def equiper(B, variante, poses=None, peau="claire"):

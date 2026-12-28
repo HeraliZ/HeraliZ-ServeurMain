@@ -27,7 +27,8 @@ OS = ["head", "body", "right_arm", "left_arm", "right_leg", "left_leg"]
 # familles de volumes, cachées selon l'équipement (Maillage2.java) : 0 corps, 1 cheveux, 2 relief de la tête (nez, oreilles, barbe fournie),
 # 3 accessoires du haut (col, capuche, revers), 4 accessoires du bas (poches), 5 bout des chaussures
 CORPS, CHEVEUX, RELIEF, ACC_HAUT, ACC_BAS, BOUT = range(6)
-K_MAIN, Y_MAIN = .92, 6.33                    # la main J4 un peu réduite, poignet remonté : elle finit là où finit le bras de Minecraft (y = 10)
+MAIN_JEU = "BLOC"                             # 28/12 : la J4 (doigts en volume) est « beaucoup trop réaliste » pour le propriétaire -> le bloc de Minecraft, trois traits
+K_MAIN, Y_MAIN = (.92, 6.33) if MAIN_JEU == "J4" else (1.0, 6.9)   # J4 un peu réduite, poignet remonté ; le bloc finit où finit le bras de Minecraft (y = 10)
 A = dict(peau=PEAU_, iris=IRIS, cheveux=CHEV, c_sourcils=SOURCILS_)
 C1, C2, C3, C3B, C4 = V("c1"), V("c2"), V("c3"), V("c3b"), V("c4")
 
@@ -224,7 +225,7 @@ def bras_jeu(p, cote):
     os_, xc = ("right_arm", -1) if cote == "d" else ("left_arm", 1)
     V_ = [v for v in bras(p, cote) if v.nom not in MAIN_AUJ]
     bas = ("bdg", "bgg", "bda", "bga")
-    for v in V_:
+    for v in V_ if POIGNET[MAIN_JEU] else ():
         if v.nom == "manche" and v.c["bdg"][1] > Y_MAIN:
             for n in bas:
                 v.c[n] = (xc + (-1 if n[1] == "d" else 1) * MANCHE["J4"] * K_MAIN, Y_MAIN + .12, (-1 if n[2] == "g" else 1) * MANCHE["J4"] * K_MAIN)
@@ -252,12 +253,13 @@ def hauts_jeu():
                     infos[v.nom] = [region_de(r), round(r.h, 3)]
         piece("bras/" + cle, B, lambda v: ACC_HAUT if v.nom == "revers" else CORPS, **infos)
     t = tons_main(PEAU_)
-    ex, ez = POIGNET["J4"]
+    ex, ez = POIGNET[MAIN_JEU] or (0, 0)
     for pose in ("repos", "prise", "index"):
         H = []
         for os_, xc in (("right_arm", -1), ("left_arm", 1)):
-            H += poser(j4(t, pose), os_, K_MAIN, Y_MAIN)
-            H.append(Vol(os_, ((xc - ex * K_MAIN, xc + ex * K_MAIN, -ez * K_MAIN, ez * K_MAIN), Y_MAIN), ((xc - ex * K_MAIN, xc + ex * K_MAIN, -ez * K_MAIN, ez * K_MAIN), Y_MAIN + .05), None,
+            H += poser(VARIANTES[MAIN_JEU](t, pose), os_, K_MAIN, Y_MAIN)
+            if POIGNET[MAIN_JEU]:
+                H.append(Vol(os_, ((xc - ex * K_MAIN, xc + ex * K_MAIN, -ez * K_MAIN, ez * K_MAIN), Y_MAIN), ((xc - ex * K_MAIN, xc + ex * K_MAIN, -ez * K_MAIN, ez * K_MAIN), Y_MAIN + .05), None,
                          dessous=Region(1, 1, 4, R(0, 0, 1, 1, t["o2"])), faces=DESSOUS, nom="raccord"))
         piece("main/" + pose, H)
     # la main « en bloc » (J1), peinte : le bout du bras de Minecraft à la première personne
@@ -347,7 +349,7 @@ def pnj_jeu():
     for nom, fabrique, objets in (("varga", pnj2.varga, (pnj2.talkie(), pnj2.carte())), ("mila", pnj2.mila, ([sou], pnj2.bijou())),
                                   ("guide", pnj2.guide, (pnj2.boussole(), []))):
         V_ = [v for v in fabrique() if v.nom not in MAIN_AUJ]
-        for v in V_:                                            # poignets resserrés sur la main J4, comme pour le joueur (bras_jeu)
+        for v in V_ if POIGNET[MAIN_JEU] else ():               # poignets resserrés sur la main J4, comme pour le joueur (bras_jeu)
             if v.os not in ("right_arm", "left_arm") or v.nom not in ("manche", "bras"):
                 continue
             xc = -1 if v.os == "right_arm" else 1
