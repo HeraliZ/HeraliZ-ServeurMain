@@ -19,29 +19,32 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Niveau du clan (maquette validee du 21/10, arbre de la saison des clans du 22/10, refait le 23/12) : a gauche « Prochain
- * niveau » (jauge, XP qui manque, ce qu'il apporte) et « Gagner de l'XP » (les huit sources) ; a droite les ameliorations, une
- * ligne chacune : paliers, effet d'aujourd'hui et effet suivant en vert, puis AMELIORER en dore quand on peut l'acheter tout de
- * suite, sinon ce qui manque (niveau du clan, points ou herals). En tete, 03/11, la ligne Membres : places donnees par le niveau
- * du clan, rien a acheter. Chiffres : {@link Arbre} (les memes que le serveur, qui verifie tout). La place dans la saison, qui
- * etait en bas, est maintenant dans l'en-tete et l'apercu.
+ * Niveau du clan. 28/12 (« assez lourd ») : plus de cadres emboites ; a gauche ce qu'apporte le prochain niveau, puis comment
+ * gagner de l'XP ; a droite les ameliorations, une ligne chacune, sur trois colonnes : ce que c'est et ce que ca change
+ * (« rayon 20 → 23 blocs »), les paliers, le prix aligne a droite (en ambre quand il manque quelque chose). « manque
+ * 7 500 » n'est plus repete a chaque ligne : la banque est ecrite une fois en tete, et le detail est au survol. La jauge d'XP
+ * et son pourcentage sont dans l'en-tete de l'ecran, juste au-dessus. AMELIORER seulement quand on peut acheter tout de
+ * suite, et la premiere possible est la seule sur fond dore. En tete, 03/11, la ligne Membres : places donnees par le niveau
+ * du clan, rien a acheter. Chiffres : {@link Arbre} (les memes que le serveur, qui verifie tout).
  */
 public final class NiveauTab extends Tab {
-    private static final int GAUCHE = 180, CARTE_H = 104, LIGNE = 12, ENTETE = 22, BOUTON_W = 76, BOUTON_H = 17;
+    private static final int GAUCHE = 172, SOURCES_Y = 88, LIGNE = 15, ENTETE = 18, BOUTON_W = 76, BOUTON_H = 17;
+    /** Ameliorations, depuis tx : debut des textes, debut des paliers. */
+    private static final int TEXTE_X = 20, PALIERS_X = 140;
     private final List<HzButton> boutons = new ArrayList<>();
     private int tx, tw, rang;
 
     @Override
     protected void construire() {
         boutons.clear();
-        tx = x + GAUCHE + 8;
-        tw = w - GAUCHE - 8;
+        tx = x + GAUCHE + 24;
+        tw = w - GAUCHE - 24;
         Arbre.Branche[] br = Arbre.Branche.values();
-        rang = (h - ENTETE - 3) / (br.length + 1);
+        rang = (h - ENTETE) / (br.length + 1);
         for (int i = 0; i < br.length; i++) {
             Arbre.Branche b = br[i];
             // rang i + 1 : la ligne Membres (sans bouton) est en tete (03/11)
-            HzButton bt = new HzButton(tx + tw - 8 - BOUTON_W, ligneY(i + 1) + (rang - BOUTON_H) / 2, BOUTON_W, BOUTON_H,
+            HzButton bt = new HzButton(tx + tw - BOUTON_W, ligneY(i + 1) + (rang - BOUTON_H) / 2, BOUTON_W, BOUTON_H,
                     Component.translatable("gui.arbre.ameliorer"), Ui.OR, () -> envoyer(new Packets.AmeliorerC2S(b.id()))).look(HzButton.Look.PILL);
             ecran.ajouter(bt);
             boutons.add(bt);
@@ -92,36 +95,33 @@ public final class NiveauTab extends Tab {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         prochain(g);
         sources(g, mouseX, mouseY);
-        arbre(g);
-        if (dans(mouseX, mouseY, tx + 5, ligneY(0), tw - 10, rang)) ecran.infobulle(infobulleMembres());
+        Formes.rect(Formes.tampon(g), g.pose().last().pose(), x + GAUCHE + 12, y, x + GAUCHE + 12 + Formes.pixel(), y + h, Ui.argb(0xFFFFFF, 36));
+        g.flush();
+        arbre(g, mouseX, mouseY);
     }
 
-    /** « Prochain niveau » : jauge, XP qui manque et ce qu'il apporte. */
+    /** « Prochain niveau » : l'XP qui manque et ce qu'il apporte (la jauge est dans l'en-tete de l'ecran). */
     private void prochain(GuiGraphics g) {
-        int n = s.niveau(), wc = GAUCHE - 20;
-        Ui.carte(g, x, y, GAUCHE, CARTE_H, false);
-        Ui.caps(g, font, tr("gui.niveau.prochain"), x + 10, y + 12, Ui.MUTED, 1.0f, -1);
+        int n = s.niveau();
+        Ui.section(g, font, tr("gui.niveau.prochain"), x, y, GAUCHE);
         if (n >= Niveaux.MAX) {
-            Ui.texte(g, font, tr("gui.niveau_max"), Ui.GROS, x + 10, y + 30, Ui.OR);
-            ecran.jauge("niveau").dessiner(g, x + 10, y + 42, wc, 5, 1, Ui.OR);
+            Ui.texte(g, font, tr("gui.niveau_max"), Ui.GROS, x, y + 25, Ui.OR);
             return;
         }
-        float ratio = s.xpSuivant() <= 0 ? 0 : s.xp() / (float) s.xpSuivant();
-        Ui.texte(g, font, tr("gui.niveau.n", n + 1), Ui.GROS, x + 10, y + 29, Ui.OR);
-        Ui.texte(g, font, Ui.lit((int) (100 * Math.min(1, ratio)) + " %", Ui.BOLD), Ui.BOLD, x + GAUCHE - 10, y + 30, Ui.argb(Ui.TEXT, 255), 1);
-        ecran.jauge("niveau").dessiner(g, x + 10, y + 41, wc, 5, ratio, accent);
-        Ui.texte(g, font, tr("gui.niveau.reste", Ui.nombre(Math.max(0, s.xpSuivant() - s.xp()))), Ui.SMALL, x + 10, y + 54, Ui.MUTED);
-        float cy = y + 69;
+        float nw = Ui.texte(g, font, tr("gui.niveau.n", n + 1), Ui.GROS, x, y + 25, Ui.OR);
+        String reste = tr("gui.niveau.reste", Ui.nombre(Math.max(0, s.xpSuivant() - s.xp())));
+        Ui.texte(g, font, Ui.lit(Ui.ellipsis(font, reste, Ui.SMALL, GAUCHE - (int) nw - 8), Ui.SMALL), Ui.SMALL, x + GAUCHE, y + 26, Ui.argb(Ui.TEXT, 255), 1);
+        float cy = y + 44;
         cy = gain(g, Pictogrammes.ETOILE, Ui.OR, tr("gui.niveau.gain.point"), cy);
         if (Arbre.niveauDonneMembre(n + 1)) cy = gain(g, Pictogrammes.MEMBRES, Ui.OK, tr("gui.niveau.gain.membres", Arbre.membresMax(n + 1)), cy);
         for (int p : Avantages.PALIERS) if (p == n + 1) cy = gain(g, Pictogrammes.DRAPEAU, accent, tr("gui.niveau.court." + p), cy);
     }
 
     private float gain(GuiGraphics g, int picto, int teinte, String texte, float cy) {
-        if (cy > y + CARTE_H - 6) return cy;
-        Pictogrammes.dessiner(g, picto, x + 10, cy - 5, 10, Ui.argb(teinte, 255));
-        Ui.texte(g, font, Ui.ellipsis(font, texte, Ui.FONT, GAUCHE - 34), Ui.FONT, x + 25, cy, Ui.TEXT);
-        return cy + 13;
+        if (cy > y + SOURCES_Y - 10) return cy;
+        Pictogrammes.dessiner(g, picto, x, cy - 5, 10, Ui.argb(teinte, 255));
+        Ui.texte(g, font, Ui.ellipsis(font, texte, Ui.FONT, GAUCHE - 16), Ui.FONT, x + 16, cy, Ui.TEXT);
+        return cy + 14;
     }
 
     /** Lignes de « Gagner de l'XP », dans l'ordre d'affichage. */
@@ -133,23 +133,21 @@ public final class NiveauTab extends Tab {
      * du gain. Au survol, le plafond et ce que le clan a deja recu aujourd'hui.
      */
     private void sources(GuiGraphics g, int mouseX, int mouseY) {
-        int y2 = y + CARTE_H + 6, h2 = h - CARTE_H - 6;
-        Ui.carte(g, x, y2, GAUCHE, h2, false);
-        Ui.caps(g, font, tr("gui.niveau.gagner"), x + 10, y2 + 12, Ui.MUTED, 1.0f, -1);
+        Ui.section(g, font, tr("gui.niveau.gagner"), x, y + SOURCES_Y, GAUCHE);
         Packets.ArbreSaisonS2C a = ClientClans.arbre();
-        float cy = y2 + 27;
+        float cy = y + SOURCES_Y + 22;
         for (SourceXp src : ORDRE_XP) {
             int i = src.ordinal();
             long gain = a == null ? 0 : Packets.ArbreSaisonS2C.de(a.xpGain(), i);
             long plafond = a == null ? 0 : Packets.ArbreSaisonS2C.de(a.xpPlafond(), i);
             boolean plein = plafond > 0 && Packets.ArbreSaisonS2C.de(a.xpAujourdhui(), i) >= plafond;
-            if (a != null && dans(mouseX, mouseY, x + 5, Math.round(cy) - LIGNE / 2, GAUCHE - 10, LIGNE)) {
-                Ui.soft(g, x + 5, Math.round(cy) - LIGNE / 2, GAUCHE - 10, LIGNE, Ui.argb(0xFFFFFF, 18));
+            if (a != null && dans(mouseX, mouseY, x - 4, Math.round(cy - LIGNE / 2f), GAUCHE + 8, LIGNE)) {
+                Ui.soft(g, x - 4, Math.round(cy - LIGNE / 2f), GAUCHE + 8, LIGNE, Ui.argb(0xFFFFFF, 18));
                 ecran.infobulle(infobulleXp(a, src));
             }
             String v = plein ? tr("gui.niveau.xp.plein") : gain <= 0 ? tr("gui.niveau.xp.variable") : tr("gui.niveau.xp.valeur", Ui.nombre(gain));
-            float vw = Ui.texte(g, font, Ui.lit(v, Ui.SMALL_GRAS), Ui.SMALL_GRAS, x + GAUCHE - 10, cy, Ui.argb(plein || gain <= 0 ? Ui.MUTED : Ui.OR, 255), 1);
-            Ui.texte(g, font, Ui.ellipsis(font, tr("gui.niveau.xp.court." + src.cle), Ui.SMALL, GAUCHE - 26 - (int) vw), Ui.SMALL, x + 10, cy,
+            float vw = Ui.texte(g, font, Ui.lit(v, Ui.SMALL_GRAS), Ui.SMALL_GRAS, x + GAUCHE, cy, Ui.argb(plein || gain <= 0 ? Ui.MUTED : Ui.OR, 255), 1);
+            Ui.texte(g, font, Ui.ellipsis(font, tr("gui.niveau.xp.court." + src.cle), Ui.SMALL, GAUCHE - 8 - (int) vw), Ui.SMALL, x, cy,
                     plein ? Ui.MUTED : Ui.TEXT);
             cy += LIGNE;
         }
@@ -184,86 +182,104 @@ public final class NiveauTab extends Tab {
         };
     }
 
-    private void arbre(GuiGraphics g) {
+    private void arbre(GuiGraphics g, int mouseX, int mouseY) {
         Packets.ArbreSaisonS2C a = ClientClans.arbre();
-        Ui.carte(g, tx, y, tw, h, false);
-        Ui.caps(g, font, tr("gui.arbre.titre"), tx + 10, y + 12, Ui.MUTED, 1.0f, -1);
-        int libres = a == null ? 0 : a.pointsLibres();
+        // en tete : ce qu'on a pour payer, une fois pour toutes les lignes
+        int libres = a == null ? 0 : a.pointsLibres(), xd = tx + tw;
         String points = pluriel("gui.arbre.points", libres);
-        if (libres > 0) {
-            int cw = (int) Ui.spacedWidth(font, points.toUpperCase(java.util.Locale.ROOT), Ui.SMALL, 0.6f) + 10;
-            Ui.chip(g, font, points, tx + tw - 8 - cw, y + 6, Ui.OR);
-        } else {
-            Ui.caps(g, font, points, tx + tw - 10, y + 12, Ui.MUTED, 0.6f, 1);
-        }
+        if (libres > 0) xd -= Ui.chip(g, font, points, xd - (int) Ui.spacedWidth(font, points.toUpperCase(java.util.Locale.ROOT), Ui.SMALL, 0.6f) - 10, y - 2, Ui.OR);
+        else xd -= (int) Ui.caps(g, font, points, xd, y + 3.5f, Ui.MUTED, 0.6f, 1);
+        float bw = Ui.texte(g, font, Ui.jetons(s.banque(), Ui.SMALL_GRAS), Ui.SMALL_GRAS, xd - 10, y + 3.5f, Ui.argb(Ui.OR, 255), 1);
+        bw += Ui.texte(g, font, Ui.tr(Ui.SMALL, "gui.tuile.banque"), Ui.SMALL, xd - 14 - bw, y + 3.5f, Ui.argb(Ui.MUTED, 255), 1);
+        int place = (int) (xd - 22 - bw - tx);
+        if (place > 30) Ui.caps(g, font, Ui.spacedEllipsis(font, tr("gui.arbre.titre"), Ui.SMALL, 1.0f, place), tx, y + 3.5f, Ui.MUTED, 1.0f, -1);
         membres(g, ligneY(0));
-        for (Arbre.Branche b : Arbre.Branche.values()) branche(g, a, b, ligneY(b.ordinal() + 1));
+        if (dans(mouseX, mouseY, tx - 4, ligneY(0), tw + 8, rang)) ecran.infobulle(infobulleMembres());
+        Arbre.Branche premiere = achetable(s, a);
+        for (Arbre.Branche b : Arbre.Branche.values()) {
+            int ry = ligneY(b.ordinal() + 1);
+            branche(g, a, b, ry, b == premiere);
+            if (dans(mouseX, mouseY, tx - 4, ry, tw - BOUTON_W, rang)) ecran.infobulle(infobulleBranche(a, b));
+        }
     }
 
-    /** Une branche : pictogramme, nom et effet, paliers et effet suivant ; a droite AMELIORER (widget) ou ce qui manque. */
-    private void branche(GuiGraphics g, @Nullable Packets.ArbreSaisonS2C a, Arbre.Branche b, int ry) {
-        int p = palier(a, b.ordinal());
+    /** Une amelioration : ce qu'elle change, ses paliers ; a droite le prix, et AMELIORER (widget) quand on peut l'acheter. */
+    private void branche(GuiGraphics g, @Nullable Packets.ArbreSaisonS2C a, Arbre.Branche b, int ry, boolean premiere) {
+        int p = palier(a, b.ordinal()), xd = tx + tw;
         boolean plein = p >= b.max, achat = achetable(s, a, b);
-        String id = "arbre.effet." + b.id();
-        int xd = tx + tw - 8, droite = xd;                                  // bord droit, puis debut de ce qui est a droite
-        float c1 = ry + rang / 2f - 5.5f, c2 = ry + rang / 2f + 6f;
-        if (plein) {
-            float mw = Ui.texte(g, font, Ui.tr(Ui.SMALL_GRAS, "gui.arbre.max"), Ui.SMALL_GRAS, xd, ry + rang / 2f, Ui.argb(Ui.OK, 255), 1);
-            Pictogrammes.dessiner(g, Pictogrammes.COCHE, xd - mw - 13, ry + rang / 2f - 5, 10, Ui.argb(Ui.OK, 255));
-            droite = (int) (xd - mw - 16);
-        } else {
-            int pts = Arbre.coutPoints(b, p + 1), requis = Arbre.niveauRequis(b, p + 1);
-            long herals = Arbre.coutHerals(b, p + 1);
-            Component cout = Ui.in(Component.translatable("gui.arbre.prix", pts, Ui.jetons(herals, Ui.SMALL)), Ui.SMALL);
-            if (achat) {
-                Ui.soft(g, tx + 4, ry + 1, tw - 8, rang - 2, Ui.argb(Ui.OR, 16));
-                xd -= BOUTON_W + 8;
-                droite = (int) (xd - Ui.texte(g, font, cout, Ui.SMALL, xd, c2, Ui.argb(Ui.OR, 255), 1));
-            } else {
-                Component raison = raison(a, pts, requis, herals);
-                float rw = raison == null ? 0 : Ui.texte(g, font, raison, Ui.SMALL_GRAS, xd, c1, Ui.argb(Ui.AMBRE, 255), 1);
-                float cw = Ui.texte(g, font, cout, Ui.SMALL, xd, raison == null ? ry + rang / 2f : c2, Ui.argb(Ui.MUTED, 255), 1);
-                droite = (int) (xd - Math.max(rw, cw));
-            }
+        float milieu = ry + rang / 2f;
+        if (premiere) {
+            Ui.soft(g, tx - 4, ry + 1, tw + 8, rang - 2, Ui.argb(Ui.OR, 24));
+            Ui.softOutline(g, tx - 3, ry + 2, tw + 6, rang - 4, Ui.argb(Ui.OR, 70));
         }
-        ligne(g, picto(b), achat ? Ui.OR : accent, tr("arbre." + b.id()), tr(id, Arbre.effet(b, p)), p, b.max,
-                plein ? null : tr(id, Arbre.effet(b, p + 1)), ry, achat ? tx + tw - 8 - BOUTON_W : droite, droite);
-        if (b.ordinal() < Arbre.Branche.values().length - 1) Ui.hairline(g, tx + 34, tx + tw - 8, ry + rang, 0xFFFFFF, 16, false, true);
+        if (plein) {
+            float mw = Ui.texte(g, font, Ui.tr(Ui.SMALL_GRAS, "gui.arbre.max"), Ui.SMALL_GRAS, xd, milieu, Ui.argb(Ui.OK, 255), 1);
+            Pictogrammes.dessiner(g, Pictogrammes.COCHE, xd - mw - 13, milieu - 5, 10, Ui.argb(Ui.OK, 255));
+        } else {
+            Component cout = Ui.in(prix(b, p), Ui.SMALL_GRAS);
+            boolean ferme = Arbre.niveauRequis(b, p + 1) > s.niveau(), manque = a != null && a.chef() && !achat;
+            if (achat) xd -= BOUTON_W + 8;
+            if (ferme) Ui.texte(g, font, Ui.tr(Ui.SMALL_GRAS, "gui.arbre.requis", Arbre.niveauRequis(b, p + 1)), Ui.SMALL_GRAS, xd, milieu - 5.5f, Ui.argb(Ui.AMBRE, 255), 1);
+            Ui.texte(g, font, cout, Ui.SMALL_GRAS, xd, ferme ? milieu + 6 : milieu, Ui.argb(achat ? Ui.OR : manque && !ferme ? Ui.AMBRE : Ui.MUTED, 255), 1);
+        }
+        ligne(g, picto(b), achat ? Ui.OR : accent, tr("arbre." + b.id()),
+                plein ? Ui.tr(Ui.SMALL, "arbre.effet." + b.id(), Arbre.effet(b, p)) : passe(b.id(), Arbre.effet(b, p), Arbre.effet(b, p + 1)), p, b.max, ry);
+        if (b.ordinal() < Arbre.Branche.values().length - 1) Ui.hairline(g, tx, tx + tw, ry + rang, 0xFFFFFF, 12, false, false);
+    }
+
+    /** « 1 pt · 7 500 (héral) » du palier qui suit {@code p}. */
+    private static Component prix(Arbre.Branche b, int p) {
+        return Component.translatable("gui.arbre.prix", Arbre.coutPoints(b, p + 1), Ui.jetons(Arbre.coutHerals(b, p + 1), Ui.SMALL_GRAS));
+    }
+
+    /** « rayon 20 → 23 blocs » : l'effet d'aujourd'hui, et le suivant en vert. */
+    private static Component passe(String id, Object avant, Object apres) {
+        return Ui.tr(Ui.SMALL, "arbre.passe." + id, avant, Ui.lit(String.valueOf(apres), Ui.SMALL_GRAS).withStyle(st -> st.withColor(Ui.OK)));
     }
 
     /** Ce qui manque pour le prochain palier, dans l'ordre ou il faut l'obtenir ; null pour un membre (seul le chef achete). */
     @Nullable
     private Component raison(@Nullable Packets.ArbreSaisonS2C a, int pts, int requis, long herals) {
         if (a == null) return null;
-        if (requis > s.niveau()) return Ui.tr(Ui.SMALL_GRAS, "gui.arbre.requis", requis);
+        if (requis > s.niveau()) return Ui.tr(Ui.FONT, "gui.arbre.requis", requis);
         if (!a.chef()) return null;
-        if (a.pointsLibres() < pts) return Ui.lit(pluriel("gui.arbre.manque_points", pts - a.pointsLibres()), Ui.SMALL_GRAS);
-        return Ui.in(Component.translatable("gui.manque", Ui.jetons(Math.max(0, herals - s.banque()), Ui.SMALL_GRAS)), Ui.SMALL_GRAS);
+        if (a.pointsLibres() < pts) return Ui.lit(pluriel("gui.arbre.manque_points", pts - a.pointsLibres()), Ui.FONT);
+        return herals <= s.banque() ? null : Ui.in(Component.translatable("gui.manque", Ui.jetons(herals - s.banque(), Ui.FONT)), Ui.FONT);
     }
 
-    /**
-     * Dessin commun d'une ligne : pictogramme, nom puis effet actuel ; dessous, un trait par palier (dore si atteint) et l'effet
-     * suivant en vert. {@code fin1} et {@code fin2} : ou s'arretent les deux lignes de texte.
-     */
-    private void ligne(GuiGraphics g, int picto, int teinte, String nom, String effet, int palier, int max, @Nullable String suivant, int ry, int fin1, int fin2) {
-        float c1 = ry + rang / 2f - 5.5f, c2 = ry + rang / 2f + 6f;
-        Ui.ecusson(g, picto, tx + 8, ry + (rang - 20) / 2, 20, teinte);
-        int lx = tx + 34;
-        String n = Ui.ellipsis(font, nom, Ui.BOLD, fin1 - lx - 6);
-        float nw = Ui.texte(g, font, n, Ui.BOLD, lx, c1, Ui.TEXT);
-        int reste = (int) (fin1 - 6 - lx - nw - 7);
-        if (reste > 20) Ui.texte(g, font, Ui.ellipsis(font, effet, Ui.SMALL, reste), Ui.SMALL, lx + nw + 7, c1, Ui.MUTED);
+    /** Infobulle d'une amelioration (28/12) : effet d'aujourd'hui, effet suivant, prix, et ce qui manque pour l'acheter. */
+    private List<Component> infobulleBranche(@Nullable Packets.ArbreSaisonS2C a, Arbre.Branche b) {
+        int p = palier(a, b.ordinal());
+        List<Component> l = new ArrayList<>(5);
+        l.add(Ui.tr(Ui.BOLD, "arbre." + b.id()));
+        l.add(Ui.tr(Ui.FONT, "arbre.effet." + b.id(), Arbre.effet(b, p)));
+        if (p >= b.max) {
+            l.add(Ui.tr(Ui.FONT, "gui.arbre.max").withStyle(st -> st.withColor(Ui.OK)));
+            return l;
+        }
+        l.add(Ui.lit("→ " + tr("arbre.effet." + b.id(), Arbre.effet(b, p + 1)), Ui.FONT).withStyle(st -> st.withColor(Ui.OK)));
+        l.add(Ui.in(Component.translatable("gui.arbre.prix", Arbre.coutPoints(b, p + 1), Ui.jetons(Arbre.coutHerals(b, p + 1), Ui.FONT)), Ui.FONT)
+                .withStyle(st -> st.withColor(Ui.OR)));
+        Component raison = raison(a, Arbre.coutPoints(b, p + 1), Arbre.niveauRequis(b, p + 1), Arbre.coutHerals(b, p + 1));
+        if (raison != null) l.add(raison.copy().withStyle(st -> st.withColor(Ui.AMBRE)));
+        return l;
+    }
+
+    /** Dessin commun d'une ligne : pictogramme, nom, dessous ce qu'elle change ; puis un trait par palier, dore si atteint. */
+    private void ligne(GuiGraphics g, int picto, int teinte, String nom, Component effet, int palier, int max, int ry) {
+        float milieu = ry + rang / 2f;
+        int lx = tx + TEXTE_X;
+        Pictogrammes.dessiner(g, picto, tx, milieu - 6, 12, Ui.argb(Ui.mix(teinte, 0xFFFFFF, 0.15f), 255));
+        Ui.texte(g, font, Ui.ellipsis(font, nom, Ui.BOLD, PALIERS_X - TEXTE_X - 6), Ui.BOLD, lx, milieu - 5.5f, Ui.TEXT);
+        Ui.texte(g, font, effet, Ui.SMALL, lx, milieu + 6, Ui.argb(Ui.MUTED, 255), -1);
         var vc = Formes.tampon(g);
         var m = g.pose().last().pose();
+        float py = Formes.caler(milieu - 1.5f);
         for (int k = 0; k < max; k++) {
-            float bx = lx + k * 13;
-            Formes.rect(vc, m, bx, Formes.caler(c2 - 1.5f), bx + 10, Formes.caler(c2 + 1.5f), k < palier ? Ui.argb(Ui.OR, 255) : Ui.argb(0xFFFFFF, 60));
+            float bx = tx + PALIERS_X + k * 12;
+            Formes.rect(vc, m, bx, py, bx + 9, py + 3, k < palier ? Ui.argb(Ui.OR, 255) : Ui.argb(0xFFFFFF, 56));
         }
         g.flush();
-        if (suivant != null) {
-            int sx = lx + max * 13 + 4;
-            Ui.texte(g, font, Ui.ellipsis(font, "→ " + suivant, Ui.SMALL, fin2 - 6 - sx), Ui.SMALL, sx, c2, Ui.OK);
-        }
     }
 
     /**
@@ -275,14 +291,13 @@ public final class NiveauTab extends Tab {
         int n = s.niveau(), max = Arbre.membresMax(n), prochain = Arbre.prochainNiveauMembres(n), atteints = 0;
         int[] paliers = Arbre.niveauxMembres();
         for (int v : paliers) if (n >= v) atteints++;
-        int xd = tx + tw - 8;
+        int xd = tx + tw;
         Component t = Ui.lit(prochain > 0 ? tr("gui.arbre.membres.bloque", prochain) : tr("gui.arbre.membres.toutes"), Ui.SMALL_GRAS);
-        float rw = Ui.texte(g, font, t, Ui.SMALL_GRAS, xd, ry + rang / 2f, Ui.argb(prochain > 0 ? Ui.AMBRE : Ui.OK, 255), 1);
+        float rw = Ui.texte(g, font, t, Ui.SMALL_GRAS, xd, ry + rang / 2f, Ui.argb(prochain > 0 ? Ui.MUTED : Ui.OK, 255), 1);
         if (prochain <= 0) Pictogrammes.dessiner(g, Pictogrammes.COCHE, xd - rw - 13, ry + rang / 2f - 5, 10, Ui.argb(Ui.OK, 255));
-        int fin = (int) (xd - rw - (prochain > 0 ? 0 : 14));
-        ligne(g, Pictogrammes.MEMBRES, accent, tr("arbre.membres"), tr("arbre.effet.membres", max), atteints, paliers.length,
-                prochain > 0 ? tr("arbre.effet.membres", max + 1) : null, ry, fin, fin);
-        Ui.hairline(g, tx + 34, tx + tw - 8, ry + rang, 0xFFFFFF, 16, false, true);
+        ligne(g, Pictogrammes.MEMBRES, accent, tr("arbre.membres"),
+                prochain > 0 ? passe("membres", max, max + 1) : Ui.tr(Ui.SMALL, "arbre.effet.membres", max), atteints, paliers.length, ry);
+        Ui.hairline(g, tx, tx + tw, ry + rang, 0xFFFFFF, 12, false, false);
     }
 
     /** Infobulle de la ligne Membres : rien a payer, places au depart, puis chaque palier debloque ou bloque. */

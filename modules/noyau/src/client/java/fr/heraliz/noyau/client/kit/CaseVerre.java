@@ -9,8 +9,8 @@ import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 
 /**
- * Case « en verre » de nos écrans (inventaire D1 validé le 14/11) : fond blanc à 4,5 % (10 % au survol), coins adoucis,
- * bord d'un pixel d'écran blanc à 7,5 % (80 % au survol) et halo léger au survol ; l'objet (16 x 16) au milieu. La couleur
+ * Case « en verre » de nos écrans (inventaire D1 validé le 14/11) : fond blanc à 4,5 % (10 % au survol), bord
+ * fermé d'un pixel d'écran blanc à 12 % (80 % au survol) et halo léger au survol ; l'objet (16 x 16) au milieu. La couleur
  * de rareté (dégradé et trait sous l'objet) est celle de HeraliZ Loot, posée dans tous les écrans à cases
  * (RaretesClient) : rien à faire ici. Numéros de la barre d'objets : {@link #numero}.
  * <p>Formes envoyées au tampon sans le vider ({@link Formes}) ; textes gardés (rien n'est alloué à chaque image).
@@ -19,22 +19,16 @@ public final class CaseVerre {
     private CaseVerre() {
     }
 
-    private static final int FOND = 11, FOND_SURVOL = 26, BORD = 19, BORD_SURVOL = 204, HALO = 20;
+    private static final int FOND = 11, FOND_SURVOL = 26, BORD = 31, BORD_SURVOL = 204, HALO = 20;
     /** Numéros 1 à 9 de la barre d'objets. */
     private static final TexteHud[] NUMEROS = new TexteHud[9];
 
     /** Case de {@code t} unités de côté, coin haut gauche en (x, y). */
     public static void dessiner(VertexConsumer vc, Matrix4f m, float x, float y, float t, boolean survol) {
-        int f = Palette.argb(0xFFFFFF, survol ? FOND_SURVOL : FOND);
-        Formes.rect(vc, m, x + 1, y, x + t - 1, y + t, f);
-        Formes.rect(vc, m, x, y + 1, x + 1, y + t - 1, f);
-        Formes.rect(vc, m, x + t - 1, y + 1, x + t, y + t - 1, f);
-        float px = Formes.pixel();
-        int b = Palette.argb(0xFFFFFF, survol ? BORD_SURVOL : BORD);
-        Formes.rect(vc, m, x + 1.5f, y, x + t - 1.5f, y + px, b);
-        Formes.rect(vc, m, x + 1.5f, y + t - px, x + t - 1.5f, y + t, b);
-        Formes.rect(vc, m, x, y + 1.5f, x + px, y + t - 1.5f, b);
-        Formes.rect(vc, m, x + t - px, y + 1.5f, x + t, y + t - 1.5f, b);
+        // 28/12 : fond et bord posés sur les mêmes points de l'écran, coins fermés (avant : 1,5 unité de vide à chaque coin)
+        float x0 = Formes.caler(x), y0 = Formes.caler(y), x1 = Formes.caler(x + t), y1 = Formes.caler(y + t);
+        Formes.rect(vc, m, x0, y0, x1, y1, Palette.argb(0xFFFFFF, survol ? FOND_SURVOL : FOND));
+        Formes.bord(vc, m, x0, y0, x1 - x0, y1 - y0, Formes.pixel(), Palette.argb(0xFFFFFF, survol ? BORD_SURVOL : BORD));
         if (survol) Formes.halo(vc, m, x + t / 2f, y + t / 2f, t * 0.8f, Palette.argb(0xFFFFFF, HALO));
     }
 

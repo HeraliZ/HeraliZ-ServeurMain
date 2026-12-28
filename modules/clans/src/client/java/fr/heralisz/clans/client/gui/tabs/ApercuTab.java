@@ -7,7 +7,6 @@ import fr.heralisz.clans.client.gui.kit.Ui;
 import fr.heralisz.clans.model.Arbre;
 import fr.heralisz.clans.model.ClanSnapshot;
 import fr.heralisz.clans.model.Evenement;
-import fr.heralisz.clans.model.Niveaux;
 import fr.heralisz.clans.model.Perm;
 import fr.heralisz.clans.model.QueteEtat;
 import fr.heralisz.clans.model.Stats;
@@ -15,7 +14,6 @@ import fr.heralisz.clans.network.Packets;
 import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 
 import javax.annotation.Nullable;
@@ -23,16 +21,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Apercu (refait le 23/12 : « comprehensible simplement ») : a gauche la banniere et la description ; a droite, de haut en
- * bas, ce qui compte le plus d'abord : la place du clan dans la saison (ou « Pas de coeur pose », en ambre), six tuiles a
- * pictogramme, « A faire » (la quete la plus avancee, le prochain niveau, le point a depenser ou la place libre) et les
- * dernieres lignes d'activite. Tout ce qui s'eclaire au survol mene a l'onglet concerne.
+ * Apercu : a gauche la banniere et la description ; a droite, de haut en bas, ce qui compte le plus d'abord. 28/12 (« assez
+ * lourd ») : le clan dans la saison ({@link BandeSaison}), puis six chiffres en deux colonnes, le nom a gauche et le chiffre
+ * a droite, sans case autour (avant : six tuiles encadrees) ; « A faire » en lignes, la premiere seule mise en avant ; les
+ * dernieres lignes d'activite. Le prochain niveau n'y est plus : la jauge d'XP de l'en-tete et l'onglet Niveau le disent deja.
+ * Tout ce qui s'eclaire au survol mene a l'onglet concerne.
  */
 public final class ApercuTab extends Tab {
-    /** Colonne de droite ; bande de la saison, tuiles, cartes « A faire » (hauteurs). */
-    private static final int DROITE = 112, BANDE_H = 38, TUILE_H = 32, CARTE_H = 34;
+    /** Colonne de droite ; haut et pas des chiffres ; ecart des deux colonnes ; pas des lignes « A faire ». */
+    private static final int DROITE = 112, CHIFFRES_Y = BandeSaison.H + 7, CHIFFRE_H = 17, ECART = 28, FAIRE_Y = CHIFFRES_Y + 3 * CHIFFRE_H + 11, FAIRE_H = 22;
+    /** Bandeau de la saison : bord droit des points PVE, PVP et Events. */
+    private static final int[] COLONNES = {222, 304, 386};
 
-    /** Une carte « A faire » : pictogramme, deux lignes, jauge facultative (ratio negatif : aucune), onglet ou elle mene. */
+    /** Une ligne « A faire » : pictogramme, ce qu'il y a a faire, ou on en est a droite, jauge facultative (ratio negatif), onglet. */
     private record Action(String cle, int picto, int teinte, String titre, String sous, float ratio, ClanScreen.Onglet vers) {
     }
 
@@ -47,9 +48,9 @@ public final class ApercuTab extends Tab {
         for (String ligne : s.description().split("\n")) {
             if (!ligne.isBlank()) description.add(font.split(Ui.lit(ligne, Ui.FONT), DROITE - 14));
         }
+        boolean achat = point();   // le plus utile d'abord : lui seul est mis en avant
         quete();
-        niveau();
-        if (!point()) place();
+        if (!achat) place();
     }
 
     // ------------------------------------------------------------------ « A faire »
@@ -62,12 +63,6 @@ public final class ApercuTab extends Tab {
         if (mieux == null) return;
         actions.add(new Action("quete", Pictogrammes.LISTE, Ui.ACCENT_NEUTRE, tr(mieux.type.libelle()),
                 Ui.nombre(Math.min(mieux.progression, mieux.objectif)) + " / " + Ui.nombre(mieux.objectif), mieux.ratio(), ClanScreen.Onglet.QUETES));
-    }
-
-    private void niveau() {
-        if (s.niveau() >= Niveaux.MAX || s.xpSuivant() <= 0) return;
-        actions.add(new Action("niveau", Pictogrammes.HAUT, accent, tr("gui.niveau.n", s.niveau() + 1),
-                tr("gui.niveau.reste", Ui.nombre(Math.max(0, s.xpSuivant() - s.xp()))), s.xp() / (float) s.xpSuivant(), ClanScreen.Onglet.NIVEAU));
     }
 
     /** Une amelioration que le chef peut acheter tout de suite. */
@@ -98,80 +93,44 @@ public final class ApercuTab extends Tab {
             }
         }
         saison(g, mouseX, mouseY);
-        tuiles(g, mouseX, mouseY);
-        int cy = y + BANDE_H + 6 + 2 * TUILE_H + 6 + 10;
+        chiffres(g, mouseX, mouseY);
+        int cy = y + FAIRE_Y;
         if (!actions.isEmpty()) {
             Ui.section(g, font, tr("gui.apercu.a_faire"), tx, cy, tw);
-            cy += 13;
-            for (int i = 0; i < actions.size(); i++) carte(g, actions.get(i), carteX(i), cy, carteX(i + 1) - 6 - carteX(i), mouseX, mouseY);
-            cy += CARTE_H + 10;
+            for (int i = 0; i < actions.size(); i++) action(g, actions.get(i), i, mouseX, mouseY);
+            cy = actionY(actions.size()) + 8;
         }
         activite(g, cy);
     }
 
-    private int carteX(int i) {
-        return tx + (tw + 6) * i / actions.size();
+    private int actionY(int i) {
+        return y + FAIRE_Y + 13 + i * FAIRE_H;
     }
+
+    private static final int[] SANS_RANG = {0, 0, 0, 0};
 
     /** Place du clan dans la saison : ce que tout le serveur se dispute, donc en premier. */
     private void saison(GuiGraphics g, int mouseX, int mouseY) {
         Packets.ArbreSaisonS2C a = ClientClans.arbre();
-        boolean active = a != null && a.saison(), sansCoeur = active && !a.coeur(), survol = active && dans(mouseX, mouseY, tx, y, tw, BANDE_H);
-        int teinte = !active ? Ui.FAINT : sansCoeur ? Ui.AMBRE : Ui.OR;
-        Ui.carte(g, tx, y, tw, BANDE_H, survol);
-        if (active) {
-            Ui.soft(g, tx, y, tw, BANDE_H, Ui.argb(teinte, 14));
-            Ui.softOutline(g, tx + 1, y + 1, tw - 2, BANDE_H - 2, Ui.argb(teinte, survol ? 150 : 70));
-        }
-        Ui.ecusson(g, sansCoeur ? Pictogrammes.COEUR : Pictogrammes.COUPE, tx + 8, y + 7, 24, teinte);
-        int cx = tx + 42;
-        if (!active) {
-            Ui.texte(g, font, tr("gui.saison.arretee"), Ui.BOLD, cx, y + BANDE_H / 2f, Ui.MUTED);
-            return;
-        }
-        int max = tw - 42 - 24;
-        if (sansCoeur) {
-            Ui.texte(g, font, Ui.ellipsis(font, tr("gui.saison.coeur_non"), Ui.BOLD, max), Ui.BOLD, cx, y + 13, Ui.AMBRE);
-            Ui.texte(g, font, Ui.ellipsis(font, tr("gui.saison.note"), Ui.SMALL, max), Ui.SMALL, cx, y + 26, Ui.TEXT);
-        } else {
-            int general = rang(a, 3);
-            if (general > 0) {
-                Ui.texte(g, font, SaisonTab.rang(general), Ui.GROS, cx, y + 14, general <= 3 ? Ui.OR : Ui.TEXT);
-                Ui.caps(g, font, tr("gui.apercu.general"), cx, y + 28, Ui.MUTED, 0.8f, -1);
-            } else {
-                Ui.texte(g, font, tr("gui.saison.non_classe"), Ui.BOLD, cx, y + BANDE_H / 2f, Ui.TEXT);
-            }
-            long[] pts = {a.pve(), a.pvp(), a.events()};
-            for (int i = 0; i < 3; i++) {
-                int px = tx + 146 + i * 86;
-                Ui.caps(g, font, tr(SaisonTab.CATEGORIES_COURTES[i]), px, y + 12, SaisonTab.COULEURS[i], 0.8f, -1);
-                float pw = Ui.texte(g, font, Ui.nombre(pts[i]), Ui.BOLD, px, y + 26, Ui.TEXT);
-                if (rang(a, i) > 0) Ui.texte(g, font, "· " + SaisonTab.rang(rang(a, i)), Ui.SMALL, px + pw + 4, y + 26, Ui.MUTED);
-            }
-        }
-        Pictogrammes.dessiner(g, Pictogrammes.SUITE, tx + tw - 20, y + BANDE_H / 2f - 6, 12, Ui.argb(survol ? 0xFFFFFF : Ui.MUTED, 255));
+        boolean active = a != null && a.saison();
+        BandeSaison.dessiner(g, font, tx, y, tw, active ? null : tr("gui.saison.arretee"), active && a.coeur(), COLONNES, active ? a.rangs() : SANS_RANG,
+                active ? a.pve() : 0, active ? a.pvp() : 0, active ? a.events() : 0, true, true, active && dans(mouseX, mouseY, tx, y, tw, BandeSaison.H));
     }
 
-    private static int rang(Packets.ArbreSaisonS2C a, int i) {
-        return i < a.rangs().length ? a.rangs()[i] : 0;
-    }
-
-    private void tuiles(GuiGraphics g, int mouseX, int mouseY) {
+    /** Banque, membres, territoires ; kills, K/D, anciennete : le nom a gauche, le chiffre aligne a droite. */
+    private void chiffres(GuiGraphics g, int mouseX, int mouseY) {
         Stats t = s.totaux();
         long age = ClientClans.maintenantServeur() - s.creeLe(), jours = age / 86400_000L;
         // 31/10 : capture des zones a partir du niveau 5 du clan (puis amelioration Territoires) : « Niv. 5 » avant
         boolean ferme = s.niveau() < Arbre.NIVEAU_CAPTURE && s.territoires().isEmpty();
         String zones = ferme ? tr("gui.tuile.territoires_niveau", Arbre.NIVEAU_CAPTURE) : s.territoires().size() + " / " + s.territoiresMax();
-        ResourceLocation pb = Ui.ajuster(font, Ui.jetonsGlyphe(s.banque(), Ui.GROS), tuileX(1) - 6 - tx - 41);
-        tuile(g, 0, Pictogrammes.PIECE, Ui.OR, pb, pb == Ui.GROS ? Ui.jetonsGlyphe(s.banque(), pb) : Ui.jetons(s.banque(), pb), "gui.tuile.banque",
-                mouseX, mouseY);
-        tuile(g, 1, Pictogrammes.MEMBRES, accent, Ui.GROS, Ui.lit(s.membres().size() + " / " + s.membresMax(), Ui.GROS), "gui.tuile.membres", mouseX, mouseY);
-        tuile(g, 2, ferme ? Pictogrammes.CADENAS : Pictogrammes.DRAPEAU, ferme ? Ui.MUTED : Ui.OK, Ui.GROS, Ui.lit(zones, Ui.GROS), "gui.tuile.territoires", mouseX, mouseY);
-        tuile(g, 3, Pictogrammes.CRANE, Ui.DANGER, Ui.GROS, Ui.lit(Ui.nombre(t.kills), Ui.GROS), "gui.tuile.kills", mouseX, mouseY);
-        tuile(g, 4, Pictogrammes.VISEUR, Ui.ACCENT_NEUTRE, Ui.GROS, Ui.lit(Ui.ratio(t.kd()), Ui.GROS), "gui.tuile.kd", mouseX, mouseY);
-        tuile(g, 5, Pictogrammes.HORLOGE, Ui.MUTED, Ui.GROS, Ui.lit(jours >= 1 ? jours + tr("gui.duree.j") : Ui.duree(age), Ui.GROS), "gui.tuile.anciennete",
-                mouseX, mouseY);
-        if (!s.territoires().isEmpty() && dans(mouseX, mouseY, tuileX(2), tuileY(0), tuileX(3) - 6 - tuileX(2), TUILE_H)) {
+        chiffre(g, 0, Pictogrammes.PIECE, Ui.OR, Ui.jetons(s.banque(), Ui.BOLD), "gui.tuile.banque", mouseX, mouseY);
+        chiffre(g, 1, Pictogrammes.MEMBRES, accent, Ui.lit(s.membres().size() + " / " + s.membresMax(), Ui.BOLD), "gui.tuile.membres", mouseX, mouseY);
+        chiffre(g, 2, ferme ? Pictogrammes.CADENAS : Pictogrammes.DRAPEAU, ferme ? Ui.MUTED : Ui.OK, Ui.lit(zones, Ui.BOLD), "gui.tuile.territoires", mouseX, mouseY);
+        chiffre(g, 3, Pictogrammes.CRANE, Ui.DANGER, Ui.lit(Ui.nombre(t.kills), Ui.BOLD), "gui.tuile.kills", mouseX, mouseY);
+        chiffre(g, 4, Pictogrammes.VISEUR, Ui.ACCENT_NEUTRE, Ui.lit(Ui.ratio(t.kd()), Ui.BOLD), "gui.tuile.kd", mouseX, mouseY);
+        chiffre(g, 5, Pictogrammes.HORLOGE, Ui.MUTED, Ui.lit(jours >= 1 ? jours + tr("gui.duree.j") : Ui.duree(age), Ui.BOLD), "gui.tuile.anciennete", mouseX, mouseY);
+        if (!s.territoires().isEmpty() && dans(mouseX, mouseY, chiffreX(2), chiffreY(2), colonne(), CHIFFRE_H)) {
             List<Component> l = new ArrayList<>(s.territoires().size() + 1);
             l.add(Ui.tr(Ui.BOLD, "gui.tuile.territoires"));
             for (ClanSnapshot.TerritoireVue z : s.territoires()) l.add(Ui.lit(z.nom(), Ui.FONT));
@@ -179,38 +138,54 @@ public final class ApercuTab extends Tab {
         }
     }
 
-    private int tuileX(int colonne) {
-        return tx + (tw + 6) * colonne / 3;
+    private int colonne() {
+        return (tw - ECART) / 2;
     }
 
-    private int tuileY(int rangee) {
-        return y + BANDE_H + 6 + rangee * (TUILE_H + 6);
+    private int chiffreX(int i) {
+        return i < 3 ? tx : tx + tw - colonne();
     }
 
-    /** Onglet ou mene la tuile i (null : aucune). */
+    private int chiffreY(int i) {
+        return y + CHIFFRES_Y + i % 3 * CHIFFRE_H;
+    }
+
+    /** Onglet ou mene le chiffre i (null : aucun). */
     @Nullable
-    private static ClanScreen.Onglet versTuile(int i) {
+    private static ClanScreen.Onglet versChiffre(int i) {
         return i == 0 ? ClanScreen.Onglet.BANQUE : i == 1 ? ClanScreen.Onglet.MEMBRES : null;
     }
 
-    private void tuile(GuiGraphics g, int i, int picto, int teinte, ResourceLocation police, Component valeur, String cle, int mouseX, int mouseY) {
-        int bx = tuileX(i % 3), by = tuileY(i / 3), bw = tuileX(i % 3 + 1) - 6 - bx;
-        Ui.tuile(g, font, bx, by, bw, TUILE_H, picto, teinte, police, valeur, Ui.TEXT, tr(cle));
-        if (versTuile(i) != null && dans(mouseX, mouseY, bx, by, bw, TUILE_H)) Ui.softOutline(g, bx + 1, by + 1, bw - 2, TUILE_H - 2, Ui.argb(teinte, 170));
+    private void chiffre(GuiGraphics g, int i, int picto, int teinte, Component valeur, String cle, int mouseX, int mouseY) {
+        int cx = chiffreX(i), cy = chiffreY(i), cw = colonne();
+        float milieu = cy + CHIFFRE_H / 2f;
+        boolean survol = versChiffre(i) != null && dans(mouseX, mouseY, cx, cy, cw, CHIFFRE_H);
+        if (survol) Ui.soft(g, cx - 4, cy, cw + 8, CHIFFRE_H, Ui.argb(teinte, 30));
+        Pictogrammes.dessiner(g, picto, cx + 1, milieu - 5, 10, Ui.argb(teinte, 255));
+        float vw = Ui.texte(g, font, valeur, Ui.BOLD, cx + cw, milieu, Ui.argb(Ui.TEXT, 255), 1);
+        Ui.texte(g, font, Ui.ellipsis(font, tr(cle), Ui.FONT, cw - 18 - (int) vw - 8), Ui.FONT, cx + 18, milieu, survol ? Ui.TEXT : Ui.MUTED);
+        if (i % 3 < 2) Ui.hairline(g, cx, cx + cw, cy + CHIFFRE_H, 0xFFFFFF, 12, false, false);
     }
 
-    private void carte(GuiGraphics g, Action a, int cx, int cy, int cw, int mouseX, int mouseY) {
-        boolean survol = dans(mouseX, mouseY, cx, cy, cw, CARTE_H);
-        Ui.carte(g, cx, cy, cw, CARTE_H, survol);
-        if (survol) Ui.softOutline(g, cx + 1, cy + 1, cw - 2, CARTE_H - 2, Ui.argb(a.teinte(), 170));
-        boolean jauge = a.ratio() >= 0;
-        Ui.ecusson(g, a.picto(), cx + 6, cy + (jauge ? 5 : 7), 20, a.teinte());
-        int lx = cx + 32, max = cw - 32 - 16;
-        float haut = jauge ? 0 : 2;
-        Ui.texte(g, font, Ui.ellipsis(font, a.titre(), Ui.SMALL_GRAS, max), Ui.SMALL_GRAS, lx, cy + 10 + haut, Ui.TEXT);
-        Ui.texte(g, font, Ui.ellipsis(font, a.sous(), Ui.SMALL, max), Ui.SMALL, lx, cy + 20.5f + haut, Ui.MUTED);
-        if (jauge) ecran.jauge(a.cle()).dessiner(g, cx + 7, cy + CARTE_H - 5.5f, cw - 14, 2.5f, a.ratio(), a.teinte());
-        Pictogrammes.dessiner(g, Pictogrammes.SUITE, cx + cw - 14, cy + (jauge ? 10 : 12), 9, Ui.argb(survol ? 0xFFFFFF : Ui.FAINT, 255));
+    /** Ligne « A faire » ; la premiere est la seule sur fond de couleur, sauf quand le coeur manque (il passe avant tout). */
+    private void action(GuiGraphics g, Action a, int i, int mouseX, int mouseY) {
+        int cy = actionY(i), h = FAIRE_H - 3;
+        float milieu = cy + h / 2f;
+        Packets.ArbreSaisonS2C sa = ClientClans.arbre();
+        boolean survol = dans(mouseX, mouseY, tx, cy, tw, h), avant = i == 0 && !(sa != null && sa.saison() && !sa.coeur());
+        Ui.soft(g, tx, cy, tw, h, avant ? Ui.argb(a.teinte(), survol ? 52 : 32) : Ui.argb(0xFFFFFF, survol ? 22 : 9));
+        if (avant || survol) Ui.softOutline(g, tx + 1, cy + 1, tw - 2, h - 2, Ui.argb(a.teinte(), survol ? 170 : 100));
+        Pictogrammes.dessiner(g, a.picto(), tx + 7, milieu - 5.5f, 11, Ui.argb(a.teinte(), 255));
+        Pictogrammes.dessiner(g, Pictogrammes.SUITE, tx + tw - 14, milieu - 4.5f, 9, Ui.argb(survol ? 0xFFFFFF : Ui.MUTED, 255));
+        int fin = tx + tw - 22;
+        float sw = Ui.texte(g, font, Ui.lit(Ui.ellipsis(font, a.sous(), Ui.SMALL_GRAS, 130), Ui.SMALL_GRAS), Ui.SMALL_GRAS, fin, milieu, Ui.argb(Ui.TEXT, 255), 1);
+        fin -= (int) sw + 10;
+        if (a.ratio() >= 0) {
+            fin -= 90;
+            ecran.jauge(a.cle()).dessiner(g, fin, milieu - 1.5f, 90, 3, a.ratio(), a.teinte());
+            fin -= 10;
+        }
+        Ui.texte(g, font, Ui.ellipsis(font, a.titre(), Ui.BOLD, fin - tx - 25), Ui.BOLD, tx + 25, milieu, Ui.TEXT);
     }
 
     private void activite(GuiGraphics g, int ay) {
@@ -236,20 +211,19 @@ public final class ApercuTab extends Tab {
     public boolean mouseClicked(double mx, double my, int button) {
         if (button != 0) return false;
         Packets.ArbreSaisonS2C a = ClientClans.arbre();
-        if (a != null && a.saison() && dans(mx, my, tx, y, tw, BANDE_H)) {
+        if (a != null && a.saison() && dans(mx, my, tx, y, tw, BandeSaison.H)) {
             ecran.aller(ClanScreen.Onglet.SAISON);
             return true;
         }
         for (int i = 0; i < 6; i++) {
-            ClanScreen.Onglet vers = versTuile(i);
-            if (vers != null && dans(mx, my, tuileX(i % 3), tuileY(i / 3), tuileX(i % 3 + 1) - 6 - tuileX(i % 3), TUILE_H)) {
+            ClanScreen.Onglet vers = versChiffre(i);
+            if (vers != null && dans(mx, my, chiffreX(i), chiffreY(i), colonne(), CHIFFRE_H)) {
                 ecran.aller(vers);
                 return true;
             }
         }
-        int cy = y + BANDE_H + 6 + 2 * TUILE_H + 6 + 10 + 13;
         for (int i = 0; i < actions.size(); i++) {
-            if (dans(mx, my, carteX(i), cy, carteX(i + 1) - 6 - carteX(i), CARTE_H)) {
+            if (dans(mx, my, tx, actionY(i), tw, FAIRE_H - 3)) {
                 ecran.aller(actions.get(i).vers());
                 return true;
             }

@@ -247,21 +247,108 @@ public final class Ui {
     }
 
     // ------------------------------------------------------------------ formes
-    /** Rectangle aux coins adoucis (un pixel retire a chaque coin). */
-    public static void soft(GuiGraphics g, int x, int y, int w, int h, int argb) {
-        if (w <= 0 || h <= 0) return;
-        g.fill(x + 1, y, x + w - 1, y + 1, argb);
-        g.fill(x, y + 1, x + w, y + h - 1, argb);
-        g.fill(x + 1, y + h - 1, x + w - 1, y + h, argb);
+    // <cadres> (bloc identique dans toutes les copies du kit : outils/copier_kit_ui.py --cadres ; ne pas le modifier ailleurs)
+    /**
+     * Cadres nets (28/12, « encadres pas propres ») : avant, le fond perdait une unite a chaque coin et le contour s'arretait
+     * deux unites avant, donc en 1080p des traits de 3 points d'ecran separes par des trous de 3 a 6 points. Maintenant un
+     * seul trait d'un point d'ecran (deux a partir de l'echelle 4,5), coins fermes, et le fond s'arrete exactement au
+     * trait : les deux sont poses sur les memes points de l'ecran.
+     * <p>Points d'ecran par unite ; 0 hors de l'ecran (texture d'un mur, monde, dessin tourne) : trait d'une unite.
+     */
+    private static float pointsParUnite(org.joml.Matrix4f m) {
+        if (m.m01() != 0f || m.m10() != 0f || m.m00() <= 0f || m.m11() <= 0f) return 0f;
+        float s = (float) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
+        org.joml.Matrix4f p = com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix();
+        float reel = p.m00() * 0.5f * com.mojang.blaze3d.platform.GlStateManager.Viewport.width();
+        return p.m33() == 1f && Math.abs(reel - s) <= 0.02f * s ? s : 0f;
     }
 
-    /** Contour d'un pixel aux coins adoucis, juste autour du rectangle (x, y, w, h). */
-    public static void softOutline(GuiGraphics g, int x, int y, int w, int h, int argb) {
-        g.fill(x + 1, y - 1, x + w - 1, y, argb);
-        g.fill(x + 1, y + h, x + w - 1, y + h + 1, argb);
-        g.fill(x - 1, y + 1, x, y + h - 1, argb);
-        g.fill(x + w, y + 1, x + w + 1, y + h - 1, argb);
+    /** Coordonnee posee sur un point entier de l'ecran ({@code k}, {@code t} : echelle et decalage de la pose). */
+    private static float caler(float v, float k, float t, float s) {
+        return s <= 0f ? v : (Math.round((k * v + t) * s) / s - t) / k;
     }
+
+    /** Epaisseur d'un trait, en unites. */
+    private static float epaisseur(float k, float s) {
+        return s <= 0f ? 1f : Math.max(1, Math.round(s / 3f)) / (s * k);
+    }
+
+    /** Un trait fin se voit moins qu'un trait d'une unite : opacite relevee (10 % devient 19 %, 100 % reste 100 %). */
+    private static int traitFin(int argb, float s) {
+        if (s <= 0f) return argb;
+        int a = argb >>> 24;
+        return (a + a * (255 - a) / 255) << 24 | argb & 0xFFFFFF;
+    }
+
+    private static void plein(com.mojang.blaze3d.vertex.VertexConsumer vc, org.joml.Matrix4f m, float x0, float y0, float x1, float y1, int c) {
+        int a = c >>> 24, r = c >> 16 & 255, v = c >> 8 & 255, b = c & 255;
+        vc.vertex(m, x0, y0, 0f).color(r, v, b, a).endVertex();
+        vc.vertex(m, x0, y1, 0f).color(r, v, b, a).endVertex();
+        vc.vertex(m, x1, y1, 0f).color(r, v, b, a).endVertex();
+        vc.vertex(m, x1, y0, 0f).color(r, v, b, a).endVertex();
+    }
+
+    /** Fond d'un cadre : rectangle plein, bords poses sur les points de l'ecran (les memes que {@link #softOutline}). */
+    public static void soft(GuiGraphics g, int x, int y, int w, int h, int argb) {
+        if (w <= 0 || h <= 0 || argb >>> 24 == 0) return;
+        org.joml.Matrix4f m = g.pose().last().pose();
+        float s = pointsParUnite(m);
+        plein(g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui()), m, caler(x, m.m00(), m.m30(), s), caler(y, m.m11(), m.m31(), s),
+                caler(x + w, m.m00(), m.m30(), s), caler(y + h, m.m11(), m.m31(), s), argb);
+        g.flush();
+    }
+
+    /**
+     * Contour ferme, un seul trait fin, au bord exterieur du rectangle (x - 1, y - 1, w + 2, h + 2) : pour un fond
+     * {@code soft(x, y, w, h)}, appeler {@code softOutline(x + 1, y + 1, w - 2, h - 2)}.
+     */
+    public static void softOutline(GuiGraphics g, int x, int y, int w, int h, int argb) {
+        if (w <= 0 || h <= 0 || argb >>> 24 == 0) return;
+        org.joml.Matrix4f m = g.pose().last().pose();
+        float s = pointsParUnite(m), ex = epaisseur(m.m00(), s), ey = epaisseur(m.m11(), s);
+        float x0 = caler(x - 1, m.m00(), m.m30(), s), y0 = caler(y - 1, m.m11(), m.m31(), s);
+        float x1 = caler(x + w + 1, m.m00(), m.m30(), s), y1 = caler(y + h + 1, m.m11(), m.m31(), s);
+        int c = traitFin(argb, s);
+        com.mojang.blaze3d.vertex.VertexConsumer vc = g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui());
+        plein(vc, m, x0, y0, x1, y0 + ey, c);
+        plein(vc, m, x0, y1 - ey, x1, y1, c);
+        plein(vc, m, x0, y0 + ey, x0 + ex, y1 - ey, c);
+        plein(vc, m, x1 - ex, y0 + ey, x1, y1 - ey, c);
+        g.flush();
+    }
+
+    /** Eclat du bord haut d'un cadre (x, y, w) : pose sur son trait du haut, jamais un deuxieme trait en dessous. */
+    public static void lisere(GuiGraphics g, int x, int y, int w, int argb) {
+        org.joml.Matrix4f m = g.pose().last().pose();
+        float s = pointsParUnite(m), y0 = caler(y, m.m11(), m.m31(), s);
+        plein(g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui()), m, caler(x, m.m00(), m.m30(), s), y0,
+                caler(x + w, m.m00(), m.m30(), s), y0 + epaisseur(m.m11(), s), argb);
+        g.flush();
+    }
+
+    /** Filet horizontal, aussi fin que les cadres, qui s'efface vers les deux bouts (ou vers un seul) ; un seul dessin. */
+    public static void hairline(GuiGraphics g, int x0, int x1, int y, int rgb, int alpha, boolean fadeLeft, boolean fadeRight) {
+        if (x1 <= x0 || alpha <= 0) return;
+        org.joml.Matrix4f m = g.pose().last().pose();
+        float s = pointsParUnite(m), y0 = caler(y, m.m11(), m.m31(), s), y1 = y0 + epaisseur(m.m11(), s);
+        int plein = traitFin(argb(rgb, alpha), s), a = plein >>> 24, r = rgb >> 16 & 255, v = rgb >> 8 & 255, b = rgb & 255;
+        com.mojang.blaze3d.vertex.VertexConsumer vc = g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui());
+        int n = fadeLeft || fadeRight ? 16 : 1, aa = fadeLeft ? 0 : a;
+        float xa = x0;
+        for (int i = 1; i <= n; i++) {
+            float t = i / (float) n, k = fadeLeft && fadeRight ? 1 - Math.abs(t * 2 - 1) : fadeLeft ? t : fadeRight ? 1 - t : 1;
+            int ab = Math.round(a * k * k * (3 - 2 * k));
+            float xb = x0 + (x1 - x0) * t;
+            vc.vertex(m, xa, y0, 0f).color(r, v, b, aa).endVertex();
+            vc.vertex(m, xa, y1, 0f).color(r, v, b, aa).endVertex();
+            vc.vertex(m, xb, y1, 0f).color(r, v, b, ab).endVertex();
+            vc.vertex(m, xb, y0, 0f).color(r, v, b, ab).endVertex();
+            xa = xb;
+            aa = ab;
+        }
+        g.flush();
+    }
+    // </cadres>
 
     /**
      * Panneau « verre » : fond 0x0D0F14 a ~78 %, contour 1 px blanc a 10 %, lisere haut blanc a 16 %, coins adoucis.
@@ -274,7 +361,7 @@ public final class Ui {
     public static void glass(GuiGraphics g, int x, int y, int w, int h, int alpha) {
         soft(g, x, y, w, h, argb(VERRE, alpha));
         softOutline(g, x + 1, y + 1, w - 2, h - 2, argb(0xFFFFFF, 26));
-        g.fill(x + 2, y + 1, x + w - 2, y + 2, argb(0xFFFFFF, 41));
+        lisere(g, x, y, w, argb(0xFFFFFF, 41));
     }
 
     /** Fond plein ecran : degrade diagonal 0x8C000000 -> 0xB4000000 (le monde reste lisible). */
@@ -351,36 +438,6 @@ public final class Ui {
     }
 
     // ------------------------------------------------------------------ filets
-    /** Filet horizontal d'un pixel qui s'efface vers les deux bouts (ou vers un seul). */
-    public static void hairline(GuiGraphics g, int x0, int x1, int y, int rgb, int alpha, boolean fadeLeft, boolean fadeRight) {
-        int w = x1 - x0;
-        if (w <= 0) return;
-        int steps = Math.max(1, w / 2);
-        // HeraliZ (opti) : tous les morceaux du trait en un seul dessin (g.fill vidait le tampon à chaque morceau : w / 2 dessins)
-        org.joml.Matrix4f m = g.pose().last().pose();
-        com.mojang.blaze3d.vertex.VertexConsumer vc = g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui());
-        for (int i = 0; i < steps; i++) {
-            float t = (i + 0.5f) / steps;
-            float a = 1;
-            if (fadeLeft && fadeRight) a = 1 - Math.abs(t * 2 - 1);
-            else if (fadeLeft) a = t;
-            else if (fadeRight) a = 1 - t;
-            a = a * a * (3 - 2 * a);
-            int xa = x0 + i * w / steps, xb = x0 + (i + 1) * w / steps;
-            if (xb > xa) trait(vc, m, xa, xb, y, argb(rgb, (int) (alpha * a)));
-        }
-        g.flush();
-    }
-
-    /** Un trait d'un point de haut, comme GuiGraphics.fill (mêmes sommets, même ordre) mais sans vider le tampon. */
-    private static void trait(com.mojang.blaze3d.vertex.VertexConsumer vc, org.joml.Matrix4f m, int xa, int xb, int y, int c) {
-        float a = (c >>> 24) / 255f, r = (c >> 16 & 0xFF) / 255f, v = (c >> 8 & 0xFF) / 255f, b = (c & 0xFF) / 255f;
-        vc.vertex(m, xb, y + 1, 0).color(r, v, b, a).endVertex();
-        vc.vertex(m, xb, y, 0).color(r, v, b, a).endVertex();
-        vc.vertex(m, xa, y, 0).color(r, v, b, a).endVertex();
-        vc.vertex(m, xa, y + 1, 0).color(r, v, b, a).endVertex();
-    }
-
     /** Bande horizontale qui s'efface vers ses deux bouts sur fade pixels. */
     public static void band(GuiGraphics g, int x0, int y0, int x1, int y1, int rgb, int alpha, int fade) {
         g.fill(x0 + fade, y0, x1 - fade, y1, argb(rgb, alpha));

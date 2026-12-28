@@ -114,7 +114,7 @@ public class HzButton extends AbstractButton {
                 }
                 Ui.soft(g, x, y, w, h, fill);
                 Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, edge);
-                if (active && look == Look.PRIMARY) g.fill(x + 2, y + 1, x + w - 2, y + 2, Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.5f), (int) (50 + 60 * k)));
+                if (active && look == Look.PRIMARY) Ui.lisere(g, x, y, w, Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.5f), (int) (50 + 60 * k)));
                 if (eclat > 0f) Ui.soft(g, x, y, w, h, Ui.argb(0xFFFFFF, (int) (46 * eclat)));
                 Ui.spacedCentered(g, font, label, Ui.BOLD, x + w / 2f, y + (h - 8) / 2f, text, 1.2f);
             }

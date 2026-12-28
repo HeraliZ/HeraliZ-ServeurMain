@@ -4,18 +4,20 @@ import fr.heralisz.clans.client.ClientClans;
 import fr.heralisz.clans.client.gui.kit.Ui;
 import fr.heralisz.clans.model.QueteEtat;
 import fr.heraliz.noyau.client.kit.Pictogrammes;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Quetes (refait le 23/12) : « QUOTIDIENNES » puis « HEBDOMADAIRES », avec a droite le temps avant les suivantes. Les cartes
  * remplissent la ligne (3 le jour, 2 la semaine) : pictogramme de ce qu'il faut faire, titre, jauge animee, « 37 / 100 », et la
  * recompense en clair : XP du clan et herals de la banque. Terminee = carte verte avec une coche (avant : eteinte a 50 %).
+ * 28/12 : cartes plus basses, trois etages au lieu de six ; a gauche ou on en est, a droite ce qu'on gagne (le type de la quete
+ * et le pourcentage disaient la meme chose que le titre et la jauge).
  */
 public final class QuetesTab extends Tab {
-    private static final int CARTE_H = 84, ECART = 8;
+    private static final int CARTE_H = 58, ECART = 8;
 
     @Override
     protected void construire() {
@@ -65,6 +67,12 @@ public final class QuetesTab extends Tab {
         };
     }
 
+    /** Titre de la quete ; le serveur ne l'ecrit qu'en francais et en anglais : en russe, son type (« Зомби убито »), traduit. */
+    private String titre(QueteEtat q) {
+        String code = Minecraft.getInstance().getLanguageManager().getSelected();
+        return code != null && code.startsWith("ru") ? tr(q.type.libelle()) : q.titre(Ui.french());
+    }
+
     private void carte(GuiGraphics g, QueteEtat q, String cle, int cx, int cy, int cw) {
         boolean fini = q.terminee;
         int teinte = fini ? Ui.OK : accent;
@@ -74,18 +82,13 @@ public final class QuetesTab extends Tab {
             Ui.softOutline(g, cx + 1, cy + 1, cw - 2, CARTE_H - 2, Ui.argb(Ui.OK, 110));
         }
         Ui.ecusson(g, fini ? Pictogrammes.COCHE : picto(q.type), cx + 8, cy + 8, 20, teinte);
-        int max = cw - 36 - 8;
-        Ui.texte(g, font, Ui.ellipsis(font, q.titre(Ui.french()), Ui.BOLD, max), Ui.BOLD, cx + 36, cy + 13, Ui.TEXT);
-        Ui.caps(g, font, Ui.spacedEllipsis(font, tr(q.type.libelle()).toUpperCase(Locale.ROOT), Ui.SMALL, 0.6f, max), cx + 36, cy + 24.5f, Ui.MUTED, 0.6f, -1);
-        ecran.jauge(cle).dessiner(g, cx + 8, cy + 36, cw - 16, 5, fini ? 1 : q.ratio(), teinte);
-        Ui.texte(g, font, Ui.nombre(Math.min(q.progression, q.objectif)) + " / " + Ui.nombre(q.objectif), Ui.BOLD, cx + 8, cy + 51, Ui.TEXT);
-        if (fini) Ui.texte(g, font, Ui.tr(Ui.BOLD, "quete.terminee"), Ui.BOLD, cx + cw - 8, cy + 51, Ui.argb(Ui.OK, 255), 1);
-        else Ui.texte(g, font, Ui.lit(Ui.pct(Math.floor(q.ratio() * 100)), Ui.SMALL), Ui.SMALL, cx + cw - 8, cy + 51, Ui.argb(Ui.MUTED, 255), 1);
-        // recompense : XP du clan, herals versees a la banque
-        Ui.hairline(g, cx + 8, cx + cw - 8, cy + 61, 0xFFFFFF, 24, false, true);
-        float ry = cy + 72.5f;
-        Pictogrammes.dessiner(g, Pictogrammes.HAUT, cx + 8, ry - 4.5f, 9, Ui.argb(teinte, 255));
-        float rw = Ui.texte(g, font, tr("gui.niveau.xp.valeur", "+" + Ui.nombre(q.xp)), Ui.SMALL_GRAS, cx + 19, ry, Ui.TEXT);
-        Ui.texte(g, font, Ui.jetonsSigne(q.argent, Ui.SMALL_GRAS), Ui.SMALL_GRAS, cx + 19 + rw + 12, ry, Ui.argb(Ui.OR, 255), -1);
+        Ui.texte(g, font, Ui.ellipsis(font, titre(q), Ui.BOLD, cw - 36 - 8), Ui.BOLD, cx + 36, cy + 18, Ui.TEXT);
+        ecran.jauge(cle).dessiner(g, cx + 8, cy + 34, cw - 16, 4, fini ? 1 : q.ratio(), teinte);
+        float ry = cy + 48;
+        // recompense, a droite : herals verses a la banque, XP du clan
+        float aw = Ui.texte(g, font, Ui.jetonsSigne(q.argent, Ui.SMALL_GRAS), Ui.SMALL_GRAS, cx + cw - 8, ry, Ui.argb(Ui.OR, 255), 1);
+        Ui.texte(g, font, Ui.lit(tr("gui.niveau.xp.valeur", "+" + Ui.nombre(q.xp)), Ui.SMALL_GRAS), Ui.SMALL_GRAS, cx + cw - 8 - aw - 8, ry, Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.35f), 255), 1);
+        if (fini) Ui.texte(g, font, tr("quete.terminee"), Ui.SMALL_GRAS, cx + 8, ry, Ui.OK);
+        else Ui.texte(g, font, Ui.nombre(Math.min(q.progression, q.objectif)) + " / " + Ui.nombre(q.objectif), Ui.SMALL_GRAS, cx + 8, ry, Ui.TEXT);
     }
 }

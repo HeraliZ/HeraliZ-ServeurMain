@@ -28,13 +28,16 @@ import java.util.Locale;
  * que c'est ? ») : chaque case de categorie ne montre plus que les points ; la place dans la categorie (le petit chiffre
  * colore d'avant) et les points exacts (0,01 par zombie) sont dans l'infobulle de la case ; la colonne « Gen. » montre la
  * place au classement general (1er, 2e...) au lieu de la somme des places, expliquee dans son infobulle.
+ * <p>28/12 (« assez lourd » ; c'est l'ecran qu'ouvre le coeur du clan) : l'essentiel d'abord, place, coeur et points du clan en
+ * haut ({@link BandeSaison}), sur les memes colonnes que le classement dessous ; la colonne « Gen. » repetait le numero de la
+ * ligne : elle est partie, son infobulle est sur le nom du clan ; le bareme n'est plus dans un cadre.
  * <p>23/12 : podium dore, argent, bronze ; colonnes ecartees (les titres russes se touchaient) ; en bas, la carte du clan passe
  * en ambre et dit ce qui manque quand le coeur n'est pas pose (la phrase etait en petit, a l'autre bout de l'ecran).
  */
 public final class SaisonTab extends Tab {
-    private static final int GAUCHE = 316, LIGNE = 18, ENTREE = 25, BOITE = 38, LISTE_Y = 32;
-    /** Colonnes (bord droit, depuis le bord gauche de l'onglet) : PVE, PVP, EVENTS ; la place au general finit a GAUCHE. */
-    private static final int R_PVE = 192, R_PVP = 232, R_EV = 282;
+    private static final int GAUCHE = 316, LIGNE = 18, ENTREE = 25, BANDE_Y = 17, LISTE_Y = 74;
+    /** Colonnes (bord droit, depuis le bord gauche de l'onglet) : PVE, PVP, EVENTS. */
+    private static final int R_PVE = 212, R_PVP = 260, R_EV = 308;
     private static final int[] R_CATEGORIES = {R_PVE, R_PVP, R_EV};
     /** Case d'une categorie au survol : les CASE unites qui finissent au bord droit de sa colonne (« 99 999 » y tient). */
     private static final int CASE = 40;
@@ -58,21 +61,16 @@ public final class SaisonTab extends Tab {
             derniereDemande = System.currentTimeMillis();
             envoyer(new Packets.SimpleC2S(Packets.SimpleC2S.Genre.CLASSEMENT));
         }
-        rx = x + GAUCHE + 14;
-        rw = w - GAUCHE - 14;
+        rx = x + GAUCHE + 26;
+        rw = w - GAUCHE - 26;
         Packets.SaisonS2C sa = ClientClans.saison();
-        Classement cl = new Classement(x, y + LISTE_Y, GAUCHE, h - LISTE_Y - BOITE - 6);
+        Classement cl = new Classement(x, y + LISTE_Y, GAUCHE, h - LISTE_Y);
         cl.accent(accent);
         cl.setContentHeight(sa == null ? 0 : sa.top().size() * LIGNE);
         ecran.ajouter(cl);
-        Bareme ba = new Bareme(rx + 9, y + 42, rw - 16, h - 42 - 6);
+        Bareme ba = new Bareme(rx, y + 39, rw, h - 39);
         ba.setContentHeight(lignes(sa).size() * ENTREE);
         ecran.ajouter(ba);
-    }
-
-    /** Pendant une saison, le clan qui n'a pas posé son cœur ne marque aucun point : la carte du bas le dit en ambre. */
-    private static boolean sansCoeur(Packets.SaisonS2C sa) {
-        return sa != null && sa.active() && !sa.coeur();
     }
 
     private static List<LigneBareme> lignes(Packets.SaisonS2C sa) {
@@ -94,48 +92,32 @@ public final class SaisonTab extends Tab {
         float sw = Ui.texte(g, font, Ui.lit(Ui.ellipsis(font, sous, Ui.SMALL, GAUCHE - (int) tw - 30), Ui.SMALL), Ui.SMALL, x + GAUCHE, y + 6.5f, Ui.argb(c, 255), 1);
         if (reste >= 0) Pictogrammes.dessiner(g, Pictogrammes.HORLOGE, x + GAUCHE - sw - 14, y + 1.5f, 10, Ui.argb(c, 255));
         // ---- en-tetes du classement
-        float hy = y + 23;
+        String attente = sa == null ? tr("gui.saison.chargement") : !sa.active() ? tr("gui.saison.arretee") : null;
+        BandeSaison.dessiner(g, font, x, y + BANDE_Y, GAUCHE, attente, attente == null && sa.coeur(), R_CATEGORIES, sa == null ? SANS_RANG : sa.mesRangs(),
+                points(sa, 0), points(sa, 1), points(sa, 2), false, false, false);
+        float hy = y + LISTE_Y - 9;
         Ui.caps(g, font, tr("gui.saison.col.clan"), x + 34, hy, Ui.MUTED, 0.8f, -1);
         for (int i = 0; i < 3; i++) Ui.caps(g, font, tr(CATEGORIES_COURTES[i]), x + R_CATEGORIES[i], hy, COULEURS[i], 0.8f, 1);
-        Ui.caps(g, font, tr("gui.saison.col.general"), x + GAUCHE - 2, hy, Ui.MUTED, 0.8f, 1);
-        Ui.hairline(g, x, x + GAUCHE, y + LISTE_Y - 2, 0xFFFFFF, 40, false, true);
+        Ui.hairline(g, x, x + GAUCHE, y + LISTE_Y - 2, 0xFFFFFF, 26, false, false);
         if (sa != null && sa.top().isEmpty()) {
-            Ui.vide(g, font, Pictogrammes.COUPE, tr("gui.saison.vide"), null, x + GAUCHE / 2f, y + LISTE_Y + (h - LISTE_Y - BOITE - 6) / 2f, GAUCHE - 20);
+            Ui.vide(g, font, Pictogrammes.COUPE, tr("gui.saison.vide"), null, x + GAUCHE / 2f, y + LISTE_Y + (h - LISTE_Y) / 2f, GAUCHE - 20);
         }
-        boite(g, sa);
         droite(g, sa, mouseX, mouseY);
     }
 
-    /** Bas gauche : place et points du clan ; sans coeur pose, la carte entiere passe en ambre. */
-    private void boite(GuiGraphics g, Packets.SaisonS2C sa) {
-        int by = y + h - BOITE;
-        boolean manque = sansCoeur(sa), classe = sa != null && sa.active() && !manque && sa.mesRangs()[3] > 0;
-        int teinte = manque ? Ui.AMBRE : sa != null && sa.active() ? Ui.OR : Ui.FAINT, cx = x + 42, max = GAUCHE - 50;
-        Ui.carte(g, x, by, GAUCHE, BOITE, false);
-        if (manque || classe) {
-            Ui.soft(g, x, by, GAUCHE, BOITE, Ui.argb(teinte, 14));
-            Ui.softOutline(g, x + 1, by + 1, GAUCHE - 2, BOITE - 2, Ui.argb(teinte, 80));
-        }
-        Ui.ecusson(g, manque ? Pictogrammes.COEUR : Pictogrammes.COUPE, x + 8, by + 7, 24, teinte);
-        if (manque) {
-            Ui.texte(g, font, Ui.ellipsis(font, tr("gui.saison.coeur_non"), Ui.BOLD, max), Ui.BOLD, cx, by + 13, Ui.AMBRE);
-            Ui.texte(g, font, Ui.ellipsis(font, tr("gui.saison.note"), Ui.SMALL, max), Ui.SMALL, cx, by + 26, Ui.TEXT);
-            return;
-        }
-        String etat = sa == null ? tr("gui.saison.chargement") : !sa.active() ? tr("gui.saison.arretee") : !classe ? tr("gui.saison.non_classe")
-                : tr("gui.saison.etat", rang(sa.mesRangs()[3]), Ui.nombre(SaisonLigne.entiers(sa.mesPoints()[0] + sa.mesPoints()[1] + sa.mesPoints()[2])));
-        Ui.caps(g, font, tr("gui.saison.votre_clan"), cx, by + 12, Ui.MUTED, 0.8f, -1);
-        Ui.texte(g, font, Ui.ellipsis(font, etat, Ui.BOLD, max), Ui.BOLD, cx, by + 25, Ui.TEXT);
-        if (sa == null || !sa.active()) return;
-        float w = Ui.texte(g, font, Ui.tr(Ui.SMALL, "gui.saison.coeur_ok"), Ui.SMALL, x + GAUCHE - 10, by + 12, Ui.argb(Ui.OK, 255), 1);
-        Pictogrammes.dessiner(g, Pictogrammes.COEUR, x + GAUCHE - 10 - w - 13, by + 7, 10, Ui.argb(Ui.OK, 255));
+    private static final int[] SANS_RANG = {0, 0, 0, 0};
+
+    /** Points entiers du clan du joueur dans une categorie. */
+    private static long points(Packets.SaisonS2C sa, int i) {
+        return sa == null || sa.mesPoints().length <= i ? 0 : SaisonLigne.entiers(sa.mesPoints()[i]);
     }
 
     /** A droite : « Gagner des points » et ses trois categories. */
     private void droite(GuiGraphics g, Packets.SaisonS2C sa, int mouseX, int mouseY) {
-        Ui.carte(g, rx, y - 2, rw, h + 2, false);
-        Ui.texte(g, font, Ui.ellipsis(font, tr("gui.saison.gagner"), Ui.BOLD, rw - 20), Ui.BOLD, rx + 10, y + 10, Ui.TEXT);
-        int px = rx + 10;
+        Formes.rect(Formes.tampon(g), g.pose().last().pose(), rx - 13, y, rx - 13 + Formes.pixel(), y + h, Ui.argb(0xFFFFFF, 36));
+        g.flush();
+        Ui.texte(g, font, Ui.ellipsis(font, tr("gui.saison.gagner"), Ui.BOLD, rw), Ui.BOLD, rx, y + 6, Ui.TEXT);
+        int px = rx;
         for (int i = 0; i < 3; i++) {
             String nom = tr(CATEGORIES[i]);
             int pw = puce(nom);
@@ -143,7 +125,7 @@ public final class SaisonTab extends Tab {
             puce(g, nom, px, y + PUCES_Y, pw, COULEURS[i], actif, survol);
             px += pw + 5;
         }
-        Ui.hairline(g, rx + 8, rx + rw - 8, y + 38, 0xFFFFFF, 26, false, false);
+        Ui.hairline(g, rx, rx + rw, y + 37, 0xFFFFFF, 26, false, false);
         if (lignes(sa).isEmpty()) {
             Ui.texte(g, font, Ui.tr(Ui.SMALL, "gui.saison.chargement"), Ui.SMALL, rx + rw / 2f, y + 64, Ui.argb(Ui.MUTED, 255), 0);
         }
@@ -151,7 +133,7 @@ public final class SaisonTab extends Tab {
 
     /** Puces des categories (hauteur ; decalage dans l'onglet). */
     static final int PUCE_H = 14;
-    private static final int PUCES_Y = 20;
+    private static final int PUCES_Y = 18;
 
     /** Puce de filtre, la meme dans les onglets Saison et Historique : pleine quand elle est choisie, eclairee au survol. */
     static void puce(GuiGraphics g, String nom, int px, int py, int pw, int rgb, boolean actif, boolean survol) {
@@ -166,7 +148,7 @@ public final class SaisonTab extends Tab {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        int px = rx + 10;
+        int px = rx;
         for (int i = 0; i < 3; i++) {
             int pw = puce(tr(CATEGORIES[i]));
             if (i != categorie && dans(mx, my, px, y + PUCES_Y, pw, PUCE_H)) {
@@ -216,7 +198,7 @@ public final class SaisonTab extends Tab {
         return l;
     }
 
-    /** Infobulle de la colonne « Gen. » : place au general, puis comment elle se calcule (somme des 3 places). */
+    /** Infobulle du nom d'un clan : place au general, puis comment elle se calcule (somme des 3 places). */
     private static List<Component> infobulleGeneral(Packets.SaisonS2C sa, SaisonLigne c) {
         int n = Math.max(sa.clans(), c.rang());
         String titre = n <= 1 ? tr("gui.saison.infobulle.general_seul", rang(c.rang()))
@@ -278,13 +260,9 @@ public final class SaisonTab extends Tab {
                     }
                     Ui.texte(g, font, Ui.lit(Ui.nombre(SaisonLigne.entiers(c.centiemes(k))), Ui.FONT), Ui.FONT, xr, cy, Ui.argb(Ui.TEXT, 255), 1);
                 }
-                int gx = getX() + R_EV + 2;
-                if (survolLigne && mouseX >= gx && mouseX < getX() + wl + 2) {
-                    Ui.soft(g, gx, ly + 1, getX() + wl + 2 - gx, LIGNE - 2, Ui.argb(0xFFFFFF, 14));
-                    info = infobulleGeneral(sa, c);
-                }
-                Ui.texte(g, font, Ui.lit(rang(c.rang()), Ui.BOLD), Ui.BOLD, getX() + wl, cy, Ui.argb(c.rang() >= 1 && c.rang() <= 3 ? PODIUM[c.rang() - 1] : Ui.TEXT, 255), 1);
-                if (i < l.size() - 1) Ui.hairline(g, getX(), getX() + wl, ly + LIGNE - 1, 0xFFFFFF, 14, false, true);
+                // la place au general est le numero de la ligne : comment elle se calcule, au survol du clan
+                if (survolLigne && mouseX >= getX() && mouseX < getX() + R_PVE - CASE) info = infobulleGeneral(sa, c);
+                if (i < l.size() - 1) Ui.hairline(g, getX(), getX() + wl, ly + LIGNE - 1, 0xFFFFFF, 12, false, false);
             }
             if (info != null) ecran.infobulle(info);
         }
@@ -324,7 +302,7 @@ public final class SaisonTab extends Tab {
                     if (!cond.equals(entiere) && dans(mouseX, mouseY, getX(), ly, wl, ENTREE)) ecran.infobulle(bulle(entiere));
                     Ui.texte(g, font, cond, Ui.SMALL, getX(), ly + 18, Ui.MUTED);
                 }
-                if (i < l.size() - 1) Ui.hairline(g, getX(), getX() + wl, ly + ENTREE - 1, 0xFFFFFF, 14, false, false);
+                if (i < l.size() - 1) Ui.hairline(g, getX(), getX() + wl, ly + ENTREE - 1, 0xFFFFFF, 12, false, false);
             }
         }
     }

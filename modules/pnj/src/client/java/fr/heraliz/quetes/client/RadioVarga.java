@@ -33,8 +33,8 @@ public final class RadioVarga {
     private RadioVarga() {
     }
 
-    private static final ResourceLocation STEVE = new ResourceLocation("textures/entity/steve.png");
-    private static final ResourceLocation ALEX = new ResourceLocation("textures/entity/alex.png");
+    private static final ResourceLocation STEVE = new ResourceLocation("textures/entity/player/wide/steve.png");
+    private static final ResourceLocation ALEX = new ResourceLocation("textures/entity/player/slim/alex.png");
     /**
      * Polices à leur vraie taille dans le repère 640 × 360 (avant : polices de 11 et 9 réduites à 0,7) : nom en gras 7,5,
      * consigne en 7,5, petits textes en 6,5.

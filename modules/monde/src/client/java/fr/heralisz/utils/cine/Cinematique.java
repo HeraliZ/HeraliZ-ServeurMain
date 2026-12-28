@@ -98,8 +98,6 @@ public final class Cinematique {
     private static Goule fenetre, tete, chauffeur, mangeur;
     private static final List<Goule> CADAVRES = new ArrayList<>();
     private static CineActeurs.Trace impact, fissures;
-    /** Les coulures qui descendent de la traînée de la tête. */
-    private static final CineActeurs.Trace[] COULURES = new CineActeurs.Trace[6];
     private static CameraType vueAvant;
     private static Vec3 reveil, dirPuits;
     private static float yawPuits;
@@ -229,7 +227,6 @@ public final class Cinematique {
         CADAVRES.clear();
         fenetre = tete = chauffeur = mangeur = null;
         impact = fissures = null;
-        java.util.Arrays.fill(COULURES, null);
         creux = 0f;
         porteVestSon = false;
         PlateauRendu.ox = sx;
@@ -1374,12 +1371,6 @@ public final class Cinematique {
         if (t >= V_PILIER && t < V_RELEVE) {
             PlateauRendu.dedans = t < V_PILIER + 10 && (t & 3) < 2 ? 1.5f : gresillement(SOMBRE);
         }
-        for (int i = 0; i < COULURES.length; i++) {                           // le sang descend encore après elle
-            CineActeurs.Trace c = COULURES[i];
-            if (c != null && c.p0.y - c.p1.y < 0.16 + 0.05 * ((i * 5) % 4)) {
-                c.p1 = new Vec3(c.p0.x, c.p1.y - 0.0055 - 0.0015 * (i % 3), c.p0.z);
-            }
-        }
         if (t < V_PILIER) {
             collee(v);
             return;
@@ -1399,6 +1390,7 @@ public final class Cinematique {
         if (fenetre != null) {
             corpsSansTete();
         }
+        coulures();
         if (t < V_TOMBE + 7) {
             teteSeule();
         } else if (tete != null) {
@@ -1544,24 +1536,41 @@ public final class Cinematique {
             return;
         }
         // la traînée s'arrête au bord du visage (elle ne le couvre pas) : on la fait partir d'un peu plus haut que lui
-        double q = a - 0.17;
+        double q = a - RETARD;
         if (q > -0.10) {
-            if (CineActeurs.ruban == null) {
-                CineActeurs.ruban = new CineActeurs.Ruban((float) teteX(q), (float) teteY(q), (float) VZ + 0.011f, 0.20f);
-            } else {
-                CineActeurs.ruban.aller(teteX(q), teteY(q));
-            }
-        }
-        int i = (int) Math.floor((q + 0.04) / 0.14);
-        if (i >= 0 && i < COULURES.length && COULURES[i] == null && t < V_COINCE) {
-            double cx = teteX(q) + 0.05 * ((i * 3) % 4 - 1.5) / 1.5, cy = teteY(q) - 0.12;
-            CineActeurs.Trace c = COULURES[i] = CineActeurs.trace("sang_tete", new Vec3(cx, cy, VZ + 0.0105), new Vec3(cx, cy - 0.02, VZ + 0.0105), new Vec3(0.045, 0, 0));
-            c.v0 = 0.60f;                                                    // le filet et sa goutte, dans le bas de l'image
-            c.v1 = 0.78f;
+            CineActeurs.sang.aller(teteX(q), teteY(q));
         }
         if (t < V_COINCE && t % 9 == 0) {
             lambeau(teteX(q) + R.nextFloat() * 0.1, teteY(q) - 0.05 + R.nextFloat() * 0.14, 0.02 + R.nextFloat() * 0.025);
         }
+    }
+
+    /** La traînée suit le visage à cette distance (part de son chemin). */
+    private static final double RETARD = 0.17;
+    /** Rebord bas de la baie : le sang s'y arrête et s'étale. */
+    private static final float REBORD = (float) VY - 0.622f;
+    /** Les seize coulures : de l'éclaboussure (0 ; écart en x) ou de la traînée (1 ; part du chemin où elle naît), départ sous le milieu
+     *  (blocs), largeur (0 à 3), allure (blocs par tick), décalage de ses arrêts, longueur, numéro de celle qu'elle rejoint. */
+    private static final float[][] COULEES = {{0, 0.12f, 0.09f, 1, 0.0031f, 3, 0.26f, -1}, {0, 0.05f, 0.12f, 3, 0.0130f, 14, 0.90f, -1}, {0, -0.03f, 0.12f, 0, 0.0110f, 22, 0.90f, 1}, {0, 0.17f, 0.05f, 0, 0.0060f, 9, 0.17f, -1},
+            {1, 0.02f, 0.10f, 2, 0.0043f, 2, 0.42f, -1}, {1, 0.10f, 0.12f, 0, 0.0034f, 30, 0.17f, -1}, {1, 0.17f, 0.10f, 3, 0.0165f, 17, 0.90f, -1}, {1, 0.23f, 0.12f, 1, 0.0135f, 6, 0.90f, 6}, {1, 0.30f, 0.09f, 0, 0.0032f, 25, 0.21f, -1},
+            {1, 0.37f, 0.12f, 2, 0.0030f, 11, 0.42f, -1}, {1, 0.44f, 0.10f, 1, 0.0150f, 20, 0.90f, 11}, {1, 0.49f, 0.11f, 3, 0.0061f, 5, 0.90f, -1}, {1, 0.57f, 0.12f, 0, 0.0038f, 28, 0.14f, -1}, {1, 0.64f, 0.09f, 2, 0.0170f, 8, 0.90f, -1},
+            {1, 0.70f, 0.11f, 1, 0.0044f, 19, 0.24f, 13}, {1, 0.78f, 0.08f, 0, 0.0040f, 1, 0.16f, -1}};
+
+    /** Le sang coule : de l'éclaboussure dès que le cou lâche, de la traînée au passage de la tête, et bien après sa chute. */
+    private static void coulures() {
+        if (CineActeurs.sang == null) {
+            CineActeurs.sang = new CineActeurs.Sang((float) VZ + 0.011f, 0.24f, REBORD);
+        }
+        CineActeurs.Sang s = CineActeurs.sang;
+        double q = glisse() - RETARD;
+        for (int i = 0; i < COULEES.length; i++) {
+            float[] c = COULEES[i];
+            if (!s.nee(i) && (c[0] == 0 ? t >= V_PILIER + 6 + 5 * i : t >= V_GLISSE && q >= c[1])) {
+                double x = c[0] == 0 ? teteX(0) + c[1] : teteX(c[1]), y = (c[0] == 0 ? VY - 0.06 : teteY(c[1])) - c[2];
+                s.naitre(i, x, y, (int) c[3], c[4], (int) c[5], c[6], (int) c[7]);
+            }
+        }
+        s.couler(t);
     }
 
     /** Le sang qui gicle du cou, emporté par le vent du tunnel. */
@@ -1572,10 +1581,10 @@ public final class Cinematique {
         for (int k = 0; k < n; k++) {
             int i = N.naitre(Nuee.ECLAT, Nuee.I_ECLAT + (int) (N.r() * 8), Nuee.MATIERE, sx + x, sy + y, sz + z, -0.03 - 0.10 * N.r(), 0.05 + 0.09 * N.r(), N.g() * 0.02, 12 + (int) (N.r() * 8), false);
             float e = 0.030f + 0.045f * N.r();
-            N.taille(i, e, e, 0.1f).vol(i, 0.97f, 0.018f, 0f).couleur(i, k % 2 == 0 ? 0xC4140E : 0x8E0C0A, 1f).fondu(i, 0.01f, 0.9f).tourne(i, N.r() * 6.28f, N.g() * 0.4f);
+            N.taille(i, e, e, 0.1f).vol(i, 0.97f, 0.018f, 0f).couleur(i, k % 2 == 0 ? 0x661512 : 0x3E0B0A, 1f).fondu(i, 0.01f, 0.9f).tourne(i, N.r() * 6.28f, N.g() * 0.4f);
         }
         int i = N.naitre(Nuee.BOUFFEE, Nuee.I_BOUFFEE + (int) (N.r() * 8), Nuee.FUMEE, sx + x, sy + y, sz + z, -0.09, 0.03, 0, 9, false);
-        N.taille(i, 0.10f, 0.34f, 0.2f).couleur(i, 0x9A120E, 0.45f).fondu(i, 1f, 0.4f).tourne(i, N.r() * 6.28f, 0.02f);
+        N.taille(i, 0.10f, 0.34f, 0.2f).couleur(i, 0x4A0D0C, 0.50f).fondu(i, 1f, 0.4f).tourne(i, N.r() * 6.28f, 0.02f);
     }
 
     /** Un morceau resté collé dehors sur la vitre (planche « lambeaux » : 4 × 2 morceaux tirés au sort). */

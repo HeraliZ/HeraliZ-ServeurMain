@@ -5,6 +5,7 @@ import fr.heraliz.quetes.Contenu;
 import fr.heraliz.quetes.client.kit.Echelle;
 import fr.heraliz.quetes.client.kit.HzButton;
 import fr.heraliz.quetes.client.kit.HzField;
+import fr.heraliz.quetes.client.kit.Net;
 import fr.heraliz.quetes.client.kit.SonsUi;
 import fr.heraliz.quetes.client.kit.Ui;
 import fr.heraliz.quetes.reseau.Reseau;
@@ -656,7 +657,7 @@ public final class EcranMarchand extends Screen {
     /** Une icône d'objet dans sa case (32 × 32), teintée de sa rareté. */
     private void icone(GuiGraphics g, ItemStack s, int x, int y, int col) {
         g.fill(x, y, x + 32, y + 32, Ui.argb(col, 40));
-        Ui.softOutline(g, x, y, 32, 32, Ui.argb(col, 170));
+        Ui.softOutline(g, x + 1, y + 1, 30, 30, Ui.argb(col, 170));
         g.pose().pushPose();
         g.pose().translate(x + 4, y + 4, 0);
         g.pose().scale(1.5f, 1.5f, 1f);
@@ -684,7 +685,7 @@ public final class EcranMarchand extends Screen {
             g.drawString(f, Ui.lit("×" + x.nRecu(), Ui.BOLD), c[0] + 112, c[1] + 18, Ui.argb(Ui.TEXT, 255), false);
             // texte : ce qu'on reçoit, contre quoi, combien on en a
             int tx = c[0] + 138, tw = cl - 138 - 6;
-            g.drawString(f, Ui.lit(Ui.ellipsis(f, Noms.de(x.recu()), Ui.BOLD, tw), Ui.BOLD), tx, c[1] + 6, Ui.argb(col, 255), false);
+            nom(g, f, Noms.de(x.recu()), tx, c[1] + 6, tw, col);
             String contre = TexteClient.tr("gui.heraliz_quetes.marchand.contre", x.nDonne(), Noms.de(x.donne()));
             g.drawString(f, Ui.lit(Ui.ellipsis(f, contre, Ui.SMALL, tw), Ui.SMALL), tx, c[1] + 17, Ui.argb(Ui.MUTED, 255), false);
             String etat = !x.actif() ? TexteClient.tr("gui.heraliz_quetes.marchand.echange_coupe")
@@ -703,6 +704,12 @@ public final class EcranMarchand extends Screen {
         }
         g.disableScissor();
         return bulle;
+    }
+
+    /** Nom d'un objet : en gras 11, en gras 9 s'il est trop long (28/12 : « Komodo Heavy Bra… »), coupé seulement s'il le faut encore. */
+    private static void nom(GuiGraphics g, Font f, String nom, int x, int y, int max, int rgb) {
+        boolean petit = Net.largeur(f, nom, Ui.BOLD) > max;
+        Net.texte(g, f, petit ? Net.couper(f, nom, Net.PETIT_GRAS, max) : nom, petit ? Net.PETIT_GRAS : Ui.BOLD, x, y + Net.milieu(Ui.BOLD), rgb);
     }
 
     /** Onglet vide : pictogramme et message au milieu de la liste. */
@@ -733,14 +740,13 @@ public final class EcranMarchand extends Screen {
             int col = couleur(a.rarete());
             Ui.glass(g, c[0], c[1], cl, CARTE_H, 110);
             g.fill(c[0] + 6, c[1] + 6, c[0] + 38, c[1] + 38, Ui.argb(col, 40));
-            Ui.softOutline(g, c[0] + 6, c[1] + 6, 32, 32, Ui.argb(col, 170));
+            Ui.softOutline(g, c[0] + 7, c[1] + 7, 30, 30, Ui.argb(col, 170));
             g.pose().pushPose();
             g.pose().translate(c[0] + 10, c[1] + 10, 0);
             g.pose().scale(1.5f, 1.5f, 1f);
             g.renderItem(a.objet(), 0, 0);
             g.pose().popPose();
-            String nom = Ui.ellipsis(f, Noms.de(a.objet()), Ui.BOLD, cl - 50);
-            g.drawString(f, Ui.lit(nom, Ui.BOLD), c[0] + 44, c[1] + 6, Ui.argb(a.rarete() >= 0 ? col : Ui.TEXT, 255), false);
+            nom(g, f, Noms.de(a.objet()), c[0] + 44, c[1] + 6, cl - 50, a.rarete() >= 0 ? col : Ui.TEXT);
             if (a.rarete() >= 0) g.drawString(f, Ui.lit(TexteClient.tr("gui.heraliz_quetes.rarete." + a.rarete()), Ui.SMALL), c[0] + 44, c[1] + 17, Ui.argb(col, 255), false);
             boolean assez = a.prix() <= b.solde();
             g.drawString(f, Ui.lit(Ui.nombre(a.prix()), Ui.BOLD), c[0] + 44, c[1] + CARTE_H - 14, Ui.argb(assez ? Ui.OR : Ui.DANGER, 255), false);

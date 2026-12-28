@@ -276,7 +276,7 @@ public final class Ui {
      */
     private static float pointsParUnite(org.joml.Matrix4f m) {
         if (m.m01() != 0f || m.m10() != 0f || m.m00() <= 0f || m.m11() <= 0f) return 0f;
-        float s = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        float s = (float) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
         org.joml.Matrix4f p = com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix();
         float reel = p.m00() * 0.5f * com.mojang.blaze3d.platform.GlStateManager.Viewport.width();
         return p.m33() == 1f && Math.abs(reel - s) <= 0.02f * s ? s : 0f;

@@ -144,7 +144,8 @@ public final class Formes {
         float px = pixel();
         rect(vc, m, x, y, x + w, y + h, Palette.argb(Palette.VERRE, Math.round(alpha * opacite)));
         bord(vc, m, x, y, w, h, px, Palette.argb(0xFFFFFF, Math.round(Palette.BORD_ALPHA * opacite)));
-        rect(vc, m, x + px, y + px, x + w - px, y + 2 * px, Palette.argb(0xFFFFFF, Math.round(Palette.LISERE_ALPHA * opacite)));
+        // 28/12 : posé sur le trait du haut (avant : un deuxième trait juste dessous)
+        rect(vc, m, x, y, x + w, y + px, Palette.argb(0xFFFFFF, Math.round(Palette.LISERE_ALPHA * opacite)));
     }
 
     // ------------------------------------------------------------------ formes penchées (style barre DayZ)

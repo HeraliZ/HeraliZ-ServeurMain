@@ -27,14 +27,14 @@ import org.joml.Matrix4f;
  * Les acteurs de la cinématique, dessinés par le mod sur le plateau (TrainClient les appelle avec la rame) : les morts
  * (Goule), le corps du joueur (son skin, sur le modèle du joueur : ses jambes et ses mains qu'il voit en tombant, puis
  * tout son corps éjecté du train) et les décors posés sur les vitres et le plancher (Trace : éclaboussure du choc,
- * coulures, fissures, lambeaux restés collés ; Ruban : la traînée de la tête arrachée). Rien n'existe hors de la cinématique.
+ * coulures, fissures, lambeaux restés collés ; Sang : la traînée de la tête arrachée et ses coulures). Rien n'existe hors de la cinématique.
  */
 @OnlyIn(Dist.CLIENT)
 public final class CineActeurs {
     static final List<Goule> GOULES = new ArrayList<>();
     static final List<Trace> TRACES = new ArrayList<>();
     static Corps corps;
-    static Ruban ruban;
+    static Sang sang;
 
     private CineActeurs() {}
 
@@ -45,7 +45,7 @@ public final class CineActeurs {
     static void vider() {
         GOULES.clear();
         TRACES.clear();
-        ruban = null;
+        sang = null;
         corps = null;
     }
 
@@ -57,9 +57,8 @@ public final class CineActeurs {
         for (Trace t : TRACES) {
             t.tick();
         }
-        if (ruban != null) {
-            ruban.xo = ruban.x;
-            ruban.yo = ruban.y;
+        if (sang != null) {
+            sang.tick();
         }
         if (corps != null) {
             corps.tick();
@@ -75,7 +74,7 @@ public final class CineActeurs {
         float u0, v0, u1, v1, alpha = 1f, alphaO = 1f;
 
         Trace(String tex, Vec3 p0, Vec3 p1, Vec3 dv, float u0, float v0, float u1, float v1) {
-            this.tex = CineActeurs.tex(tex);
+            this.tex = tex.equals("fissures") ? FISSURES : CineActeurs.tex(tex);
             this.p0 = p0;
             this.p1 = this.p1o = p1;
             this.dv = dv;
@@ -97,27 +96,50 @@ public final class CineActeurs {
         return t;
     }
 
-    /** La traînée de sang de la tête qui glisse : une bande qui suit son chemin sur la vitre (z constant), points gardés tous les quatre
-     *  centièmes de bloc, bout vivant (x, y) interpolé à l'image. Tout est réservé d'avance : rien d'alloué à l'image. */
-    static final class Ruban {
-        private static final int MAX = 40;
+    /** Le sang de la tête sur la vitre (z constant), en un seul envoi : la traînée étalée le long de son chemin, et seize coulures qui en
+     *  partent. Chacune descend à son allure, s'arrête, repart, sa goutte au bout ; certaines rejoignent leur voisine (qui repart plus
+     *  chargée), d'autres vont jusqu'au rebord de la baie, où elles s'étalent en flaque. Tout est réservé d'avance : rien d'alloué à
+     *  l'image. Image « sang_tete » : outils/cine_decor/traces.py, 128 points de côté, 1/116 de bloc chacun. */
+    static final class Sang {
+        static final int COULURES = 16;
+        private static final int MAX = 40, PAS = 12;
+        /** Un point de l'image, en blocs, et sa part de l'image. */
+        private static final float P = 1.1f / 128f, U = 1f / 128f;
         private final float[] px = new float[MAX], py = new float[MAX], chemin = new float[MAX];
         private int n;
-        final float z, demi;
+        final float z, demi, rebord;
         float x, y, xo, yo;
+        /** Coulures : coudes déjà passés, bout (et celui du tick d'avant), allure, décalage de ses arrêts, où elle finit, celle qu'elle
+         *  rejoint (-1 : aucune), élan pris d'une autre, largeur et goutte (0 à 3), état (0 : pas née, 1 : coule, 2 : finie, 3 : flaque). */
+        private final float[] cx = new float[COULURES * PAS], cy = new float[COULURES * PAS], bx = new float[COULURES], by = new float[COULURES], bxo = new float[COULURES],
+                byo = new float[COULURES], allure = new float[COULURES], fin = new float[COULURES], flaque = new float[COULURES], flaqueO = new float[COULURES];
+        private final int[] cn = new int[COULURES], phase = new int[COULURES], vers = new int[COULURES], elan = new int[COULURES], larg = new int[COULURES], goutte = new int[COULURES],
+                etat = new int[COULURES];
 
-        Ruban(float x, float y, float z, float demi) {
-            this.x = xo = px[0] = x;
-            this.y = yo = py[0] = y;
+        Sang(float z, float demi, float rebord) {
             this.z = z;
             this.demi = demi;
-            n = 1;
+            this.rebord = rebord;
         }
 
-        /** Le bout avance (une fois par tick). */
+        /** Fin de tick : l'état courant devient l'état d'avant. */
+        void tick() {
+            xo = x;
+            yo = y;
+            System.arraycopy(bx, 0, bxo, 0, COULURES);
+            System.arraycopy(by, 0, byo, 0, COULURES);
+            System.arraycopy(flaque, 0, flaqueO, 0, COULURES);
+        }
+
+        /** Le bout de la traînée avance (une fois par tick). */
         void aller(double nx, double ny) {
             x = (float) nx;
             y = (float) ny;
+            if (n == 0) {
+                px[0] = xo = x;
+                py[n++] = yo = y;
+                return;
+            }
             float dx = x - px[n - 1], dy = y - py[n - 1];
             if (n < MAX - 1 && dx * dx + dy * dy > 0.0016f) {
                 chemin[n] = chemin[n - 1] + Mth.sqrt(dx * dx + dy * dy);
@@ -126,38 +148,165 @@ public final class CineActeurs {
             }
         }
 
-        private float ax(int i, float bx) {
-            return i < 0 ? px[0] : i >= n ? bx : px[i];
+        boolean nee(int i) {
+            return etat[i] != 0;
         }
 
-        private float ay(int i, float by) {
-            return i < 0 ? py[0] : i >= n ? by : py[i];
+        /** Une coulure part de (x, y) ; longueur : jusqu'où elle descend (le rebord au plus). */
+        void naitre(int i, double x, double y, int largeur, float allure, int phase, float longueur, int vers) {
+            etat[i] = 1;
+            cn[i] = 1;
+            cx[i * PAS] = bx[i] = bxo[i] = (float) x;
+            cy[i * PAS] = by[i] = byo[i] = (float) y;
+            larg[i] = goutte[i] = largeur;
+            this.allure[i] = allure;
+            this.phase[i] = phase;
+            this.vers[i] = vers;
+            fin[i] = Math.max(rebord, (float) y - longueur);
         }
 
-        /** Les faces (une par point) : largeur qui naît sur les premiers centimètres, sang qui s'amincit sur les derniers, image « sang_tete » étirée sur 1,1 bloc. */
+        /** Où passe la coulure j à la hauteur y ; NaN si elle n'y est pas (encore). */
+        private float passe(int j, float y) {
+            if (etat[j] == 0 || y > cy[j * PAS] || y < by[j]) {
+                return Float.NaN;
+            }
+            float x1 = bx[j], y1 = by[j];
+            for (int k = cn[j] - 1; k >= 0; k--) {
+                float x0 = cx[j * PAS + k], y0 = cy[j * PAS + k];
+                if (y <= y0) {
+                    return Mth.lerp((y - y1) / Math.max(1e-5f, y0 - y1), x1, x0);
+                }
+                x1 = x0;
+                y1 = y0;
+            }
+            return x1;
+        }
+
+        /** Les coulures descendent d'un tick. */
+        void couler(int t) {
+            for (int i = 0; i < COULURES; i++) {
+                if (etat[i] == 3) {
+                    flaque[i] = Math.min(larg[i] > 1 ? 26 * P : 18 * P, flaque[i] + 0.0016f);
+                }
+                if (etat[i] != 1) {
+                    continue;
+                }
+                int periode = 23 + 6 * (i * 7 % 5);
+                float s = Math.floorMod(t + phase[i], periode) / (float) periode, v = allure[i] * (s < 0.48f ? 1.9f * (1f - 1.5f * s) : 0f);      // elle part vite, ralentit, s'arrête
+                if (elan[i] > 0) {
+                    elan[i]--;
+                    v = allure[i] * 1.7f;
+                }
+                if (v <= 0f) {
+                    continue;
+                }
+                by[i] -= v;
+                float but = vers[i] < 0 || cy[i * PAS] - by[i] < 0.07f ? Float.NaN : passe(vers[i], by[i]);
+                if (!Float.isNaN(but)) {                                      // attirée par sa voisine : elle oblique, la rejoint
+                    bx[i] += Mth.clamp(but - bx[i], -v * 0.8f, v * 0.8f);
+                    if (Math.abs(but - bx[i]) < 0.004f) {
+                        etat[i] = 2;
+                        goutte[i] = -1;
+                        int j = vers[i];
+                        if (etat[j] == 1) {
+                            elan[j] = 16;
+                            goutte[j] = Math.min(3, goutte[j] + 1);
+                            fin[j] = Math.max(rebord, fin[j] - 0.12f);
+                        }
+                    }
+                } else {
+                    bx[i] += 0.16f * v * Mth.sin(by[i] * 31f + phase[i]);
+                }
+                if (by[i] <= fin[i]) {
+                    by[i] = fin[i];
+                    etat[i] = fin[i] <= rebord ? 3 : 2;
+                    if (etat[i] == 3) {
+                        goutte[i] = -1;
+                    }
+                }
+                int k = i * PAS + cn[i];
+                if (cn[i] < PAS && cy[k - 1] - by[i] > 0.055f) {
+                    cx[k] = bx[i];
+                    cy[k] = by[i];
+                    cn[i]++;
+                }
+            }
+        }
+
+        private float ax(int i, float fx) {
+            return i < 0 ? px[0] : i >= n ? fx : px[i];
+        }
+
+        private float ay(int i, float fy) {
+            return i < 0 ? py[0] : i >= n ? fy : py[i];
+        }
+
+        private void quad(com.mojang.blaze3d.vertex.BufferBuilder b, float x0, float y0, float x1, float y1, float w, float u, float v0, float v1, float lu, double ox, double oy, double oz) {
+            point(b, x1 - w, y1, u, v1, 1f, ox, oy, oz);
+            point(b, x1 + w, y1, u + lu, v1, 1f, ox, oy, oz);
+            point(b, x0 + w, y0, u + lu, v0, 1f, ox, oy, oz);
+            point(b, x0 - w, y0, u, v0, 1f, ox, oy, oz);
+        }
+
+        /** Les faces : coulures, gouttes, flaques, puis la traînée (image étirée sur 1,1 bloc, sang qui s'amincit au bout). */
         private boolean faces(com.mojang.blaze3d.vertex.BufferBuilder b, double ox, double oy, double oz, float p) {
-            float bx = Mth.lerp(p, xo, x), by = Mth.lerp(p, yo, y), d = 0, gx = 0, gy = 0, hx = 0, hy = 0, u = 0, au = 0;
-            float longueur = chemin[n - 1] + Mth.sqrt((bx - px[n - 1]) * (bx - px[n - 1]) + (by - py[n - 1]) * (by - py[n - 1]));
             boolean rien = true;
+            for (int i = 0; i < COULURES; i++) {
+                if (etat[i] == 0) {
+                    continue;
+                }
+                float fx = Mth.lerp(p, bxo[i], bx[i]), fy = Mth.lerp(p, byo[i], by[i]), l = 0f;
+                int px4 = larg[i] + 2;
+                float w = px4 * P / 2, u = (4 + 10 * larg[i]) * U, y0 = cy[i * PAS];
+                for (int k = 0; k < cn[i]; k++) {
+                    boolean bout = k == cn[i] - 1;
+                    float xa = cx[i * PAS + k], ya = cy[i * PAS + k], xb = bout ? fx : cx[i * PAS + k + 1], yb = bout ? fy : cy[i * PAS + k + 1];
+                    if (ya - yb < 1e-5f) {
+                        continue;
+                    }
+                    quad(b, xa, ya, xb, yb, w, u, (60 + Math.min(64f, (y0 - ya) / P)) * U, (60 + Math.min(64f, (y0 - yb) / P)) * U, px4 * U, ox, oy, oz);
+                    rien = false;
+                }
+                int g = goutte[i];
+                if (g >= 0) {
+                    float h = (g + 6) * P;
+                    quad(b, fx, fy + h * 0.6f, fx, fy - h * 0.4f, (g + 4) * P / 2, (46 + 12 * g) * U, 60 * U, (66 + g) * U, (g + 4) * U, ox, oy, oz);
+                    rien = false;
+                } else if (etat[i] == 3) {
+                    int grande = larg[i] > 1 ? 0 : 1;
+                    float d = Mth.lerp(p, flaqueO[i], flaque[i]) / 2, h = (5 - grande) * P;
+                    quad(b, fx, rebord + h - 0.004f, fx, rebord - 0.004f, d, 46 * U, (80 + 10 * grande) * U, (85 + 9 * grande) * U, (26 - 8 * grande) * U, ox, oy, oz);
+                    rien = false;
+                }
+            }
+            if (n == 0) {
+                return !rien;
+            }
+            float fx = Mth.lerp(p, xo, x), fy = Mth.lerp(p, yo, y), d = 0, gx = 0, gy = 0, hx = 0, hy = 0, u = 0, au = 0, bas = 56 * U;
+            float longueur = chemin[n - 1] + Mth.sqrt((fx - px[n - 1]) * (fx - px[n - 1]) + (fy - py[n - 1]) * (fy - py[n - 1]));
             for (int i = 0; i <= n; i++) {
-                float cx = ax(i, bx), cy = ay(i, by), tx = ax(i + 1, bx) - ax(i - 1, bx), ty = ay(i + 1, by) - ay(i - 1, by), l = Mth.sqrt(tx * tx + ty * ty);
+                float mx = ax(i, fx), my = ay(i, fy), tx = ax(i + 1, fx) - ax(i - 1, fx), ty = ay(i + 1, fy) - ay(i - 1, fy), l = Mth.sqrt(tx * tx + ty * ty);
                 if (l < 1e-5f) {
                     continue;
                 }
-                float px0 = i == 0 ? cx : ax(i - 1, bx), py0 = i == 0 ? cy : ay(i - 1, by);
-                d += Mth.sqrt((cx - px0) * (cx - px0) + (cy - py0) * (cy - py0));
-                float w = demi * Math.min(1f, 0.45f + d * 4f), wx = -ty / l * w, wy = tx / l * w, v = d / 1.1f, av = Mth.clamp((longueur - d) / 0.12f, 0f, 1f);
+                float qx = ax(i - 1, fx), qy = ay(i - 1, fy);
+                d += Mth.sqrt((mx - qx) * (mx - qx) + (my - qy) * (my - qy));
+                float wx = -ty / l * demi, wy = tx / l * demi, v = d / 1.1f, av = Mth.clamp((longueur - d) / 0.07f, 0f, 1f);
+                if (wy < 0) {                                                 // le haut de l'image toujours en haut de la vitre, où que la tête aille
+                    wx = -wx;
+                    wy = -wy;
+                }
                 if (i > 0) {
-                    point(b, gx, gy, u, 0.5f, au, ox, oy, oz);
-                    point(b, cx - wx, cy - wy, v, 0.5f, av, ox, oy, oz);
-                    point(b, cx + wx, cy + wy, v, 0f, av, ox, oy, oz);
+                    point(b, gx, gy, u, bas, au, ox, oy, oz);
+                    point(b, mx - wx, my - wy, v, bas, av, ox, oy, oz);
+                    point(b, mx + wx, my + wy, v, 0f, av, ox, oy, oz);
                     point(b, hx, hy, u, 0f, au, ox, oy, oz);
                     rien = false;
                 }
-                gx = cx - wx;
-                gy = cy - wy;
-                hx = cx + wx;
-                hy = cy + wy;
+                gx = mx - wx;
+                gy = my - wy;
+                hx = mx + wx;
+                hy = my + wy;
                 u = v;
                 au = av;
             }
@@ -169,7 +318,13 @@ public final class CineActeurs {
         }
     }
 
-    private static final ResourceLocation SANG_TETE = tex("sang_tete");
+    private static final ResourceLocation SANG_TETE = tex("sang_tete"), FISSURES = tex("fissures");
+
+    /** Le sang prend moins la lampe et garde un fond à lui : ni rouge vif sous la lampe, ni noir quand la lumière baisse. */
+    private static void eclat(net.minecraft.client.renderer.ShaderInstance sh, boolean sang) {
+        sh.safeGetUniform("Eclat").set(sang ? 0.34f : 0.10f, 1f, sang ? 0.34f : 1f, 0f);
+    }
+
     private static final Matrix4f SUR_PLACE = new Matrix4f();
 
     // ---------------------------------------------------------------------------------------------- corps du joueur
@@ -382,7 +537,7 @@ public final class CineActeurs {
         if (Cinematique.actif() && !GOULES.isEmpty()) {
             lueurs(ps, cam);
         }
-        if (!Cinematique.actif() || TRACES.isEmpty() && ruban == null || !CineLumiere.pret()) {
+        if (!Cinematique.actif() || TRACES.isEmpty() && sang == null || !CineLumiere.pret()) {
             return;
         }
         var sh = CineLumiere.decorPret();
@@ -394,7 +549,6 @@ public final class CineActeurs {
         com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
         com.mojang.blaze3d.systems.RenderSystem.disableCull();
         sh.safeGetUniform("Place").set(SUR_PLACE);
-        sh.safeGetUniform("Eclat").set(0.10f, 1f, 1f, 0f);
         sh.safeGetUniform("Regle").set(8f, 1f, 0f, 0f);
         for (Trace t : TRACES) {
             float a = Mth.lerp(p, t.alphaO, t.alpha);
@@ -406,6 +560,7 @@ public final class CineActeurs {
             if ((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0) < 1e-6f) {
                 continue;
             }
+            eclat(sh, t.tex != FISSURES);
             fr.heralisz.utils.train.ModeleTrain.lier(t.tex);
             var b = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
             b.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
@@ -418,11 +573,12 @@ public final class CineActeurs {
             v.upload(b.end());
             v.drawWithShader(ps.last().pose(), proj, sh);
         }
-        if (ruban != null) {                                                  // par-dessus les gouttes et les coulures
+        if (sang != null) {                                                   // par-dessus l'éclaboussure : coulures et traînée, d'un seul envoi
+            eclat(sh, true);
             fr.heralisz.utils.train.ModeleTrain.lier(SANG_TETE);
             var b = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
             b.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-            boolean plein = ruban.faces(b, ox, oy, oz, p);
+            boolean plein = sang.faces(b, ox, oy, oz, p);
             var r = b.end();
             if (plein) {
                 com.mojang.blaze3d.vertex.VertexBuffer v = tampon();

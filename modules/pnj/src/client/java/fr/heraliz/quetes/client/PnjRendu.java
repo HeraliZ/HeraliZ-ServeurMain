@@ -22,8 +22,8 @@ import java.util.Map;
  * de la tête depuis la 1.6.8 : elle cachait le repère du PNJ).
  */
 public final class PnjRendu extends HumanoidMobRenderer<Pnj, PlayerModel<Pnj>> {
-    private static final ResourceLocation STEVE = new ResourceLocation("textures/entity/steve.png");
-    private static final ResourceLocation ALEX = new ResourceLocation("textures/entity/alex.png");
+    private static final ResourceLocation STEVE = new ResourceLocation("textures/entity/player/wide/steve.png");
+    private static final ResourceLocation ALEX = new ResourceLocation("textures/entity/player/slim/alex.png");
     private static final Map<String, ResourceLocation> SKINS = new HashMap<>();
     private static Boolean caraCrea;
 

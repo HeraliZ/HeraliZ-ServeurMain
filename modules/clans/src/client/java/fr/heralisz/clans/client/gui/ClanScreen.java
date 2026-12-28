@@ -311,8 +311,8 @@ public class ClanScreen extends Screen implements Hote {
         var vc = Formes.tampon(g);
         var m = g.pose().last().pose();
         int fin = px + pw * 6 / 10;
-        Formes.degradeH(vc, m, px + 1, py + 2, fin, py + ENTETE, Ui.argb(accent, 40), Ui.argb(accent, 0));
-        Formes.degradeH(vc, m, px + 2, py + 1, fin, py + 2, Ui.argb(accent, 230), Ui.argb(accent, 0));
+        Formes.degradeH(vc, m, px, py + 1, fin, py + ENTETE, Ui.argb(accent, 40), Ui.argb(accent, 0));
+        Formes.degradeH(vc, m, px, py, fin, py + 1, Ui.argb(accent, 230), Ui.argb(accent, 0));
         g.flush();
         BannerArt.draw(g, s.banniere(), px + Ui.MARGE, py + 6, 24, 32);
         // a droite, d'abord : le nom s'arrete avant
@@ -341,7 +341,8 @@ public class ClanScreen extends Screen implements Hote {
     private void ligneSaison(GuiGraphics g, int xd, int cy, int mouseX, int mouseY) {
         Packets.ArbreSaisonS2C a = ClientClans.arbre();
         saisonW = 0;
-        if (a == null || !a.saison()) return;
+        // l'Apercu et la Saison la montrent deja en grand, juste dessous (28/12)
+        if (a == null || !a.saison() || onglet == Onglet.APERCU || onglet == Onglet.SAISON) return;
         int place = a.rangs().length > 3 ? a.rangs()[3] : 0;
         String texte;
         int picto, rgb;
