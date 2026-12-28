@@ -109,7 +109,7 @@ clan » (`fr.heraliz.noyau.client.kit`). Ces classes sont lues par réflexion pa
 
 La carte de loot est écrite par des programmes et refabriquée par GitHub (`ile.yml`, Release `carte-ile`) : jamais de retouche à la main dans le monde.
 Vue d'ensemble : `ARCHITECTURE.md` section 7 ; règles et goûts : `outils/ile/LISEZMOI.md`. Depuis le 28/12, les villes et hameaux sont ceux de l'ancienne carte, repris bloc pour bloc
-(`outils/ile/anciennes/` : `greffer.py caler` après tout changement du terrain ou des routes, `HZ_GREFFES=` pour revenir aux villes neuves) ; restent neufs les lieux qui portent du jeu (gares, bunkers, barrage, observatoire, château, mine, quais…). À chaque version livrée, recopier dans le mod les tracés de
+(`outils/ile/anciennes/` : `greffer.py caler` après tout changement du terrain ou des routes, `HZ_GREFFES=` pour revenir aux villes neuves) ; restent neufs les lieux qui portent du jeu (gares, bunkers, barrage, observatoire, château, mine, quais…). Vu dans le vrai jeu le 28/12 (`ci_villes_anciennes.json`, planche `maquettes/villes_anciennes_28dec/en_jeu.jpg`) ; images par seconde dans la même partie (`ci_villes_fps.json`) : forêt témoin 22,1 et 22,6, mine neuve 17,2, Bellerive 17,3 et 17,4, Port-Margot 23,8 et 24,9, Gaz 22,6 et 25,9, Radio 26,5 : une ville reprise ne coûte pas plus qu'un lieu neuf. À chaque version livrée, recopier dans le mod les tracés de
 `pour_le_mod.tar.gz` (lignes de route, rails), toujours AVANT de lancer des photos : sinon trottoirs et lignes manquent par endroits. Après un nouveau meuble : `python modules/loot/outils/meubles_fouillables.py`. Plus aucun arbre en blocs de
 feuilles, ni damier, ni toit orange, bleu ou vert (refusés par le propriétaire).
 
