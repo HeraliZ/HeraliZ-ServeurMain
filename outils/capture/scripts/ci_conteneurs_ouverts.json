@@ -1,7 +1,7 @@
 {
  "_lisez_moi": [
   "Conteneurs fouillés qui restent ouverts (28/12) : fermés, fouillés un par un, ouverts, puis refermés quand la rotation les remplit (délai réduit pour l'essai).",
-  "Suite (28/12, modèles ouverts écrits par modules/monde/outils/rue2) : seize conteneurs classiques posés deux fois, fermé à gauche et fouillé à droite (état « fouille=true » posé par la console : on juge le dessin, sans attendre) ; les neuf voitures à fouiller vues de l'arrière, fermée à gauche, coffre ouvert à droite ; puis une vraie fouille au clic droit sur une malle et sur une voiture (« lire » écrit l'état du bloc dans le journal : fouille=false avant, true après, false de nouveau après le remplissage).",
+  "Suite (28/12, modèles ouverts écrits par modules/monde/outils/rue2) : seize conteneurs classiques posés deux fois, fermé à gauche et fouillé à droite (état « fouille=true » posé par la console : on juge le dessin, sans attendre) ; les neuf voitures à fouiller vues de l'arrière, fermée à gauche, coffre ouvert à droite, et la camionnette (portes arrière rabattues) ; puis une vraie fouille au clic droit sur une malle et sur une voiture (« lire » écrit l'état du bloc dans le journal : fouille=false avant, true après, false de nouveau après le remplissage).",
   "Jamais lancé au moment de son écriture : les places de la caméra sont à régler à la première série de captures."
  ],
  "options": {
@@ -716,6 +716,60 @@
   },
   {
    "capture": "8_voitures_rang_3"
+  },
+  {
+   "console": "say MARQUE camionnette"
+  },
+  {
+   "console": "fill 44 -61 -100 80 -61 -60 minecraft:stone"
+  },
+  {
+   "console": "fill 44 -60 -100 80 -55 -60 minecraft:air"
+  },
+  {
+   "console": "setblock 52 -60 -84 heraliz_loot:t1_camionnette_bleue[facing=south,fouille=false]"
+  },
+  {
+   "console": "setblock 62 -60 -84 heraliz_loot:t1_camionnette_bleue[facing=south,fouille=true]"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "tp @j 57.5 -55.5 -70.5 180 28"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    180,
+    28
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "8_camionnette"
+  },
+  {
+   "console": "tp @j 70.5 -57.0 -74.5 140 20"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    140,
+    20
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "8_camionnette_cote"
   },
   {
    "console": "say MARQUE vraie fouille"

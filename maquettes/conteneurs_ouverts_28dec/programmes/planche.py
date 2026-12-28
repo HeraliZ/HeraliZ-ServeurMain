@@ -90,9 +90,9 @@ def planche(titre, sous, blocs, sortie, col=4, L=300, H=250, noms=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("--essai"); ap.add_argument("--sortie", type=Path); a = ap.parse_args()
-    if a.essai: v = "vehicule" in a.essai; planche("Essai", "", a.essai.split(","), a.sortie or ICI.parent / "planches/essai.jpg", **(dict(col=3, L=380, H=300) if v else {})); return
-    V = [b for b in OUVRABLES if "vehicule" in b]; C = [b for b in OUVRABLES if b not in V]; S = "À gauche : plein, tel qu'il est aujourd'hui. À droite : fouillé, il reste ouvert jusqu'à ce qu'il se remplisse. Rendus calculés avec les fichiers du jeu (pas des captures)."
-    T = planche("Voitures fouillées : le coffre, le hayon ou la ridelle reste ouvert", S, V, ICI.parent / "planches/1_voitures.jpg", col=3, L=380, H=300)
+    if a.essai: v = "vehicule" in a.essai or "camionnette" in a.essai; planche("Essai", "", a.essai.split(","), a.sortie or ICI.parent / "planches/essai.jpg", **(dict(col=3, L=380, H=300) if v else {})); return
+    V = [b for b in OUVRABLES if "vehicule" in b or "camionnette" in b]; C = [b for b in OUVRABLES if b not in V]; S = "À gauche : plein, tel qu'il est aujourd'hui. À droite : fouillé, il reste ouvert jusqu'à ce qu'il se remplisse. Rendus calculés avec les fichiers du jeu (pas des captures)."
+    T = planche("Voitures et camionnette fouillées : coffre, hayon, ridelle ou portes arrière restent ouverts", S, V, ICI.parent / "planches/1_voitures.jpg", col=3, L=380, H=300)
     n = 24
     for k in range(0, len(C), n): T += planche("Conteneurs fouillés (%d à %d sur %d)" % (k + 1, min(k + n, len(C)), len(C)), S, C[k:k + n], ICI.parent / ("planches/%d_conteneurs.jpg" % (k // n + 2)))
     L = ["# Conteneurs qui restent ouverts une fois fouillés : faces du modèle fermé et du modèle ouvert, et de combien l'ouvert sort du volume du conteneur", "# (seizièmes de bloc : côtés, dos, devant, dessus). Écrit par programmes/planche.py, jamais à la main.", "# conteneur fermé ouvert écart côtés dos devant dessus"]

@@ -3,7 +3,7 @@ Voitures d'aujourd'hui, sans marque, abandonnées depuis des années : peinture 
 Repère d'un véhicule : x vers l'avant, y en haut, z vers sa droite, une unité = ECH points ; dans le bloc (« facing=south »), l'avant regarde le nord."""
 from outils_rue2 import *
 
-FOUILLEES = {"civilian_vehicle_%d" % i for i in range(1, 10)}                                                 # les neuf voitures à fouiller (blocs t1_vehicule_civil_1 à 9) : elles ont un modèle « coffre ouvert »
+FOUILLEES = {"civilian_vehicle_%d" % i for i in range(1, 10)} | {"van_blue"}                                                 # les neuf voitures à fouiller (blocs t1_vehicule_civil_1 à 9) : elles ont un modèle « coffre ouvert »
 # ce qui s'ouvre, par silhouette, et de combien : « malle » (le dessus du coffre, charnière au pied de la lunette), « hayon » (la lunette seule, charnière au toit),
 # « grand_hayon » (lunette et dessus du coffre ensemble), « ridelle » (rabattue vers l'arrière). Tout reste dans les cases de la voiture.
 OUVERTURES = {"berline": ("malle", 78), "grande": ("malle", 78), "coupe": ("grand_hayon", 33), "compacte": ("hayon", 58), "break": ("hayon", 76), "pickup": ("ridelle", -86)}
@@ -406,6 +406,7 @@ class Fourgon(Caisson):
         C = [(31.4, 2.4), (32.0, 6.4), (30.4, 10.0), (25.0, 11.6), (18.4, 18.9), (15.4, 19.4), (-15.6, 19.4), (-16.4, 18.6), (-16.8, 2.4)]
         if self.loin: C[0], C[-1] = (31.4, 0.0), (-16.8, 0.0)
         self.coque(C, self.flanc, (self.avant_, self.avant_, self.capot_, self.brise, self.toit_, self.toit_, self.toit_, self.dos), 25.0)
+        if self.ouvert: self.o.faces.pop(); self.portes_ouvertes()                                           # camionnette fouillée : plus de face arrière, les deux portes rabattues, la caisse vide
         if self.loin: return self
         self.quatre(self.ESS, plats); self.plancher(-16.4, 31.0); [retro(self, 22.6, 11.6, self.w(12) + 0.05, s, 2.4, 2.2) for s in (-1, 1)]; pa = lambda T: plastique(T, "#2b2d2f", self.g + 61, 0.12, 0.3)
         self.boite_((31.6, 2.8, -9.8), (33.0, 5.2, 9.8), pa, "aghdb"); self.boite_((-17.8, 2.8, -9.8), (-16.6, 4.6, 9.8), pa, "rghdb");
@@ -415,6 +416,29 @@ class Fourgon(Caisson):
             self.boite_((15.8, 19.4, -7.6), (17.8, 20.0, 7.6), base, "agdr"); self.boite_((15.9, 20.0, -7.4), (17.7, 21.2, -1.6), dome, "agdrh"); self.boite_((15.9, 20.0, 1.6), (17.7, 21.2, 7.4), dome, "agdrh"); self.boite_((-14.8, 18.6, -9.6), (-13.2, 19.9, -7.2), dome, "agdrh"); self.boite_((-14.8, 18.6, 7.2), (-13.2, 19.9, 9.6), dome, "agdrh")
         else: self.boite_((-6.0, 19.4, -3.0), (0.0, 20.0, 3.0), lambda T: self.laque(T), "agdrh") if self.g % 2 else None
         return self
+
+    def vers(self, pts, vers, p, cle, D):
+        """Face à quatre points (les deux du haut d'abord) tournée vers « vers » (repère du véhicule) : l'ordre est retourné s'il le faut. Image à part (cle) : le rang des autres ne bouge pas."""
+        d = self.P(*vers) - self.P(0, 0, 0); n = len(self.o.faces); self.q(pts, p, cle, D)
+        if self.o.faces[-1].n @ d < 0: del self.o.faces[n:]; self.q([pts[1], pts[0], pts[3], pts[2]], p, cle, D)
+
+    def portes_ouvertes(self):
+        """Camionnette fouillée : les deux portes arrière ouvertes en grand, rabattues le long des flancs (on voit leur dedans), et la caisse vide vue par l'arrière.
+        Rien ne sort du gabarit : les portes restent à 0,3 du flanc, moins que les rétroviseurs. De loin : un fond sombre et les deux portes."""
+        g, w, e = self.g, self.w, self.ech; xa, xb, y0, y1, l = -16.6, -1.8, 4.4, 18.9, 10.2; fonce = mel(hexa(self.coul), [0, 0, 0], 0.45)
+        def porte(T):
+            self.laque(T); T.c *= 0.78; U, V = T.s / e, T.t / e; self.trait_(T, np.abs(d_rect(U, V, 0.5, 0.5, T.w / e - 0.5, T.h_ / e - 0.5, 0.4)), fonce, 0.7, 0.14); self.trait_(T, np.maximum(np.abs(U - T.w / e / 2) - 3.6, np.abs(V - 8.6) - 0.3), "#191a1c", 0.9, 0.0)
+            self.vitres(T, U, V, [(d_rect(U, V, T.w / e / 2 - 2.8, 1.9, T.w / e / 2 + 2.8, 6.6, 0.5), "s")])
+        for s in (-1, 1): self.vers([(xa, y1 - 0.3, (w(y1) + 0.3) * s), (xa + l, y1 - 0.3, (w(y1) + 0.3) * s), (xa + l, y0, (w(y0) + 0.3) * s), (xa, y0, (w(y0) + 0.3) * s)], (0, 0, s), porte, "porte_ouverte%d" % s, self.D)
+        def nue(T): self.laque(T); X, Y, Z, n = self.lire(T); self.trait_(T, np.abs((X % 4.8) - 2.4), fonce, 0.55, 0.2); T.c *= (0.34 + 0.36 * lisse(xb, xa, X))[..., None]
+        if self.loin: self.vers([(xa, y1, -w(y1)), (xa, y1, w(y1)), (xa, y0, w(y0)), (xa, y0, -w(y0))], (-1, 0, 0), lambda T: (T.fond("#17181a"), T.grain(0.08, 1.5, g + 95, 2)), "soute_loin", self.D); return
+        for s in (-1, 1): self.vers([(xa, y1, (w(y1) - 0.05) * s), (xb, y1, (w(y1) - 0.05) * s), (xb, y0, (w(y0) - 0.05) * s), (xa, y0, (w(y0) - 0.05) * s)], (0, 0, -s), nue, "soute_flanc%d" % s, 1.3)
+        self.vers([(xa, y1, -w(y1)), (xb, y1, -w(y1)), (xb, y1, w(y1)), (xa, y1, w(y1))], (0, -1, 0), nue, "soute_toit", 1.0)
+        def sol(T): fond_fouille("#3a3833", g + 92, 4, "#8a7a58")(T); X, Y, Z, n = self.lire(T); T.mettre((np.abs((Z % 2.4) - 1.2) - 0.16) * e, "#262522", 0.5); T.c *= (0.45 + 0.55 * lisse(xb, xa, X))[..., None]
+        self.vers([(xb, y0, -w(y0)), (xb, y0, w(y0)), (xa - 0.15, y0, w(y0)), (xa - 0.15, y0, -w(y0))], (0, 1, 0), sol, "soute_sol", 1.6)
+        def cloison(T): T.fond("#6a5638"); T.grain(0.10, 2.0, g + 93, 3); X, Y, Z, n = self.lire(T); self.trait_(T, np.abs(Z), "#2c2418", 0.7, 0.12); T.c *= 0.42; T.ombre_bord(0.4, 1.6)
+        self.vers([(xb, y1, -w(y1)), (xb, y1, w(y1)), (xb, y0, w(y0)), (xb, y0, -w(y0))], (-1, 0, 0), cloison, "soute_cloison", 1.2)
+        self.vers([(xa - 0.15, y0, -w(y0)), (xa - 0.15, y0, w(y0)), (xa - 0.2, 2.4, w(2.4)), (xa - 0.2, 2.4, -w(2.4))], (-1, 0, 0), lambda T: (T.fond("#2a2c2e"), T.grain(0.08, 1.5, g + 94, 2)), "soute_seuil", 1.2)
 
     def boite_(self, a, b, p, faces, D=None):
         """Caisson dans le repère du véhicule ; faces : a avant, r arrière, g gauche, d droite, h dessus, b dessous."""

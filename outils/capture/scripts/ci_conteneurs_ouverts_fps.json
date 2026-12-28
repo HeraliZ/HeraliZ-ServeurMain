@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Conteneurs fouillés qui restent ouverts (28/12), « zéro lag » : durée d'une image devant un terrain vide (« sans »), puis devant 48 conteneurs classiques (24 sortes, deux de chaque) et les 9 voitures à fouiller, tous fermés puis tous fouillés (état « fouille=true » posé par la console), alternés deux fois dans la même partie, de près, à mi-distance et de loin (versions de loin). Le tableau « même endroit, même partie » donne l'écart entre « fermes » et « ouverts » : les modèles ouverts ont au plus une vingtaine de faces en plus (beaucoup en ont moins : le contenu est parti), l'écart attendu est nul. Les lignes « cpu_ » sont mesurées sans rien peindre : la machine de GitHub n'a pas de carte graphique, comparer les « cpu_ » entre elles et les autres entre elles. Changer l'état refait le morceau de carte une fois (comme poser un bloc), jamais à chaque image.",
+  "Conteneurs fouillés qui restent ouverts (28/12), « zéro lag » : durée d'une image devant un terrain vide (« sans »), puis devant 48 conteneurs classiques (24 sortes, deux de chaque) les 9 voitures à fouiller et la camionnette, tous fermés puis tous fouillés (état « fouille=true » posé par la console), alternés deux fois dans la même partie, de près, à mi-distance et de loin (versions de loin). Le tableau « même endroit, même partie » donne l'écart entre « fermes » et « ouverts » : les modèles ouverts ont au plus une vingtaine de faces en plus (beaucoup en ont moins : le contenu est parti), l'écart attendu est nul. Les lignes « cpu_ » sont mesurées sans rien peindre : la machine de GitHub n'a pas de carte graphique, comparer les « cpu_ » entre elles et les autres entre elles. Changer l'état refait le morceau de carte une fois (comme poser un bloc), jamais à chaque image.",
   "Jamais lancé au moment de son écriture : écrit sur le modèle de ci_zombies_fps.json."
  ],
  "options": {
@@ -340,6 +340,9 @@
    "console": "setblock 403 -60 444 heraliz_loot:t1_vehicule_civil_9[facing=north,fouille=false]"
   },
   {
+   "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=false]"
+  },
+  {
    "attendre": 60
   },
   {
@@ -639,6 +642,9 @@
   },
   {
    "console": "setblock 403 -60 444 heraliz_loot:t1_vehicule_civil_9[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=true]"
   },
   {
    "attendre": 60
@@ -942,6 +948,9 @@
    "console": "setblock 403 -60 444 heraliz_loot:t1_vehicule_civil_9[facing=north,fouille=false]"
   },
   {
+   "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=false]"
+  },
+  {
    "attendre": 60
   },
   {
@@ -1223,6 +1232,9 @@
   },
   {
    "console": "setblock 403 -60 444 heraliz_loot:t1_vehicule_civil_9[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=true]"
   },
   {
    "attendre": 60

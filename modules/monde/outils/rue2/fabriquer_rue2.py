@@ -49,7 +49,7 @@ JAVA = ICI.parents[1] / "src/commun/java/fr/heraliz/decors/BlocsRue2.java"
 LOOT = ICI.parents[2] / "loot/src"
 # conteneurs fouillés qui restent ouverts (28/12) : un programme déclaré par « ouvrable » (outils_rue2) écrit aussi « nom_ouvert », que l'état de bloc donne à
 # « fouille=true ». Voitures : leurs blocs (identifiants figés) gardent leur état de bloc, seul le modèle de l'état fouillé s'ajoute.
-VOITURES_FOUILLEES = {"civilian_vehicle_%d" % i: "t1_vehicule_civil_%d" % i for i in range(1, 10)}
+VOITURES_FOUILLEES = {"civilian_vehicle_%d" % i: "t1_vehicule_civil_%d" % i for i in range(1, 10)} | {"van_blue": "t1_camionnette_bleue"}
 OUVRABLES = LOOT / "commun/resources/assets/heraliz_loot/conteneurs_ouvrables.json"
 
 

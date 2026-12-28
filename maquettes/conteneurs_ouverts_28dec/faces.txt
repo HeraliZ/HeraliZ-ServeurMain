@@ -1,6 +1,7 @@
 # Conteneurs qui restent ouverts une fois fouillés : faces du modèle fermé et du modèle ouvert, et de combien l'ouvert sort du volume du conteneur
 # (seizièmes de bloc : côtés, dos, devant, dessus). Écrit par programmes/planche.py, jamais à la main.
 # conteneur fermé ouvert écart côtés dos devant dessus
+t1_camionnette_bleue 110 117 +7 0.0 0.0 0.0 0.0
 t1_vehicule_civil_1 124 129 +5 0.0 0.0 0.0 0.0
 t1_vehicule_civil_2 148 155 +7 0.0 0.0 0.0 0.0
 t1_vehicule_civil_3 148 155 +7 0.0 0.0 0.0 0.0
