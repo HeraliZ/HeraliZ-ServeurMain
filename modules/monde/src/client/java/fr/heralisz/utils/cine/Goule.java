@@ -29,6 +29,9 @@ final class Goule {
     boolean visible = true;
     /** Compteur libre pour la mise en scène (ex. : ticks depuis qu'un mort de la horde a lâché le train). */
     int compteur;
+    /** Pièces retirées (un bit par os) : la tête seule, ou le corps sans elle ; alors le cou tranché se voit. */
+    int cache;
+    static final int SANS_TETE = 1 << MortModele.TETE | 1 << MortModele.MACHOIRE, TETE_SEULE = 0xFF & ~SANS_TETE;
     /** Yeux rouges qui luisent de loin (la horde dans la brume). */
     boolean rouges;
     /** Position des yeux (repère du plateau) à l'image courante : gauche x, y, z, droit x, y, z ; valide si yeuxOk. */
@@ -39,6 +42,7 @@ final class Goule {
     private static final Matrix4f RACINE = new Matrix4f();
     private static final java.nio.FloatBuffer ENVOI = MemoryUtil.memAllocFloat(MortModele.OS * 16);
     private static final Vector3f V = new Vector3f();
+    static final net.minecraft.resources.ResourceLocation CHAIR = CineActeurs.tex("chair");
 
     static {
         for (int i = 0; i < G.length; i++) {
@@ -226,11 +230,17 @@ final class Goule {
             return;
         }
         for (int i = 0; i < MortModele.OS; i++) {
+            if ((cache >> i & 1) != 0) {
+                G[i].scaling(0f);                                             // réduite à rien : aucun point peint
+            }
             G[i].get(i * 16, ENVOI);
         }
         CineLumiere.envoyer(sh);
         piece(sh, vue, proj, MortModele.image(variante), MortModele.corps());
         piece(sh, vue, proj, MortModele.image("machoire_" + variante), MortModele.machoire());
+        if (cache != 0) {
+            piece(sh, vue, proj, CHAIR, MortModele.cou());
+        }
     }
 
     private static void piece(ShaderInstance sh, Matrix4f vue, Matrix4f proj, net.minecraft.resources.ResourceLocation image, com.mojang.blaze3d.vertex.VertexBuffer v) {

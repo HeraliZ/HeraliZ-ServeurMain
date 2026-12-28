@@ -39,10 +39,29 @@ def impact(n=768):
     e = coulures(e, x, y, r, lambda r: (cx + r.normal(0, n * 0.085), cy + r.uniform(0.02, 0.14) * n), 17, n * 0.40, 4.2); return sang(e * M.pas(0, 14, np.minimum(np.minimum(x, n - x), np.minimum(y, n - y))), 24)
 
 
-def trainee(w=1024, h=256):
-    """Visage traîné sur le verre : bandes râpées, plus épaisses au départ, stries de peau, coulures fines."""
-    x, y = grille(w, h); r = np.random.default_rng(8); m = h * 0.40 + 12 * M.fbm(x, y * 0, 180.0, 31, 3); l = h * (0.20 + 0.10 * M.fbm(x, y * 0, 120.0, 32, 4)); b = 1 - np.abs(y - m) / l; st = M.bruit(x, y, (240.0, 3.4), 33) * 0.6 + M.bruit(x, y, (90.0, 9.0), 34) * 0.4; e = np.clip(b * 1.5, 0, 1) * M.pas(0.34, 0.74, st + 0.20 * (1 - x / w)) * (0.40 + 0.45 * M.fbm(x, y, 60.0, 35, 4)); e = np.maximum(e, np.clip(b * 1.2, 0, 1) * 0.10 * M.pas(0.3, 0.6, st))
-    e = coulures(e, x, y, r, lambda r: (r.uniform(0, w), h * 0.40 + r.uniform(0, 0.10) * h), 34, h * 0.42, 2.6); return sang(e, 36)
+def en_pixels(im, k):
+    """Image en gros pixels, agrandie k fois (nette de tout près) ; les points vides gardent une teinte de sang : pas de liseré noir au loin."""
+    im[im[..., 3] == 0, :3] = (110, 10, 10); return np.repeat(np.repeat(im, k, 0), k, 1) / 255.0
+
+
+def tete(L=128, H=64):
+    """La tête arrachée qui glisse sur la vitre, en pixels comme les zombies. Moitié haute : la traînée, pleine au départ, striée ensuite, bords déchirés ; rangs 38 à 50 : une coulure et sa goutte."""
+    r = np.random.default_rng(12); im = np.zeros((H, L, 4), np.uint8); pal = np.array([[78, 6, 8], [102, 9, 9], [124, 13, 11], [146, 22, 16], [54, 4, 7]]); prof = r.random(32)
+    for y in range(32):
+        bord = abs(y - 15.5) / 15.5; x = 0
+        while x < L:
+            l = int(r.integers(5, 26)); q = (1 - bord ** 2.2) * (0.95 - 0.18 * x / L) + 0.35 * (prof[y] - 0.5)
+            if q > 0.26 + 0.62 * r.random() ** 1.5 * (0.30 + x / L): im[y, x:x + l] = [*pal[4 if r.random() < 0.12 else 0 if q < 0.4 else 1 if q < 0.62 else 2 if r.random() < 0.75 else 3], 255 if q > 0.45 else 200]
+            x += l
+    for _ in range(46): x, y = int(r.integers(0, L)), int(r.choice([0, 1, 2, 3, 28, 29, 30, 31])); im[y, x:x + int(r.integers(1, 3))] = [*pal[int(r.integers(0, 3))], 230]
+    for x in range(L): w = 2 if x < 104 or x > 124 else 3 if x < 112 else 4; im[44 - w // 2 - w % 2:44 + w // 2, x] = [*pal[1 if x // 9 % 3 else 2], 245]
+    im[42:44, 112:120] = [*pal[3], 250]; return en_pixels(im, 8)
+
+
+def chair(n=64):
+    """Le cou tranché (MortModele.COU) : chair à vif en haut, os en bas."""
+    r = np.random.default_rng(4); c = np.array([[120, 14, 14], [150, 24, 20], [96, 8, 10], [172, 44, 34], [74, 6, 8]])[r.integers(0, 5, (n, n))]; c[n // 2:] = np.array([[206, 190, 160], [184, 164, 132], [222, 208, 182]])[r.integers(0, 3, (n // 2, n))]
+    return en_pixels(np.concatenate([c, np.full((n, n, 1), 255)], 2).astype(np.uint8), 2)
 
 
 def lambeaux(w=1024, h=512):
@@ -80,4 +99,4 @@ def fissures(n=768):
 
 if __name__ == '__main__':
     v = sys.argv[1] + '/textures/cine/'; os.makedirs(v, exist_ok=True)
-    for n, f in (('sang_impact', impact), ('sang_trainee', trainee), ('lambeaux', lambeaux), ('fissures', fissures)): o = np.clip(f(), 0, 1); o[o[..., 3] < 0.004, :3] = o[o[..., 3] > 0.5, :3].mean(0); Image.fromarray((o * 255 + 0.5).astype(np.uint8), 'RGBA').save(v + n + '.png', optimize=True)
+    for n, f in (('sang_impact', impact), ('sang_tete', tete), ('chair', chair), ('lambeaux', lambeaux), ('fissures', fissures)): o = np.clip(f(), 0, 1); o[o[..., 3] < 0.004, :3] = o[o[..., 3] > 0.5, :3].mean(0); Image.fromarray((o * 255 + 0.5).astype(np.uint8), 'RGBA').save(v + n + '.png', optimize=True)

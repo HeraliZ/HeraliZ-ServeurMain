@@ -54,25 +54,27 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Cinématique d'arrivée sur HeraliZ (côté client, ~57 s, ESPACE maintenu = passer), jouée sur le plateau de la vraie rame
+ * Cinématique d'arrivée sur HeraliZ (côté client, ~110 s, ESPACE maintenu = passer), jouée sur le plateau de la vraie rame
  * (PlateauRendu : voiture de queue, voiture du joueur, motrice ; tunnel sans fin, puis la grotte du terminus), avec des
  * acteurs faits sur mesure (Goule : morts sculptés pliés par leur squelette, Gestes ; CineActeurs : corps du joueur, sang sur les
  * vitres), une lumière à elle (CineLumiere) et des sons faits sur mesure (CineSons). Déroulé :
  * 0. la gare, la nuit : un plan large, il court sur le quai, la horde loin derrière ; par ses yeux, il saute dans la voiture de
  *    queue ; le train part, la horde s'accroche, on la voit du quai courir derrière les feux rouges ;
- * 1. il traverse le train qui file dans le tunnel (un plan du dehors : la motrice de face) ; un mort s'écrase contre la vitre, la
- *    joue collée au verre ; il recule, tombe assis ; un pilier l'accroche : il est traîné le long du verre, puis arraché ;
+ * 1. il traverse le train qui file dans le tunnel (un plan du dehors : la motrice de face) ; un mort s'écrase contre la vitre ; il
+ *    recule, tombe assis ; gros plan : un pilier arrache le corps, la tête reste collée au verre, seule, puis glisse le long de la
+ *    vitre en laissant sa traînée de sang, se coince dans l'angle et tombe ;
  * 2. la motrice : des cadavres, un mort accroupi qui dévore quelqu'un ; 3. la cabine : le conducteur, de dos ; « Hé ! » ; le
- *    fauteuil pivote ; il hurle ;
- * 4. le tunnel débouche dans la grotte du terminus, la rame ne freine pas : étincelles, elle déraille, laboure le ballast, percute
- *    le heurtoir, se met en portefeuille ; il est projeté dehors ; le réservoir saute, la grotte s'embrase ; noir ;
+ *    fauteuil pivote ; le courant saute ; la lumière revient, il est debout, sur lui : corps à corps ;
+ * 4. il le repousse sur le pupitre (le klaxon hurle) ; le tunnel débouche dans la grotte du terminus, « fin de voie », le mort
+ *    revient ; la rame saute des rails, passe au ras de la caméra, percute le heurtoir, se met en portefeuille ; par ses yeux, il est
+ *    projeté dehors, le nez dans les cailloux face à l'épave ; le réservoir saute, la grotte s'embrase ; noir ;
  * 5. réveil au spawn (on cligne des yeux, allongé), on se relève devant l'épave qui brûle, retour à nos yeux.
  * Caméra = entité invisible ; rien n'est envoyé au serveur. Pour les essais : -Dheralisz.cine.debut=<tick> commence au
  * milieu (chaque scène se met en place toute seule), -Dheralisz.cine.captures=<t1,t2,...> prend des captures.
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, value = Dist.CLIENT)
 public final class Cinematique {
-    private static final int CHOC = Cinematique.T_DEBUT + Cinematique.POV + 115, NOIR = CHOC + 112, REVEIL = NOIR + 5, FIN = NOIR + 171;
+    private static final int CHOC = Cinematique.T_DEBUT + Cinematique.POV + 42, NOIR = CHOC + 112, REVEIL = NOIR + 5, FIN = NOIR + 171;
     private static final float OEIL = 1.62f;
     private static final double HAUT_PLATEAU = 400, VITESSE = 0.7;
     private static final float PL = 1.12f, YEUX = PL + 1.62f;
@@ -93,9 +95,11 @@ public final class Cinematique {
     private static Oeil cam;
     private static double bx, by, bz;
     private static Mannequin moi;
-    private static Goule fenetre, chauffeur, mangeur;
+    private static Goule fenetre, tete, chauffeur, mangeur;
     private static final List<Goule> CADAVRES = new ArrayList<>();
-    private static CineActeurs.Trace impact, fissures, trainee, coulure;
+    private static CineActeurs.Trace impact, fissures;
+    /** Les coulures qui descendent de la traînée de la tête. */
+    private static final CineActeurs.Trace[] COULURES = new CineActeurs.Trace[6];
     private static CameraType vueAvant;
     private static Vec3 reveil, dirPuits;
     private static float yawPuits;
@@ -118,7 +122,9 @@ public final class Cinematique {
     /** La caméra est dans le train (qui avance) : son lissage suit le train. */
     private static boolean embarque;
     /** Roulis de la caméra (degrés) : balancement de la course, chute, culbutes de l'éjection. */
-    private static float roulisCam;
+    private static float roulisCam, roulisAvant;
+    /** Courant coupé (0..1) : presque le noir, sans toucher aux lampes. */
+    private static float creux;
 
     private Cinematique() {}
 
@@ -221,8 +227,10 @@ public final class Cinematique {
         moi.setInvisible(true);
         CineActeurs.vider();
         CADAVRES.clear();
-        fenetre = chauffeur = mangeur = null;
-        impact = fissures = trainee = coulure = null;
+        fenetre = tete = chauffeur = mangeur = null;
+        impact = fissures = null;
+        java.util.Arrays.fill(COULURES, null);
+        creux = 0f;
         porteVestSon = false;
         PlateauRendu.ox = sx;
         PlateauRendu.oy = sy;
@@ -283,6 +291,8 @@ public final class Cinematique {
         if (zombies < TENUES.length) {
             MortModele.corps();
             MortModele.machoire();
+            MortModele.cou();
+            com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, Goule.CHAIR);
             com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, MortModele.image(TENUES[zombies]));
             com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, MortModele.image("machoire_" + TENUES[zombies]));
             zombies++;
@@ -298,7 +308,7 @@ public final class Cinematique {
 
     /** Tenues des zombies de l'île qu'on y croise. */
     private static final String[] TENUES = {"ville_0", "ville_1", "ville_2", "ville_3", "ville_4", "militaire", "police", "prisonnier"};
-    private static final String[] TRACES = {"fissures", "lambeaux", "sang_impact", "sang_trainee"};
+    private static final String[] TRACES = {"fissures", "lambeaux", "sang_impact", "sang_tete"};
 
     /** Fin : décors, morts et images rendus à la carte graphique. */
     private static void rendre() {
@@ -355,7 +365,7 @@ public final class Cinematique {
             mc.level.setThunderLevel(orageAvant);
         }
         CREES.clear();
-        fenetre = chauffeur = mangeur = null;
+        fenetre = tete = chauffeur = mangeur = null;
         moi = null;
         cam = null;
         roulement = coeur = mastication = gresille = horde = essouffle = souffle = null;
@@ -421,12 +431,6 @@ public final class Cinematique {
         for (Goule g : CADAVRES) {
             g.visible = v;
         }
-    }
-
-    /** Les mains du mort sur la vitre : de part et d'autre du visage ; frappe (0..1) : la main se décolle et revient. */
-    private static void mainsVitre(Goule g, double dx, float frappeG, float frappeD) {
-        g.bras("g", new Vec3(VX - 0.46 + dx * 0.7, VY + 0.30, VZ + 0.16 + 0.40 * frappeG));
-        g.bras("d", new Vec3(VX + 0.50 + dx * 1.2, VY + 0.24, VZ + 0.16 + 0.40 * frappeD));
     }
 
     // ---------------------------------------------------------------------------------------------- outils
@@ -635,7 +639,9 @@ public final class Cinematique {
         CineActeurs.tick();
         BrasFP.tick();
         BrasFP.pose = BrasFP.Pose.AUCUNE;
+        roulisAvant = roulisCam;
         roulisCam = 0f;
+        creux = 0f;
         PlateauRendu.rameTick();
         PlateauRendu.parcoursAvant = PlateauRendu.parcours;
         PlateauRendu.trainAvant = PlateauRendu.train;
@@ -668,7 +674,7 @@ public final class Cinematique {
             net.minecraft.client.Screenshot.grab(mc.gameDirectory, "cine_" + t + ".png", mc.getMainRenderTarget(), m -> {});
         }
         secousse = Math.max(0f, secousse * 0.85f - 0.05f);
-        flash = Math.max(0f, flash - 0.06f);                       // dans toutes les scènes : l'éclair du choc à la vitre restait en voile gris
+        flash = Math.max(0f, flash * 0.72f - 0.02f);               // un éclair sec : en baissant tout droit, il laissait un voile gris une demi-seconde
         bandes = t < 20 ? t / 20f : t > FIN - 20 ? (FIN - t) / 20f : 1f;
         if (t <= 30) {
             noir = 1f - k(0, 30);
@@ -698,6 +704,9 @@ public final class Cinematique {
             sombre(mc);
         } else {
             reveil(mc);
+        }
+        if (coupePlan) {                                            // nouveau plan : son penchant d'emblée
+            roulisAvant = roulisCam;
         }
         if (PlateauRendu.visible) {
             lumieres();
@@ -740,9 +749,9 @@ public final class Cinematique {
             vol = 0.45f * k(V_DEBUT, V_DEBUT + 60) - 0.15f * k(V_DEBUT + 200, V_VITRE);
             souffle = Mth.lerp(k(V_DEBUT, V_DEBUT + 260), 0.75f, 0.1f);
         } else if (t < M_DEBUT) {                                   // la vitre : il s'emballe d'un coup, puis s'apaise un peu
-            bpm = Mth.lerp(k(V_VITRE, V_VITRE + 70), 150f, 178f) - 55f * k(V_VITRE + 150, V_VITRE + 320);
-            vol = 1f - 0.45f * k(V_VITRE + 150, V_VITRE + 320);
-            souffle = Mth.lerp(k(V_VITRE + 10, V_VITRE + 40), 0.1f, 0.85f) - 0.45f * k(V_VITRE + 160, V_VITRE + 320);
+            bpm = Mth.lerp(k(V_VITRE, V_VITRE + 70), 150f, 178f) - 55f * k(V_RELEVE + 8, V_RELEVE + 178);
+            vol = 1f - 0.45f * k(V_RELEVE + 8, V_RELEVE + 178);
+            souffle = Mth.lerp(k(V_VITRE + 10, V_VITRE + 40), 0.1f, 0.85f) - 0.45f * k(V_RELEVE + 18, V_RELEVE + 178);
         } else if (t < C_DEBUT) {                                   // la motrice : il s'arrête net, le cœur de plus en plus vite
             int pres = M_FURTIF + 108;                               // le mangeur lève la tête
             bpm = Mth.lerp(k(M_STOP, M_STOP + 90), 112f, 168f) + 18f * k(pres, pres + 6) * (1f - k(pres + 40, pres + 80));
@@ -751,9 +760,9 @@ public final class Cinematique {
                     : t < M_PORTE ? Mth.lerp(k(M_FURTIF, M_FURTIF + 20), 0.7f, 0.18f)        // accroupi : il retient son souffle
                     : 0.45f;
         } else if (t < T_DEBUT) {                                   // la cabine : le « Hé », le fauteuil qui pivote, le cri
-            bpm = Mth.lerp(k(C_DEBUT, C_CRI + 12), 150f, 196f);
+            bpm = Mth.lerp(k(C_DEBUT, C_CRI), 150f, 196f);
             vol = 1f;
-            souffle = t < C_CRI ? 0.25f : Mth.lerp(k(C_CRI + 10, C_CRI + 25), 0.25f, 1f);
+            souffle = t < C_CRI ? 0.25f : Mth.lerp(k(C_CRI, C_CRI + 15), 0.25f, 1f);
         } else {                                                    // le terminus : vu de loin, il s'éteint
             bpm = 196f;
             vol = 1f - 0.75f * k(T_DEBUT + POV - 10, T_DEBUT + POV + 10);
@@ -1138,13 +1147,12 @@ public final class Cinematique {
     }
 
     // ---------------------------------------------------------------------------------------------- 1 : la voiture, le tunnel
-    private static final int V_DEBUT = 530, V_VITRE = 870, V_FIN = V_VITRE + 350, DV = V_VITRE - 229;
+    private static final int V_DEBUT = 530, V_VITRE = 870;
+    /** La vitre : gros plan ; le pilier (la tête se détache) ; le corps part ; la tête glisse ; se coince ; tombe ; plan large ; il se relève. */
+    private static final int V_GROS = V_VITRE + 92, V_PILIER = V_VITRE + 110, V_ARRACHE = V_VITRE + 127, V_GLISSE = V_VITRE + 138, V_COINCE = V_GLISSE + 62, V_TOMBE = V_COINCE + 12,
+            V_LARGE = V_TOMBE + 12, V_RELEVE = V_LARGE + 24, V_FIN = V_RELEVE + 208;
     /** Un plan du dehors pendant qu'il marche : la motrice, de face, qui file dans le tunnel. */
     private static final int V_DEHORS = V_DEBUT + 108, V_DEDANS = V_DEHORS + 56;
-
-    private static float kv(int a, int b) {
-        return k(a + DV, b + DV);
-    }
 
     private static void voiture(Minecraft mc) {
         embarque = false;
@@ -1260,36 +1268,36 @@ public final class Cinematique {
             plan(1.5, y, z, v >= 64 && v < 72 ? 1.6 : VX, ty, tz, 0.35f);
             return;
         }
-        if (v < 142) {                                             // assis par terre : le mort s'arrache sous ses yeux
+        if (t < V_GROS || t >= V_LARGE && t < V_RELEVE) {          // assis par terre : il frappe ; plus tard, la vitre vide et sa traînée
             reculChute(c, 1f);
             c.visible = true;
             c.bras = false;
-            BrasFP.pose = BrasFP.Pose.TREMBLE;
-            BrasFP.phase = t;
             Vec3 o = c.oeil(1f);
-            double suit = Math.max(0, Math.min(1, (t - (318 + DV)) / 14.0)) * (1 - 0.6 * k(V_VITRE + 104, V_VITRE + 124));
-            plan(o.x, o.y, o.z, VX - 0.55 * suit, VY - 0.1 - 0.12 * suit, VZ, 0.25f);
+            plan(o.x, o.y, o.z, VX, VY - 0.1, VZ, t == V_LARGE ? 1f : 0.25f);
+            return;
+        }
+        if (t < V_LARGE) {                                         // gros plan, au-dessus de la tablette : la tête, à un bloc
+            grosPlan();
             return;
         }
         fov = -1;
         c.bras = true;
-        if (v < 222) {                                             // il se relève, regarde partout, effrayé
-            float a = k(V_VITRE + 142, V_VITRE + 168);
-            if (v == 144) {
+        v = t - V_RELEVE;
+        PlateauRendu.dedans = gresillement(Mth.lerp(k(V_RELEVE, V_RELEVE + 30), SOMBRE, 9.8f));
+        if (v < 80) {                                              // il se relève, regarde partout, effrayé
+            float a = k(V_RELEVE, V_RELEVE + 26);
+            if (v == 2) {
                 son(CineSons.TISSU, 1f, 0.9f);
             }
             double y = Mth.lerp(a, PL + 0.98, YEUX) + 0.02 * Mth.sin(t * 0.8f);       // il se relève
-            float lacet = v < 170 ? 0f : v < 184 ? 70f * k(V_VITRE + 170, V_VITRE + 182)
-                    : v < 202 ? Mth.lerp(k(V_VITRE + 184, V_VITRE + 198), 70f, -75f) : Mth.lerp(k(V_VITRE + 202, V_VITRE + 220), -75f, -90f);
-            float tangage = Mth.lerp(a, -12f, 4f);
-            BrasFP.pose = a < 1f ? BrasFP.Pose.TREMBLE : BrasFP.Pose.AUCUNE;
-            BrasFP.phase = t;
-            regard(1.65, y, Mth.lerp(a, -0.75, -0.3), lacet, tangage, 0.2f);
+            float lacet = v < 28 ? 0f : v < 42 ? 70f * k(V_RELEVE + 28, V_RELEVE + 40)
+                    : v < 60 ? Mth.lerp(k(V_RELEVE + 42, V_RELEVE + 56), 70f, -75f) : Mth.lerp(k(V_RELEVE + 60, V_RELEVE + 78), -75f, -90f);
+            regard(1.65, y, Mth.lerp(a, -0.75, -0.3), lacet, Mth.lerp(a, -12f, 4f), 0.2f);
             return;
         }
         // il traverse jusqu'à la motrice, lentement, les portes s'ouvrent devant lui
-        float a = (t - (V_VITRE + 222)) / (float) (V_FIN - (V_VITRE + 222));
-        double x = Mth.lerp(a, 1.65, T_ARR + 0.6), z = Mth.lerp(Math.min(1, (t - (V_VITRE + 222)) / 20f), -0.3, 0.0);
+        float a = (v - 80) / (float) (V_FIN - V_RELEVE - 80);
+        double x = Mth.lerp(a, 1.65, T_ARR + 0.6), z = Mth.lerp(Math.min(1, (v - 80) / 20f), -0.3, 0.0);
         PlateauRendu.porteCloison = Mth.clamp((float) (x - 4.8) / 1.6f, 0f, 1f);
         PlateauRendu.porteBout = Mth.clamp((float) (x - 8.6) / 1.6f, 0f, 1f);
         PlateauRendu.porteArriereTete = Mth.clamp((float) (x - 9.6) / 1.6f, 0f, 1f);
@@ -1301,10 +1309,15 @@ public final class Cinematique {
         if (t % 14 == 0) {
             son(CineSons.PAS, 0.95f, 0.4f);
         }
-        BrasFP.pose = BrasFP.Pose.MARCHE;
-        BrasFP.phase = t * 0.33f;
-        BrasFP.ampleur = 0.5f;
-        regard(x, YEUX + 0.03 * Mth.sin(t * 0.33f), z, -90f + 32f * Mth.sin(t * 0.04f), 4f, v == 222 ? 0.6f : 0.15f);
+        regard(x, YEUX + 0.03 * Mth.sin(t * 0.33f), z, -90f + 32f * Mth.sin(t * 0.04f), 4f, v == 80 ? 0.6f : 0.15f);
+    }
+
+    /** Gros plan sur la vitre, à hauteur du visage : il recule d'un coup au choc du pilier, puis suit la tête en s'approchant un peu. */
+    private static void grosPlan() {
+        double recul = 0.10 * k(V_PILIER, V_PILIER + 3) * (1 - k(V_PILIER + 8, V_GLISSE)) - 0.12 * k(V_GLISSE, V_COINCE);
+        double a = glisse(), suit = 0.35;
+        plan(VX + 0.03 - 0.12 * k(V_GLISSE, V_COINCE), VY - 0.02 - 0.06 * k(V_GLISSE, V_COINCE), 0.98 - recul, VX - 0.02 + suit * (teteX(a) - teteX(0)) * 0.6,
+                VY - 0.10 + suit * (teteY(a) - teteY(0)), VZ, t == V_GROS ? 1f : 0.25f);
     }
 
     /** Il recule devant la vitre (a 0..0,55), son talon accroche (0,55..0,7), il tombe assis dans l'allée (0,7..1), les
@@ -1334,113 +1347,235 @@ public final class Cinematique {
         }
     }
 
-    /** Le mort de la vitre : 229 le choc, frappes ; 318 un pilier du tunnel l'accroche : il est traîné le long du verre, la joue s'y
-     *  râpe ; 331 il est arraché d'un coup vers l'arrière ; restent la traînée, l'éclaboussure, l'étoile et des morceaux collés. */
+    /** Lumière de la voiture après le choc du pilier (elle a faibli) ; elle revient quand il se relève. */
+    private static final float SOMBRE = 4.6f;
+    private static final int[] COUPS = {15, 41, 56, 69, 80, 97, 104}, COUPS_G = {15, 41, 69, 97}, COUPS_D = {56, 80, 104};
+
+    /** Avancée de la tête sur la vitre (0..1) : elle colle, lâche, recolle (quatre à-coups). */
+    private static double glisse() {
+        double s = Mth.clamp((t - V_GLISSE) / (double) (V_COINCE - V_GLISSE), 0, 1);
+        return s - 0.036 * Math.sin(s * Math.PI * 8);
+    }
+
+    /** Chemin du visage sur le verre : vers l'arrière du train (le vent) et vers le bas, sous la barre, jusqu'à l'angle de la baie. */
+    private static double teteX(double a) {
+        return VX + 0.36 - 0.79 * a;
+    }
+
+    private static double teteY(double a) {
+        return VY - 0.05 - 0.30 * Math.pow(Math.max(0, a), 1.6);
+    }
+
+    /** Le mort de la vitre. Collé au verre, il frappe ; un pilier du tunnel l'accroche (V_PILIER) : le cou lâche, la tête reste collée à la
+     *  vitre, le corps sans tête s'agrippe encore une seconde à côté d'elle, puis part d'un coup (V_ARRACHE). Seule, elle claque des
+     *  dents, puis glisse (V_GLISSE) en basculant, laisse sa traînée et des coulures, se coince dans l'angle (V_COINCE), tombe (V_TOMBE). */
     private static void vitre(Minecraft mc) {
-        int t = Cinematique.t - DV;                                           // temps de la scène d'origine (choc à 229)
-        Vec3 face = new Vec3(VX + 0.02, VY + 0.02, VZ + 0.045);               // le visage touche le verre
-        if (fenetre == null && t < 331) {
+        int v = t - V_VITRE;
+        if (t >= V_PILIER && t < V_RELEVE) {
+            PlateauRendu.dedans = t < V_PILIER + 10 && (t & 3) < 2 ? 1.5f : gresillement(SOMBRE);
+        }
+        for (int i = 0; i < COULURES.length; i++) {                           // le sang descend encore après elle
+            CineActeurs.Trace c = COULURES[i];
+            if (c != null && c.p0.y - c.p1.y < 0.16 + 0.05 * ((i * 5) % 4)) {
+                c.p1 = new Vec3(c.p0.x, c.p1.y - 0.0055 - 0.0015 * (i % 3), c.p0.z);
+            }
+        }
+        if (t < V_PILIER) {
+            collee(v);
+            return;
+        }
+        if (t == V_PILIER) {
+            son(CineSons.CHOC_PILIER, 1f, 1f);
+            son(CineSons.DECHIREMENT, 1f, 1f);
+            secousse = 7f;
+            flash = 0.30f;
+            // l'éclaboussure part du cou, autour de la tête ; des lambeaux restent collés
+            impact = CineActeurs.trace("sang_impact", new Vec3(teteX(0) - 0.55, VY - 0.06, VZ + 0.012), new Vec3(teteX(0) + 0.55, VY - 0.06, VZ + 0.012), new Vec3(0, 0.56, 0));
+            impact.alpha = impact.alphaO = 0.62f;
+            for (int i = 0; i < 4; i++) {
+                lambeau(teteX(0) - 0.40 + R.nextFloat() * 0.35, VY - 0.42 + R.nextFloat() * 0.25, 0.03 + R.nextFloat() * 0.04);
+            }
+        }
+        if (fenetre != null) {
+            corpsSansTete();
+        }
+        if (t < V_TOMBE + 7) {
+            teteSeule();
+        } else if (tete != null) {
+            CineActeurs.GOULES.remove(tete);
+            tete = null;
+        }
+    }
+
+    /** Collé à la vitre, il frappe, il hurle ; avant le gros plan, il rampe vers l'avant de la baie. */
+    private static void collee(int v) {
+        float va = k(V_VITRE + 64, V_GROS - 2);
+        Vec3 face = new Vec3(VX + 0.02 + 0.32 * va, VY + 0.02 - 0.04 * va, VZ + 0.045);      // le visage touche le verre
+        boolean neuf = fenetre == null;
+        if (neuf) {
             fenetre = new Goule("ville_3");
             fenetre.place(VX, PL - 0.4, VZ + 0.5, 180f);
-            Gestes.vitre(fenetre, 0, 0);
             fenetre.a("bras_g", -2.4f, 0, 0.10f);
             fenetre.a("bras_d", -2.4f, 0, -0.10f);
-            Gestes.visageA(fenetre, face);
-            mainsVitre(fenetre, 0, 0, 0);
-            fenetre.machoire = 0.35f;
-            fenetre.figer();
             CineActeurs.GOULES.add(fenetre);
             // l'éclaboussure du choc, sous et autour du visage (il reste lisible) ; elle s'épaissit à chaque coup
-            impact = CineActeurs.trace("sang_impact", new Vec3(VX - 0.52, VY - 0.34, VZ + 0.012), new Vec3(VX + 0.62, VY - 0.34, VZ + 0.012),
-                    new Vec3(0, 0.57, 0));
+            impact = CineActeurs.trace("sang_impact", new Vec3(VX - 0.52, VY - 0.34, VZ + 0.012), new Vec3(VX + 0.62, VY - 0.34, VZ + 0.012), new Vec3(0, 0.57, 0));
             impact.alpha = impact.alphaO = 0.30f;
-            if (t <= 230) {
+            if (v <= 1) {
                 son(CineSons.IMPACT_VITRE, 1f, 1f);
                 son(CineSons.GOULE_VITRE_CRI, 1f, 1f);                       // entendu à travers le verre
                 secousse = 9f;
                 flash = 0.12f;
             }
         }
-        if (fenetre == null) {
-            if (coulure != null && t < 400) {                                 // le sang descend encore sur le verre
-                coulure.p1 = new Vec3(coulure.p0.x, VY - 0.05 - 0.50 * kv(334, 400), VZ + 0.009);
-            }
-            return;
+        Gestes.vitre(fenetre, t, 1f);
+        fenetre.machoire = 0.45f + 0.55f * Math.abs(Mth.sin(t * 0.21f));
+        Gestes.visageA(fenetre, face.add(0.02 * Mth.sin(t * 0.31f), 0.02 * Mth.sin(t * 0.7f), 0));
+        // de part et d'autre du visage ; la main qui frappe se décolle puis claque
+        fenetre.bras("g", new Vec3(face.x - 0.48 - 0.07 * va, VY + 0.30 - 0.10 * va, VZ + 0.16 + 0.40 * frappe(v, COUPS_G)));
+        fenetre.bras("d", new Vec3(face.x + 0.48 - 0.06 * va, VY + 0.24, VZ + 0.16 + 0.40 * frappe(v, COUPS_D)));
+        if (neuf) {
+            fenetre.figer();
         }
-        if (t < 318) {                                              // collé à la vitre : il frappe, il hurle
-            Gestes.vitre(fenetre, t, 1f);
-            fenetre.machoire = 0.35f + 0.50f * Math.abs(Mth.sin(t * 0.21f));
-            Gestes.visageA(fenetre, face.add(0.02 * Mth.sin(t * 0.31f), 0.02 * Mth.sin(t * 0.7f), 0));
-            float fg = 0, fd = 0;                                            // la main qui frappe se décolle puis claque
-            for (int f : new int[]{244, 270, 298}) {
-                fg = Math.max(fg, Mth.clamp(1 - Math.abs(t - (f - 3)) / 3f, 0, 1));
-            }
-            for (int f : new int[]{285, 309}) {
-                fd = Math.max(fd, Mth.clamp(1 - Math.abs(t - (f - 3)) / 3f, 0, 1));
-            }
-            mainsVitre(fenetre, 0, fg, fd);
-            for (int f : new int[]{244, 270, 285, 298, 309}) {
-                if (t == f) {
-                    son(CineSons.FRAPPE_VITRE, 0.9f + R.nextFloat() * 0.2f, 1f);
-                    secousse = Math.max(secousse, 4f);
-                    impact.alpha = Math.min(0.60f, impact.alpha + 0.06f);
-                    if (fissures == null && t >= 270) {
-                        // l'étoile part de l'impact des poings (à côté du visage, pas dessus)
-                        fissures = CineActeurs.trace("fissures", new Vec3(VX + 0.02, VY + 0.14, VZ - 0.005),
-                                new Vec3(VX + 0.98, VY + 0.14, VZ - 0.005), new Vec3(0, 0.48, 0));
-                        son(CineSons.VITRE_FISSURE, 1f, 1f);
-                    }
+        for (int f : COUPS) {
+            if (v == f) {
+                son(CineSons.FRAPPE_VITRE, 0.9f + R.nextFloat() * 0.2f, 1f);
+                secousse = Math.max(secousse, 4f);
+                impact.alpha = Math.min(0.55f, impact.alpha + 0.05f);
+                if (fissures == null && v >= 41) {                           // l'étoile part des poings, à côté du visage
+                    fissures = CineActeurs.trace("fissures", new Vec3(VX - 0.72, VY + 0.10, VZ - 0.005), new Vec3(VX + 0.16, VY + 0.10, VZ - 0.005), new Vec3(0, 0.44, 0));
+                    son(CineSons.VITRE_FISSURE, 1f, 1f);
                 }
             }
-            if (t == 252 || t == 292) {
-                son(CineSons.GOULE_VITRE_RALE, 0.95f + R.nextFloat() * 0.1f, 1f);
+        }
+        if (v == 23 || v == 63) {
+            son(CineSons.GOULE_VITRE_RALE, 0.95f + R.nextFloat() * 0.1f, 1f);
+        }
+        if (t == V_GROS) {
+            son(CineSons.GOULE_VITRE_CRI, 1.08f, 1f);
+        }
+    }
+
+    private static float frappe(int v, int[] coups) {
+        float f = 0;
+        for (int c : coups) {
+            f = Math.max(f, Mth.clamp(1 - Math.abs(v - (c - 3)) / 3f, 0, 1));
+        }
+        return f;
+    }
+
+    /** Le corps, tiré vers l'arrière, le cou ouvert à côté de la tête restée collée ; il s'accroche, puis le pilier suivant l'emporte. */
+    private static void corpsSansTete() {
+        int u = t - V_PILIER;
+        if (t < V_ARRACHE) {
+            float a = lisse(u / 13f), tremble = Mth.sin(t * 1.7f);
+            fenetre.cache = Goule.SANS_TETE;
+            fenetre.roulis = 4f + 18f * a + 3f * tremble;
+            fenetre.a("torse", 0.06f, 0.10f * tremble, 0);
+            fenetre.a("jambe_g", -0.5f + 0.5f * Mth.sin(t * 0.9f), 0, -0.05f);
+            fenetre.a("jambe_d", -0.5f - 0.5f * Mth.sin(t * 0.9f), 0, 0.05f);
+            double nx = VX + 0.24 - 0.54 * a, ny = VY - 0.40 - 0.05 * Mth.sin(a * Mth.PI) + 0.015 * tremble;
+            fenetre.amener(fenetre.point("tete"), new Vec3(nx, ny, VZ + 0.25));             // le cou, là où il le faut
+            fenetre.bras("g", new Vec3(VX - 0.45, VY + 0.10 + 0.05 * tremble, VZ + 0.10));
+            fenetre.bras("d", new Vec3(VX + 0.06 - 0.10 * a, VY - 0.02 + 0.10 * Mth.sin(t * 1.1f), VZ + 0.12));
+            if (u < 14) {
+                giclee(nx, ny + 0.05, VZ + 0.25, u < 5 ? 5 : 2);
             }
             return;
         }
-        if (t == 318) {
-            son(CineSons.CHOC_PILIER, 1f, 1f);
-            son(CineSons.RACLEMENT_VITRE, 1f, 1f);
-            secousse = 8f;
-            trainee = CineActeurs.trace("sang_trainee", new Vec3(VX + 0.30, VY - 0.10, VZ + 0.01), new Vec3(VX + 0.30, VY - 0.10, VZ + 0.01),
-                    new Vec3(0, 0.24, 0));
-        }
-        fov = -1;
-        if (t < 331) {                                                       // traîné le long du verre
-            float a = kv(318, 331);
-            double dx = -0.62 * a;
-            Gestes.vitre(fenetre, t, 1.8f);
-            fenetre.roulis = 14f * a;
-            fenetre.machoire = 0.75f + 0.25f * Mth.sin(t * 0.9f);
-            Gestes.visageA(fenetre, face.add(dx, -0.06 * a + 0.015 * Mth.sin(t * 2.3f), 0));
-            mainsVitre(fenetre, dx, 0.2f * a, 0.1f * Mth.sin(t * 1.3f) + 0.1f);
-            if (trainee != null) {
-                trainee.p1 = new Vec3(face.x + dx - 0.06, VY - 0.10 - 0.05 * a, VZ + 0.01);
-            }
-            if (t % 3 == 0) {
-                lambeau(face.x + dx + 0.10, VY - 0.10 + R.nextFloat() * 0.22, 0.03 + R.nextFloat() * 0.04);
-            }
-            return;
-        }
-        if (t == 331) {                                                      // arraché
-            son(CineSons.DECHIREMENT, 1f, 1f);
-            son(CineSons.CHOC_PILIER, 1.25f, 0.8f);
+        if (t == V_ARRACHE) {
+            son(CineSons.CHOC_PILIER, 1.25f, 1f);
             secousse = 9f;
-            for (int i = 0; i < 4; i++) {
-                lambeau(VX - 0.62 + R.nextFloat() * 0.35, VY - 0.25 + R.nextFloat() * 0.35, 0.03 + R.nextFloat() * 0.05);
-            }
-            coulure = CineActeurs.trace("sang_trainee", new Vec3(VX - 0.52, VY + 0.02, VZ + 0.009), new Vec3(VX - 0.52, VY - 0.05, VZ + 0.009),
-                    new Vec3(0.11, 0, 0));
         }
-        float b = (t - 330) / 4f;                                            // en quatre ticks il est loin derrière
+        float b = (t - V_ARRACHE + 1) / 4f;                                  // en quatre ticks il est loin derrière
         fenetre.x -= 0.55 * b * b + 0.25;
         fenetre.z += 0.06 * b;
-        fenetre.roulis = 30f + 30f * b;
+        fenetre.roulis = 22f + 40f * b;
         fenetre.a("bras_g", -2.8f, 0, -0.4f);
         fenetre.a("bras_d", -2.8f, 0, 0.4f);
-        if (t >= 335) {
+        if (t >= V_ARRACHE + 5) {
             CineActeurs.GOULES.remove(fenetre);
             fenetre = null;
         }
+    }
+
+    /** La tête restée sur le verre : elle claque des dents, glisse en basculant, se coince, tombe. */
+    private static void teteSeule() {
+        boolean neuve = tete == null;
+        if (neuve) {
+            tete = new Goule("ville_3");
+            tete.cache = Goule.TETE_SEULE;
+            tete.place(VX, PL - 0.4, VZ + 0.5, 180f);
+            CineActeurs.GOULES.add(tete);
+        }
+        double a = glisse();
+        int u = t - V_PILIER;
+        float choc = u < 8 ? (1 - u / 8f) * Mth.sin(u * 2.4f) : 0f;                         // le verre vibre encore
+        tete.a("tete", 0.02f, 0.10f * choc, (float) (0.10 + 1.22 * a) + 0.10f * choc + 0.012f * Mth.sin(t * 1.3f));
+        // la bouche s'ouvre et se referme, de moins en moins ; un dernier spasme quand elle se coince
+        float vie = 1f - 0.75f * k(V_ARRACHE, V_COINCE), spasme = k(V_COINCE + 2, V_COINCE + 5) * (1 - k(V_COINCE + 8, V_COINCE + 12));
+        tete.machoire = 0.15f + 0.85f * vie * Math.abs(Mth.sin(t * 0.33f)) + 0.9f * spasme;
+        double x = teteX(a) + 0.02 * choc, y = teteY(a), z = VZ + 0.045;
+        if (t >= V_TOMBE) {                                                 // elle bascule en arrière et file sous la vitre
+            double c = (t - V_TOMBE + 1) / 3.0;
+            x -= 0.07 * c * c;
+            y -= 0.10 * c * c;
+            z += 0.10 * c;
+            tete.a("tete", -0.5f * (float) c, 0.4f * (float) c, 1.32f + 0.35f * (float) c);
+        }
+        tete.amener(tete.visage(), new Vec3(x, y, z));
+        if (neuve) {
+            tete.figer();
+        }
+        if (t == V_GLISSE - 6) {
+            son(CineSons.GOULE_VITRE_RALE, 0.72f, 0.6f);
+        }
+        if (t == V_GLISSE) {
+            son(CineSons.RACLEMENT_VITRE, 0.92f, 1f);
+        }
+        if (t == V_COINCE) {
+            son(CineSons.FRAPPE_VITRE, 0.7f, 0.7f);
+            secousse = Math.max(secousse, 2.5f);
+        }
+        if (t == V_TOMBE + 2) {
+            son(CineSons.DECHIREMENT, 1.35f, 0.45f);
+        }
+        if (t < V_GLISSE || t >= V_TOMBE) {
+            return;
+        }
+        // la traînée s'arrête au bord du visage (elle ne le couvre pas) : on la fait partir d'un peu plus haut que lui
+        double q = a - 0.17;
+        if (q > -0.10) {
+            if (CineActeurs.ruban == null) {
+                CineActeurs.ruban = new CineActeurs.Ruban((float) teteX(q), (float) teteY(q), (float) VZ + 0.011f, 0.20f);
+            } else {
+                CineActeurs.ruban.aller(teteX(q), teteY(q));
+            }
+        }
+        int i = (int) Math.floor((q + 0.04) / 0.14);
+        if (i >= 0 && i < COULURES.length && COULURES[i] == null && t < V_COINCE) {
+            double cx = teteX(q) + 0.05 * ((i * 3) % 4 - 1.5) / 1.5, cy = teteY(q) - 0.12;
+            CineActeurs.Trace c = COULURES[i] = CineActeurs.trace("sang_tete", new Vec3(cx, cy, VZ + 0.0105), new Vec3(cx, cy - 0.02, VZ + 0.0105), new Vec3(0.045, 0, 0));
+            c.v0 = 0.60f;                                                    // le filet et sa goutte, dans le bas de l'image
+            c.v1 = 0.78f;
+        }
+        if (t < V_COINCE && t % 9 == 0) {
+            lambeau(teteX(q) + R.nextFloat() * 0.1, teteY(q) - 0.05 + R.nextFloat() * 0.14, 0.02 + R.nextFloat() * 0.025);
+        }
+    }
+
+    /** Le sang qui gicle du cou, emporté par le vent du tunnel. */
+    private static void giclee(double x, double y, double z, int n) {
+        if (!NueeRendu.pret()) {
+            return;
+        }
+        for (int k = 0; k < n; k++) {
+            int i = N.naitre(Nuee.ECLAT, Nuee.I_ECLAT + (int) (N.r() * 8), Nuee.MATIERE, sx + x, sy + y, sz + z, -0.03 - 0.10 * N.r(), 0.05 + 0.09 * N.r(), N.g() * 0.02, 12 + (int) (N.r() * 8), false);
+            float e = 0.030f + 0.045f * N.r();
+            N.taille(i, e, e, 0.1f).vol(i, 0.97f, 0.018f, 0f).couleur(i, k % 2 == 0 ? 0xC4140E : 0x8E0C0A, 1f).fondu(i, 0.01f, 0.9f).tourne(i, N.r() * 6.28f, N.g() * 0.4f);
+        }
+        int i = N.naitre(Nuee.BOUFFEE, Nuee.I_BOUFFEE + (int) (N.r() * 8), Nuee.FUMEE, sx + x, sy + y, sz + z, -0.09, 0.03, 0, 9, false);
+        N.taille(i, 0.10f, 0.34f, 0.2f).couleur(i, 0x9A120E, 0.45f).fondu(i, 1f, 0.4f).tourne(i, N.r() * 6.28f, 0.02f);
     }
 
     /** Un morceau resté collé dehors sur la vitre (planche « lambeaux » : 4 × 2 morceaux tirés au sort). */
@@ -1580,13 +1715,15 @@ public final class Cinematique {
     }
 
     // ---------------------------------------------------------------------------------------------- 3 : la cabine
-    private static final int C_HE = C_DEBUT + 40, C_PIVOT = C_DEBUT + 55, C_CRI = C_DEBUT + 110, T_DEBUT = C_DEBUT + 150;
+    private static final int C_HE = C_DEBUT + 40, C_PIVOT = C_DEBUT + 55, C_NOIR = C_DEBUT + 112, C_CRI = C_DEBUT + 120, T_DEBUT = C_DEBUT + 150;
     /** Le fauteuil pivote d'environ 70 % d'un demi-tour ; la tête rattrape le reste (radians). */
     private static final float ANGLE_FAUTEUIL = -120f, TETE_CHAUFFEUR = 0.12f;
     /** D'où il regarde, dans la cabine (à droite du fauteuil : il voit le pupitre, l'épaule et les mains du conducteur). */
     private static final double CAB_X = T + 8.45, CAB_Z = 0.62;
-    /** Terminus : durée du plan par ses yeux, sans coupure depuis la cabine. */
-    private static final int POV = 75;
+    /** Terminus : durée du plan par ses yeux, sans coupure depuis la cabine ; quand il repousse le conducteur, quand celui-ci revient. */
+    private static final int POV = 78, T_REPOUSSE = T_DEBUT + 22, T_REVIENT = T_DEBUT + 62;
+    /** Le conducteur referme les mâchoires sur lui (ticks depuis C_CRI). */
+    private static final int[] MORSURES = {14, 32, 45};
 
     /** Le conducteur sur son fauteuil pivotant : angle du fauteuil (degrés) ; le corps tourne avec lui autour de l'axe. */
     private static void fauteuil(float angle) {
@@ -1599,7 +1736,7 @@ public final class Cinematique {
 
     private static void cabine(Minecraft mc) {
         if (gresille != null) {
-            gresille.vol(Mth.lerp(k(C_DEBUT, C_DEBUT + 15), 0.3f, 0.08f));
+            gresille.vol(Mth.lerp(k(C_DEBUT, C_DEBUT + 15), 0.3f, t >= C_PIVOT ? 0.35f : 0.08f));
         }
         if (mastication != null) {
             mastication.vol(Mth.lerp(k(C_DEBUT, C_DEBUT + 15), 0.3f, 0.05f));
@@ -1609,58 +1746,112 @@ public final class Cinematique {
         lumiereActeurs = 8;
         CineActeurs.Corps c = perso();
         c.visible = false;
-        // le fauteuil pivote à 65-70 % d'un demi-tour (~120°), lentement ; la tête rattrape le reste en se penchant
+        if (t >= C_CRI) {
+            if (t == C_CRI) {                                       // la lumière revient d'un coup : il est debout, sur lui
+                son(CineSons.HURLEMENT_CHAUFFEUR, 1f, 1f);
+                son(CineSons.CHOC_PILIER, 0.8f, 0.7f);
+                secousse = 8f;
+                flash = 0.35f;
+            }
+            PlateauRendu.dedansTete = gresillement(3.6f);
+            corpsACorps(t - C_CRI);
+            return;
+        }
+        // le fauteuil pivote à 65-70 % d'un demi-tour (~120°), par à-coups de lumière ; la tête rattrape le reste en se penchant
         float piv = lisse(k(C_PIVOT, C_PIVOT + 40));
         fauteuil(ANGLE_FAUTEUIL * piv);
+        int f = t - C_PIVOT;
+        if (f >= 3 && f < 6 || f >= 14 && f < 18 || f >= 27 && f < 34) {     // le courant hésite ; au dernier creux il finit de se tourner
+            creux = 0.80f;
+        }
         if (t == C_PIVOT + 2) {
             son(CineSons.CRAQUEMENT_COU, 0.85f, 0.7f);                    // le grincement du pied du fauteuil
         }
-        if (t == C_PIVOT + 34) {
+        if (t == C_PIVOT + 42) {
             son(CineSons.CRAQUEMENT_COU, 1f, 1f);
         }
-        float tete = lisse(k(C_PIVOT + 30, C_PIVOT + 50));
-        chauffeur.a("tete", 0.12f - 0.14f * tete, TETE_CHAUFFEUR * tete, 0.06f + 0.30f * Mth.sin(tete * Mth.PI) + 0.08f * tete);
+        float tete = lisse(k(C_PIVOT + 36, C_PIVOT + 52));
+        chauffeur.a("tete", 0.12f - 0.14f * tete, TETE_CHAUFFEUR * tete, 0.06f + 0.42f * tete);              // la tête se couche sur l'épaule
+        chauffeur.machoire = 0.10f + 0.45f * k(C_PIVOT + 46, C_NOIR);
         if (t == C_HE) {
             dire(I18n.get("heralisz_utils.cine.he"), 40);
         }
-        Vec3 tt = chauffeur.visage();
-        if (t < C_CRI) {                                           // entré dans la cabine : juste derrière le grand dossier
-            float e = lisse(k(C_DEBUT, C_DEBUT + 24));
-            double x = Mth.lerp(e, T_CAB - 0.5, CAB_X), z = Mth.lerp(e, 0.0, CAB_Z);
-            float vers = lisse(k(C_PIVOT + 8, C_PIVOT + 40));         // le regard suit le fauteuil qui pivote
-            plan(x, YEUX - 0.03 + 0.015 * Mth.sin(t * 0.1f), z, Mth.lerp(vers, T + 10.7, tt.x), Mth.lerp(vers, PL + 1.15, tt.y),
-                    Mth.lerp(vers, -0.55, tt.z), t == C_DEBUT ? 0.6f : 0.12f);
-            if (t == C_PIVOT + 52) {
-                son(CineSons.GOULE_RALE, 0.7f, 1f);
+        if (t == C_PIVOT + 47) {
+            son(CineSons.GOULE_RALE, 0.7f, 1f);
+        }
+        if (t >= C_NOIR) {                                         // le courant saute : seuls les cadrans, à peine ; plus personne ne bouge
+            creux = 0.985f;
+            if (t == C_NOIR) {
+                son(CineSons.VITRE_FISSURE, 0.7f, 0.8f);
             }
-            chauffeur.machoire = 0.10f + 0.35f * k(C_PIVOT + 50, C_CRI);
-            return;
         }
-        // par ses yeux, le regard rivé sur le visage (sans zoom) : la mâchoire qui se décroche, le hurlement ; il recule
+        Vec3 tt = chauffeur.visage();                              // entré dans la cabine : juste derrière le grand dossier
+        float e = lisse(k(C_DEBUT, C_DEBUT + 24));
+        double x = Mth.lerp(e, T_CAB - 0.5, CAB_X), z = Mth.lerp(e, 0.0, CAB_Z);
+        float vers = lisse(k(C_PIVOT + 8, C_PIVOT + 40));             // le regard suit le fauteuil qui pivote
+        plan(x, YEUX - 0.03 + 0.015 * Mth.sin(t * 0.1f), z, Mth.lerp(vers, T + 10.7, tt.x), Mth.lerp(vers, PL + 1.15, tt.y),
+                Mth.lerp(vers, -0.55, tt.z), t == C_DEBUT ? 0.6f : 0.12f);
+    }
+
+    /** Le conducteur debout, tourné vers (cx, cz), le visage en (x, y, z), les bras tendus sur celui qu'il attrape. */
+    private static void debout(Goule g, double x, double y, double z, double cx, double cz, float gueule, float penche, float bras) {
+        g.raz();
+        g.tangage = g.roulis = 0f;
+        g.lacet = (float) (Mth.atan2(-(cx - x), cz - z) * Mth.RAD_TO_DEG);
+        g.a("torse", 0.28f, 0.10f * Mth.sin(t * 0.8f), 0);
+        g.a("tete", -0.28f, 0, penche);
+        g.a("bras_g", -1.42f + bras, 0, -0.12f);
+        g.a("bras_d", -1.40f - bras, 0, 0.12f);
+        g.a("jambe_g", -0.30f, 0, 0);
+        g.a("jambe_d", 0.40f, 0, 0);
+        g.machoire = gueule;
+        Gestes.visageA(g, new Vec3(x, y, z));
+    }
+
+    /** Par ses yeux : le conducteur l'a saisi et le plaque contre la cloison ; il se débat, évite les morsures. w : ticks depuis C_CRI. La
+     *  scène passe de la cabine au terminus sans coupure : tout est compté depuis le train. */
+    private static void corpsACorps(int w) {
+        double xt = PlateauRendu.train;
+        float mord = 0;
+        for (int m : MORSURES) {
+            mord = Math.max(mord, Mth.clamp(1 - Math.abs(w - m) / 4f, 0, 1));
+            if (w == m) {
+                son(CineSons.FRAPPE_VITRE, 0.6f, 0.8f);                    // les dents claquent, la tête cogne la cloison
+                secousse = Math.max(secousse, 5f);
+            }
+        }
+        if (w == 5) {
+            son(CineSons.CHUTE_BANQUETTE, 1.2f, 0.9f);                      // le dos contre la cloison
+            secousse = Math.max(secousse, 5f);
+        }
+        if (w == 12) {
+            son(CineSons.SOUFFLE_PANIQUE, 1f, 1f);
+        }
+        if (w == 37) {
+            son(CineSons.GOULE_RALE, 1.05f, 1f);
+        }
+        float plaque = k(C_CRI, C_CRI + 6);
+        double cx = CAB_X - 0.08 * plaque + 0.03 * Mth.sin(w * 0.7f), cy = YEUX - 0.05 - 0.10 * plaque + 0.04 * Mth.sin(w * 1.1f) - 0.05 * mord,
+                cz = CAB_Z + 0.06 * plaque + 0.05 * Mth.sin(w * 0.47f);
+        double angle = 0.17 * Mth.sin(w * 0.35f), d = (w < 6 ? Mth.lerp(w / 6f, 1.05f, 0.60f) : 0.60) + 0.04 * Mth.sin(w * 0.9f) - 0.16 * mord;
+        double dx = 0.80 * Math.cos(angle) + 0.60 * Math.sin(angle), dz = -0.60 * Math.cos(angle) + 0.80 * Math.sin(angle);
+        float gueule = 1.55f + 0.15f * Mth.sin(w * 1.9f);
+        for (int m : MORSURES) {
+            gueule *= 1f - 0.85f * Mth.clamp(1 - Math.abs(w - m - 2) / 3f, 0, 1);         // elle se referme juste après
+        }
+        double fx = cx + dx * d, fy = cy + 0.02 + 0.03 * Mth.sin(w * 0.8f), fz = cz + dz * d;
+        debout(chauffeur, xt + fx, fy, fz, xt + cx, cz, gueule, 0.16f * Mth.sin(w * 0.6f), 0.12f * Mth.sin(w * 0.9f));
+        if (w == 0) {
+            chauffeur.figer();
+        }
+        roulisCam = plaque * (8f * Mth.sin(w * 0.55f) + 5f * mord);
         fov = -1;
-        if (t == C_CRI) {
-            secousse = 3f;
-        }
-        if (t == C_CRI + 12) {
-            son(CineSons.HURLEMENT_CHAUFFEUR, 1f, 1f);
-            secousse = 7f;
-        }
-        float cri = k(C_CRI + 9, C_CRI + 17);
-        chauffeur.machoire = 0.35f + 0.80f * cri + 0.06f * cri * Mth.sin(t * 2.1f);
-        chauffeur.a("tete", -0.02f - 0.20f * cri + 0.03f * cri * Mth.sin(t * 2.7f), TETE_CHAUFFEUR, 0.14f + 0.05f * cri * Mth.sin(t * 1.9f));
-        chauffeur.a("torse", -0.05f + 0.30f * cri, 0, 0);
-        chauffeur.a("bras_g", Mth.lerp(cri, -0.62f, -1.50f), 0, -0.05f);      // il se jette en avant, les bras tendus
-        chauffeur.a("bras_d", Mth.lerp(cri, -0.62f, -1.35f), 0, 0.05f);
-        double rec = 0.4 * k(C_CRI + 12, T_DEBUT - 10);
-        if (t == C_CRI + 16) {
-            son(CineSons.SOUFFLE_PANIQUE, 1f, 0.9f);
-        }
-        plan(CAB_X - 0.6 * rec, YEUX - 0.05, CAB_Z + 0.35 * rec, tt.x, tt.y, tt.z, 0.3f);
+        plan(xt + cx, cy, cz, xt + fx, fy - 0.04, fz, w == 0 ? 0.9f : 0.75f);
     }
 
     // ---------------------------------------------------------------------------------------------- 4 : le terminus
     /** Déraillement ; éjection ; la grande explosion ; plans qui s'enchaînent autour du choc. */
-    private static final int DERAILLE = CHOC - 42, IMPACT = CHOC - 13, EJECTE = CHOC + 9, GRANDE = CHOC + 52;
+    private static final int DERAILLE = CHOC - 42, IMPACT = CHOC - 19, EJECTE = CHOC + 9, GRANDE = CHOC + 52;
     /** Éclat du feu au bout de la voie (0..1), qui éclaire la grotte, et sa place. */
     private static float feu;
     private static double feuX, feuY, feuZ;
@@ -1699,7 +1890,8 @@ public final class Cinematique {
             if (CineActeurs.corps != null) {
                 CineActeurs.corps.visible = false;
             }
-            fauteuil(ANGLE_FAUTEUIL);
+            PlateauRendu.fauteuil = ANGLE_FAUTEUIL;
+            corpsACorps(t - 1 - C_CRI);
             chauffeur.figer();
         }
         if (t == T_DEBUT + POV) {                                    // de loin : la rame revient au fond du tunnel
@@ -1714,34 +1906,40 @@ public final class Cinematique {
                 roulement.vol(0.45f + 1.0f * pres);
             }
             secousse = Math.max(secousse, 2.5f * pres * pres);
-            if (t == T_DEBUT + 34 || t == T_DEBUT + POV + 26) {
+            if (t == T_REPOUSSE + 7 || t == DERAILLE - 8) {             // son dos sur le bouton ; puis il ne s'arrête plus
                 son(CineSons.KLAXON_PROCHE, 1f, 1f);
             }
         }
         double xt = PlateauRendu.train;
         // déraillement : la motrice saute des rails, laboure le ballast, la rame se tord
-        if (t >= DERAILLE - 26 && t < DERAILLE) {                    // les roues bloquées : des étincelles sous toute la rame
+        if (t >= DERAILLE - 8 && t < DERAILLE) {                     // les roues bloquées : des étincelles sous toute la rame
             etincelles(xt + T + 8, 0.05, 1.0, 0.55, 5, 0.7f);
             etincelles(xt + T - 8, 0.05, -1.0, 0.55, 4, 0.7f);
             etincelles(xt + 7, 0.05, R.nextBoolean() ? 1.0 : -1.0, 0.50, 3, 0.6f);
         }
         if (t >= DERAILLE && t < CHOC) {
-            float a = k(DERAILLE, CHOC);
-            if (t == DERAILLE) {
+            int w = t - DERAILLE;
+            float a = k(DERAILLE, DERAILLE + 30);
+            if (w == 0) {
                 son(CineSons.DERAILLEMENT, 1f, 1f);
             }
+            // elle saute d'un demi-bloc, retombe à côté des rails, se couche en rebondissant
             float[] m = PlateauRendu.rame[2], j = PlateauRendu.rame[1], q = PlateauRendu.rame[0];
-            float sursaut = t < DERAILLE + 6 ? 0.25f * Mth.sin((t - DERAILLE) / 6f * Mth.PI) : 0f;
+            float saute = w < 9 ? 0.55f * Mth.sin(w / 9f * Mth.PI) : 0.12f * Math.abs(Mth.sin((w - 9) * 0.7f)) * (1 - a);
             m[2] = 2.6f * a * a;
-            m[1] = sursaut - 0.45f * a;
-            m[3] = 16f * a * a;
-            m[4] = -13f * a;
-            m[5] = 2f * sursaut;
+            m[1] = saute - 0.45f * a;
+            m[3] = 15f * a * a;
+            m[4] = -19f * a;
+            m[5] = 3f * saute;
             j[2] = 1.0f * a * a;
             j[1] = -0.2f * a;
-            j[3] = -8f * a * a;
-            j[4] = -5f * a;
+            j[3] = -9f * a * a;
+            j[4] = -7f * a;
             q[3] = 4f * a * a;
+            if (w == 9) {                                             // les bogies retombent sur le ballast
+                son(CineSons.CHOC_PILIER, 0.6f, 1f);
+                secousse = 14f;
+            }
             etincelles(xt + T + 9, 0.0, m[2] * 0.9 + 1.1, 0.62, 12, 1.2f);
             etincelles(xt + T + 9, 0.0, m[2] * 0.9 - 1.1, 0.62, 8, 1.1f);
             etincelles(xt + T - 6, 0.0, m[2] * 0.4 - 1.0, 0.55, 6, 0.9f);
@@ -1754,8 +1952,8 @@ public final class Cinematique {
             secousse = Math.max(secousse, 5f + 6f * a);
         }
         if (t == CHOC) {
-            flash = 0.55f;
-            secousse = 18f;
+            flash = 0.95f;
+            secousse = 22f;
             if (roulement != null) {
                 roulement.couper();
             }
@@ -1774,13 +1972,13 @@ public final class Cinematique {
             float[] m = PlateauRendu.rame[2], j = PlateauRendu.rame[1], q = PlateauRendu.rame[0];
             m[0] = -2.5f * c;
             m[2] = 2.6f + 1.2f * c;
-            m[3] = 16f + 22f * c;
-            m[4] = -13f - 60f * c;
+            m[3] = 15f + 23f * c;
+            m[4] = -19f - 58f * c;
             m[5] = 8f * c;
             j[0] = -3.5f * c;
             j[2] = 1.0f - 2.4f * c;
-            j[3] = -8f - 30f * c;
-            j[4] = -5f - 16f * c;
+            j[3] = -9f - 29f * c;
+            j[4] = -7f - 14f * c;
             j[5] = -12f * c;
             q[0] = -4.2f * c;
             q[2] = 1.1f * c;
@@ -1806,7 +2004,7 @@ public final class Cinematique {
         if (t == GRANDE) {                                          // le réservoir de la motrice : la grotte entière s'embrase
             son(CineSons.EXPLOSION, 0.8f, 1f);
             son(CineSons.CRASH, 0.7f, 0.8f);
-            flash = 0.65f;
+            flash = 0.85f;
             secousse = 20f;
             embrasement(P + H - 6, 2.8);
         }
@@ -1817,48 +2015,86 @@ public final class Cinematique {
         feuX = P + H - (t < GRANDE ? 3.5 : 6);
         feuY = t < GRANDE ? 2.0 : 3.6;
         feuZ = t < GRANDE ? -0.5 : 1.2;
-        // le conducteur, toujours tourné vers lui, gronde (placé APRÈS l'avance du train : sinon il a un tick de retard)
-        if (t < T_DEBUT + POV) {
-            fauteuil(ANGLE_FAUTEUIL);
-            chauffeur.machoire = 0.85f + 0.25f * Mth.sin(t * 0.6f);
-            chauffeur.a("tete", -0.10f + 0.05f * Mth.sin(t * 0.23f), TETE_CHAUFFEUR, 0.12f + 0.06f * Mth.sin(t * 0.17f));
-        } else if (t == T_DEBUT + POV) {
+        if (t == T_DEBUT + POV) {
             chauffeur.visible = false;
-            fauteuil(0f);
+            PlateauRendu.fauteuil = 0f;
         }
-        if (t < T_DEBUT + POV) {                                    // par ses yeux, sans coupure : il recule, se décale à
-            PlateauRendu.dedansTete = gresillement(8f);             // droite et se tourne vers le pare-brise ; la grotte, la
-            fov = -1;                                               // voie qui finit sur le heurtoir, droit devant
-            float u = lisse(k(T_DEBUT + 6, T_DEBUT + 38));
-            // il se penche au-dessus du pupitre, contre le pare-brise : la voie se voit par-dessus le bas de la vitre
-            double x = xt + Mth.lerp(u, CAB_X - 0.24, T + 9.85), y = YEUX - 0.06 + 0.32 * u + 0.02 * Mth.sin(t * 0.21f), z = Mth.lerp(u, CAB_Z + 0.14, 0.62);
-            Vec3 tt = chauffeur.visage();
-            double dx = tt.x - x, dz = tt.z - z;
-            float lacetA = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
-            float tangA = (float) -(Mth.atan2(tt.y - y, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG);
-            float lacet = lacetA + Mth.wrapDegrees(-87f - lacetA) * u + 1.2f * Mth.sin(t * 0.13f) + 0.6f * Mth.sin(t * 0.31f);
-            float tang = Mth.lerp(u, tangA, 8.5f) + 0.8f * Mth.sin(t * 0.17f);
-            regard(x, y, z, lacet, tang, 0.3f);
-        } else if (t < DERAILLE) {                                  // au ras du ballast : les phares grossissent dans le tunnel, elle déboule
-            float a = k(T_DEBUT + POV, DERAILLE);
-            plan(P + Mth.lerp(a, 21.5, 23.0), Mth.lerp(a, 0.55, 1.25), Mth.lerp(a, -3.9, -4.6), Math.max(P - 6, Math.min(nez - 2.5, P + 19)), 2.1, 0.1,
-                    t == T_DEBUT + POV ? 1f : 0.3f);
-        } else if (t < IMPACT) {                                    // à côté d'elle, derrière les étais : elle saute, laboure
-            plan(nez + 5.5, 1.35, -7.6, nez - 5.0, 1.5, 1.4, t == DERAILLE ? 1f : 0.55f);
-        } else if (t < EJECTE) {                                    // derrière le heurtoir : elle arrive droit sur nous
-            float a = (t - IMPACT) / (float) (EJECTE - IMPACT);
-            plan(P + H + 5.2, 2.5, -5.4 - 0.5 * a, Math.min(nez, P + H) - 1.5, 1.9, 0.9, t == IMPACT ? 1f : 0.35f);
+        if (t < T_REPOUSSE) {                                       // par ses yeux, sans coupure (placés APRÈS l'avance du train : sinon un tick de retard)
+            PlateauRendu.dedansTete = gresillement(3.6f);
+            corpsACorps(t - C_CRI);
+        } else if (t < T_DEBUT + POV) {
+            finDeVoie();
+        } else if (t < IMPACT) {                                    // au ras du ballast : elle saute des rails, passe à deux blocs au-dessus de nous
+            roulisCam = -4f;
+            secousse = Math.max(secousse, 4f + 9f * (float) Mth.clamp(1 - Math.abs(nez - P - 38) / 16.0, 0, 1));
+            plan(P + 34.0, -0.25, -3.3, nez - 1.5, 1.7, 0.3 + PlateauRendu.rame[2][2], t == DERAILLE ? 1f : 0.6f);
+        } else if (t < EJECTE) {                                    // juste derrière le heurtoir : elle arrive droit sur nous, puis nous rejette
+            float a = k(IMPACT, CHOC), rejet = k(CHOC, CHOC + 6);
+            roulisCam = 5f + 16f * rejet;
+            plan(P + H + 3.0 + 0.7 * rejet, 2.0 + 0.25 * rejet, 0.2 - 0.9 * rejet, Math.min(nez, P + H) - 3.0, 1.9, 0.4 + 1.5 * a, t == IMPACT ? 1f : 0.45f);
         } else if (t < GRANDE - 4) {
-            ejection(mc, P + H);
+            ejection(P + H);
         } else {                                                    // de loin, la grotte entière : le réservoir saute
-            CineActeurs.Corps c = perso();
-            c.x = P + H - 2.6;
-            c.y = -1.52;
-            c.z = -6.2;
+            corpsAuSol(P + H);
             float a = (t - (GRANDE - 4)) / (float) (NOIR - GRANDE + 4);
             plan(P + H - 18.0 - 1.2 * a, 3.1 + 0.4 * a, -9.4, P + H - 7.6, 3.5 + 0.9 * a, 3.4, t == GRANDE - 4 ? 1f : 0.3f);
             noir = Math.max(noir, k(NOIR - 8, NOIR));
         }
+    }
+
+    /** Il le repousse : le conducteur s'écrase à la renverse sur le pupitre, le klaxon se coince. Derrière lui, le pare-brise : la grotte,
+     *  « fin de voie », le heurtoir. Il s'approche, il comprend ; le mort revient sur lui ; la rame saute des rails. */
+    private static void finDeVoie() {
+        double xt = PlateauRendu.train;
+        PlateauRendu.dedansTete = gresillement(t < T_REPOUSSE + 8 ? 2.0f : 5.5f);
+        fov = -1;
+        float vol = Math.min(1f, (t - T_REPOUSSE) / 7f), avance = k(T_REPOUSSE + 10, T_REPOUSSE + 34), revient = k(T_REVIENT, T_REVIENT + 7);
+        double cx = Mth.lerp(avance, CAB_X - 0.05, T + 9.45), cy = Mth.lerp(avance, YEUX - 0.12, YEUX + 0.12) + 0.02 * Mth.sin(t * 0.21f), cz = Mth.lerp(avance, CAB_Z + 0.06, 0.60);
+        if (t == T_REPOUSSE) {
+            son(CineSons.SAUT_ZOMBIE, 0.9f, 0.8f);
+        }
+        if (t == T_REPOUSSE + 6) {
+            son(CineSons.CHOC_PILIER, 0.85f, 1f);
+            secousse = 9f;
+        }
+        if (t == T_REVIENT) {
+            son(CineSons.GOULE_HURLEMENT, 1.15f, 1f);
+        }
+        double fx, fy, fz;
+        if (t < T_REVIENT) {                                        // à la renverse sur le pupitre, il gigote
+            float g = Mth.sin(t * 0.9f);
+            fx = Mth.lerp(vol, CAB_X + 0.42, T + 10.25);
+            fy = Mth.lerp(vol, YEUX - 0.10, PL + 1.55) + 0.12 * Mth.sin(vol * Mth.PI) + 0.015 * g;
+            fz = Mth.lerp(vol, CAB_Z - 0.34, -0.55);
+            debout(chauffeur, xt + fx, fy, fz, xt + cx, cz, 0.7f + 0.5f * Math.abs(Mth.sin(t * 0.4f)), 0, 0);
+            chauffeur.tangage = -28f * vol;
+            chauffeur.a("torse", -0.35f * vol, 0, 0.05f * g);
+            chauffeur.a("tete", 0.32f * vol, 0.12f * g, 0.30f * vol);
+            chauffeur.a("bras_g", -2.5f + 0.25f * g, 0, 0.7f * vol);
+            chauffeur.a("bras_d", -0.7f - 0.3f * g, 0, 0.8f * vol);
+        } else {                                                    // il se jette de nouveau sur lui, par la gauche
+            float mord = Mth.clamp(1 - Math.abs(t - T_REVIENT - 12) / 4f, 0, 1);
+            fx = Mth.lerp(revient, T + 10.25, cx + 0.40 - 0.06 * mord);
+            fy = Mth.lerp(revient, PL + 1.55, cy - 0.01 + 0.03 * Mth.sin(t * 0.9f));
+            fz = Mth.lerp(revient, -0.55, cz - 0.42 + 0.08 * mord);
+            debout(chauffeur, xt + fx, fy, fz, xt + cx, cz, 1.6f - 0.9f * mord, 0.18f * revient, 0.10f * Mth.sin(t * 0.9f));
+        }
+        Gestes.visageA(chauffeur, new Vec3(xt + fx, fy, fz));       // après la pose : le visage reste où on le veut
+        // le regard : lui, puis la voie qui finit
+        float voie = k(T_REPOUSSE + 12, T_REPOUSSE + 30);
+        double tx = Mth.lerp(voie, Mth.lerp(vol, CAB_X + 0.42, T + 10.6), T + 13.0), ty = Mth.lerp(voie, Mth.lerp(vol, YEUX - 0.14, PL + 1.5), PL + 1.38), tz = Mth.lerp(voie, Mth.lerp(vol, CAB_Z - 0.34, -0.30), 0.03 - 0.12 * revient);
+        roulisCam = 6f * (1 - vol) + 7f * revient * Mth.sin(t * 0.7f);
+        if (t >= T_DEBUT + POV - 4) {                               // le plancher se dérobe
+            int w = t - (T_DEBUT + POV - 4);
+            if (w == 0) {
+                secousse = 11f;
+                son(CineSons.CHOC_PILIER, 0.7f, 1f);
+            }
+            cy += 0.10 * w;
+            roulisCam = -6f * w;
+            creux = (w & 1) == 1 ? 0.85f : 0f;
+        }
+        plan(xt + cx, cy, cz, xt + tx, ty, tz, t < T_REPOUSSE + 8 ? 0.5f : 0.35f);
     }
 
     /** Le réservoir de la motrice saute ({@link CineFeux#embrasement}). */
@@ -1886,42 +2122,53 @@ public final class Cinematique {
         }
     }
 
-    /** Vu de dehors : il est projeté par le pare-brise, tournoie au-dessus du ballast, retombe à plat. */
-    private static void ejection(Minecraft mc, double xMur) {
+    /** Par ses yeux : projeté par le pare-brise, il voit la rame se tordre en tournoyant ; il retombe sur le flanc dans les cailloux, perd
+     *  connaissance un instant, rouvre les yeux sur l'épave qui prend feu. */
+    private static void ejection(double xMur) {
+        perso().visible = false;
+        int u = t - EJECTE;
+        if (u == 0) {
+            son(CineSons.EJECTION, 1f, 1f);
+        }
+        float a = Math.min(1f, u / 18f), tour = 1f - (1f - a) * (1f - a);
+        double x = Mth.lerp(a, xMur - 3.6, xMur - 2.6), y = Mth.lerp(a, 2.3, -0.25) + 1.6 * Mth.sin(a * Mth.PI), z = Mth.lerp(a, -0.6, -6.2);
+        roulisCam = 24f - 360f * (1f - tour);                       // un tour complet, fini avant la chute
+        if (a < 1f) {                                               // des éclats de verre brillent autour de lui
+            etincelles(x - 0.8, y + 0.2, z + 0.8, 0.03, 2, 0.5f);
+            particule(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), x - 0.6, y + 0.3, z + 0.6,
+                    (R.nextFloat() - 0.5) * 0.3, R.nextFloat() * 0.2, (R.nextFloat() - 0.5) * 0.3);
+        } else if (u == 18) {
+            son(CineSons.CHUTE_BANQUETTE, 0.7f, 1f);
+            secousse = 16f;
+            bouffee(x - 0.9, -0.5, z + 0.9, 0, 0.04, 0, 0x8A7A64, 0.45f, 1.6f, 30);
+        }
+        if (u == 24) {
+            son(CineSons.ACOUPHENE, 1f, 0.35f);
+        }
+        paupieres(EJECTE + 19);
+        plan(x, y, z, xMur - 9.0, 1.7, 1.2, u == 0 ? 1f : 0.9f);
+    }
+
+    /** Vu de loin : son corps étendu sur le dos dans les cailloux. */
+    private static void corpsAuSol(double xMur) {
         CineActeurs.Corps c = perso();
-        c.tete = true;
-        c.visible = true;
-        c.bras = true;
         c.lumiere = 11;
         c.pivot = 0.95f;
-        if (t == EJECTE) {
-            son(CineSons.EJECTION, 1f, 1f);
+        c.x = xMur - 2.6;
+        c.y = -1.52;
+        c.z = -6.2;
+        c.lacet = -10f;
+        c.tangage = -270f;
+        c.roulis = 0f;
+        c.a("corps", 0, 0, 0);
+        c.a("tete", 0, 0.3f, 0);
+        c.a("bras_g", -0.15f, 0, -1.25f);
+        c.a("bras_d", 0.05f, 0, 0.85f);
+        c.a("jambe_g", -0.05f, 0, -0.16f);
+        c.a("jambe_d", 0.02f, 0, 0.24f);
+        if (t == GRANDE - 4) {
             c.tick();
         }
-        float a = Math.min(1f, (t - EJECTE) / 18f), tour = lisse(Math.min(1f, a / 0.8f)), repos = lisse(k(EJECTE + 8, EJECTE + 18));
-        c.x = Mth.lerp(a, xMur - 7.5, xMur - 2.6);
-        c.z = Mth.lerp(a, 1.0, -6.2);
-        // il retombe à plat sur le dos (sol -0,72), rebondit à peine et ne bouge plus : une seconde avant la grande explosion
-        c.y = Mth.lerp(a, 2.4, -1.52) + 2.2 * Mth.sin(a * Mth.PI) + 0.14 * Mth.sin(Mth.PI * k(EJECTE + 18, EJECTE + 24));
-        c.lacet = -60f + 50f * a;
-        c.tangage = -30f - 240f * tour;                             // le tour est fini avant la chute : jamais la tête la première
-        c.roulis = 25f * Mth.sin(a * Mth.PI * 2f) * (1f - repos);
-        c.a("corps", 0, 0, 0);
-        c.a("bras_g", Mth.lerp(repos, -2.6f + 1.2f * Mth.sin(a * 7f), -0.15f), 0, Mth.lerp(repos, -0.9f, -1.25f));
-        c.a("bras_d", Mth.lerp(repos, -2.2f - 1.0f * Mth.sin(a * 6f), 0.05f), 0, Mth.lerp(repos, 1.0f, 0.85f));
-        c.a("jambe_g", Mth.lerp(repos, -0.8f + 0.6f * Mth.sin(a * 5f), -0.05f), 0, Mth.lerp(repos, -0.3f, -0.16f));
-        c.a("jambe_d", Mth.lerp(repos, 0.4f - 0.6f * Mth.sin(a * 5f), 0.02f), 0, Mth.lerp(repos, 0.3f, 0.24f));
-        c.a("tete", 0.5f * Mth.sin(a * 4f) * (1f - repos), 0.4f * (1f - repos), 0);
-        if (a < 1f) {                                               // des éclats de verre brillent autour de lui
-            etincelles(c.x, c.y + 0.6, c.z, 0.03, 2, 0.5f);
-            particule(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), c.x, c.y + 0.5, c.z,
-                    (R.nextFloat() - 0.5) * 0.3, R.nextFloat() * 0.2, (R.nextFloat() - 0.5) * 0.3);
-        } else if (t == EJECTE + 18) {
-            son(CineSons.CHUTE_BANQUETTE, 0.7f, 0.8f);
-            bouffee(c.x, -0.5, c.z, 0, 0.04, 0, 0x8A7A64, 0.5f, 2.4f, 40);
-        }
-        float r = lisse(a);                                         // la caméra se rapproche : il finit à 2,5 blocs
-        plan(xMur - 2.4 - 1.0 * r, Mth.lerp(r, 1.3, -0.05), Mth.lerp(r, -9.8, -8.6), c.x, c.y + 0.9, c.z, t == EJECTE ? 1f : 0.35f);
     }
 
     // ---------------------------------------------------------------------------------------------- 9 : le réveil
@@ -2098,7 +2345,7 @@ public final class Cinematique {
             CineLumiere.brume(0.012f, 0.011f, 0.012f, 0.012f);
             CineLumiere.brumeBasse(0f, 1f, 0f, 4f);
             boolean cabine = t >= C_DEBUT;
-            CineLumiere.image(t >= V_DEHORS && t < V_DEDANS ? 1.55f : cabine ? 1.30f : 1.18f, 1f);
+            CineLumiere.image((t >= V_DEHORS && t < V_DEDANS ? 1.55f : cabine ? 1.30f : 1.18f) * (1f - creux), 1f);
             CineLumiere.lampe(T + NEZ + 5, 1.7, 0, 28f, 1f, 0.92f, 0.72f, 10f, 1.2f);
             CineLumiere.cuites();
             double x = cam == null ? 0 : cam.getX() - sx;
@@ -2113,9 +2360,13 @@ public final class Cinematique {
                 }
             }
             interieur(0.0, x);
-            if (fenetre != null) {                                  // le mort de la vitre, éclairé en plein par la voiture : bien là, derrière le verre
+            if (t >= V_VITRE && t < V_GROS) {                       // le mort de la vitre, éclairé en plein par la voiture : bien là, derrière le verre
                 CineLumiere.lampe(VX - 0.3, PL + 1.9, 1.35, 3.6f, 1f, 0.86f, 0.64f, 2.6f, 0.35f);
+            } else if (t >= V_GROS && t < V_RELEVE + 90) {          // gros plan : une lampe courte qui suit la tête (les reflets de la vitre restent sombres), puis sa traînée
+                double a = t < V_TOMBE ? glisse() : Mth.lerp(k(V_TOMBE, V_LARGE), 1.0, 0.45);
+                CineLumiere.lampe(teteX(a) + 0.05, teteY(a) + 0.08, 1.58, t < V_LARGE ? 1.25f : 1.6f, 1f, 0.88f, 0.70f, 2.9f, 0.35f);
             }
+            secours();
             return;
         }
         // le terminus
@@ -2125,12 +2376,12 @@ public final class Cinematique {
         CineLumiere.contreJour(0.4f, 0.6f, 0.4f, 1f, 0.10f, 0.12f, 0.17f);
         CineLumiere.brume(0.060f + 0.10f * feu, 0.052f + 0.045f * feu, 0.046f + 0.012f * feu, 0.006f + 0.002f * Math.min(1f, feu));
         CineLumiere.brumeBasse(-0.4f, 1.5f, 0.008f, 8f);
-        CineLumiere.image(t < T_DEBUT + POV ? 1.28f : 1.45f, 1.04f);
+        CineLumiere.image((t < T_DEBUT + POV ? 1.28f : 1.45f) * (1f - creux), 1.04f);
         double nez = xt + T + NEZ;
         if (PlateauRendu.phares > 0.02f) {
             CineLumiere.lampe(nez + 5, 1.6, PlateauRendu.rame[2][2], 30f, 1f, 0.90f, 0.70f, 16f * PlateauRendu.phares, 1.2f);
         }
-        if (t >= DERAILLE - 26 && t < CHOC) {                        // la lueur des étincelles sous la caisse
+        if (t >= DERAILLE && t < CHOC) {                        // la lueur des étincelles sous la caisse
             float e = 0.6f + 0.4f * Mth.sin(t * 2.9f);
             CineLumiere.lampe(xt + T + 9, 0.1, PlateauRendu.rame[2][2] - 1.3, 9f, 1f, 0.62f, 0.28f, 7f * e, 0.4f);
         }
@@ -2151,7 +2402,17 @@ public final class Cinematique {
         }
         if (t < T_DEBUT + POV) {
             interieur(xt, cam == null ? 0 : cam.getX() - sx);
+            secours();
         }
+    }
+
+    /** La lampe de secours de la cabine, rouge, au-dessus de lui : elle éclaire de face le conducteur qui l'attaque. */
+    private static void secours() {
+        if (t < C_CRI || t >= T_DEBUT + POV || cam == null) {
+            return;
+        }
+        float f = (t >= T_REPOUSSE && t < T_REVIENT ? 1.5f : 2.3f) * (0.82f + 0.18f * Mth.sin(t * 0.55f));
+        CineLumiere.lampe(cam.getX() - sx - 0.05, cam.getY() + OEIL - sy + 0.35, cam.getZ() - sz + 0.05, 2.4f, 1f, 0.36f, 0.20f, f, 0.35f);
     }
 
     /** Lampes de l'intérieur qui éclairent les acteurs : plafonniers les plus proches, veilleuse ambrée (elle ne tremble pas : quand le
@@ -2296,7 +2557,7 @@ public final class Cinematique {
     @SubscribeEvent
     public static void angles(ViewportEvent.ComputeCameraAngles e) {
         if (actif) {
-            float r = roulisCam;
+            float r = Mth.lerp((float) e.getPartialTick(), roulisAvant, roulisCam);
             if (secousse > 0.5f) {                                  // roulis du tremblement : lisse, pas un tirage par image
                 float u = t + (float) e.getPartialTick();
                 r += Mth.sin(u * 1.17f) * Mth.sin(u * 0.43f + 1f) * secousse * 0.3f;

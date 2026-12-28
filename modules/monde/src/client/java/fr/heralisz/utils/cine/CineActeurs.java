@@ -27,13 +27,14 @@ import org.joml.Matrix4f;
  * Les acteurs de la cinématique, dessinés par le mod sur le plateau (TrainClient les appelle avec la rame) : les morts
  * (Goule), le corps du joueur (son skin, sur le modèle du joueur : ses jambes et ses mains qu'il voit en tombant, puis
  * tout son corps éjecté du train) et les décors posés sur les vitres et le plancher (Trace : éclaboussure du choc,
- * traînée de sang qui s'allonge, fissures, lambeaux restés collés, mares). Rien n'existe hors de la cinématique.
+ * coulures, fissures, lambeaux restés collés ; Ruban : la traînée de la tête arrachée). Rien n'existe hors de la cinématique.
  */
 @OnlyIn(Dist.CLIENT)
 public final class CineActeurs {
     static final List<Goule> GOULES = new ArrayList<>();
     static final List<Trace> TRACES = new ArrayList<>();
     static Corps corps;
+    static Ruban ruban;
 
     private CineActeurs() {}
 
@@ -44,6 +45,7 @@ public final class CineActeurs {
     static void vider() {
         GOULES.clear();
         TRACES.clear();
+        ruban = null;
         corps = null;
     }
 
@@ -55,6 +57,10 @@ public final class CineActeurs {
         for (Trace t : TRACES) {
             t.tick();
         }
+        if (ruban != null) {
+            ruban.xo = ruban.x;
+            ruban.yo = ruban.y;
+        }
         if (corps != null) {
             corps.tick();
         }
@@ -62,7 +68,7 @@ public final class CineActeurs {
 
     // ---------------------------------------------------------------------------------------------- traces
     /** Un décor plat : de p0 à p1 (le long de la largeur de l'image), demi-hauteur dv ; zone (u0, v0, u1, v1) de la texture ;
-     *  opacité ; p1 peut avancer (la traînée qui s'allonge derrière le visage) : interpolé à l'image. */
+     *  opacité ; p1 peut avancer (la coulure qui descend) : interpolé à l'image. */
     static final class Trace {
         final ResourceLocation tex;
         Vec3 p0, p1, p1o, dv;
@@ -90,6 +96,81 @@ public final class CineActeurs {
         TRACES.add(t);
         return t;
     }
+
+    /** La traînée de sang de la tête qui glisse : une bande qui suit son chemin sur la vitre (z constant), points gardés tous les quatre
+     *  centièmes de bloc, bout vivant (x, y) interpolé à l'image. Tout est réservé d'avance : rien d'alloué à l'image. */
+    static final class Ruban {
+        private static final int MAX = 40;
+        private final float[] px = new float[MAX], py = new float[MAX], chemin = new float[MAX];
+        private int n;
+        final float z, demi;
+        float x, y, xo, yo;
+
+        Ruban(float x, float y, float z, float demi) {
+            this.x = xo = px[0] = x;
+            this.y = yo = py[0] = y;
+            this.z = z;
+            this.demi = demi;
+            n = 1;
+        }
+
+        /** Le bout avance (une fois par tick). */
+        void aller(double nx, double ny) {
+            x = (float) nx;
+            y = (float) ny;
+            float dx = x - px[n - 1], dy = y - py[n - 1];
+            if (n < MAX - 1 && dx * dx + dy * dy > 0.0016f) {
+                chemin[n] = chemin[n - 1] + Mth.sqrt(dx * dx + dy * dy);
+                px[n] = x;
+                py[n++] = y;
+            }
+        }
+
+        private float ax(int i, float bx) {
+            return i < 0 ? px[0] : i >= n ? bx : px[i];
+        }
+
+        private float ay(int i, float by) {
+            return i < 0 ? py[0] : i >= n ? by : py[i];
+        }
+
+        /** Les faces (une par point) : largeur qui naît sur les premiers centimètres, sang qui s'amincit sur les derniers, image « sang_tete » étirée sur 1,1 bloc. */
+        private boolean faces(com.mojang.blaze3d.vertex.BufferBuilder b, double ox, double oy, double oz, float p) {
+            float bx = Mth.lerp(p, xo, x), by = Mth.lerp(p, yo, y), d = 0, gx = 0, gy = 0, hx = 0, hy = 0, u = 0, au = 0;
+            float longueur = chemin[n - 1] + Mth.sqrt((bx - px[n - 1]) * (bx - px[n - 1]) + (by - py[n - 1]) * (by - py[n - 1]));
+            boolean rien = true;
+            for (int i = 0; i <= n; i++) {
+                float cx = ax(i, bx), cy = ay(i, by), tx = ax(i + 1, bx) - ax(i - 1, bx), ty = ay(i + 1, by) - ay(i - 1, by), l = Mth.sqrt(tx * tx + ty * ty);
+                if (l < 1e-5f) {
+                    continue;
+                }
+                float px0 = i == 0 ? cx : ax(i - 1, bx), py0 = i == 0 ? cy : ay(i - 1, by);
+                d += Mth.sqrt((cx - px0) * (cx - px0) + (cy - py0) * (cy - py0));
+                float w = demi * Math.min(1f, 0.45f + d * 4f), wx = -ty / l * w, wy = tx / l * w, v = d / 1.1f, av = Mth.clamp((longueur - d) / 0.12f, 0f, 1f);
+                if (i > 0) {
+                    point(b, gx, gy, u, 0.5f, au, ox, oy, oz);
+                    point(b, cx - wx, cy - wy, v, 0.5f, av, ox, oy, oz);
+                    point(b, cx + wx, cy + wy, v, 0f, av, ox, oy, oz);
+                    point(b, hx, hy, u, 0f, au, ox, oy, oz);
+                    rien = false;
+                }
+                gx = cx - wx;
+                gy = cy - wy;
+                hx = cx + wx;
+                hy = cy + wy;
+                u = v;
+                au = av;
+            }
+            return !rien;
+        }
+
+        private void point(com.mojang.blaze3d.vertex.BufferBuilder b, float x, float y, float u, float v, float a, double ox, double oy, double oz) {
+            b.vertex((float) (x + ox), (float) (y + oy), (float) (z + oz)).uv(u, v).color(1f, 1f, 1f, a).normal(0f, 0f, 1f).endVertex();
+        }
+    }
+
+    private static final ResourceLocation SANG_TETE = tex("sang_tete");
+    private static final Matrix4f SUR_PLACE = new Matrix4f();
 
     // ---------------------------------------------------------------------------------------------- corps du joueur
     /** Le corps du joueur (repère du plateau) : position des pieds… ou de n'importe quel point, orientation, angles des
@@ -301,7 +382,7 @@ public final class CineActeurs {
         if (Cinematique.actif() && !GOULES.isEmpty()) {
             lueurs(ps, cam);
         }
-        if (!Cinematique.actif() || TRACES.isEmpty() || !CineLumiere.pret()) {
+        if (!Cinematique.actif() || TRACES.isEmpty() && ruban == null || !CineLumiere.pret()) {
             return;
         }
         var sh = CineLumiere.decorPret();
@@ -312,7 +393,7 @@ public final class CineActeurs {
         com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
         com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
         com.mojang.blaze3d.systems.RenderSystem.disableCull();
-        sh.safeGetUniform("Place").set(new Matrix4f());
+        sh.safeGetUniform("Place").set(SUR_PLACE);
         sh.safeGetUniform("Eclat").set(0.10f, 1f, 1f, 0f);
         sh.safeGetUniform("Regle").set(8f, 1f, 0f, 0f);
         for (Trace t : TRACES) {
@@ -320,21 +401,37 @@ public final class CineActeurs {
             if (a <= 0.01f) {
                 continue;
             }
-            Vec3 p1 = t.p1o.lerp(t.p1, p);
-            if (p1.distanceToSqr(t.p0) < 1e-6) {
+            float x1 = (float) Mth.lerp(p, t.p1o.x, t.p1.x), y1 = (float) Mth.lerp(p, t.p1o.y, t.p1.y), z1 = (float) Mth.lerp(p, t.p1o.z, t.p1.z);
+            float x0 = (float) t.p0.x, y0 = (float) t.p0.y, z0 = (float) t.p0.z;
+            if ((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0) < 1e-6f) {
                 continue;
             }
             fr.heralisz.utils.train.ModeleTrain.lier(t.tex);
             var b = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
             b.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-            sommet(b, t.p0, t.dv, -1, ox, oy, oz, t.u0, t.v1, a);
-            sommet(b, p1, t.dv, -1, ox, oy, oz, t.u1, t.v1, a);
-            sommet(b, p1, t.dv, 1, ox, oy, oz, t.u1, t.v0, a);
-            sommet(b, t.p0, t.dv, 1, ox, oy, oz, t.u0, t.v0, a);
+            sommet(b, x0, y0, z0, t.dv, -1, ox, oy, oz, t.u0, t.v1, a);
+            sommet(b, x1, y1, z1, t.dv, -1, ox, oy, oz, t.u1, t.v1, a);
+            sommet(b, x1, y1, z1, t.dv, 1, ox, oy, oz, t.u1, t.v0, a);
+            sommet(b, x0, y0, z0, t.dv, 1, ox, oy, oz, t.u0, t.v0, a);
             com.mojang.blaze3d.vertex.VertexBuffer v = tampon();
             v.bind();
             v.upload(b.end());
             v.drawWithShader(ps.last().pose(), proj, sh);
+        }
+        if (ruban != null) {                                                  // par-dessus les gouttes et les coulures
+            fr.heralisz.utils.train.ModeleTrain.lier(SANG_TETE);
+            var b = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
+            b.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
+            boolean plein = ruban.faces(b, ox, oy, oz, p);
+            var r = b.end();
+            if (plein) {
+                com.mojang.blaze3d.vertex.VertexBuffer v = tampon();
+                v.bind();
+                v.upload(r);
+                v.drawWithShader(ps.last().pose(), proj, sh);
+            } else {
+                r.release();
+            }
         }
         com.mojang.blaze3d.vertex.VertexBuffer.unbind();
         com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
@@ -351,8 +448,8 @@ public final class CineActeurs {
         return tampon;
     }
 
-    private static void sommet(com.mojang.blaze3d.vertex.BufferBuilder b, Vec3 c, Vec3 dv, int s, double ox, double oy, double oz, float u, float v, float a) {
-        b.vertex((float) (c.x + s * dv.x + ox), (float) (c.y + s * dv.y + oy), (float) (c.z + s * dv.z + oz)).uv(u, v).color(1f, 1f, 1f, a).normal(0f, 0f, 1f)
+    private static void sommet(com.mojang.blaze3d.vertex.BufferBuilder b, float x, float y, float z, Vec3 dv, int s, double ox, double oy, double oz, float u, float v, float a) {
+        b.vertex((float) (x + s * dv.x + ox), (float) (y + s * dv.y + oy), (float) (z + s * dv.z + oz)).uv(u, v).color(1f, 1f, 1f, a).normal(0f, 0f, 1f)
                 .endVertex();
     }
 }

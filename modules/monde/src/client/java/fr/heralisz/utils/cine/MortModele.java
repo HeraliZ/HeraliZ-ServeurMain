@@ -31,7 +31,10 @@ final class MortModele {
             {TORSE, -4, 12, -2, 8, 12, 4, 16, 32, 0.25f}, {BRAS_D, -8, 12, -2, 4, 12, 4, 40, 16, 0}, {BRAS_D, -8, 12, -2, 4, 12, 4, 40, 32, 0.25f},
             {BRAS_G, 4, 12, -2, 4, 12, 4, 32, 48, 0}, {BRAS_G, 4, 12, -2, 4, 12, 4, 48, 48, 0.25f}, {JAMBE_D, -4, 0, -2, 4, 12, 4, 0, 16, 0},
             {JAMBE_D, -4, 0, -2, 4, 12, 4, 0, 32, 0.25f}, {JAMBE_G, 0, 0, -2, 4, 12, 4, 16, 48, 0}, {JAMBE_G, 0, 0, -2, 4, 12, 4, 0, 48, 0.25f}};
-    private static VertexBuffer corps, machoire;
+    /** Le cou tranché (mêmes chiffres, image « chair » : chair en haut, os en bas) : sous la tête, puis sur les épaules. */
+    private static final float[][] COU = {{TETE, -2.3f, 22.6f, -2.3f, 4.6f, 1.6f, 4.6f, 0, 0, 0}, {TETE, -2f, 21.6f, 0.2f, 1.2f, 1.2f, 1.2f, 20, 0, 0},
+            {TETE, -0.8f, 20.8f, -0.8f, 1.6f, 2f, 1.6f, 0, 16, 0}, {TORSE, -2.6f, 23.9f, -1.9f, 5.2f, 0.8f, 3.8f, 0, 0, 0}, {TORSE, -0.8f, 24.5f, -0.8f, 1.6f, 1.1f, 1.6f, 8, 16, 0}};
+    private static VertexBuffer corps, machoire, cou;
     private static final Map<String, ResourceLocation> IMAGES = new HashMap<>();
 
     private MortModele() {}
@@ -62,6 +65,18 @@ final class MortModele {
         return machoire;
     }
 
+    static VertexBuffer cou() {
+        if (cou == null) {
+            BufferBuilder b = new BufferBuilder(COU.length * 24 * 40);
+            b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
+            for (float[] p : COU) {
+                pave(b, (int) p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], 32f);
+            }
+            cou = envoyer(b);
+        }
+        return cou;
+    }
+
     private static VertexBuffer envoyer(BufferBuilder b) {
         VertexBuffer v = new VertexBuffer(VertexBuffer.Usage.STATIC);
         v.bind();
@@ -70,7 +85,7 @@ final class MortModele {
         return v;
     }
 
-    /** Fin de la cinématique : les deux tampons rendus (les images sont celles des zombies de l'île : on n'y touche pas). */
+    /** Fin de la cinématique : les tampons rendus (les images sont celles des zombies de l'île : on n'y touche pas). */
     static void vider() {
         if (corps != null) {
             corps.close();
@@ -78,7 +93,10 @@ final class MortModele {
         if (machoire != null) {
             machoire.close();
         }
-        corps = machoire = null;
+        if (cou != null) {
+            cou.close();
+        }
+        corps = machoire = cou = null;
     }
 
     /** Un pavé découpé comme ceux de Minecraft : coin bas (x, y, z), taille, coin de son image, gonflement (calques), côté de l'image. */
