@@ -192,7 +192,7 @@ def t5_kit_decontamination(o):
 
 
 # ------------------------------------------------------------------------------------------------ cantine bleue
-@meuble("t5_cantine_onu", (1, 1, 1), matiere="metal")
+@ouvrable("t5_cantine_onu", (1, 1, 1), matiere="metal")
 def t5_cantine_onu(o):
     """Cantine de la mission de secours : tôle bleue à nervures, coins d'acier, cadenas orange, étiquettes ; béret posé dessus."""
     ac = "#a9adae"
@@ -202,15 +202,16 @@ def t5_cantine_onu(o):
         bleu_o(T, 1); T.mettre(np.abs(T.t - 1.25) - 0.08, "#2b445a", 0.9, haut=-0.2); [T.mettre(np.abs(T.t - T.h_ * q) - 0.2, "#5a86aa", 0.8, haut=0.25, rond=0.15) for q in (0.46, 0.86)]; T.texte("0427", T.w * 0.27, T.h_ * 0.665, 1.45, "#e0e2dc", force=0.95); coins(T)
         for x in (3.0, T.w - 3.0): T.mettre(T.rect(x - 0.6, 0.3, x + 0.6, 2.4, 0.1), ac, 1, haut=0.3, rond=0.12); T.mettre(T.rect(x - 0.3, 1.3, x + 0.3, 2.1), "#5d6163", 0.9)
         T.mettre(T.rect(T.w - 6.0, T.h_ * 0.50, T.w - 2.4, T.h_ * 0.86, 0.05), "#ddd8c6", 1, haut=0.05); T.mettre(T.rect(T.w - 6.0, T.h_ * 0.50, T.w - 2.4, T.h_ * 0.60), "#c9772c", 1); lignes(T, T.w - 5.7, T.h_ * 0.65, T.w - 2.7, T.h_ * 0.82, 0.42, ENCRE, 0.85, 3, 0.15, 0)
-    f = (cote, {"D": 4}); o.boite((1.0, 0.5, 0.8), (15.0, 6.0, 8.6), None, "", a=(dv, {"D": 5.4}), g=f, d=f, h=(lambda T: (bleu_o(T, 2), [T.mettre(np.abs(T.s - T.w * q) - 0.3, "#5a86aa", 0.8, haut=0.25, rond=0.15) for q in (0.2, 0.5, 0.8)], coins(T), poussiere(T, 0.22, 8111)), {"D": 4})); bo = fil_bois("#8a7450", "#5c4a30", 8112, 0.6)
+    f = (cote, {"D": 4}); B_ = o.boite((1.0, 0.5, 0.8), (15.0, 6.0, 8.6), None, "", a=(dv, {"D": 5.4}), g=f, d=f, h=(lambda T: (bleu_o(T, 2), [T.mettre(np.abs(T.s - T.w * q) - 0.3, "#5a86aa", 0.8, haut=0.25, rond=0.15) for q in (0.2, 0.5, 0.8)], coins(T), poussiere(T, 0.22, 8111)), {"D": 4})); bo = fil_bois("#8a7450", "#5c4a30", 8112, 0.6)
+    couvercle_leve(o, B_["h"], 1.0, 15.0, 0.8, 8.6, 6.0, lambda T: bleu_o(T, 1), -64, 3.4, g=8116); a_soi(o, B_["a"])
     for x in (3.0, 11.8): o.boite((x, 0, 0.9), (x + 1.4, 0.5, 8.7), bo, "agd", D=3, cle="cale")
-    with o.place(8.0, 3.0, 8.75, rz=-5): o.boite((-0.75, -0.6, 0), (0.75, 0.9, 0.55), avec(peinture, "#c9672c", 8113, 0.2, 0.1), "agdhb", D=5, a=(lambda T: (peinture(T, "#c9672c", 8113, 0.2, 0.1), T.mettre(T.disque(T.w / 2, T.h_ * 0.55, 0.26), "#17191a", 1)), {"D": 6})); ajouree(o.plan([(-0.6, 2.0, 0.25), (0.6, 2.0, 0.25), (0.6, 0.8, 0.25), (-0.6, 0.8, 0.25)], lambda T: (vide(T), decoupe(T, uni("#c9cdcd"), np.abs(T.rect(0.2, 0.2, T.w - 0.2, T.h_ + 1, 0.4)) - 0.14)), D=6, double=True, ao=0.1))
+    with o.si_ferme(), o.place(8.0, 3.0, 8.75, rz=-5): o.boite((-0.75, -0.6, 0), (0.75, 0.9, 0.55), avec(peinture, "#c9672c", 8113, 0.2, 0.1), "agdhb", D=5, a=(lambda T: (peinture(T, "#c9672c", 8113, 0.2, 0.1), T.mettre(T.disque(T.w / 2, T.h_ * 0.55, 0.26), "#17191a", 1)), {"D": 6})); ajouree(o.plan([(-0.6, 2.0, 0.25), (0.6, 2.0, 0.25), (0.6, 0.8, 0.25), (-0.6, 0.8, 0.25)], lambda T: (vide(T), decoupe(T, uni("#c9cdcd"), np.abs(T.rect(0.2, 0.2, T.w - 0.2, T.h_ + 1, 0.4)) - 0.14)), D=6, double=True, ao=0.1))
     def bon(T): bois(T, "#8a6a44", "#6a4d2e", g=8114, contraste=0.3); T.mettre(T.rect(0.25, 0.55, T.w - 0.25, T.h_ - 0.25, 0.05), "#ddd8c6", 1, haut=0.1); T.mettre(T.rect(0.25, 1.0, T.w - 0.25, 1.35), BLEU_O, 0.9); lignes(T, 0.55, 1.7, T.w - 0.5, T.h_ - 0.6, 0.45, ENCRE, 0.85, 5, 0.15, 0); T.mettre(T.rect(T.w / 2 - 0.7, 0.1, T.w / 2 + 0.7, 0.75, 0.1), "#8d9294", 1, haut=0.4, rond=0.1)
-    with o.place(10.6, 6.0, 4.8, ry=-16): o.boite((-1.6, 0, -2.2), (1.6, 0.3, 2.2), avec(uni("#6a4d2e")), "agd", D=4, h=(bon, {"D": 6}))
+    with o.si_ferme(), o.place(10.6, 6.0, 4.8, ry=-16): o.boite((-1.6, 0, -2.2), (1.6, 0.3, 2.2), avec(uni("#6a4d2e")), "agd", D=4, h=(bon, {"D": 6}))
 
 
 # ------------------------------------------------------------------------------------------------ tenues NRBC
-@meuble("t5_caisse_nrbc", (1, 1, 1), matiere="bois")
+@ouvrable("t5_caisse_nrbc", (1, 1, 1), matiere="bois")
 def t5_caisse_nrbc(o):
     """Caisse de tenues de protection : masques à gaz et combinaisons pliées, couvercle poussé, cartouches filtrantes au sol."""
     P_ = bois_m("", "", (JAUNE_M, 0.50, 1.05), (0.10, 0.90), 43)
@@ -324,7 +325,7 @@ def t5_caisse_pieces_blinde(o):
 
 
 # ------------------------------------------------------------------------------------------------ munitions lourdes
-@meuble("t5_caisse_munitions_lourdes", (1, 1, 1), matiere="bois")
+@ouvrable("t5_caisse_munitions_lourdes", (1, 1, 1), matiere="bois")
 def t5_caisse_munitions_lourdes(o):
     """Grande caisse de 12,7 ouverte sur ses rangées de cartouches, couvercle relevé au mur, boîte et bande au sol."""
     P_ = bois_m("12.7", "", (JAUNE_M, 0.88, 0.25), (0.14, 0.86), 45, ENCRE, 1.9, 1.7, ("#a5875c", "#75583a"), y=0.46)
@@ -366,7 +367,7 @@ def rang_fusils(T, n, y0, y1, g=1):
     for v in (0.20, 0.74): T.mettre(np.abs(T.t - (y0 + (y1 - y0) * v)) - 0.36, "#5d6163", 1, haut=0.75, rond=0.12)
 
 
-@meuble("t5_armoire_armes", (1, 2, 1), matiere="metal")
+@ouvrable("t5_armoire_armes", (1, 2, 1), matiere="metal")
 def t5_armoire_armes(o):
     """Armoire forte entrouverte sur un râtelier de fusils, boîtes de munitions en bas ; porte à volant et consigne."""
     m = lambda T: (peinture(T, "#5b6e78", 8231, 0.5, 0.18), T.ombre_bord(0.10, 0.35)); x0, x1, z0, z1, H = 1.8, 13.6, 0.5, 8.2, 28.4; s = assombri(m, 0.55)
@@ -374,13 +375,17 @@ def t5_armoire_armes(o):
     with o.place((x0 + x1) / 2, 0.8, z1, rx=90): bord_ouvert(o, x0 - (x0 + x1) / 2, x1 - (x0 + x1) / 2, -(H - 0.8), 0, 0, m, 0.7, 3)
     a, b, y0, y1 = x0 + 0.7, x1 - 0.7, 1.5, H - 0.7; cavite(o, a, y0, z0 + 2.4, b, y1, z1, s, "gdhb", 2, 0.5)
     def fond_(T): s(T); T.ombre_bord(0.3, 0.8); rang_fusils(T, 4, 4.2, T.h_ - 5.0); T.mettre(np.abs(T.t - 3.4) - 0.3, "#5d6163", 1, haut=0.7); [T.mettre(T.rect(0.8 + 2.5 * i, 1.6, 2.9 + 2.5 * i, 3.1, 0.05), ("#59603f", "#8a7550")[i % 2], 1, haut=0.6, rond=0.1) for i in range(4)]
-    o.plan([(a, y1, z0 + 2.4), (b, y1, z0 + 2.4), (b, y0, z0 + 2.4), (a, y0, z0 + 2.4)], fond_, D=5, ao=0.6)
+    with o.si_ferme(): o.plan([(a, y1, z0 + 2.4), (b, y1, z0 + 2.4), (b, y0, z0 + 2.4), (a, y0, z0 + 2.4)], fond_, D=5, ao=0.6)
+    with o.si_ouvert(): o.plan([(a, y1, z0 + 2.4), (b, y1, z0 + 2.4), (b, y0, z0 + 2.4), (a, y0, z0 + 2.4)], lambda T: (s(T), T.ombre_bord(0.3, 0.8), [T.mettre(np.abs(T.t - q) - 0.3, "#5d6163", 1, haut=0.7) for q in (3.4, T.h_ - 5.0)]), D=3, ao=0.6)
     for x, k in ((5.2, "7.62"), (10.4, "5.56")):
-        with o.place(x, y0, z0 + 5.4, ry=(4 if x < 8 else -5)): boite_mun(o, k)
+        with o.si_ferme(), o.place(x, y0, z0 + 5.4, ry=(4 if x < 8 else -5)): boite_mun(o, k)
     # battant gauche fermé, battant droit grand ouvert
     L = (x1 - x0) / 2
     def po(T): m(T); T.mettre(np.abs(T.rect(0.6, 0.6, T.w - 0.6, T.h_ - 0.6, 0.2)) - 0.10, "#3f4f58", 0.8, haut=-0.2); persiennes(T, 1.2, 1.6, T.w - 1.2, 4.2, 0.7); poch(T, "ARMES", T.w / 2, T.h_ * 0.27, 1.35, "#d9dcd6", T.w - 1.6, 0.97); x, y = T.w * 0.62, T.h_ * 0.50; q = T.disque(x, y, 0); T.mettre(np.abs(q - 1.05) - 0.18, "#a9adae", 1, haut=0.4, rond=0.12); [T.mettre(T.trait(x, y, x + 1.0 * math.cos(a_), y + 1.0 * math.sin(a_), 0.24), "#a9adae", 1, haut=0.4) for a_ in (0.5, 2.6, 4.7)]; T.mettre(T.rect(1.1, T.h_ * 0.64, T.w - 1.1, T.h_ * 0.78, 0.05), "#ddd8c6", 1); T.mettre(T.rect(1.1, T.h_ * 0.64, T.w - 1.1, T.h_ * 0.67), "#a5281e", 1); lignes(T, 1.4, T.h_ * 0.685, T.w - 1.4, T.h_ * 0.77, 0.5, ENCRE, 0.85, 3, 0.16, 0)
     def pi(T): s(T); T.c *= 1.35; T.mettre(np.abs(T.rect(0.7, 0.7, T.w - 0.7, T.h_ - 0.7, 0.2)) - 0.12, "#26323a", 0.8, haut=0.2); [T.mettre(T.rect(T.w - 1.0, T.h_ * q - 0.9, T.w, T.h_ * q + 0.9, 0.1), "#8d9294", 1, haut=0.4, rond=0.1) for q in (0.2, 0.5, 0.8)]; T.mettre(T.rect(1.3, T.h_ * 0.16, T.w - 1.4, T.h_ * 0.36, 0.05), "#d6cfb0", 1); lignes(T, 1.6, T.h_ * 0.18, T.w - 1.7, T.h_ * 0.35, 0.6, ENCRE, 0.8, 5, 0.18, 0)
-    e = (m, {"D": 2.4}); o.boite((x0, 0.8, z1), (x0 + L, H, z1 + 0.7), None, "", a=(po, {"D": 5}), g=e, d=e, h=e)
+    e = (m, {"D": 2.4})
+    with o.pivote((x0, 0, z1), ry=-96):
+        o.boite((x0, 0.8, z1), (x0 + L, H, z1 + 0.7), None, "", a=(po, {"D": 5}), g=e, d=e, h=e)
+        with o.si_ouvert(): o.plan([(x0 + L, H, z1), (x0, H, z1), (x0, 0.8, z1), (x0 + L, 0.8, z1)], lambda T: (s(T), T.c.__imul__(1.35), T.mettre(np.abs(T.rect(0.7, 0.7, T.w - 0.7, T.h_ - 0.7, 0.2)) - 0.12, "#26323a", 0.8, haut=0.2)), D=3)
     with o.place(x1, 0.8, z1 + 0.1, ry=104): o.boite((-L, 0, -0.7), (0, H - 0.8, 0), None, "", a=(pi, {"D": 4}), r=(lambda T: (m(T), T.mettre(np.abs(T.rect(0.6, 0.6, T.w - 0.6, T.h_ - 0.6, 0.2)) - 0.10, "#3f4f58", 0.8, haut=-0.2)), {"D": 3}), g=e, h=e)
     [o.boite((x, 0, z), (x + 1.2, 0.8, z + 1.2), avec(uni("#26292b")), "agd", D=2.4, cle="pied") for x in (x0 + 0.2, x1 - 1.4) for z in (z0 + 0.2, z1 - 1.4)]

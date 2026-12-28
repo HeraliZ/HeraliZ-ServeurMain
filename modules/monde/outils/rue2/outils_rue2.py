@@ -106,6 +106,58 @@ def caisse_vide(o, x0, x1, z0, z1, y0, y1, p, e=0.4, D=2.6, fond=None, g=1, bord
     o.plan([(x0 + e, y0, z0 + e), (x1 - e, y0, z0 + e), (x1 - e, y0, z1 - e), (x0 + e, y0, z1 - e)], fond or fond_fouille(g=g), D=D + 0.6, ao=0.5)
 
 
+def tourner(F, pivot, rx=0, ry=0, rz=0):
+    """Tourne des faces déjà montées autour de « pivot » (couvercle ou porte d'un conteneur fouillé) : leurs images ne changent pas."""
+    R, pv = _atelier.rot(rx, ry, rz), np.asarray(pivot, float)
+    for f in F:
+        f.tl = R @ (f.tl - pv) + pv; f.eu, f.ev, f.n = R @ f.eu, R @ f.ev, R @ f.n
+        if getattr(f, "exact", None) is not None: f.exact = (f.exact - pv) @ R.T + pv
+
+
+def a_soi(o, *F):
+    """Dans le modèle ouvert, ces faces reçoivent leurs propres images : leurs ombres sont recalculées sans ce qui est parti (sinon l'ombre d'un objet retiré y reste peinte)."""
+    for f in F if o.ouvert else ():
+        if f is not None and f.cle is not None: f.cle = (o.nom, f.cle[1])
+
+
+@contextlib.contextmanager
+def _refait(self):
+    """Ce qui est monté ici (un couvercle, une porte qui bouge) reçoit ses propres images dans le modèle ouvert : voir « a_soi »."""
+    n = len(self.faces); yield; a_soi(self, *self.faces[n:])
+
+
+Meuble.refait = _refait
+
+
+@contextlib.contextmanager
+def _pivote(self, pivot, rx=0, ry=0, rz=0):
+    """Porte ou couvercle fermé d'un conteneur : fouillé, tout ce qui est monté ici tourne autour de « pivot » (dans le repère en cours) et reçoit ses propres images."""
+    n = len(self.faces); yield
+    if self.ouvert: tourner(self.faces[n:], pivot, rx, ry, rz); a_soi(self, *self.faces[n:])
+
+
+Meuble.pivote = _pivote
+
+
+def creux(o, x0, x1, z0, z1, y, c, parois, dedans, D=4.6, ao=0.4, plus=2.6, fond=None, g=1, Dp=2.2):
+    """Dedans d'une caisse ouverte par le dessus : quatre parois sur « c » de profondeur et, au fond, ce qu'elle contient (peintre « dedans »).
+    Conteneur fouillé : parois plus profondes de « plus », fond vide (deux ou trois restes)."""
+    cr = o.ouv(c, c + plus); n = len(o.faces); o.boite((x0, y - cr, z0), (x1, y, z1), (parois, {"ao": 0.6}), "agdr", D=Dp)
+    for f in o.faces[n:]: f.tl = f.tl + f.eu * f.w; f.eu = -f.eu; f.n = -f.n
+    pl = [(x0, y - cr, z0), (x1, y - cr, z0), (x1, y - cr, z1), (x0, y - cr, z1)]
+    with o.si_ferme(): o.plan(pl, dedans, D=D, ao=ao)
+    with o.si_ouvert(): o.plan(pl, fond or fond_fouille(g=g), D=3.2, ao=0.5)
+
+
+def couvercle_leve(o, dessus, x0, x1, z0, z1, y, p, angle=-66, creux=3.0, fond=None, g=1, e=0.45, D=2.2, bord=True, dessous=None):
+    """Caisse fermée dont le couvercle est sa face du dessus (« dessus », rendue par o.boite) : conteneur fouillé, cette face se lève autour de son arête arrière, on voit
+    son dessous et la caisse vide (parois, fond, deux ou trois restes). À appeler juste après la boîte ; ce qui est posé sur le couvercle se monte sous « o.si_ferme() »."""
+    with o.si_ouvert():
+        caisse_vide(o, x0, x1, z0, z1, max(y - creux, 0.4), y, p, e, D, fond or fond_fouille(g=g), bord=bord)
+        d = o.plan([(x0, y, z1), (x1, y, z1), (x1, y, z0), (x0, y, z0)], dessous or (lambda T: (p(T), setattr(T, "c", T.c * 0.8))), D=D)
+        if o.ouvert: tourner([dessus, d], (0, y, z0), rx=angle); a_soi(o, dessus)
+
+
 GRIS_CLAIR, GRIS, ANTHRA, NOIR = "#a9aca6", "#83898a", "#3a3e42", "#1d1f21"
 KAKI, KAKI_CLAIR, ROUGE, JAUNE, BLEU = "#5b5f47", "#77795c", "#9c2f26", "#c99a2c", "#34556e"
 

@@ -2,6 +2,7 @@
  "_lisez_moi": [
   "Conteneurs fouillés qui restent ouverts (28/12) : fermés, fouillés un par un, ouverts, puis refermés quand la rotation les remplit (délai réduit pour l'essai).",
   "Suite (28/12, modèles ouverts écrits par modules/monde/outils/rue2) : seize conteneurs classiques posés deux fois, fermé à gauche et fouillé à droite (état « fouille=true » posé par la console : on juge le dessin, sans attendre) ; les neuf voitures à fouiller vues de l'arrière, fermée à gauche, coffre ouvert à droite, et la camionnette (portes arrière rabattues) ; puis une vraie fouille au clic droit sur une malle et sur une voiture (« lire » écrit l'état du bloc dans le journal : fouille=false avant, true après, false de nouveau après le remplissage).",
+  "Second lot (28/12) : quatre rangs « coffres et armes » (coffres-forts, armoires d'armes, caisses militaires, puis le classeur de métal et les retouches : bureau d'écolier, micro-ondes, commode, cantine, coffre de bois), fermé à gauche et fouillé à droite, vus de face puis de près à gauche et à droite : la porte d'un coffre-fort ouverte doit se voir de loin.",
   "Jamais lancé au moment de son écriture : les places de la caméra sont à régler à la première série de captures."
  ],
  "options": {
@@ -770,6 +771,425 @@
   },
   {
    "capture": "8_camionnette_cote"
+  },
+  {
+   "console": "say MARQUE coffres et armes"
+  },
+  {
+   "console": "fill -24 -61 90 28 -61 160 minecraft:stone"
+  },
+  {
+   "console": "fill -24 -60 90 28 -55 160 minecraft:air"
+  },
+  {
+   "console": "setblock -18 -60 100 heraliz_loot:t6_coffre_fort_grand[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -15 -60 100 heraliz_loot:t6_coffre_fort_grand[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -12 -60 100 heraliz_loot:t6_armoire_forte[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -9 -60 100 heraliz_loot:t6_armoire_forte[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -6 -60 100 heraliz_loot:t6_coffre_code[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -3 -60 100 heraliz_loot:t6_coffre_code[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 0 -60 100 heraliz_loot:t6_coffre_mural[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 3 -60 100 heraliz_loot:t6_coffre_mural[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 6 -60 100 heraliz_loot:t6_coffre_sol[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 9 -60 100 heraliz_loot:t6_coffre_sol[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 12 -60 100 heraliz_loot:t6_coffres_banque[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 15 -60 100 heraliz_loot:t6_coffres_banque[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 18 -60 100 heraliz_loot:t6_frigo_labo[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 21 -60 100 heraliz_loot:t6_frigo_labo[facing=north,fouille=true]"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "tp @j 1.5 -55.5 87.5 0 24"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "14_coffres_forts"
+  },
+  {
+   "console": "tp @j -9.5 -57.5 92.5 0 20"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "14_coffres_forts_gauche"
+  },
+  {
+   "console": "tp @j 12.5 -57.5 92.5 0 20"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "14_coffres_forts_droite"
+  },
+  {
+   "console": "setblock -18 -60 115 heraliz_loot:t5_armoire_armes[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -15 -60 115 heraliz_loot:t5_armoire_armes[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -12 -60 115 heraliz_loot:t3_armoire_fusils[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -9 -60 115 heraliz_loot:t3_armoire_fusils[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -6 -60 115 heraliz_loot:t3_casier_police[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -3 -60 115 heraliz_loot:t3_casier_police[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 0 -60 115 heraliz_loot:t3_valise_arme[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 3 -60 115 heraliz_loot:t3_valise_arme[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 6 -60 115 heraliz_loot:t2_valise[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 9 -60 115 heraliz_loot:t2_valise[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 12 -60 115 heraliz_loot:t5_cantine_onu[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 15 -60 115 heraliz_loot:t5_cantine_onu[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 18 -60 115 heraliz_loot:t3_coffre_chasse[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 21 -60 115 heraliz_loot:t3_coffre_chasse[facing=north,fouille=true]"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "tp @j 1.5 -55.5 102.5 0 24"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "15_armoires_armes"
+  },
+  {
+   "console": "tp @j -9.5 -57.5 107.5 0 20"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "15_armoires_armes_gauche"
+  },
+  {
+   "console": "tp @j 12.5 -57.5 107.5 0 20"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "15_armoires_armes_droite"
+  },
+  {
+   "console": "setblock -18 -60 130 heraliz_loot:t5_caisse_armes_onu[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -15 -60 130 heraliz_loot:t5_caisse_armes_onu[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -12 -60 130 heraliz_loot:t5_coffre_vehicule[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -9 -60 130 heraliz_loot:t5_coffre_vehicule[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -6 -60 130 heraliz_loot:t4_caisse_radio[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -3 -60 130 heraliz_loot:t4_caisse_radio[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 0 -60 130 heraliz_loot:t4_caisse_explosifs[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 3 -60 130 heraliz_loot:t4_caisse_explosifs[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 6 -60 130 heraliz_loot:t6_caisse_prototype[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 9 -60 130 heraliz_loot:t6_caisse_prototype[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 12 -60 130 heraliz_loot:t6_caisse_scellee[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 15 -60 130 heraliz_loot:t6_caisse_scellee[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 18 -60 130 heraliz_loot:t4_caisses_munitions[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 21 -60 130 heraliz_loot:t4_caisses_munitions[facing=north,fouille=true]"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "tp @j 1.5 -55.5 117.5 0 24"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "16_caisses_militaires"
+  },
+  {
+   "console": "tp @j -9.5 -57.5 122.5 0 20"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "16_caisses_militaires_gauche"
+  },
+  {
+   "console": "tp @j 12.5 -57.5 122.5 0 20"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "16_caisses_militaires_droite"
+  },
+  {
+   "console": "setblock -18 -60 145 heraliz_loot:t3_classeur_metal[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -15 -60 145 heraliz_loot:t3_classeur_metal[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -12 -60 145 heraliz_loot:t1_bureau_ecolier[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -9 -60 145 heraliz_loot:t1_bureau_ecolier[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock -6 -60 145 heraliz_loot:t1_micro_ondes[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock -3 -60 145 heraliz_loot:t1_micro_ondes[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 0 -60 145 heraliz_loot:t2_commode[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 3 -60 145 heraliz_loot:t2_commode[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 6 -60 145 heraliz_loot:t4_cantine[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 9 -60 145 heraliz_loot:t4_cantine[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 12 -60 145 heraliz_loot:t2_coffre_bois[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 15 -60 145 heraliz_loot:t2_coffre_bois[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 18 -60 145 heraliz_loot:t3_coffre_pickup[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 21 -60 145 heraliz_loot:t3_coffre_pickup[facing=north,fouille=true]"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "tp @j 1.5 -55.5 132.5 0 24"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "17_retouches"
+  },
+  {
+   "console": "tp @j -9.5 -57.5 137.5 0 20"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "17_retouches_gauche"
+  },
+  {
+   "console": "tp @j 12.5 -57.5 137.5 0 20"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "17_retouches_droite"
+  },
+  {
+   "lire": [
+    -18,
+    -60,
+    100
+   ]
+  },
+  {
+   "lire": [
+    -15,
+    -60,
+    100
+   ]
   },
   {
    "console": "say MARQUE vraie fouille"

@@ -211,7 +211,7 @@ def t6_armoire_cles(o):
 
 
 # ------------------------------------------------------------------------------------------------ coffre mural
-@meuble("t6_coffre_mural", (1, 1, 1), matiere="metal")
+@ouvrable("t6_coffre_mural", (1, 1, 1), matiere="metal")
 def t6_coffre_mural(o):
     """Coffre scellé dans son bloc de béton, porte épaisse forcée : dossiers, liasses et lingots ; gravats et pied-de-biche."""
     be = lambda T: (fonte(T, "#8f8b82", 9301, 0), T.grain(0.10, 4, 9302, 3), T.crasse(0.25, 9303, 0.4, 0.6)); n = lambda T: blinde(T, "#2c3034", 18, 0.5); x0, x1, H, p = 0.8, 15.2, 15.6, 3.8; a, d, y0, y1 = 3.0, 13.0, 3.0, 12.6
@@ -221,7 +221,8 @@ def t6_coffre_mural(o):
     def fo(T):
         it(T); m = T.h_ / 2; T.mettre(np.abs(T.t - m) - 0.22, "#8d9294", 1, haut=0.6); [(T.mettre(T.rect(0.5 + 0.85 * i, m - 3.3 + 0.25 * (i % 3), 1.25 + 0.85 * i, m - 0.22), ("#8a3a2c", "#b58a4c", "#3f5a4a", "#ddd8c6")[i % 4], 1, haut=0.5, rond=0.15)) for i in range(5)]; T.mettre(T.rect(5.6, m - 1.9, 9.2, m - 0.22, 0.15), "#4a2c19", 1, haut=0.5, rond=0.2); T.mettre(T.rect(7.0, m - 1.3, 7.8, m - 0.8), "#b99a4e", 1, haut=0.6)
         [(T.mettre(T.rect(0.6 + 2.3 * k, T.h_ - 0.95 * (r + 1), 2.7 + 2.3 * k, T.h_ - 0.95 * r - 0.08), "#8f9d78", 1, haut=0.4, rond=0.1), T.mettre(T.rect(1.45 + 2.3 * k, T.h_ - 0.95 * (r + 1), 1.85 + 2.3 * k, T.h_ - 0.95 * r - 0.08), "#d9cfa8", 1, haut=0.45)) for k in range(2) for r in range((3, 2)[k])]; [T.mettre(T.poly([(5.7 + 1.9 * k + 0.9 * (r % 2), T.h_ - 1.0 * (r + 1) + 0.1), (7.1 + 1.9 * k + 0.9 * (r % 2), T.h_ - 1.0 * (r + 1) + 0.1), (7.35 + 1.9 * k + 0.9 * (r % 2), T.h_ - 1.0 * r), (5.45 + 1.9 * k + 0.9 * (r % 2), T.h_ - 1.0 * r)]), "#c39a37", 1, haut=0.5, rond=0.2, brillant=0.7) for r in range(2) for k in range(2 - r)]
-    o.plan([(a, y1, 0.6), (d, y1, 0.6), (d, y0, 0.6), (a, y0, 0.6)], fo, D=6, ao=0.7)
+    with o.si_ferme(): o.plan([(a, y1, 0.6), (d, y1, 0.6), (d, y0, 0.6), (a, y0, 0.6)], fo, D=6, ao=0.7)
+    with o.si_ouvert(): o.plan([(a, y1, 0.6), (d, y1, 0.6), (d, y0, 0.6), (a, y0, 0.6)], lambda T: (it(T), T.c.__imul__(0.8), T.mettre(np.abs(T.t - T.h_ / 2) - 0.22, "#8d9294", 1, haut=0.6)), D=3, ao=0.7)
     def po(T): n(T); T.mettre(np.abs(T.rect(0.7, 0.7, T.w - 0.7, T.h_ - 0.7, 0.2)) - 0.12, "#101213", 0.9, haut=-0.2); cadran(T, T.w * 0.5, T.h_ * 0.36, 1.25, 0.3, "#ddd8c6"); q = T.disque(T.w * 0.5, T.h_ * 0.70, 0); T.mettre(np.minimum(q - 0.6, T.trait(T.w * 0.5, T.h_ * 0.70, T.w * 0.5 + 2.2, T.h_ * 0.70, 0.55)), "#a9adae", 1, haut=0.5, rond=0.15)
     def tr(T): acier(T, "#8d9294", 9306, "s", 0.45); [T.mettre(T.disque(T.w / 2, T.h_ * q, 0.42), "#4d5254", 1, haut=0.6, rond=0.2) for q in (0.2, 0.5, 0.8)]
     with o.place(a - 0.1, y0 + 0.1, p + 0.1, ry=-82): o.boite((0, 0, 0), (d - a, y1 - y0 - 0.2, 1.4), None, "", a=(po, {"D": 4.6}), r=(assombri(n, 1.1), {"D": 3}), d=(tr, {"D": 4.4}), h=(n, {"D": 3.4}), b=(n, {"D": 2.4}))
@@ -427,7 +428,7 @@ def t6_brouilleur(o):
 
 
 # ------------------------------------------------------------------------------------------------ coffre de sol
-@meuble("t6_coffre_sol", (1, 1, 1), matiere="metal")
+@ouvrable("t6_coffre_sol", (1, 1, 1), matiere="metal")
 def t6_coffre_sol(o):
     """Coffre de sol dégagé : dalle de béton cassée, trappe blindée levée, liasses et lingots au fond, masse et burin."""
     be = lambda T: (fonte(T, "#8f8b82", 9401, 0), T.grain(0.10, 4, 9402, 3), T.crasse(0.25, 9403, 0.4, 0.6)); n = lambda T: blinde(T, "#2c3034", 24, 0.5); x0, x1, z0, z1, H = 1.2, 15.2, 0.8, 12.6, 5.4; a, d, b0, b1 = 5.4, 13.8, 2.4, 10.6
@@ -435,7 +436,8 @@ def t6_coffre_sol(o):
     def des(T): be(T); k = T.rect(a - x0, b0 - z0, d - x0, b1 - z0); T.mettre(T.rect(0.5, 0.6, 3.6, T.h_ - 0.8, 0.4) + 0.5 * bruit3(T.P, 0.9, 9405, 2), "#5a6b45", 0.75); fissure(T, a - x0 - 0.5, 5.4, 9406, 5, 3.0, "#3a3833", 0); T.mettre(k - 0.75, "#8d9294", 1, haut=0.3, rond=0.12); T.mettre(np.abs(k - 0.38) - 0.10, "#3f4447", 0.9); T.a = np.where(k < 0, 0.0, 1.0)
     ajouree(o.plan([(x0, H, z0), (x1, H, z0), (x1, H, z1), (x0, H, z1)], des, D=4.4)); dedans_boite(o, a, 3.9, b0, d, H, b1, n, 3)
     def fo(T): T.fond("#17191b"); billets_haut(T, 0.4, 0.4, 2, 3, 2.3, 1.15); lingots_haut(T, 5.4, 0.5, 1, 3, 2.5, 1.2); T.mettre(T.rect(0.5, 4.6, 4.2, 7.6, 0.1), "#b58a4c", 1, haut=0.3); T.mettre(T.rect(1.0, 5.1, 3.7, 6.0), "#ddd8c6", 1, haut=0.35); T.mettre(T.rect(5.0, 4.8, 7.8, 7.4, 0.3), "#4a2c19", 1, haut=0.5, rond=0.3); T.mettre(T.rect(6.0, 4.9, 6.8, 5.5), "#b99a4e", 1, haut=0.6); T.ombre_bord(0.35, 0.9)
-    o.plan([(a, 3.9, b0), (d, 3.9, b0), (d, 3.9, b1), (a, 3.9, b1)], fo, D=5.4, ao=0.4)
+    with o.si_ferme(): o.plan([(a, 3.9, b0), (d, 3.9, b0), (d, 3.9, b1), (a, 3.9, b1)], fo, D=5.4, ao=0.4)
+    with o.si_ouvert(): o.plan([(a, 3.9, b0), (d, 3.9, b0), (d, 3.9, b1), (a, 3.9, b1)], fond_fouille("#17191b", 9410, 2, "#8f9d78"), D=3.2, ao=0.5)
     def po(T): n(T); T.mettre(np.abs(T.rect(0.6, 0.6, T.w - 0.6, T.h_ - 0.6, 0.2)) - 0.12, "#101213", 0.9, haut=-0.2); q = T.disque(T.w / 2, T.h_ / 2, 0); T.mettre(np.abs(q - 1.4) - 0.22, "#a9adae", 1, haut=0.5, rond=0.15); [T.mettre(T.trait(T.w / 2, T.h_ / 2, T.w / 2 + 1.3 * math.cos(k), T.h_ / 2 + 1.3 * math.sin(k), 0.28), "#a9adae", 1, haut=0.5) for k in (0.5, 2.6, 4.7)]
     def pi(T): n(T); T.c *= 1.15; T.mettre(np.abs(T.rect(0.9, 0.9, T.w - 0.9, T.h_ - 0.9, 0.1)) - 0.14, "#8d9294", 0.95, haut=0.3); [T.mettre(np.maximum(np.abs(T.t - T.h_ * q) - 0.26, 1.0 - T.s), "#8d9294", 1, haut=0.5, rond=0.12) for q in (0.3, 0.7)]; T.mettre(T.rect(T.w * 0.3, T.h_ * 0.40, T.w * 0.7, T.h_ * 0.60, 0.05), "#ddd8c6", 1); lignes(T, T.w * 0.33, T.h_ * 0.43, T.w * 0.67, T.h_ * 0.58, 0.45, ENCRE, 0.85, 3, 0.15, 0)
     with o.place((a + d) / 2, H, b0 - 0.1, rx=-94): L = (d - a) / 2 - 0.15; o.boite((-L, 0, 0), (L, 1.1, b1 - b0 - 0.2), n, "agd", D=3.6, b=(pi, {"D": 4.6}), h=(po, {"D": 2.4}))

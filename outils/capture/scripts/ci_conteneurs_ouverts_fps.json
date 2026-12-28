@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Conteneurs fouillés qui restent ouverts (28/12), « zéro lag » : durée d'une image devant un terrain vide (« sans »), puis devant 48 conteneurs classiques (24 sortes, deux de chaque) les 9 voitures à fouiller et la camionnette, tous fermés puis tous fouillés (état « fouille=true » posé par la console), alternés deux fois dans la même partie, de près, à mi-distance et de loin (versions de loin). Le tableau « même endroit, même partie » donne l'écart entre « fermes » et « ouverts » : les modèles ouverts ont au plus une vingtaine de faces en plus (beaucoup en ont moins : le contenu est parti), l'écart attendu est nul. Les lignes « cpu_ » sont mesurées sans rien peindre : la machine de GitHub n'a pas de carte graphique, comparer les « cpu_ » entre elles et les autres entre elles. Changer l'état refait le morceau de carte une fois (comme poser un bloc), jamais à chaque image.",
+  "Conteneurs fouillés qui restent ouverts (28/12), « zéro lag » : durée d'une image devant un terrain vide (« sans »), puis devant 88 conteneurs (44 sortes, deux de chaque : les 24 du premier lot, puis coffres-forts, armoires d'armes, casier de police, valises, caisses militaires à couvercle et classeur de métal du second), les 9 voitures à fouiller et la camionnette, tous fermés puis tous fouillés (état « fouille=true » posé par la console), alternés deux fois dans la même partie, de près, à mi-distance et de loin (versions de loin). Le tableau « même endroit, même partie » donne l'écart entre « fermes » et « ouverts » : les modèles ouverts ont au plus une vingtaine de faces en plus (beaucoup en ont moins : le contenu est parti), l'écart attendu est nul. Les lignes « cpu_ » sont mesurées sans rien peindre : la machine de GitHub n'a pas de carte graphique, comparer les « cpu_ » entre elles et les autres entre elles. Changer l'état refait le morceau de carte une fois (comme poser un bloc), jamais à chaque image.",
   "Jamais lancé au moment de son écriture : écrit sur le modèle de ci_zombies_fps.json."
  ],
  "options": {
@@ -343,6 +343,126 @@
    "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=false]"
   },
   {
+   "console": "setblock 374 -60 398 heraliz_loot:t6_coffre_fort_grand[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 376 -60 398 heraliz_loot:t6_coffre_fort_grand[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 378 -60 398 heraliz_loot:t6_armoire_forte[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 380 -60 398 heraliz_loot:t6_armoire_forte[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 382 -60 398 heraliz_loot:t6_coffre_code[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 398 heraliz_loot:t6_coffre_code[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 386 -60 398 heraliz_loot:t6_coffre_mural[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 398 heraliz_loot:t6_coffre_mural[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 390 -60 398 heraliz_loot:t6_coffre_sol[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 398 heraliz_loot:t6_coffre_sol[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 398 heraliz_loot:t6_coffres_banque[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 406 -60 398 heraliz_loot:t6_coffres_banque[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 398 heraliz_loot:t6_frigo_labo[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 410 -60 398 heraliz_loot:t6_frigo_labo[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 398 heraliz_loot:t5_armoire_armes[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 414 -60 398 heraliz_loot:t5_armoire_armes[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 416 -60 398 heraliz_loot:t3_armoire_fusils[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 418 -60 398 heraliz_loot:t3_armoire_fusils[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 420 -60 398 heraliz_loot:t3_casier_police[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 422 -60 398 heraliz_loot:t3_casier_police[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 374 -60 452 heraliz_loot:t3_valise_arme[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 376 -60 452 heraliz_loot:t3_valise_arme[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 378 -60 452 heraliz_loot:t2_valise[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 380 -60 452 heraliz_loot:t2_valise[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 382 -60 452 heraliz_loot:t5_cantine_onu[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 452 heraliz_loot:t5_cantine_onu[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 386 -60 452 heraliz_loot:t3_coffre_chasse[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 452 heraliz_loot:t3_coffre_chasse[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 390 -60 452 heraliz_loot:t5_coffre_vehicule[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 452 heraliz_loot:t5_coffre_vehicule[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 452 heraliz_loot:t4_caisse_radio[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 406 -60 452 heraliz_loot:t4_caisse_radio[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 452 heraliz_loot:t4_caisse_explosifs[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 410 -60 452 heraliz_loot:t4_caisse_explosifs[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 452 heraliz_loot:t6_caisse_prototype[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 414 -60 452 heraliz_loot:t6_caisse_prototype[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 416 -60 452 heraliz_loot:t4_caisses_munitions[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 418 -60 452 heraliz_loot:t4_caisses_munitions[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 420 -60 452 heraliz_loot:t3_classeur_metal[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 422 -60 452 heraliz_loot:t3_classeur_metal[facing=north,fouille=false]"
+  },
+  {
    "attendre": 60
   },
   {
@@ -645,6 +765,126 @@
   },
   {
    "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 374 -60 398 heraliz_loot:t6_coffre_fort_grand[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 376 -60 398 heraliz_loot:t6_coffre_fort_grand[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 378 -60 398 heraliz_loot:t6_armoire_forte[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 380 -60 398 heraliz_loot:t6_armoire_forte[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 382 -60 398 heraliz_loot:t6_coffre_code[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 398 heraliz_loot:t6_coffre_code[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 386 -60 398 heraliz_loot:t6_coffre_mural[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 398 heraliz_loot:t6_coffre_mural[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 390 -60 398 heraliz_loot:t6_coffre_sol[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 398 heraliz_loot:t6_coffre_sol[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 398 heraliz_loot:t6_coffres_banque[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 406 -60 398 heraliz_loot:t6_coffres_banque[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 398 heraliz_loot:t6_frigo_labo[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 410 -60 398 heraliz_loot:t6_frigo_labo[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 398 heraliz_loot:t5_armoire_armes[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 414 -60 398 heraliz_loot:t5_armoire_armes[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 416 -60 398 heraliz_loot:t3_armoire_fusils[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 418 -60 398 heraliz_loot:t3_armoire_fusils[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 420 -60 398 heraliz_loot:t3_casier_police[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 422 -60 398 heraliz_loot:t3_casier_police[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 374 -60 452 heraliz_loot:t3_valise_arme[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 376 -60 452 heraliz_loot:t3_valise_arme[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 378 -60 452 heraliz_loot:t2_valise[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 380 -60 452 heraliz_loot:t2_valise[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 382 -60 452 heraliz_loot:t5_cantine_onu[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 452 heraliz_loot:t5_cantine_onu[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 386 -60 452 heraliz_loot:t3_coffre_chasse[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 452 heraliz_loot:t3_coffre_chasse[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 390 -60 452 heraliz_loot:t5_coffre_vehicule[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 452 heraliz_loot:t5_coffre_vehicule[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 452 heraliz_loot:t4_caisse_radio[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 406 -60 452 heraliz_loot:t4_caisse_radio[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 452 heraliz_loot:t4_caisse_explosifs[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 410 -60 452 heraliz_loot:t4_caisse_explosifs[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 452 heraliz_loot:t6_caisse_prototype[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 414 -60 452 heraliz_loot:t6_caisse_prototype[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 416 -60 452 heraliz_loot:t4_caisses_munitions[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 418 -60 452 heraliz_loot:t4_caisses_munitions[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 420 -60 452 heraliz_loot:t3_classeur_metal[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 422 -60 452 heraliz_loot:t3_classeur_metal[facing=north,fouille=true]"
   },
   {
    "attendre": 60
@@ -951,6 +1191,126 @@
    "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=false]"
   },
   {
+   "console": "setblock 374 -60 398 heraliz_loot:t6_coffre_fort_grand[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 376 -60 398 heraliz_loot:t6_coffre_fort_grand[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 378 -60 398 heraliz_loot:t6_armoire_forte[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 380 -60 398 heraliz_loot:t6_armoire_forte[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 382 -60 398 heraliz_loot:t6_coffre_code[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 398 heraliz_loot:t6_coffre_code[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 386 -60 398 heraliz_loot:t6_coffre_mural[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 398 heraliz_loot:t6_coffre_mural[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 390 -60 398 heraliz_loot:t6_coffre_sol[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 398 heraliz_loot:t6_coffre_sol[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 398 heraliz_loot:t6_coffres_banque[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 406 -60 398 heraliz_loot:t6_coffres_banque[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 398 heraliz_loot:t6_frigo_labo[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 410 -60 398 heraliz_loot:t6_frigo_labo[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 398 heraliz_loot:t5_armoire_armes[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 414 -60 398 heraliz_loot:t5_armoire_armes[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 416 -60 398 heraliz_loot:t3_armoire_fusils[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 418 -60 398 heraliz_loot:t3_armoire_fusils[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 420 -60 398 heraliz_loot:t3_casier_police[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 422 -60 398 heraliz_loot:t3_casier_police[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 374 -60 452 heraliz_loot:t3_valise_arme[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 376 -60 452 heraliz_loot:t3_valise_arme[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 378 -60 452 heraliz_loot:t2_valise[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 380 -60 452 heraliz_loot:t2_valise[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 382 -60 452 heraliz_loot:t5_cantine_onu[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 452 heraliz_loot:t5_cantine_onu[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 386 -60 452 heraliz_loot:t3_coffre_chasse[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 452 heraliz_loot:t3_coffre_chasse[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 390 -60 452 heraliz_loot:t5_coffre_vehicule[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 452 heraliz_loot:t5_coffre_vehicule[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 452 heraliz_loot:t4_caisse_radio[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 406 -60 452 heraliz_loot:t4_caisse_radio[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 452 heraliz_loot:t4_caisse_explosifs[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 410 -60 452 heraliz_loot:t4_caisse_explosifs[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 452 heraliz_loot:t6_caisse_prototype[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 414 -60 452 heraliz_loot:t6_caisse_prototype[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 416 -60 452 heraliz_loot:t4_caisses_munitions[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 418 -60 452 heraliz_loot:t4_caisses_munitions[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 420 -60 452 heraliz_loot:t3_classeur_metal[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 422 -60 452 heraliz_loot:t3_classeur_metal[facing=north,fouille=false]"
+  },
+  {
    "attendre": 60
   },
   {
@@ -1235,6 +1595,126 @@
   },
   {
    "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 374 -60 398 heraliz_loot:t6_coffre_fort_grand[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 376 -60 398 heraliz_loot:t6_coffre_fort_grand[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 378 -60 398 heraliz_loot:t6_armoire_forte[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 380 -60 398 heraliz_loot:t6_armoire_forte[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 382 -60 398 heraliz_loot:t6_coffre_code[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 398 heraliz_loot:t6_coffre_code[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 386 -60 398 heraliz_loot:t6_coffre_mural[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 398 heraliz_loot:t6_coffre_mural[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 390 -60 398 heraliz_loot:t6_coffre_sol[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 398 heraliz_loot:t6_coffre_sol[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 398 heraliz_loot:t6_coffres_banque[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 406 -60 398 heraliz_loot:t6_coffres_banque[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 398 heraliz_loot:t6_frigo_labo[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 410 -60 398 heraliz_loot:t6_frigo_labo[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 398 heraliz_loot:t5_armoire_armes[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 414 -60 398 heraliz_loot:t5_armoire_armes[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 416 -60 398 heraliz_loot:t3_armoire_fusils[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 418 -60 398 heraliz_loot:t3_armoire_fusils[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 420 -60 398 heraliz_loot:t3_casier_police[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 422 -60 398 heraliz_loot:t3_casier_police[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 374 -60 452 heraliz_loot:t3_valise_arme[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 376 -60 452 heraliz_loot:t3_valise_arme[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 378 -60 452 heraliz_loot:t2_valise[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 380 -60 452 heraliz_loot:t2_valise[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 382 -60 452 heraliz_loot:t5_cantine_onu[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 452 heraliz_loot:t5_cantine_onu[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 386 -60 452 heraliz_loot:t3_coffre_chasse[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 452 heraliz_loot:t3_coffre_chasse[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 390 -60 452 heraliz_loot:t5_coffre_vehicule[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 452 heraliz_loot:t5_coffre_vehicule[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 452 heraliz_loot:t4_caisse_radio[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 406 -60 452 heraliz_loot:t4_caisse_radio[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 452 heraliz_loot:t4_caisse_explosifs[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 410 -60 452 heraliz_loot:t4_caisse_explosifs[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 452 heraliz_loot:t6_caisse_prototype[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 414 -60 452 heraliz_loot:t6_caisse_prototype[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 416 -60 452 heraliz_loot:t4_caisses_munitions[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 418 -60 452 heraliz_loot:t4_caisses_munitions[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 420 -60 452 heraliz_loot:t3_classeur_metal[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 422 -60 452 heraliz_loot:t3_classeur_metal[facing=north,fouille=true]"
   },
   {
    "attendre": 60
