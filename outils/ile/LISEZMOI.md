@@ -161,6 +161,10 @@ terrain : `anciennes/` (`lire.py` lit l'ancienne carte, `greffer.py` fait tout l
   du sol, qui portait des feuilles, sans clôture courant à son pied, et qui ne touche aucun bâtiment : pilier de portail, poteau, mur bas, pied de mirador restent. Les
   arbres morts voulus de la zone radio (même forme, sans feuilles) deviennent des arbres morts modelés. Un cas douteux est laissé et dit à chaque plan
   (« amas de murets laissé en … »). Changer cette règle : augmenter `VERSION` de `greffer.py`, pour que `cache/ancienne/` soit refait.
+  Les petits aussi (arbrisseau : un poteau de clôtures et deux ou trois branches, dès 3 blocs de haut), avec une preuve plus stricte : 3 feuilles au moins, trois
+  colonnes au plus au pied, et rien d'autre que le sol et ses feuilles ne le touche (un lampadaire, un poteau d'enseigne, un poteau sous un auvent restent) ; un
+  jeune arbre est replanté (`JEUNES` : jeune bouleau, petit épicéa, sinon jeune arbre tordu). Un arbre posé sur un chemin, un pavé ou de la terre battue compte
+  comme posé au sol, et un rocher contre le tronc n'est pas un bâtiment. Tout arbre est replanté à la hauteur exacte de l'ancien pied.
 - **Plan recentré** : `greffer.recentrer()` déplace le centre et le rayon des lieux de `plan.py` sur ce qui est vraiment posé (appelé par l'assembleur puis par `jeu.py`) :
   zones de loot, territoires, drapeaux, arrivées et noms de la carte suivent tout seuls. `plan.py` lui-même garde la place des villes neuves.
 - **Butin** : les anciennes maisons ont 14 à 19 meubles ; `jeu.py` ramène donc le nombre de meubles pleins à la fois à celui de l'ancienne carte (`PLAFOND_ANCIEN`).

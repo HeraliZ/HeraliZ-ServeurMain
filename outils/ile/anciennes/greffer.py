@@ -39,7 +39,8 @@ if os.environ.get("HZ_GREFFES") is not None:                           # essai :
 BANDE = 30                                                             # raccord au nouveau terrain, en blocs, au moins
 ESPECES = {"oak": ("tilleul", "platane", "chene"), "birch": ("bouleau",), "spruce": ("epicea",), "dark_oak": ("marronnier", "chene"), "jungle": ("platane",), "acacia": ("pin",),
            "azalea": ("pommier",), "flowering_azalea": ("pommier",), "mangrove": ("saule",), "cherry": ("pommier",), "mort": ("arbre_mort",)}
-VERSION = 2                                                            # à augmenter quand l'extraction change (cache/ancienne/<ville>.npz refait tout seul)
+JEUNES = {"birch": ("jeune_bouleau",), "spruce": ("epicea",)}        # à la place d'un ancien arbrisseau ; les autres essences : jeune_tordu
+VERSION = 4                                                            # à augmenter quand l'extraction change (cache/ancienne/<ville>.npz refait tout seul)
 _E = {}
 
 
@@ -332,13 +333,15 @@ def _arbres(W, K, base, noms, bas):
         colle = np.unique(lab[tr & pres])
         arbre |= np.isin(lab, colle[colle > 0]) & nd.binary_dilation(arbre, structure=np.ones((3, 3, 3)), iterations=3)
     del lab, tr, pres
-    doutes, murets = _arbres_en_murets(W, K, i0, noms, bas, arbre, pieds)
-    return arbre, pieds, doutes, murets
+    doutes, murets, sans = _arbres_en_murets(W, K, i0, noms, bas, arbre, pieds)
+    return arbre, pieds, doutes, murets, sans
 
 
 MURETS = re.compile(r"_(fence|fence_gate|wall|trapdoor)$")
 RACINES = re.compile(r"^minecraft:((andesite|polished_andesite|cobblestone|mossy_cobblestone|stone)(_stairs|_slab)?|coarse_dirt|rooted_dirt|packed_mud|mud_bricks|\w+_wood|\w+_log)$")
-DOUTES = ("", "seul et haut, sans feuilles, sans la forme d'un arbre mort (un mât ?)", "clôture ou muret attaché au pied", "touche un bâtiment", "peu de feuilles et pas de tronc net")
+TERRES = re.compile(r"^minecraft:(coarse_dirt|rooted_dirt|dirt_path|gravel|mud|moss_block|mycelium|farmland|clay|red_sand)$")
+DOUTES = ("", "seul et haut, sans feuilles, sans la forme d'un arbre mort (un mât ?)", "clôture ou muret attaché au pied", "touche un bâtiment", "peu de feuilles et pas de tronc net",
+          "petit, une ou deux feuilles seulement contre lui", "petit, touche autre chose que le sol et des feuilles (lanterne, panneau, mur)")
 
 
 def _arbres_en_murets(W, K, i0, noms, bas, arbre, pieds):
@@ -346,33 +349,39 @@ def _arbres_en_murets(W, K, i0, noms, bas, arbre, pieds):
     dans `pieds` pour qu'un arbre modelé soit replanté au même pied, comme les arbres à tronc de bois. N'est pris pour un arbre que ce qui en est un : un amas isolé
     de murets et de clôtures (avec ses petites racines de pierre ou de bois), d'au moins 6 de haut et 12 blocs, qui part du sol, qui portait des feuilles à 3 blocs
     du sol ou plus (12 au moins, ou bien un tronc droit d'au moins 3), sans clôture ni muret courant à son pied, et qui ne touche aucun bâtiment par son tronc ni par
-    plus de 3 blocs.
+    plus de 3 blocs (un rocher ou un tas de pierres contre le tronc n'est pas un bâtiment). Il peut être posé sur un chemin ou un pavé d'une ou deux couches.
+    Un petit (moins de 12 blocs ou de 6 de haut, dès 3 de haut) est pris avec une preuve plus stricte : 3 feuilles au moins, trois colonnes au plus au pied, un
+    trait droit d'au moins 2, et rien d'autre que le sol et ses feuilles ne le touche ; un jeune arbre est replanté.
     Un pilier de portail, un poteau, un mur bas, une colonne de bâtiment ne partent donc pas. Sans feuilles, seul l'arbre mort voulu de l'ancienne carte (forêt
     morte de la zone radio : 30 blocs, 21 de haut, le même que des arbres feuillus d'ailleurs) est pris, et remplacé par un arbre mort modelé. Les mêmes branches
     et racines autour du tronc de bois d'un arbre déjà retiré partent avec lui, sans second arbre. Rend les cas laissés dans le doute [(x, z, y, blocs, raison)]
-    et les arbres pris [(x, z, y du pied, blocs, hauteur, tronc, feuilles, blocs de bâtiment touchés)]."""
+    les arbres pris [(x, z, y du pied, blocs, hauteur, tronc, feuilles, blocs de bâtiment touchés)], et les amas sans aucune feuille, qui ne sont pas des arbres
+    (poteaux, piliers, mâts : [(x, z, y, blocs, hauteur, blocs touchés hors sol)]), gardés pour les comptes."""
     un = np.ones((3, 3, 3))
     base = np.array([n.split("[")[0] for n in noms])
     menu = np.array([bool(MURETS.search(b)) for b in base])[W]
-    dur = (K == lire.C_BATI) & ~menu
+    terre = np.array([bool(TERRES.match(b)) for b in base])[W]          # terre battue, gravier, mousse : du sol, même posé par-dessus le sol naturel
+    dur = (K == lire.C_BATI) & ~menu & ~terre
     ld, n = nd.label(dur, structure=un)
     td = np.bincount(ld.ravel(), minlength=n + 1)
     tr = np.bincount(ld.ravel(), weights=np.array([bool(RACINES.match(b)) for b in base])[W].ravel(), minlength=n + 1)
     racine = (td <= 12) & (tr == td)
     racine[0] = False
-    gros = ~racine & (td > 12)                                          # un vrai morceau de bâtiment (une lanterne, une caisse au pied ne comptent pas)
-    gros[0] = False
+    gros = (tr < td) & (td > 12)                                        # un vrai morceau de bâtiment (une lanterne, une caisse au pied ne comptent pas ;
+    gros[0] = False                                                     # un amas de pierre seule, sans autre matière collée, est un rocher ou un muret de pierres)
     corps = (menu | (K == lire.C_TRONC) | racine[ld]) & ~arbre
     lab, n = nd.label(corps, structure=un)
     del corps
     feuille = K == lire.C_FEUILLE
-    doutes, murets = [], []
+    porte = (K == lire.C_SOL) | dur | terre                            # ce qui peut porter un arbre
+    del terre
+    doutes, murets, sans = [], [], []
     bois = nd.binary_dilation(arbre & (K == lire.C_TRONC), structure=un)   # contre le tronc de bois d'un arbre déjà retiré : ses racines et ses branches
     aubois = np.zeros(n + 1, bool)
     aubois[np.unique(lab[bois])] = True
     del bois
     for i, s in enumerate(nd.find_objects(lab), 1):
-        if s is None or (s[0].stop - s[0].start < 6 and not aubois[i]):
+        if s is None or (s[0].stop - s[0].start < 3 and not aubois[i]):
             continue
         b = tuple(slice(max(0, q.start - 1), q.stop + 1) for q in s)
         c = lab[b] == i
@@ -387,15 +396,16 @@ def _arbres_en_murets(W, K, i0, noms, bas, arbre, pieds):
         contact = gros[ld[b]] & autour
         aupied = int((Y - i0[Z, X] <= 1).sum())                        # ce qui court au ras du sol : une clôture, un muret
         if aubois[i]:                                                  # branches et racines d'un arbre à tronc de bois : pas de second arbre à replanter
+            if bool((Y <= i0[Z, X] + 2).any()):                        # (il touche le sol : le sol fait sous lui, chemin ou pavé, ne compte pas)
+                contact &= np.arange(b[0].start, b[0].stop)[:, None, None] > int(Y.min())
             if int(contact.sum()) > 3 or aupied > 12:
                 if len(ys) >= 12 and haut >= 6:
                     doutes.append((int(X[0]), int(Z[0]), int(Y.min()) + bas, len(ys), 2 if aupied > 12 else 3))
             elif haut >= 3 or len(ys) <= 4:                            # (une clôture de jardin contre un tronc court au ras du sol : gardée)
                 arbre[b] |= c
             continue
-        if len(ys) < 12:
-            continue
-        ausol = np.flatnonzero(Y <= i0[Z, X])
+        # part du sol : posé sur le sol naturel, ou sur un sol fait (chemin, pavé, terre battue) d'une ou deux couches ; jamais sur un toit ou un étage
+        ausol = np.flatnonzero((Y <= i0[Z, X]) | ((Y <= i0[Z, X] + 2) & porte[np.maximum(Y - 1, 0), Z, X]))
         if not len(ausol):
             continue                                                   # ne part pas du sol : ce n'est pas un arbre debout (un reste en l'air est retiré par _tient)
         tronc, k = 0, int(ausol[0])
@@ -406,15 +416,32 @@ def _arbres_en_murets(W, K, i0, noms, bas, arbre, pieds):
             if h > tronc:
                 tronc, k = h, q
         fy, fz, fx = int(Y[k]), int(Z[k]), int(X[k])
+        niveau = np.arange(b[0].start, b[0].stop)[:, None, None]
+        couche = max(0, fy - int(i0[fz, fx]))                          # épaisseur du sol fait sous le pied
+        contact &= niveau >= fy                                        # ce sur quoi il est posé ne compte pas
+        aupied = int((Y - i0[Z, X] <= 1 + couche).sum())
         fe = feuille[b] & autour
-        nf = int((np.nonzero(fe)[0] + b[0].start - fy >= 3).sum())
+        nf = int((fe & (niveau - fy >= 3)).sum())
         t0, t1 = fy - b[0].start, min(fy - b[0].start + tronc, c.shape[0])
         colle = bool(contact[t0:t1, max(0, fz - b[1].start - 1):fz - b[1].start + 2, max(0, fx - b[2].start - 1):fx - b[2].start + 2].any())
         raison = 0
         mort = False
-        if nf < 2:
+        if len(ys) < 12 or haut < 6:
+            # petit arbre (arbrisseau : un poteau de clôtures, deux ou trois branches) : la même preuve, plus stricte, puisque la taille ne dit plus rien. Il porte
+            # des feuilles (3 au moins, à 2 blocs du sol ou plus), tient au sol par trois colonnes au plus (le tronc, une ou deux racines), monte d'au moins 2 blocs
+            # d'un trait, et rien d'autre que le sol et ses feuilles ne le touche : ni lanterne, ni panneau, ni mur (un lampadaire, un poteau d'enseigne, une clôture sous un arbre restent).
+            nf = int((fe & (niveau - fy >= 2)).sum())
+            touche = int((dur[b] & autour & (niveau >= fy)).sum())
+            pied = Y - i0[Z, X] <= 1 + couche
+            raison = 5 if nf < 3 else 6 if touche else 2 if len(np.unique(Z[pied] * 8192 + X[pied])) > 3 else 4 if tronc < 2 else 0
+            if raison == 5 and nf == 0:
+                sans.append((fx, fz, fy + bas, len(ys), haut, touche)) # sans aucune feuille : un poteau, pas un arbre ; seulement compté
+                continue
+        elif nf < 2:
             if haut < 8 or len(ys) < 20 or contact.any() or aupied > 12:
-                continue                                               # ni feuilles ni allure d'arbre : poteau, pilier, pied de mirador, clôture haute
+                if nf == 0:                                            # ni feuilles ni allure d'arbre : poteau, pilier, pied de mirador, clôture haute
+                    sans.append((fx, fz, fy + bas, len(ys), haut, int((dur[b] & autour & (niveau >= fy)).sum())))
+                continue
             # seul, haut, sans feuilles : un arbre mort voulu (forêt morte de la zone radio) s'il en a toute la forme : rien que des murets et des clôtures, fin,
             # un tronc droit de murets qui finit en clôtures, des moignons de branches en portillons. Sinon (un mât, une antenne) : laissé et dit.
             q, mc = base[W[b][c]], menu[b][c]
@@ -432,11 +459,13 @@ def _arbres_en_murets(W, K, i0, noms, bas, arbre, pieds):
         if raison:
             doutes.append((fx, fz, fy + bas, len(ys), raison))
             continue
-        arbre[b] |= c | (fe & (np.arange(b[0].start, b[0].stop)[:, None, None] - fy >= 2))
+        arbre[b] |= c | (fe & (niveau - fy >= 2))
         es = "mort" if mort else Counter(base[W[b][fe]].tolist()).most_common(1)[0][0].split(":")[1].replace("_leaves", "")
+        if len(ys) < 12 or haut < 6:
+            es = "petit_" + es                                         # un jeune arbre sera replanté, pas un grand
         pieds.append((fx, fz, fy + bas, es, haut))
         murets.append((fx, fz, fy + bas, len(ys), haut, tronc, nf, int(contact.sum())))
-    return doutes, murets
+    return doutes, murets, sans
 
 
 def extraire(nom):
@@ -457,7 +486,7 @@ def extraire(nom):
     W = W[i0:haut].copy()
     bas = i0 - 64                                                      # y de la première tranche gardée
     K = c[W]
-    retire, pieds, doutes, murets = _arbres(W, K, base, noms, bas)
+    retire, pieds, doutes, murets, sans = _arbres(W, K, base, noms, bas)
     y = np.arange(W.shape[0])[:, None, None] + bas
     eau = np.where(((K == lire.C_EAU) & (y > base2[None])).any(axis=0), W.shape[0] - 1 - np.argmax((K == lire.C_EAU)[::-1], axis=0) + bas, -99).astype(np.int16)
     garde = (y > base2[None]) & (K != lire.AIR) & (K != lire.C_EAU) & (K != lire.C_PERDU) & ~retire
@@ -472,7 +501,7 @@ def extraire(nom):
     np.savez_compressed(lire.CACHE / (nom + ".npz"), base=base2, eau=eau, sol=np.array([noms[i].split("[")[0] for i in us]), isol=isol.reshape(dessus.shape).astype(np.uint16),
                         px=px.astype(np.int16), py=(py + bas).astype(np.int16), pz=pz.astype(np.int16), pid=inv.astype(np.uint16), noms=np.array([noms[i] for i in u]),
                         pieds=np.array([p[:3] + (p[4],) for p in pieds], np.int32).reshape(-1, 4), essences=np.array([p[3] for p in pieds] or [""]), boite=np.array(v["boite"]),
-                        doutes=np.array(doutes, np.int32).reshape(-1, 5), murets=np.array(murets, np.int32).reshape(-1, 8), version=np.array(VERSION))
+                        doutes=np.array(doutes, np.int32).reshape(-1, 5), murets=np.array(murets, np.int32).reshape(-1, 8), sans=np.array(sans, np.int32).reshape(-1, 6), version=np.array(VERSION))
     return len(px), len(pieds)
 
 
@@ -705,15 +734,18 @@ def _replanter(nom, v, D, F):
     for (x, z, y, h), es in zip(D["pieds"].tolist(), D["essences"].tolist()):
         if not F[z, x]:
             continue
-        l = [e for e in ESPECES.get(es, ("tilleul",)) if e in A3.FICHES]
+        petit = es.startswith("petit_")                                # ancien arbrisseau : un jeune arbre de la même essence, ou le plus petit de l'espèce
+        l = [e for e in (JEUNES.get(es[6:], ("jeune_tordu",)) if petit else ESPECES.get(es, ("tilleul",))) if e in A3.FICHES]
         if not l:
             continue
         e = l[int(g.integers(len(l)))]
         f = [i for i, q in enumerate(A3.FICHES[e]) if q["hauteur"] <= max(h + 5, 7)] or [int(np.argmin([q["hauteur"] for q in A3.FICHES[e]]))]
+        if petit:
+            f = [i for i in f if A3.FICHES[e][i]["hauteur"] <= max(h + 1, 5)] or [int(np.argmin([q["hauteur"] for q in A3.FICHES[e]]))]
         if es == "mort":                                               # forêt morte : un grand arbre mort debout, ni brûlé ni blanchi du désert
             f = [i for i in f if not A3.FICHES[e][i].get("brule") and A3.FICHES[e][i]["nom"] not in ("mort_6", "mort_10") and A3.FICHES[e][i]["hauteur"] >= 9] or f
         for dx, dy, dz, et in A3.blocs(e, f[int(g.integers(len(f)))], int(g.integers(4))):
-            out.append((x0 + x + dx, int(D["base"][z, x]) + v["dy"] + 1 + dy, z0 + z + dz, B.ID(et)))
+            out.append((x0 + x + dx, y + v["dy"] + dy, z0 + z + dz, B.ID(et)))    # (y : le pied de l'ancien arbre, sur le sol ou sur un chemin)
     return np.array(out, np.int32).reshape(-1, 4)
 
 
