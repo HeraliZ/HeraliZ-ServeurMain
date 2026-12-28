@@ -333,11 +333,58 @@ def bas_jeu():
 
 
 # ------------------------------------------------------------------------------------------------ fichier
+# ------------------------------------------------------------------------------------------------ PNJ
+GENRES_PNJ = dict(peau=("tête", "nez", "oreille", "bras"), poil=("coque", "mèche", "calotte", "barbe"), bas=("jambe", "poche"), chaussure=("chaussure", "bout"),
+                  tissu=("torse", "manche", "gilet", "capote", "col", "foulard", "béret", "chapeau", "bretelle", "épaulette", "sac", "couverture", "sacoche", "bandoulière", "bourse", "sangle"))
+
+
+def pnj_jeu():
+    """Varga, Mila et le Guide (pnj2.py, planche pnj_v2) : une pièce chacun, avec ses couleurs à lui. Les mains de la maquette laissent la place
+    à la main J4 du joueur (pièces main/...), les objets tenus sont des familles à part que le jeu montre selon le geste (ACC_HAUT, ACC_BAS)."""
+    import pnj2
+    piece_or = pnj2.piece(0)()[0]
+    sou = Vol("right_arm", ((-1.75, -.25, -2.75, -2.6), 9.2), ((-1.75, -.25, -2.75, -2.6), 10.7), None, avant=piece_or.t[AVANT][0], faces=AVANT, nom="pièce")
+    for nom, fabrique, objets in (("varga", pnj2.varga, (pnj2.talkie(), pnj2.carte())), ("mila", pnj2.mila, ([sou], pnj2.bijou())),
+                                  ("guide", pnj2.guide, (pnj2.boussole(), []))):
+        V_ = [v for v in fabrique() if v.nom not in MAIN_AUJ]
+        for v in V_:                                            # poignets resserrés sur la main J4, comme pour le joueur (bras_jeu)
+            if v.os not in ("right_arm", "left_arm") or v.nom not in ("manche", "bras"):
+                continue
+            xc = -1 if v.os == "right_arm" else 1
+            bas = ("bdg", "bgg", "bda", "bga")
+            if v.nom == "manche" and v.c["bdg"][1] > Y_MAIN:
+                for n in bas:
+                    v.c[n] = (xc + (-1 if n[1] == "d" else 1) * MANCHE["J4"] * K_MAIN, Y_MAIN + .12, (-1 if n[2] == "g" else 1) * MANCHE["J4"] * K_MAIN)
+            if v.nom == "bras":
+                ex, ez = POIGNET["J4"]
+                for n in bas:
+                    v.c[n] = (xc + (-1 if n[1] == "d" else 1) * ex * K_MAIN, Y_MAIN + .05, (-1 if n[2] == "g" else 1) * ez * K_MAIN)
+        if nom == "guide":
+            V_ += pnj2.bt()                                     # le bâton ne quitte pas sa main droite
+        familles = {id(v): CHEVEUX if v.nom in GENRES_PNJ["poil"][:3] else CORPS for v in V_}
+        for k, objet in enumerate(objets):
+            for v in objet:
+                familles[id(v)] = (ACC_HAUT, ACC_BAS)[k]
+            V_ += objet
+        # la matière de chaque image, pour le vécu que le jeu pose dessus (1 peau, 2 tissu, 3 bas, 4 chaussure, 5 poil, 6 visage)
+        genres = {}
+        for v in V_:
+            g = next((i for i, cle in enumerate(("peau", "tissu", "bas", "chaussure", "poil"), 1) if v.nom in GENRES_PNJ[cle]), 0)
+            for q in quads(v, 0):
+                if g:
+                    genres.setdefault(str(q[2]), g)
+            if v.nom == "tête":
+                genres[str(region_de(v.t[AVANT][0]))] = 6
+        t = tons(PEAU["claire"])
+        piece("pnj/" + nom, V_, lambda v: familles[id(v)], genres=genres, peau=[int(t["c"][i:i + 2], 16) for i in (1, 3, 5)])
+
+
 def ecrire():
     tete_jeu()
     coupes_jeu()
     hauts_jeu()
     bas_jeu()
+    pnj_jeu()
     couleurs = [[[[v, *[float(x) for x in a]] for v, a in co], [float(x) for x in k]] for co, k in Sym.table]
     tete_json = json.dumps(dict(version=1, couleurs=couleurs, regions=regions, pieces=pieces, fragments=fragments, dessins=len(dessins)), separators=(",", ":"), ensure_ascii=True).encode()
     tete_z = zlib.compress(tete_json, 9)

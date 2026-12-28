@@ -39,7 +39,7 @@ import static com.caracrea.client.gui.CreatorUi.*;
  * Rien n'est peint par l'écran : le personnage vient de {@link PreviewPlayer}, les vignettes de {@link Vignettes2} (fil d'arrière-plan) ;
  * les textes sont traduits à l'ouverture d'un onglet, pas à chaque image.
  */
-public class CreateurScreen extends Screen {
+public class CharacterCreatorScreen2 extends Screen {
     private enum Onglet {
         VISAGE("face", 0.86F, 1.60F), CHEVEUX("hair", 1.08F, 1.60F), HAUT("top", 1.55F, 1.18F), BAS("bottom", 1.50F, 0.62F), CHAUSSURES("shoes", 0.90F, 0.30F),
         DETAILS("details", 2.15F, 0.95F);
@@ -88,7 +88,7 @@ public class CreateurScreen extends Screen {
     private float temps;
     private String infobulle;
 
-    public CreateurScreen(Appearance apparence, boolean premiereFois) {
+    public CharacterCreatorScreen2(Appearance apparence, boolean premiereFois) {
         super(Component.translatable("caracrea.screen.title"));
         this.courant = apparence;
         this.premiereFois = premiereFois;

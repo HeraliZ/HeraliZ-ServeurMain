@@ -120,8 +120,8 @@ public final class Atelier2 {
      * avant / après du générateur : le jeu ne l'éteint jamais.
      */
     public static volatile boolean vecu = true;
-    private static final int M_PEAU = 1, M_TISSU = 2, M_BAS = 3, M_CHAUSSURE = 4, M_POIL = 5;
-    private static final String[] VECUS = {null, "vecu/peau/", "vecu/tissu/", "vecu/bas/", "vecu/chauss/", "vecu/cheveux/"};
+    private static final int M_PEAU = 1, M_TISSU = 2, M_BAS = 3, M_CHAUSSURE = 4, M_POIL = 5, M_VISAGE = 6;
+    private static final String[] VECUS = {null, "vecu/peau/", "vecu/tissu/", "vecu/bas/", "vecu/chauss/", "vecu/cheveux/", "vecu/visage/"};
 
     /** Le niveau de vécu d'une apparence : 0 (le plus propre qu'on puisse choisir, déjà marqué), 1 poussiéreux, 2 sale ; les PNJ : 1. */
     static int niveau(Appearance a) {
@@ -132,17 +132,16 @@ public final class Atelier2 {
         return "clean".equals(usure) ? 0 : "dusty".equals(usure) ? 1 : 2;
     }
 
-    /** Range les images d'une pièce par matière, d'après son nom (ou ce que le générateur en dit : « genre »). */
+    /** Range les images d'une pièce par matière, d'après ce que le générateur en dit (« genres » : une matière par image, pour les PNJ) ou son nom. */
     private static void genres(Chantier c, String nom, Recette2.Piece piece) {
-        JsonElementLu genre = JsonElementLu.de(piece, "genre");
-        int g = genre.texte != null ? switch (genre.texte) {
-            case "peau" -> M_PEAU;
-            case "tissu" -> M_TISSU;
-            case "bas" -> M_BAS;
-            case "chaussure" -> M_CHAUSSURE;
-            case "poil" -> M_POIL;
-            default -> 0;
-        } : nom.startsWith("torse/") || nom.startsWith("bras/") ? M_TISSU : nom.startsWith("bas/") ? M_BAS : nom.startsWith("chauss/") ? M_CHAUSSURE
+        com.google.gson.JsonElement carte = piece.infos().get("genres");
+        if (carte != null && carte.isJsonObject()) {
+            for (Map.Entry<String, com.google.gson.JsonElement> e : carte.getAsJsonObject().entrySet()) {
+                c.genres.putIfAbsent(Integer.parseInt(e.getKey()), e.getValue().getAsInt());
+            }
+            return;
+        }
+        int g = nom.startsWith("torse/") || nom.startsWith("bras/") ? M_TISSU : nom.startsWith("bas/") ? M_BAS : nom.startsWith("chauss/") ? M_CHAUSSURE
                 : nom.startsWith("coupe/") ? M_POIL : nom.startsWith("main/") ? M_PEAU : 0;
         if (g == 0) {
             return;
@@ -155,11 +154,34 @@ public final class Atelier2 {
         }
     }
 
-    /** Ce qu'une pièce dit d'elle-même sous un nom, si c'est un texte. */
-    private record JsonElementLu(String texte) {
-        static JsonElementLu de(Recette2.Piece piece, String nom) {
-            com.google.gson.JsonElement e = piece.infos().get(nom);
-            return new JsonElementLu(e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isString() ? e.getAsString() : null);
+    /**
+     * Fabrique un PNJ écrit par le générateur (pièce « pnj/nom » : Varga, Mila, le Guide), avec les mains du joueur ; null s'il n'existe pas.
+     * Ses objets tenus sont dans les familles {@link #ACC_HAUT} et {@link #ACC_BAS} : le rendu montre celui du geste en cours.
+     */
+    public static Resultat pnj(String nom, int taille) {
+        Recette2 r = Recette2.lire();
+        Recette2.Piece piece = r == null ? null : r.piece("pnj/" + nom);
+        if (piece == null) {
+            return null;
+        }
+        com.google.gson.JsonArray peau = piece.infos().getAsJsonArray("peau");
+        float[][] bases = Couleurs2.pnj(new float[]{peau.get(0).getAsFloat(), peau.get(1).getAsFloat(), peau.get(2).getAsFloat()});
+        return fabriquer(r, null, bases, List.of("pnj/" + nom), Arrays.asList(NOMS_POSES), taille);
+    }
+
+    /** Les couleurs franches des PNJ, écrites en dur par le générateur, passent ici : un peu passées, tirées vers la terre. */
+    private static void terne(int[] atlas) {
+        for (int i = 0; i < atlas.length; i++) {
+            int p = atlas[i];
+            if (p >>> 24 == 0) {
+                continue;
+            }
+            int r = p >> 16 & 255, g = p >> 8 & 255, b = p & 255;
+            int gris = (r * 77 + g * 151 + b * 28) >> 8;
+            r = ((r * 208 + gris * 48 >> 8) * 236 + 112 * 20) >> 8;
+            g = ((g * 208 + gris * 48 >> 8) * 236 + 96 * 20) >> 8;
+            b = ((b * 208 + gris * 48 >> 8) * 236 + 76 * 20) >> 8;
+            atlas[i] = p & 0xFF000000 | r << 16 | g << 8 | b;
         }
     }
 
@@ -176,7 +198,9 @@ public final class Atelier2 {
         Graphics2D g = calque.createGraphics();
         Dessin2.reglages(g);
         g.scale(pw / i.w(), ph / i.h());
-        if (grande) {
+        if (genre == M_VISAGE) {
+            c.morceau(g, VECUS[genre] + c.niveau, i.w(), i.h(), new Dessin2.Toile(c.couleurs, pw, ph));     // le visage d'un PNJ : sur toute l'image
+        } else if (grande) {
             float sy = Math.max(1, i.h() / m.h());
             g.translate(0, i.h() - m.h() * sy);
             c.morceau(g, VECUS[genre] + c.niveau, i.w(), m.h() * sy, new Dessin2.Toile(c.couleurs, pw, ph));
@@ -423,6 +447,9 @@ public final class Atelier2 {
             int[] points = e.getKey() < 0 ? tete(c, -1 - e.getKey(), p[2], p[3], 2, 0) : piece(c, e.getKey(), p[2], p[3], pieces);
             peintes.put(e.getKey(), points);
             poser(res.atlas, taille, points, p[0], p[1], p[2], p[3]);
+        }
+        if (vecu && a == null) {
+            terne(res.atlas);
         }
         grain(res.atlas, taille, taille, 0, 0, taille);
         boolean troue = deborder(res.atlas, taille);

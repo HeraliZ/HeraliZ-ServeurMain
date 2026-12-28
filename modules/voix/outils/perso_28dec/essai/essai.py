@@ -25,6 +25,8 @@ def main():
     subprocess.run(["javac", "-nowarn", "-d", str(classes), "-cp", gson, *sources], check=True)
     cp = os.pathsep.join([str(classes), gson, str(VOIX / "src/client/resources")])
     propre = ["-Dpropre=1"] if os.environ.get("PERSO_PROPRE") else []      # PERSO_PROPRE=1 : sans le vécu, pour la planche avant / après
+    if os.environ.get("PERSO_PNJ"):                                         # PERSO_PNJ=varga,mila,guide : les PNJ du générateur
+        propre.append("-Dpnj=" + os.environ["PERSO_PNJ"])
     subprocess.run(["java", "-Djava.awt.headless=true", *propre, "-cp", cp, "Essai", str(sortie), *sys.argv[2:]], check=True)
 
 

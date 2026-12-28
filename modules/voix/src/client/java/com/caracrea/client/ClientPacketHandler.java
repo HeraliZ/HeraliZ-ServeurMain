@@ -1,7 +1,7 @@
 package com.caracrea.client;
 
 import com.caracrea.client.gui.CharacterCreatorScreen;
-import com.caracrea.client.gui.CreateurScreen;
+import com.caracrea.client.gui.CharacterCreatorScreen2;
 import com.caracrea.client.voice.VoiceClient;
 import com.caracrea.network.CaraCreaNetwork;
 import com.caracrea.network.CaraCreaNetwork.Entry;
@@ -51,7 +51,7 @@ public final class ClientPacketHandler {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof CharacterCreatorScreen creator) {
             creator.forceClose();
-        } else if (mc.screen instanceof CreateurScreen createur) {
+        } else if (mc.screen instanceof CharacterCreatorScreen2 createur) {
             createur.forceClose();
         }
     }
@@ -61,11 +61,11 @@ public final class ClientPacketHandler {
         if (mc.player == null) {
             return;
         }
-        if (mc.screen instanceof CharacterCreatorScreen || mc.screen instanceof CreateurScreen) {
+        if (mc.screen instanceof CharacterCreatorScreen || mc.screen instanceof CharacterCreatorScreen2) {
             return;
         }
         // le créateur du 28/12 va avec le nouveau personnage ; l'ancien reste pour l'ancien personnage (réglage newCharacter, ou recette en panne)
-        mc.setScreen(CompositeSkins.nouveau() ? new CreateurScreen(ClientAppearances.resolve(mc.player.getUUID()), packet.firstTime())
+        mc.setScreen(CompositeSkins.nouveau() ? new CharacterCreatorScreen2(ClientAppearances.resolve(mc.player.getUUID()), packet.firstTime())
                 : new CharacterCreatorScreen(ClientAppearances.resolve(mc.player.getUUID()), packet.firstTime()));
     }
 }

@@ -63,6 +63,15 @@ public final class Couleurs2 {
         return melange(new float[]{c[0] + (gris - c[0]) * terne, c[1] + (gris - c[1]) * terne, c[2] + (gris - c[2]) * terne}, TERRE, terre);
     }
 
+    /** Les couleurs de base d'un PNJ : seule sa peau compte (ses mains sont celles du joueur), ses habits ont leurs couleurs à eux. */
+    public static float[][] pnj(float[] peau) {
+        float[][] b = new float[NOMBRE][];
+        java.util.Arrays.fill(b, new float[]{128, 128, 128});
+        b[PEAU] = Atelier2.vecu ? vecu(peau, 0.07F, 0.03F) : peau;
+        b[LEVRES] = melange(peau, new float[]{peau[0], peau[1] * 0.68F, peau[2] * 0.62F}, 0.6F);
+        return b;
+    }
+
     /** Les couleurs de base d'une apparence, dans l'ordre de cette classe. */
     public static float[][] bases(Appearance a) {
         float[][] b = new float[NOMBRE][];

@@ -22,6 +22,18 @@ public final class Essai {
         File dossier = new File(args[0]);
         dossier.mkdirs();
         int taille = args.length > 1 ? Integer.parseInt(args[1]) : 1024;
+        if (System.getProperty("pnj") != null) {
+            // -Dpnj=varga,mila,guide : les PNJ écrits par le générateur, à la place des personnages au hasard
+            String[] noms = System.getProperty("pnj").split(",");
+            for (int n = 0; n < noms.length; n++) {
+                long debut = System.nanoTime();
+                Atelier2.Resultat r = Atelier2.pnj(noms[n], taille);
+                System.out.printf(Locale.ROOT, "%s : %d ms, %d faces%n", noms[n], (System.nanoTime() - debut) / 1_000_000, r.maille.nombre);
+                ecrire(r.atlas, r.taille, r.taille, new File(dossier, "atlas_" + n + ".png"));
+                maille(r, dossier, n);
+            }
+            return;
+        }
         int nombre = args.length > 2 ? Integer.parseInt(args[2]) : 6;
         Random hasard = new Random(7);
         for (int n = 0; n < nombre; n++) {
@@ -50,7 +62,7 @@ public final class Essai {
             ecrire(r.atlas, r.taille, r.taille, new File(dossier, "atlas_" + n + ".png"));
             ecrire(r.peau, 256, 256, new File(dossier, "peau_" + n + ".png"));
             if (n == 0) {
-                // les cadrages des vignettes du créateur (CreateurScreen) : yeux, nez, coupe, barbe, haut, bas, chaussures, état
+                // les cadrages des vignettes du créateur (CharacterCreatorScreen2) : yeux, nez, coupe, barbe, haut, bas, chaussures, état
                 float[][] cadres = {{0, -4.0F, 7.4F}, {0.55F, -3.4F, 7.4F}, {0.45F, -4.6F, 14.5F}, {0.3F, -2.9F, 10.5F}, {0.35F, 5.4F, 17.5F}, {0.35F, 17.6F, 15F}, {0.6F, 20.5F, 11F},
                         {0.35F, 8F, 34F}};
                 Atelier2.Resultat petit = Atelier2.fabriquer(a, 512);
@@ -66,13 +78,17 @@ public final class Essai {
                     ecrire(v.bouches[e][0], v.boucheW, v.boucheH, new File(dossier, "bouche_" + e + ".png"));
                 }
             }
-            try (PrintWriter w = new PrintWriter(new File(dossier, "maille_" + n + ".txt"), "UTF-8")) {
-                for (int i = 0; i < r.maille.faces.length; i++) {
-                    lignes(w, i / Atelier2.FAMILLES, i % Atelier2.FAMILLES, r.maille.faces[i]);
-                }
-                for (int i = 0; i < r.maille.mains.length; i++) {
-                    lignes(w, 2 + i % 2, 10 + i / 2, r.maille.mains[i]);
-                }
+            maille(r, dossier, n);
+        }
+    }
+
+    private static void maille(Atelier2.Resultat r, File dossier, int n) throws Exception {
+        try (PrintWriter w = new PrintWriter(new File(dossier, "maille_" + n + ".txt"), "UTF-8")) {
+            for (int i = 0; i < r.maille.faces.length; i++) {
+                lignes(w, i / Atelier2.FAMILLES, i % Atelier2.FAMILLES, r.maille.faces[i]);
+            }
+            for (int i = 0; i < r.maille.mains.length; i++) {
+                lignes(w, 2 + i % 2, 10 + i / 2, r.maille.mains[i]);
             }
         }
     }
