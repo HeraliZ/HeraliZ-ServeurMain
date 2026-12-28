@@ -137,6 +137,7 @@ public final class Bareme {
         for (int i = 1; i <= 6; i++) b.plafonnees.add("conteneur_t" + i);
         for (String r : rar) b.plafonnees.add("craft_" + r);
         b.entites.put("heralisz_utils:zombie_survie", "zombie");
+        b.entites.put("heralisz_utils:animal_zombie", "zombie");        // animaux sauvages zombies (28/12) : comptes comme un zombie
         b.entites.put("minecraft:zombie", "zombie");
         b.entites.put("mutantszombies:crawler", "zombie_mutant");
         b.entites.put("mutantszombies:blister_zombie", "zombie_mutant");
