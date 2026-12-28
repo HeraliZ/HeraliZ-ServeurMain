@@ -112,8 +112,12 @@ Retour du propriétaire sur les photos des collines D : « ça monte d'un coup, 
 collines ». `terrain/buttes.py` a retouché `terrain.xz` une deuxième fois (lire son en-tête) : l'observatoire (38 blocs de plus) et le château (28 blocs) descendent avec leur
 plateau, le terrain libre est plafonné vers y 103, aucune pente ne dépasse 0,42 bloc par bloc (les côtes gardent au plus une dizaine de blocs de falaise), et le sol ne
 descend d'un lieu bâti qu'en pente douce. L'eau n'a pas bougé. Le passage secret du château n'est plus posé (il descendait 40 blocs dans une falaise), la gare haute du
-téléphérique de Belcourt ne tient plus son sommet (Belcourt est reprise de l'ancienne carte). Restent hauts, parce que ce sont leurs bâtiments : le piton du Bunker du Pic
-(114, et sa gorge au nord) et la colline du Bunker des Bois. Règle pour un nouveau lieu : jamais de butte de plus d'une quinzaine de blocs, jamais de falaise.
+téléphérique de Belcourt ne tient plus son sommet (Belcourt est reprise de l'ancienne carte).
+Le soir même, le propriétaire précise : « il faut jamais vraiment des vrais pics de montagne ; des sortes de sphères qui montent un peu, un peu plat, et qui
+redescendent ; c'est très chiant, les reliefs ». Le Bunker du Pic a donc suivi : sa terrasse descend de 21 blocs (y 86 ; pas plus bas, le lac du sud est à y 92), son piton
+de 44 blocs est devenu un dôme de 30 (`batiments/bunker_pic.py`, `massif`), pris sur trois côtés dans une colline douce (`villes/bunkers.py`, `_colline_du_pic`). Le Bunker
+des Bois garde sa colline (13 blocs). Point le plus haut du terrain : y 113, contre 143.
+Règle pour un nouveau lieu : jamais de pic, jamais de falaise ; une bosse ronde d'une quinzaine de blocs au plus, au sommet plat.
 Image : `maquettes/relief_28dec/mini_collines_coupes.jpg`.
 
 ## Villes de l'ancienne carte (28/12)
