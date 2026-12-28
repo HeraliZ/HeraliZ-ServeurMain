@@ -245,7 +245,7 @@ def t2_coffre_jardin(o):
     def dedans(T): T.fond("#1f2520"); linge_vrac(T, 2986, ("#a8a08a", "#7f9a86", "#a8a08a", "#c9b98f")); T.ombre_bord(0.45, 1.2)
     with o.si_ferme(): o.plan([(x0 + 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z1 - 0.1), (x0 + 0.3, y1 - 0.3, z1 - 0.1)], dedans, D=2.4)
     with o.si_ouvert(): caisse_vide(o, x0, x1, z0, z1, 1.2, y1, lames, 0.4, 2.2, fond_fouille("#232822", 2992, 3, "#a8a08a"))
-    with o.place((x0 + x1) / 2, y1, z0, rx=o.ouv(-7.5, -54)):
+    with o.place((x0 + x1) / 2, y1, z0 + o.ouv(0, 0.6), rx=o.ouv(-7.5, -54)):
         w = (x1 - x0) / 2 + 0.4; o.coussin((-w, 0, -0.2), (w, 1.4, 10.0), v, 0.6, "agdr", D=3.4, h=lambda T: (lames(T), poussiere(T, 0.3, 2988))); o.boite((-w + 0.1, 0, 0), (w - 0.1, 0.05, 9.8), avec(uni("#39503c")), "b", D=1); o.boite((-1.6, -0.7, 10.0), (1.6, 0.6, 10.4), avec(acier, "#8d9290", 2989, "s", 0.4), "agdhb", D=5)
     for x in (x0 + 0.4, x1 - 1.9): o.boite((x, 0, z1 - 2.0), (x + 1.5, 0.45, z1 - 0.3), avec(uni("#33382f")), "agd", D=2, cle="pied")
     tu = lambda T: (T.fond("#7a9a3f"), T.mettre(np.abs(T.t % 1.4 - 0.7) - 0.12, "#a9c25a", 0.7), T.c.__imul__((0.85 + 0.3 * bruit3(T.P, 1.2, 2990, 2))[..., None]))

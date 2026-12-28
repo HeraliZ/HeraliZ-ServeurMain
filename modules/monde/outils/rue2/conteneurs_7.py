@@ -114,7 +114,7 @@ def t2_sac_sport(o):
 
 
 # ------------------------------------------------------------------------------------------------ congélateur coffre
-@meuble("t2_congelateur_coffre", (2, 1, 1), matiere="metal")
+@ouvrable("t2_congelateur_coffre", (2, 1, 1), matiere="metal")
 def t2_congelateur_coffre(o):
     """Congélateur coffre rouillé, couvercle entrouvert sur des sachets givrés, flaque au pied."""
     em = lambda T: (tole(T, "#cdcabd", 6281, 0.5, "#8a7a5c", 0.22, 0.25), setattr(T, "c", mel(T.c, hexa("#7a4f30"), 0.75 * lisse(4.4, 0.2, T.P[..., 1]) * lisse(0.44, 0.60, bruit3(T.P, 0.8, 6282, 4))))); x0, x1, z0, z1, H = 0.7, 18.0, 0.6, 11.2, 12.4
@@ -130,8 +130,11 @@ def t2_congelateur_coffre(o):
         T.fond("#aebcc0"); T.c *= (0.8 + 0.36 * bruit3(T.P, 0.9, 6286, 3))[..., None]; r = np.random.default_rng(4)
         for k in range(9): x, y, a = r.uniform(1.2, T.w - 1.2), r.uniform(1.0, T.h_ - 1.0), r.uniform(-0.5, 0.5); u, w = (T.s - x) * math.cos(a) + (T.t - y) * math.sin(a), -(T.s - x) * math.sin(a) + (T.t - y) * math.cos(a); d = np.maximum(np.abs(u) - 1.5, np.abs(w) - 1.0) + 0.3 * (bruit3(T.P, 1.2, 6287 + k, 2) - 0.5); T.c *= (1 - 0.35 * np.exp(-np.maximum(d, 0) / 0.25) * (d > 0))[..., None]; T.mettre(d, ("#4f6f3f", "#a5452c", "#c9a24a", "#d9d6c8", "#3f6f86")[k % 5], 0.85, haut=0.3, rond=0.3)
         T.mettre(0.46 - bruit3(T.P, 0.8, 6288, 3), "#dfe8ea", 0.7); T.ombre_bord(0.35, 1.4)
-    o.plan([(x0 + 0.8, H - 0.9, z0 + 0.8), (x1 - 0.8, H - 0.9, z0 + 0.8), (x1 - 0.8, H - 0.9, z1 - 0.8), (x0 + 0.8, H - 0.9, z1 - 0.8)], givre_, D=3.4, ao=0.35); bl = avec(plastique, "#9da5a6", 6289, 0.2); dedans_boite(o, x0 + 0.8, H - 0.9, z0 + 0.8, x1 - 0.8, H, z1 - 0.8, bl, 1.6); bord_ouvert(o, x0, x1, z0, z1, H, em, 0.8, 3)
-    with o.place(0, H + 0.05, z0, rx=-15):
+    bl = avec(plastique, "#9da5a6", 6289, 0.2)
+    with o.si_ferme(): o.plan([(x0 + 0.8, H - 0.9, z0 + 0.8), (x1 - 0.8, H - 0.9, z0 + 0.8), (x1 - 0.8, H - 0.9, z1 - 0.8), (x0 + 0.8, H - 0.9, z1 - 0.8)], givre_, D=3.4, ao=0.35); dedans_boite(o, x0 + 0.8, H - 0.9, z0 + 0.8, x1 - 0.8, H, z1 - 0.8, bl, 1.6)
+    with o.si_ouvert(): caisse_vide(o, x0, x1, z0, z1, H - 5.4, H, bl, 0.8, 2.0, fond_fouille("#7c898c", 6297, 2, "#dfe8ea"), bord=False)
+    bord_ouvert(o, x0, x1, z0, z1, H, em, 0.8, 3)
+    with o.place(0, H + 0.05, z0 + o.ouv(0, 1.5), rx=o.ouv(-15, -55)):
         d_ = z1 - z0 + 0.2; o.boite((x0 - 0.15, 0, 0), (x1 + 0.15, 1.6, d_), em, "agd", D=3.4, h=(lambda T: (em(T), poussiere(T, 0.28, 6291)), {"D": 3}), r=(em, {"D": 1}), b=(lambda T: (T.fond("#aab3b2"), T.crasse(0.35, 6292), T.mettre(np.abs(T.rect(0.6, 0.6, T.w - 0.6, T.h_ - 0.6, 0.3)) - 0.2, "#4a4f50", 0.9), T.mettre(0.42 - bruit3(T.P, 0.7, 6293, 3), "#dfe8ea", 0.6)), {"D": 2.6}))
         o.boite((8.0, 0.4, d_), (10.8, 1.1, d_ + 0.6), avec(acier, "#b3b7b5", 6294, "s", 0.5), "aghdb", D=4)
     ajouree(o.plan([(9.6, 0.1, 10.4), (16.6, 0.1, 10.4), (16.6, 0.1, 13.4), (9.6, 0.1, 13.4)], lambda T: flaque(T, "#5b5a48", 6295, 0.10, 0.60), D=3))

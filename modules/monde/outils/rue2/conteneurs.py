@@ -331,7 +331,7 @@ def t2_malle(o):
         toile(T, 2510); [latte(T, np.abs(T.t - y) - 0.36, "s") for y in ((T.h_ - 0.36,) if abs(T.n[2]) > 0.9 else (T.h_ * 0.5,) if T.n[1] > 0.95 else ())]; [ceinture(T, x + 0.15) for x in (3.6, 11.4)]
         if abs(T.n[2]) > 0.9: [T.mettre(np.abs(T.s - x) - 1.3, "#9c8248", 1, haut=0.12, rond=0.1, brillant=0.4) for x in (0, T.w)]
         if T.n[1] > 0.5: poussiere(T, 0.22, 2511)
-    with o.place(0, y1, z0, rx=o.ouv(-9.5, -58)):
+    with o.place(0, y1, z0 + o.ouv(0, 0.9), rx=o.ouv(-9.5, -58)):
         X0, X1 = x0 - 0.15, x1 + 0.15
         for (za, ya), (zb, yb) in zip(prof[1:-1], prof[2:]): o.plan([(X0, ya, za - z0), (X1, ya, za - z0), (X1, yb, zb - z0), (X0, yb, zb - z0)], dessus, D=4)
         o.bouchon([(X0, y, z - z0) for z, y in prof], toile, "joue", D=3.5); o.bouchon([(X1, y, z - z0) for z, y in prof[::-1]], toile, "joued", D=3.5)

@@ -222,3 +222,8 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   `maquettes/visuel_24dec/outils/paysage/` (`regle_branches.py`, `touffes24.py`) : les changer ensemble.
 - Conteneurs de loot (24/12) : les 246 sont des modèles de 10 à 134 faces (184 599 → 15 559 en tout), écrits par `modules/monde/outils/rue2/`
   (`fabriquer_rue2.py`, un fichier `conteneurs_N.py` par lot), jamais à la main. Après un changement : `python modules/loot/outils/meubles_fouillables.py`.
+- Conteneurs fouillés (28/12, branche de travail, jamais essayé par un joueur) : 57 conteneurs et les 9 voitures à fouiller (`t1_vehicule_civil_1` à `9` : coffre, hayon ou ridelle) ont un second
+  modèle `<nom>_ouvert` (partie mobile ouverte, dedans vidé), montré par l'état `fouille` qui existait déjà : aucun identifiant nouveau, aucun calcul par image. Dans le programme du conteneur :
+  `@ouvrable` au lieu de `@meuble`, puis `o.ouv(fermé, ouvert)`, `o.si_ferme()`, `o.si_ouvert()` (`outils_rue2.py`) ; voitures : `OUVERTURES` de `rue2/vehicules.py`. Règles : au plus une vingtaine de
+  faces en plus, rien ne sort par les côtés ni par le dos, une demi-case au plus vers l'avant ou le haut, collisions inchangées. La liste lue par le serveur (`conteneurs_ouvrables.json`) est écrite
+  avec les modèles : livrer `monde` et `loot` ensemble. Planches : `maquettes/conteneurs_ouverts_28dec/planches/` ; essais écrits, jamais lancés : `ci_conteneurs_ouverts.json`, `ci_conteneurs_ouverts_fps.json`.
