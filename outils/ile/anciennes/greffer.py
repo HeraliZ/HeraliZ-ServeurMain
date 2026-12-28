@@ -13,7 +13,9 @@ blocs() et butin() à la fin du plan, recentrer() pour que le plan suive ; jeu.p
 """
 import json
 import os
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -36,7 +38,8 @@ if os.environ.get("HZ_GREFFES") is not None:                           # essai :
     VILLES = {k: v for k, v in VILLES.items() if k in os.environ["HZ_GREFFES"].split(",")}
 BANDE = 30                                                             # raccord au nouveau terrain, en blocs, au moins
 ESPECES = {"oak": ("tilleul", "platane", "chene"), "birch": ("bouleau",), "spruce": ("epicea",), "dark_oak": ("marronnier", "chene"), "jungle": ("platane",), "acacia": ("pin",),
-           "azalea": ("pommier",), "flowering_azalea": ("pommier",), "mangrove": ("saule",), "cherry": ("pommier",)}
+           "azalea": ("pommier",), "flowering_azalea": ("pommier",), "mangrove": ("saule",), "cherry": ("pommier",), "mort": ("arbre_mort",)}
+VERSION = 2                                                            # à augmenter quand l'extraction change (cache/ancienne/<ville>.npz refait tout seul)
 _E = {}
 
 
@@ -306,10 +309,8 @@ def _arbres(W, K, base, noms, bas):
     """Arbres en blocs de feuilles : cases à ne pas reprendre [bool 3D] et pieds [(x, z, y du pied, essence, hauteur)]. `bas` : y de la première tranche."""
     f = K == lire.C_FEUILLE
     lab, n = nd.label(f, structure=np.ones((3, 3, 3)))
-    if not n:
-        return f, []
     t = np.array([s[0].stop - s[0].start for s in nd.find_objects(lab)])
-    nb = nd.sum(f, lab, range(1, n + 1))
+    nb = nd.sum(f, lab, range(1, n + 1)) if n else np.zeros(0)
     arbre = np.isin(lab, 1 + np.flatnonzero((t >= 3) & (nb >= 12)))    # une haie fait un ou deux blocs de haut : gardée
     del lab, f
     pres = nd.binary_dilation(arbre, structure=np.ones((3, 3, 3)))
@@ -330,7 +331,112 @@ def _arbres(W, K, base, noms, bas):
     if n:
         colle = np.unique(lab[tr & pres])
         arbre |= np.isin(lab, colle[colle > 0]) & nd.binary_dilation(arbre, structure=np.ones((3, 3, 3)), iterations=3)
-    return arbre, pieds
+    del lab, tr, pres
+    doutes, murets = _arbres_en_murets(W, K, i0, noms, bas, arbre, pieds)
+    return arbre, pieds, doutes, murets
+
+
+MURETS = re.compile(r"_(fence|fence_gate|wall|trapdoor)$")
+RACINES = re.compile(r"^minecraft:((andesite|polished_andesite|cobblestone|mossy_cobblestone|stone)(_stairs|_slab)?|coarse_dirt|rooted_dirt|packed_mud|mud_bricks|\w+_wood|\w+_log)$")
+DOUTES = ("", "seul et haut, sans feuilles, sans la forme d'un arbre mort (un mât ?)", "clôture ou muret attaché au pied", "touche un bâtiment", "peu de feuilles et pas de tronc net")
+
+
+def _arbres_en_murets(W, K, i0, noms, bas, arbre, pieds):
+    """Anciens arbres « dessinés » : tronc en murets posé au sol, branches en clôtures, portillons et trappes, quelques feuilles. Retirés (dans `arbre`) et notés
+    dans `pieds` pour qu'un arbre modelé soit replanté au même pied, comme les arbres à tronc de bois. N'est pris pour un arbre que ce qui en est un : un amas isolé
+    de murets et de clôtures (avec ses petites racines de pierre ou de bois), d'au moins 6 de haut et 12 blocs, qui part du sol, qui portait des feuilles à 3 blocs
+    du sol ou plus (12 au moins, ou bien un tronc droit d'au moins 3), sans clôture ni muret courant à son pied, et qui ne touche aucun bâtiment par son tronc ni par
+    plus de 3 blocs.
+    Un pilier de portail, un poteau, un mur bas, une colonne de bâtiment ne partent donc pas. Sans feuilles, seul l'arbre mort voulu de l'ancienne carte (forêt
+    morte de la zone radio : 30 blocs, 21 de haut, le même que des arbres feuillus d'ailleurs) est pris, et remplacé par un arbre mort modelé. Les mêmes branches
+    et racines autour du tronc de bois d'un arbre déjà retiré partent avec lui, sans second arbre. Rend les cas laissés dans le doute [(x, z, y, blocs, raison)]
+    et les arbres pris [(x, z, y du pied, blocs, hauteur, tronc, feuilles, blocs de bâtiment touchés)]."""
+    un = np.ones((3, 3, 3))
+    base = np.array([n.split("[")[0] for n in noms])
+    menu = np.array([bool(MURETS.search(b)) for b in base])[W]
+    dur = (K == lire.C_BATI) & ~menu
+    ld, n = nd.label(dur, structure=un)
+    td = np.bincount(ld.ravel(), minlength=n + 1)
+    tr = np.bincount(ld.ravel(), weights=np.array([bool(RACINES.match(b)) for b in base])[W].ravel(), minlength=n + 1)
+    racine = (td <= 12) & (tr == td)
+    racine[0] = False
+    gros = ~racine & (td > 12)                                          # un vrai morceau de bâtiment (une lanterne, une caisse au pied ne comptent pas)
+    gros[0] = False
+    corps = (menu | (K == lire.C_TRONC) | racine[ld]) & ~arbre
+    lab, n = nd.label(corps, structure=un)
+    del corps
+    feuille = K == lire.C_FEUILLE
+    doutes, murets = [], []
+    bois = nd.binary_dilation(arbre & (K == lire.C_TRONC), structure=un)   # contre le tronc de bois d'un arbre déjà retiré : ses racines et ses branches
+    aubois = np.zeros(n + 1, bool)
+    aubois[np.unique(lab[bois])] = True
+    del bois
+    for i, s in enumerate(nd.find_objects(lab), 1):
+        if s is None or (s[0].stop - s[0].start < 6 and not aubois[i]):
+            continue
+        b = tuple(slice(max(0, q.start - 1), q.stop + 1) for q in s)
+        c = lab[b] == i
+        ys, zs, xs = np.nonzero(c)
+        if 2 * int(menu[b][c].sum()) < len(ys):
+            continue                                                   # surtout du bois : une cabane en rondins, pas un arbre dessiné
+        Y, Z, X = ys + b[0].start, zs + b[1].start, xs + b[2].start
+        haut = int(Y.max() - Y.min()) + 1
+        if c.size > 200000 and int((Y - i0[Z, X] <= 1).sum()) > 12:
+            continue                                                   # un long réseau de clôtures ou de murets : pas un arbre (et trop grand pour être regardé de près)
+        autour = nd.binary_dilation(c, structure=un) & ~c
+        contact = gros[ld[b]] & autour
+        aupied = int((Y - i0[Z, X] <= 1).sum())                        # ce qui court au ras du sol : une clôture, un muret
+        if aubois[i]:                                                  # branches et racines d'un arbre à tronc de bois : pas de second arbre à replanter
+            if int(contact.sum()) > 3 or aupied > 12:
+                if len(ys) >= 12 and haut >= 6:
+                    doutes.append((int(X[0]), int(Z[0]), int(Y.min()) + bas, len(ys), 2 if aupied > 12 else 3))
+            elif haut >= 3 or len(ys) <= 4:                            # (une clôture de jardin contre un tronc court au ras du sol : gardée)
+                arbre[b] |= c
+            continue
+        if len(ys) < 12:
+            continue
+        ausol = np.flatnonzero(Y <= i0[Z, X])
+        if not len(ausol):
+            continue                                                   # ne part pas du sol : ce n'est pas un arbre debout (un reste en l'air est retiré par _tient)
+        tronc, k = 0, int(ausol[0])
+        for q in ausol.tolist():
+            h = 0
+            while ys[q] + h < c.shape[0] and c[ys[q] + h, zs[q], xs[q]]:
+                h += 1
+            if h > tronc:
+                tronc, k = h, q
+        fy, fz, fx = int(Y[k]), int(Z[k]), int(X[k])
+        fe = feuille[b] & autour
+        nf = int((np.nonzero(fe)[0] + b[0].start - fy >= 3).sum())
+        t0, t1 = fy - b[0].start, min(fy - b[0].start + tronc, c.shape[0])
+        colle = bool(contact[t0:t1, max(0, fz - b[1].start - 1):fz - b[1].start + 2, max(0, fx - b[2].start - 1):fx - b[2].start + 2].any())
+        raison = 0
+        mort = False
+        if nf < 2:
+            if haut < 8 or len(ys) < 20 or contact.any() or aupied > 12:
+                continue                                               # ni feuilles ni allure d'arbre : poteau, pilier, pied de mirador, clôture haute
+            # seul, haut, sans feuilles : un arbre mort voulu (forêt morte de la zone radio) s'il en a toute la forme : rien que des murets et des clôtures, fin,
+            # un tronc droit de murets qui finit en clôtures, des moignons de branches en portillons. Sinon (un mât, une antenne) : laissé et dit.
+            q, mc = base[W[b][c]], menu[b][c]
+            bas2 = Y - i0[Z, X] <= 1                                   # (une petite butte de terre au pied est permise)
+            mort = bool((mc | bas2).all()) and int((~mc).sum()) <= 6 and haut >= 12 and tronc >= 5 and int((mc & bas2).sum()) <= 4 and \
+                np.bincount(ys[mc]).max() <= 4 and \
+                int(np.char.endswith(q, "_fence_gate").sum()) >= 3 and bool(np.char.endswith(q, "_wall").any()) and bool(np.char.endswith(q, "_fence").any())
+            raison = 0 if mort else 1
+        elif aupied > 12:
+            raison = 2
+        elif colle or int(contact.sum()) > 3:
+            raison = 3
+        elif tronc < 3 and nf < 12:
+            raison = 4
+        if raison:
+            doutes.append((fx, fz, fy + bas, len(ys), raison))
+            continue
+        arbre[b] |= c | (fe & (np.arange(b[0].start, b[0].stop)[:, None, None] - fy >= 2))
+        es = "mort" if mort else Counter(base[W[b][fe]].tolist()).most_common(1)[0][0].split(":")[1].replace("_leaves", "")
+        pieds.append((fx, fz, fy + bas, es, haut))
+        murets.append((fx, fz, fy + bas, len(ys), haut, tronc, nf, int(contact.sum())))
+    return doutes, murets
 
 
 def extraire(nom):
@@ -351,7 +457,7 @@ def extraire(nom):
     W = W[i0:haut].copy()
     bas = i0 - 64                                                      # y de la première tranche gardée
     K = c[W]
-    retire, pieds = _arbres(W, K, base, noms, bas)
+    retire, pieds, doutes, murets = _arbres(W, K, base, noms, bas)
     y = np.arange(W.shape[0])[:, None, None] + bas
     eau = np.where(((K == lire.C_EAU) & (y > base2[None])).any(axis=0), W.shape[0] - 1 - np.argmax((K == lire.C_EAU)[::-1], axis=0) + bas, -99).astype(np.int16)
     garde = (y > base2[None]) & (K != lire.AIR) & (K != lire.C_EAU) & (K != lire.C_PERDU) & ~retire
@@ -365,7 +471,8 @@ def extraire(nom):
     lire.CACHE.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(lire.CACHE / (nom + ".npz"), base=base2, eau=eau, sol=np.array([noms[i].split("[")[0] for i in us]), isol=isol.reshape(dessus.shape).astype(np.uint16),
                         px=px.astype(np.int16), py=(py + bas).astype(np.int16), pz=pz.astype(np.int16), pid=inv.astype(np.uint16), noms=np.array([noms[i] for i in u]),
-                        pieds=np.array([p[:3] + (p[4],) for p in pieds], np.int32).reshape(-1, 4), essences=np.array([p[3] for p in pieds] or [""]), boite=np.array(v["boite"]))
+                        pieds=np.array([p[:3] + (p[4],) for p in pieds], np.int32).reshape(-1, 4), essences=np.array([p[3] for p in pieds] or [""]), boite=np.array(v["boite"]),
+                        doutes=np.array(doutes, np.int32).reshape(-1, 5), murets=np.array(murets, np.int32).reshape(-1, 8), version=np.array(VERSION))
     return len(px), len(pieds)
 
 
@@ -373,8 +480,10 @@ def donnees(nom):
     k = "don_" + nom
     if k not in _E:
         f = lire.CACHE / (nom + ".npz")
-        if f.exists() and list(np.load(f)["boite"]) != list(VILLES[nom]["boite"]):
-            f.unlink()
+        if f.exists():
+            q = np.load(f)
+            if list(q["boite"]) != list(VILLES[nom]["boite"]) or "version" not in q.files or int(q["version"]) != VERSION:
+                f.unlink()                                             # autre boîte, ou extraction d'avant un changement de règle
         if not f.exists():
             n, a = extraire(nom)
             print("[anciennes] %s : %d blocs repris, %d arbres à replanter" % (nom, n, a))
@@ -601,6 +710,8 @@ def _replanter(nom, v, D, F):
             continue
         e = l[int(g.integers(len(l)))]
         f = [i for i, q in enumerate(A3.FICHES[e]) if q["hauteur"] <= max(h + 5, 7)] or [int(np.argmin([q["hauteur"] for q in A3.FICHES[e]]))]
+        if es == "mort":                                               # forêt morte : un grand arbre mort debout, ni brûlé ni blanchi du désert
+            f = [i for i in f if not A3.FICHES[e][i].get("brule") and A3.FICHES[e][i]["nom"] not in ("mort_6", "mort_10") and A3.FICHES[e][i]["hauteur"] >= 9] or f
         for dx, dy, dz, et in A3.blocs(e, f[int(g.integers(len(f)))], int(g.integers(4))):
             out.append((x0 + x + dx, int(D["base"][z, x]) + v["dy"] + 1 + dy, z0 + z + dz, B.ID(et)))
     return np.array(out, np.int32).reshape(-1, 4)
@@ -752,6 +863,9 @@ def blocs():
                 _E["rec_" + nom] = {"p": [x + ox, y + v["dy"], z + oz], "face": face}
             else:
                 print("[anciennes] %s : aucune place pour le recycleur (trottoir contre un mur, face à la rue)" % nom)
+        for x, z, y, n, r in D["doutes"].tolist():                     # amas de murets et de clôtures laissés dans le doute : dits à chaque plan
+            if F[z, x]:
+                print("[anciennes] %s : amas de murets laissé en (%d, %d, %d), %d blocs : %s" % (nom, x + ox, y + v["dy"], z + oz, n, DOUTES[r]))
         a = _replanter(nom, v, D, F)
         if len(a):                                                     # un arbre ne remplace jamais un bloc de la ville
             cle = lambda q: (q[:, 0].astype(np.int64) + 4096) * 2 ** 34 + (q[:, 1].astype(np.int64) + 64) * 2 ** 24 + q[:, 2] + 4096  # noqa: E731
