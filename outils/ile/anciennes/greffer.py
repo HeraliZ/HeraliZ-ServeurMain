@@ -257,9 +257,13 @@ def empreinte(nom, T=None):
     v = VILLES[nom]
     F, bat, C = empreinte0(dict(v, zone=nom))
     a, n = _fenetre(v)
-    mal = _couloirs()[n] | _rail()[n] | nd.binary_dilation(~_sec()[n], iterations=1) | _reserve(_lieu(nom))[n] | _autres(nom)[n]
+    eau = ~_sec()[n]
+    dur = _couloirs()[n] | _rail()[n] | _reserve(_lieu(nom))[n] | _autres(nom)[n]
+    mal = dur | nd.binary_dilation(eau, iterations=1)
     perdus = np.unique(bat[mal & (bat > 0)])
-    G = F & ~nd.binary_dilation(np.isin(bat, perdus), iterations=2) & ~mal
+    # un ruisseau (moins de 9 blocs de large) ne coupe pas une rue : elle passe dessus en remblai, comme sur une buse ; une vraie rivière, la mer, si
+    gue = _resume()["route"][a] & nd.binary_dilation(eau, iterations=1) & ~nd.binary_dilation(nd.binary_opening(eau, iterations=4), iterations=2) & ~dur
+    G = F & ~nd.binary_dilation(np.isin(bat, perdus), iterations=2) & (~mal | gue)
     lab, nb = nd.label(F)
     village = _village(v)
     base = _resume()["base"][a]
@@ -268,7 +272,7 @@ def empreinte(nom, T=None):
         m = lab == i
         if not village and (m & C).any():
             continue
-        if (m & mal).sum() > 0.03 * m.sum() or np.isin(bat[m], perdus).any() or np.abs(z[m] - base[m] - v["dy"]).mean() > (5 if village else 9):
+        if (m & mal & ~gue).sum() > 0.03 * m.sum() or np.isin(bat[m], perdus).any() or np.abs(z[m] - base[m] - v["dy"]).mean() > (5 if village else 9):
             G &= ~m
     lab, nb = nd.label(G)
     G = np.isin(lab, 1 + np.flatnonzero(nd.sum(G, lab, range(1, nb + 1)) >= (30 if village else 60)))
@@ -656,6 +660,16 @@ def blocs():
             continue
         m = F[D["pz"], D["px"]]
         noms = [str(q) for q in D["noms"]]
+        # petits arbres en blocs restés après l'extraction (couronne mince) : feuilles à 3 blocs du sol ou plus, hors d'un bâtiment, et le tronc dessous.
+        # Les haies basses et les plantes des toits et des balcons restent.
+        cl = np.array([lire.classe(q) for q in noms], np.uint8)[D["pid"]]
+        dehors = ~_resume()["bati"][_fenetre(v)[0]][D["pz"], D["px"]]
+        haut = D["py"].astype(np.int32) - D["base"][D["pz"], D["px"]].astype(np.int32)
+        f = m & (cl == lire.C_FEUILLE) & (haut >= 3) & dehors
+        col = np.zeros(F.shape, bool)
+        col[D["pz"][f], D["px"][f]] = True
+        col = nd.binary_dilation(col, iterations=1)
+        m &= ~(f | ((cl == lire.C_TRONC) & dehors & col[D["pz"], D["px"]]))
         froid, neige = _climat(nom)
         if neige and not froid:                                         # ville de neige posée au chaud : plus de neige
             m &= ~np.array([q.split("[")[0] in ("minecraft:snow", "minecraft:powder_snow", "minecraft:ice", "minecraft:packed_ice") for q in noms])[D["pid"]]

@@ -300,13 +300,13 @@
    "capture": "belcourt_haut"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -762.5 106.70 -571.5 90 2"
+   "console": "execute in minecraft:overworld run tp @j -762.5 106.70 -573.5 90 2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -762.5 0 -571.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.10 ~ 90 2"
+   "console": "execute in minecraft:overworld positioned -762.5 0 -573.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.10 ~ 90 2"
   },
   {
    "attendre": 20
@@ -804,13 +804,13 @@
    "capture": "prison_haut"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1594.5 84.70 -1129.5 90 2"
+   "console": "execute in minecraft:overworld run tp @j 1597.5 84.70 -1129.5 90 2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1594.5 0 -1129.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.10 ~ 90 2"
+   "console": "execute in minecraft:overworld positioned 1597.5 0 -1129.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.10 ~ 90 2"
   },
   {
    "attendre": 20
