@@ -670,6 +670,31 @@ def recycleurs_voulus():
     return {z for b, z in RC.LIEUX if z in VILLES and not b.startswith("gare_")}
 
 
+def _tient(D, m, noms):
+    """Parmi les blocs repris (m), ceux qui tiennent à quelque chose : de proche en proche, même en diagonale, jusqu'au sol (ou à l'eau) de l'ancienne ville.
+    Ce qui ne tenait qu'à un ancien arbre en blocs, retiré (branches en clôtures et murets, feuillage en trappes, portillons, dalles, lanternes), ne tient plus à
+    rien : pas repris. Ce qui est accroché à un bâtiment (lampe sous un plafond, fil entre deux poteaux, enseigne, toit posé une demi-case au-dessus de ses
+    poteaux) reste. Les lumières invisibles restent toujours et ne portent rien."""
+    vide = np.array([q.split("[")[0] in ("minecraft:light", "minecraft:barrier", "minecraft:structure_void") for q in noms])[D["pid"]]
+    i = np.flatnonzero(m & ~vide)
+    if not len(i):
+        return np.ones(len(m), bool)
+    py, pz, px = D["py"][i].astype(np.int32), D["pz"][i].astype(np.int32), D["px"][i].astype(np.int32)
+    y0 = int(py.min())
+    V = np.zeros((int(py.max()) - y0 + 1,) + D["base"].shape, bool)
+    V[py - y0, pz, px] = True
+    lab, n = nd.label(V, structure=np.ones((3, 3, 3)))
+    del V
+    l = lab[py - y0, pz, px]
+    del lab
+    sol = np.maximum(D["base"], D["eau"]).astype(np.int32)[pz, px]      # dessus du sol, ou de l'eau d'un bassin
+    tenu = np.zeros(n + 1, bool)
+    tenu[l[py <= sol + 1]] = True
+    out = np.ones(len(m), bool)
+    out[i[~tenu[l]]] = False
+    return out
+
+
 def blocs():
     """{ville: [n, 4] (x, y, z, numéro de bloc)} : arbres replantés d'abord, puis l'ancienne ville par-dessus, sa neige, son recycleur."""
     import recycleurs as RC
@@ -700,6 +725,8 @@ def blocs():
             debut = np.flatnonzero(np.r_[True, cs[1:] != cs[:-1]])
             rang = np.arange(len(o)) - np.repeat(debut, np.diff(np.r_[debut, len(o)])) + 1
             m[i[o[rang != haut[i[o]]]]] = False                        # le n-ième bloc de la colonne n'est pas à n blocs du sol : il y a un vide dessous
+        m &= _tient(D, m, noms)
+        _E["poses_" + nom] = m
         froid, neige = _climat(nom)
         if neige and not froid:                                         # ville de neige posée au chaud : plus de neige
             m &= ~np.array([q.split("[")[0] in ("minecraft:snow", "minecraft:powder_snow", "minecraft:ice", "minecraft:packed_ice") for q in noms])[D["pid"]]
@@ -746,7 +773,7 @@ def butin():
             b = n.split("[")[0]
             if not b.startswith("heraliz_loot:") or b.endswith(":partie") or b[13:].startswith("vehicules_") or b[13:] not in CONT:
                 continue
-            q = (D["pid"] == i) & F[D["pz"], D["px"]]
+            q = (D["pid"] == i) & F[D["pz"], D["px"]] & _E.get("poses_" + nom, True)      # un meuble resté en l'air avec un ancien arbre n'est pas repris
             for x, y, z in zip(D["px"][q].tolist(), D["py"][q].tolist(), D["pz"][q].tolist()):
                 l.append([x + v["boite"][0] + v["dx"], y + v["dy"], z + v["boite"][1] + v["dz"], b[13:]])
         notes = {"ancienne": v.get("ancienne", nom), "centre": centre(nom)}

@@ -1,6 +1,7 @@
 """Contrôle des villes reprises, après « assembler.py regions » : les blocs écrits dans sorties/monde/region sont-ils bien ceux de l'ancienne carte ?
 
   python anciennes/controler.py [ville…] [--ou] [--quoi=mot]     (sans nom : toutes les villes dont les régions sont écrites ; --ou : où sont les différences)
+  python anciennes/controler.py --en-l-air [ville…] [--ou]       (après « plan », sans région : les amas de blocs qui ne tiennent à rien, par lieu)
 
 Pour chaque colonne reprise, chaque bloc bâti de l'ancienne carte (murs, toits, rues, objets, meubles) est comparé au bloc écrit à la même place (décalée de dx, dy, dz).
 Ne sont pas comptés : les anciens arbres en blocs et l'ancienne voie ferrée (retirés exprès), la neige ajoutée ou retirée, les meubles dont le niveau a été relevé.
@@ -95,7 +96,80 @@ def une(nom):
     return len(a), int(pareil.sum()), int(meme.sum()), int(autre.sum()) - int(voulu.sum()), int(voulu.sum()), c
 
 
+def en_l_air(nom, P, AS, ou=False):
+    """Amas de blocs qui ne tiennent à rien dans l'emprise d'une ville reprise, comptés sur le plan (aucune région à écrire) : la zone est construite comme pour une
+    région (blocs, raccords, dernière passe), puis tout ce qui se touche, même en diagonale, est groupé ; un amas tient s'il touche le sol, l'eau ou le bord de la
+    fenêtre. Les arbres modelés (leurs cases ne se touchent pas toutes) et les lumières invisibles ne comptent pas, ni comme amas ni comme appui.
+    Rend (amas, blocs, {bloc: nombre}, [(x, y, z, blocs, noms)])."""
+    import accroches as AC
+    import asseoir
+    from scipy import ndimage as nd
+    B = AS.B
+    v, F = G.VILLES[nom], G.empreinte(nom)
+    if not F.any():
+        return None
+    M = 6
+    X0, Z0 = v["boite"][0] + v["dx"] - M, v["boite"][1] + v["dz"] - M
+    L, D = F.shape[1] + 2 * M, F.shape[0] + 2 * M
+    anc = []
+    A, _ = AS.zone(P, X0, Z0, L, D, anciens=anc)
+    B.raccorder(A, X0, Z0)
+    AS.finitions(A)
+    a = np.array(A, np.int32)
+    del A
+    asseoir.asseoir(a, B.NOMS, B.ID, anc[0] if anc else None)
+    h = P["T"]["h"][Z0 + 2048:Z0 + 2048 + D, X0 + 2048:X0 + 2048 + L].astype(np.int32) + 64
+    y0 = max(0, int(h.min()) - 1)
+    y1 = int(np.flatnonzero((a != 0).any(axis=(1, 2)))[-1]) + 2
+    a = a[y0:y1]
+    noms = [q or "minecraft:air" for q in B.NOMS]
+    vide = np.array([q.split("[")[0] in AC.AIR or ":arbre_" in q for q in noms])
+    eau = np.array([q.split("[")[0] == "minecraft:water" for q in noms])
+    plein = ~vide[a]
+    lab, n = nd.label(plein, structure=np.ones((3, 3, 3)))
+    Y = np.arange(y0, y1)[:, None, None]
+    tenu = np.zeros(n + 1, bool)
+    tenu[np.unique(lab[plein & ((Y <= h[None] + 1) | eau[a])])] = True
+    for bord in (lab[:, 0], lab[:, -1], lab[:, :, 0], lab[:, :, -1]):
+        tenu[np.unique(bord)] = True
+    Fm = np.zeros((D, L), bool)
+    Fm[M:-M, M:-M] = F
+    Fm = nd.binary_dilation(Fm, iterations=3)
+    ys, zs, xs = np.nonzero(plein & ~tenu[lab] & Fm[None])
+    if not len(ys):
+        return 0, 0, Counter(), []
+    l = lab[ys, zs, xs]
+    u, inv, nb = np.unique(l, return_inverse=True, return_counts=True)
+    c = Counter(noms[i].split("[")[0].split(":")[1] for i in a[ys, zs, xs].tolist())
+    ex = []
+    if ou:
+        for k in np.argsort(-nb)[:12]:
+            i = np.flatnonzero(inv == k)
+            ex.append((int(xs[i].mean()) + X0, int(ys[i].min()) + y0 - 64, int(zs[i].mean()) + Z0, int(nb[k]),
+                       ", ".join("%s %d" % q for q in Counter(noms[j].split("[")[0].split(":")[1] for j in a[ys[i], zs[i], xs[i]].tolist()).most_common(3))))
+    return len(u), len(ys), c, ex
+
+
+def tout_en_l_air(villes, ou=False):
+    sys.path.insert(0, str(ILE / "villes"))
+    import assembler as AS
+    P = AS.charger_plan()
+    ta = tb = 0
+    for nom in villes or list(G.VILLES):
+        r = en_l_air(nom, P, AS, ou)
+        if r is None:
+            continue
+        ta, tb = ta + r[0], tb + r[1]
+        print("%-16s %4d amas en l'air, %5d blocs%s" % (nom, r[0], r[1], " : " + ", ".join("%s %d" % q for q in r[2].most_common(6)) if r[1] else ""), flush=True)
+        for x, y, z, k, quoi in r[3]:
+            print("      %d %d %d : %d bloc(s), %s" % (x, y, z, k, quoi))
+    print("TOTAL %d amas en l'air, %d blocs" % (ta, tb))
+
+
 if __name__ == "__main__":
+    if "--en-l-air" in sys.argv:
+        tout_en_l_air([q for q in sys.argv[1:] if not q.startswith("--")], "--ou" in sys.argv)
+        sys.exit(0)
     tout = [0, 0, 0, 0, 0]
     for nom in [q for q in sys.argv[1:] if not q.startswith("--")] or list(G.VILLES):
         r = une(nom)
