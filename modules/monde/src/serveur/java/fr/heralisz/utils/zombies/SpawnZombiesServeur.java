@@ -35,13 +35,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Apparition des zombies de la survie sur la carte (overworld) : un zombie de Minecraft qui apparait (naturellement ou a
- * la creation du terrain) est remplace par un {@link ZombieSurvie} dont la tenue depend de l'endroit :
+ * la creation du terrain) est remplace par un {@link ZombieSurvie} dont la tenue depend de l'endroit (28/12 : tenues de la famille
+ * du 28/12, listes de {@code config/heraliz_zombies/tenues.json}, {@link TenuesZombies}) :
  * <ul>
- * <li>arctique (ville « arctique » de zones.json, zones « froid » de Decors) : arctique seulement ;</li>
- * <li>prison : prisonniers seulement ; aerodrome et base militaire : militaires seulement ; dans ces trois-la, les
+ * <li>arctique (ville « arctique » de zones.json, zones « froid » de Decors) : lieu « arctique » ;</li>
+ * <li>prison : lieu « prison » ; aerodrome et base militaire : lieu « militaire » ; dans ces trois-la, les
  * zombies de Mutants & Zombies sont remplaces aussi ;</li>
- * <li>zones contaminees (villes gaz et radio, zones « gaz » / « radiation » de Decors) : surtout des hazmat ;</li>
- * <li>ailleurs : une des 5 tenues de ville.</li>
+ * <li>zones contaminees (villes gaz et radio, zones « gaz » / « radiation » de Decors) : surtout le lieu « radioactif » ;</li>
+ * <li>dans une autre ville : des citoyens ; ailleurs : bord de l'eau, sable, forêt, sinon citoyens.</li>
  * </ul>
  * Les zombies poses par une commande, un oeuf ou l'assaut des drapeaux ne changent pas. Villes et zones relues quand
  * leur fichier change (toutes les 10 s au plus) ; l'evenement peut venir des fils de creation du terrain : seules des
@@ -54,7 +55,8 @@ public final class SpawnZombiesServeur {
 
     private enum Genre { ARCTIQUE, PRISON, MILITAIRE, CONTAMINE }
 
-    private record Cercle(double x, double z, double r, Genre g) {
+    /** Ville : son genre (zone fermée, contaminée) ou null, et son lieu de tenues.json (« villes ») ou null. */
+    private record Cercle(double x, double z, double r, Genre g, String lieu) {
         boolean dedans(double px, double pz) {
             double dx = px - x, dz = pz - z;
             return dx * dx + dz * dz <= r * r;
@@ -114,7 +116,8 @@ public final class SpawnZombiesServeur {
         if (z == null) return;
         e.setSpawnCancelled(true);
         var rnd = sl.getRandom();
-        z.tenue(tenue(g, rnd));
+        // à la création du terrain, les blocs autour ne se lisent pas : tenue de ville hors des zones
+        z.tenue(tenue(acc instanceof ServerLevel ? sl : null, e.getX(), e.getY(), e.getZ(), rnd));
         // 26/10 : seule une vraie apparition naturelle donne du butin (HeraliZ Loot, ButinZombies) ; jamais les renforts
         // qu'un zombie appelle quand on le frappe (ferme), ni les patrouilles
         if (e.getSpawnType() == net.minecraft.world.entity.MobSpawnType.NATURAL
@@ -125,8 +128,8 @@ public final class SpawnZombiesServeur {
     }
 
     /** Tenue d'un zombie qui apparait ici (peuplement). */
-    static Tenue tenueIci(double x, double z, net.minecraft.util.RandomSource rnd) {
-        return tenue(genre(x, z), rnd);
+    static Tenue tenueIci(ServerLevel sl, double x, double y, double z, net.minecraft.util.RandomSource rnd) {
+        return tenue(sl, x, y, z, rnd);
     }
 
     /** Valeur (niveau de loot, 1 a 7 ; 1 si absente) de la ville la plus haute qui contient ce point, 0 hors des villes. */
@@ -139,14 +142,45 @@ public final class SpawnZombiesServeur {
         return v;
     }
 
-    private static Tenue tenue(Genre g, net.minecraft.util.RandomSource rnd) {
-        if (g == null) return Tenue.de(rnd.nextInt(Tenue.VILLES));
-        return switch (g) {
-            case ARCTIQUE -> Tenue.ARCTIQUE;
-            case PRISON -> Tenue.PRISONNIER;
-            case MILITAIRE -> Tenue.MILITAIRE;
-            case CONTAMINE -> rnd.nextDouble() < ZombiesConfig.PART_HAZMAT.get() ? Tenue.HAZMAT : Tenue.de(rnd.nextInt(Tenue.VILLES));
-        };
+    /**
+     * Tenue de l'endroit (28/12, lieux de {@link TenuesZombies}) : la ville citée dans tenues.json d'abord, puis le genre de la ville ou
+     * de la zone de Decors (arctique, prison, militaire, contaminé), puis une ville ordinaire, enfin ce que le terrain laisse deviner
+     * (bord de l'eau, sable, forêt). sl null : terrain en cours de création, on ne lit aucun bloc.
+     */
+    private static Tenue tenue(@javax.annotation.Nullable ServerLevel sl, double x, double y, double z, net.minecraft.util.RandomSource rnd) {
+        boolean ville = false;
+        String lieu = null;
+        Genre g = null;
+        for (Cercle c : villes) {
+            if (!c.dedans(x, z)) continue;
+            ville = true;
+            if (lieu == null) lieu = c.lieu;
+            if (g == null) g = c.g;
+        }
+        if (lieu != null) {
+            Tenue t = TenuesZombies.tirer(lieu, rnd);
+            if (t != null) return t;
+        }
+        if (g == null) for (Poly p : zones) {
+            if (p.dedans(x, z)) {
+                g = p.g;
+                break;
+            }
+        }
+        if (g != null) {
+            switch (g) {
+                case ARCTIQUE:
+                    return TenuesZombies.tirerOuVille("arctique", rnd);
+                case PRISON:
+                    return TenuesZombies.tirerOuVille("prison", rnd);
+                case MILITAIRE:
+                    return TenuesZombies.tirerOuVille("militaire", rnd);
+                default:
+                    if (rnd.nextDouble() < ZombiesConfig.PART_HAZMAT.get()) return TenuesZombies.tirerOuVille("radioactif", rnd);
+            }
+        }
+        if (ville || sl == null) return TenuesZombies.tirerOuVille("ville", rnd);
+        return TenuesZombies.tirerOuVille(TenuesZombies.lieuDuTerrain(sl, x, y, z), rnd);
     }
 
     /** Zombie HeraliZ pose sans tenue (vagues des drapeaux, /summon) : tenue de l'endroit ou il arrive. */
@@ -160,8 +194,8 @@ public final class SpawnZombiesServeur {
             return;
         }
         if (!(e.getEntity() instanceof ZombieSurvie z) || z.tenueChoisie) return;
-        Genre g = e.getLevel().dimension() == Level.OVERWORLD ? genre(z.getX(), z.getZ()) : null;
-        z.tenue(tenue(g, z.getRandom()));
+        z.tenue(e.getLevel().dimension() == Level.OVERWORLD && e.getLevel() instanceof ServerLevel sl
+                ? tenue(sl, z.getX(), z.getY(), z.getZ(), z.getRandom()) : TenuesZombies.tirerOuVille("ville", z.getRandom()));
     }
 
     /** Types interdits sur la carte deja jugés (chaque entité qui arrive passe ici : balles, objets au sol, créatures) ;
@@ -194,12 +228,13 @@ public final class SpawnZombiesServeur {
 
     /** Genre de l'endroit : ville d'abord (prison, militaire...), puis zones de Decors. null : ville ordinaire. */
     private static Genre genre(double x, double z) {
-        for (Cercle c : villes) if (c.dedans(x, z)) return c.g;
+        for (Cercle c : villes) if (c.g != null && c.dedans(x, z)) return c.g;
         for (Poly p : zones) if (p.dedans(x, z)) return p.g;
         return null;
     }
 
     private static void relire(MinecraftServer srv) {
+        if (TenuesZombies.relire()) dateVilles = -1;                 // « villes » de tenues.json a pu changer : cercles à refaire
         Path fv = FMLPaths.CONFIGDIR.get().resolve("heralisz_clans").resolve("zones.json");
         Path fz = srv.getWorldPath(LevelResource.ROOT).resolve("data").resolve("heraliz_zones.json");
         try {
@@ -220,8 +255,9 @@ public final class SpawnZombiesServeur {
                                     v.has("valeur") && !v.get("valeur").isJsonNull() ? Math.max(1, v.get("valeur").getAsInt()) : 1));
                             Genre g = ar.contains(id) ? Genre.ARCTIQUE : pr.contains(id) ? Genre.PRISON : mi.contains(id) ? Genre.MILITAIRE
                                     : co.contains(id) ? Genre.CONTAMINE : null;
-                            if (g != null) l.add(new Cercle(v.get("x").getAsDouble(), v.get("z").getAsDouble(),
-                                    v.has("rayon") ? v.get("rayon").getAsDouble() : 0, g));
+                            // toute ville à cercle compte : dans une ville ordinaire, des citoyens, jamais les tenues du terrain
+                            String lieu = TenuesZombies.lieuDeVille(id);
+                            if (g != null || lieu != null || r > 0) l.add(new Cercle(v.get("x").getAsDouble(), v.get("z").getAsDouble(), r, g, lieu));
                         }
                     }
                 }

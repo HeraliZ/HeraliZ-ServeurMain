@@ -17,7 +17,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec SPEC;
    private static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
-   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE, CIEL_DU_SOIR, FACES_PLEINES, MORCEAUX_CACHES, ZOMBIES_FONDU;
+   private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE, CIEL_DU_SOIR, FACES_PLEINES, MORCEAUX_CACHES, ZOMBIES_FONDU, ZOMBIES_NOUVEAUX;
    private static final ForgeConfigSpec.DoubleValue CLARTE_JOUR;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
    private static final ForgeConfigSpec.BooleanValue FUMEE_DEMI;
@@ -62,6 +62,10 @@ public final class AffichageConfig {
       ZOMBIES_FONDU = b.comment("Zombies (26/12) : true = un zombie qui entre dans la distance d'affichage (48 blocs) apparaît en fondu sur une demi-seconde au lieu de",
             "surgir d'un coup, surtout dans une lunette ; false = comme avant.")
             .define("zombies_fondu", true);
+      ZOMBIES_NOUVEAUX = b.comment("Zombies (28/12) : true = la famille du 28/12 (os et côtes visibles, 28 tenues, morceaux qui partent sous les balles) ; false = les zombies",
+            "d'avant (corps de joueur), pour tout le monde : à mettre si un zombie s'affiche mal ou si les images par seconde baissent. Les règles du",
+            "démembrement (heraliz_zombies-server.toml) ne changent pas. Chez un seul joueur : /zombiesvus anciens.")
+            .define("zombies_nouveaux", true);
       MORCEAUX_CACHES = b.comment("Images par seconde en ville (26/12) : les morceaux de carte entièrement cachés derrière des murs pleins ne sont plus envoyés à la carte",
             "graphique ; même image (prouvé en jeu : ci_fps26_5.json, ci_fps26_6.json), et rien n'est caché à moins de 32 blocs. false = tout est envoyé, comme",
             "avant : à mettre si un bout de mur, de sol ou d'immeuble disparaît. Chez un seul joueur : /lumiere caches non.")
@@ -167,6 +171,11 @@ public final class AffichageConfig {
    /** Zombies en fondu à leur entrée dans la distance d'affichage (faux tant que rien n'est reçu). */
    public static boolean zombiesFondu() {
       return SPEC.isLoaded() && ZOMBIES_FONDU.get();
+   }
+
+   /** Zombies du 28/12 permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean zombiesNouveaux() {
+      return !SPEC.isLoaded() || ZOMBIES_NOUVEAUX.get();
    }
 
    /** Faces sans trou rangées avec le terrain plein, permis par le serveur (true tant que rien n'est reçu). */

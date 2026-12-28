@@ -23,7 +23,8 @@ import java.util.Locale;
  * <ul>
  *     <li>{@code stats} : zombies HeraliZ suivis et par niveau d'IA, zombies du peuplement, monstres de la carte, chemins
  *     calculés / partagés / refusés, bruits et zombies attirés, coups retenus par les jetons, secteurs entamés, ms par tick ;</li>
- *     <li>{@code zone ajouter <id> <police|militaire|danger|village|calme> <rayon>} à l'endroit où on se tient,
+ *     <li>{@code zone ajouter <id> <police|militaire|danger|village|calme|cote|desert|radioactif|prison|gardiens|foret|ville|hopital|chantier>
+ *     <rayon>} à l'endroit où on se tient,
  *     {@code zone retirer <id>}, {@code zone liste} ({@link ZonesZombies}) ;</li>
  *     <li>{@code reserves} : capacité et places disponibles des secteurs autour de soi ({@link ReservesZombies}).</li>
  * </ul>
@@ -58,6 +59,12 @@ public final class CommandeZombies {
 
     private static MutableComponent t(String cle, String fr, Object... args) {
         return Component.translatableWithFallback("heralisz_utils.zombies.cmd." + cle, fr, args);
+    }
+
+    private static String types() {
+        StringBuilder sb = new StringBuilder();
+        for (ZonesZombies.Type t : ZonesZombies.Type.values()) sb.append(sb.length() == 0 ? "" : ", ").append(t.nom);
+        return sb.toString();
     }
 
     private static void ok(CommandSourceStack s, MutableComponent c) {
@@ -124,7 +131,7 @@ public final class CommandeZombies {
         String id = StringArgumentType.getString(c, "id");
         ZonesZombies.Type type = ZonesZombies.Type.parNom(StringArgumentType.getString(c, "type"));
         if (type == null) {
-            c.getSource().sendFailure(t("zone.type", "Type inconnu : police, militaire, danger, village ou calme."));
+            c.getSource().sendFailure(t("zone.type2", "Type inconnu : %s.", types()));
             return 0;
         }
         Vec3 p = c.getSource().getPosition();
