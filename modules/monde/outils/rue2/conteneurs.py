@@ -240,9 +240,11 @@ def t2_commode(o):
     # tiroir posé devant
     def rempli(T): linge(T); T.mettre(-T.rect(0.35, 0.35, T.w - 0.35, T.h_ - 0.1), "#a98a62", 1, haut=0.2)
     with o.place(8.9, 0, 13.0, ry=-5):
-        o.boite((-6.2, 0, -1.9), (6.2, 3.1, 1.5), bl, "gd", h=(rempli, {"D": 4}), D=3, r=(bl, {"D": 1.5})); o.boite((-6.4, 0, 1.5), (6.4, 3.3, 2.0), v, "gdh", a=(fac, {"D": 4.4}), D=3.5)
+        o.boite((-6.2, 0, -1.9), (6.2, 3.1, 1.5), bl, "gd", h=o.ouv((rempli, {"D": 4}), None), D=3, r=(bl, {"D": 1.5}))
+        with o.si_ouvert(): caisse_vide(o, -6.2, 6.2, -1.9, 1.5, 0.4, 3.1, bl, 0.3, g=2214, bord=False)
+        o.boite((-6.4, 0, 1.5), (6.4, 3.3, 2.0), v, "gdh", a=(fac, {"D": 4.4}), D=3.5)
         for x in (-3.4, 3.4): bouton(o, x, 1.7, 2.0, porcelaine)
-    habit(o, 5.0, 2.9, 12.4, "#8a4a40", 11, 10, 4.6, 3.0, 0.9)
+    with o.si_ferme(): habit(o, 5.0, 2.9, 12.4, "#8a4a40", 11, 10, 4.6, 3.0, 0.9)
     for x in (1.1, 13.7): o.boite((x, 0, 8.4), (x + 1.2, 0.9, 9.6), dessus, "agd", D=3, cle="pied")
     o.boite((1.3, 0, 1.0), (14.7, 0.9, 8.3), avec(uni("#1b140d")), "agd", D=1.2)
 

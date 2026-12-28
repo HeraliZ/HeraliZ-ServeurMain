@@ -213,7 +213,7 @@ def t3_herse_cloutee(o):
 
 
 # ------------------------------------------------------------------------------------------------ coffre de chasseur
-@meuble("t3_coffre_chasse", (1, 1, 1), matiere="bois")
+@ouvrable("t3_coffre_chasse", (1, 1, 1), matiere="bois")
 def t3_coffre_chasse(o):
     """Coffre de chasseur ferré, tête de cerf au pochoir, bois de cerf et cor posés dessus."""
     p = lambda T: (bois(T, "#6d4a2c", "#3f2916", g=6911, planches=2.0, contraste=0.8, use=0.4), T.crasse(0.25, 6912, 0.4, 0.6, (0.18, 0.13, 0.08))); fe = "#3d4143"
@@ -223,12 +223,13 @@ def t3_coffre_chasse(o):
     x0, x1, z0, z1, h = 0.9, 15.1, 0.8, 9.0, 8.4
     def av(T): p(T); T.mettre(np.abs(T.t - 2.2) - 0.10, "#1d1108", 0.95, haut=-0.15); ferr(T, (2.6, T.w - 2.6)); cerf(T, T.w * 0.5, T.h_ * 0.66, 1.55, "#c98a4a"); T.mettre(T.rect(T.w / 2 - 0.75, 1.2, T.w / 2 + 0.75, 3.2, 0.1), "#b0914a", 1, haut=0.25, rond=0.12); T.mettre(T.disque(T.w / 2, 2.5, 0.2), "#17100a", 1)
     def co(T): p(T); T.mettre(np.abs(T.t - 2.2) - 0.10, "#1d1108", 0.95, haut=-0.15); [T.mettre(np.maximum(np.abs(T.s - x) - 0.7, 0 * T.t - 9), fe, 1, haut=0.2) for x in (0, T.w)]; T.mettre(np.abs(T.rect(T.w / 2 - 1.3, 3.6, T.w / 2 + 1.3, 4.8, 0.4)) - 0.22, fe, 1, haut=0.3, rond=0.12)
-    c = (co, {"D": 4}); o.boite((x0, 0.6, z0), (x1, h, z1), None, "", a=(av, {"D": 5}), g=c, d=c, r=(p, {"D": 1.4}), h=(lambda T: (p(T), ferr(T, (2.6, T.w - 2.6)), poussiere(T, 0.22, 6913)), {"D": 4})); [o.boite((x, 0, z1 - 1.4), (x + 1.4, 0.6, z1 - 0.1), avec(uni("#23180e")), "agd", D=3, cle="pied") for x in (x0 + 0.2, x1 - 1.6)]
+    c = (co, {"D": 4}); B_ = o.boite((x0, 0.6, z0), (x1, h, z1), None, "", a=(av, {"D": 5}), g=c, d=c, r=(p, {"D": 1.4}), h=(lambda T: (p(T), ferr(T, (2.6, T.w - 2.6)), poussiere(T, 0.22, 6913)), {"D": 4})); [o.boite((x, 0, z1 - 1.4), (x + 1.4, 0.6, z1 - 0.1), avec(uni("#23180e")), "agd", D=3, cle="pied") for x in (x0 + 0.2, x1 - 1.6)]
+    couvercle_leve(o, B_["h"], x0, x1, z0, z1, h, p, -64, 3.6, fond_fouille("#2a1d12", 6917, 3, "#b39c78"))
     os_ = lambda T: (T.fond("#b39c78"), T.grain(0.12, 2.6, 6915, 3), T.crasse(0.35, 6916, 0.8, 0.7, (0.24, 0.17, 0.1)))
-    with o.place(8.2, h, 4.4, ry=8):                                                                  # bois de cerf
+    with o.si_ferme(), o.place(8.2, h, 4.4, ry=8):                                                                  # bois de cerf
         o.boite((-0.8, 0, -0.6), (0.8, 0.8, 0.6), os_, "agdh", D=4)
         for s in (-1, 1): P_ = [(s * 0.5, 0.6, 0), (s * 2.6, 1.0, -0.5), (s * 4.8, 2.0, 0.4)]; [o.barre(a, b, w, w, os_, "ahrb", D=3.6, cle="bois%d" % i) for i, (a, b, w) in enumerate(zip(P_[:-1], P_[1:], (0.62, 0.45)))]; o.barre((s * 1.6, 0.8, -0.2), (s * 1.9, 2.4, 1.6), 0.34, 0.34, os_, "ahrb", D=3.6, cle="and"); o.barre((s * 3.2, 1.2, -0.2), (s * 3.4, 2.6, -1.6), 0.34, 0.34, os_, "ahrb", D=3.6, cle="and")
-    with o.place(12.6, h, 6.8, ry=-20): couteau_chasse(o)
+    with o.si_ferme(), o.place(12.6, h, 6.8, ry=-20): couteau_chasse(o)
 
 
 def couteau_chasse(o):
@@ -407,15 +408,18 @@ def larmee(T, g=1):
     acier(T, "#9ba0a2", 7081 + g, "s", 0.4); T.crasse(0.25, 7083 + g, 0.6, 0.7, (0.26, 0.22, 0.16)); e = 0.95; i, j = np.floor(T.s / e), np.floor(T.t / e); u, v = (T.s / e) % 1 - 0.5, (T.t / e) % 1 - 0.5; k = np.where((i + j) % 2 == 0, 1.0, -1.0); a, b = (u + k * v) * 0.7071, (u - k * v) * 0.7071; d = np.hypot(a / 0.42, b / 0.13) - 1; T.mettre(d * 0.13, "#bcc1c2", 0.9, haut=0.08, rond=0.08)
 
 
-@meuble("t3_coffre_pickup", (2, 1, 1), matiere="metal")
+@ouvrable("t3_coffre_pickup", (2, 1, 1), matiere="metal")
 def t3_coffre_pickup(o):
     """Coffre à outils de pick-up en tôle larmée, couvercle entrouvert, câbles de démarrage et sangle qui dépassent."""
     al = lambda T: larmee(T); li = avec(acier, "#a5aaac", 7089, "s", 0.45); n = avec(uni("#17191b")); xa, xb, X0, X1, z0, z1 = 7.2, 25.8, 4.0, 29.0, 0.8, 9.8
-    o.boite((xa, 0.8, z0), (xb, 4.6, z1), None, "", a=(al, {"D": 4}), g=(al, {"D": 3.4}), d=(al, {"D": 3.4}), r=(li, {"D": 1})); o.boite((xa + 0.4, 0, z0 + 0.4), (xb - 0.4, 0.8, z1 - 0.4), n, "agd", D=1.6); o.plan([(X0, 4.6, z1), (xa, 4.6, z1), (xa, 4.6, z0), (X0, 4.6, z0)], li, D=1.6); o.plan([(xb, 4.6, z1), (X1, 4.6, z1), (X1, 4.6, z0), (xb, 4.6, z0)], li, D=1.6)
+    a_soi(o, o.boite((xa, 0.8, z0), (xb, 4.6, z1), None, "", a=(al, {"D": 4}), g=(al, {"D": 3.4}), d=(al, {"D": 3.4}), r=(li, {"D": 1}))["a"]); o.boite((xa + 0.4, 0, z0 + 0.4), (xb - 0.4, 0.8, z1 - 0.4), n, "agd", D=1.6); o.plan([(X0, 4.6, z1), (xa, 4.6, z1), (xa, 4.6, z0), (X0, 4.6, z0)], li, D=1.6); o.plan([(xb, 4.6, z1), (X1, 4.6, z1), (X1, 4.6, z0), (xb, 4.6, z0)], li, D=1.6)
     def av(T): al(T); T.mettre(np.minimum(T.t, T.h_ - T.t) - 0.35, "#b3b7b9", 1, haut=0.15); [(T.mettre(T.rect(x - 1.2, 0.8, x + 1.2, 2.8, 0.2), "#2b2e31", 1, haut=0.1), T.mettre(T.rect(x - 0.8, 1.1, x + 0.8, 1.8, 0.2), "#b3b7b9", 1, haut=0.35, rond=0.12), T.mettre(T.disque(x, 2.3, 0.24), "#b3b7b9", 1)) for x in (5.0, T.w - 5.0)]; T.mettre(T.rect(T.w / 2 - 2.0, 0.9, T.w / 2 + 2.0, 2.7, 0.05), "#ddd6c0", 1); T.mettre(T.rect(T.w / 2 - 2.0, 0.9, T.w / 2 + 2.0, 1.4), "#c9992c", 1); lignes(T, T.w / 2 - 1.7, 1.6, T.w / 2 + 1.7, 2.6, 0.45, "#3a3d42", 0.85, 5, 0.15, 0)
-    H = 8.4; o.boite((X0, 4.6, z0), (X1, H, z1), None, "", a=(av, {"D": 4.6}), g=(al, {"D": 3.6}), d=(al, {"D": 3.6}), r=(li, {"D": 1}))
+    H = 8.4; a_soi(o, o.boite((X0, 4.6, z0), (X1, H, z1), None, "", a=(av, {"D": 4.6}), g=(al, {"D": 3.6}), d=(al, {"D": 3.6}), r=(li, {"D": 1}))["a"])
     def ded(T): objets_eparses(T, ("#a5382b", "#8d9294", "#26282b", "#c9992c", "#8d9294", "#3f6f4a"), 22, 23, "#15171a", (0.9, 2.4), (0.35, 0.8))
-    o.plan([(X0 + 0.5, H - 0.8, z0 + 0.5), (X1 - 0.5, H - 0.8, z0 + 0.5), (X1 - 0.5, H - 0.8, z1 - 0.5), (X0 + 0.5, H - 0.8, z1 - 0.5)], ded, D=3.4, ao=0.4); bord_ouvert(o, X0, X1, z0, z1, H, li, 0.5, 2.6)
-    with o.place(0, H + 0.05, z0, rx=-11): o.boite((X0 - 0.2, 0, -0.1), (X1 + 0.2, 0.9, z1 - z0 + 0.4), li, "agd", D=3, h=(lambda T: (al(T), T.mettre(-T.rect(0.6, 0.6, T.w - 0.6, T.h_ - 0.6), "#b3b7b9", 1, haut=0.15), poussiere(T, 0.22, 7091)), {"D": 3.4}), b=(assombri(li, 0.45), {"D": 1}), r=(li, {"D": 1}))
+    with o.si_ferme(): o.plan([(X0 + 0.5, H - 0.8, z0 + 0.5), (X1 - 0.5, H - 0.8, z0 + 0.5), (X1 - 0.5, H - 0.8, z1 - 0.5), (X0 + 0.5, H - 0.8, z1 - 0.5)], ded, D=3.4, ao=0.4)
+    with o.si_ouvert(): caisse_vide(o, X0, X1, z0, z1, 5.0, H, li, 0.5, 2.2, fond_fouille("#1c1e20", 7095, 3, "#8d9294"), bord=False)
+    bord_ouvert(o, X0, X1, z0, z1, H, li, 0.5, 2.6)
+    with o.refait(), o.place(0, H + 0.05, z0 + o.ouv(0, 1.0), rx=o.ouv(-11, -62)): o.boite((X0 - 0.2, 0, -0.1), (X1 + 0.2, 0.9, z1 - z0 + 0.4), li, "agd", D=3, h=(lambda T: (al(T), T.mettre(-T.rect(0.6, 0.6, T.w - 0.6, T.h_ - 0.6), "#b3b7b9", 1, haut=0.15), poussiere(T, 0.22, 7091)), {"D": 3.4}), b=(assombri(li, 0.45), {"D": 1}), r=(li, {"D": 1}))
     ro, bl = avec(caoutchouc, "#9f2a20", 7093), avec(caoutchouc, "#1d1f21", 7094)
-    for x, p in ((15.6, ro), (16.6, bl)): fil(o, [(x, 8.2, 8.2), (x + 0.2, 8.6, z1 + 0.15), (x + 0.5, 4.6, z1 + 0.55), (x + 0.2, 2.4, z1 + 0.9)], 0.24, p, 4, 3); o.boite((x - 0.2, 0.9, z1 + 0.6), (x + 0.6, 2.5, z1 + 1.2), p, "agdb", D=4.4)
+    with o.si_ferme():
+        for x, p in ((15.6, ro), (16.6, bl)): fil(o, [(x, 8.2, 8.2), (x + 0.2, 8.6, z1 + 0.15), (x + 0.5, 4.6, z1 + 0.55), (x + 0.2, 2.4, z1 + 0.9)], 0.24, p, 4, 3); o.boite((x - 0.2, 0.9, z1 + 0.6), (x + 0.6, 2.5, z1 + 1.2), p, "agdb", D=4.4)

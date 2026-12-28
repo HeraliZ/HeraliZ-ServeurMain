@@ -88,13 +88,20 @@ def planche(titre, sous, blocs, sortie, col=4, L=300, H=250, noms=None):
     sortie.parent.mkdir(parents=True, exist_ok=True); o.save(sortie, quality=90); return T
 
 
+BEAUX = ("t6_coffre_fort_grand", "t6_armoire_forte", "t6_coffre_code", "t6_coffre_mural", "t6_coffre_sol", "t6_coffres_banque", "t5_armoire_armes", "t3_armoire_fusils", "t3_casier_police",
+         "t3_valise_arme", "t5_caisse_armes_onu", "t4_caisse_fusils", "t5_coffre_vehicule", "t3_coffre_pickup", "t3_coffre_chasse", "t5_cantine_onu", "t6_frigo_labo", "t6_caisse_scellee",
+         "t6_caisse_prototype", "t6_caisse_missiles", "t4_caisses_munitions")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("--essai"); ap.add_argument("--sortie", type=Path); a = ap.parse_args()
     if a.essai: v = "vehicule" in a.essai or "camionnette" in a.essai; planche("Essai", "", a.essai.split(","), a.sortie or ICI.parent / "planches/essai.jpg", **(dict(col=3, L=380, H=300) if v else {})); return
     V = [b for b in OUVRABLES if "vehicule" in b or "camionnette" in b]; C = [b for b in OUVRABLES if b not in V]; S = "À gauche : plein, tel qu'il est aujourd'hui. À droite : fouillé, il reste ouvert jusqu'à ce qu'il se remplisse. Rendus calculés avec les fichiers du jeu (pas des captures)."
     T = planche("Voitures et camionnette fouillées : coffre, hayon, ridelle ou portes arrière restent ouverts", S, V, ICI.parent / "planches/1_voitures.jpg", col=3, L=380, H=300)
+    B = [b for b in BEAUX if b in C]; C = [b for b in C if b not in B]                                      # les plus beaux butins, en grand
+    T += planche("Coffres et armes fouillés : porte grande ouverte ou couvercle levé, plus rien dedans", S, B, ICI.parent / "planches/2_coffres_et_armes.jpg", col=3, L=400, H=330)
     n = 24
-    for k in range(0, len(C), n): T += planche("Conteneurs fouillés (%d à %d sur %d)" % (k + 1, min(k + n, len(C)), len(C)), S, C[k:k + n], ICI.parent / ("planches/%d_conteneurs.jpg" % (k // n + 2)))
+    for k in range(0, len(C), n): T += planche("Conteneurs fouillés (%d à %d sur %d)" % (k + 1, min(k + n, len(C)), len(C)), S, C[k:k + n], ICI.parent / ("planches/%d_conteneurs.jpg" % (k // n + 3)))
     L = ["# Conteneurs qui restent ouverts une fois fouillés : faces du modèle fermé et du modèle ouvert, et de combien l'ouvert sort du volume du conteneur", "# (seizièmes de bloc : côtés, dos, devant, dessus). Écrit par programmes/planche.py, jamais à la main.", "# conteneur fermé ouvert écart côtés dos devant dessus"]
     L += ["%s %d %d %+d %.1f %.1f %.1f %.1f" % (b, nf, no, no - nf, *d) for b, nf, no, d in T]; (ICI.parent / "faces.txt").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("%d conteneurs ; écart de faces le plus grand : %+d ; dépassement le plus grand : côtés %.1f, dos %.1f, devant %.1f, dessus %.1f" % (len(T), max(t[2] - t[1] for t in T), *(max(t[3][i] for t in T) for i in range(4))))
