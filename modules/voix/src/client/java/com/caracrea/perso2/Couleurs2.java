@@ -52,6 +52,17 @@ public final class Couleurs2 {
         return new float[]{a[0] * (1 - k) + b[0] * k, a[1] * (1 - k) + b[1] * k, a[2] * (1 - k) + b[2] * k};
     }
 
+    private static final float[] TERRE = {112, 96, 76};
+
+    /**
+     * Une couleur qui a vécu (28/12) : un peu passée ({@code terne} : part de gris) et tirée vers la terre ({@code terre}). Les tissus neufs
+     * et vifs faisaient « dessin animé propre » ; les PNJ y passent aussi.
+     */
+    public static float[] vecu(float[] c, float terne, float terre) {
+        float gris = c[0] * 0.30F + c[1] * 0.59F + c[2] * 0.11F;
+        return melange(new float[]{c[0] + (gris - c[0]) * terne, c[1] + (gris - c[1]) * terne, c[2] + (gris - c[2]) * terne}, TERRE, terre);
+    }
+
     /** Les couleurs de base d'une apparence, dans l'ordre de cette classe. */
     public static float[][] bases(Appearance a) {
         float[][] b = new float[NOMBRE][];
@@ -80,6 +91,12 @@ public final class Couleurs2 {
         b[C3] = de(Catalog.swatch(a, Trait.PANTS_COLOR).rgb());
         b[C3B] = sombre(b[C3], 0.45F);
         b[C4] = de(Catalog.swatch(a, Trait.SHOES_COLOR).rgb());
+        if (Atelier2.vecu) {
+            for (int i : new int[]{C1, C2, C3, C3B, C4}) {
+                b[i] = vecu(b[i], 0.20F, 0.09F);
+            }
+            b[PEAU] = vecu(peau, 0.07F, 0.03F);
+        }
         return b;
     }
 }

@@ -138,6 +138,9 @@ def tete_jeu():
     fragment("tete/dessous", R(0, 0, 1, 1, T["o2"]), 1, 1)
     for nom in ("dusty", "dirty", "bloody"):
         fragment("usure/" + nom, usure(nom), 16, 12)
+    import vecu                                                   # le vécu du survivant : posé par le jeu sur la peau, les cheveux et les vêtements
+    for nom, svg, w, h in vecu.fragments():
+        fragment(nom, svg, w, h)
     t = tch(CHEV)
     piece("barbe/full_beard", barbe_pleine(t, 1.0), RELIEF)
 

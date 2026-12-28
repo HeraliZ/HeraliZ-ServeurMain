@@ -170,7 +170,8 @@ public final class CompositeSkins {
     }
 
     /** Le nouveau personnage sert : demandé dans les réglages, et il se fabrique. */
-    private static boolean nouveau() {
+    /** Le personnage du 28/12 est en service (réglage, et sa recette lue sans panne) : sinon, l'ancien personnage et l'ancien créateur. */
+    public static boolean nouveau() {
         return CaraCreaConfig.CLIENT.newCharacter.get() && Perso2.disponible();
     }
 

@@ -17,6 +17,8 @@ import java.util.Random;
  */
 public final class Essai {
     public static void main(String[] args) throws Exception {
+        // -Dpropre=1 : sans le vécu du survivant (la peinture d'avant le 28/12 au soir), pour la planche avant / après
+        Atelier2.vecu = System.getProperty("propre") == null;
         File dossier = new File(args[0]);
         dossier.mkdirs();
         int taille = args.length > 1 ? Integer.parseInt(args[1]) : 1024;
@@ -47,6 +49,15 @@ public final class Essai {
                     Catalog.optionId(a, Trait.FACIAL_HAIR));
             ecrire(r.atlas, r.taille, r.taille, new File(dossier, "atlas_" + n + ".png"));
             ecrire(r.peau, 256, 256, new File(dossier, "peau_" + n + ".png"));
+            if (n == 0) {
+                // les cadrages des vignettes du créateur (CreateurScreen) : yeux, nez, coupe, barbe, haut, bas, chaussures, état
+                float[][] cadres = {{0, -4.0F, 7.4F}, {0.55F, -3.4F, 7.4F}, {0.45F, -4.6F, 14.5F}, {0.3F, -2.9F, 10.5F}, {0.35F, 5.4F, 17.5F}, {0.35F, 17.6F, 15F}, {0.6F, 20.5F, 11F},
+                        {0.35F, 8F, 34F}};
+                Atelier2.Resultat petit = Atelier2.fabriquer(a, 512);
+                for (int k = 0; k < cadres.length; k++) {
+                    ecrire(com.caracrea.perso2.Apercu2.dessiner(petit, 140, 156, cadres[k][0], cadres[k][1], cadres[k][2], 0), 140, 156, new File(dossier, "vignette_" + k + ".png"));
+                }
+            }
             if (n == 0 && v != null) {
                 for (int e = 0; e < 3; e++) {
                     ecrire(v.yeux[e][0], v.yeuxW, v.yeuxH, new File(dossier, "yeux_" + e + ".png"));

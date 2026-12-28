@@ -24,7 +24,8 @@ def main():
     sources += [str(p) for p in (VOIX / "src/client/java/com/caracrea/perso2").glob("*.java")] + [str(ICI / "Essai.java")]
     subprocess.run(["javac", "-nowarn", "-d", str(classes), "-cp", gson, *sources], check=True)
     cp = os.pathsep.join([str(classes), gson, str(VOIX / "src/client/resources")])
-    subprocess.run(["java", "-Djava.awt.headless=true", "-cp", cp, "Essai", str(sortie), *sys.argv[2:]], check=True)
+    propre = ["-Dpropre=1"] if os.environ.get("PERSO_PROPRE") else []      # PERSO_PROPRE=1 : sans le vécu, pour la planche avant / après
+    subprocess.run(["java", "-Djava.awt.headless=true", *propre, "-cp", cp, "Essai", str(sortie), *sys.argv[2:]], check=True)
 
 
 if __name__ == "__main__":

@@ -114,6 +114,115 @@ public final class Atelier2 {
         }
     }
 
+    /**
+     * Le vécu du survivant (28/12, « trop propre, on n'est pas dans un truc de DayZ ») : peau marquée, cernes, terre, cheveux en bataille,
+     * vêtements délavés, tachés et recousus, grain de la matière, couleurs plus sourdes. Faux seulement pour la planche de contrôle
+     * avant / après du générateur : le jeu ne l'éteint jamais.
+     */
+    public static volatile boolean vecu = true;
+    private static final int M_PEAU = 1, M_TISSU = 2, M_BAS = 3, M_CHAUSSURE = 4, M_POIL = 5;
+    private static final String[] VECUS = {null, "vecu/peau/", "vecu/tissu/", "vecu/bas/", "vecu/chauss/", "vecu/cheveux/"};
+
+    /** Le niveau de vécu d'une apparence : 0 (le plus propre qu'on puisse choisir, déjà marqué), 1 poussiéreux, 2 sale ; les PNJ : 1. */
+    static int niveau(Appearance a) {
+        if (a == null) {
+            return 1;
+        }
+        String usure = Catalog.optionId(a, Trait.WEAR);
+        return "clean".equals(usure) ? 0 : "dusty".equals(usure) ? 1 : 2;
+    }
+
+    /** Range les images d'une pièce par matière, d'après son nom (ou ce que le générateur en dit : « genre »). */
+    private static void genres(Chantier c, String nom, Recette2.Piece piece) {
+        JsonElementLu genre = JsonElementLu.de(piece, "genre");
+        int g = genre.texte != null ? switch (genre.texte) {
+            case "peau" -> M_PEAU;
+            case "tissu" -> M_TISSU;
+            case "bas" -> M_BAS;
+            case "chaussure" -> M_CHAUSSURE;
+            case "poil" -> M_POIL;
+            default -> 0;
+        } : nom.startsWith("torse/") || nom.startsWith("bras/") ? M_TISSU : nom.startsWith("bas/") ? M_BAS : nom.startsWith("chauss/") ? M_CHAUSSURE
+                : nom.startsWith("coupe/") ? M_POIL : nom.startsWith("main/") ? M_PEAU : 0;
+        if (g == 0) {
+            return;
+        }
+        float[] f = piece.faces();
+        int bras = piece.image("bras"), peau = piece.image("peau");
+        for (int q = 0; q < f.length; q += Recette2.PAS) {
+            int image = (int) f[q + 2];
+            c.genres.putIfAbsent(image, image == bras || image == peau ? M_PEAU : g);
+        }
+    }
+
+    /** Ce qu'une pièce dit d'elle-même sous un nom, si c'est un texte. */
+    private record JsonElementLu(String texte) {
+        static JsonElementLu de(Recette2.Piece piece, String nom) {
+            com.google.gson.JsonElement e = piece.infos().get(nom);
+            return new JsonElementLu(e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isString() ? e.getAsString() : null);
+        }
+    }
+
+    /**
+     * Pose le vécu d'une matière sur une image, là où elle est peinte seulement. Une grande image (tour du torse, manche, jambe, tige) le
+     * reçoit calé sur son bas (ourlet élimé, boue) ; une petite (poche, col, doigt) en reçoit un coin, à la même échelle.
+     */
+    private static void vecu(Chantier c, BufferedImage sur, Recette2.Image i, int image, int genre, boolean grande, int pw, int ph) {
+        Recette2.Morceau m = c.r.morceau(VECUS[genre] + c.niveau);
+        if (m == null || i.w() <= 1.01F && i.h() <= 1.01F) {
+            return;
+        }
+        BufferedImage calque = new BufferedImage(pw, ph, BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g = calque.createGraphics();
+        Dessin2.reglages(g);
+        g.scale(pw / i.w(), ph / i.h());
+        if (grande) {
+            float sy = Math.max(1, i.h() / m.h());
+            g.translate(0, i.h() - m.h() * sy);
+            c.morceau(g, VECUS[genre] + c.niveau, i.w(), m.h() * sy, new Dessin2.Toile(c.couleurs, pw, ph));
+        } else {
+            float e = Math.max(1, Math.max(i.w() / m.w(), i.h() / (m.h() * 0.6F)));
+            float hx = image * 0.6180339F % 1, hy = image * 0.7548777F % 1;
+            g.translate(-hx * (m.w() * e - i.w()), -m.h() * 0.15F * e - hy * (m.h() * 0.6F * e - i.h()));
+            c.morceau(g, VECUS[genre] + c.niveau, m.w() * e, m.h() * e, new Dessin2.Toile(c.couleurs, pw, ph));
+        }
+        g.dispose();
+        Graphics2D dessus = sur.createGraphics();
+        dessus.setComposite(java.awt.AlphaComposite.SrcAtop);
+        dessus.drawImage(calque, 0, 0, null);
+        dessus.dispose();
+    }
+
+    /**
+     * Le grain de la matière : chaque point un peu plus clair ou plus sombre que son voisin, pour qu'aucun aplat ne soit lisse. Calculé d'après
+     * la place du point sur l'image du personnage ({@code ax}, {@code ay}) : une bande du visage refaite (clin d'œil) retombe sur le même grain.
+     */
+    private static void grain(int[] points, int w, int h, int ax, int ay, int taille) {
+        int pas = taille / 512;
+        if (!vecu || pas == 0) {
+            return;
+        }
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int p = points[y * w + x];
+                if (p >>> 24 == 0) {
+                    continue;
+                }
+                int gx = (ax + x) / pas, gy = (ay + y) / pas;
+                int n = ((hache(gx, gy) & 255) * 5 + (hache(gx / 3 + 977, gy / 3) & 255) * 3 >> 3) - 128;         // -128 à 127
+                int k = 256 + n * 18 / 128;                                                                         // plus ou moins 7 %
+                points[y * w + x] = p & 0xFF000000 | Math.min(255, (p >> 16 & 255) * k >> 8) << 16 | Math.min(255, (p >> 8 & 255) * k >> 8) << 8 | Math.min(255, (p & 255) * k >> 8);
+            }
+        }
+    }
+
+    private static int hache(int x, int y) {
+        int v = x * 0x9E3779B1 ^ y * 0x85EBCA77;
+        v ^= v >>> 15;
+        v *= 0x2C1B3C6D;
+        return v ^ v >>> 12;
+    }
+
     // --------------------------------------------------------------------------------------------- chantier
 
     /** Un personnage en cours de fabrication. */
@@ -125,6 +234,9 @@ public final class Atelier2 {
         /** Empreinte des couleurs de base, par couleur : deux personnages aux mêmes couleurs partagent leurs images gardées. */
         final int[] empreintes = new int[Couleurs2.NOMBRE];
         float echelle;
+        /** Vécu : la matière de chaque image (peau, tissu...) et le niveau de saleté du personnage (0 à 2). */
+        final Map<Integer, Integer> genres = new HashMap<>();
+        int niveau;
 
         Chantier(Recette2 r, Appearance a, float[][] bases) {
             this.r = r;
@@ -166,6 +278,23 @@ public final class Atelier2 {
                 garder(cle, points);
             }
             return points;
+        }
+
+        /**
+         * Dessine un gros morceau qui ne change pas d'un état du visage à l'autre (le vécu de la peau), peint une fois à la taille de l'image
+         * en cours puis gardé : le visage est refait onze fois par joueur (clins d'œil, formes de bouche).
+         */
+        void garde_(Graphics2D g, String nom, float w, float h) {
+            Recette2.Morceau m = r.morceau(nom);
+            if (m == null) {
+                return;
+            }
+            AffineTransform avant = g.getTransform();
+            int pw = Math.max(1, Math.round((float) (w * avant.getScaleX()))), ph = Math.max(1, Math.round((float) (h * avant.getScaleY())));
+            int[] points = peint(m.dessin(), m.w(), m.h(), pw, ph);
+            g.setTransform(new AffineTransform());
+            g.drawImage(image(points, pw, ph), 0, 0, null);
+            g.setTransform(avant);
         }
 
         /** Dessine un morceau (visage, crâne, usure...) dans le repère en cours, étiré de sa taille à (w, h). */
@@ -246,16 +375,22 @@ public final class Atelier2 {
         long debut = System.nanoTime();
         Chantier c = new Chantier(r, a, bases);
         List<Recette2.Piece> pieces = new ArrayList<>();
+        c.niveau = niveau(a);
         for (String nom : noms) {
             Recette2.Piece piece = r.piece(nom);
             if (piece != null) {
                 pieces.add(piece);
+                genres(c, nom, piece);
             }
         }
         List<Recette2.Piece> poses = new ArrayList<>();
         if (mains != null) {
             for (String nom : mains) {
-                poses.add(r.piece(nom));
+                Recette2.Piece piece = r.piece(nom);
+                poses.add(piece);
+                if (piece != null) {
+                    genres(c, nom, piece);
+                }
             }
         }
         // les images dont le personnage a besoin
@@ -289,6 +424,7 @@ public final class Atelier2 {
             peintes.put(e.getKey(), points);
             poser(res.atlas, taille, points, p[0], p[1], p[2], p[3]);
         }
+        grain(res.atlas, taille, taille, 0, 0, taille);
         boolean troue = deborder(res.atlas, taille);
         int[] visage = places.get(-1);
         if (visage != null) {
@@ -355,39 +491,43 @@ public final class Atelier2 {
         return true;
     }
 
-    /** L'image d'une pièce, avec l'usure des vêtements et les cicatrices du joueur là où elles vont. */
+    /** L'image d'une pièce, avec le vécu de sa matière, le sang choisi par le joueur et ses cicatrices là où elles vont. */
     private static int[] piece(Chantier c, int image, int pw, int ph, List<Recette2.Piece> pieces) {
         Recette2.Image i = c.r.images[image];
         int[] points = c.peint(i.dessin(), i.w(), i.h(), pw, ph);
-        if (c.a == null) {
-            return points;
-        }
-        String usure = Catalog.optionId(c.a, Trait.WEAR);
-        boolean use = false;
+        boolean sang = false, grande = false;
         int peauBras = -1;
         int peauJambe = -1;
         float hauteurBras = 0;
         for (Recette2.Piece piece : pieces) {
-            use |= piece.image("tour") == image || piece.image("manche") == image || piece.image("jambe") == image;
+            boolean tissu = piece.image("tour") == image || piece.image("manche") == image || piece.image("jambe") == image;
+            sang |= tissu;
+            grande |= tissu || piece.image("tige") == image || piece.image("coque") == image;
             if (piece.image("bras") == image) {
                 peauBras = image;
                 hauteurBras = piece.hauteur("bras");
+                grande = true;
             }
             if (piece.image("peau") == image) {
                 peauJambe = image;
+                grande = true;
             }
         }
-        use &= !"clean".equals(usure) && c.r.morceau("usure/" + usure) != null;
-        List<Scar> cicatrices = peauBras >= 0 || peauJambe >= 0 ? Scar.of(c.a) : List.of();
-        if (!use && cicatrices.isEmpty()) {
+        int genre = vecu ? c.genres.getOrDefault(image, 0) : 0;
+        sang &= c.a != null && "bloody".equals(Catalog.optionId(c.a, Trait.WEAR)) && c.r.morceau("usure/bloody") != null;
+        List<Scar> cicatrices = c.a != null && (peauBras >= 0 || peauJambe >= 0) ? Scar.of(c.a) : List.of();
+        if (genre == 0 && !sang && cicatrices.isEmpty()) {
             return points;
         }
         BufferedImage copie = image(points, pw, ph);
+        if (genre != 0) {
+            vecu(c, copie, i, image, genre, grande, pw, ph);
+        }
         Graphics2D g = copie.createGraphics();
         Dessin2.reglages(g);
         g.scale(pw / i.w(), ph / i.h());
-        if (use) {
-            c.morceau(g, "usure/" + usure, i.w(), i.h(), new Dessin2.Toile(c.couleurs, pw, ph));
+        if (sang) {
+            c.morceau(g, "usure/bloody", i.w(), i.h(), new Dessin2.Toile(c.couleurs, pw, ph));
         }
         for (Scar s : cicatrices) {
             boolean bras = s.zone().part == Scar.Part.RIGHT_ARM || s.zone().part == Scar.Part.LEFT_ARM;
@@ -455,8 +595,14 @@ public final class Atelier2 {
         g.scale(pw / w, ph / h);
         Dessin2.Toile toile = new Dessin2.Toile(c.couleurs, pw, ph);
         if (quoi == 2) {
+            if (vecu) {
+                c.morceau(g, "vecu/peau/" + c.niveau, w, h, toile);
+            }
             c.morceau(g, coupe + "dessus", w, h, toile);
         } else if (quoi == 1) {
+            if (vecu) {
+                c.morceau(g, "vecu/tete/" + c.niveau, w, h, toile);
+            }
             c.morceau(g, "tete/barbe/" + barbe, w, h, toile);
             c.morceau(g, coupe + "tour", w, h, toile);
             for (Scar s : Scar.of(c.a)) {
@@ -490,6 +636,9 @@ public final class Atelier2 {
     /** Le devant de la tête, dans son repère de 128 x 128. yeux : 0 fermés, 1 mi-clos, 2 ouverts ; bouche : forme de FaceState (0 : au repos). */
     private static void visage(Graphics2D g, Chantier c, Dessin2.Toile toile, String coupe, String barbe, int yeux, int bouche) {
         Appearance a = c.a;
+        if (vecu) {
+            c.garde_(g, "vecu/visage/" + c.niveau, 128, 128);
+        }
         if (a.hasMark(Catalog.MARK_FRECKLES)) {
             c.morceau(g, "visage/marque/freckles", 128, 128, toile);
         }
@@ -504,6 +653,9 @@ public final class Atelier2 {
             AffineTransform avant = g.getTransform();
             g.translate(64 + s * ex, ey);
             g.scale(k, k);
+            if (vecu) {
+                c.morceau(g, "vecu/cerne" + cote, 128, 128, toile);
+            }
             c.morceau(g, yeux == 2 ? "visage/oeil/" + forme + "/" + iris + cote : yeux == 1 ? "visage/oeil_mi/" + forme + "/" + iris + cote : "visage/oeil_ferme/" + forme + cote,
                     128, 128, toile);
             g.setTransform(avant);
@@ -555,6 +707,7 @@ public final class Atelier2 {
             return null;
         }
         Chantier c = new Chantier(r, a, Couleurs2.bases(a));
+        c.niveau = niveau(a);
         int px = res.visagePx;
         float e = px / 128F;
         Visages v = new Visages();
@@ -576,10 +729,10 @@ public final class Atelier2 {
         v.boucheW = x1 - x0;
         v.boucheH = b1 - b0;
         for (int etat = 0; etat < 3; etat++) {
-            v.yeux[etat] = niveaux(droit(tete(c, 0, px, px, etat, 0), px, 0, y0, px, y1 - y0), px, y1 - y0);
+            v.yeux[etat] = niveaux(bande(tete(c, 0, px, px, etat, 0), px, 0, y0, px, y1 - y0, res), px, y1 - y0);
         }
         for (int forme = 0; forme < 8; forme++) {
-            v.bouches[forme] = niveaux(droit(tete(c, 0, px, px, 2, forme), px, x0, b0, x1 - x0, b1 - b0), x1 - x0, b1 - b0);
+            v.bouches[forme] = niveaux(bande(tete(c, 0, px, px, 2, forme), px, x0, b0, x1 - x0, b1 - b0, res), x1 - x0, b1 - b0);
         }
         return v;
     }
@@ -587,6 +740,13 @@ public final class Atelier2 {
     private static int huit(float v, boolean haut, int max) {
         int i = haut ? (int) Math.ceil(v / 8) * 8 : (int) Math.floor(v / 8) * 8;
         return Math.max(0, Math.min(max, i));
+    }
+
+    /** Une bande du visage, avec le même grain que sur l'image entière. */
+    private static int[] bande(int[] visage, int largeur, int x, int y, int w, int h, Resultat res) {
+        int[] out = droit(visage, largeur, x, y, w, h);
+        grain(out, w, h, res.visageX + x, res.visageY + y, res.taille);
+        return out;
     }
 
     /** Un rectangle d'une image, en ARGB non multiplié (le visage est opaque). */
