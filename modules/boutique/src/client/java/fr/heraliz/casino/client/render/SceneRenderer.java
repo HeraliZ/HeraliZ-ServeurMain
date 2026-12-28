@@ -37,12 +37,17 @@ public final class SceneRenderer {
         for (Sprite s : Sprite.values()) SPRITES.put(s, HeralizCasino.id(s.path()));
     }
 
+    /** Images deja nommees : le meme objet a chaque image, plus de texte recolle pour chaque dessin (fil de rendu et fils de preparation). */
+    private static final Map<String, ResourceLocation> IMAGES = new java.util.concurrent.ConcurrentHashMap<>(), LUEURS = new java.util.concurrent.ConcurrentHashMap<>();
+
     public static ResourceLocation texture(String designId) {
-        return HeralizCasino.id("textures/machine/" + designId + ".png");
+        ResourceLocation r = IMAGES.get(designId);
+        return r != null ? r : IMAGES.computeIfAbsent(designId, d -> HeralizCasino.id("textures/machine/" + d + ".png"));
     }
 
     public static ResourceLocation glowTexture(String designId) {
-        return HeralizCasino.id("textures/machine/" + designId + "_glow.png");
+        ResourceLocation r = LUEURS.get(designId);
+        return r != null ? r : LUEURS.computeIfAbsent(designId, d -> HeralizCasino.id("textures/machine/" + d + "_glow.png"));
     }
 
     /** Feuilles de texture supplementaires d'une machine ({couleur, calque lumineux}), par "machine/feuille". */

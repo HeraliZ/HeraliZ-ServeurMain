@@ -7,11 +7,12 @@ import org.joml.Vector3f;
  * Pile de transformations (repere du modele, en pixels).
  */
 public final class Pose {
+    /** Matrices creees a la premiere descente (28/12) : une pose neuve en coutait 64, dont presque aucune ne servait. */
     private final Matrix4f[] stack = new Matrix4f[64];
     private int depth;
 
     public Pose() {
-        for (int i = 0; i < stack.length; i++) stack[i] = new Matrix4f();
+        stack[0] = new Matrix4f();
     }
 
     public Matrix4f m() {
@@ -25,7 +26,9 @@ public final class Pose {
     }
 
     public Pose push() {
-        stack[depth + 1].set(stack[depth]);
+        Matrix4f suivante = stack[depth + 1];
+        if (suivante == null) stack[depth + 1] = new Matrix4f(stack[depth]);
+        else suivante.set(stack[depth]);
         depth++;
         return this;
     }

@@ -214,6 +214,17 @@ public final class PlinkoDesign extends MachineDesign<PlinkoView> {
 
     /** Etiquette compacte d'un multiplicateur : 80, 16, 1.5, 0.7... */
     static String label(double m) {
+        String s = LABELS.get(m);
+        if (s != null) return s;
+        if (LABELS.size() > 256) LABELS.clear();
+        LABELS.put(m, s = faireLabel(m));
+        return s;
+    }
+
+    /** Etiquettes deja ecrites : les memes a chaque image. */
+    private static final java.util.Map<Double, String> LABELS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static String faireLabel(double m) {
         if (m >= 10) return String.valueOf(Math.round(m));
         String s = String.format(Locale.ROOT, "%.1f", m);
         return s.endsWith(".0") ? s.substring(0, s.length() - 2) : s;

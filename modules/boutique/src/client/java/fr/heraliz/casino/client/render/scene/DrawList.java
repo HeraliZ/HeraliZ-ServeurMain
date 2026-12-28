@@ -101,9 +101,15 @@ public final class DrawList {
         o.a = a;
     }
 
+    /**
+     * Pose vide des copies, jamais modifiee. Une neuve par commande copiee (64 matrices) creait 1,5 Go de memoire par seconde devant huit
+     * machines : le ramassage faisait des a-coups (28/12, ci_casino_fps.json).
+     */
+    private static final Pose NEUTRE = new Pose();
+
     /** Ajoute une copie d'une commande (listes figees). */
     public void addCopy(Op src) {
-        Op o = next(src.type, new Pose());
+        Op o = next(src.type, NEUTRE);
         o.m.set(src.m);
         o.mesh = src.mesh;
         o.sprite = src.sprite;

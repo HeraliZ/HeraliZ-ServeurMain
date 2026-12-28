@@ -256,6 +256,17 @@ public final class CrashDesign extends MachineDesign<CrashView> {
 
     /** Etiquette d'une graduation : 1.5x, 24x, 1250x, 30kx. */
     static String axis(double mv) {
+        String s = AXES.get(mv);
+        if (s != null) return s;
+        if (AXES.size() > 256) AXES.clear();
+        AXES.put(mv, s = faireAxe(mv));
+        return s;
+    }
+
+    /** Graduations deja ecrites : les memes a chaque image. */
+    private static final java.util.Map<Double, String> AXES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static String faireAxe(double mv) {
         if (mv < 10) return String.format(Locale.ROOT, "%.1fx", mv);
         if (mv < 10_000) return String.format(Locale.ROOT, "%.0fx", mv);
         return String.format(Locale.ROOT, "%.0fkx", mv / 1000);
