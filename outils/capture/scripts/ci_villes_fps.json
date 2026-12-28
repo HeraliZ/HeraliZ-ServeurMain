@@ -1,0 +1,356 @@
+{
+ "_lisez_moi": [
+  "Villes de l'ancienne carte (28/12) : images par seconde dans trois villes reprises et à la radio, entre deux témoins (forêt, mine neuve), dans la même partie. Écrit par un programme."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -800.0 94.40 -400.0 200 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -800.0 0 -400.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.40 ~ 200 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    200,
+    0
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "temoin_foret",
+   "secondes": 10
+  },
+  {
+   "capture": "f_temoin_foret"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1000.0 110.00 190.0 128 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1000.0 0 190.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.00 ~ 128 4"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    128,
+    4
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "temoin_mine_neuve",
+   "secondes": 10
+  },
+  {
+   "capture": "f_temoin_mine_neuve"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -426.0 106.00 1553.0 225 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -426.0 0 1553.0 positioned over motion_blocking_no_leaves run tp @j ~ ~30.00 ~ 225 30"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    225,
+    30
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "bellerive_haut",
+   "secondes": 10
+  },
+  {
+   "capture": "f_bellerive_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -335.5 77.70 1469.5 270 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -335.5 0 1469.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.10 ~ 270 2"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    270,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "bellerive_rue",
+   "secondes": 10
+  },
+  {
+   "capture": "f_bellerive_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1607.0 111.00 981.0 225 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1607.0 0 981.0 positioned over motion_blocking_no_leaves run tp @j ~ ~30.00 ~ 225 30"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    225,
+    30
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "port_haut",
+   "secondes": 10
+  },
+  {
+   "capture": "f_port_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1500.5 83.70 891.5 270 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1500.5 0 891.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.10 ~ 270 2"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    270,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "port_rue",
+   "secondes": 10
+  },
+  {
+   "capture": "f_port_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 461.2 104.00 1345.8 225 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 461.2 0 1345.8 positioned over motion_blocking_no_leaves run tp @j ~ ~30.00 ~ 225 30"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    225,
+    30
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "gaz_haut",
+   "secondes": 10
+  },
+  {
+   "capture": "f_gaz_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 542.5 75.70 1274.5 90 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 542.5 0 1274.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.10 ~ 90 2"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "gaz_rue",
+   "secondes": 10
+  },
+  {
+   "capture": "f_gaz_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1127.0 114.00 1470.0 225 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1127.0 0 1470.0 positioned over motion_blocking_no_leaves run tp @j ~ ~30.00 ~ 225 30"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    225,
+    30
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "radio_haut",
+   "secondes": 10
+  },
+  {
+   "capture": "f_radio_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -800.0 94.40 -400.0 200 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -800.0 0 -400.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.40 ~ 200 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    200,
+    0
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "mesurer": "temoin_foret_fin",
+   "secondes": 10
+  },
+  {
+   "capture": "f_temoin_foret_fin"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}
