@@ -331,6 +331,10 @@ def hauteur_auto(T, s, v, x, z, L, D):
             if 0 <= a < 4096 and 0 <= b < 4096 and T["occupe"][a, b] in (1, 2):
                 return int(np.floor(s[a, b] + 0.3)) - 1
         if e.get("principale", True):
+            if v.notes.get("ancien"):                                   # ancien bâtiment loin de la voie : de plain-pied avec le sol devant sa porte
+                c = [s[z + pz + dz * k + DEMI, x + px + dx * k + DEMI] for k in (2, 3, 4) if 0 <= z + pz + dz * k + DEMI < 4096 and 0 <= x + px + dx * k + DEMI < 4096]
+                if c:                                                   # jamais plus bas que ce sol : on ne descend pas une marche pour entrer
+                    return int(np.ceil(max(c) - 0.15)) - 1
             break
     r = s[max(0, z + DEMI):z + DEMI + D, max(0, x + DEMI):x + DEMI + L]
     return int(np.floor(np.median(r) + 0.3)) - 1

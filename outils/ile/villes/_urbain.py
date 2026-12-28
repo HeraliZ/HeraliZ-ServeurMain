@@ -23,6 +23,7 @@ for _p in (str(ILE / "terrain"), str(ILE / "routes"), str(ILE), str(ICI)):
         sys.path.insert(0, _p)
 import blocs as B  # noqa: E402
 import plan as PLAN  # noqa: E402
+import _anciens as A  # noqa: E402
 
 O = 2048
 FACES = ("south", "west", "north", "east")                           # façade pour 0, 1, 2, 3 quarts de tour
@@ -181,6 +182,7 @@ class Ville:
         s.reseau = json.loads((ILE / "routes/reseau.json").read_text()) if (ILE / "routes/reseau.json").exists() else {}
         s.vo = None
         s.avis = []
+        s.anciens = {"poses": [], "gardes": [], "vides": []}         # bâtiments de l'ancienne carte (HZ_ANCIENS) : remplacés, gardés fabriqués, parcelles laissées vides
 
     # -------------------------------------------------------------------------------------------- rues
     def porte(s, route, i=0):
@@ -284,6 +286,14 @@ class Ville:
 
     def poser(s, nom, x, z, q=0, graine=None, style="maison", verifier=True, ecart=0, retrait=0, **o):
         """Pose un bâtiment : x, z = coin nord-ouest une fois tourné."""
+        if A.actif():                                                  # bâtiments de l'ancienne carte (villes/_anciens.py)
+            r = A.remplacable(registre(), nom, style, o)
+            if r is None:
+                return A.poser(s, registre(), sys.modules[__name__], nom, int(x), int(z), q, style, o)
+            if r != "ancien":
+                s.anciens["gardes"].append((nom, r))
+            else:
+                o.pop("degats", None)
         opts = {k: v for k, v in o.items() if k in ("y", "degats", "chevauche", "route") or k.startswith("o_")}
         opts = {k[2:] if k.startswith("o_") else k: v for k, v in opts.items()}
         x, z = int(x), int(z)
@@ -342,8 +352,11 @@ class Ville:
                     t += 3 + 14 * (1 - d / loin)
         return t
 
-    def sur(s, nom, rue, d, cote, retrait=3, ecart=3, **o):
-        """Pose un bâtiment face à une rue, centré à l'abscisse d (nombre, ou (x, z) : point le plus proche), du côté « g » ou « d »."""
+    def sur(s, nom, rue, d, cote, retrait=3, ecart=3, strict=False, **o):
+        """Pose un bâtiment face à une rue, centré à l'abscisse d (nombre, ou (x, z) : point le plus proche), du côté « g » ou « d ».
+        strict : rien n'est posé (None, sans avis) si le bâtiment ne tient nulle part à 16 blocs près."""
+        if A.actif() and A.remplacable(registre(), nom, o.get("style", "maison"), o) is None:
+            return A.sur(s, registre(), nom, rue, d, cote, retrait, ecart, o)
         r = s.rues[rue]
         if isinstance(d, tuple):
             d = r.pres(*d)
@@ -359,8 +372,13 @@ class Ville:
             P2 = r.a(np.clip(d + k, 0, r.L))[0]
             lat2 = int(round((P2[0] - f.l / 2) if q % 2 == 0 else (P2[1] - f.p / 2)))
             c = s.glisser(f.l, f.p, q, lat2, P2[0], P2[1], retrait, 40 + int(retrait) + (f.p if q % 2 == 0 else f.l) // 3)
-            if c is not None and (abs(k) == 16 or not s.rect_ok(c[0], c[1], f.l, f.p, 0, retrait, 99)):
+            if c is not None and not s.rect_ok(c[0], c[1], f.l, f.p, 1 if strict else 0, retrait, 99):
                 break
+            if abs(k) == 16:
+                if strict:
+                    return None
+                if c is not None:
+                    break
         if c is None:
             s.avis.append("%s : pas de place sur %s à %.0f" % (nom, rue, d))
             return None
@@ -376,6 +394,9 @@ class Ville:
         d = float(d0)
         poses, av = [], None
         R = registre()
+        if A.actif():                                                  # bâtiments de l'ancienne carte du même genre, avec leurs vraies emprises
+            noms, ecart, o = A.liste(s, R, noms, style, ecart, o)
+            degats = 0
         noms = [n for n in noms if n in R.TOUS]
         if not noms:
             s.avis.append("%s : aucun bâtiment connu pour %s" % (rue, style))
@@ -388,6 +409,8 @@ class Ville:
                 droite = DROITE[q]
                 va = T[0] * droite[0] + T[1] * droite[1]              # on avance dans le sens local i croissant ?
                 for nom in noms:
+                    if A.actif() and av is not None and av["nom"] == nom:      # jamais deux fois le même ancien bâtiment côte à côte
+                        continue
                     L, _, Pz = R.TOUS[nom]["taille"]
                     l, p = (L, Pz) if q % 2 == 0 else (Pz, L)
                     larg = l if q % 2 == 0 else p
@@ -903,12 +926,16 @@ Ville.parcelles, Ville.cloturer, Ville.image = parcelles, cloturer, image_plan
 def sauver(s):
     """Écrit villes/_<ville>.json (voies, poses, objets) et .npz (sol, clôtures, parcelles)."""
     garder_signatures()
+    if A.actif():
+        A.degager_portes(s)
     voies = s.voies()
     poses = []
     for b in s.b:
         o = dict(b["opts"])
         poses.append([b["nom"], int(b["graine"]), int(b["x"]), int(b["z"]), int(b["q"]), o])
     d = {"voies": voies, "poses": poses, "x0": s.x0, "z0": s.z0, "objets": s.des.obj, "plats": s.des.plats, "canaux": s.des.canaux, "pignons": getattr(s.des, "pignons", []), "fini": time_()}
+    if A.actif():
+        d["anciens"] = s.anciens
     d["cle"] = "%08x" % (zlib.crc32(json.dumps([voies, poses, s.des.obj], ensure_ascii=False, default=float).encode()) & 0xffffffff)      # la même dans les deux fichiers : une ville dépareillée est refusée
     q = getattr(s.des, "quai", np.zeros((1, 1), np.uint8))
     import os                                                         # les deux fichiers d'un coup : l'assembleur ne lit jamais une ville à moitié écrite
@@ -1336,7 +1363,7 @@ def desservir(P, poses, bati, voie, eau):
                 if not dedans(x, z) or bati[z - z0, x - x0]:
                     break
                 e = haut(x, z) - avant
-                if abs(e) > 1.2:
+                if abs(e) > (.6 if p["nom"].startswith("ancien_") else 1.2):      # ancien bâtiment : de plain-pied, une vraie marche dès qu'il faudrait sauter
                     saut = q
                     break
                 avant, m = haut(x, z), m + 1
