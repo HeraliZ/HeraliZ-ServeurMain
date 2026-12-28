@@ -188,7 +188,7 @@ class Vol:
 
     def quads(self):
         c = self.c
-        q = {DESSUS: ("hda", "hga", "hdg", "hgg"), DESSOUS: ("bda", "bga", "bdg", "bgg"), DROITE: ("hda", "hdg", "bda", "bdg"), AVANT: ("hdg", "hgg", "bdg", "bgg"),
+        q = {DESSUS: ("hda", "hga", "hdg", "hgg"), DESSOUS: ("bdg", "bgg", "bda", "bga"), DROITE: ("hda", "hdg", "bda", "bdg"), AVANT: ("hdg", "hgg", "bdg", "bgg"),
              GAUCHE: ("hgg", "hga", "bgg", "bga"), ARRIERE: ("hga", "hda", "bga", "bda")}
         for f, k in q.items():
             if self.faces & f and f in self.t:
@@ -203,7 +203,7 @@ def peindre_tout(vols):
     peindre([r for v in vols for r in v.regions()])
 
 
-JOUR2 = dict(amb=(.60, .615, .66), cle=(.46, .43, .38), sens=(-.40, -.60, -.75), contre=(.14, .17, .22), sens2=(.85, -.25, .55), haut=.10)
+JOUR2 = dict(amb=(.655, .60, .575), cle=(.45, .45, .43), sens=(.16, -.50, -.85), contre=(.17, .13, .115), sens2=(-.90, -.20, .40), haut=.08)
 
 
 def rendre2(vols, W, H, yaw=0., pitch=6., cadre=36., centre=(0, 8, 0), pose=None, lum=JOUR2, ss=3, loin=95., buste=None, racine=None, net=False):

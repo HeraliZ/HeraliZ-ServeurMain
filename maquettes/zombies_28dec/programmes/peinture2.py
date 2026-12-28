@@ -6,12 +6,12 @@ from moteur2 import *
 from scipy.ndimage import distance_transform_edt
 from peinture import T, decoupe, px
 from toile import E, Toile, c255, doux, bruit, flou, bord, dx, ellipse, trait, rect, poly, eclairer
-from etoffe import tissu, plis, pli, couture, coutureh, poche, camouflage, jean, lettres, ceinture, crasse
+from etoffe import tissu, plis, pli, couture, coutureh, poche, camouflage, jean, lettres, ceinture, crasse, cheveux, carreaux
 
 N = 8
 SANG = c255(74, 13, 12)          # sang : presque brun
 SEC = c255(40, 9, 9)
-MUSCLE, MUSCLE_F, FIBRE = c255(96, 34, 30), c255(44, 12, 13), c255(140, 72, 60)
+MUSCLE, MUSCLE_F, FIBRE = c255(80, 31, 28), c255(38, 12, 12), c255(116, 64, 54)
 TENDON, GRAS = c255(172, 146, 118), c255(168, 138, 84)
 OS_, OS_F, OS_C = c255(190, 172, 134), c255(104, 78, 50), c255(218, 204, 168)
 NOIR = c255(12, 5, 6)
@@ -62,9 +62,9 @@ def peau2(t, ton, g, veines=.7, livide=.6, sec=.5):
         a, b, c, d = frac(z, g, .28, .22, 3), frac(z, g + 1, .75, .6, 4), frac(z, g + 2, 2.2, 1.6, 3), frac(z, g + 3, 6, 6, 2)
         z.c[:] = ton
         z.pose(doux(.02, .22, a), ton * np.array([.70, .60, .74], np.float32), .75 * livide)
-        z.pose(doux(.02, .20, -a), ton * np.array([1.10, 1.06, .82], np.float32), .7)
-        z.pose(doux(.05, .22, b), ton * np.array([.62, .66, .50], np.float32), .55)
-        z.pose(doux(.12, .26, frac(z, g + 11, 1.1, 1.1, 4)), ton * np.array([.60, .38, .34], np.float32), .55)
+        z.pose(doux(.02, .20, -a), ton * np.array([1.08, 1.05, .87], np.float32), .55)
+        z.pose(doux(.05, .22, b), ton * np.array([.70, .70, .58], np.float32), .42)
+        z.pose(doux(.12, .26, frac(z, g + 11, 1.1, 1.1, 4)), ton * np.array([.62, .44, .40], np.float32), .42)
         z.c *= (1 + .30 * c + .22 * d)[..., None]
         v = np.abs(frac(z, g + 5, .50, .34, 4, .5))
         v = doux(.022, .003, v) * doux(-.04, .10, frac(z, g + 7, .25, .25, 2))

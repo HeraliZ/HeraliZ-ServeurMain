@@ -227,7 +227,8 @@ def cuire(B, deja=(), pose=None, port=5.5, k=.85, n=150):
         o = _occ(P, np.repeat(s[3][None], len(P), 0), D, sO, sA, sB, sN, sa, sb, 0, off, dim, tex[:, 3], port)
         o = np.clip(o * 1.12, 0, 1)[:, None]
         im = im.copy()
-        im[v, u, :3] *= (1 - k) + k * o ** np.array([.95, 1.25, 1.2])
+        kk = .4 if s[6].nom == "cuisse" else k
+        im[v, u, :3] *= (1 - kk) + kk * o ** np.array([.95, 1.25, 1.2])
         s[6].img[s[7]] = im
     return B
 
