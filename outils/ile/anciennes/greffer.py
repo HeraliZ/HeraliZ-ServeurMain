@@ -9,7 +9,8 @@ feuilles (refusés) sont remplacés par des arbres modelés, au même pied. Un a
   python anciennes/greffer.py extraire [ville…]    refait cache/ancienne/<ville>.npz (fait tout seul quand il manque)
 Branché dans assembler.py : terrain() avant et après les routes, composer() (raccords, salle à carte reposée, hameaux remplacés), pris() pour écarter les bâtiments neufs,
 blocs() et butin() à la fin du plan, recentrer() pour que le plan suive ; jeu.py lit recentrer(), masques() et SALLES. Règles et marche à suivre : LISEZMOI.md,
-« Villes de l'ancienne carte ». HZ_GREFFES= (vide) : aucune ville reprise ; HZ_GREFFES=a,b : seulement celles-là.
+« Villes de l'ancienne carte ». ÉTEINT PAR DÉFAUT (28/12, 22 h) : HZ_GREFFES=toutes pose les 27 villes entières, HZ_GREFFES=a,b seulement celles-là ;
+ces outils-ci (caler, extraire, controler.py, vues.py) se lancent donc avec HZ_GREFFES=toutes.
 """
 import json
 import os
@@ -34,8 +35,11 @@ ZONES0, LIEUX0, HAMEAUX0 = [dict(q) for q in PLAN.ZONES], [dict(q) for q in PLAN
 ZONE0 = {q["id"]: q for q in ZONES0 + LIEUX0 + HAMEAUX0}
 FICHIER = ICI / "villes.json"
 VILLES = json.loads(FICHIER.read_text()) if FICHIER.exists() else {}
-if os.environ.get("HZ_GREFFES") is not None:                           # essai : seulement ces villes (vide : aucune)
-    VILLES = {k: v for k, v in VILLES.items() if k in os.environ["HZ_GREFFES"].split(",")}
+# Éteint par défaut depuis le 28/12 à 22 h (le propriétaire : « je veux pas les villes en entier, juste les bâtiments ») : aucune ville entière n'est posée sans
+# HZ_GREFFES=toutes (les 27) ou HZ_GREFFES=gaz,radio (celles-là). Les bâtiments seuls : anciennes/catalogue.py.
+_G = os.environ.get("HZ_GREFFES", "")
+if _G != "toutes":
+    VILLES = {k: v for k, v in VILLES.items() if k in _G.split(",")}
 BANDE = 30                                                             # raccord au nouveau terrain, en blocs, au moins
 ESPECES = {"oak": ("tilleul", "platane", "chene"), "birch": ("bouleau",), "spruce": ("epicea",), "dark_oak": ("marronnier", "chene"), "jungle": ("platane",), "acacia": ("pin",),
            "azalea": ("pommier",), "flowering_azalea": ("pommier",), "mangrove": ("saule",), "cherry": ("pommier",), "mort": ("arbre_mort",)}

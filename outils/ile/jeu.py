@@ -789,7 +789,7 @@ def salles(I):
             po = [s["porte"][k] + o[k] for k in range(3)] if s.get("porte") else None
             q = I.lieu(p["x"] + p["taille"][0] / 2, p["z"] + p["taille"][2] / 2)
             id_ = q["id"] if q else p["zone"] or "campagne"
-            if GREFFE.SALLES.get(p.get("ville")) == p["nom"]:           # ville reprise : le bâtiment de sa salle est reposé à son bord, parfois hors du cercle
+            if GREFFE.SALLES.get(p.get("ville")) == p["nom"] and GREFFE.reprise(p["ville"]):           # ville reprise : le bâtiment de sa salle est reposé à son bord, parfois hors du cercle
                 id_ = GREFFE._lieu(p["ville"])
             vus[id_] += 1
             nom = slug(PLAN.ZONE[id_]["nom"] if id_ in PLAN.ZONE else id_) + ("" if vus[id_] == 1 else "_%d" % vus[id_])

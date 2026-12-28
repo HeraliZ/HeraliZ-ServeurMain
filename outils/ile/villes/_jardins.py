@@ -20,6 +20,8 @@ def seme(v, b, cle=""):
 # ------------------------------------------------------------------------------------------------ annexes posées comme de vrais petits bâtiments
 def annexes(v, styles=("pavillon", "maison", "village", "chalet"), part_garage=.45, part_abri=.55, part_serre=.13, part_bucher=.12):
     """Ajoute garages, abris, serres derrière ou à côté des maisons, s'il y a la place."""
+    if U.A.actif():                                                    # bâtiments de l'ancienne carte : aucun cabanon ni garage fabriqué à côté
+        return
     for b in list(v.b):
         if b["style"] not in styles or b.get("parent") is not None:
             continue

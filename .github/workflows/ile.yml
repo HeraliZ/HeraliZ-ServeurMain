@@ -43,7 +43,8 @@ jobs:
       - name: Terrain
         run: python outils/ile/terrain/coffre.py sortir
 
-      # villes reprises de l'ancienne carte (28/12, outils/ile/anciennes) : lue dans la Release « carte-loot », jamais modifiée
+      # ancienne carte (28/12, outils/ile/anciennes) : lue dans la Release « carte-loot », jamais modifiée. Depuis le 28/12 au soir, plus aucune ville entière n'est
+      # posée (HZ_GREFFES n'est pas mis) ; elle servira aux anciens bâtiments posés un par un (HZ_ANCIENS, à l'essai, pas encore branché ici)
       - name: Ancienne carte (Île 4)
         env:
           GH_TOKEN: ${{ github.token }}

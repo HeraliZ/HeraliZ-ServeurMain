@@ -52,6 +52,11 @@ def hauteurs(v, pente=.38, bas=.45, haut=.9):
                 k, r = min(l)
                 k = max(0.0, k - 1)
                 y = min(max(m, r - bas - pente * k), r + haut + pente * k) if k > (4.5 if b["style"] in ("mitoyen", "centre") else 1.5) else r
+            if b["nom"].startswith("ancien_") and (not l or min(l)[0] > 2.5):   # un ancien bâtiment n'est jamais en contrebas du sol devant sa porte : on n'y descend pas une marche
+                x, z, face, _ = e[0]
+                dx, dz = {"south": (0, 1), "north": (0, -1), "west": (-1, 0), "east": (1, 0)}[face]
+                g = max(float(v.sol[min(v.H - 1, max(0, j + int(z) + dz * k)), min(v.W - 1, max(0, i + int(x) + dx * k))]) for k in (2, 3))
+                y = max(y, float(np.ceil(g - .25)) - .3)
         b["_marche"] = float(np.floor(y + .3))
         b["opts"]["y"] = int(np.floor(y + .3)) - 1
 
