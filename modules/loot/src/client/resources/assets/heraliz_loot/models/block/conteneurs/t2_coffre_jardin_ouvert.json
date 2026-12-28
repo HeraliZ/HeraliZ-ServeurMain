@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/conteneurs/t2_coffre_jardin_ouvert.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/oak_planks"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.839,
+    -1.133,
+    3.484
+   ],
+   "scale": [
+    0.589,
+    0.589,
+    0.589
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.35,
+    0.99,
+    0.807
+   ],
+   "scale": [
+    0.298,
+    0.298,
+    0.298
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    4.701,
+    -0.02,
+    -1.613
+   ],
+   "scale": [
+    0.595,
+    0.595,
+    0.595
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.161,
+    1.615,
+    2.713
+   ],
+   "scale": [
+    0.367,
+    0.367,
+    0.367
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.161,
+    1.615,
+    2.713
+   ],
+   "scale": [
+    0.367,
+    0.367,
+    0.367
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.309,
+    1.986,
+    3.108
+   ],
+   "scale": [
+    0.414,
+    0.414,
+    0.414
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.309,
+    1.986,
+    3.108
+   ],
+   "scale": [
+    0.414,
+    0.414,
+    0.414
+   ]
+  }
+ }
+}

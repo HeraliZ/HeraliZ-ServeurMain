@@ -144,13 +144,15 @@ def t1_poubelle_metal(o):
     page(o, 7.6, 0.12, 11.6, 14, 1, w=3.0, h=2.6, D=5)
 
 
-@meuble("t1_poubelle_cuisine", (1, 1, 1), matiere="metal")
+@ouvrable("t1_poubelle_cuisine", (1, 1, 1), matiere="metal")
 def t1_poubelle_cuisine(o):
     """Poubelle à pédale, couvercle levé sur un sac plein ; un autre sac noué à côté, une brique vide."""
     ino = avec(acier, "#a9adad", 5111, "s", 0.45); noir = avec(plastique, "#26282b", 5112, 0.25, 0.4); cx, cz, N = 5.4, 4.2, 10
     def corps(T): ino(T); T.crasse(0.28, 5113, 0.7, 0.8, (0.34, 0.27, 0.16)); T.mettre(np.minimum(np.abs(T.t - 0.4), np.abs(T.t - T.h_ + 0.4)) - 0.10, "#5d6163", 0.6)
     o.cylindre((cx, 1.0, cz), (0, 1, 0), [(3.1, 6.0), (3.0, 0)], N, corps, D=4, garder=lambda k: k != 5); o.cylindre((cx, 0, cz), (0, 1, 0), [(3.3, 1.0), (3.4, 0)], N, noir, D=3.4, garder=lambda k: k != 5); o.cylindre((cx, 7.0, cz), (0, 1, 0), [(3.3, 0.7), (3.3, 0)], N, noir, D=3.4, garder=lambda k: k != 5)
-    S_ = [anneau(cx, 9.0, cz, 1.4, 1.4, 7, 73, 0.12), anneau(cx, 7.6, cz, 3.0, 3.0, 7, 74, 0.04)]; o.gaine(S_, lambda T: sac_noir(T, 5115), D=3.6); o.bouchon(S_[0][::-1], lambda T: sac_noir(T, 5115), D=3.6)
+    S_ = [anneau(cx, 9.0, cz, 1.4, 1.4, 7, 73, 0.12), anneau(cx, 7.6, cz, 3.0, 3.0, 7, 74, 0.04)]
+    with o.si_ferme(): o.gaine(S_, lambda T: sac_noir(T, 5115), D=3.6); o.bouchon(S_[0][::-1], lambda T: sac_noir(T, 5115), D=3.6)
+    with o.si_ouvert(): o.bouchon(ovale(cx, 7.5, cz, 3.0, 3.0, N, 0.5)[::-1], lambda T: (T.fond("#121314"), T.grain(0.08, 3, 5119), T.mettre(np.abs(T.disque(T.w / 2, T.h_ / 2, T.w * 0.44)) - 0.25, "#3a3d3f", 0.8, doux=0.6)), D=3.4, ao=0.4)        # vidée : le seau noir, au fond
     with o.place(cx, 7.6, cz - 2.6, rx=-72): o.cylindre((0, 0, 3.2), (0, 1, 0), [(3.0, 0.9), (3.3, 0.3), (3.3, 0)], N, noir, haut=noir, D=3); o._bout_plat((0, 0, 3.2), (0, -1, 0), 3.2, N, lambda T: (noir(T), T.mettre(np.abs(T.disque(T.w / 2, T.h_ / 2, T.w * 0.36)) - 0.12, "#3f4346", 0.8)), "dessous", 3)
     o.boite((cx - 1.0, 0.25, cz + 3.0), (cx + 1.0, 0.65, cz + 4.4), avec(acier, "#8d9192", 5117, "s", 0.4), "aghd", D=4.4)
     sac_poubelle(o, 12.0, 4.8, 2.9, 5.8, 21, ry=24)
@@ -160,7 +162,7 @@ def t1_poubelle_cuisine(o):
 
 
 # ------------------------------------------------------------------------------------------------ table de chevet
-@meuble("t1_table_chevet", (1, 1, 1), matiere="bois")
+@ouvrable("t1_table_chevet", (1, 1, 1), matiere="bois")
 def t1_table_chevet(o):
     """Table de chevet au tiroir arraché : réveil, verre, livre ; le tiroir est tombé à côté."""
     p = fil_bois("#8a5f3c", "#553722", 5091, 0.6); n = lambda T: (bois(T, "#4a3524", "#2e2016", g=5092, contraste=0.4, use=0), T.ombre_bord(0.3, 0.9)); x0, x1, z1 = 2.6, 11.2, 8.4; cl = avec(bois, "#a98a62", "#7f6242", g=5098, contraste=0.5, use=0.2)
@@ -178,7 +180,10 @@ def t1_table_chevet(o):
     def ve(T): T.fond("#a9bcbd"); T.c *= (0.8 + 0.3 * bruit3(T.P, 1.2, 5097, 2))[..., None]; T.mettre(T.h_ - T.t - 0.5, "#7d6a4a", 0.7)
     o.cylindre((7.4, 9.8, 2.8), (0, 1, 0), [(0.62, 1.6), (0.52, 0)], 6, ve, haut=lambda T: (ve(T), T.mettre(T.disque(T.w / 2, T.h_ / 2, 0.42), "#5f6f70", 1)), D=5, plein=False)
     def rempli(T): linge_vrac(T, 5099, ("#d2cdbd", "#8a4a40", "#5c7282", "#b9b09a")); T.mettre(-T.rect(0.35, 0.35, T.w - 0.35, T.h_ - 0.1), "#a98a62", 1, haut=0.2)
-    with o.place(13.0, 0, 5.6, ry=-62): o.boite((-3.2, 0, -1.7), (3.2, 2.3, 1.6), cl, "gd", D=3.4, r=(cl, {"D": 2}), h=(rempli, {"D": 4.4})); o.boite((-3.5, 0, 1.6), (3.5, 2.6, 2.1), p, "agdhr", D=4); bouton(o, 0, 1.3, 2.1, LAITON, 1.2, 0.5, 0.45, "ahb", "poignee_t")
+    with o.place(13.0, 0, 5.6, ry=-62):
+        with o.si_ferme(): o.boite((-3.2, 0, -1.7), (3.2, 2.3, 1.6), cl, "gd", D=3.4, r=(cl, {"D": 2}), h=(rempli, {"D": 4.4}))
+        with o.si_ouvert(): o.boite((-3.2, 0, -1.7), (3.2, 2.3, 1.6), cl, "gd", D=3.4, r=(cl, {"D": 2})); caisse_vide(o, -3.2, 3.2, -1.7, 1.6, 0.3, 2.3, cl, 0.3, g=5100, bord=False, faces="agdr")
+        o.boite((-3.5, 0, 1.6), (3.5, 2.6, 2.1), p, "agdhr", D=4); bouton(o, 0, 1.3, 2.1, LAITON, 1.2, 0.5, 0.45, "ahb", "poignee_t")
     page(o, 5.4, 0.12, 10.0, -20, 0, w=2.6, h=2.0, D=5)
 
 
@@ -367,7 +372,7 @@ def t1_presentoir_journaux(o):
 
 
 # ------------------------------------------------------------------------------------------------ armoire à dossiers
-@meuble("t1_classeur_metal", (1, 2, 1), matiere="metal")
+@ouvrable("t1_classeur_metal", (1, 2, 1), matiere="metal")
 def t1_classeur_metal(o):
     """Armoire à dossiers beige à quatre tiroirs, l'un tiré à fond, bourré de chemises suspendues."""
     m = avec(peinture, "#9a9684", 5251, 0.45, 0.2); x0, x1, z0, z1, H = 4.2, 11.8, 0.6, 9.6, 20.8; al = avec(acier, "#b3b6b2", 5252, "s", 0.5); h = (H - 0.9) / 4
@@ -387,13 +392,14 @@ def t1_classeur_metal(o):
         T.fond("#2a261c"); r = np.random.default_rng(9); y = 0.1; C = ("#c3ad79", "#b97f5e", "#a4b19a", "#cfc6ae", "#c3ad79", "#8fa0ae")
         while y < T.h_ - 0.2: e = r.uniform(0.18, 0.34); T.mettre(T.rect(0.15, y, T.w - 0.15, y + e), C[int(r.integers(6))], 1, haut=0.2, rond=0.1); q = r.uniform(0.5, T.w - 1.9); T.mettre(T.rect(q, y - 0.05, q + 1.2, y + 0.16), "#e8e2d0", 0.95); y += e + 0.05
         T.mettre(np.minimum(T.s, T.w - T.s) - 0.16, "#6d6a5c", 1)
-    o.plan([(x0 + 0.5, y1 - 0.9, z1), (x1 - 0.5, y1 - 0.9, z1), (x1 - 0.5, y1 - 0.9, zt), (x0 + 0.5, y1 - 0.9, zt)], chemises, D=5, ao=0.4)
-    with o.place(8.2, y1 - 0.4, 13.0, ry=18, rx=-10, rz=4): o.plan([(-2.0, 0, -1.5), (2.0, 0, -1.5), (2.0, 0, 1.5), (-2.0, 0, 1.5)], lambda T: feuille(T, 2, 4), D=6)
+    with o.si_ferme(): o.plan([(x0 + 0.5, y1 - 0.9, z1), (x1 - 0.5, y1 - 0.9, z1), (x1 - 0.5, y1 - 0.9, zt), (x0 + 0.5, y1 - 0.9, zt)], chemises, D=5, ao=0.4)
+    with o.si_ouvert(): caisse_vide(o, x0 + 0.5, x1 - 0.5, z1, zt, yb + 0.5, y1 - 0.9, m, 0.2, 2.6, fond_fouille("#2a261c", 5257, 3, "#cfc6ae"), bord=False, faces="agd")       # vidé : deux feuilles au fond
+    with o.si_ferme(), o.place(8.2, y1 - 0.4, 13.0, ry=18, rx=-10, rz=4): o.plan([(-2.0, 0, -1.5), (2.0, 0, -1.5), (2.0, 0, 1.5), (-2.0, 0, 1.5)], lambda T: feuille(T, 2, 4), D=6)
     with o.place(7.6, H, 5.0, ry=12): pile_dossiers(o, 1.1, 2, 4.2)
 
 
 # ------------------------------------------------------------------------------------------------ distributeur automatique
-@meuble("t1_distributeur_snacks", (1, 2, 1), matiere="metal")
+@ouvrable("t1_distributeur_snacks", (1, 2, 1), matiere="metal")
 def t1_distributeur_snacks(o):
     """Distributeur de friandises éteint, vitre étoilée, étages à moitié vides."""
     n = avec(peinture, "#2a3138", 5271, 0.5, 0.2); x0, x1, z0, z1, H = 1.2, 14.8, 0.6, 13.4, 28.8
@@ -408,15 +414,18 @@ def t1_distributeur_snacks(o):
         T.mettre(T.rect(1.2, H_ - 6.6, 9.0, H_ - 3.4, 0.2), "#0b0c0d", 1, haut=-0.2, rond=0.1); T.mettre(T.rect(1.4, H_ - 6.4, 8.8, H_ - 4.4, 0.1), "#1f262b", 1, haut=0.1, rond=0.1); T.usure("#7d8387", 0.6, 0.10, 5273, 1.8)
     ajouree(o.plan([(x0, H, z1), (x1, H, z1), (x1, 0.6, z1), (x0, 0.6, z1)], face, D=4.4)); cavite(o, vx0 - 0.1, vy0 - 0.1, 6.4, vx1 + 0.1, vy1 + 0.1, z1 - 0.03, lambda T: (T.fond("#3d464b"), voile(T, 0.12, 5274), T.ombre_bord(0.35, 1.2)), "rgdb", 2, 0.5)
     C = ("#a8322a", "#c9992c", "#3f6f9a", "#5c8a4a", "#8a5a8a", "#d9d2be", "#b5622b")
-    def etage(k):
+    def etage(k, reste=1.0):
         def g(T):
             vide(T); r = np.random.default_rng(80 + k); p = T.w / 6
             for i in range(6):
-                if r.random() < 0.34: continue
+                if r.random() < 0.34 or (reste < 1 and np.random.default_rng(900 + 7 * k + i).random() > reste): continue
                 x = p * (i + 0.5); c = C[int(r.integers(7))]; h_ = T.h_ - 0.7 - r.uniform(0, 0.5); d = T.rect(x - p * 0.40, T.h_ - 0.45 - h_, x + p * 0.40, T.h_ - 0.45, 0.12); T.mettre(d, c, 1, haut=0.2, rond=0.2); T.a = np.maximum(T.a, T.m(d, 0.2)); T.mettre(np.maximum(d + 0.1, np.abs(T.t - T.h_ + 0.45 + h_ * 0.5) - 0.35), "#efe9d8", 0.85); T.mettre(T.disque(x, T.h_ - 0.45 - h_ * 0.22, 0.22), C[(k + i) % 7], 0.9)
             q = T.t > T.h_ - 0.45; T.c = np.where(q[..., None], hexa("#7d8386"), T.c); T.a = np.where(q, 1.0, T.a); [T.mettre(T.rect(p * (i + 0.5) - 0.35, T.h_ - 0.42, p * (i + 0.5) + 0.35, T.h_ - 0.08), "#e2ddcb", 0.95) for i in range(6)]
         return g
-    for k in range(5): y = vy0 + 0.5 + 3.4 * k; ajouree(o.plan([(vx0, y + 2.9, 11.4), (vx1, y + 2.9, 11.4), (vx1, y - 0.4, 11.4), (vx0, y - 0.4, 11.4)], etage(k), D=5, ao=0.3))
+    for k in range(5):
+        y = vy0 + 0.5 + 3.4 * k
+        with o.si_ferme(): ajouree(o.plan([(vx0, y + 2.9, 11.4), (vx1, y + 2.9, 11.4), (vx1, y - 0.4, 11.4), (vx0, y - 0.4, 11.4)], etage(k), D=5, ao=0.3))
+        with o.si_ouvert(): ajouree(o.plan([(vx0, y + 2.9, 11.4), (vx1, y + 2.9, 11.4), (vx1, y - 0.4, 11.4), (vx0, y - 0.4, 11.4)], etage(k, 0.08), D=5, ao=0.3))       # fouillé : les étages vidés, il reste un paquet ou deux
     ajouree(o.plan([(vx0, vy1, z1 + 0.02), (vx1, vy1, z1 + 0.02), (vx1, vy0, z1 + 0.02), (vx0, vy0, z1 + 0.02)], lambda T: vitre(T, 1, 11, 0.1), D=4, ao=0.0))
     with o.place(4.4, 0, 14.8, ry=14): canette(o, 2)
 

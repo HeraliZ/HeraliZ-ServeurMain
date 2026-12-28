@@ -1,18 +1,33 @@
 {
  "variants": {
-  "facing=south": {
+  "facing=south,fouille=false": {
    "model": "heraliz_loot:block/conteneurs/t1_bureau_ecolier"
   },
-  "facing=west": {
+  "facing=south,fouille=true": {
+   "model": "heraliz_loot:block/conteneurs/t1_bureau_ecolier_ouvert"
+  },
+  "facing=west,fouille=false": {
    "model": "heraliz_loot:block/conteneurs/t1_bureau_ecolier",
    "y": 90
   },
-  "facing=north": {
+  "facing=west,fouille=true": {
+   "model": "heraliz_loot:block/conteneurs/t1_bureau_ecolier_ouvert",
+   "y": 90
+  },
+  "facing=north,fouille=false": {
    "model": "heraliz_loot:block/conteneurs/t1_bureau_ecolier",
    "y": 180
   },
-  "facing=east": {
+  "facing=north,fouille=true": {
+   "model": "heraliz_loot:block/conteneurs/t1_bureau_ecolier_ouvert",
+   "y": 180
+  },
+  "facing=east,fouille=false": {
    "model": "heraliz_loot:block/conteneurs/t1_bureau_ecolier",
+   "y": 270
+  },
+  "facing=east,fouille=true": {
+   "model": "heraliz_loot:block/conteneurs/t1_bureau_ecolier_ouvert",
    "y": 270
   }
  }
