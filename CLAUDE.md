@@ -165,6 +165,10 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   des animaux sauvages zombies (chèvre, mouton, bouc, gazelle, cerf, chien…). Démembrement sur tout le corps (mains, bras, cou, torse, jambes) : chaque tir détruit l'endroit précis touché, sauf sous une protection
   (un casque sauve la tête) ; blessures variées (un coin de crâne creusé, pas seulement « la tête manque net »). Maquettes : `maquettes/zombies_28dec`. Les mains des PNJ et du nouveau personnage ne lui plaisent pas
   (à reproposer : `maquettes/mains_28dec`).
+- **Retours du 28/12, 12 h** : personnage et créateur « bien, mais trop clean, trop nets, trop propres : on n'est pas dans DayZ » : formes nettes gardées, mais peau, cheveux et vêtements de survivant (grain, saleté, usure,
+  couleurs sourdes), PNJ compris. Bâtiments de la nouvelle île : il n'en veut pas tels quels (objets posés devant les portes ou en travers du passage, toits « cassés » en demi-dalles et escaliers, trous dans les toits, style pas
+  cohérent par zone). « Tous nos anciens bâtiments étaient bons » : reprendre les bâtiments, voire les villes entières, de l'ancienne carte (Release `carte-loot`, « Île 4 ») et les poser sur le nouveau terrain, en changeant les blocs
+  qui ont changé. Il a dit aussi : « ne me demande pas de retour, prends les meilleures idées » (toujours rien sur `main` sans son accord).
 - ClashWar (24/12, 19 h 30) : arènes et salle d'accueil « assez simples mais propres » : un plan compris en dix secondes, peu d'objets, trois ou quatre
   matières par lieu, sols nets, lumière égale ; les quatre arènes et la salle d'accueil sont validées en images. Jamais de sable ni de gravier au-dessus du vide.
 - Forêts (26/12) : nouveaux feuillages validés partout (branches visibles, ciel à travers, neige posée sur les branches), et des bosquets de fourrés entre les
