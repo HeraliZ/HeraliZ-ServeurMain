@@ -23,14 +23,14 @@ public final class PorteeZombies {
     private static Field suivis, portee;
     private static boolean cherche, mort;
 
-    /** Un zombie vient d'entrer dans le monde. */
-    static void arrivee(ZombieSurvie z) {
+    /** Un zombie (ou un animal zombie) du peuplement vient d'entrer dans le monde. */
+    static void arrivee(net.minecraft.world.entity.Entity z) {
         int blocs = ZombiesConfig.AFFICHAGE.get();
         if (blocs > 0) regler(z, blocs);
     }
 
     /** Portée affichée voulue, en blocs ; vraie portée du serveur : avant la réduction de server.properties. 0 : celle de spigot.yml. */
-    public static void regler(ZombieSurvie z, int blocs) {
+    public static void regler(net.minecraft.world.entity.Entity z, int blocs) {
         if (mort || !(z.level() instanceof ServerLevel l)) return;
         try {
             if (!cherche) {

@@ -452,5 +452,20 @@
   "heralisz_utils.lumiere.oui": "oui",
   "heralisz_utils.lumiere.non": "non",
   "heralisz_utils.zombies.cmd.stats.plus_long": "Plus long calcul isole : %s ; chemins de voisins impossibles a rejoindre : %s",
-  "heralisz_utils.zombies.cmd.stats.rodeur": "Rodeurs : %s partis, %s en route, %s arrives, %s ont vu quelqu'un, %s abandons ; personne ne pouvait venir : %s ; cible prise sans la voir : %s"
+  "heralisz_utils.zombies.cmd.stats.rodeur": "Rodeurs : %s partis, %s en route, %s arrives, %s ont vu quelqu'un, %s abandons ; personne ne pouvait venir : %s ; cible prise sans la voir : %s",
+  "entity.heralisz_utils.animal_zombie": "Animal zombie",
+  "entity.heralisz_utils.animal_zombie.chevre": "Chèvre zombie",
+  "entity.heralisz_utils.animal_zombie.bouc": "Bouc zombie",
+  "entity.heralisz_utils.animal_zombie.mouton": "Mouton zombie",
+  "entity.heralisz_utils.animal_zombie.gazelle": "Gazelle zombie",
+  "entity.heralisz_utils.animal_zombie.cerf": "Cerf zombie",
+  "entity.heralisz_utils.animal_zombie.chien": "Chien zombie",
+  "entity.heralisz_utils.animal_zombie.loup": "Loup zombie",
+  "entity.heralisz_utils.animal_zombie.sanglier": "Sanglier zombie",
+  "entity.heralisz_utils.animal_zombie.vache": "Vache zombie",
+  "heralisz_utils.zombies.cmd.stats.animaux": "Animaux zombies : %s sur la carte (peuplement) ; %s poses et %s retires depuis le demarrage",
+  "heralisz_utils.zombies.cmd.stats.animaux_coupes": "Animaux zombies : coupes (actif = false dans config/heraliz_zombies/animaux.json) ; %s encore sur la carte",
+  "heralisz_utils.zombies.cmd.animal.ok": "%s animal(aux) zombie(s) : %s.",
+  "heralisz_utils.zombies.cmd.animal.aucun": "Aucun animal zombie dans la selection.",
+  "heralisz_utils.zombies.cmd.animal.corps": "%s animal(aux) zombie(s) : corps change."
 }

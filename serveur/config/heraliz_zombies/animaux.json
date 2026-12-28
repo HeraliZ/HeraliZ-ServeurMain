@@ -1,0 +1,44 @@
+{
+  "aide": [
+    "Animaux sauvages zombies (28/12). Relu tout seul quand il change, sans redémarrer ; les animaux déjà là prennent les nouveaux nombres.",
+    "actif : false = plus aucun animal n'apparaît et ceux de la carte sont retirés (retour en arrière sans nouvelle version).",
+    "Un animal prend la place d'un zombie, jamais une place de plus : même tirage, mêmes règles d'endroit, mêmes places par secteur.",
+    "max_carte : animaux au plus sur toute la carte. max_autour : au plus à moins de autour_rayon blocs de l'endroit où un nouveau apparaîtrait.",
+    "especes : caractere (meute = attaque à vue et prévient les siens ; charge = seulement si un joueur vient à moins de « approche » blocs ou le",
+    "blesse ; paisible = erre, s'écarte, mord seulement le joueur collé à lui), vie (un joueur : 20), vitesse (zombie qui marche : 0.23, coureur :",
+    "0.33), degats par coup, vue en blocs, meute = combien apparaissent ensemble au plus.",
+    "lieux : part = part des apparitions du lieu qui sont un animal (0 à 1) ; especes = tirées au hasard (répéter un nom le rend plus fréquent).",
+    "Lieu : le type de la zone de /zombies zone ajouter (foret, village, desert, ville, cote...), sinon « ville » dans le cercle d'une ville, sinon",
+    "deviné sur le terrain (cote, desert, foret), sinon « campagne ». Un lieu absent d'ici n'a aucun animal. Fermes : poser une zone « village ».",
+    "reveil : sans joueur à moins de tant de blocs, l'animal dort (plus aucune IA).",
+    "demembrement : balles de fusil (poids des armes : [demembrement] de heraliz_zombies-server.toml) pour mettre le crâne à nu, une patte à l'os,",
+    "puis la faire partir. Le coup qui tue par la tête l'emporte toujours.",
+    "Espèces : CHEVRE BOUC MOUTON GAZELLE CERF CHIEN LOUP SANGLIER VACHE."
+  ],
+  "actif": true,
+  "max_carte": 40,
+  "max_autour": 5,
+  "autour_rayon": 48,
+  "approche": 6,
+  "reveil": 48,
+  "especes": {
+    "CHIEN": {"caractere": "meute", "vie": 14, "vitesse": 0.36, "degats": 3, "vue": 24, "meute": 3},
+    "LOUP": {"caractere": "meute", "vie": 18, "vitesse": 0.38, "degats": 4, "vue": 28, "meute": 3},
+    "SANGLIER": {"caractere": "meute", "vie": 24, "vitesse": 0.34, "degats": 5, "vue": 20, "meute": 1},
+    "CERF": {"caractere": "charge", "vie": 28, "vitesse": 0.32, "degats": 6, "vue": 20, "meute": 1},
+    "BOUC": {"caractere": "charge", "vie": 20, "vitesse": 0.30, "degats": 4, "vue": 20, "meute": 1},
+    "VACHE": {"caractere": "charge", "vie": 40, "vitesse": 0.24, "degats": 6, "vue": 20, "meute": 1},
+    "CHEVRE": {"caractere": "paisible", "vie": 12, "vitesse": 0.22, "degats": 2, "vue": 16, "meute": 1},
+    "MOUTON": {"caractere": "paisible", "vie": 14, "vitesse": 0.20, "degats": 2, "vue": 16, "meute": 2},
+    "GAZELLE": {"caractere": "paisible", "vie": 12, "vitesse": 0.28, "degats": 2, "vue": 16, "meute": 2}
+  },
+  "lieux": {
+    "foret": {"part": 0.22, "especes": ["CERF", "SANGLIER", "LOUP", "LOUP", "CHEVRE", "MOUTON"]},
+    "campagne": {"part": 0.18, "especes": ["CERF", "SANGLIER", "LOUP", "CHEVRE", "MOUTON", "MOUTON", "VACHE", "BOUC"]},
+    "desert": {"part": 0.20, "especes": ["GAZELLE"]},
+    "village": {"part": 0.20, "especes": ["VACHE", "BOUC", "MOUTON"]},
+    "ville": {"part": 0.06, "especes": ["CHIEN"]},
+    "cote": {"part": 0.05, "especes": ["CHIEN", "CHEVRE"]}
+  },
+  "demembrement": {"tete_os": 1, "patte_os": 1, "patte_partie": 3}
+}

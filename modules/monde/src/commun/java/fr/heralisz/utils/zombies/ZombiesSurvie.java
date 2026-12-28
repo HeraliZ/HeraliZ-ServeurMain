@@ -2,6 +2,7 @@ package fr.heralisz.utils.zombies;
 
 import fr.heralisz.utils.HeraliszUtils;
 import fr.heralisz.utils.pont.UsineEntite;
+import fr.heralisz.utils.zombies.animaux.AnimalZombie;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Zombie;
@@ -93,6 +94,12 @@ public final class ZombiesSurvie {
             () -> EntityType.Builder.<ZombieSurvie>of(ZOMBIE_USINE, MobCategory.MONSTER).sized(0.6f, 1.95f)
                     .clientTrackingRange(8).build("zombie_survie"));
 
+    /** Animaux sauvages zombies (28/12) : une entité pour les neuf espèces ({@link fr.heralisz.utils.zombies.animaux.Espece}). Identifiant figé. */
+    public static final UsineEntite<AnimalZombie> ANIMAL_USINE = new UsineEntite<>(AnimalZombie::new);
+    public static final RegistryObject<EntityType<AnimalZombie>> ANIMAL = ENTITES.register("animal_zombie",
+            () -> EntityType.Builder.<AnimalZombie>of(ANIMAL_USINE, MobCategory.MONSTER).sized(0.7f, 1.2f)
+                    .clientTrackingRange(8).build("animal_zombie"));
+
     public static void init(IEventBus modBus) {
         ENTITES.register(modBus);
         modBus.addListener(ZombiesSurvie::attributs);
@@ -100,5 +107,6 @@ public final class ZombiesSurvie {
 
     private static void attributs(EntityAttributeCreationEvent e) {
         e.put(ZOMBIE.get(), Zombie.createAttributes().build());
+        e.put(ANIMAL.get(), AnimalZombie.attributs().build());
     }
 }

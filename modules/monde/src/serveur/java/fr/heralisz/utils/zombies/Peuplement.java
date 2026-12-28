@@ -97,6 +97,7 @@ public final class Peuplement {
     @SubscribeEvent
     public static void demarrage(ServerStartedEvent e) {
         PEUPLES.clear();
+        PeuplementAnimaux.vider();
         MARCHES.clear();
         ReservesZombies.vider();
         ZonesZombies.charger(e.getServer());
@@ -134,9 +135,13 @@ public final class Peuplement {
         boolean passage = (t + 13) % iv == 0;
         ServerLevel sl = srv.overworld();
         List<ServerPlayer> tous = sl.players();
-        if (tous.isEmpty() && PEUPLES.isEmpty()) return;
+        if (t % 200 == 7) PeuplementAnimaux.relire();
+        if (tous.isEmpty() && PEUPLES.isEmpty() && PeuplementAnimaux.suivis() == 0) return;
         long now = System.currentTimeMillis();
-        if (passage) retirerLoin(sl, tous, now);
+        if (passage) {
+            retirerLoin(sl, tous, now);
+            PeuplementAnimaux.retirerLoin(sl, tous, now);
+        }
         if (!ZombiesConfig.PEUPLEMENT.get() || tous.isEmpty() || sl.getDifficulty() == Difficulty.PEACEFUL) return;
         if (ZombiesConfig.PEUPLEMENT_REGLE.get() && !sl.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
         double msMax = ZombiesConfig.PEUPLEMENT_TICK_MAX.get();
@@ -360,9 +365,13 @@ public final class Peuplement {
                 else refusTour++;
                 continue;
             }
+            ZonesZombies.Zone zone = ZonesZombies.ici(place.x, place.z);
+            // 28/12 : selon le lieu, une part des apparitions est un animal zombie (ou sa meute), à la place du zombie
+            if (PeuplementAnimaux.aLaPlace(sl, place, zone, rnd, cle, now)) {
+                return true;
+            }
             ZombieSurvie z = ZombiesSurvie.ZOMBIE.get().create(sl);
             if (z == null || !ReservesZombies.prendre(cle, now)) return false;
-            ZonesZombies.Zone zone = ZonesZombies.ici(place.x, place.z);
             ZombiesSurvie.Tenue tenue = ZonesZombies.tenue(zone, rnd);
             z.tenue(tenue != null ? tenue : SpawnZombiesServeur.tenueIci(sl, place.x, place.y, place.z, rnd));
             if (zone != null && zone.type().costauds > 0) z.getPersistentData().putDouble(IaZombies.BONUS_COSTAUDS, zone.type().costauds);
