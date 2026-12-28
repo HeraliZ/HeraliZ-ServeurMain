@@ -43,6 +43,13 @@ public class DetailLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
             }
             alpha = 0.15F; // a teammate under invisibility: ghostly, like the vanilla body
         }
+        Corps2 corps = CompositeSkins.corps2(player.getUUID());
+        if (corps != null) {
+            // personnage version 2 : ses propres volumes, posés sur les os du modèle du joueur
+            int cachees = Corps2.cachees(player, DetailModel.capuche.test(player));
+            corps.dessiner(poseStack, buffers, getParentModel(), light, LivingEntityRenderer.getOverlayCoords(player, 0), alpha, cachees, Corps2.mains(player));
+            return;
+        }
         getParentModel().copyPropertiesTo(model);
         model.showFor(ClientAppearances.resolve(player.getUUID()), player);
         ResourceLocation texture = CompositeSkins.detailFor(player.getUUID());

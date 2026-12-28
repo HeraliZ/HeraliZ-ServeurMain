@@ -34,6 +34,8 @@ public final class CaraCreaClient {
         MinecraftForge.EVENT_BUS.addListener(CaraCreaClient::clientTick);
         MinecraftForge.EVENT_BUS.addListener(CaraCreaClient::loggingOut);
         MinecraftForge.EVENT_BUS.addListener(CaraCreaClient::hideCubicBody);
+        com.caracrea.perso2.Perso2.journal = com.caracrea.CaraCrea.LOGGER::warn;
+        com.caracrea.perso2.Perso2.preparer();
         VoiceActivity.localPlayer = () -> {
             var player = Minecraft.getInstance().player;
             return player == null ? null : player.getUUID();

@@ -29,6 +29,9 @@ import java.util.List;
  * qu'on répond) ; panneau moins large, donc des lignes plus courtes et plus faciles à lire ; le texte est coupé en lignes
  * une seule fois, avant de s'écrire (avant, un mot commencé en bout de ligne sautait à la ligne suivante) ; une réponse trop
  * longue passe à la ligne au lieu d'être coupée par « … ». Lignes préparées à l'ouverture : rien n'est recoupé à chaque image.
+ * <p>28/12 au soir (planche pnj_v2, « une vraie bulle dessinée ») : le panneau de verre laisse la place à une bulle de bande dessinée,
+ * fond crème, contour sombre, ombre franche, et sa queue qui pointe vers le PNJ là où il est à l'écran ; texte à l'encre, réponses
+ * en étiquettes claires avec leur touche dans une pastille. Le PNJ écouté le sait ({@link #entiteEnCours}) : il salue, puis hoche la tête.
  */
 public final class EcranDialogue extends Screen {
     /** Largeur du panneau, marge intérieure, hauteur de l'en-tête, d'une ligne de texte. */
@@ -39,6 +42,11 @@ public final class EcranDialogue extends Screen {
     private static final int AVANT_REPONSES = 9, BAS = 12;
     /** Marge gardée en haut de l'écran : le panneau ne grandit pas au-delà. */
     private static final int MARGE_HAUT = 10;
+    /** La bulle : papier, encre, contour, ombre, étiquette d'une réponse, texte pas encore prêt. */
+    private static final int CREME = 0xF4EAD3, ENCRE = 0x2A2420, CONTOUR = 0x1E1915, OMBRE = 0x0E0B09, ETIQUETTE = 0xE8DBBC, PALE = 0xB9AC92, METIER = 0x8A4B2A;
+    private static final float RAYON = 9, TRAIT = 1.5F;
+    /** Le PNJ à qui on parle (numéro d'entité), -1 : personne. Lu par ses gestes. */
+    private static int enCours = -1;
     private Reseau.Dialogue d;
     private long debut;
     private String texte = "";
@@ -87,8 +95,14 @@ public final class EcranDialogue extends Screen {
         }
     }
 
+    /** Numéro d'entité du PNJ dont le dialogue est ouvert, sinon -1. */
+    static int entiteEnCours() {
+        return enCours;
+    }
+
     private void changer(Reseau.Dialogue nouveau) {
         d = nouveau;
+        enCours = nouveau.entite();
         texte = TexteClient.str(d.texte());
         debut = System.currentTimeMillis();
         envoye = false;
@@ -231,6 +245,7 @@ public final class EcranDialogue extends Screen {
 
     @Override
     public void removed() {
+        enCours = -1;
         Echelle.restaurer();
         super.removed();
     }
@@ -253,20 +268,66 @@ public final class EcranDialogue extends Screen {
         return entamee;
     }
 
+    /** Rectangle plein aux coins ronds. */
+    private static void rond(GuiGraphics g, float x, float y, float w, float h, float r, int argb) {
+        Net.rect(g, x + r, y, x + w - r, y + h, argb);
+        Net.rect(g, x, y + r, x + r, y + h - r, argb);
+        Net.rect(g, x + w - r, y + r, x + w, y + h - r, argb);
+        Net.disque(g, x + r, y + r, r, argb);
+        Net.disque(g, x + w - r, y + r, r, argb);
+        Net.disque(g, x + r, y + h - r, r, argb);
+        Net.disque(g, x + w - r, y + h - r, r, argb);
+    }
+
+    /** Où est le PNJ sur l'écran, de gauche à droite (le milieu s'il n'est plus là ou derrière nous) : la queue de la bulle le vise. */
+    private float cibleX() {
+        Minecraft mc = minecraft;
+        if (mc == null || mc.level == null) return width / 2f;
+        net.minecraft.world.entity.Entity e = mc.level.getEntity(d.entite());
+        if (e == null) return width / 2f;
+        net.minecraft.client.Camera cam = mc.gameRenderer.getMainCamera();
+        double dx = e.getX() - cam.getPosition().x, dz = e.getZ() - cam.getPosition().z;
+        float ecart = Mth.wrapDegrees((float) (Mth.atan2(-dx, dz) * 180 / Math.PI) - cam.getYRot());
+        if (Math.abs(ecart) > 70) return ecart < 0 ? 0 : width;
+        float demi = (float) Math.tan(Math.toRadians(mc.options.fov().get() / 2.0)) * width / Math.max(1, height);
+        return width / 2f + (float) Math.tan(Math.toRadians(ecart)) / demi * width / 2f;
+    }
+
+    /** Couleur d'une réponse sur le papier crème, selon son style (1 quête, 2 accord, 3 discret, 4 information). */
+    private static int encre(int style) {
+        return switch (style) {
+            case 1 -> 0x9A6410;
+            case 2 -> 0x2C7A48;
+            case 3 -> 0x7C7263;
+            case 4 -> 0x2E5E9E;
+            default -> ENCRE;
+        };
+    }
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         Font f = font;
         Ui.fondLeger(g, width, height);
-        Ui.glass(g, px, py, pw, ph, 218);
-        Net.rect(g, px, py, px + 2, py + ph, Ui.argb(Ui.OR, 255));
+
+        // la bulle : ombre franche, contour, papier ; sa queue vise le PNJ
+        float cible = cibleX(), qx = Mth.clamp(cible, px + 34, px + pw - 34), pointe = qx + Mth.clamp(cible - qx, -12, 12);
+        rond(g, px - TRAIT, py - TRAIT + 3, pw + 2 * TRAIT, ph + 2 * TRAIT, RAYON + TRAIT, Ui.argb(OMBRE, 255));
+        rond(g, px - TRAIT, py - TRAIT, pw + 2 * TRAIT, ph + 2 * TRAIT, RAYON + TRAIT, Ui.argb(CONTOUR, 255));
+        Net.triangle(g, qx - 11.5f, py - TRAIT + 1, qx + 11.5f, py - TRAIT + 1, pointe, py - 19, Ui.argb(CONTOUR, 255));
+        rond(g, px, py, pw, ph, RAYON, Ui.argb(CREME, 255));
+        Net.triangle(g, qx - 8.6f, py + 1, qx + 8.6f, py + 1, pointe, py - 15, Ui.argb(CREME, 255));
 
         // qui parle : son nom, son métier, puis un trait
-        float cn = py + TETE / 2f + 0.5f, nw = Net.texte(g, f, nom, Ui.TITRE, px + MARGE, cn, Ui.TEXT);
+        float cn = py + TETE / 2f + 0.5f, nw = Net.texte(g, f, nom, Ui.TITRE, px + MARGE, cn, ENCRE);
         if (!role.isEmpty() && MARGE + nw + 10 + Net.capsLargeur(f, role, Ui.SMALL, 0.8f) < pw - 28) {
-            Net.caps(g, f, role, Ui.SMALL, 0.8f, px + MARGE + nw + 10, cn + 1, Ui.OR);
+            Net.caps(g, f, role, Ui.SMALL, 0.8f, px + MARGE + nw + 10, cn + 1, METIER);
         }
-        Ui.croix(g, f, px + pw - 22, py + 7, Ui.surCroix(mx, my, px + pw - 22, py + 7));
-        Ui.hairline(g, px + MARGE, px + pw - MARGE, py + TETE, 0xFFFFFF, 30, false, false);
+        boolean surCroix = Ui.surCroix(mx, my, px + pw - 22, py + 7);
+        float cx = px + pw - 15, cy0 = py + 14;
+        if (surCroix) Net.disque(g, cx, cy0, 7, Ui.argb(ETIQUETTE, 255));
+        Net.trait(g, cx - 3, cy0 - 3, cx + 3, cy0 + 3, 1.3f, Ui.argb(surCroix ? 0x8A2A20 : ENCRE, surCroix ? 255 : 170));
+        Net.trait(g, cx - 3, cy0 + 3, cx + 3, cy0 - 3, 1.3f, Ui.argb(surCroix ? 0x8A2A20 : ENCRE, surCroix ? 255 : 170));
+        Net.rect(g, px + MARGE, py + TETE, px + pw - MARGE, py + TETE + 0.5f, Ui.argb(ENCRE, 50));
 
         // ce qu'il dit : lignes déjà coupées, qui s'écrivent l'une après l'autre
         int vues = visibles(), derniere = 0;
@@ -278,37 +339,29 @@ public final class EcranDialogue extends Screen {
         for (int i = 0; i <= derniere && i < lignes.length; i++) {
             float cy = th + 7 - defile + i * TEXTE + TEXTE / 2f - 0.5f;
             if (cy + TEXTE < th || cy - TEXTE > tb) continue;
-            Net.ligne(g, f, i < derniere || vues >= fins[i] ? pretes[i] : entamee(i, vues), Ui.FONT, px + MARGE, cy, Ui.TEXT);
+            Net.ligne(g, f, i < derniere || vues >= fins[i] ? pretes[i] : entamee(i, vues), Ui.FONT, px + MARGE, cy, ENCRE);
         }
         g.disableScissor();
         if (max > 0 && tb > th) {
             int zone = tb - th, barre = Math.max(12, zone * zone / (zone + max)), by = th + (zone - barre) * defile / max;
-            g.fill(px + pw - 7, by, px + pw - 5, by + barre, Ui.argb(0xFFFFFF, 60));
+            g.fill(px + pw - 7, by, px + pw - 5, by + barre, Ui.argb(ENCRE, 90));
         }
 
-        // ce qu'on répond : les réponses s'allument quand le texte est écrit (un clic avant finit le texte)
+        // ce qu'on répond : des étiquettes qui prennent leur couleur quand le texte est écrit (un clic avant finit le texte)
         float dt = horloge.dt();
         pret = Anim.lisser(pret, ecrit() ? 1f : 0f, dt, 12f);
         int sous = optionSous(mx, my), rx = px + MARGE - 6, rw = pw - 2 * MARGE + 12;
         for (int i = 0; i < repY.length; i++) {
             Reseau.Option o = d.options().get(i);
-            int y = py + repY[i], h = repH[i], c = switch (o.style()) {
-                case 1 -> Ui.OR;
-                case 2 -> Ui.OK;
-                case 3 -> Ui.MUTED;
-                case 4 -> Ui.ACCENT_NEUTRE;
-                default -> Ui.TEXT;
-            };
+            int y = py + repY[i], h = repH[i], c = encre(o.style());
             float k = survols[i] = Anim.lisser(survols[i], i == sous && ecrit() ? 1f : 0f, dt, 18f);
-            // un fond calme au repos ; le contour n'apparaît que sous la souris : une seule réponse se détache
-            Ui.soft(g, rx, y, rw, h, Ui.argb(k > 0.01f ? c : 0xFFFFFF, Math.round(9 + 7 * pret + 22 * k)));
-            if (k > 0.01f) Ui.softOutline(g, rx + 1, y + 1, rw - 2, h - 2, Ui.argb(c, Math.round(150 * k)));
-            int touche = Ui.mix(Ui.FAINT, c, pret);
-            Ui.soft(g, rx + 4, y + 3, 13, 13, Ui.argb(touche, 34));
-            Ui.softOutline(g, rx + 5, y + 4, 11, 11, Ui.argb(touche, 90));
-            Net.centre(g, f, CHIFFRES[Math.min(i, CHIFFRES.length - 1)], Net.PETIT_GRAS, rx + 10.5f, y + 9.5f, Ui.mix(touche, 0xFFFFFF, 0.3f));
-            int rgb = Ui.mix(Ui.FAINT, o.style() == 0 || o.style() > 4 ? Ui.TEXT : Ui.mix(c, 0xFFFFFF, 0.25f), pret);
-            rgb = Ui.mix(rgb, 0xFFFFFF, 0.5f * k);
+            // une seule réponse se détache : celle sous la souris prend un contour à sa couleur
+            if (k > 0.01f) rond(g, rx - 1, y - 1, rw + 2, h + 2, 5, Ui.argb(Ui.mix(CREME, c, k), 255));
+            rond(g, rx, y, rw, h, 4, Ui.argb(Ui.mix(ETIQUETTE, 0xFFFFFF, 0.35f * k), 255));
+            int touche = Ui.mix(PALE, c, pret);
+            Net.disque(g, rx + 10.5f, y + 9.5f, 6.2f, Ui.argb(touche, 255));
+            Net.centre(g, f, CHIFFRES[Math.min(i, CHIFFRES.length - 1)], Net.PETIT_GRAS, rx + 10.5f, y + 9.5f, CREME);
+            int rgb = Ui.mix(PALE, c, pret);
             List<FormattedCharSequence> l = libelles.get(i);
             for (int j = 0; j < l.size(); j++) Net.ligne(g, f, l.get(j), Ui.FONT, rx + LIBELLE, y + 9.5f + j * REPONSE_LIGNE, rgb);
         }

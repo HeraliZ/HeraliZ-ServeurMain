@@ -4,6 +4,11 @@ import com.caracrea.character.Appearance;
 import com.caracrea.character.AppearanceCodec;
 import com.caracrea.client.ClientAppearances;
 import com.caracrea.client.CompositeSkins;
+import com.caracrea.client.Corps2;
+import com.caracrea.client.Pnj2;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.MultiBufferSource;
 import com.mojang.logging.LogUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -59,11 +64,51 @@ final class CaraCreaPnj {
         }
     }
 
+    /**
+     * Le corps en volumes du PNJ (nouveau personnage du 28/12) : celui écrit pour lui (Varga, Mila, le Guide), sinon celui de son
+     * apparence ; null tant qu'il n'est pas fabriqué (une seconde, en arrière-plan) ou si CaraCrea garde l'ancien personnage.
+     */
+    private static Corps2 corps(String id, CompoundTag apparence) {
+        if (casse) return null;
+        try {
+            if (Gestes.connu(id)) {
+                Corps2 propre = Pnj2.corps(id);
+                if (propre != null) return propre;
+            }
+            if (apparence.isEmpty() || texture(apparence) == null) return null;
+            UUID cle = VUES.get(apparence);
+            return cle == null ? null : CompositeSkins.corps2(cle);
+        } catch (LinkageError | RuntimeException e) {
+            casse = true;
+            LOG.warn("[heraliz_quetes] lien avec CaraCrea coupé (corps des PNJ) : {}", e.toString());
+            return null;
+        }
+    }
+
+    /** Le corps en volumes est prêt : le modèle de Minecraft n'a plus à être montré. */
+    static boolean pret(String id, CompoundTag apparence) {
+        return corps(id, apparence) != null;
+    }
+
+    /** Dessine le corps en volumes sur les os du modèle. {@code objets}, {@code mains} : voir {@link Gestes.Etat}. */
+    static void dessiner(String id, CompoundTag apparence, PoseStack ps, MultiBufferSource buf, HumanoidModel<?> os, int lumiere, int voile, int objets, int mains) {
+        Corps2 corps = corps(id, apparence);
+        if (corps == null) return;
+        try {
+            int cachees = ((objets & Gestes.OBJET_A) == 0 ? Pnj2.OBJET_A : 0) | ((objets & Gestes.OBJET_B) == 0 ? Pnj2.OBJET_B : 0);
+            corps.dessiner(ps, buf, os, lumiere, voile, 1F, Gestes.connu(id) ? cachees : 0, mains);
+        } catch (LinkageError | RuntimeException e) {
+            casse = true;
+            LOG.warn("[heraliz_quetes] lien avec CaraCrea coupé (dessin des PNJ) : {}", e.toString());
+        }
+    }
+
     /** En quittant le serveur : rend les aperçus à CaraCrea. */
     static void toutLiberer() {
         if (!casse) {
             try {
                 for (UUID cle : CLES.values()) ClientAppearances.removePreview(cle);
+                Pnj2.liberer();
             } catch (LinkageError | RuntimeException e) {
                 casse = true;
             }
