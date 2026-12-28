@@ -1,0 +1,159 @@
+{
+ "_lisez_moi": [
+  "Onglets du menu créatif (28/12) : combien d'objets, combien en cube violet et noir. Attendu : 0 sans image dans l'onglet « HeraliZ » (cfm)."
+ ],
+ "options": {
+  "largeur": 1600,
+  "monde": "plat"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "onglet_creatif": "liste"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "onglet_creatif": "cfm:creative_tab"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "onglet_creatif": "compter"
+  },
+  {
+   "capture": "creatif_cfm_creative_tab"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "onglet_creatif": "heralisz_utils:utils"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "onglet_creatif": "compter"
+  },
+  {
+   "capture": "creatif_heralisz_utils_utils"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "onglet_creatif": "heralisz_utils:decors"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "onglet_creatif": "compter"
+  },
+  {
+   "capture": "creatif_heralisz_utils_decors"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "onglet_creatif": "heraliz_decors:decors"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "onglet_creatif": "compter"
+  },
+  {
+   "capture": "creatif_heraliz_decors_decors"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "onglet_creatif": "heraliz_loot:loot"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "onglet_creatif": "compter"
+  },
+  {
+   "capture": "creatif_heraliz_loot_loot"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "onglet_creatif": "geckolib:food"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "onglet_creatif": "compter"
+  },
+  {
+   "capture": "creatif_geckolib_food"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "onglet_creatif": "geckolib:melee"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "onglet_creatif": "compter"
+  },
+  {
+   "capture": "creatif_geckolib_melee"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "fin": true
+  }
+ ]
+}

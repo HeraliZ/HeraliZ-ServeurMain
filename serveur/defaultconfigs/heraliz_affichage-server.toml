@@ -17,6 +17,10 @@
 	#/lumiere couleurs non. Si faces, couleurs, vent et eau sont à false, le terrain reprend le programme de dessin d'origine : à faire si le sol ou les
 	#arbres disparaissent, clignotent ou changent de couleur chez quelqu'un.
 	couleurs_franches = true
+	#Clarté du plein jour dehors (28/12, demande du propriétaire : « trop éclairé ») : 1.0 = comme avant ; 0.85 = 15 % plus sombre au soleil, un peu
+	#moins à l'ombre. La nuit, les intérieurs et la lumière des lampes ne changent pas ; terrain, joueurs et zombies ensemble, donc sans avantage.
+	#Range: 0.6 ~ 1.0
+	clarte_jour = 0.85
 	#Vent dans les feuillages, les fourrés et les herbes (26/12) ; false = immobiles, comme avant. Chez un seul joueur : /lumiere vent non.
 	vent_feuillages = true
 	#Eau vivante (26/12) : elle reflète le ciel, s'assombrit avec la profondeur, scintille au soleil et écume au bord ; false = l'eau bleue unie

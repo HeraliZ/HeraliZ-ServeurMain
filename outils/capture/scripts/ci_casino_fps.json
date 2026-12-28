@@ -1,0 +1,618 @@
+{
+ "_lisez_moi": [
+  "Casino, images par seconde (28/12) : salle vide, huit machines à 7,5, 13, 24 et 38 blocs, où passe le temps ; puis, sans rien peindre (travail du processeur seul), chaque machine seule de près. La machine de GitHub n'a pas de carte graphique : comparer les « sans_peinture » entre elles, et les autres entre elles."
+ ],
+ "options": {
+  "largeur": 1600,
+  "vue": 6
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -61 275 2 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 264 -30 -46 264 14 minecraft:dark_oak_planks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 -30 -46 272 13 minecraft:air"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 14 -46 272 14 minecraft:polished_blackstone_bricks"
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 270 -30 -46 270 13 minecraft:light[level=13]"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -61 265 2 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "illimite": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 2 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "salle_vide_1",
+   "secondes": 8
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -73 265 10 heralizcasino:portes_olympe"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -70 265 10 heralizcasino:rotten"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -67 265 10 heralizcasino:souffle_loup"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -64 265 10 heralizcasino:la_niche"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -60 265 10 heralizcasino:plinko"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -57 265 10 heralizcasino:crash"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -54 265 10 heralizcasino:mines"
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -51 265 10 heralizcasino:caisse"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 2.5 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "huit_pres",
+   "secondes": 8
+  },
+  {
+   "capture": "huit_pres"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 -3 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "huit_moyen",
+   "secondes": 8
+  },
+  {
+   "capture": "huit_moyen"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 -14 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "huit_loin",
+   "secondes": 8
+  },
+  {
+   "capture": "huit_loin"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 -28 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "huit_tres_loin",
+   "secondes": 8
+  },
+  {
+   "capture": "huit_tres_loin"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 2.5 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "huit_pres",
+   "secondes": 16
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "decouper": "huit_pres",
+   "images": 12
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "envois": "huit_pres"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "creations": "huit_pres",
+   "secondes": 10
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 -3 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "huit_moyen",
+   "secondes": 16
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "peindre": false
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 2.5 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "sans_peinture_pres",
+   "secondes": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 -3 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "sans_peinture_moyen",
+   "secondes": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 -14 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "sans_peinture_loin",
+   "secondes": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 2.5 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "sans_peinture_vide",
+   "secondes": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:portes_olympe"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_portes_olympe",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:rotten"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_rotten",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:souffle_loup"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_souffle_loup",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:la_niche"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_la_niche",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:plinko"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_plinko",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:crash"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_crash",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:mines"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_mines",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:caisse"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_caisse",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:blackjack"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_blackjack",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:roulette"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_roulette",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:course"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_course",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:pierre_feuille_ciseaux"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_pierre_feuille_ciseaux",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:bataille_navale"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_bataille_navale",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:tableau_gagnants"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_tableau_gagnants",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "console": "execute in heralisz:spawn run setblock -61 265 7 heralizcasino:atm"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "mesurer": "seule_atm",
+   "secondes": 4
+  },
+  {
+   "console": "execute in heralisz:spawn run fill -76 265 4 -46 269 13 minecraft:air"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "sans_peinture_vide_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -60.5 265 2 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "salle_vide_2",
+   "secondes": 8
+  },
+  {
+   "fin": true
+  }
+ ]
+}

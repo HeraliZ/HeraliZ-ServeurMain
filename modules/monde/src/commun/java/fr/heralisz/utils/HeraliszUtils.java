@@ -152,9 +152,9 @@ public final class HeraliszUtils {
     /**
      * Meubles de l'onglet « HeraliZ » (cfm) gardés dans le menu créatif : ceux posés sur la carte
      * (heralisz_utils_onglet_heraliz.json, refait d'après le workflow « Inventaire de la carte »). Fichier absent ou
-     * illisible : rien n'est caché.
+     * illisible : rien n'est caché. Lu aussi par client.OngletMeubles : le mod des meubles remplit lui-même son onglet.
      */
-    private static Set<String> meublesGardes() {
+    public static Set<String> meublesGardes() {
         if (meublesGardes == null) {
             Set<String> out = new java.util.HashSet<>();
             try (java.io.InputStream in = HeraliszUtils.class.getResourceAsStream("/heralisz_utils_onglet_heraliz.json")) {

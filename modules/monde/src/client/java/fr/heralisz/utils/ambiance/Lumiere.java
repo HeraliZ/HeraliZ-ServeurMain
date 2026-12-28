@@ -4,8 +4,8 @@ package fr.heralisz.utils.ambiance;
  * Couleur de la lumière (24/12) : plein soleil un peu chaud, ombre un peu bleutée, matin et soir dorés, lampes chaudes.
  * Travaille sur la table de 16 x 16 couleurs que {@link CielHeraliz} calcule déjà 20 fois par seconde : aucun dessin en plus.
  * <p>
- * Règles : ce que voit le joueur n'est jamais plus sombre qu'avant (chaque case garde sa clarté à l'écran ou en gagne un peu,
- * quel que soit son réglage « luminosité ») et la nuit garde exactement sa force (sans lampe, la table de nuit est inchangée).
+ * Règles : chaque case garde sa clarté à l'écran ou en gagne un peu, quel que soit le réglage « luminosité » du joueur, sauf dehors en plein jour, assombri
+ * de {@code clarte_jour} (28/12, demande du propriétaire : « trop éclairé », heraliz_affichage-server.toml) ; la nuit garde exactement sa force (sans lampe, la table de nuit est inchangée).
  * Aucune classe de Minecraft ici : le même calcul est refait hors du jeu pour les images de contrôle
  * (maquettes/visuel_24dec/outils/paysage/ambiance24.py, mêmes noms de réglages).
  */
@@ -46,12 +46,13 @@ final class Lumiere {
     private static final float[] INVERSE = new float[257];
     private static float gamma = Float.NaN;
     private static final float[] SOLEIL = new float[3], OMBRES = new float[3];
-    private static float nuit, dore;
+    private static float nuit, dore, clarte = 1f;
 
     private Lumiere() {}
 
     /** Une fois par table (avant la première case). soleil : hauteur -1 à 1 ; nuages, froid 0 à 1 ; n : nuit 0 à 1. */
-    static void preparer(float soleil, float nuages, float n, float luminosite, float froid) {
+    static void preparer(float soleil, float nuages, float n, float luminosite, float froid, float clarteJour) {
+        clarte = clarteJour;
         float s = Math.max(0f, soleil);
         parHauteur(s, HAUTEURS, PLEIN_SOLEIL, SOLEIL);
         parHauteur(s, HAUTEURS, OMBRE, OMBRES);
@@ -103,6 +104,8 @@ final class Lumiere {
             tb += (ab / la - tb) * pb;
             cible += (Math.min(l0 * LAMPE_PLUS, LAMPE_MAX) - cible) * pb * Math.max(nuit, 1f - lisse(0f, DEDANS, niveauCiel));
         }
+        // plein jour dehors : assombri, au soleil plus qu'à l'ombre, jamais dans un bâtiment ni près d'une lampe
+        cible *= 1f - (1f - clarte) * (0.8f + 0.2f * w) * lisse(DEDANS, SOLEIL_DEBUT, niveauCiel) * jour * (1f - pb);
         r = tr * cible;
         g = tg * cible;
         b = tb * cible;

@@ -120,6 +120,7 @@ import java.util.concurrent.CompletableFuture;
  *     ({@code "tuer": true} : le serveur est tué net pendant ce temps, puis redémarre) ; {@code {"arbres": "nom", "rayon": 32}} : arbres et souches autour ; bandeaux, radio et suivi des quêtes sont écrits dans le journal
  *     (« bandeau< », « barre< », « radio< », « suivi< », « dialogue< ») ;</li>
  *     <li>(24/12, carte du monde, {@link CarteM}) {@code {"carte_vue": [x, z, 0.5]}} : place la carte ouverte ; {@code {"memoire": "nom"}} : mémoire du jeu ;</li>
+ *     <li>(28/12) {@code {"onglet_creatif": "cfm:creative_tab"}}, {@code "compter"}, {@code "liste"} : menu créatif ;</li>
  *     <li>{@code {"capture": "nom"}} : image {@code screenshots/nom.png} et une ligne dans {@code capture/journal.txt} (classe
  *     de l'écran ouvert) ; {@code {"fermer": true}} ; {@code {"fin": true}} : le jeu se ferme.</li>
  * </ul>
@@ -511,6 +512,8 @@ public final class Script {
             Martelage.lancer(o, e -> jouer(mc, e), l -> journal(mc, l));
         } else if (o.has("bouton")) {
             bouton(mc, o.get("bouton").getAsString());
+        } else if (o.has("onglet_creatif")) {
+            ongletCreatif(mc, o.get("onglet_creatif").getAsString());
         } else if (o.has("onglet")) {
             onglet(mc, o.get("onglet").getAsString());
         } else if (o.has("champ")) {
@@ -681,6 +684,47 @@ public final class Script {
             }
         }
         journal(mc, "bouton introuvable : " + texte + " (écran " + nomEcran(mc.screen) + ")");
+    }
+
+    /**
+     * {@code {"onglet_creatif": "cfm:creative_tab"}} : ouvre le menu créatif sur cet onglet ; {@code "compter"} : combien d'objets l'onglet ouvert montre à cet
+     * instant, et combien sortent en cube violet et noir (à jouer une étape plus tard : certains mods remplissent leur onglet à l'image suivante) ; {@code "liste"} :
+     * les identifiants des onglets.
+     */
+    private static void ongletCreatif(Minecraft mc, String nom) {
+        var registre = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB;
+        if (nom.equals("liste")) {
+            registre.forEach(t -> journal(mc, "onglet_creatif> " + registre.getKey(t) + " « " + t.getDisplayName().getString() + " »"));
+            return;
+        }
+        if (nom.equals("compter")) {
+            if (!(mc.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen s)) {
+                journal(mc, "onglet_creatif> pas de menu créatif ouvert");
+                return;
+            }
+            var absent = mc.getModelManager().getMissingModel();
+            StringBuilder b = new StringBuilder();
+            int n = 0;
+            for (var pile : s.getMenu().items) {
+                if (pile.isEmpty() || mc.getItemRenderer().getItemModelShaper().getItemModel(pile) != absent) continue;
+                if (n++ < 12) b.append(' ').append(ForgeRegistries.ITEMS.getKey(pile.getItem()));
+            }
+            journal(mc, "onglet_creatif> " + s.getMenu().items.size() + " objets, " + n + " sans image" + b);
+            return;
+        }
+        var t = registre.get(new net.minecraft.resources.ResourceLocation(nom));
+        if (t == null || mc.player == null) {
+            journal(mc, "onglet_creatif> introuvable : " + nom);
+            return;
+        }
+        var s = new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true);
+        mc.setScreen(s);
+        try {
+            ObfuscationReflectionHelper.findMethod(net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class, "m_98560_",
+                    net.minecraft.world.item.CreativeModeTab.class).invoke(s, t);
+        } catch (ReflectiveOperationException ex) {
+            journal(mc, "onglet_creatif> impossible : " + ex);
+        }
     }
 
     /** {@code {"onglet": "MEMBRES"}} : onglet d'un écran qui a une méthode {@code onglet(<énumération>)} (écran de clan). */

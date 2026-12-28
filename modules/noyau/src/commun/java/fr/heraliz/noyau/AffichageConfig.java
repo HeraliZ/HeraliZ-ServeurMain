@@ -18,6 +18,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
    private static final ForgeConfigSpec.BooleanValue FACES_SELON_HEURE, COULEURS_FRANCHES, VENT_FEUILLAGES, EAU_VIVANTE, CIEL_DU_SOIR, FACES_PLEINES, MORCEAUX_CACHES, ZOMBIES_FONDU;
+   private static final ForgeConfigSpec.DoubleValue CLARTE_JOUR;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
    private static final ForgeConfigSpec.BooleanValue FUMEE_DEMI;
    private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
@@ -44,6 +45,9 @@ public final class AffichageConfig {
             "/lumiere couleurs non. Si faces, couleurs, vent et eau sont à false, le terrain reprend le programme de dessin d'origine : à faire si le sol ou les",
             "arbres disparaissent, clignotent ou changent de couleur chez quelqu'un.")
             .define("couleurs_franches", true);
+      CLARTE_JOUR = b.comment("Clarté du plein jour dehors (28/12, demande du propriétaire : « trop éclairé ») : 1.0 = comme avant ; 0.85 = 15 % plus sombre au soleil, un peu",
+            "moins à l'ombre. La nuit, les intérieurs et la lumière des lampes ne changent pas ; terrain, joueurs et zombies ensemble, donc sans avantage.")
+            .defineInRange("clarte_jour", 0.85, 0.6, 1.0);
       VENT_FEUILLAGES = b.comment("Vent dans les feuillages, les fourrés et les herbes (26/12) ; false = immobiles, comme avant. Chez un seul joueur : /lumiere vent non.")
             .define("vent_feuillages", true);
       EAU_VIVANTE = b.comment("Eau vivante (26/12) : elle reflète le ciel, s'assombrit avec la profondeur, scintille au soleil et écume au bord ; false = l'eau bleue unie",
@@ -91,6 +95,8 @@ public final class AffichageConfig {
    /** Qui voit le nom des autres sur la carte de loot. */
    public enum Noms { TOUS, CLAN, AUCUN }
 
+   /** Clarté du plein jour dehors : lue à chaque calcul de la table de lumière (20 fois par seconde). */
+   public static volatile float clarteJour = 0.85f;
    /** Choix en cours chez le joueur : lu pour chaque meuble quand un morceau de carte se construit, jamais à chaque image. */
    public static volatile boolean meublesLegers = true;
    /** Lu une fois par image chez le joueur ({@code EnvoisGroupes}). */
@@ -116,6 +122,7 @@ public final class AffichageConfig {
       if (c.getSpec() != SPEC) return;
       meublesLegers = MEUBLES_LEGERS.get();
       fouleGroupee = FOULE_GROUPEE.get();
+      clarteJour = CLARTE_JOUR.get().floatValue();
       tableauVehicules = TABLEAU_VEHICULES.get();
       nomsCarte = NOMS_CARTE.get();
       jaugesABord = JAUGES_A_BORD.get();
