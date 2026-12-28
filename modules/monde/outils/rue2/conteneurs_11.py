@@ -79,7 +79,7 @@ def t4_caisse_conserves(o):
 
 
 # ------------------------------------------------------------------------------------------------ cantine ouverte
-@meuble("t4_cantine_ouverte", (1, 1, 1), matiere="metal")
+@ouvrable("t4_cantine_ouverte", (1, 1, 1), matiere="metal")
 def t4_cantine_ouverte(o):
     """Cantine de soldat ouverte, carte et photo dans le couvercle, ceinturon et vêtements ; gourde et lampe au sol."""
     m = lambda T: (peinture(T, "#566040", 7641, 0.55, 0.25), T.ombre_bord(0.1, 0.35))
@@ -250,7 +250,7 @@ def obus(o):
             with o.place(-4.6, 1.35, 0, rx=r + 45): o.plan([(0, 1.3, 0), (1.5, 1.3, 0), (1.5, -1.3, 0), (0, -1.3, 0)], a, "ailettes", 5, double=True, ao=0.2)
 
 
-@meuble("t4_caisse_obus", (1, 1, 1), matiere="bois")
+@ouvrable("t4_caisse_obus", (1, 1, 1), matiere="bois")
 def t4_caisse_obus(o):
     """Caisse d'obus de mortier ouverte, consignes dans le couvercle, un obus sorti devant."""
     P_ = bois_m("OBUS 81", "", None, (0.16, 0.84), 23, JAUNE_M, 1.4, 2.0, y=0.52)

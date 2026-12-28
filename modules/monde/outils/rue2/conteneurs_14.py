@@ -85,7 +85,7 @@ def t6_frigo_labo(o):
 
 
 # ------------------------------------------------------------------------------------------------ caisse de laboratoire
-@meuble("t6_caisse_labo", (1, 1, 1), matiere="metal")
+@ouvrable("t6_caisse_labo", (1, 1, 1), matiere="metal")
 def t6_caisse_labo(o):
     """Deux caisses d'aluminium à prélèvements, celle du dessus ouverte sur ses tubes ; éprouvette brisée au sol."""
     al = lambda T: (acier(T, "#a3a7a8", 9031, "s", 0.4), T.mettre(np.abs((T.t / 0.55) % 1 - 0.5) - 0.40, None, haut=0.08), T.crasse(0.18, 9032), T.ombre_bord(0.12, 0.35))
@@ -96,7 +96,8 @@ def t6_caisse_labo(o):
     def ded(T): mousse(T, "#2f3436", 1.0); [(creuse(T, T.disque(0.95 + 1.2 * i, 0.95 + 1.25 * j, 0.42)), T.mettre(T.disque(0.95 + 1.2 * i, 0.95 + 1.25 * j, 0.42), ("#a5382b", "#3f7f9f", "#c9a22c", "#8a5a9a")[(i + 2 * j) % 4], 1, haut=0.6, rond=0.2), T.mettre(T.disque(0.85 + 1.2 * i, 0.85 + 1.25 * j, 0.14), "#e6e2d6", 0.8)) for i in range(5) for j in range(4) if (i, j) not in ((1, 1), (4, 2), (2, 3))]
     def dv(T): al(T); coins_acier(T, 0.8, "#5d6365"); danger_bio(T, T.w / 2, T.h_ * 0.55, 1.15); [T.mettre(T.rect(T.w * q - 0.45, 0.0, T.w * q + 0.45, 1.3, 0.1), "#4d5254", 1, haut=0.35, rond=0.1) for q in (0.22, 0.78)]
     with o.place(7.8, 5.4, 4.2, ry=3): coffre(o, 7.6, 3.4, 5.4, co, ded, 0.7, 0.8, 97, dv, lambda T: (mousse(T, "#33383a", 1.2), aplat(T, T.rect(1.0, 1.0, T.w - 1.0, 3.4, 0.05), "#ddd8c6"), lignes(T, 1.3, 1.3, T.w - 1.3, 3.2, 0.5, ENCRE, 0.85, 3, 0.16, 0)), al, 0.4, 4, 5.6)
-    for i, (x, z, k) in enumerate(((5.4, 5.6, "#a5382b"), (9.6, 3.8, "#3f7f9f"), (7.8, 5.9, "#c9a22c"))): o.cylindre((x, 8.0, z), (0, 1, 0), [(0.36, 1.7), (0.36, 0)], 5, lambda T, k=k: (T.fond("#c3d0d2"), T.b.__iadd__(0.4), T.mettre(T.t - 0.55, k, 1), T.mettre(T.h_ - T.t - 0.6, "#7d2620", 0.9)), haut=avec(uni(k)), D=5, plein=False, cle="tube%d" % i)
+    for i, (x, z, k) in enumerate(((5.4, 5.6, "#a5382b"), (9.6, 3.8, "#3f7f9f"), (7.8, 5.9, "#c9a22c"))):
+      with o.si_ferme(): o.cylindre((x, 8.0, z), (0, 1, 0), [(0.36, 1.7), (0.36, 0)], 5, lambda T, k=k: (T.fond("#c3d0d2"), T.b.__iadd__(0.4), T.mettre(T.t - 0.55, k, 1), T.mettre(T.h_ - T.t - 0.6, "#7d2620", 0.9)), haut=avec(uni(k)), D=5, plein=False, cle="tube%d" % i)
     ajouree(o.plan([(6.6, 0.11, 8.8), (11.8, 0.11, 8.8), (11.8, 0.11, 11.9), (6.6, 0.11, 11.9)], lambda T: (flaque(T, "#5d2a26", 9034, 0.14, 0.42), eclats_verre(T, 9035, 7)), D=5, ao=0.1))
 
 
@@ -120,7 +121,7 @@ def t6_dewar_azote(o):
 
 
 # ------------------------------------------------------------------------------------------------ mallette blindée
-@meuble("t6_mallette_ouverte", (1, 1, 1), matiere="metal")
+@ouvrable("t6_mallette_ouverte", (1, 1, 1), matiere="metal")
 def t6_mallette_ouverte(o):
     """Mallette rouge blindée ouverte : pistolet, silencieux et chargeurs dans la mousse découpée."""
     r = lambda T: blinde(T, "#8a2a22", 1, 0.55)

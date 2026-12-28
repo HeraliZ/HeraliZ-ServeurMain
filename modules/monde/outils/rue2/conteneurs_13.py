@@ -40,7 +40,7 @@ def t5_caisse_fusees(o):
 
 
 # ------------------------------------------------------------------------------------------------ caisse médicale bleue
-@meuble("t5_caisse_medicale_onu", (1, 1, 1), matiere="metal")
+@ouvrable("t5_caisse_medicale_onu", (1, 1, 1), matiere="metal")
 def t5_caisse_medicale_onu(o):
     """Cantine médicale blanche et bleue ouverte : poches de perfusion, flacons, gants ; bandes et boîte de compresses au sol."""
     b = lambda T: (peinture(T, BLANC_O, 8311, 0.35, 0.2), T.ombre_bord(0.10, 0.35))
@@ -221,7 +221,7 @@ def roquette(o):
     with o.piece("roquette"): o.cylindre((0.6, 0.95, 0), (1, 0, 0), [(0.2, 4.6), (0.95, 2.6), (0.95, 1.0), (0.45, 0)], 7, v, D=4.2); o.cylindre((-4.6, 0.95, 0), (1, 0, 0), [(0.45, 5.2), (0.45, 1.0), (0.7, 0)], 6, g, bas=g, D=3.6, plein=False)
 
 
-@meuble("t5_caisse_lance_roquettes", (2, 1, 1), matiere="metal")
+@ouvrable("t5_caisse_lance_roquettes", (2, 1, 1), matiere="metal")
 def t5_caisse_lance_roquettes(o):
     """Longue caisse ouverte : lance-roquettes couché dans la mousse, viseur, trois logements ; deux roquettes au sol."""
     v = lambda T: (plastique(T, "#8a8462", 8411, 0.25, 0.5), T.crasse(0.22, 8412), T.ombre_bord(0.08, 0.35))
@@ -326,7 +326,7 @@ def t5_caisse_mortier(o):
 
 
 # ------------------------------------------------------------------------------------------------ casques bleus
-@meuble("t5_caisse_casques_bleus", (1, 1, 1), matiere="bois")
+@ouvrable("t5_caisse_casques_bleus", (1, 1, 1), matiere="bois")
 def t5_caisse_casques_bleus(o):
     """Caisse de casques bleus dans la paille, deux en évidence, un retourné au sol avec sa coiffe."""
     P_ = bois_m("CASQUES", "", None, (0.12, 0.88), 63, BLEU_O, 1.7, 2.0, BOIS_N, y=0.52)
@@ -336,8 +336,8 @@ def t5_caisse_casques_bleus(o):
         T.ombre_bord(0.35, 0.7)
     def cv(T): bois(T, *BOIS_N, g=8471, sens="s", planches=2.2, contraste=0.45, use=0.5); T.c *= 0.85; [T.mettre(np.abs(T.s - T.w * q) - 0.6, BOIS_N[1], 0.9, haut=0.3, rond=0.1) for q in (0.12, 0.88)]; T.mettre(T.rect(T.w * 0.26, 1.4, T.w * 0.56, 5.4, 0.05), "#ddd8c6", 1); T.mettre(T.rect(T.w * 0.26, 1.4, T.w * 0.56, 2.2), BLEU_O, 1); lignes(T, T.w * 0.28, 2.6, T.w * 0.54, 5.1, 0.55, ENCRE, 0.85, 6, 0.17, 0)
     with o.place(8.0, 0, 6.0): coffre(o, 14.8, 5.2, 8.2, P_[0], ded, 1.2, 0.7, 95, P_[1], cv, P_[2], 0.5, 4, 5)
-    with o.place(4.4, 4.2, 5.2, ry=10, rz=5): casque_lourd(o, BLEU_C)
-    with o.place(9.8, 4.1, 6.8, ry=-14, rz=-6): casque_lourd(o, BLEU_C)
+    with o.si_ferme(), o.place(4.4, 4.2, 5.2, ry=10, rz=5): casque_lourd(o, BLEU_C)
+    with o.si_ferme(), o.place(9.8, 4.1, 6.8, ry=-14, rz=-6): casque_lourd(o, BLEU_C)
     co = lambda T: (peinture(T, BLEU_C, 8472, 0.45, 0.22), T.mettre(T.t - 0.24, "#23261b", 0.8))
     def dd(T): T.fond("#2b2e2c"); q = T.disque(T.w / 2, T.h_ / 2, 0); T.mettre(q - 2.0, "#1b1d1c", 1, haut=-0.3); T.mettre(np.minimum(np.abs(T.s - T.w / 2), np.abs(T.t - T.h_ / 2)) - 0.26 + 9 * (q > 2.1), "#8a8462", 1, haut=0.2); T.mettre(np.abs(q - 1.95) - 0.26, "#6b4a30", 1, haut=0.25, rond=0.12); T.mettre(q - 0.55, "#8a8462", 1, haut=0.3); T.mettre(np.abs(q - 2.4) - 0.16, BLEU_C, 1)
     with o.place(11.8, 0.1, 13.0, rz=9, rx=5): o.cylindre((0, 0, 0), (0, 1, 0), [(2.5, 2.6), (2.15, 0.9), (1.2, 0)], 8, co, haut=dd, D=4.4)

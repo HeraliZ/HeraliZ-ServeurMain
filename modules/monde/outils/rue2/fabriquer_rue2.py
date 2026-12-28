@@ -46,6 +46,11 @@ FAMILLES = [("usine", ("energie", "commande"), 512), ("quai", ("usine", "port", 
             ("mobilier", ("mobilier",), 256), ("vehicules_1", ("vehicules",), 1024, VEHICULES_1), ("vehicules_2", ("vehicules",), 1024, VEHICULES_2), ("vehicules_3", ("vehicules",), 1024, VEHICULES_3), ("accidentee", ("vehicules",), 256, ("voiture_accidentee",)), ("moto", ("moto",), 256),
             ("conteneurs_1", ("conteneurs",), (512, None), CONTENEURS_1), ("conteneurs_2", ("conteneurs_2",), (512, None), CONTENEURS_2), ("conteneurs_3", ("conteneurs_3",), (512, None), CONTENEURS_3), ("conteneurs_4", ("conteneurs_4",), (512, None), CONTENEURS_4), ("conteneurs_5", ("conteneurs_5",), (512, None), CONTENEURS_5), ("conteneurs_6", ("conteneurs_6",), (512, None), CONTENEURS_6), ("conteneurs_7", ("conteneurs_7",), (512, None), CONTENEURS_7), ("conteneurs_8", ("conteneurs_8",), (512, None), CONTENEURS_8), ("conteneurs_9", ("conteneurs_9",), (512, None), CONTENEURS_9), ("conteneurs_10", ("conteneurs_10",), (512, None), CONTENEURS_10), ("conteneurs_11", ("conteneurs_11",), (512, None), CONTENEURS_11), ("conteneurs_12", ("conteneurs_12",), (512, None), CONTENEURS_12), ("conteneurs_13", ("conteneurs_13",), (512, None), CONTENEURS_13), ("conteneurs_14", ("conteneurs_14",), (512, None), CONTENEURS_14), ("conteneurs_15", ("conteneurs_15",), (512, None), CONTENEURS_15)]        # image, programmes, taille
 JAVA = ICI.parents[1] / "src/commun/java/fr/heraliz/decors/BlocsRue2.java"
+LOOT = ICI.parents[2] / "loot/src"
+# conteneurs fouillés qui restent ouverts (28/12) : un programme déclaré par « ouvrable » (outils_rue2) écrit aussi « nom_ouvert », que l'état de bloc donne à
+# « fouille=true ». Voitures : leurs blocs (identifiants figés) gardent leur état de bloc, seul le modèle de l'état fouillé s'ajoute.
+VOITURES_FOUILLEES = {"civilian_vehicle_%d" % i: "t1_vehicule_civil_%d" % i for i in range(1, 10)} | {"van_blue": "t1_camionnette_bleue"}
+OUVRABLES = LOOT / "commun/resources/assets/heraliz_loot/conteneurs_ouvrables.json"
 
 
 # image : mod dont les blocs existent déjà (ni Java, ni noms) ; ETATS : leurs états de bloc sont réécrits aussi (notre avant est au sud), le modèle entier dans la partie nommée
@@ -86,7 +91,7 @@ def main():
             F.ecrire(B / f"blockstates/{m.nom}.json", json.dumps({"variants": v}, indent=1) + "\n"); F.ecrire(B / f"models/item/{m.nom}.json", json.dumps({"parent": f"heraliz_decors:block/rue2/{m.nom}", "display": F.affichage(m)}, indent=1) + "\n")
             faits += [M / f"{m.nom}.obj", M / f"{m.nom}.json", B / f"blockstates/{m.nom}.json", B / f"models/item/{m.nom}.json"]
     for q in sorted({m.matiere for m in tous if m.cases[0] * m.cases[1] * m.cases[2] > 1}): faits.append(M / f"vide_{q}.json"); F.ecrire(faits[-1], json.dumps({"textures": {"particle": F.PARTICULE[q]}, "elements": []}) + "\n")
-    java(tous); langues(tous, B)
+    java(tous); langues(tous, B); ouvrables()
     if a.copie:
         for f in faits: c = a.copie / f.relative_to(B); c.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(f, c)
     print("[rue2]", len(tous), "objets,", sum(m.compte() for m in tous), "faces"); return tous
@@ -148,15 +153,16 @@ def serrer_essai(F, W, H):
 def ailleurs(image, ns, L, taille, copie):
     """Blocs déjà en jeu d'un autre mod : on ne refait que leur image et leurs modèles (et leurs versions de loin, « _loin »)."""
     B = A.ASSETS.parent / ns if ns != "heraliz_loot" else ICI.parents[2] / "loot/src/client/resources/assets/heraliz_loot"; M = B / "models/block"; P = planche(image, L, taille); t = f"{ns}:block/{image}"; butin = image.startswith("conteneurs"); d_ = "conteneurs" if butin else image
-    q = "conteneurs/" if butin else DOSSIER.get(ns, ""); faits = [B / f"textures/block/{image}.png", M / f"{d_}/{image}.mtl"]
+    q = "conteneurs/" if butin else DOSSIER.get(ns, ""); faits = [B / f"textures/block/{image}.png", M / f"{d_}/{image}.mtl"]; noms = {m.nom for m in L}
     for f in faits: f.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(P.img, "RGBA").save(faits[0], optimize=True); F.ecrire(faits[1], F.MTL.format(t=t))
     for m in L:
         o = M / f"{d_}/{m.nom}.obj"; j = M / f"{q}{m.nom}.json"; F.ecrire(o, m.obj(image).replace("outils/meubles", "outils/rue2")); d = modele(ns, f"{d_}/{m.nom}", P, m, F.PARTICULE[m.matiere])
         if not m.nom.endswith("_loin"): d["display"] = F.affichage(m)
         F.ecrire(j, json.dumps(d, indent=1) + "\n"); faits += [o, j]
-        if butin:                                                          # conteneur de butin : quatre sens, plus de maillage fabriqué par le jeu
-            e = B / f"blockstates/{m.nom}.json"; i = B / f"models/item/{m.nom}.json"; F.ecrire(e, json.dumps({"variants": {f"facing={fa}": {"model": f"{ns}:block/{q}{m.nom}", **({"y": y} if y else {})} for fa, y in F.ANGLE.items()}}, indent=1) + "\n"); F.ecrire(i, json.dumps({"parent": f"{ns}:block/{q}{m.nom}"}, indent=1) + "\n"); faits += [e, i]
+        if butin and not (m.nom.endswith("_ouvert") and m.nom[:-7] in noms):       # conteneur de butin : quatre sens, plus de maillage fabriqué par le jeu ; un modèle « _ouvert » n'est pas un bloc
+            e = B / f"blockstates/{m.nom}.json"; i = B / f"models/item/{m.nom}.json"; F.ecrire(e, json.dumps({"variants": etats(ns, q + m.nom, m.nom + "_ouvert" in noms)}, indent=1) + "\n"); F.ecrire(i, json.dumps({"parent": f"{ns}:block/{q}{m.nom}"}, indent=1) + "\n"); faits += [e, i]
+        if m.nom in VOITURES_FOUILLEES and m.nom + "_ouvert" in noms: e = B / f"blockstates/{VOITURES_FOUILLEES[m.nom]}.json"; F.ecrire(e, json.dumps({"variants": etats(ns, q + m.nom, True)}, indent=1) + "\n"); faits.append(e)
         if m.nom in ETATS:
             e = B / f"blockstates/{m.nom}.json"; v = {}
             for c in json.loads(e.read_text(encoding="utf-8"))["variants"]: p = dict(x.split("=") for x in c.split(",")); y = (F.ANGLE[p["facing"]] + ETATS[m.nom][1]) % 360; v[c] = {"model": f"{ns}:block/{m.nom}", **({"y": y} if y else {})} if p.get("partie") == ETATS[m.nom][0] else {"model": f"{ns}:block/rue2/vide_{m.matiere}"}
@@ -164,6 +170,20 @@ def ailleurs(image, ns, L, taille, copie):
     if copie:
         for f in faits: c = copie.parent / ns / f.relative_to(B); c.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(f, c)
     print(f"[rue2] {image} ({ns}) : {', '.join('%s %d' % (m.nom, m.compte()) for m in L)} faces ; image {P.taille[0]} x {P.taille[1]} remplie à {P.plein:.0%} (finesse x {P.k:.2f})")
+
+
+def etats(ns, modele, ouvrable):
+    """Variantes d'un conteneur de butin : quatre sens ; s'il a un modèle ouvert, c'est celui de « fouille=true »."""
+    if not ouvrable: return {f"facing={fa}": {"model": f"{ns}:block/{modele}", **({"y": y} if y else {})} for fa, y in F.ANGLE.items()}
+    return {f"facing={fa},fouille={e}": {"model": f"{ns}:block/{modele}" + ("_ouvert" if e == "true" else ""), **({"y": y} if y else {})} for fa, y in F.ANGLE.items() for e in ("false", "true")}
+
+
+def ouvrables():
+    """Liste des conteneurs qui ont un modèle ouvert (lue par le serveur : fr.heraliz.loot.ConteneurBlock.ouvrable), d'après tous les programmes, fabriqués ou non cette fois-ci."""
+    for image, programmes, *_ in FAMILLES:
+        if AILLEURS.get(image) == "heraliz_loot":
+            for q in programmes: charger(q)
+    L = sorted(VOITURES_FOUILLEES.get(n, n) for n in outils_rue2.OUVRABLES); F.ecrire(OUVRABLES, json.dumps(L, indent=1) + "\n"); return L
 
 
 def langues(L, B):

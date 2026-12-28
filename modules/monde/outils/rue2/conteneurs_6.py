@@ -244,7 +244,7 @@ def bouilloire_bleue(o):
 
 
 # ------------------------------------------------------------------------------------------------ coffre de bout de lit
-@meuble("t2_coffre_bois", (1, 1, 1), matiere="bois")
+@ouvrable("t2_coffre_bois", (1, 1, 1), matiere="bois")
 def t2_coffre_bois(o):
     """Coffre de bout de lit en chêne à panneaux, couvercle entrouvert sur des couvertures."""
     p = fil_bois("#7d5a38", "#4a3320", 6101, 0.7, 0.7); x0, x1, z0, z1, y0, y1 = 1.0, 15.0, 0.9, 9.0, 1.2, 7.0
@@ -253,14 +253,15 @@ def t2_coffre_bois(o):
     def cote(T): p(T); moulure(T, 0.7, 1.0, T.w - 0.7, T.h_ - 0.9, bombe=0)
     c = (cote, {"D": 3.8}); o.boite((x0, y0, z0), (x1, y1, z1), None, "", a=(av, {"D": 5}), g=c, d=c, r=(p, {"D": 1.2}))
     for x in (x0 - 0.15, x1 - 1.15): o.boite((x, 0, z1 - 1.1), (x + 1.3, y0 + 0.4, z1 + 0.15), p, "agd", D=3.6, cle="pied"); o.boite((x, 0, z0), (x + 1.3, y0, z0 + 1.2), p, "gd", D=2.4, cle="piedr")
-    o.plan([(x0 + 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z1 - 0.2), (x0 + 0.3, y1 - 0.3, z1 - 0.2)], lambda T: linge_vrac(T, 6103, ("#6b5a44", "#8a7f6a", "#7a3a32", "#4a5a46")), D=2.6)
-    with o.place(0, y1, z0, rx=-13):
+    with o.si_ferme(): o.plan([(x0 + 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z0 + 0.3), (x1 - 0.3, y1 - 0.3, z1 - 0.2), (x0 + 0.3, y1 - 0.3, z1 - 0.2)], lambda T: linge_vrac(T, 6103, ("#6b5a44", "#8a7f6a", "#7a3a32", "#4a5a46")), D=2.6)
+    with o.si_ouvert(): caisse_vide(o, x0, x1, z0, z1, y0 + 0.5, y1, p, 0.4, 2.4, fond_fouille("#2a1d12", 6111, 2, "#8a7f6a"))
+    with o.place(0, y1, z0 + o.ouv(0, 1.2), rx=o.ouv(-13, -58)):
         def cv(T): p(T); poussiere(T, 0.25, 6105); [T.mettre(np.abs(T.s - x) - 0.4, "#4a4640", 1, haut=0.12, rond=0.1) for x in (2.6, T.w - 2.6)]
         o.boite((x0 - 0.4, 0, -0.2), (x1 + 0.4, 0.95, z1 - z0 + 0.5), p, "agd", D=4, h=(cv, {"D": 3.8}), b=(assombri(p, 0.45), {"D": 1.6}), r=(p, {"D": 1.4}))
     def couv(T): plaid(T); T.ombre_bord(0.15, 0.3); T.mettre(T.h_ - T.t - 0.35, "#c9b98a", 0.0)
-    bande(o, [(6.0, 7.3, 6.6), (6.0, 7.75, 9.35), (5.8, 3.0, 9.7)], 4.6, couv, 4.6)
+    with o.si_ferme(): bande(o, [(6.0, 7.3, 6.6), (6.0, 7.75, 9.35), (5.8, 3.0, 9.7)], 4.6, couv, 4.6)
     def lai(T): tissu(T, "#c9bf9c", 6107, 0.02, 0.05, 0); u = np.abs(((T.s + (T.t % 1.0 - 0.5) * 0.7 * np.sign((T.t // 1.0) % 2 - 0.5)) / 0.8) % 1 - 0.5); T.c *= (0.76 + 0.5 * u)[..., None]
-    bande(o, [(11.0, 7.4, 6.8), (11.0, 7.7, 9.35), (11.1, 5.0, 9.65)], 2.8, lai, 4.6)
+    with o.si_ferme(): bande(o, [(11.0, 7.4, 6.8), (11.0, 7.7, 9.35), (11.1, 5.0, 9.65)], 2.8, lai, 4.6)
 
 
 # ------------------------------------------------------------------------------------------------ matériel de pêche

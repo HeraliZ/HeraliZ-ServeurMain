@@ -45,7 +45,7 @@ def cartouche_filtre(o, couche=False):
 
 
 # ------------------------------------------------------------------------------------------------ optiques
-@meuble("t5_caisse_optiques", (1, 1, 1), matiere="metal")
+@ouvrable("t5_caisse_optiques", (1, 1, 1), matiere="metal")
 def t5_caisse_optiques(o):
     """Valise d'optiques ouverte sur sa caisse verte : lunettes couchées dans la mousse, jumelles et lunette au sol."""
     v = lambda T: (plastique(T, "#5d6444", 8031, 0.25, 0.5), T.crasse(0.2, 8032), [T.mettre(np.abs(T.s - T.w * q) - 0.45, "#68704d", 1, haut=0.25, rond=0.12) for q in (0.12, 0.88)] if T.w > 6 else None, T.ombre_bord(0.1, 0.35))
@@ -228,7 +228,7 @@ def t5_caisse_nrbc(o):
 
 
 # ------------------------------------------------------------------------------------------------ glacière de vaccins
-@meuble("t5_glaciere_vaccins", (1, 1, 1), matiere="metal")
+@ouvrable("t5_glaciere_vaccins", (1, 1, 1), matiere="metal")
 def t5_glaciere_vaccins(o):
     """Glacière de vaccins ouverte : flacons à capsules de couleur, pains de glace, thermomètre au couvercle bleu."""
     b = lambda T: (plastique(T, BLANC_O, 8131, 0.25, 0.4), T.crasse(0.18, 8132, 0.6, 0.6, (0.32, 0.28, 0.2)), T.ombre_bord(0.1, 0.35))

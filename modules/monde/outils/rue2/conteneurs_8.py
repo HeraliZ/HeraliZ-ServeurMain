@@ -14,10 +14,14 @@ BLEU_P, BLANC_P = "#24416b", "#dcdcd2"
 def noir_p(T, g=6500, coul="#23262a"): plastique(T, coul, g, 0.28, 0.5); T.grain(0.03, 5, g + 1); T.crasse(0.16, g + 2, 0.6, 0.6, (0.34, 0.31, 0.24))
 
 
-def coffre(o, w, h, p, coque, dedans, creux=1.6, ch=1.0, angle=100, devant=None, dedans_couv=None, dos=None, bord=0.45, D=4.0, DD=5.0, dessous=False):
-    """Boîte au couvercle ouvert, charnière derrière, centre au sol ; dedans : ce qu'elle contient vu de dessus ; dedans_couv : doublure du couvercle ; dos : dessus du couvercle fermé."""
-    x, z = w / 2, p / 2; c = (coque, {"D": D}); o.boite((-x, 0, -z), (x, h, z), None, "", a=(devant or coque, {"D": DD}), g=c, d=c, r=(coque, {"D": 1.4})); i = x - bord, z - bord
-    dedans_boite(o, -i[0], h - creux, -i[1], i[0], h, i[1], assombri(coque, 0.7), 2.2); o.plan([(-i[0], h - creux, -i[1]), (i[0], h - creux, -i[1]), (i[0], h - creux, i[1]), (-i[0], h - creux, i[1])], dedans, D=DD, ao=0.45); bord_ouvert(o, -x, x, -z, z, h, coque, bord, D)
+def coffre(o, w, h, p, coque, dedans, creux=1.6, ch=1.0, angle=100, devant=None, dedans_couv=None, dos=None, bord=0.45, D=4.0, DD=5.0, dessous=False, vide=None):
+    """Boîte au couvercle ouvert, charnière derrière, centre au sol ; dedans : ce qu'elle contient vu de dessus ; dedans_couv : doublure du couvercle ; dos : dessus du couvercle fermé.
+    Conteneur fouillé (o.ouvert, voir « ouvrable ») : la même boîte, vidée ; on voit ses parois plus bas et son fond (peintre « vide », sinon un fond sombre et deux restes)."""
+    x, z = w / 2, p / 2; c = (coque, {"D": D}); o.boite((-x, 0, -z), (x, h, z), None, "", a=(devant or coque, {"D": DD}), g=c, d=c, r=(coque, {"D": 1.4})); i = x - bord, z - bord; cr = o.ouv(creux, max(creux, min(h - 0.5, creux + 2.4)))
+    dedans_boite(o, -i[0], h - cr, -i[1], i[0], h, i[1], assombri(coque, 0.7), 2.2)
+    with o.si_ferme(): o.plan([(-i[0], h - creux, -i[1]), (i[0], h - creux, -i[1]), (i[0], h - creux, i[1]), (-i[0], h - creux, i[1])], dedans, D=DD, ao=0.45)
+    with o.si_ouvert(): o.plan([(-i[0], h - cr, -i[1]), (i[0], h - cr, -i[1]), (i[0], h - cr, i[1]), (-i[0], h - cr, i[1])], vide or fond_fouille("#1d1f20", int(w * 10 + p), 3), D=DD * 0.7, ao=0.45)
+    bord_ouvert(o, -x, x, -z, z, h, coque, bord, D)
     with o.place(0, h, -z, rx=-angle): o.boite((-x, 0, 0), (x, ch, p), coque, "agd", D=D, b=(dedans_couv or assombri(coque, 0.75), {"D": DD}), h=(dos or coque, {"D": 1.6}))
 
 
@@ -45,7 +49,7 @@ def rouleaux_bande(T, x, y, r=0.8): T.mettre(T.disque(x, y, r), "#dcd8cb", 1, ha
 
 
 # ------------------------------------------------------------------------------------------------ sac de secours
-@meuble("t3_sac_secours", (1, 1, 1), matiere="tissu")
+@ouvrable("t3_sac_secours", (1, 1, 1), matiere="tissu")
 def t3_sac_secours(o):
     """Grand sac de secours rouge ouvert : pochettes de couleur, bandes, ampoules au rabat, sangle au sol."""
     r = avec(tissu, "#9a2f26", 6511, 0.035, 0.08, 0.35); no = avec(tissu, "#1f2225", 6512, 0.03, 0.05, 0.2)
@@ -66,7 +70,7 @@ def t3_sac_secours(o):
 
 
 # ------------------------------------------------------------------------------------------------ police scientifique
-@meuble("t3_valise_scientifique", (1, 1, 1), matiere="metal")
+@ouvrable("t3_valise_scientifique", (1, 1, 1), matiere="metal")
 def t3_valise_scientifique(o):
     """Mallette d'aluminium de la police scientifique : pinceaux, poudres, loupe, lampe ; repères numérotés au sol."""
     al = avec(acier, "#9ba1a3", 6521, "s", 0.35)
@@ -233,7 +237,7 @@ def matraque(o):
 
 
 # ------------------------------------------------------------------------------------------------ sécurité civile
-@meuble("t3_caisse_securite_civile", (1, 1, 1), matiere="metal")
+@ouvrable("t3_caisse_securite_civile", (1, 1, 1), matiere="metal")
 def t3_caisse_securite_civile(o):
     """Caisse orange de la sécurité civile ouverte : couverture de survie, casque blanc, corde et lampes."""
     O_ = "#b5562a"; c = lambda T: (plastique(T, O_, 6621, 0.3, 0.6), T.mettre(np.abs((T.s / 2.4) % 1 - 0.5) * 2.4 - 0.22, None, haut=0.25, rond=0.15), T.crasse(0.2, 6622, 0.6, 0.6, (0.28, 0.2, 0.13)), T.ombre_bord(0.1, 0.4))
@@ -243,10 +247,11 @@ def t3_caisse_securite_civile(o):
         for r in (1.6, 1.15, 0.7): T.mettre(np.abs(T.disque(4.6, 3.6, r)) - 0.18, "#c9b98a", 1, haut=0.25, rond=0.15)
     def couv(T): c(T); T.c *= 0.75; T.mettre(np.abs(T.rect(0.6, 0.6, T.w - 0.6, T.h_ - 0.6, 0.3)) - 0.12, "#5b2a14", 0.8); T.mettre(T.rect(1.6, 1.4, 6.4, 5.4, 0.05), "#dcd7c6", 1); lignes(T, 2.0, 2.4, 6.0, 5.1, 0.6, "#3a3d42", 0.8, 5, 0.18, 0); T.mettre(T.rect(1.6, 1.4, 6.4, 2.1), BLEU_P, 1); T.mettre(np.abs(T.t - 3.4) - 0.3 + 9 * (T.s < 7.4), "#23262a", 1, haut=0.15); [T.mettre(T.rect(8.0 + 1.5 * i, 2.0, 8.8 + 1.5 * i, 5.0, 0.2), ("#c9992c", "#9f2a20", "#c9992c")[i], 1, haut=0.35, rond=0.3) for i in range(3)]
     with o.place(8.0, 0, 5.2, ry=1): coffre(o, 14.2, 6.0, 7.0, c, dedans, 1.4, 1.2, 97, devant, couv, c, 0.5, 3.8, 5)
-    with o.place(4.2, 4.9, 4.8, ry=20): casque_chantier(o, "#dcd8cb")
+    with o.si_ferme(), o.place(4.2, 4.9, 4.8, ry=20): casque_chantier(o, "#dcd8cb")
     # couverture de survie qui déborde
     def surv(T): q = or_froisse(T); T.a = np.where(T.t > T.h_ - 0.9 * bruit3(P3(T.s * 0.9, 0 * T.s, 3.0), 1, 6626, 2), 0.0, 1.0) if T.h_ > 3 else T.a
-    for i, q in enumerate((((7.8, 6.1, 7.6), (12.6, 6.1, 7.6), (12.6, 6.25, 9.0), (7.8, 6.25, 9.0)), ((7.8, 6.25, 9.0), (12.6, 6.25, 9.0), (12.9, 0.5, 9.9), (7.3, 0.6, 9.9)), ((7.3, 0.6, 9.9), (12.9, 0.5, 9.9), (12.4, 0.12, 13.0), (8.0, 0.12, 13.0)))): f = o.plan(q, surv, ("surv", i), 4); ajouree(f) if i == 2 else None
+    for i, q in enumerate((((7.8, 6.1, 7.6), (12.6, 6.1, 7.6), (12.6, 6.25, 9.0), (7.8, 6.25, 9.0)), ((7.8, 6.25, 9.0), (12.6, 6.25, 9.0), (12.9, 0.5, 9.9), (7.3, 0.6, 9.9)), ((7.3, 0.6, 9.9), (12.9, 0.5, 9.9), (12.4, 0.12, 13.0), (8.0, 0.12, 13.0)))):
+      with o.si_ferme(): f = o.plan(q, surv, ("surv", i), 4); ajouree(f) if i == 2 else None
 
 
 def or_froisse(T):

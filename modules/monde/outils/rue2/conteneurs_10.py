@@ -221,19 +221,22 @@ def t4_futs(o):
 
 
 # ------------------------------------------------------------------------------------------------ cantine
-@meuble("t4_cantine", (1, 1, 1), matiere="metal")
+@ouvrable("t4_cantine", (1, 1, 1), matiere="metal")
 def t4_cantine(o):
     """Cantine de tôle verte entrebâillée, coins de laiton, une manche de treillis coincée ; quart et lettres dessus."""
     m = lambda T: (peinture(T, "#566040", 7321, 0.55, 0.25), T.ombre_bord(0.1, 0.35)); x0, x1, z0, z1, h = 1.0, 15.0, 0.8, 7.2, 4.4
     def coins(T): [T.mettre(np.maximum(np.maximum(np.abs(T.s - x) - 1.0, np.abs(T.t - y) - 1.0), np.abs(T.s - x) + np.abs(T.t - y) - 1.5), "#a48c4e", 1, haut=0.2, rond=0.1) for x in (0, T.w) for y in (0, T.h_)]
     def av(T): m(T); [T.mettre(np.abs(T.s - x) - 0.5, "#6b7352", 1, haut=0.15) for x in (3.4, T.w - 3.4)]; T.texte("4712", T.w * 0.57, T.h_ * 0.58, 1.5, BLANC_M, force=0.95); coins(T); [T.mettre(T.rect(x - 0.45, 0.0, x + 0.45, 1.2, 0.1), "#a48c4e", 1, haut=0.3, rond=0.1) for x in (3.4, T.w - 3.4)]
     def co(T): m(T); coins(T); T.mettre(np.abs(T.rect(T.w / 2 - 1.2, 1.4, T.w / 2 + 1.2, 2.6, 0.4)) - 0.2, "#17190f", 1, haut=0.35, rond=0.12)
-    f = (co, {"D": 4}); o.boite((x0, 0, z0), (x1, h, z1), None, "", a=(av, {"D": 5}), g=f, d=f, r=(m, {"D": 1.4})); o.plan([(x0 + 0.2, h - 0.1, z0 + 0.2), (x1 - 0.2, h - 0.1, z0 + 0.2), (x1 - 0.2, h - 0.1, z1 - 0.2), (x0 + 0.2, h - 0.1, z1 - 0.2)], avec(uni("#15170f")), D=1.2)
-    with o.place(0, h, z0, rx=-7):
+    f = (co, {"D": 4}); o.boite((x0, 0, z0), (x1, h, z1), None, "", a=(av, {"D": 5}), g=f, d=f, r=(m, {"D": 1.4}))
+    with o.si_ferme(): o.plan([(x0 + 0.2, h - 0.1, z0 + 0.2), (x1 - 0.2, h - 0.1, z0 + 0.2), (x1 - 0.2, h - 0.1, z1 - 0.2), (x0 + 0.2, h - 0.1, z1 - 0.2)], avec(uni("#15170f")), D=1.2)
+    with o.si_ouvert(): caisse_vide(o, x0, x1, z0, z1, 0.5, h, m, 0.3, 2.4, fond_fouille("#1b1d14", 7331, 3, "#cfc7a6"))
+    with o.place(0, h, z0 + o.ouv(0, 1.2), rx=o.ouv(-7, -62)):
         L = z1 - z0 + 0.1; o.boite((x0 - 0.1, 0, 0), (x1 + 0.1, 1.2, L), None, "", a=(lambda T: (m(T), T.mettre(T.h_ - T.t - 0.2, "#6b7352", 1, haut=0.2), [T.mettre(T.rect(x - 0.45, 0.5, x + 0.45, 1.3, 0.1), "#a48c4e", 1, haut=0.3) for x in (3.5, T.w - 3.5)]), {"D": 5}), g=(m, {"D": 4}), d=(m, {"D": 4}), h=(lambda T: (m(T), [T.mettre(np.abs(T.s - x) - 0.5, "#6b7352", 1, haut=0.15) for x in (3.5, T.w - 3.5)], coins(T), poussiere(T, 0.22, 7323)), {"D": 4}), b=(assombri(m, 0.4), {"D": 1.2}))
-        with o.place(11.0, 1.2, 3.4, ry=14): o.boite((-1.7, 0, -1.2), (1.7, 0.4, 1.2), avec(papier, "#cfc7a6"), "agd", D=4.4, h=(lambda T: (papier(T, "#cfc7a6", 7325, 0.25), lignes(T, 0.4, 0.4, T.w * 0.62, T.h_ - 0.4, 0.42, "#3a3d42", 0.8, 3, 0.13, 0), T.mettre(T.rect(T.w - 1.0, 0.3, T.w - 0.3, 1.1), "#8a3a2c", 0.9)), {"D": 5.4}))
-        with o.place(5.4, 1.2, 3.0): o.cylindre((0, 0, 0), (0, 1, 0), [(0.75, 1.4), (0.7, 0)], 6, avec(acier, "#8d9396", 7326, "s", 0.45), haut=avec(uni("#1a120b")), D=4.4, plein=False)
-    ma = lambda T: (MI.camo(T, 35), T.ombre_bord(0.1, 0.25)); bande(o, [(5.7, h + 0.3, z1 - 0.6), (5.7, h + 0.25, z1 + 0.2), (5.5, 1.4, z1 + 0.5)], 1.9, ma, 4.4)
+        with o.si_ferme(), o.place(11.0, 1.2, 3.4, ry=14): o.boite((-1.7, 0, -1.2), (1.7, 0.4, 1.2), avec(papier, "#cfc7a6"), "agd", D=4.4, h=(lambda T: (papier(T, "#cfc7a6", 7325, 0.25), lignes(T, 0.4, 0.4, T.w * 0.62, T.h_ - 0.4, 0.42, "#3a3d42", 0.8, 3, 0.13, 0), T.mettre(T.rect(T.w - 1.0, 0.3, T.w - 0.3, 1.1), "#8a3a2c", 0.9)), {"D": 5.4}))
+        with o.si_ferme(), o.place(5.4, 1.2, 3.0): o.cylindre((0, 0, 0), (0, 1, 0), [(0.75, 1.4), (0.7, 0)], 6, avec(acier, "#8d9396", 7326, "s", 0.45), haut=avec(uni("#1a120b")), D=4.4, plein=False)
+    ma = lambda T: (MI.camo(T, 35), T.ombre_bord(0.1, 0.25))
+    with o.si_ferme(): bande(o, [(5.7, h + 0.3, z1 - 0.6), (5.7, h + 0.25, z1 + 0.2), (5.5, 1.4, z1 + 0.5)], 1.9, ma, 4.4)
 
 
 # ------------------------------------------------------------------------------------------------ boîtes à munitions
@@ -262,7 +265,7 @@ def t4_caisses_munitions(o):
 
 
 # ------------------------------------------------------------------------------------------------ caisse de munitions en bois
-@meuble("t4_caisse_munitions_bois", (1, 1, 1), matiere="bois")
+@ouvrable("t4_caisse_munitions_bois", (1, 1, 1), matiere="bois")
 def t4_caisse_munitions_bois(o):
     """Deux caisses de cartouches empilées, celle du dessus ouverte : boîtes de carton et cartouches en vrac."""
     P1, P2 = bois_m("7.62", "", None, (0.18, 0.82), 3, BLANC_M, 1.45, 1.5, y=0.52), bois_m("7.62", "", None, (0.18, 0.82), 4, BLANC_M, 1.45, 1.5, y=0.52)
@@ -290,7 +293,7 @@ def t4_bobine_cable(o):
 
 
 # ------------------------------------------------------------------------------------------------ sac d'infirmier
-@meuble("t4_sac_infirmier", (1, 1, 1), matiere="tissu")
+@ouvrable("t4_sac_infirmier", (1, 1, 1), matiere="tissu")
 def t4_sac_infirmier(o):
     """Sac d'infirmier ouvert devant un brancard replié : bandages, garrots, ampoules, paquet de compresses."""
     t = toile_m("#4f5a3e", 7); al = avec(peinture, "#59603f", 7382, 0.5, 0.2)
@@ -361,7 +364,7 @@ def t4_porte_cartes(o):
 
 
 # ------------------------------------------------------------------------------------------------ caisse médicale
-@meuble("t4_caisse_medicale", (1, 1, 1), matiere="metal")
+@ouvrable("t4_caisse_medicale", (1, 1, 1), matiere="metal")
 def t4_caisse_medicale(o):
     """Caisse de santé militaire ouverte : instruments, bandes et flacons, une bande déroulée jusqu'au sol."""
     m = lambda T: (peinture(T, "#566040", 7451, 0.5, 0.25), T.ombre_bord(0.1, 0.35))
@@ -371,7 +374,7 @@ def t4_caisse_medicale(o):
         T.fond("#1b1e14"); T.mettre(T.rect(0.5, 0.5, 4.6, 3.8, 0.1), "#a9adb0", 1, haut=0.3, rond=0.1); [T.mettre(T.trait(0.9 + 0.9 * i, 0.9, 1.1 + 0.9 * i, 3.4, 0.22), "#e2e6e6", 1, haut=0.4, rond=0.1) for i in range(4)]; [rouleaux_bande(T, x, y, 0.85) for x, y in ((5.8, 1.4), (7.7, 1.4), (5.8, 3.3))]; [T.mettre(T.rect(7.1 + 1.1 * i, 2.8, 8.0 + 1.1 * i, 4.4, 0.3), ("#7a4a22", "#3f6f8a")[i], 1, haut=0.4, rond=0.4) for i in range(2)]; T.mettre(T.rect(0.6, 4.6, 5.0, 7.0, 0.1), "#dcd8cb", 1, haut=0.35); T.mettre(T.rect(0.9, 5.4, 4.7, 5.9), "#3d6f96", 0.95); T.mettre(T.rect(5.6, 4.9, 9.2, 7.0, 0.2), "#5a6b48", 1, haut=0.3, rond=0.2); T.ombre_bord(0.3, 0.6)
     def cv(T): m(T); T.c *= 0.8; T.mettre(T.rect(1.4, 1.2, 6.2, 6.8, 0.05), "#d9d3bb", 1); T.mettre(T.rect(1.4, 1.2, 6.2, 2.1), "#2c6a48", 1); lignes(T, 1.8, 2.6, 5.8, 6.4, 0.62, "#3a3d42", 0.85, 6, 0.19, 0); [T.mettre(T.rect(7.2, 1.4 + 1.5 * i, 9.4, 2.4 + 1.5 * i, 0.1), ("#dcd8cb", "#c9a585")[i % 2], 1, haut=0.3) for i in range(3)]
     with o.place(8.0, 0, 5.4): coffre(o, 10.8, 4.8, 7.6, cote, ded, 0.9, 0.9, 90, dv, cv, m, 0.45, 4, 5)
-    ba = lambda T: (papier(T, "#ddd9cb", 7455, 0.1), T.trame(0.05)); bande(o, [(11.0, 4.5, 7.8), (11.0, 4.95, 9.2), (11.0, 4.8, 9.35), (11.2, 0.4, 9.8), (11.4, 0.10, 10.6)], 1.5, ba, 4.4)
+    with o.si_ferme(): ba = lambda T: (papier(T, "#ddd9cb", 7455, 0.1), T.trame(0.05)); bande(o, [(11.0, 4.5, 7.8), (11.0, 4.95, 9.2), (11.0, 4.8, 9.35), (11.2, 0.4, 9.8), (11.4, 0.10, 10.6)], 1.5, ba, 4.4)
     with o.place(11.4, 0, 11.8, ry=4): bande_roulee(o)
 
 
@@ -388,7 +391,7 @@ def t4_caisse_explosifs(o):
 
 
 # ------------------------------------------------------------------------------------------------ cantine d'officier
-@meuble("t4_cantine_officier", (1, 1, 1), matiere="metal")
+@ouvrable("t4_cantine_officier", (1, 1, 1), matiere="metal")
 def t4_cantine_officier(o):
     """Cantine d'officier ouverte : veste à boutons dorés pliée, étui de pistolet, flasque, photos dans le couvercle."""
     m = lambda T: (peinture(T, "#3f4d4a", 7471, 0.5, 0.2), T.ombre_bord(0.1, 0.35))

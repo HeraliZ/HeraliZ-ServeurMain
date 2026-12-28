@@ -1,0 +1,1356 @@
+{
+ "_lisez_moi": [
+  "Conteneurs fouillés qui restent ouverts (28/12), « zéro lag » : durée d'une image devant un terrain vide (« sans »), puis devant 48 conteneurs classiques (24 sortes, deux de chaque) les 9 voitures à fouiller et la camionnette, tous fermés puis tous fouillés (état « fouille=true » posé par la console), alternés deux fois dans la même partie, de près, à mi-distance et de loin (versions de loin). Le tableau « même endroit, même partie » donne l'écart entre « fermes » et « ouverts » : les modèles ouverts ont au plus une vingtaine de faces en plus (beaucoup en ont moins : le contenu est parti), l'écart attendu est nul. Les lignes « cpu_ » sont mesurées sans rien peindre : la machine de GitHub n'a pas de carte graphique, comparer les « cpu_ » entre elles et les autres entre elles. Changer l'état refait le morceau de carte une fois (comme poser un bloc), jamais à chaque image.",
+  "Jamais lancé au moment de son écriture : écrit sur le modèle de ci_zombies_fps.json."
+ ],
+ "options": {
+  "monde": "plat",
+  "vue": 8,
+  "largeur": 1600,
+  "difficulte": "peaceful"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 400 -58 396 0 0"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "fill 372 -60 340 428 -52 460 minecraft:air"
+  },
+  {
+   "console": "fill 372 -61 340 428 -61 460 minecraft:smooth_stone"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "kill @e[type=!minecraft:player,distance=..150]"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "tp @j 400 -58.0 396.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "pres__sans_1",
+   "secondes": 8
+  },
+  {
+   "console": "tp @j 400 -56.0 380.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "moyen__sans_1",
+   "secondes": 8
+  },
+  {
+   "console": "tp @j 400 -54.0 352.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "loin__sans_1",
+   "secondes": 8
+  },
+  {
+   "peindre": false
+  },
+  {
+   "console": "tp @j 400 -58.0 396.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "cpu_pres__sans_1",
+   "secondes": 6
+  },
+  {
+   "console": "tp @j 400 -56.0 380.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "cpu_moyen__sans_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "say MARQUE conteneurs fermes 1"
+  },
+  {
+   "console": "setblock 384 -60 404 heraliz_loot:t2_malle[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 416 heraliz_loot:t2_malle[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 404 heraliz_loot:t2_caisse_outils[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 416 heraliz_loot:t2_caisse_outils[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 404 heraliz_loot:t2_glaciere[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 416 heraliz_loot:t2_glaciere[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 404 heraliz_loot:t1_bac_roulant[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 416 heraliz_loot:t1_bac_roulant[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 404 heraliz_loot:t2_armoire[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 416 heraliz_loot:t2_armoire[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 404 heraliz_loot:t2_frigo[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 416 heraliz_loot:t2_frigo[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 404 heraliz_loot:t4_cantine_officier[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 416 heraliz_loot:t4_cantine_officier[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 404 heraliz_loot:t5_glaciere_vaccins[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 416 heraliz_loot:t5_glaciere_vaccins[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 408 heraliz_loot:t2_commode[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 420 heraliz_loot:t2_commode[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 408 heraliz_loot:t2_servante[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 420 heraliz_loot:t2_servante[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 408 heraliz_loot:t1_classeur_metal[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 420 heraliz_loot:t1_classeur_metal[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 408 heraliz_loot:t1_vestiaire[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 420 heraliz_loot:t1_vestiaire[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 408 heraliz_loot:t2_coffre_jardin[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 420 heraliz_loot:t2_coffre_jardin[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 408 heraliz_loot:t3_malle_pompier[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 420 heraliz_loot:t3_malle_pompier[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 408 heraliz_loot:t5_caisse_medicale_onu[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 420 heraliz_loot:t5_caisse_medicale_onu[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 408 heraliz_loot:t6_malle_bijoux[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 420 heraliz_loot:t6_malle_bijoux[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 412 heraliz_loot:t2_buffet[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 424 heraliz_loot:t2_buffet[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 412 heraliz_loot:t1_frigo_boissons[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 424 heraliz_loot:t1_frigo_boissons[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 412 heraliz_loot:t3_caisse_securite_civile[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 424 heraliz_loot:t3_caisse_securite_civile[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 412 heraliz_loot:t4_caisse_medicale[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 424 heraliz_loot:t4_caisse_medicale[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 412 heraliz_loot:t2_boite_aux_lettres[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 424 heraliz_loot:t2_boite_aux_lettres[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 412 heraliz_loot:t1_cuisiniere[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 424 heraliz_loot:t1_cuisiniere[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 412 heraliz_loot:t6_coffre_munitions_blinde[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 424 heraliz_loot:t6_coffre_munitions_blinde[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 412 heraliz_loot:t1_meuble_tv[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 424 heraliz_loot:t1_meuble_tv[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 382 -60 434 heraliz_loot:t1_vehicule_civil_1[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 389 -60 434 heraliz_loot:t1_vehicule_civil_2[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 434 heraliz_loot:t1_vehicule_civil_3[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 403 -60 434 heraliz_loot:t1_vehicule_civil_4[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 410 -60 434 heraliz_loot:t1_vehicule_civil_5[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 382 -60 444 heraliz_loot:t1_vehicule_civil_6[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 389 -60 444 heraliz_loot:t1_vehicule_civil_7[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 444 heraliz_loot:t1_vehicule_civil_8[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 403 -60 444 heraliz_loot:t1_vehicule_civil_9[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=false]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "tp @j 400 -58.0 396.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "pres__fermes_1",
+   "secondes": 8
+  },
+  {
+   "console": "tp @j 400 -56.0 380.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "moyen__fermes_1",
+   "secondes": 8
+  },
+  {
+   "console": "tp @j 400 -54.0 352.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "loin__fermes_1",
+   "secondes": 8
+  },
+  {
+   "peindre": false
+  },
+  {
+   "console": "tp @j 400 -58.0 396.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "cpu_pres__fermes_1",
+   "secondes": 6
+  },
+  {
+   "console": "tp @j 400 -56.0 380.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "cpu_moyen__fermes_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -55.0 392.0 0 22"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    22
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "conteneurs_fermes"
+  },
+  {
+   "console": "say MARQUE conteneurs ouverts 1"
+  },
+  {
+   "console": "setblock 384 -60 404 heraliz_loot:t2_malle[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 416 heraliz_loot:t2_malle[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 404 heraliz_loot:t2_caisse_outils[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 416 heraliz_loot:t2_caisse_outils[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 404 heraliz_loot:t2_glaciere[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 416 heraliz_loot:t2_glaciere[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 404 heraliz_loot:t1_bac_roulant[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 416 heraliz_loot:t1_bac_roulant[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 404 heraliz_loot:t2_armoire[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 416 heraliz_loot:t2_armoire[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 404 heraliz_loot:t2_frigo[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 416 heraliz_loot:t2_frigo[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 404 heraliz_loot:t4_cantine_officier[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 416 heraliz_loot:t4_cantine_officier[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 404 heraliz_loot:t5_glaciere_vaccins[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 416 heraliz_loot:t5_glaciere_vaccins[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 408 heraliz_loot:t2_commode[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 420 heraliz_loot:t2_commode[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 408 heraliz_loot:t2_servante[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 420 heraliz_loot:t2_servante[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 408 heraliz_loot:t1_classeur_metal[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 420 heraliz_loot:t1_classeur_metal[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 408 heraliz_loot:t1_vestiaire[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 420 heraliz_loot:t1_vestiaire[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 408 heraliz_loot:t2_coffre_jardin[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 420 heraliz_loot:t2_coffre_jardin[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 408 heraliz_loot:t3_malle_pompier[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 420 heraliz_loot:t3_malle_pompier[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 408 heraliz_loot:t5_caisse_medicale_onu[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 420 heraliz_loot:t5_caisse_medicale_onu[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 408 heraliz_loot:t6_malle_bijoux[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 420 heraliz_loot:t6_malle_bijoux[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 412 heraliz_loot:t2_buffet[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 424 heraliz_loot:t2_buffet[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 412 heraliz_loot:t1_frigo_boissons[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 424 heraliz_loot:t1_frigo_boissons[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 412 heraliz_loot:t3_caisse_securite_civile[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 424 heraliz_loot:t3_caisse_securite_civile[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 412 heraliz_loot:t4_caisse_medicale[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 424 heraliz_loot:t4_caisse_medicale[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 412 heraliz_loot:t2_boite_aux_lettres[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 424 heraliz_loot:t2_boite_aux_lettres[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 412 heraliz_loot:t1_cuisiniere[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 424 heraliz_loot:t1_cuisiniere[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 412 heraliz_loot:t6_coffre_munitions_blinde[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 424 heraliz_loot:t6_coffre_munitions_blinde[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 412 heraliz_loot:t1_meuble_tv[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 424 heraliz_loot:t1_meuble_tv[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 382 -60 434 heraliz_loot:t1_vehicule_civil_1[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 389 -60 434 heraliz_loot:t1_vehicule_civil_2[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 434 heraliz_loot:t1_vehicule_civil_3[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 403 -60 434 heraliz_loot:t1_vehicule_civil_4[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 410 -60 434 heraliz_loot:t1_vehicule_civil_5[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 382 -60 444 heraliz_loot:t1_vehicule_civil_6[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 389 -60 444 heraliz_loot:t1_vehicule_civil_7[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 444 heraliz_loot:t1_vehicule_civil_8[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 403 -60 444 heraliz_loot:t1_vehicule_civil_9[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=true]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "tp @j 400 -58.0 396.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "pres__ouverts_1",
+   "secondes": 8
+  },
+  {
+   "console": "tp @j 400 -56.0 380.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "moyen__ouverts_1",
+   "secondes": 8
+  },
+  {
+   "console": "tp @j 400 -54.0 352.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "loin__ouverts_1",
+   "secondes": 8
+  },
+  {
+   "peindre": false
+  },
+  {
+   "console": "tp @j 400 -58.0 396.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "cpu_pres__ouverts_1",
+   "secondes": 6
+  },
+  {
+   "console": "tp @j 400 -56.0 380.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "cpu_moyen__ouverts_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -55.0 392.0 0 22"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    22
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "conteneurs_ouverts"
+  },
+  {
+   "console": "say MARQUE conteneurs fermes 2"
+  },
+  {
+   "console": "setblock 384 -60 404 heraliz_loot:t2_malle[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 416 heraliz_loot:t2_malle[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 404 heraliz_loot:t2_caisse_outils[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 416 heraliz_loot:t2_caisse_outils[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 404 heraliz_loot:t2_glaciere[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 416 heraliz_loot:t2_glaciere[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 404 heraliz_loot:t1_bac_roulant[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 416 heraliz_loot:t1_bac_roulant[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 404 heraliz_loot:t2_armoire[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 416 heraliz_loot:t2_armoire[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 404 heraliz_loot:t2_frigo[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 416 heraliz_loot:t2_frigo[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 404 heraliz_loot:t4_cantine_officier[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 416 heraliz_loot:t4_cantine_officier[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 404 heraliz_loot:t5_glaciere_vaccins[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 416 heraliz_loot:t5_glaciere_vaccins[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 408 heraliz_loot:t2_commode[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 420 heraliz_loot:t2_commode[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 408 heraliz_loot:t2_servante[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 420 heraliz_loot:t2_servante[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 408 heraliz_loot:t1_classeur_metal[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 420 heraliz_loot:t1_classeur_metal[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 408 heraliz_loot:t1_vestiaire[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 420 heraliz_loot:t1_vestiaire[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 408 heraliz_loot:t2_coffre_jardin[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 420 heraliz_loot:t2_coffre_jardin[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 408 heraliz_loot:t3_malle_pompier[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 420 heraliz_loot:t3_malle_pompier[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 408 heraliz_loot:t5_caisse_medicale_onu[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 420 heraliz_loot:t5_caisse_medicale_onu[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 408 heraliz_loot:t6_malle_bijoux[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 420 heraliz_loot:t6_malle_bijoux[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 412 heraliz_loot:t2_buffet[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 384 -60 424 heraliz_loot:t2_buffet[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 412 heraliz_loot:t1_frigo_boissons[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 388 -60 424 heraliz_loot:t1_frigo_boissons[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 412 heraliz_loot:t3_caisse_securite_civile[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 392 -60 424 heraliz_loot:t3_caisse_securite_civile[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 412 heraliz_loot:t4_caisse_medicale[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 424 heraliz_loot:t4_caisse_medicale[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 412 heraliz_loot:t2_boite_aux_lettres[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 400 -60 424 heraliz_loot:t2_boite_aux_lettres[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 412 heraliz_loot:t1_cuisiniere[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 404 -60 424 heraliz_loot:t1_cuisiniere[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 412 heraliz_loot:t6_coffre_munitions_blinde[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 408 -60 424 heraliz_loot:t6_coffre_munitions_blinde[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 412 heraliz_loot:t1_meuble_tv[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 412 -60 424 heraliz_loot:t1_meuble_tv[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 382 -60 434 heraliz_loot:t1_vehicule_civil_1[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 389 -60 434 heraliz_loot:t1_vehicule_civil_2[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 434 heraliz_loot:t1_vehicule_civil_3[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 403 -60 434 heraliz_loot:t1_vehicule_civil_4[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 410 -60 434 heraliz_loot:t1_vehicule_civil_5[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 382 -60 444 heraliz_loot:t1_vehicule_civil_6[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 389 -60 444 heraliz_loot:t1_vehicule_civil_7[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 396 -60 444 heraliz_loot:t1_vehicule_civil_8[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 403 -60 444 heraliz_loot:t1_vehicule_civil_9[facing=north,fouille=false]"
+  },
+  {
+   "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=false]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "tp @j 400 -58.0 396.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "pres__fermes_2",
+   "secondes": 8
+  },
+  {
+   "console": "tp @j 400 -56.0 380.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "moyen__fermes_2",
+   "secondes": 8
+  },
+  {
+   "console": "tp @j 400 -54.0 352.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "loin__fermes_2",
+   "secondes": 8
+  },
+  {
+   "peindre": false
+  },
+  {
+   "console": "tp @j 400 -58.0 396.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "cpu_pres__fermes_2",
+   "secondes": 6
+  },
+  {
+   "console": "tp @j 400 -56.0 380.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "cpu_moyen__fermes_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "say MARQUE conteneurs ouverts 2"
+  },
+  {
+   "console": "setblock 384 -60 404 heraliz_loot:t2_malle[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 416 heraliz_loot:t2_malle[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 404 heraliz_loot:t2_caisse_outils[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 416 heraliz_loot:t2_caisse_outils[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 404 heraliz_loot:t2_glaciere[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 416 heraliz_loot:t2_glaciere[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 404 heraliz_loot:t1_bac_roulant[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 416 heraliz_loot:t1_bac_roulant[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 404 heraliz_loot:t2_armoire[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 416 heraliz_loot:t2_armoire[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 404 heraliz_loot:t2_frigo[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 416 heraliz_loot:t2_frigo[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 404 heraliz_loot:t4_cantine_officier[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 416 heraliz_loot:t4_cantine_officier[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 404 heraliz_loot:t5_glaciere_vaccins[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 416 heraliz_loot:t5_glaciere_vaccins[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 408 heraliz_loot:t2_commode[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 420 heraliz_loot:t2_commode[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 408 heraliz_loot:t2_servante[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 420 heraliz_loot:t2_servante[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 408 heraliz_loot:t1_classeur_metal[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 420 heraliz_loot:t1_classeur_metal[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 408 heraliz_loot:t1_vestiaire[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 420 heraliz_loot:t1_vestiaire[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 408 heraliz_loot:t2_coffre_jardin[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 420 heraliz_loot:t2_coffre_jardin[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 408 heraliz_loot:t3_malle_pompier[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 420 heraliz_loot:t3_malle_pompier[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 408 heraliz_loot:t5_caisse_medicale_onu[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 420 heraliz_loot:t5_caisse_medicale_onu[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 408 heraliz_loot:t6_malle_bijoux[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 420 heraliz_loot:t6_malle_bijoux[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 412 heraliz_loot:t2_buffet[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 384 -60 424 heraliz_loot:t2_buffet[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 412 heraliz_loot:t1_frigo_boissons[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 388 -60 424 heraliz_loot:t1_frigo_boissons[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 412 heraliz_loot:t3_caisse_securite_civile[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 392 -60 424 heraliz_loot:t3_caisse_securite_civile[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 412 heraliz_loot:t4_caisse_medicale[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 424 heraliz_loot:t4_caisse_medicale[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 412 heraliz_loot:t2_boite_aux_lettres[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 400 -60 424 heraliz_loot:t2_boite_aux_lettres[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 412 heraliz_loot:t1_cuisiniere[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 404 -60 424 heraliz_loot:t1_cuisiniere[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 412 heraliz_loot:t6_coffre_munitions_blinde[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 408 -60 424 heraliz_loot:t6_coffre_munitions_blinde[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 412 heraliz_loot:t1_meuble_tv[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 412 -60 424 heraliz_loot:t1_meuble_tv[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 382 -60 434 heraliz_loot:t1_vehicule_civil_1[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 389 -60 434 heraliz_loot:t1_vehicule_civil_2[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 434 heraliz_loot:t1_vehicule_civil_3[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 403 -60 434 heraliz_loot:t1_vehicule_civil_4[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 410 -60 434 heraliz_loot:t1_vehicule_civil_5[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 382 -60 444 heraliz_loot:t1_vehicule_civil_6[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 389 -60 444 heraliz_loot:t1_vehicule_civil_7[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 396 -60 444 heraliz_loot:t1_vehicule_civil_8[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 403 -60 444 heraliz_loot:t1_vehicule_civil_9[facing=north,fouille=true]"
+  },
+  {
+   "console": "setblock 418 -60 446 heraliz_loot:t1_camionnette_bleue[facing=north,fouille=true]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "tp @j 400 -58.0 396.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "pres__ouverts_2",
+   "secondes": 8
+  },
+  {
+   "console": "tp @j 400 -56.0 380.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "moyen__ouverts_2",
+   "secondes": 8
+  },
+  {
+   "console": "tp @j 400 -54.0 352.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "loin__ouverts_2",
+   "secondes": 8
+  },
+  {
+   "peindre": false
+  },
+  {
+   "console": "tp @j 400 -58.0 396.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "cpu_pres__ouverts_2",
+   "secondes": 6
+  },
+  {
+   "console": "tp @j 400 -56.0 380.0 0 0"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -59.0,
+    420
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "mesurer": "cpu_moyen__ouverts_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "creations": "ouverts",
+   "secondes": 6
+  },
+  {
+   "fin": true
+  }
+ ]
+}
