@@ -224,7 +224,7 @@ def appliquer(T,reseaux,fen=None):
     t0=time.time()
     if 'occupe' not in T: T['occupe']=np.zeros_like(T['mat'],np.uint8)
     v=chantier(T,reseaux,fen); t1=time.time(); V=poser(T,v,reseaux.get('general')); appliquer.v=v; appliquer.V=V
-    if fen is None: pour_le_mod(v,sorted({str(q.get('ville') or '') for q in reseaux.get('villes',())}-{''}))
+    if fen is None: pour_le_mod(v,sorted(({str(q.get('ville') or '') for q in reseaux.get('villes',())}|set(reseaux.get('presentes',())))-{''}))
     print('[routes] %d voies, %d ponts, %d passages à niveau, %d blocs hors sol, %.0f s (calcul %.0f s)'%(len(v.routes),sum(len(r.ponts) for r in v.routes),sum(q[3]=='niveau' for q in v.niveaux),len(V.b),time.time()-t0,t1-t0),flush=True); return T,V.tableau()
 def pour_le_mod(v,villes):
     """Les deux fichiers que le mod lit (voie et lignes) : écrits seulement pour l'île COMPLÈTE. Un essai avec une fenêtre, ou sans toutes les villes, n'écrit rien."""

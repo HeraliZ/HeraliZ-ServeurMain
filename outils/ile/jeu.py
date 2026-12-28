@@ -34,6 +34,7 @@ sys.path[:0] = [str(ICI), str(ICI / "terrain"), str(ICI / "routes")]
 import controles  # noqa: E402
 import plan as PLAN  # noqa: E402
 import recycleurs  # noqa: E402
+from anciennes import greffer as GREFFE  # noqa: E402     villes et villages repris de l'ancienne carte (28/12)
 
 DEMI, COTE = 2048, 4096
 DEPOT = Path(os.environ.get("HERALIZ_DEPOT") or next((q for q in ICI.parents if (q / "serveur/config/heralisz_clans/zones.json").exists()), ICI.parent.parent))
@@ -56,6 +57,9 @@ MARGE_DECOUVERTE = 8
 PETITES, LOIN_PETITE = ("zz_decouvertes", "plages", "zx_bord_route"), 12
 VALEURS = {1: 9, 2: 14, 3: 27, 4: 54, 5: 113, 6: 232}                                                                # hérals par conteneur plein (audit du 23/12, revente à Mila)
 ANCIENS = {1: (17587, 7376), 2: (16567, 4078), 3: (11076, 2665), 4: (7402, 1852), 5: (2540, 680), 6: (103, 17)}     # ancienne carte : (conteneurs, remplis à la fois)
+# Avec les villes de l'ancienne carte (28/12), leurs maisons ont de nouveau 14 à 19 meubles : on revient au nombre de meubles pleins de l'ancienne carte, à peine plus
+# (les petits lieux et la nature sont en plus), sinon l'île donnerait deux fois plus de butin qu'avant.
+PLAFOND_ANCIEN = 1.10
 QUARTIER = 220                                     # conteneurs par quartier de ville, à peu près
 PETITE = 10                                        # zone de loot plus petite : réunie à sa voisine de même niveau
 EXTRACTIONS, RAYON_EXTRACTION = 28, 8
@@ -138,6 +142,13 @@ class Ile:
         bords = np.unique(np.concatenate([mer[5], mer[-6], mer[:, 5], mer[:, -6]]))
         large = nd.binary_dilation(np.isin(mer, bords[bords > 0]), iterations=6)[8:-8, 8:-8]
         self.mer = np.repeat(np.repeat(large, 4, 0), 4, 1) & self.eau
+        # villes et villages repris de l'ancienne carte : leur vraie place (le plan ne donnait que celle de la ville neuve), pour tout ce qui suit
+        for p in self.poses:
+            c = p["notes"].get("centre") if p["nom"].startswith("ancienne_") else None
+            q = PLAN.ZONE.get(p["zone"])
+            if c and q and p["loot"]:
+                q["x"], q["z"] = c[0], c[1]
+                q["r"] = int(min(q["r"] * 1.3, max(q["r"] * 0.7, c[2] + 20)))
         self.lieux = [dict(z, sorte="zone") for z in PLAN.ZONES] + [dict(z, sorte="lieu") for z in PLAN.LIEUX] + [dict(z, sorte="hameau") for z in PLAN.HAMEAUX]
         # hameaux et petits lieux : leur vraie place, là où les bâtiments ont été posés (le plan ne donne qu'une idée)
         for q in self.lieux:
@@ -282,11 +293,12 @@ def zones_de_loot(I, reglages):
         n[niv] += len(r)
         dans_salle[niv] += sum(any(b[0] <= c[0] <= b[3] and b[1] <= c[1] <= b[4] and b[2] <= c[2] <= b[5] for b in boites) for c in r)
     parts = {}
+    reprises = any(p["nom"].startswith("ancienne_") and p["loot"] for p in I.poses)
     for niv in range(1, 7):
         vu = REMPLIS[niv]
         m = max(1, n[niv] - dans_salle[niv])
-        if m * vu > ANCIENS[niv][1] and niv >= 5:                   # gros niveaux : jamais plus de conteneurs pleins à la fois qu'avant
-            vu = ANCIENS[niv][1] / m
+        if m * vu > ANCIENS[niv][1] * (1.0 if niv >= 5 else PLAFOND_ANCIEN) and (niv >= 5 or reprises):      # gros niveaux : jamais plus de conteneurs pleins à la fois qu'avant ; avec les anciennes villes, aucun niveau
+            vu = ANCIENS[niv][1] * (1.0 if niv >= 5 else PLAFOND_ANCIEN) / m
         parts[niv] = min(1.0, vu / (reglages["facteurs"][niv - 1] * reglages["beta"]))
     def part(d, niv):
         return min(1.0, REMPLIS_NATURE[niv] / (reglages["facteurs"][niv - 1] * reglages["beta"])) if d in NATURE and niv in REMPLIS_NATURE else parts[niv]
@@ -392,6 +404,10 @@ def zones_a_effets(I):
         if p["zone"] == "radio" and p["taille"][0]:
             a, b = (p["z"] + DEMI) // pas, (p["x"] + DEMI) // pas
             bati[a:a + p["taille"][2] // pas + 1, b:b + p["taille"][0] // pas + 1] = True
+    for nom, x0, z0, F in GREFFE.masques():                          # l'ancienne Radio reprise : tout ce qui est posé
+        if nom == "radio":
+            zz2, xx2 = np.nonzero(F)
+            bati[(zz2 + z0 + DEMI) // pas, (xx2 + x0 + DEMI) // pas] = True
     alea = np.random.default_rng(7)
     ang = np.arctan2(Z - q["z"], X - q["x"])
     onde = sum(a * np.sin(k * ang + f) for k, a, f in zip((2, 3, 5), (14, 11, 7), alea.random(3) * 6.28))
@@ -942,6 +958,9 @@ def lieux_vides(I, lieux, peu=5):
         d = R.get(nom, 50) * 1.15 + 10
         l = [p for p in I.poses if p["taille"][0] and math.hypot(p["x"] + p["taille"][0] / 2 - x, p["z"] + p["taille"][2] / 2 - z) <= d]
         n = sum(len(p["loot"]) for p in l)
+        v = sum(math.hypot(c[0] - x, c[2] - z) <= d for p in I.poses if p["nom"].startswith("ancienne_") for c in p["loot"])      # ancien village repris
+        if v >= peu:
+            continue
         if not l or n < peu:
             pres = min((math.hypot(max(p["x"] - x, 0, x - p["x"] - p["taille"][0]), max(p["z"] - z, 0, z - p["z"] - p["taille"][2])) for p in I.poses if p["taille"][0]), default=9999)
             out.append("%s (%d %d) : %s ; le bâtiment le plus proche est à %d blocs" % (nom, x, z, "%d conteneur(s) seulement" % n if l else "RIEN de construit", pres))
@@ -953,11 +972,13 @@ def recycleurs_poses(I):
     out = []
     for p in I.poses:
         for e in liste(p["notes"].get("recycleur")):
-            q = I.lieu(p["x"] + p["taille"][0] / 2, p["z"] + p["taille"][2] / 2)
+            x, z = (e["p"][0], e["p"][2]) if not p["taille"][0] else (p["x"] + p["taille"][0] / 2, p["z"] + p["taille"][2] / 2)      # ville reprise : la machine est sur un trottoir
+            q = I.lieu(x, z)
             out.append((e["p"][0] + p["x"], e["p"][1] + p["y"], e["p"][2] + p["z"], e["face"], p["nom"], q["nom"] if q else "campagne"))
     for nom, zone in recycleurs.LIEUX:
-        if nom not in {m[4] for m in out}:
-            avis("recycleur de %s (%s) : pas posé (bâtiment absent, ou aucune place dedans)" % (PLAN.ZONE[zone]["nom"], nom))
+        if nom not in {m[4] for m in out} and "ancienne_" + zone not in {m[4] for m in out}:
+            avis("recycleur de %s (%s) : pas posé (%s)" % (PLAN.ZONE[zone]["nom"], nom, "aucun trottoir contre un mur, face à la rue, dans l'ancienne ville" if GREFFE.reprise(zone)
+                                                          else "bâtiment absent, ou aucune place dedans"))
     return out
 
 

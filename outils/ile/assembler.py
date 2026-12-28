@@ -188,7 +188,7 @@ def preparer():
     R.charger()
     T = lire_terrain()
     GREFFE.terrain(T)                                                 # sous les villes reprises de l'ancienne carte : leur sol d'origine, raccordé autour
-    villes = [(n, GREFFE.voies(n), []) if GREFFE.reprise(n) else (n, l, p) for n, l, p in lire_villes()]
+    villes = GREFFE.composer(lire_villes())                           # villes reprises : leurs raccords et le bâtiment de leur salle à carte ; hameaux remplacés : plus rien de neuf
     if not LEGER:                                                     # maisons d'un plan avec les jardins d'un autre (24/12) : on s'arrête avant tout calcul
         pb = depareilles()
         if pb:
@@ -203,7 +203,7 @@ def preparer():
     ap = module(ICI / "routes/appliquer.py", "ile_appliquer")
     if ap:
         res = json.loads((ICI / "routes/reseau.json").read_text()) if (ICI / "routes/reseau.json").exists() else {}
-        T, extra = ap.appliquer(T, {"general": res, "villes": voies})
+        T, extra = ap.appliquer(T, {"general": res, "villes": voies, "presentes": [n for n, _, _ in villes]})
         import eau_sure                                                  # terrain/eau_sure.py : sous un départ de pont, la rive rabotée se remplit de l'eau d'à côté
         eau_sure.combler(T, etape="après les routes")
     GREFFE.terrain(T, apres=True)
@@ -283,11 +283,12 @@ def preparer():
             cour.voir(i_, p, v)
         pj.append({"nom": p["nom"], "x": p["x"], "y": p["y"], "z": p["z"], "quarts": p["quarts"], "zone": zone_de(p["x"] + p["l"] // 2, p["z"] + p["p"] // 2), "ville": p["ville"], "genre": p["genre"],
                    "taille": [p["l"], p["h"], p["p"], p["cave"]], "loot": [[x + p["x"], y + p["y"], z + p["z"], n] for x, y, z, n in v.loot], "notes": v.notes})
+    greffes = GREFFE.blocs()
     pj += GREFFE.butin()
     montee = [] if LEGER else niveaux.monter(pj, T)                      # quelques meubles passent de T2 à T3 et de T3 à T4 (surprises des petits lieux comprises)
     (SORTIES / "poses.json").write_text(json.dumps(pj, ensure_ascii=False))
     cour = cour.finir(poses, zone, extra) if cour else np.zeros((0, 4), np.int64)
-    d = {"poses": poses, "extra": extra, "couronnes": cour, "greffes": GREFFE.blocs(), "noms": list(B.NOMS), "montee": montee}
+    d = {"poses": poses, "extra": extra, "couronnes": cour, "greffes": greffes, "noms": list(B.NOMS), "montee": montee}
     if LEGER:                                                         # essai d'une ville : seulement les cases changées du terrain (3 Mo au lieu de 170)
         base = lire_terrain()
         d["cases"] = {k: (lambda q: (q.astype(np.uint32), np.ravel(T[k])[q]))(np.flatnonzero(T[k] != base[k])) for k in base}
