@@ -345,7 +345,10 @@ def soigner(T, q, ici):
     formes = {"haie_basse": [k for k, f in enumerate(F) if f["hauteur"] <= 2 and f["couronne"] < 2.1]}
     pris = {(int(a), int(b), int(e)) for a, b, e, g in pts if g > 1}
     centres = np.zeros((0, 2))
+    bitume = {(int(a), int(e)) for a, b, e, g in pts if g > 1 and "asphalte" in B.NOMS[int(g)]}     # jamais une haie plantée sur l'asphalte (revue du 29/12)
     for j, i in np.argwhere(np.char.startswith(nom, "haie") & libre):
+        if (int(i) + x0, int(j) + z0) in bitume:
+            continue
         if len(centres) and np.hypot(centres[:, 0] - j, centres[:, 1] - i).min() < (1.45 if nom[j, i] == "haie_basse" else 1.95):
             continue
         X, Z, y = int(i) + x0, int(j) + z0, int(h[j, i]) + 1

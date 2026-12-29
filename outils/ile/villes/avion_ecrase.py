@@ -15,7 +15,9 @@ O = 2048
 X0, Z0, X1, Z1 = -1785, -30, -1575, 118                              # fenêtre des aménagements
 VOIES = []
 POSES = [["avion_ecrase_cabine", 0, -1678, 30, 3, {"y": 80, "route": 1}], ["avion_ecrase_nez", 0, -1637, 32, 3, {"y": 79, "route": 1}], ["avion_ecrase_queue", 0, -1709, 1, 0, {"y": 78, "route": 1}],
-         ["avion_ecrase_aile", 0, -1668, -6, 3, {"y": 80, "route": 1}], ["avion_ecrase_bout_aile", 0, -1690, 66, 1, {"y": 79, "route": 1}], ["avion_ecrase_reacteur", 0, -1757, 48, 3, {"y": 63, "route": 1}]]
+         ["avion_ecrase_reacteur", 0, -1757, 48, 3, {"y": 63, "route": 1}]]
+# Retirés le 29/12 (revue des photos du vrai jeu) : `avion_ecrase_aile` et `avion_ecrase_bout_aile`, des dalles grises à plat et un cube gris, méconnaissables.
+# Ils reviendront avec un vrai modèle d'aile (à valider en images d'abord) : ["avion_ecrase_aile", 0, -1668, -6, 3, {"y": 80, "route": 1}], ["avion_ecrase_bout_aile", 0, -1690, 66, 1, {"y": 79, "route": 1}]
 # sillons : points (x, z), demi-largeur, profondeur au début et à la fin
 SILLONS = [([(-1707, 58), (-1698, 57), (-1688, 54), (-1680, 51), (-1673, 50)], 4.6, 0.6, 2.0), ([(-1649, 50), (-1645, 49), (-1640, 46), (-1634, 43)], 4.2, 2.0, 0.6),
            ([(-1707, 44), (-1702, 34), (-1699, 25)], 3.4, 0.5, 1.0), ([(-1768, 55), (-1761, 54), (-1754, 54)], 2.4, 0.4, 1.0)]

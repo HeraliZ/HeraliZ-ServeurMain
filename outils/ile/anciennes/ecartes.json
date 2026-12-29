@@ -1,0 +1,31 @@
+{
+ "_lisez_moi": [
+  "Modèles de l'ancienne carte sortis du catalogue après la revue du 29/12 (photos du vrai jeu et lecture bloc par bloc).",
+  "retires : {identifiant: raison} ; jumeaux : {identifiant retiré: identifiant gardé} (le même bâtiment découpé deux fois).",
+  "Après tout changement : python3 anciennes/essai_ville.py tout dessiner, puis le plan."
+ ],
+ "retires": {
+  "ancien_m285_1816": "en miettes : un bloc flotte, un pan de mur isolé, ni porte ni pièce",
+  "ancien_94_477": "trou en croix dans le mur du fond, pas de battant à l'entrée, presque vide",
+  "ancien_m1557_402": "carrés à la place des fenêtres, pas de porte, vide",
+  "ancien_m313_1811": "étage sans accès (5 pièces et 14 conteneurs perdus)",
+  "ancien_1632_190": "halle au plafond rouge-orange à motifs, une marche isolée plantée devant",
+  "ancien_1704_13": "maison toute en terre cuite ocre-orange (aucun orange)",
+  "ancien_211_387": "pièce vide : un micro-ondes sur un carton, une imprimante par terre",
+  "ancien_m1241_1740": "façade aveugle, dedans vide",
+  "ancien_m1532_m363": "murs de pierres mêlées, sol de terre en plaques, presque rien dedans",
+  "ancien_m1512_m362": "grande pièce vide, sol de sable en plaques, gravats",
+  "ancien_m1081_m824": "pièce vide : deux extincteurs par terre",
+  "ancien_m259_1721": "pièce vide : un seul distributeur",
+  "ancien_m498_1725": "pièce vide, un congélateur posé au milieu",
+  "ancien_m313_1852": "pièce vide, un tas de gravats au milieu",
+  "ancien_m1631_m853": "sol en plaques de deux couleurs, pièce vide",
+  "ancien_119_440": "cabane au sol orange vif à fleurs, baril en feu au milieu",
+  "ancien_23_m93": "hangar de tôle posé en plein désert, moitiés de lit empilées",
+  "ancien_m1459_m247": "sol intérieur plus bas que le terrain : la voiture et 22 conteneurs enterrés sous le sable à Mirage, rien d'atteignable"
+ },
+ "jumeaux": {
+  "ancien_m765_1554": "ancien_178_419",
+  "ancien_m1166_m976": "ancien_m1130_m1001"
+ }
+}

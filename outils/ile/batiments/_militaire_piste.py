@@ -125,8 +125,9 @@ def manche_a_air(v, x, y, z, vers="east"):
     v.pose(x, y + 1, z, "u:manche_a_air[facing=%s]" % vers)
 
 
-def cloture(v, pts, y=1, trous=(), haut=1, e="d:grillage_haut"):
-    """Clôture le long d'une ligne brisée (cases voisines par les côtés, jamais par un coin) ; trous : numéros de cases laissées ouvertes (de, à)."""
+def cloture(v, pts, y=1, trous=(), haut=3, e="d:grillage_haut"):
+    """Clôture d'enceinte le long d'une ligne brisée (cases voisines par les côtés, jamais par un coin) ; trous : numéros de cases laissées ouvertes (de, à).
+    Trois blocs par défaut (deux grillages et un grillage haut : 3,5, comme la prison) : jamais moins autour d'une zone militaire (29/12)."""
     cases = []
     for (ax, az), (bx, bz) in zip(pts[:-1], pts[1:]):
         n = int(max(abs(bx - ax), abs(bz - az)))

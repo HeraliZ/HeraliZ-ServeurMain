@@ -387,7 +387,8 @@ def petit_blockhaus_casemate(v, alea, o):
     for y in range(1, 7):
         v.pose(14, y, 5, "ladder[facing=west]")
     v.boite(13, 7, 4, 15, 7, 6, "polished_deepslate"); v.pose(14, 7, 5, tr("iron_trapdoor", "west", True)); v.pose(14, 6, 5, "ladder[facing=west]")
-    dune(v, h, garde=lambda x, z: z >= 14 or 9 <= x <= 11 and z <= 3)
+    # talus d'herbe : en sable jaune, il jurait sur la prairie où la casemate est posée (revue du 29/12) ; option sable=1 pour une plage
+    (dune if o.get("sable") else butte)(v, h, garde=lambda x, z: z >= 14 or 9 <= x <= 11 and z <= 3)
     # affût rouillé, caisses, lits, inscriptions
     v.pose(10, 1, 11, "polished_deepslate"); v.pose(10, 2, 11, "polished_deepslate_wall"); v.boite(10, 2, 12, 10, 2, 13, sl("polished_deepslate_slab", "top"))
     v.conteneur(6, 1, 9, "t4_etagere_militaire_penchee", "south"); v.conteneur(14, 1, 10, "t4_caisse_obus", "west"); v.conteneur(13, 1, 11, "t4_caisses_munitions", "north")

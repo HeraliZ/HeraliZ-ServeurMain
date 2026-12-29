@@ -328,7 +328,99 @@ def fiches():
             q["milieu"], q["milieux"] = ordre[0], ordre
             q["genre"] = classer.genre(q)
             _FICHES[q["id"]] = q
+        ecarter()
     return _FICHES
+
+
+ECARTES = {}                                                            # {identifiant: raison} des modèles sortis du catalogue par ecarter()
+SANS_TOIT_MAX = 36                                                      # cases d'étage à ciel ouvert : au-delà, le modèle sort (vu du ciel à Valmont le 29/12)
+CLOS_MIN = 0.5                                                          # sans porte : au moins la moitié du pourtour du couvert doit être un mur
+
+
+def _clos(ident):
+    """Part du pourtour de la plus grande salle couverte fermée par un mur (0 : un préau, un pan de mur ; 1 : une pièce close), et sa surface."""
+    v, pal = blocs(ident)
+    nb = [p.split("[")[0] for p in pal]
+    passe = ((v == 0) | np.array([p == "minecraft:air" or bool(PORTES.search(p)) or bool(MENUS.search(p)) for p in nb])[v])
+    cave = _FICHES[ident]["cave"]
+    mieux = (0, 0.0)
+    for y in range(max(1, cave), min(v.shape[0] - 2, cave + 7)):
+        sol = ~passe[y - 1] | ((v[y - 1] == 0) & (y - 1 <= cave))          # un plancher, ou le terrain sous le bâtiment
+        cv = passe[y] & (v[y] != 0) & passe[y + 1] & sol & (~passe[y + 2:]).any(0)
+        n = int(cv.sum())
+        if n <= mieux[0]:
+            continue
+        mur = ouv = 0
+        for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            bord = cv & ~_decale(cv, dz, dx, False)
+            plein = _decale(~passe[y] | ~passe[y + 1], dz, dx, False)
+            mur += int((bord & plein).sum())
+            ouv += int((bord & ~plein).sum())
+        mieux = (n, round(mur / max(1, mur + ouv), 2))
+    return mieux
+
+
+def _sans_toit(ident):
+    """Cases d'un étage (3 blocs au moins au-dessus du sol) à ciel ouvert entre des murs plus hauts : un toit qui manque, pas une cour (une cour est au sol)."""
+    v, pal = blocs(ident)
+    plein = (v > 0) & ~np.array([p in ("", "minecraft:air") or p.split("[")[0].endswith("_leaves") for p in pal])[v]
+    plein = plein[_FICHES[ident]["cave"]:]
+    H = plein.shape[0]
+    haut = np.where(plein.any(0), H - 1 - plein[::-1].argmax(0), -1)
+    creux = np.zeros(haut.shape, bool)
+    for L in range(6, int(haut.max()) + 1):
+        creux |= nd.binary_fill_holes(haut >= L) & (haut <= L - 3) & (haut >= 3)
+    return int(creux.sum())
+
+
+def _decale(a, dz, dx, bord):
+    b = np.full(a.shape, bord, bool)
+    b[max(0, -dz):a.shape[0] - max(0, dz), max(0, -dx):a.shape[1] - max(0, dx)] = a[max(0, dz):a.shape[0] - max(0, -dz), max(0, dx):a.shape[1] - max(0, -dx)]
+    return b
+
+
+def ecarter():
+    """Sort du catalogue (revue du 29/12) : les modèles de `ecartes.json` (jugés un par un sur les photos du vrai jeu, avec leur raison), les jumeaux (le même
+    bâtiment découpé deux fois sous deux noms : un seul reste), et, d'office, tout modèle sans porte dont le couvert n'est pas fermé par des murs sur la
+    moitié de son pourtour (« ni porte ni pièce close » : un pan de mur, des miettes, un préau)."""
+    d = json.loads((ICI / "ecartes.json").read_text())
+    ECARTES.clear()
+    for i, r in d["retires"].items():
+        ECARTES[i] = r
+    for i, garde in d["jumeaux"].items():
+        ECARTES[i] = "jumeau de " + garde
+    f = DOSSIER / "clos.json"
+    c = json.loads(f.read_text()) if f.exists() else {}
+    if c.get("version") != VERSION or set(c.get("clos", ())) != set(_FICHES) or any(len(q) != 3 for q in c["clos"].values()):
+        c = {"version": VERSION, "clos": {i: list(_clos(i)) + [_sans_toit(i)] for i in _FICHES}}
+        f.write_text(json.dumps(c))
+    for i, (n, part, ciel) in c["clos"].items():
+        _FICHES[i]["clos"], _FICHES[i]["sans_toit"] = part, ciel
+        if _FICHES[i]["ouvert"] and part < CLOS_MIN and i not in ECARTES:
+            ECARTES[i] = "ni porte ni pièce close (%d %% du pourtour fermé)" % round(part * 100)
+        elif ciel >= SANS_TOIT_MAX and i not in ECARTES:
+            ECARTES[i] = "toit manquant au-dessus d'un étage (%d cases à ciel ouvert)" % ciel
+    for i in ECARTES:
+        _FICHES.pop(i, None)
+    # familles : deux découpes du même bâtiment (mêmes dimensions à deux blocs près, mêmes matières) comptent pour un seul modèle quand on évite les répétitions
+    ids = sorted(_FICHES)
+    cle = {i: (sorted((_FICHES[i]["l"], _FICHES[i]["p"])), _FICHES[i]["h"], dict(_FICHES[i]["blocs"])) for i in ids}
+    norme = {i: sum(v * v for v in cle[i][2].values()) ** .5 for i in ids}
+    for i in ids:
+        _FICHES[i]["famille"] = i
+    for k, a in enumerate(ids):
+        (la, pa), ha, da = cle[a]
+        for b in ids[k + 1:]:
+            (lb, pb), hb, db = cle[b]
+            if abs(la - lb) <= 2 and abs(pa - pb) <= 2 and abs(ha - hb) <= 2 and _FICHES[b]["famille"] == b:
+                if sum(v * db.get(n, 0) for n, v in da.items()) >= 0.97 * norme[a] * norme[b]:
+                    _FICHES[b]["famille"] = _FICHES[a]["famille"]
+
+
+def famille(nom):
+    """Le modèle dont celui-ci est une copie (lui-même le plus souvent) : pour ne jamais poser deux jumeaux côte à côte."""
+    f = fiches().get(nom)
+    return f["famille"] if f else nom
 
 
 _NPZ = {}
@@ -358,6 +450,9 @@ def compter():
     for lieu in BOITES:
         refus.update(json.loads((DOSSIER / (lieu + ".json")).read_text())["refus"])
     print("laissés hors du catalogue :", ", ".join("%d %s" % (n, r) for r, n in refus.most_common()))
+    e = Counter("jumeau d'un autre modèle" if r.startswith("jumeau") else "ni porte ni pièce close" if r.startswith("ni porte") else "toit manquant au-dessus d'un étage" if r.startswith("toit manquant")
+                else "jugé sur photo (ecartes.json)" for r in ECARTES.values())
+    print("sortis ensuite (ecarter) :", ", ".join("%d %s" % (n, r) for r, n in e.most_common()))
 
 
 if __name__ == "__main__":

@@ -303,14 +303,10 @@ def desert_pompe_petrole(v, alea, o):
     v.meuble(12, 1, 2, "cuve_inox", "south") if v.libre(12, 1, 2) else None
     for x in range(2, 5):
         v.pose(x, 1, 8, "u:tuyau[axis=x]")
-    for x in range(0, 15):
-        for z in (0, 10):
-            if not (x in (6, 7) and z == 10) and alea.random() < .85:
-                v.pose(x, 1, z, "d:grillage")
-    for z in range(1, 10):
-        for x in (0, 14):
-            if alea.random() < .85:
-                v.pose(x, 1, z, "d:grillage")
+    # enceinte : trois blocs de haut, ouverte seulement au portail (29/12 : un bloc de haut et des trous tirés au sort avant)
+    for x, z in [(x, z) for x in range(0, 15) for z in (0, 10) if not (x in (6, 7) and z == 10)] + [(x, z) for z in range(1, 10) for x in (0, 14)]:
+        for k, q in enumerate(("d:grillage", "d:grillage", "d:grillage_haut")):
+            v.pose(x, 1 + k, z, q)
     v.conteneur(4, 1, 1, "t3_jerricans_essence", "south"); v.conteneur(8, 1, 9, "t2_servante", "north"); v.conteneur(12, 1, 9, "t1_fut_brule", "north")
     v.entree(6, 10)
 

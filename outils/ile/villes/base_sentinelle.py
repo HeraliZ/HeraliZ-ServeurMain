@@ -11,6 +11,8 @@ for _p in (str(ILE), str(ILE / "batiments"), str(ILE / "villes")):
         sys.path.insert(0, _p)
 import numpy as np  # noqa: E402
 
+import enceinte as ENC  # noqa: E402
+
 X0, Z0, X1, Z1 = 880, -700, 1215, -410                               # fenêtre des aménagements
 MUR = [(928, -578), (928, -642), (946, -662), (1150, -664), (1170, -644), (1170, -580)], [(1170, -566), (1170, -472), (1150, -452), (1002, -450)], [(984, -450), (946, -452), (928, -470), (928, -543)]
 GRILLE = [(910, -584), (909, -650), (936, -682), (1160, -684), (1190, -652), (1190, -588)], [(1190, -574), (1190, -462), (1160, -432), (1003, -430)], [(983, -430), (936, -432), (909, -460), (910, -538)]
@@ -106,14 +108,18 @@ def amenager(T, poses):
                     for q in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                         if al.random() < 0.5 and v.libre(a + q[0], haut(x + q[0], z + q[1]), b + q[1]):
                             v.pose(a + q[0], haut(x + q[0], z + q[1]), b + q[1], "d:gravats[taille=%s]" % ("moyen" if al.random() < 0.5 else "petit"))
-    # grillage extérieur, quelques trous
+    # grillage extérieur : ouvert seulement là où passe une voie ou un bâtiment (les trous d'un bloc tirés au sort ont été retirés le 29/12 : un trou hors
+    # portail ne doit pas être un oubli ; les brèches voulues sont celles du mur de béton, plus haut)
     for lm in GRILLE:
         l = cases(lm)
         for i, (x, z) in enumerate(l):
             a, b = x - X0, z - Z0
-            if bati[b, a] or marge[b, a] or (i * 7919 // 97) % 41 < 3:
+            if bati[b, a] or marge[b, a]:
                 continue
-            v.pose(a, haut(x, z), b, "d:grillage_haut")
+            yg = haut(x, z)                                               # enceinte : trois blocs au moins, mesurés depuis le côté haut d'une pente (enceinte.py, 29/12)
+            for k, q in enumerate(ENC.colonne(T, x, z, int(T["h"][z + 2048, x + 2048]) + 1, lambda i, j: not (X0 <= i <= X1 and Z0 <= j <= Z1) or bati[j - Z0, i - X0])):
+                if v.dedans(a, yg + k, b) and (k == 0 or v.libre(a, yg + k, b)):
+                    v.pose(a, yg + k, b, q)
             pris[b, a] = True
     # place d'armes : béton, liseré, mât sans drapeau, estrade
     zz, xx = np.mgrid[Z0:Z1 + 1, X0:X1 + 1]

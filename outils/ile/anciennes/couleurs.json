@@ -11,7 +11,9 @@
   "« sauf » : formes que la règle laisse à une règle écrite avant elle.",
   "Piège du pack du jeu : un bloc n'a pas toujours l'allure de son nom (le béton gris a des côtés en brique rouge, la terre cuite grise est une brique) : `python anciennes/couleurs.py restes`",
   "regarde toutes les faces de chaque bloc et compte ce qui reste d'orange, de bleu vif et de vert vif dehors, modèle par modèle.",
-  "« ou » : « toit » : la règle ne vaut que pour les blocs à ciel ouvert (le dessus du toit) ; les mêmes planches en plancher ou en mur ne changent pas."
+  "« ou » : « toit » : la règle ne vaut que pour les blocs à ciel ouvert (le dessus du toit) ; les mêmes planches en plancher ou en mur ne changent pas.",
+  "Revue du 29/12 (photos du vrai jeu) : les rapiéçages en brun sombre faisaient un damier sur les murs gris ou clairs. Depuis, après la table, `couleurs.unifier` donne à tout petit amas",
+  "d'une autre matière la matière du mur qui l'entoure (une seule matière par mur, damier refusé) ; contrôle chiffré : `python anciennes/couleurs.py rapiecages`."
  ],
  "regles": [
   {"nom": "toit de tôle rouillée, orange vif", "formes": true, "de": ["heraliz_decors:tole_toit_rouille"],
@@ -77,8 +79,8 @@
   {"nom": "rapiéçage de crépi saumon", "de": ["minecraft:light_gray_terracotta"],
    "vers": {"militaire": [["minecraft:magenta_terracotta"]], "industriel": [["minecraft:magenta_terracotta"]], "prison": [["minecraft:magenta_terracotta"]],
             "desert": [["heraliz_decors:enduit_sable"]], "neige": [["heraliz_decors:enduit_gris"]], "defaut": [["heraliz_decors:enduit_terre"]]}},
-  {"nom": "terre cuite bleue (violet sombre dans le jeu) et lie-de-vin", "de": ["minecraft:blue_terracotta", "minecraft:purple_terracotta"],
-   "vers": {"defaut": [["minecraft:cyan_terracotta", "minecraft:brown_terracotta"]]}},
+  {"nom": "terre cuite bleue (violet sombre dans le jeu) et lie-de-vin ; le cyan sombre essayé d'abord faisait des murs noirs (revue du 29/12) : béton gris brut", "de": ["minecraft:blue_terracotta", "minecraft:purple_terracotta"],
+   "vers": {"defaut": [["minecraft:magenta_terracotta", "minecraft:brown_terracotta"]]}},
   {"nom": "mur rouge vif", "de": ["minecraft:pink_terracotta"],
    "vers": {"defaut": [["heraliz_decors:enduit_terre"]]}},
   {"nom": "béton bleu ciel, vitres et laine de couleur vive", "de": ["minecraft:light_blue_concrete", "minecraft:green_stained_glass", "minecraft:light_blue_stained_glass", "minecraft:blue_wool"],
@@ -90,6 +92,11 @@
   {"nom": "panneau polaire orange", "de": ["heraliz_decors:panneau_polaire_orange"],
    "vers": {"defaut": [["heraliz_decors:panneau_polaire_gris"]]}},
   {"nom": "toit de planches de chêne, orangé vu du ciel", "ou": "toit", "formes": true, "de": ["minecraft:oak_planks"],
-   "vers": {"defaut": [["minecraft:spruce_planks"], ["minecraft:dark_oak_planks"]]}}
+   "vers": {"defaut": [["minecraft:spruce_planks"], ["minecraft:dark_oak_planks"]]}},
+  {"nom": "rouge vif (bandeaux d'enseigne, murs) : brun-rouge sombre (revue du 29/12)", "de": ["minecraft:red_concrete"],
+   "vers": {"desert": [["heraliz_decors:brique_crue"]], "defaut": [["minecraft:nether_wart_block"]]}},
+  {"nom": "sols criards restés de l'ancienne carte (revue du 29/12) : laine rouge vif, laine magenta (un damier noir et crème dans le pack du jeu), tapis rouge",
+   "de": ["minecraft:red_wool", "minecraft:magenta_wool", "minecraft:red_carpet"],
+   "vers": {"defaut": [["minecraft:spruce_planks", "minecraft:smooth_stone", "minecraft:gray_carpet"]]}}
  ]
 }

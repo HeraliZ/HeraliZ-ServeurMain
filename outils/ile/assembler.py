@@ -23,6 +23,9 @@ import blocs as B  # noqa: E402
 import monde as M  # noqa: E402
 import niveaux  # noqa: E402
 import butin_pieces  # noqa: E402
+import enceinte  # noqa: E402
+import epaves  # noqa: E402
+import regles  # noqa: E402
 import recycleurs  # noqa: E402
 import plan as PLAN  # noqa: E402
 import registre as R  # noqa: E402
@@ -143,7 +146,12 @@ def volume(nom, graine, quarts, opts=None):
         v = R.construire(nom, graine, **{a: b for a, b in (opts or {}).items() if a not in ("y", "recycleur")})
         if (opts or {}).get("recycleur"):
             recycleurs.poser(v)
+        if not nom.startswith("ancien_"):                                # bâtiments fabriqués : rien contre une porte, meubles dos au mur (29/12, regles.py)
+            regles.degager(v)
+            regles.adosser(v)
         butin_pieces.completer(v, k[:2] + k[3:])                         # une pièce meublée sans rien à fouiller : un de ses meubles s'ouvre
+        enceinte.volume(v, R.TOUS[nom]["genre"])                         # grillage d'enceinte : trois blocs au moins (29/12)
+        regles.soutenir(v.a, v.cave + 1)                                 # jamais de gravier ni de sable au-dessus du vide : une dalle dessous (29/12)
         _VOL[k] = v.tourne(quarts) if quarts % 4 else v
         if len(_VOL) > 60:
             _VOL.pop(next(iter(_VOL)))
@@ -289,8 +297,10 @@ def preparer():
         import couronnes
         cour = couronnes.Releve(T, extra, module(ICI / "terrain/vegetation.py", "ile_vegetation"))
     GREFFE.recentrer()                                                # le plan suit les villes reprises : lieu de chaque pose, niveaux du butin, puis jeu.py
+    petites = []                                                      # petites épaves d'une case écrites par les bâtiments (29/12 : epaves.py)
     for i_, p in enumerate(poses):
         v = volume(p["nom"], p["graine"], p["quarts"], p["opts"])
+        petites += [(a + p["x"], b + p["y"], c + p["z"]) for a, b, c in epaves.chercher(v.a, v.cave)]
         if cour:
             cour.voir(i_, p, v)
         pj.append({"nom": p["nom"], "x": p["x"], "y": p["y"], "z": p["z"], "quarts": p["quarts"], "zone": zone_de(p["x"] + p["l"] // 2, p["z"] + p["p"] // 2), "ville": p["ville"], "genre": p["genre"],
@@ -303,7 +313,13 @@ def preparer():
     montee = [] if LEGER else niveaux.monter(pj, T)                      # quelques meubles passent de T2 à T3 et de T3 à T4 (surprises des petits lieux comprises)
     (SORTIES / "poses.json").write_text(json.dumps(pj, ensure_ascii=False))
     cour = cour.finir(poses, zone, extra) if cour else np.zeros((0, 4), np.int64)
-    d = {"poses": poses, "extra": extra, "couronnes": cour, "greffes": greffes, "noms": list(B.NOMS), "montee": montee}
+    d = {"poses": poses, "extra": extra, "couronnes": cour, "greffes": greffes, "montee": montee}
+    if len(extra):
+        petites += [tuple(int(k) for k in q[:3]) for q in extra[epaves.tables()[0][extra[:, 3]]]]
+    d["epaves"], bilan = epaves.remplacer(dict(d, T=T), zone, petites)   # plus aucune épave d'une case : la voiture accidentée pleine taille si elle a sa place, sinon rien
+    print("épaves : %d petites, %d remplacées par une épave pleine taille (%d tournées, %d descendues), %d retirées faute de place%s" % (
+        bilan["petites"], bilan["remplacees"], bilan["tournees"], bilan["descendues"], len(bilan["retirees"]), "".join(" (%d, %d, %d)" % q for q in bilan["retirees"][:40])), flush=True)
+    d["noms"] = list(B.NOMS)
     if LEGER:                                                         # essai d'une ville : seulement les cases changées du terrain (3 Mo au lieu de 170)
         base = lire_terrain()
         d["cases"] = {k: (lambda q: (q.astype(np.uint32), np.ravel(T[k])[q]))(np.flatnonzero(T[k] != base[k])) for k in base}
@@ -500,6 +516,7 @@ def zone(P, x0, z0, L, D, vegetation=True, anciens=None):
         if m.any():
             anciens.append(m)
     points(P.get("couronnes", ()))                                   # en dernier : cases de couronne qui manquaient (24/12)
+    points(P.get("epaves", ()))                                      # épaves pleine taille à la place des épaves d'une case (29/12)
     niveaux.poser(A, x0, z0, P.get("montee", ()))
     return A, be
 
@@ -604,6 +621,13 @@ def ecrire(P, rx, rz):
     anc = []
     A, be = zone(P, rx * 512 - 1, rz * 512 - 1, 514, 514, anciens=anc)
     B.raccorder(A, rx * 512 - 1, rz * 512 - 1)
+    regles.soutenir(A, 1)                                            # gravier ou sable au-dessus du vide (terrain, aménagements) : une dalle dessous
+    nl, npan = regles.dehors(A)                                      # lampadaire coupé, panneau au milieu de la chaussée : retirés
+    if nl or npan:
+        print("r.%d.%d : %d lampadaire(s) incomplet(s) et %d panneau(x) dans la chaussée retirés" % (rx, rz, nl, npan), flush=True)
+    n = epaves.garde(A)
+    if n:
+        print("ÉPAVES D'UNE CASE r.%d.%d : %d retirées à l'écriture (le plan aurait dû les remplacer)" % (rx, rz, n), flush=True)
     q = finitions(A)
     if any(q):
         print("FINITIONS r.%d.%d : %d lianes ou mousses sans support retirées, %d lumières dans l'eau remplies" % (rx, rz, *q), flush=True)
@@ -659,6 +683,8 @@ def charger_plan():
         _PLAN["extra"] = e
         if len(_PLAN.get("couronnes", ())):
             _PLAN["couronnes"][:, 3] = num[_PLAN["couronnes"][:, 3]]
+    if noms and len(_PLAN.get("epaves", ())):
+        _PLAN["epaves"][:, 3] = num[_PLAN["epaves"][:, 3]]
     return _PLAN
 
 

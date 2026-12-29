@@ -102,6 +102,6 @@ def amenager(T, poses):
                        (628, 516, "l:t5_caisse_pieces_blinde", "s"), (640, 548, "touret_cable", "s"), (600, 528, "l:t4_sac_a_dos", "e"), (632, 598, "=d:barrage_routier", "s"), (624, 606, "=u:panneau_radiation" if False else "=d:panneau_danger", "s"), (690, 592, "=d:tas_fer[taille=grand]", "s"),
                        (634, 580, "l:t1_poubelle_metal", "s"), (620, 612, "l:vehicules_pick_up", "s"), (662, 520, "l:t3_sac_carabine", "o"), (580, 566, "l:t4_bobine_cable", "s")):
         d.pres(x, z, t, f, 5, pente=1)
-    d.cloture([(566, 552), (562, 530), (570, 506), (590, 492), (618, 487), (650, 489), (674, 500), (686, 520), (687, 545)], trous=[(562, 530, 4), (650, 489, 3)], haut=None, casse=.18)
+    d.cloture([(566, 552), (562, 530), (570, 506), (590, 492), (618, 487), (650, 489), (674, 500), (686, 520), (687, 545)], trous=[(562, 530, 4), (650, 489, 3)], casse=.18)
     d.lampadaires([(631, 612), (634, 594), (656, 577)], 20, 6, 5, .4)
     return d.rendre()
