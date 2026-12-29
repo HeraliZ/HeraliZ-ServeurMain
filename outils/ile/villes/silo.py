@@ -1,5 +1,5 @@
-"""Site de missiles, sur le plateau au bord de la falaise : un puits ouvert, son bâtiment d'entrée, le hall d'assemblage, le parc à ergols, une enceinte grillagée ; tout le reste est dessous.
-Quatre façons d'entrer sous terre : bâtiment d'entrée, escalier du puits, sortie de secours, galerie de vidange qui débouche au pied de la falaise nord, au ras de la mer.
+"""Site de missiles, sur le plateau au-dessus de la mer (depuis le 29/12, la côte y monte en pente douce : terrain/cotes.py) : un puits ouvert, son bâtiment d'entrée, le hall d'assemblage, le parc à ergols, une enceinte grillagée ; tout le reste est dessous.
+Quatre façons d'entrer sous terre : bâtiment d'entrée, escalier du puits, sortie de secours, galerie de vidange qui débouche au pied de la butte nord, au ras de la mer.
   python villes/silo.py       dessine le plan : planches/militaire/plan_silo.jpg"""
 import sys
 from pathlib import Path
@@ -36,17 +36,14 @@ VUES = [["arrivee", -1396, "+1.7", -776, 180, 0], ["site_de_haut", -1428, "+24",
 
 
 def amenager(T, poses):
-    import _militaire_falaise as FA
     from _militaire_lieu import Lieu
-    # la côte : gradins et corniches à la place de la paroi droite du plateau ; une crique reste ouverte devant la galerie de vidange
-    FA.gradins(T, (-1530, -1090, -1270, -985), creux=[(-1406, 11, 12)], graine=12)
-    roche = FA.surplomb(T, -1419, -1393, -1075, 74, graine=12)
+    # la côte n'est plus une falaise (terrain/cotes.py) : ni gradins ni corniche de roche ; la bouche de la galerie de vidange garde une petite butte
     L = Lieu(T, poses, "silo", (X0, Z0, X1, Z1), 31)
     L.pelouse((-1450, -1058, -1342, -916))                           # la boîte du puits couvre tout le plateau : l'herbe y repousse
     L.sentier([(-1417, -926), (-1424, -938), (-1425, -954), (-1424, -972), (-1427, -990), (-1420, -1006), (-1416, -1022), (-1411, -1038)])
     L.sentier([(-1377, -904), (-1373, -922), (-1366, -938), (-1346, -954), (-1343, -976), (-1350, -996), (-1366, -1012), (-1384, -1020), (-1416, -1024)])
     zz, xx = np.mgrid[Z0:Z1 + 1, X0:X1 + 1]
-    for l in ENCEINTE:                                               # clôture : portail au sud, deux trous (ouest, nord-est), ouverte sur la falaise au nord
+    for l in ENCEINTE:                                               # clôture : portail au sud, deux trous (ouest, nord-est), ouverte sur la mer au nord
         L.cloture(l, trous=[(-1484, -885, 4), (-1318, -1000, 5), (-1360, -803, 0)])
     # devant l'entrée : aire de retournement
     aire = (np.hypot((xx + 1400) * 0.9, zz + 911) < 15)
@@ -65,7 +62,7 @@ def amenager(T, poses):
     L.cratere(-1352, -960, 3)
     L.cratere(-1378, -1016, 3)
     pts, loot = L.finir()
-    return np.concatenate([np.asarray(pts, np.int64).reshape(-1, 4), roche]), loot
+    return np.asarray(pts, np.int64).reshape(-1, 4), loot
 
 
 def dessiner():

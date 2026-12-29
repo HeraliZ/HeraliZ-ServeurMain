@@ -122,8 +122,23 @@ Cuvettes comblées (28/12, 16 h) : en comparant les photos du jeu au terrain, de
 57 blocs au nord de l'observatoire, descendue sous le niveau de la mer, une cuvette de 36 blocs à l'ouest, une presqu'île enfoncée de 16 blocs dans le lac du Pic derrière une
 digue de deux blocs, des rivières perchées sur une levée). `terrain/cuvettes.py` les a comblés jusqu'à leur niveau de débordement, avec un léger bombé : il ne fait que monter,
 ne touche ni l'eau ni ce qui est bâti, et peut être relancé. Après toute retouche du relief, chercher ces cuvettes fermées (le terrain d'origine n'en avait aucune de plus de
-6 blocs). Restent, connues : une falaise de bord de mer sous les éoliennes du nord (vers 585, -1010, une trentaine de blocs) et sous la base du Silo (vers -1390, -1040) : le
-plateau bâti y arrive jusqu'au rivage, il faudrait descendre ces deux lieux comme le Bunker du Pic.
+6 blocs).
+Côtes adoucies (29/12) : il restait deux falaises de bord de mer, là où un plateau bâti arrivait jusqu'au rivage : sous les éoliennes du nord (33 blocs d'un coup) et sous
+la base du Silo (26 blocs). `terrain/cotes.py` les a fondues (lire son en-tête ; `python terrain/coffre.py sortir ; python terrain/cotes.py [essai=dossier] ; python
+terrain/coffre.py ranger`) : il ne fait que baisser, ne touche pas à l'eau, ne laisse aucune cuvette, et peut être relancé (la deuxième fois, rien ne bouge de plus d'un
+quart de bloc).
+- Éoliennes : tout le plateau descend de quinze blocs avec ce qu'il porte (y 95 -> 80 ; planchers des mâts, vues et hauteur de la zone recopiés dans
+  `villes/ferme_vent.py` et `plan.py` : `python terrain/cotes.py hauteurs`), le poste d'observation enterré du sud-ouest aussi (y 89 -> 80, `villes/petits_lieux.py`).
+- Silo : le puits ne peut pas descendre (son fond et la bouche de sa galerie de vidange sont au niveau de la mer) : le plateau reste à y 91, seule la côte descend. La bouche
+  de la galerie garde une petite butte de 8 blocs, sinon sa voûte de béton sortirait de terre. Les gradins et la corniche de roche de `villes/silo.py` sont retirés.
+- Partout dans ces deux zones : on sort de l'eau à pied (berge de moins d'un bloc), puis le sol monte à 0,42 bloc par bloc au plus jusqu'au replat. Plus grande marche au
+  bord de la mer : 32,8 -> 8,5 blocs aux éoliennes (la rive d'une rivière qui tombe dans la mer, l'eau ne bouge pas) et 26,0 -> 9,6 au Silo (la butte de la galerie).
+- Au bord de chaque zone, sur 56 blocs, la côte voisine se raccorde sans mur : il y reste donc ce que la côte d'à côté a de raide (au sud-ouest du Silo, une dizaine de
+  blocs, là où commence la falaise de la grotte marine, qui n'a pas bougé).
+- Reste ailleurs sur l'île (`python terrain/cotes.py mesurer`) : 45 endroits où le sol dépasse de plus de 10 blocs l'eau du niveau de la mer qu'il touche, hors bâti. Les
+  pires : 29,6 blocs vers (-816, -1648), 27,1 vers (160, -1464), 22,9 vers (-552, -1796), 20,4 vers (584, -1244), 20,0 vers (-1582, -637). Ce sont surtout des bras d'eau
+  étroits bordés d'un bourrelet plus haut que le terrain derrière lui. Pour en reprendre un : une zone de plus dans `ZONES` de `terrain/cotes.py`, puis le plan complet.
+Images : `maquettes/relief_28dec/cotes_avant_apres.jpg` ; vrai jeu : `outils/capture/scripts/ci_cotes.json` (écrit par `python terrain/cotes.py photos`).
 Image : `maquettes/relief_28dec/mini_collines_coupes.jpg`.
 
 ## Bâtiments de l'ancienne carte, un par un (28/12, 22 h ; par défaut depuis le 29/12)
@@ -144,6 +159,9 @@ villes du 28/12 ; rien d'autre à refaire).
   ni vert, plus de crépi saumon ni ocre, plus de brique rouge orangé. Seulement des blocs qui existent déjà et de la même forme. **Piège** : dans le pack du jeu, un bloc
   n'a pas l'allure de son nom (le béton gris a les côtés en brique rouge : c'était lui, les « rapiéçages orange dans les murs gris ») : `python anciennes/couleurs.py
   restes` regarde toutes les faces et compte ce qui reste de vif dehors (29/12 : 12 murets de brique sur 387 modèles ; bandes d'enseigne rouges laissées, 597 blocs).
+  Vu dans le vrai jeu le 29/12, puis corrigé : le soubassement brun-rouge sous la tôle grise d'un hangar repris (« orange et gris ») devient gris dans les zones militaires et
+  industrielles (règle des rapiéçages, milieux `militaire` et `industriel`), et les murs de jardin de nos rues (`mur_brique`, `pilier_brique` de `villes/_urbain.py`), qui
+  étaient en terre cuite grise, une brique rouge orangé dans le pack, passent au brun sombre des murs de brique repris.
   Toujours regarder une planche après un changement (`anciennes/planches.py couleurs sortie.jpg ident…`).
 - **Pose dans les villes et hameaux** (`villes/_anciens.py`, branché dans `villes/_urbain.py`) : le plan d'une ville choisit dans le catalogue, avec les vraies emprises,
   un ancien bâtiment du genre voulu et du milieu du lieu, porte vers la rue ; jamais deux fois le même à la suite. Règles (`convient`, `GENRES`) : ni militaire ni prison

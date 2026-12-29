@@ -66,6 +66,8 @@
    "vers": {"ville": [["minecraft:brown_terracotta", "minecraft:brown_terracotta"], ["minecraft:nether_wart_block", "minecraft:nether_wart_block"]],
             "village": [["minecraft:brown_concrete", "minecraft:brown_concrete"], ["minecraft:brown_terracotta", "minecraft:brown_terracotta"]],
             "neige": [["minecraft:magenta_terracotta", "minecraft:magenta_terracotta"]],
+            "militaire": [["minecraft:magenta_terracotta", "minecraft:magenta_terracotta"]],
+            "industriel": [["minecraft:magenta_terracotta", "minecraft:magenta_terracotta"]],
             "desert": [["heraliz_decors:brique_crue", "heraliz_decors:brique_crue"]],
             "defaut": [["minecraft:brown_terracotta", "minecraft:brown_terracotta"]]}},
   {"nom": "argile orangée", "de": ["minecraft:packed_mud", "minecraft:raw_copper_block"],

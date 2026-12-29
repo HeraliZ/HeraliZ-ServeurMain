@@ -49,7 +49,7 @@ LIEUX = [
  dict(id="carriere", nom="Carrière", x=640, z=560, r=70, y=80, genre="industrie"),
  dict(id="chateau", nom="Ruines du château", x=-1130, z=1230, r=40, y=102, genre="ruine"),
  dict(id="camping", nom="Camping du lac", x=-60, z=930, r=60, y=70, genre="loisir"),
- dict(id="ferme_vent", nom="Éoliennes", x=700, z=-1000, r=90, y=95, genre="ouvrage"),
+ dict(id="ferme_vent", nom="Éoliennes", x=700, z=-1000, r=90, y=80, genre="ouvrage"),
  dict(id="casse", nom="Casse auto", x=330, z=900, r=45, y=72, genre="industrie"),
  dict(id="oasis_sud", nom="Petite oasis", x=1050, z=640, r=40, y=68, genre="desert"),
  dict(id="epave_avion", nom="Avion écrasé", x=-1650, z=60, r=40, y=80, genre="ruine"),

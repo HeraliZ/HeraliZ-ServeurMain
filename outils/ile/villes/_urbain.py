@@ -662,8 +662,8 @@ def pile_cloture(nom, h):
         return ["d:grillage", "d:grillage_haut"]
     if nom == "mur_haut":
         return ["stone_bricks", "stone_bricks" if h > .25 else "cracked_stone_bricks", "stone_brick_slab"]
-    if nom == "mur_brique":
-        return ["gray_terracotta", "gray_terracotta", "stone_brick_slab"]
+    if nom == "mur_brique":                                           # brun sombre, comme les murs de brique des bâtiments repris : la terre cuite grise du pack est une brique rouge orangé (29/12)
+        return ["brown_terracotta", "brown_terracotta", "stone_brick_slab"]
     if nom == "mur_enduit":
         return ["stone_bricks", "white_concrete", "stone_brick_slab"]
     if nom == "pilier":                                               # à côté d'un muret d'un bloc : à peine plus haut que lui
@@ -671,7 +671,7 @@ def pile_cloture(nom, h):
     if nom == "pilier_haut":                                          # à côté d'une grille ou d'un mur de deux blocs
         return ["stone_bricks", "stone_bricks", "stone_brick_slab"]
     if nom == "pilier_brique":
-        return ["gray_terracotta", "gray_terracotta", "stone_brick_slab"]
+        return ["brown_terracotta", "brown_terracotta", "stone_brick_slab"]
     if nom == "barbele":
         return ["spruce_fence"]
     if nom == "garde_corps":

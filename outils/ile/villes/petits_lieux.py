@@ -276,7 +276,7 @@ POSES = [
     ['poste_crash_helico', 7, -55, -49, 0],
     ['poste_crash_helico', 1, -17, 1231, 0],
     ['poste_observation_enterre', 7, 69, 943, 3, {'y': 83}],
-    ['poste_observation_enterre', 15, 559, -863, 1, {'y': 89}],
+    ['poste_observation_enterre', 15, 559, -863, 1, {'y': 80}],
     ['poste_observation_enterre', 9, -895, -135, 1, {'y': 87}],
     ['poste_observation_enterre', 17, -793, 1481, 0, {'y': 85}],
     ['poste_tour_guet', 7, -289, 63, 2],
