@@ -10,6 +10,7 @@ Le propriétaire : « autour des zones militaires, les grillages, il faut au moi
 Les clôtures basses des jardins de ville (`villes/_urbain.py`, `pile_cloture`) et celles des maisons ne passent pas par ici : elles ne changent pas.
 """
 import math
+import re
 
 import numpy as np
 
@@ -72,11 +73,17 @@ def volume(v, genre=""):
         n += 1
     return n
 
+# blocs de Minecraft qui ne sont pas du sol (mobilier, clôtures, vitres…) : jamais comptés comme un talus au pied d'une enceinte
+_PAS_SOL = re.compile(r"fence|wall|door|pane|bars|chain|lantern|ladder|sign|carpet|button|lever|torch|banner|bed$|chest|barrel|anvil|cauldron|hopper|pot$|head|skull|rail|leaves|log$|_wood$"
+                      r"|glass|scaffolding|campfire|composter|bell$|candle|lectern|grindstone|stonecutter|table$|furnace|smoker|bookshelf")
+
 
 def rehausser(A):
     """Dernier filet, sur les blocs assemblés A[y, z, x] (à l'écriture d'une région, et dans le contrôle `revue/grillages.py`) : une colonne d'enceinte à ciel
-    ouvert (deux blocs ou plus, coiffée d'un grillage haut) qui dépasse de moins de trois blocs le sol voisin le plus haut est montée d'autant. Même mesure
-    que le contrôle. C'est le cas au bord d'un talus de route ou d'un remblai posé après la clôture (29/12 au soir). Rend le nombre de colonnes montées."""
+    ouvert (deux blocs ou plus, coiffée d'un grillage haut) qui dépasse de moins de trois blocs le sol voisin le plus haut est montée d'autant (deux blocs au
+    plus). C'est le cas au bord d'un talus de route, d'un trottoir ou d'un remblai posé après la clôture (29/12 au soir). Le « sol » voisin est du vrai sol :
+    un bloc plein ou une couche de rue, qui continue une case plus loin ; jamais un objet posé (bac, vélo, caisse), un muret d'une case ni un mur.
+    Rend le nombre de colonnes montées."""
     n = len(B.NOMS)
     bases = [q.partition("[")[0] for q in B.NOMS]
     g = np.array([b in _NOMS for b in bases])
@@ -84,9 +91,11 @@ def rehausser(A):
     if not tete[np.unique(A)].any():
         return 0
     dur = np.array([i > 1 and B.DEFS.get(bases[i], {}).get("dur", True) and not bases[i].startswith("heraliz_decors:arbre_") and "leaves" not in bases[i] for i in range(n)])
+    couche = np.array([b.startswith("heraliz_decors:couche_") for b in bases])
+    sol = np.array([bool(dur[i]) and (bool(couche[i]) or (B.DEFS[bases[i]].get("plein", False) if bases[i] in B.DEFS else not _PAS_SOL.search(bases[i]))) for i in range(n)])
     frac = np.ones(n)
     for i in range(n):
-        if bases[i].startswith("heraliz_decors:couche_") and "niveau=" in B.NOMS[i]:
+        if couche[i] and "niveau=" in B.NOMS[i]:
             frac[i] = int(B.decouper(B.NOMS[i])[1]["niveau"]) / 8
     T = tete[A]
     faits = 0
@@ -108,13 +117,19 @@ def rehausser(A):
             if g[c2].any():
                 continue
             d = np.flatnonzero(dur[c2])
-            if len(d) and d[-1] <= yt:
-                h = int(d[-1]) + float(frac[c2[d[-1]]])
-                pied = h if pied is None else max(pied, h)
+            if not len(d) or d[-1] > yt or not sol[c2[d[-1]]]:
+                continue
+            z3, x3 = z + 2 * dz, x + 2 * dx                          # le sol continue une case plus loin (talus, trottoir), sinon c'est un muret
+            if 0 <= z3 < A.shape[1] and 0 <= x3 < A.shape[2]:
+                d3 = np.flatnonzero(dur[A[:, z3, x3]])
+                if not len(d3) or d3[-1] < d[-1] - (1 if couche[c2[d[-1]]] else 0):
+                    continue
+            h = int(d[-1]) + float(frac[c2[d[-1]]])
+            pied = h if pied is None else max(pied, h)
         if pied is None:
             continue
         manque = math.ceil(3.0 - (yt + 1.475 - pied) - 1e-6)
-        if manque <= 0 or yt + manque >= A.shape[0] or (A[yt + 1:yt + manque + 1, z, x] > 1).any():
+        if not 0 < manque <= 2 or yt + manque >= A.shape[0] or (A[yt + 1:yt + manque + 1, z, x] > 1).any():
             continue
         A[yt + manque, z, x] = A[yt, z, x]
         A[yt:yt + manque, z, x] = A[yt - 1, z, x]
