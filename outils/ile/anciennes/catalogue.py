@@ -26,7 +26,7 @@ ILE = ICI.parent
 sys.path[:0] = [str(ILE), str(ICI)]
 import lire  # noqa: E402
 
-VERSION = 4                                                            # à augmenter quand la découpe change : le cache se refait
+VERSION = 5                                                            # à augmenter quand la découpe change : le cache se refait
 DOSSIER = lire.CACHE / "catalogue"
 BOITES = json.loads((ICI / "boites.json").read_text())
 MILIEUX = {"ville": ("tcherno", "port", "valmont", "belcourt", "marbois", "clairval", "vertigny"), "desert": ("mirage",), "neige": ("arctique",),
@@ -45,6 +45,35 @@ def _debut_des_suites(m):
     o = m.copy()
     o[1:] &= ~m[:-1]
     return o
+
+
+def _toit(v, cave, nb, u):
+    """Ce que l'on voit du ciel. v[y, z, x] : 0 rien, 1 air, sinon bloc (u : numéros, nb : noms sans état).
+    trous : cases à ciel ouvert au milieu du toit (un creux d'au moins 3 blocs enfermé de tous côtés, de moins de 36 cases) ; cour : les mêmes en grand (cour fermée,
+    puits de lumière) ; toit_pente : part des cases bâties coiffées d'un escalier ou d'une dalle (toit en pente) ; toit_objets : meubles et objets posés sur le toit."""
+    plein = v[cave:] > 1
+    H = plein.shape[0]
+    haut = np.where(plein.any(0), H - 1 - plein[::-1].argmax(0), -1)
+    bati = haut >= 3
+    creux = np.zeros(haut.shape, bool)
+    for L in range(3, int(haut.max()) + 1):
+        m = haut >= L
+        creux |= nd.binary_fill_holes(m) & (haut <= L - 3)
+    lab, n = nd.label(creux)
+    t = np.bincount(lab.ravel(), minlength=n + 1)
+    petits = int(sum(q for q in t[1:] if q < 36))
+    dessus = v[cave:][np.clip(haut, 0, H - 1), np.arange(haut.shape[0])[:, None], np.arange(haut.shape[1])[None, :]]
+    forme = np.zeros(int(v.max()) + 1, np.uint8)
+    for q in u.tolist():
+        if q > 1:
+            n_ = nb[q - 1]
+            forme[q] = 1 if n_.endswith(("_stairs", "_escalier", "_slab", "_dalle")) else 2 if n_.startswith(("heraliz_loot:", "cfm:")) or (n_.startswith("heraliz_decors:") and not _MATIERE.search(n_)) else 0
+    f_ = forme[dessus]
+    nb_ = max(1, int(bati.sum()))
+    return {"trous": petits, "cour": int(t[1:].sum()) - petits, "toit_pente": round(float((bati & (f_ == 1)).sum()) / nb_, 2), "toit_objets": int((bati & (f_ == 2)).sum())}
+
+
+_MATIERE = re.compile(r"tuile|tole|bardeau|enduit|beton|brique|pierre|bardage|lambris|dallage|carreaux|mur_|panneau|bache|couche_|poutre|pise|sable|gravier|carrelage|parquet|plancher|toit|ardoise|chaume|zinc")
 
 
 def decouper(lieu):
@@ -235,11 +264,14 @@ def decouper(lieu):
         loot = [(n_[13:], t) for n_, t in cnt.items() if n_.startswith("heraliz_loot:") and not n_.endswith(":partie")]
         gx, gz = x0 + c[1].start + xa, z0 + c[0].start + za
         sols = Counter(nb[w[np.clip(bs - bas, 0, H - 1), np.arange(B.shape[0])[:, None], np.arange(B.shape[1])[None, :]][tour]].tolist())
+        toit = _toit(v, cave, nb, u)
         f = {"id": "ancien_%s_%s" % (("m%d" % -(gx + (xb - xa) // 2)) if gx + (xb - xa) // 2 < 0 else gx + (xb - xa) // 2, ("m%d" % -(gz + (zb - za) // 2)) if gz + (zb - za) // 2 < 0 else gz + (zb - za) // 2),
              "lieu": lieu, "x": int(gx), "y": int(y0), "z": int(gz), "l": int(xb - xa), "p": int(zb - za), "h": int(v.shape[0] - cave), "cave": int(cave),
              "aire": aire, "couvert": int(couvert.sum()), "entrees": [{k_: e[k_] for k_ in ("p", "face", "rue")} for e in ent[:6]], "ouvert": ouverte,
              "portes": sorted({nb[w[e["p"][1] + y0 - bas, e["p"][2] + za, e["p"][0] + xa]] for e in ent if not ouverte}),
-             "loot": sorted(loot), "blocs": cnt.most_common(40), "autour": sols.most_common(3), "etages": max(1, len(planchers))}
+             "loot": sorted(loot), "blocs": cnt.most_common(40), "autour": sols.most_common(3), "etages": max(1, len(planchers)), **toit,
+             "grilles": int(sum(t for n_, t in cnt.items() if "iron_bars" in n_ or "barreau" in n_ or "grillage" in n_)),
+             "feuilles": int(sum(t for n_, t in cnt.items() if n_.endswith("_leaves")))}
         cle = (tuple(sorted((f["l"], f["p"]))), f["h"], f["cave"], aire, tuple(sorted(cnt.items())))
         if cle in vus:
             vus[cle]["copies"] += 1

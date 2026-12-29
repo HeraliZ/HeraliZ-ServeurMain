@@ -126,32 +126,45 @@ ne touche ni l'eau ni ce qui est bâti, et peut être relancé. Après toute ret
 plateau bâti y arrive jusqu'au rivage, il faudrait descendre ces deux lieux comme le Bunker du Pic.
 Image : `maquettes/relief_28dec/mini_collines_coupes.jpg`.
 
-## Bâtiments de l'ancienne carte, un par un (28/12, 22 h : à l'essai)
+## Bâtiments de l'ancienne carte, un par un (28/12, 22 h ; par défaut depuis le 29/12)
 
 Après avoir vu les villes reprises dans le vrai jeu, le propriétaire a changé de cap : « je veux pas les villes en entier, je veux vraiment juste les bâtiments, et après
 on met nos routes et tout, parce que la structure générale des anciennes villes était horrible », et « il faudrait revoir aussi les couleurs : un bâtiment orange et gris,
-ça me fait serrer le poing ». La pose d'une ville entière (section suivante) est donc **éteinte par défaut** ; le plan par défaut est celui de la nouvelle île (nos rues,
-nos parcelles, nos lieux de jeu). Les anciens bâtiments, eux, se posent un par un sur ces rues, recolorés : **à l'essai sur Clairval et Valdorée seulement**, pas encore
-généralisé (images : `maquettes/batiments_anciens_28dec/`).
+ça me fait serrer le poing ». La pose d'une ville entière (section suivante) est **éteinte** ; nos rues, nos parcelles et nos lieux de jeu restent, et **les bâtiments des
+villes, des hameaux et des zones viennent de l'ancienne carte, posés un par un et recolorés** (planches : `maquettes/batiments_anciens_28dec/`). Il faut donc l'ancienne
+carte (`cache/ancienne/`, Release `carte-loot`) pour fabriquer l'île.
 
-- **Catalogue** (`anciennes/catalogue.py extraire`, puis `compter`) : chaque bloc couvert entier de l'ancienne carte (murs, toit, dedans, meubles à fouiller), sans son
-  terrain, sa rue ni son jardin ; une marche ou un auvent d'entrée suivent. Refusés et comptés : trop petit, trop grand, coupé par le bord, sans entrée, rien de couvert.
-  Chaque fiche dit l'emprise, la porte d'entrée (côté rue), le genre et le milieu d'origine (`anciennes/classer.py`). Les copies d'un même modèle ne comptent qu'une fois.
-- **Couleurs** (`anciennes/couleurs.json`, lu par `couleurs.py` : `verifier`, `compter`) : table de remplacement de blocs par milieu (ville, village, militaire,
-  industriel, désert, neige, prison). Plus de toit orange, bleu ni vert, plus de crépi saumon ni ocre. Seulement des blocs qui existent déjà et de la même forme
-  (escalier pour escalier, dalle pour dalle) ; `"ou": "toit"` ne touche que les blocs à ciel ouvert. Les couleurs vraies sont celles du pack du jeu, pas celles de
-  Minecraft (`purple_concrete` y est un crépi saumon) : toujours regarder une planche (`anciennes/planches.py couleurs sortie.jpg ident…`).
-- **Reprise** (`anciennes/reprise.py`, `batiments/anciens.py`) : avec `HZ_ANCIENS=1`, chaque modèle du catalogue entre au registre sous le nom `ancien_<x>_<z>`, porte
-  d'entrée au sud. Sans cette variable, rien ne change au plan.
-- **Pose** (`villes/_anciens.py`, branché dans `villes/_urbain.py` : `poser`, `sur`, `remplir`, `sauver`) : avec `HZ_ANCIENS=1`, le plan d'une ville choisit dans le
-  catalogue, avec les vraies emprises, un ancien bâtiment du bon genre et du milieu du lieu (`LIEUX`), porte vers la rue ; jamais deux fois le même à la suite. Restent
-  fabriqués les lieux de jeu (salle à carte, marché, fontaine, moulin, scènes : `GARDES`). Une parcelle où rien ne tient reste vide et se compte (`anciens` du fichier de
-  la ville). Plus d'appentis ni de garage fabriqué à côté d'un ancien bâtiment. Devant chaque porte d'entrée : un couloir vidé de tout objet (`degager_portes`), un ancien
-  bâtiment jamais en contrebas du sol de sa porte (`_ouest.hauteurs`), une vraie marche dès qu'il faudrait sauter.
-- **Essayer un lieu** sans toucher aux fichiers des villes (`cache/essai_anciens/`, par `HZ_VILLES`) : `python anciennes/essai_ville.py <lieu> dessiner`, puis
-  `<lieu> anciens plan`, `<lieu> anciens portes` (porte dégagée et de plain-pied : 0 « à revoir » attendu), `<lieu> anciens entrees`, `<lieu> anciens|fabriques carte
-  x0 z0 x1 z1 sortie.jpg` et `… vue x z rayon sortie.jpg --oeil "x,+1.7,z,lacet,tangage;…"`. Planches côte à côte : `python anciennes/planche_essai.py`.
-- **Pas encore fait** : généraliser aux autres villes et hameaux (chaque `villes/*.py` à redessiner avec `HZ_ANCIENS=1`), puis `ile.yml` ; le désert a peu de modèles.
+**Revenir aux bâtiments fabriqués** : `HZ_ANCIENS=0 HZ_VILLES=villes/fabriques` devant `assembler.py`, `jeu.py` et les suivants (`villes/fabriques/` garde les plans des
+villes du 28/12 ; rien d'autre à refaire).
+
+- **Catalogue** (`anciennes/catalogue.py extraire`, puis `compter` ; refait tout seul s'il manque) : chaque bloc couvert entier de l'ancienne carte (murs, toit, dedans,
+  meubles à fouiller), sans son terrain, sa rue ni son jardin. Chaque fiche dit l'emprise, la porte d'entrée, le genre et le milieu d'origine (`classer.py`), et ce que
+  l'on voit du ciel : `trous` (cases à ciel ouvert au milieu du toit : le modèle n'est jamais posé), `cour` (grande cour fermée), `toit_pente`, `toit_objets`, `grilles`.
+- **Couleurs** (`anciennes/couleurs.json`, lu par `couleurs.py` : `verifier`, `compter`, `restes`) : table de remplacement de blocs par milieu. Plus de toit orange, bleu
+  ni vert, plus de crépi saumon ni ocre, plus de brique rouge orangé. Seulement des blocs qui existent déjà et de la même forme. **Piège** : dans le pack du jeu, un bloc
+  n'a pas l'allure de son nom (le béton gris a les côtés en brique rouge : c'était lui, les « rapiéçages orange dans les murs gris ») : `python anciennes/couleurs.py
+  restes` regarde toutes les faces et compte ce qui reste de vif dehors (29/12 : 12 murets de brique sur 387 modèles ; bandes d'enseigne rouges laissées, 597 blocs).
+  Toujours regarder une planche après un changement (`anciennes/planches.py couleurs sortie.jpg ident…`).
+- **Pose dans les villes et hameaux** (`villes/_anciens.py`, branché dans `villes/_urbain.py`) : le plan d'une ville choisit dans le catalogue, avec les vraies emprises,
+  un ancien bâtiment du genre voulu et du milieu du lieu, porte vers la rue ; jamais deux fois le même à la suite. Règles (`convient`, `GENRES`) : ni militaire ni prison
+  hors de leurs zones, pas d'industrie dans une rue d'habitation ; village et hameau : seulement maisons, fermes, granges et petits commerces à toit en pente, sans
+  fenêtres grillagées ; désert : ses modèles, plus les bâtiments à toit plat des villes, fondus dans le sable par la table. Restent fabriqués : salles à carte,
+  recycleurs, lieux reconnaissables (`GARDES`), ruines voulues, médina et souk de Mirage ; un bâtiment public sans ancien à sa taille reste fabriqué plutôt qu'un vide.
+  Devant chaque porte : un couloir vidé de tout objet, où rien ne glisse non plus quand le sol est fini (`couloir`). Les emprises des autres lieux (caves, gares,
+  Vertigny…) sont réservées (`autres_lieux`).
+- **Pose dans les lieux écrits à la main** (`_anciens.zones`, appelé par l'assembleur) : dans les zones militaires et d'industrie, seuls les bâtiments ordinaires
+  (`ORDINAIRES` : casernement, mess, bureaux, poste de garde…) laissent leur place à un ancien bâtiment du même genre, porte sur la porte ; tentes, miradors, hangars
+  d'avions, cuves, tours et enceintes restent. Prison et Vertigny ne changent pas. `anciennes/gardes.json` (facultatif) : `[lieu, x, z, raison]` pour en garder un.
+- **Butin** : les anciens bâtiments gardent tous leurs meubles ; un lieu qui a ainsi plus de conteneurs que son barème (`anciennes/bareme_butin.json`, les nombres du
+  plan fabriqué) en remplit moins à la fois (`jeu.py`, `frein`) : rien n'est retiré, le lieu ne donne pas plus qu'avant.
+- **Après tout changement** (catalogue, table, règles) : `python anciennes/essai_ville.py tout dessiner` (les 7 villes et les 12 hameaux, 2 minutes ; `<lieu> dessiner`
+  pour un seul), `python assembler.py plan` (0 avis), `python jeu.py` (0 point à revoir), puis les contrôles : `python anciennes/essai_ville.py ile anciens portes`
+  (porte dégagée et de plain-pied, par lieu), `… ile anciens bilan` (anciens posés, fabriqués gardés, parcelles vides, par lieu), `python anciennes/controler.py
+  --en-l-air` (0 amas), `python anciennes/couleurs.py restes`. Planches et script de captures du vrai jeu (points de vue choisis sur le plan du moment) :
+  `python anciennes/planches_ile.py planches` et `… photos` (`outils/capture/scripts/ci_batiments_anciens.json`).
+- **Chiffres du 29/12** : 683 anciens bâtiments posés (93 modèles), 373 bâtiments fabriqués gardés dans ces lieux, 0 parcelle vide ; 683 portes sur 683 dégagées.
+  Sur les 387 modèles du catalogue, 126 sont écartés pour un creux dans le toit (certains ne sont qu'un toit plus bas entre deux pignons, ou un toit de neige perdu
+  au découpage sur l'île arctique : à affiner si l'on veut plus de variété).
 
 ## Villes entières de l'ancienne carte (28/12, éteint par défaut le soir même)
 

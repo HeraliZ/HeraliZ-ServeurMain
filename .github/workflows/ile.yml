@@ -43,8 +43,9 @@ jobs:
       - name: Terrain
         run: python outils/ile/terrain/coffre.py sortir
 
-      # ancienne carte (28/12, outils/ile/anciennes) : lue dans la Release « carte-loot », jamais modifiée. Depuis le 28/12 au soir, plus aucune ville entière n'est
-      # posée (HZ_GREFFES n'est pas mis) ; elle servira aux anciens bâtiments posés un par un (HZ_ANCIENS, à l'essai, pas encore branché ici)
+      # ancienne carte (28/12, outils/ile/anciennes) : lue dans la Release « carte-loot », jamais modifiée. Plus aucune ville entière n'est posée (HZ_GREFFES n'est pas mis).
+      # Depuis le 29/12, les villes et hameaux de l'île sont faits de ses bâtiments, repris un par un sur nos rues (catalogue découpé ici, couleurs revues par
+      # anciennes/couleurs.json). Retour aux bâtiments fabriqués : mettre HZ_ANCIENS=0 et HZ_VILLES=villes/fabriques dans l'étape « Routes, villes et bâtiments » et les suivantes.
       - name: Ancienne carte (Île 4)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,6 +53,8 @@ jobs:
           mkdir -p outils/ile/cache/ancienne
           gh release download carte-loot -p carte_nouvelle.zip -D outils/ile/cache/ancienne
           python outils/ile/anciennes/lire.py resume
+          python outils/ile/anciennes/catalogue.py extraire
+          python outils/ile/anciennes/couleurs.py verifier
 
       - name: Routes, villes et bâtiments
         run: |

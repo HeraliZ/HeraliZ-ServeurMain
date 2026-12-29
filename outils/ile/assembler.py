@@ -189,6 +189,9 @@ def preparer():
     T = lire_terrain()
     GREFFE.terrain(T)                                                 # sous les villes reprises de l'ancienne carte : leur sol d'origine, raccordé autour
     villes = GREFFE.composer(lire_villes())                           # villes reprises : leurs raccords et le bâtiment de leur salle à carte ; hameaux remplacés : plus rien de neuf
+    sys.path.insert(0, str(ICI / "villes"))
+    import _anciens as ANCIENS                                        # lieux écrits à la main : un ancien bâtiment du même genre dans l'emprise de chaque bâtiment fabriqué (29/12)
+    villes = ANCIENS.zones(villes, R)
     if not LEGER:                                                     # maisons d'un plan avec les jardins d'un autre (24/12) : on s'arrête avant tout calcul
         pb = depareilles()
         if pb:
@@ -208,7 +211,7 @@ def preparer():
         eau_sure.combler(T, etape="après les routes")
     GREFFE.terrain(T, apres=True)
     s = surface(T)
-    poses, avis = [], []
+    poses, avis, murs = [], [], {}
     for ville, _, l in villes:
         for q in l:
             nom, graine, x, z, quarts = q[:5]
@@ -235,6 +238,8 @@ def preparer():
             y = opts.get("y")
             if y is None:
                 y = hauteur_auto(T, s, v, x, z, L, D)
+            if nom.startswith("ancien_"):                           # son emprise compte le débord du toit : seuls ses murs peuvent gêner une voie
+                murs[len(poses)] = (v.a[v.cave:v.cave + 3] > 1).any(0)
             poses.append(dict(nom=nom, graine=graine, x=x, y=int(y), z=z, quarts=quarts % 4, opts=opts, l=L, p=D, cave=v.cave, h=v.h, ville=ville, sol=v.notes.get("sol", ""), genre=b["genre"]))
     # chevauchements
     occ = np.zeros((4096, 4096), np.int32)
@@ -248,7 +253,7 @@ def preparer():
                 avis.append("%s : %s (%d, %d) chevauche %s (%d, %d) sur %d blocs" % (p["ville"], p["nom"], p["x"], p["z"], q["nom"], q["x"], q["z"], n))
         r[...] = i + 1
         rv = T["occupe"][p["z"] + DEMI:p["z"] + DEMI + p["p"], p["x"] + DEMI:p["x"] + DEMI + p["l"]]
-        n = int(np.isin(rv, (1, 2, 4)).sum())                       # chaussée, trottoir, voie ferrée (3 : talus, libre)
+        n = int((np.isin(rv, (1, 2, 4)) & murs.get(i, True)).sum())  # chaussée, trottoir, voie ferrée (3 : talus, libre)
         if n > 4 and not p["sol"] and "route" not in p["opts"]:
             if GREFFE.VILLES and p["ville"] in GREFFE.PETITS:        # une petite scène ne reste jamais en travers d'une rue ou d'un raccord d'une ville reprise
                 sur_voie.add(i)

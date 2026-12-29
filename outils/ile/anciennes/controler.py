@@ -1,7 +1,8 @@
 """Contrôle des villes reprises, après « assembler.py regions » : les blocs écrits dans sorties/monde/region sont-ils bien ceux de l'ancienne carte ?
 
   python anciennes/controler.py [ville…] [--ou] [--quoi=mot]     (sans nom : toutes les villes dont les régions sont écrites ; --ou : où sont les différences)
-  python anciennes/controler.py --en-l-air [ville…] [--ou]       (après « plan », sans région : les amas de blocs qui ne tiennent à rien, par lieu)
+  python anciennes/controler.py --en-l-air [lieu…] [--ou]        (après « plan », sans région : les amas de blocs qui ne tiennent à rien, par lieu ;
+                                                                  sans ville entière reprise : autour de chaque ancien bâtiment posé un par un)
 
 Pour chaque colonne reprise, chaque bloc bâti de l'ancienne carte (murs, toits, rues, objets, meubles) est comparé au bloc écrit à la même place (décalée de dx, dy, dz).
 Ne sont pas comptés : les anciens arbres en blocs et l'ancienne voie ferrée (retirés exprès), la neige ajoutée ou retirée, les meubles dont le niveau a été relevé.
@@ -105,11 +106,14 @@ def en_l_air(nom, P, AS, ou=False):
     import asseoir
     from scipy import ndimage as nd
     B = AS.B
-    v, F = G.VILLES[nom], G.empreinte(nom)
-    if not F.any():
-        return None
     M = 6
-    X0, Z0 = v["boite"][0] + v["dx"] - M, v["boite"][1] + v["dz"] - M
+    if isinstance(nom, tuple):                                          # (x0, z0, masque) : les emprises des anciens bâtiments d'un lieu
+        X0, Z0, F = nom[0] - M, nom[1] - M, nom[2]
+    else:
+        v, F = G.VILLES[nom], G.empreinte(nom)
+        if not F.any():
+            return None
+        X0, Z0 = v["boite"][0] + v["dx"] - M, v["boite"][1] + v["dz"] - M
     L, D = F.shape[1] + 2 * M, F.shape[0] + 2 * M
     anc = []
     A, _ = AS.zone(P, X0, Z0, L, D, anciens=anc)
@@ -155,8 +159,27 @@ def tout_en_l_air(villes, ou=False):
     import assembler as AS
     P = AS.charger_plan()
     ta = tb = 0
-    for nom in villes or list(G.VILLES):
-        r = en_l_air(nom, P, AS, ou)
+    lieux = {}
+    if not G.VILLES or any(q not in G.VILLES for q in villes):          # anciens bâtiments posés un par un (29/12) : par lieu, leurs emprises et 3 cases autour
+        AS.R.charger()
+        import essai_lieux
+        for p in P["poses"]:
+            if p["nom"].startswith("ancien_"):
+                lieux.setdefault(essai_lieux.lieu_de(p), []).append(p)
+        cibles = []
+        for l in sorted(lieux):
+            if villes and l not in villes:
+                continue
+            ps = lieux[l]
+            x0, z0 = min(p["x"] for p in ps), min(p["z"] for p in ps)
+            F = np.zeros((max(p["z"] + p["p"] for p in ps) - z0, max(p["x"] + p["l"] for p in ps) - x0), bool)
+            for p in ps:
+                F[p["z"] - z0:p["z"] - z0 + p["p"], p["x"] - x0:p["x"] - x0 + p["l"]] = True
+            cibles.append((l, (x0, z0, F)))
+    else:
+        cibles = [(q, q) for q in villes or list(G.VILLES)]
+    for nom, quoi in cibles:
+        r = en_l_air(quoi, P, AS, ou)
         if r is None:
             continue
         ta, tb = ta + r[0], tb + r[1]

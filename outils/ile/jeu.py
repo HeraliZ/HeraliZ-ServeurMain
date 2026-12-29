@@ -35,6 +35,7 @@ import controles  # noqa: E402
 import plan as PLAN  # noqa: E402
 import recycleurs  # noqa: E402
 from anciennes import greffer as GREFFE  # noqa: E402     villes et villages repris de l'ancienne carte (28/12)
+from anciennes import bareme as BAREME  # noqa: E402     conteneurs par lieu avec les bâtiments fabriqués : le barème du butin (29/12)
 
 DEMI, COTE = 2048, 4096
 DEPOT = Path(os.environ.get("HERALIZ_DEPOT") or next((q for q in ICI.parents if (q / "serveur/config/heralisz_clans/zones.json").exists()), ICI.parent.parent))
@@ -287,15 +288,30 @@ def zones_de_loot(I, reglages):
         n[niv] += len(r)
         dans_salle[niv] += sum(any(b[0] <= c[0] <= b[3] and b[1] <= c[1] <= b[4] and b[2] <= c[2] <= b[5] for b in boites) for c in r)
     parts = {}
-    reprises = any(p["nom"].startswith("ancienne_") and p["loot"] for p in I.poses)
+    reprises = any(p["nom"].startswith(("ancienne_", "ancien_")) and p["loot"] for p in I.poses)      # villes entières ou bâtiments un par un : leurs meubles d'origine
     for niv in range(1, 7):
         vu = REMPLIS[niv]
         m = max(1, n[niv] - dans_salle[niv])
         if m * vu > ANCIENS[niv][1] * (1.0 if niv >= 5 else PLAFOND_ANCIEN) and (niv >= 5 or reprises):      # gros niveaux : jamais plus de conteneurs pleins à la fois qu'avant ; avec les anciennes villes, aucun niveau
             vu = ANCIENS[niv][1] * (1.0 if niv >= 5 else PLAFOND_ANCIEN) / m
         parts[niv] = min(1.0, vu / (reglages["facteurs"][niv - 1] * reglages["beta"]))
+    # barème par lieu (29/12) : les anciens bâtiments gardent tous leurs meubles ; un lieu qui a ainsi plus de conteneurs qu'avec ses bâtiments fabriqués en remplit
+    # moins à la fois, pour ne pas donner plus qu'avant. Aucun conteneur n'est retiré, aucun bâtiment vidé.
+    bareme, ici, ramenes, moins = (BAREME.lire() if reprises else {}), Counter(), [], 0.0
+    for d, _, _, niv, r in zones:
+        ici[d, niv] += len(r)
+    avec = {q["id"] for q in (I.lieu(p["x"] + p["taille"][0] // 2, p["z"] + p["taille"][2] // 2) for p in I.poses if p["nom"].startswith("ancien_")) if q}      # seulement les lieux qui ont des anciens bâtiments
+
+    def frein(d, niv):
+        b = bareme.get(d) if d in avec else None
+        return min(1.0, max(b[niv - 1], 10) * PLAFOND_ANCIEN / ici[d, niv]) if b and niv <= 5 and ici[d, niv] else 1.0
+
     def part(d, niv):
-        return min(1.0, REMPLIS_NATURE[niv] / (reglages["facteurs"][niv - 1] * reglages["beta"])) if d in NATURE and niv in REMPLIS_NATURE else parts[niv]
+        return min(1.0, REMPLIS_NATURE[niv] / (reglages["facteurs"][niv - 1] * reglages["beta"])) if d in NATURE and niv in REMPLIS_NATURE else parts[niv] * frein(d, niv)
+    for (d, niv), k in sorted(ici.items()):
+        if frein(d, niv) < 1:
+            ramenes.append("%s T%d ×%.2f" % (d, niv, frein(d, niv)))
+            moins += VALEURS[niv] * k * min(1.0, parts[niv] * reglages["facteurs"][niv - 1] * reglages["beta"]) * (1 - frein(d, niv))
     pack = {"%s/%s" % (d, f_): {"nom": nom, "actifs": round(part(d, niv), 3), "conteneurs": [[x, y, z, c] for x, y, z, c, _ in r]} for d, f_, nom, niv, r in zones}
     bilan = ["Zones de loot : %d, conteneurs : %d" % (len(pack), sum(n.values()))]
     stock = 0
@@ -305,6 +321,9 @@ def zones_de_loot(I, reglages):
         stock += VALEURS[niv] * ((n[niv] - dans_salle[niv] - nat) * e + nat * REMPLIS_NATURE.get(niv, e))
         bilan.append("  T%d : %5d conteneurs, %4.0f %% remplis à la fois = %5d (ancienne carte : %5d conteneurs, %5d remplis) ; « actifs » du fichier %.3f"
                      % (niv, n[niv] - dans_salle[niv], 100 * e, round((n[niv] - dans_salle[niv]) * e), *ANCIENS[niv], parts[niv]))
+    stock -= moins
+    if ramenes:
+        bilan.append("  lieux ramenés à leur barème (moins de conteneurs remplis à la fois, aucun retiré) : " + ", ".join(ramenes))
     bilan.append("  dans les salles à carte (à part, remplies par leur carte) : %s ; loot disponible à un instant : environ %d 000 hérals (ancienne carte : 377 000)"
                  % (", ".join("T%d %d" % (k, v) for k, v in sorted(dans_salle.items()) if v) or "aucun", round(stock / 1000)))
     # T6 ailleurs que dans les salles à carte et les labos : décision du 24/12, environ 70 au plus (les autres seraient presque toujours vides)
