@@ -133,16 +133,15 @@ def remplacable(R, nom, style, o, m="ville", verifier=True, ident=None):
 
 def _candidats(m, haut, facade, genres):
     C, P = _cat()
-    out, vus = [], set()
-    for g in genres:
+    out = {}                                                           # le meilleur rang de chaque modèle : une maison vue d'abord comme « à défaut de ferme » (rang 2)
+    for g in genres:                                                   # reste une maison de premier rang quand la rue demande aussi des maisons (Pont-Rouge, 29/12)
         for k, gc in enumerate(GENRES[m].get(g, ())):
             for f in C.fiches().values():
-                if f["id"] in vus or not convient(f, m, gc):
+                if out.get(f["id"], 99) <= k or not convient(f, m, gc):
                     continue
                 if f["h"] <= haut and P.taille(f)[0] <= facade:
-                    vus.add(f["id"])
-                    out.append((f["id"], k))
-    return out
+                    out[f["id"]] = k
+    return list(out.items())
 
 
 def candidats(s, genres):

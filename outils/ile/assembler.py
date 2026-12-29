@@ -319,6 +319,10 @@ def preparer():
     d["epaves"], bilan = epaves.remplacer(dict(d, T=T), zone, petites)   # plus aucune épave d'une case : la voiture accidentée pleine taille si elle a sa place, sinon rien
     print("épaves : %d petites, %d remplacées par une épave pleine taille (%d tournées, %d descendues), %d retirées faute de place%s" % (
         bilan["petites"], bilan["remplacees"], bilan["tournees"], bilan["descendues"], len(bilan["retirees"]), "".join(" (%d, %d, %d)" % q for q in bilan["retirees"][:40])), flush=True)
+    marches = regles.seuils(dict(d, T=T), zone)              # marche d'accès là où la rue passe plus haut que le seuil d'un ancien bâtiment
+    if len(marches):
+        d["epaves"] = np.concatenate([d["epaves"], marches])          # même calque « posé en tout dernier » que les épaves
+        print("seuils : %d retouches devant les portes des anciens bâtiments" % len(marches), flush=True)
     d["noms"] = list(B.NOMS)
     if LEGER:                                                         # essai d'une ville : seulement les cases changées du terrain (3 Mo au lieu de 170)
         base = lire_terrain()

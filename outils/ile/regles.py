@@ -323,6 +323,46 @@ def adosser(v):
     return bilan
 
 
+# ------------------------------------------------------------------------------------------------ marche d'accès devant la porte d'un ancien bâtiment
+def seuils(P, zone):
+    """Devant la porte d'entrée de chaque ancien bâtiment posé, là où la rue passe plus haut que le seuil : la couche de pavés ou de trottoir posée en plus sur le
+    bloc de la rue est retirée (il reste une marche d'un bloc), et une dalle sert de demi-marche entre le seuil et la rue. Même lecture que le contrôle
+    `anciennes/essai_ville.py ile anciens portes`. Rend les points [n, 4] à poser en dernier."""
+    from volume import VEC
+    import _urbain as U
+
+    def nom(i):
+        return B.NOMS[i].partition("[")[0] if 2 <= i < len(B.NOMS) else ""
+
+    def libre(i):
+        n = nom(i)
+        return n == "" or not B.DEFS.get(n, {}).get("dur", True) or n.endswith(("_door", "_carpet", ":light", ":jonchee", ":tache_sang")) or ":porte_" in n
+    pts = []
+    for p in P["poses"]:
+        if not p["nom"].startswith("ancien_"):
+            continue
+        f = U.fiche(p["nom"], p["graine"], p["quarts"], {k: w for k, w in p["opts"].items() if k not in ("chevauche", "route", "y", "recycleur")})
+        if not f.entrees or not f.notes.get("entrees"):
+            continue
+        ex, ez, face, _ = f.entrees[0]
+        dx, dz = VEC[face]
+        X, Z, L = p["x"] + int(ex), p["z"] + int(ez), p["y"] + int(f.notes["entrees"][0]["p"][1]) + 64
+        A, _ = zone(P, X - 4, Z - 4, 9, 9, False)
+        hauts = []
+        for j in (1, 2):
+            col = A[:, 4 + dz * j, 4 + dx * j]
+            t = L + 1
+            while t > L - 4 and libre(int(col[t])):
+                t -= 1
+            if t - (L - 1) == 2 and ":couche_" in nom(int(col[t])) and libre(int(col[t + 1])) and libre(int(col[t + 2])) and not libre(int(col[t - 1])):
+                pts.append((X + dx * j, t - 64, Z + dz * j, 1))        # la couche en plus : retirée
+                t -= 1
+            hauts.append(t - (L - 1))
+        if hauts == [0, 1] and int(A[L, 4 + dz, 4 + dx]) <= 1 and int(A[L + 1, 4 + dz, 4 + dx]) <= 1 and int(A[L + 2, 4 + dz, 4 + dx]) <= 1:
+            pts.append((X + dx, L - 64, Z + dz, B.ID("minecraft:stone_brick_slab[type=bottom,waterlogged=false]")))      # demi-marche
+    return np.asarray(pts, np.int64).reshape(-1, 4)
+
+
 # ------------------------------------------------------------------------------------------------ dehors : dernier filet à l'écriture d'une région
 def dehors(A):
     """Sur les blocs assemblés A[y, z, x] d'une région : un lampadaire coupé par autre chose (sans pied ou sans tête) est retiré en entier, sauf les mâts
