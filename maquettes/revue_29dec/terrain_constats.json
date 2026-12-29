@@ -1,0 +1,300 @@
+[
+ {
+  "gravite": "grave",
+  "cause": "côte en falaise de pierre",
+  "x": -20,
+  "z": -1398,
+  "photo": "ciel_-0032_-1376_a.jpg",
+  "defaut": "Côte nord : la terre (y 70-76) tombe à pic dans la mer, paroi de pierre nue, bord en dents de scie."
+ },
+ {
+  "gravite": "grave",
+  "cause": "côte en falaise de pierre",
+  "x": -1600,
+  "z": -570,
+  "photo": "ciel_-1568_-0608_a.jpg",
+  "defaut": "Côte ouest : bord liseré de roche, à pic sur la mer, avec une entaille étroite dans le bord."
+ },
+ {
+  "gravite": "grave",
+  "cause": "côte en falaise de pierre",
+  "x": -1585,
+  "z": -650,
+  "photo": "ciel_-1568_-0608_b.jpg",
+  "defaut": "Côte ouest : même falaise vue de l'autre côté."
+ },
+ {
+  "gravite": "grave",
+  "cause": "côte en falaise de pierre",
+  "x": -1600,
+  "z": -740,
+  "photo": "ciel_-1568_-0800_a.jpg",
+  "defaut": "Côte ouest : pan de roche vertical au bord de l'herbe."
+ },
+ {
+  "gravite": "grave",
+  "cause": "côte en falaise de pierre",
+  "x": 125,
+  "z": 1160,
+  "photo": "ciel__0160__1120_a.jpg",
+  "defaut": "Côte sud : mur de roche droit de 5 à 7 blocs, bord en dents, aucun accès à l'eau."
+ },
+ {
+  "gravite": "grave",
+  "cause": "côte en falaise de pierre",
+  "x": 480,
+  "z": -1755,
+  "photo": "ciel__0544_-1760_a.jpg",
+  "defaut": "Côte nord enneigée : crique aux parois verticales."
+ },
+ {
+  "gravite": "grave",
+  "cause": "côte en falaise de pierre",
+  "x": 1464,
+  "z": -1010,
+  "photo": "ciel__1504_-0992_a.jpg",
+  "defaut": "Presqu'île de la prison : rive bordée de roche, le plateau est 11 à 17 blocs au-dessus de l'eau (mesuré)."
+ },
+ {
+  "gravite": "grave",
+  "cause": "côte en falaise de pierre",
+  "x": 1712,
+  "z": -1256,
+  "photo": "ciel__1696_-1184_b.jpg",
+  "defaut": "Presqu'île de la prison, pointe nord : entaille de roche verticale, plateau à y 72-79 sur une mer à 62 (mesuré)."
+ },
+ {
+  "gravite": "grave",
+  "cause": "marche de roche isolée",
+  "x": 495,
+  "z": -1731,
+  "photo": "ciel__0544_-1760_a.jpg",
+  "defaut": "Marche de roche verticale de 4-5 blocs, longue de 30, plantée au milieu de la neige, avec une colonne détachée au bout."
+ },
+ {
+  "gravite": "grave",
+  "cause": "grande prairie nue (aucun abri, longues lignes de tir)",
+  "x": -260,
+  "z": 960,
+  "photo": "ciel_-0224__0928_a.jpg",
+  "defaut": "Sud, entre le camping, Tcherno et Gaz : herbe rase, un arbre tous les 30 blocs, ni fourré ni rocher. Vu aussi sur une quinzaine de photos voisines (x −600 à 0, z 700 à 1500)."
+ },
+ {
+  "gravite": "grave",
+  "cause": "grande prairie nue (aucun abri, longues lignes de tir)",
+  "x": -840,
+  "z": 390,
+  "photo": "ciel_-0800__0352_a.jpg",
+  "defaut": "Ouest et sud-ouest, autour de Valmont et du château : collines nues. Vu aussi sur une vingtaine de photos voisines (x −1500 à −700, z 150 à 1350)."
+ },
+ {
+  "gravite": "grave",
+  "cause": "grande prairie nue (aucun abri, longues lignes de tir)",
+  "x": 320,
+  "z": -960,
+  "photo": "ciel__0352_-0992_a.jpg",
+  "defaut": "Tout autour de l'aérodrome : herbe rase à perte de vue (x −250 à 400, z −1000 à −780)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "grande prairie nue (aucun abri, longues lignes de tir)",
+  "x": -1400,
+  "z": -780,
+  "photo": "ciel_-1376_-0800_a.jpg",
+  "defaut": "Autour du silo : herbe rase vide."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "grande prairie nue (aucun abri, longues lignes de tir)",
+  "x": 1100,
+  "z": -800,
+  "photo": "ciel__1120_-0800_b.jpg",
+  "defaut": "Collines d'herbe presque nues au nord de la Base Sentinelle."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "grande prairie nue (aucun abri, longues lignes de tir)",
+  "x": 1680,
+  "z": -1000,
+  "photo": "ciel__1696_-0992_a.jpg",
+  "defaut": "Plateau de la prison : herbe et chemins de terre, presque aucun arbre."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "grande prairie nue (aucun abri, longues lignes de tir)",
+  "x": -440,
+  "z": -200,
+  "photo": "ciel_-0416_-0224_a.jpg",
+  "defaut": "Clairière nue au centre-ouest."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "grande prairie nue (aucun abri, longues lignes de tir)",
+  "x": 520,
+  "z": -620,
+  "photo": "ciel__0544_-0608_a.jpg",
+  "defaut": "Pente d'herbe nue à l'est du Bunker du Pic."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "désert sans aucun relief de détail",
+  "x": 890,
+  "z": 580,
+  "photo": "ciel__0928__0544_a.jpg",
+  "defaut": "Dunes rondes mais totalement nues sur plus de 100 blocs : ni rocher, ni épave, ni buisson ; deux sables posés en plaques aux bords nets. Même chose sur une trentaine de photos (x 700 à 1600, z −450 à 600)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "désert sans aucun relief de détail",
+  "x": 1500,
+  "z": -200,
+  "photo": "ciel__1504_-0224_a.jpg",
+  "defaut": "Dunes nues de l'est, seuls quelques rochers isolés."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "falaise de roche dans les terres",
+  "x": 290,
+  "z": -590,
+  "photo": "ciel__0352_-0608_a.jpg",
+  "defaut": "Bunker du Pic : gros massif de roche en gradins, paroi verticale d'une dizaine de blocs en surplomb au-dessus de l'héliport. Lieu voulu, mais ça reste une falaise et non un dôme bas."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "falaise de roche dans les terres",
+  "x": -1140,
+  "z": 1110,
+  "photo": "ciel_-1184__1120_b.jpg",
+  "defaut": "Chemin de terre porté par un mur de roche vertical de 5 à 7 blocs, bord en dents (de −1153, 1131 à −1128, 1092)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "ravine ou fente",
+  "x": -1186,
+  "z": 1270,
+  "photo": "ciel_-1184__1312_b.jpg",
+  "defaut": "Ravine sèche étroite (4-5 blocs de creux, 8 de large) aux parois de roche nue, en traits gris sur une colline d'herbe."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "ravine ou fente",
+  "x": -777,
+  "z": -618,
+  "photo": "ciel_-0800_-0608_b.jpg",
+  "defaut": "Ruisseau d'un bloc de large au fond d'une fente de 2-3 blocs : du ciel on ne voit que des points bleus, à pied on y tombe. Mesuré ailleurs aussi (pas vu en photo) : (66, −1674), (−442, −172), (765, −827), (238, −1532), (−551, −1804)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "gradins trop réguliers",
+  "x": -790,
+  "z": 1492,
+  "photo": "ciel_-0800__1504_b.jpg",
+  "defaut": "Quatre ou cinq marches droites et parallèles d'un bloc, comme un escalier géant, à côté du bunker à toit d'herbe."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "aiguille ou rocher à pic en mer (voulu, mais ce sont des pics)",
+  "x": -1613,
+  "z": -775,
+  "photo": "ciel_-1568_-0800_a.jpg",
+  "defaut": "Aiguille de roche coiffée d'herbe au pied de la falaise."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "aiguille ou rocher à pic en mer (voulu, mais ce sont des pics)",
+  "x": 105,
+  "z": 1150,
+  "photo": "ciel__0160__1120_a.jpg",
+  "defaut": "Aiguille de roche dans la mer, devant le mur de la côte sud."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "aiguille ou rocher à pic en mer (voulu, mais ce sont des pics)",
+  "x": -1614,
+  "z": 732,
+  "photo": "ciel_-1568__0736_a.jpg",
+  "defaut": "Gros rocher carré aux côtés verticaux dans la mer."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "raccord neige / herbe / sable sans passage",
+  "x": -590,
+  "z": -800,
+  "photo": "ciel_-0608_-0800_a.jpg",
+  "defaut": "La neige s'arrête sur un trait : sapins blancs d'un côté, feuillus verts de l'autre à deux blocs."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "raccord neige / herbe / sable sans passage",
+  "x": -1020,
+  "z": -780,
+  "photo": "ciel_-0992_-0800_a.jpg",
+  "defaut": "Même limite nette entre la neige de Belcourt et l'herbe.",
+  "sur": false
+ },
+ {
+  "gravite": "moyen",
+  "cause": "raccord neige / herbe / sable sans passage",
+  "x": -950,
+  "z": -1210,
+  "photo": "ciel_-0992_-1184_b.jpg",
+  "defaut": "Plage de sable jaune et liseré d'herbe verte au milieu de la neige."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "raccord sable / herbe sans passage",
+  "x": 700,
+  "z": -570,
+  "photo": "ciel__0736_-0608_a.jpg",
+  "defaut": "Sable, herbe sèche et herbe verte en trois plaques aux bords nets, le long du rail."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "raccord sable / herbe sans passage",
+  "x": 700,
+  "z": -230,
+  "photo": "ciel__0736_-0224_a.jpg",
+  "defaut": "Limite sable / herbe sèche en zigzag net au bord de la route."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "raccord sable / herbe sans passage",
+  "x": 1330,
+  "z": -790,
+  "photo": "ciel__1312_-0800_a.jpg",
+  "defaut": "Grosse dune de sable posée sur l'herbe au bord de la route ; trois dalles de pierre grise seules dans l'herbe."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rayures de sable (courbes de niveau dessinées)",
+  "x": 1090,
+  "z": -10,
+  "photo": "ciel__1120_-0032_a.jpg",
+  "defaut": "Bandes parallèles de sable clair et foncé qui suivent la pente : ça se lit comme un dessin."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rayures de sable (courbes de niveau dessinées)",
+  "x": 1000,
+  "z": -280,
+  "photo": "ciel__0928_-0224_b.jpg",
+  "defaut": "Mêmes rayures parallèles sur la dune."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "neige : fourrés en rangs réguliers, champs vides",
+  "x": -640,
+  "z": -1730,
+  "photo": "ciel_-0608_-1760_a.jpg",
+  "defaut": "Dans toute la zone de neige, les fourrés sont posés en arcs et en rangs réguliers sur un sol vide ; motif visible du ciel (vu sur une vingtaine de photos, z < −1300)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "côte en falaise de pierre",
+  "x": 160,
+  "z": -1980,
+  "photo": "ciel__0160_-1952_a.jpg",
+  "defaut": "Pointe nord enneigée : bords de roche qui semblent à pic (photo blanche, peu lisible).",
+  "sur": false
+ }
+]

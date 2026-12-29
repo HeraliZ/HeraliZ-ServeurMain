@@ -1,0 +1,418 @@
+[
+ {
+  "gravite": "grave",
+  "cause": "morceau de bâtiment",
+  "lieu": "mirage",
+  "modele": "ancien_m285_1816",
+  "photo": "bat_mirage_ancien_m285_1816_1devant.jpg",
+  "defaut": "Bâtiment en miettes : un bloc de pierre flotte en l'air, un pan de mur isolé, un dallage à ciel ouvert ; ni porte ni pièce."
+ },
+ {
+  "gravite": "grave",
+  "cause": "rapiéçage",
+  "lieu": "clairval",
+  "modele": "ancien_170_527",
+  "photo": "bat_clairval_ancien_170_527_1devant.jpg",
+  "defaut": "Damier de gros carrés bruns sur des murs gris, dehors et dedans ; sol en plaques brun et beige."
+ },
+ {
+  "gravite": "grave",
+  "cause": "couleurs qui jurent",
+  "lieu": "clairval",
+  "modele": "ancien_m1163_1580",
+  "photo": "bat_clairval_ancien_m1163_1580_2dedans.jpg",
+  "defaut": "Sol rouge vif et murs noirs à l'intérieur ; façade anthracite."
+ },
+ {
+  "gravite": "grave",
+  "cause": "couleurs qui jurent",
+  "lieu": "clairval",
+  "modele": "ancien_m1138_1718",
+  "photo": "bat_clairval_ancien_m1138_1718_2dedans.jpg",
+  "defaut": "Sol en damier noir et crème (le damier est refusé par le propriétaire)."
+ },
+ {
+  "gravite": "grave",
+  "cause": "rapiéçage",
+  "lieu": "aerodrome",
+  "modele": "ancien_m101_m320",
+  "photo": "bat_aerodrome_ancien_m101_m320_1devant.jpg",
+  "defaut": "Façade blanche semée de carrés bruns en damier, dehors et dedans ; grande salle presque vide."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "aerodrome",
+  "modele": "ancien_1030_m530",
+  "photo": "bat_aerodrome_ancien_1030_m530_1devant.jpg",
+  "defaut": "Mur de brique rouge-brun avec des carrés gris et de la tôle grise au-dessus ; dedans le sol est de l'herbe."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "arctique",
+  "modele": "ancien_m203_m1946",
+  "photo": "bat_arctique_ancien_m203_m1946_2dedans.jpg",
+  "defaut": "Murs en carrés de deux gris ; pièce d'entrée vide (un tréteau, une caisse)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "belcourt",
+  "modele": "ancien_151_294",
+  "photo": "bat_belcourt_ancien_151_294_1devant.jpg",
+  "defaut": "Façade blanche tachetée de carrés bruns ; l'escalier commence juste derrière la porte ; cuve collée à l'entrée."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "belcourt",
+  "modele": "ancien_222_481",
+  "photo": "bat_belcourt_ancien_222_481_1devant.jpg",
+  "defaut": "Enduit rose pâle avec des carrés gris à la place de fenêtres (bouchées), dehors et dedans."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "belcourt",
+  "modele": "ancien_m1007_m875",
+  "photo": "bat_belcourt_ancien_m1007_m875_1devant.jpg",
+  "defaut": "Façade crème semée de carrés de brique brun-rouge ; dedans carrelage propre mais vide."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "belcourt",
+  "modele": "ancien_m1015_m820",
+  "photo": "bat_belcourt_ancien_m1015_m820_1devant.jpg",
+  "defaut": "Façade crème semée de carrés de brique brun-rouge ; dedans vide."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "belcourt",
+  "modele": "ancien_m1422_m268",
+  "photo": "bat_belcourt_ancien_m1422_m268_1devant.jpg",
+  "defaut": "Deux carrés de brique rouge vif sur une façade claire."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "belcourt",
+  "modele": "ancien_m1437_m191",
+  "photo": "bat_belcourt_ancien_m1437_m191_1devant.jpg",
+  "defaut": "Salle de spectacle réussie en volume, mais murs semés de carrés de brique rouge vif, dehors et dedans."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "belcourt",
+  "modele": "ancien_m1557_402",
+  "photo": "bat_belcourt_ancien_m1557_402_1devant.jpg",
+  "defaut": "Carrés jaunes à la place des fenêtres, pas de porte, dedans vide (des pneus)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "clairval",
+  "modele": "ancien_m1149_m936",
+  "photo": "bat_clairval_ancien_m1149_m936_1devant.jpg",
+  "defaut": "Brique jaune rapiécée (carré de brique rouge, carrés gris) ; table et chaises dans l'axe de la porte."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "port",
+  "modele": "ancien_122_533",
+  "photo": "bat_port_ancien_122_533_1devant.jpg",
+  "defaut": "Deux grands bandeaux rouge vif au-dessus de l'entrée et murs gris semés de carrés de brique (rouge et gris)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "port",
+  "modele": "ancien_m1111_m898",
+  "photo": "bat_port_ancien_m1111_m898_1devant.jpg",
+  "defaut": "Façade taupe semée de carrés de brique ; dedans peu meublé."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "tcherno",
+  "modele": "ancien_118_472",
+  "photo": "bat_tcherno_ancien_118_472_1devant.jpg",
+  "defaut": "Façade en damier irrégulier gris clair et gris foncé ; dedans peu meublé."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "tcherno",
+  "modele": "ancien_879_739",
+  "photo": "bat_tcherno_ancien_879_739_1devant.jpg",
+  "defaut": "Façade blanche semée de carrés de gravier ; dedans presque vide (un seul meuble)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "tcherno",
+  "modele": "ancien_m1130_m1001",
+  "photo": "bat_tcherno_ancien_m1130_m1001_1devant.jpg",
+  "defaut": "Crépi crème semé de carrés brun foncé, dehors et dedans ; même maison que ancien_m1166_m976 ; deux meubles."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "tcherno",
+  "modele": "ancien_m1166_m976",
+  "photo": "bat_tcherno_ancien_m1166_m976_1devant.jpg",
+  "defaut": "Même maison que ancien_m1130_m1001 (doublon) : crépi crème semé de carrés brun foncé ; dedans pauvre."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "rapiéçage",
+  "lieu": "tcherno",
+  "modele": "ancien_m313_1811",
+  "photo": "bat_tcherno_ancien_m313_1811_2dedans.jpg",
+  "defaut": "Murs mouchetés brun-bleu semés de carrés de brique ; de l'herbe au sol à l'intérieur."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "base_sentinelle",
+  "modele": "ancien_157_m676",
+  "photo": "bat_base_sentinelle_ancien_157_m676_2dedans.jpg",
+  "defaut": "Salle presque vide, sol brut."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "belcourt",
+  "modele": "ancien_211_387",
+  "photo": "bat_belcourt_ancien_211_387_2dedans.jpg",
+  "defaut": "Pièce vide : un micro-ondes sur un carton, une imprimante par terre."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "belcourt",
+  "modele": "ancien_m1241_1740",
+  "photo": "bat_belcourt_ancien_m1241_1740_2dedans.jpg",
+  "defaut": "Façade aveugle beige, dedans vide."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "belcourt",
+  "modele": "ancien_m1532_m363",
+  "photo": "bat_belcourt_ancien_m1532_m363_2dedans.jpg",
+  "defaut": "Murs en mélange de pierres brunes et grises, sol de terre en plaques, presque rien dedans."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "belcourt",
+  "modele": "ancien_94_477",
+  "photo": "bat_belcourt_ancien_94_477_2dedans.jpg",
+  "defaut": "Trou en forme de croix dans le mur du fond (ni porte ni fenêtre), pas de porte à l'entrée, sol brut, presque vide."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "ferme_vent",
+  "modele": "ancien_m1631_m853",
+  "photo": "bat_ferme_vent_ancien_m1631_m853_2dedans.jpg",
+  "defaut": "Sol en plaques brunes et grises, pièce vide."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "hameaux",
+  "modele": "ancien_m1512_m362",
+  "photo": "bat_hameaux_ancien_m1512_m362_2dedans.jpg",
+  "defaut": "Grande pièce vide, sol de sable et de plaques brunes, gravats."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "marbois",
+  "modele": "ancien_m1081_m824",
+  "photo": "bat_marbois_ancien_m1081_m824_2dedans.jpg",
+  "defaut": "Pièce vide : deux extincteurs par terre."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "port",
+  "modele": "ancien_m259_1721",
+  "photo": "bat_port_ancien_m259_1721_2dedans.jpg",
+  "defaut": "Pièce vide : un seul distributeur."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "port",
+  "modele": "ancien_m498_1725",
+  "photo": "bat_port_ancien_m498_1725_2dedans.jpg",
+  "defaut": "Pièce vide, un congélateur posé au milieu."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "tcherno",
+  "modele": "ancien_m313_1852",
+  "photo": "bat_tcherno_ancien_m313_1852_2dedans.jpg",
+  "defaut": "Pièce vide avec un tas de gravats au milieu."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "intérieur vide",
+  "lieu": "valmont",
+  "modele": "ancien_251_449",
+  "photo": "bat_valmont_ancien_251_449_2dedans.jpg",
+  "defaut": "Grange de pierre vide (une brouette)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "couleurs qui jurent",
+  "lieu": "belcourt",
+  "modele": "ancien_119_440",
+  "photo": "bat_belcourt_ancien_119_440_2dedans.jpg",
+  "defaut": "Cabane de bois au sol en carreaux orange vif à fleurs ; baril en feu au milieu ; neige visible dedans."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "couleurs qui jurent",
+  "lieu": "mirage",
+  "modele": "ancien_1632_190",
+  "photo": "bat_mirage_ancien_1632_190_1devant.jpg",
+  "defaut": "Halle ouverte au plafond rouge-orange à motifs ; une marche isolée (cube de grès) plantée devant."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "couleurs qui jurent",
+  "lieu": "mirage",
+  "modele": "ancien_23_m93",
+  "photo": "bat_mirage_ancien_23_m93_1devant.jpg",
+  "defaut": "Hangar de tôle grise en plein désert, au milieu du grès ; marche isolée devant."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "couleurs qui jurent",
+  "lieu": "petits_lieux",
+  "modele": "petit_blockhaus_casemate",
+  "photo": "bat_petits_lieux_petit_blockhaus_casemate_1devant.jpg",
+  "defaut": "Talus de sable jaune en gradins posé sur une prairie verte."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "objet mal placé",
+  "lieu": "belcourt",
+  "modele": "ancien_m765_1554",
+  "photo": "bat_belcourt_ancien_m765_1554_1devant.jpg",
+  "defaut": "Frigo, four et grille-pain posés dehors dans la neige devant l'entrée ; même bâtiment que ancien_178_419 (doublon)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "objet mal placé",
+  "lieu": "marbois",
+  "modele": "ancien_141_412",
+  "photo": "bat_marbois_ancien_141_412_2dedans.jpg",
+  "defaut": "Une étagère de métal plantée au milieu de la pièce, pas contre un mur."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "objet mal placé",
+  "lieu": "aerodrome",
+  "modele": "aero_carburant",
+  "photo": "bat_aerodrome_aero_carburant_2dedans.jpg",
+  "defaut": "Un casier militaire collé juste derrière un des deux battants de la porte (vérifié dans les blocs)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "entrée",
+  "lieu": "clairval",
+  "modele": "ancien_142_278",
+  "photo": "bat_clairval_ancien_142_278_1devant.jpg",
+  "defaut": "Façade de pierre aveugle, pas de battant ; l'entrée donne sur un mur à deux blocs (chicane)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "forme",
+  "lieu": "camping",
+  "modele": "camping_accueil",
+  "photo": "bat_camping_camping_accueil_1devant.jpg",
+  "defaut": "Avant-toit en escaliers, en dents de scie (toit haché)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "forme",
+  "lieu": "camping",
+  "modele": "camping_epicerie",
+  "photo": "bat_camping_camping_epicerie_1devant.jpg",
+  "defaut": "Avant-toit en escaliers, en dents de scie (toit haché)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "forme",
+  "lieu": "camping",
+  "modele": "camping_emplacement",
+  "photo": "bat_camping_camping_emplacement_1devant.jpg",
+  "defaut": "Tentes en gros cubes rayés bleu et blanc et cubes kaki : on ne lit pas des tentes."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "forme",
+  "lieu": "avion_ecrase",
+  "modele": "avion_ecrase_aile",
+  "photo": "bat_avion_ecrase_avion_ecrase_aile_1devant.jpg",
+  "defaut": "Morceau méconnaissable : des dalles grises à plat dans l'herbe."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "forme",
+  "lieu": "avion_ecrase",
+  "modele": "avion_ecrase_bout_aile",
+  "photo": "bat_avion_ecrase_avion_ecrase_bout_aile_1devant.jpg",
+  "defaut": "Morceau méconnaissable : un cube gris à vitre noire."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "forme",
+  "lieu": "vertigny",
+  "modele": "vertigny_tronc_riviere",
+  "photo": "bat_vertigny_vertigny_tronc_riviere_2dedans.jpg",
+  "defaut": "Tronc géant couché en blocs bruns en gradins : on lit un mur de terre en escalier, pas un arbre."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "forme",
+  "lieu": "vertigny",
+  "modele": "vertigny_inondee",
+  "photo": "bat_vertigny_vertigny_inondee_2dedans.jpg",
+  "defaut": "Une poutre brune en gradins flotte en zigzag au-dessus de la rue inondée (tronc couché en blocs)."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "forme",
+  "lieu": "vertigny",
+  "modele": "vertigny_tronc_ile",
+  "photo": "bat_vertigny_vertigny_tronc_ile_1devant.jpg",
+  "defaut": "Tronc géant couché en blocs bruns en gradins, même défaut."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "forme",
+  "lieu": "vertigny",
+  "modele": "vertigny_tronc_tilleuls",
+  "photo": "bat_vertigny_vertigny_tronc_tilleuls_1devant.jpg",
+  "defaut": "Tronc géant couché en blocs bruns, même défaut."
+ },
+ {
+  "gravite": "moyen",
+  "cause": "forme",
+  "lieu": "vertigny",
+  "modele": "vertigny_tronc_toit",
+  "photo": "bat_vertigny_vertigny_tronc_toit_1devant.jpg",
+  "defaut": "Tronc géant couché en blocs bruns, même défaut."
+ }
+]
