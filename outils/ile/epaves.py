@@ -17,6 +17,7 @@ existe déjà (`t1_vehicule_civil_1` à `9`) : le plan les compte comme du butin
 Aucun bloc ni modèle nouveau. Les programmes des lieux écrivent toujours « u:epave_… » (un emplacement d'épave) ;
 c'est ici qu'elle prend sa taille. `garde(A)` : dernier filet à l'écriture d'une région (il ne doit rien trouver).
 """
+import re
 import zlib
 
 import numpy as np
@@ -146,6 +147,8 @@ def _varie(A, x, y, z, face, lieu, poses, fouille):
                     return nom, fam, [(x + a - a0, y + dy, z + b - b0, i) for a, dy, b, i in g]
     return None
 
+SUR_VEHICULE = re.compile(r"voiture|vehicule|:partie|tracteur|camion|pick_up|carcasse|bus_")
+
 
 def remplacer(P, zone, cellules, lieu=None):
     """cellules : [(x, y, z)] du monde où une petite épave a été écrite ; lieu(x, z) -> "casse", "parking", "campagne" ou "ville".
@@ -169,7 +172,9 @@ def remplacer(P, zone, cellules, lieu=None):
         n_vu = vues.setdefault(ou, [0, 0])
         n_vu[0] += 1
         fouille = ou in ("casse", "parking") and (n_vu[1] + 1) * PART_FOUILLE <= n_vu[0] + 1
-        v = None if ou == "ratelier" else _varie(A, x, y, z, face, ou, poses, fouille)      # sur un râtelier : la voiture accidentée seule, qui sait s'y glisser
+        pile = bool(pe[A[y + 65:y + 68, R - 3:R + 4, R - 3:R + 4]].any())                   # une autre épave posée dessus, ou un véhicule dessous : le tas garde
+        pile = pile or bool(pe[A[y + 61:y + 64, R, R]].any()) or bool(SUR_VEHICULE.search(B.NOMS[int(A[y + 63, R, R])]))   # la voiture accidentée
+        v = None if ou == "ratelier" or pile else _varie(A, x, y, z, face, ou, poses, fouille)   # sur un râtelier aussi : elle seule sait s'y glisser
         if v is not None:
             nom, fam, cases = v
             pts.append((x, y, z, 1))
