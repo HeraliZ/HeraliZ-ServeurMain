@@ -1,0 +1,143 @@
+{
+ "_lisez_moi": [
+  "Côtes adoucies (29/12) : les deux anciennes falaises de bord de mer, sous les éoliennes du nord et sous le Silo, vues depuis la mer et depuis le plateau,",
+  "sur la carte de la Release « carte-ile ». Écrit par un programme : python outils/ile/terrain/cotes.py photos"
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 505.0 70.00 -1015.0 262 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 505.0 0 -1015.0 positioned over motion_blocking_no_leaves run tp @j ~ ~7.00 ~ 262 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    262,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "eoliennes_depuis_la_mer"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 668.0 97.00 -985.0 118 16"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 668.0 0 -985.0 positioned over motion_blocking_no_leaves run tp @j ~ ~16.00 ~ 118 16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    118,
+    16
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "eoliennes_depuis_le_plateau"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1392.0 70.00 -1098.0 4 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1392.0 0 -1098.0 positioned over motion_blocking_no_leaves run tp @j ~ ~7.00 ~ 4 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    4,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "silo_depuis_la_mer"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1395.0 101.00 -1003.0 182 15"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1395.0 0 -1003.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.00 ~ 182 15"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    182,
+    15
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "silo_depuis_le_plateau"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}
