@@ -356,8 +356,9 @@ class Ville:
     def penalite(s, nom, x, z, loin=120):
         """Le même modèle trop près : grosse pénalité."""
         t = 0.0
+        fam = A.famille(nom)
         for b in s.b:
-            if b["nom"] == nom:
+            if b["nom"] == nom or A.famille(b["nom"]) == fam:         # un jumeau (même bâtiment découpé deux fois) compte comme le même
                 d = math.hypot(b["x"] - x, b["z"] - z)
                 if d < loin:
                     t += 3 + 14 * (1 - d / loin)
@@ -420,7 +421,7 @@ class Ville:
                 droite = DROITE[q]
                 va = T[0] * droite[0] + T[1] * droite[1]              # on avance dans le sens local i croissant ?
                 for nom in noms:
-                    if A.actif() and av is not None and av["nom"] == nom:      # jamais deux fois le même ancien bâtiment côte à côte
+                    if A.actif() and av is not None and A.famille(av["nom"]) == A.famille(nom):      # jamais deux fois le même ancien bâtiment côte à côte (ni son jumeau)
                         continue
                     L, _, Pz = R.TOUS[nom]["taille"]
                     l, p = (L, Pz) if q % 2 == 0 else (Pz, L)

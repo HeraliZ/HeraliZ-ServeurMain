@@ -74,6 +74,11 @@ def lieu(s):
     return LIEUX.get(s.id, VILLAGE)
 
 
+def famille(nom):
+    """Pour compter les répétitions : un ancien bâtiment et son jumeau (le même, découpé deux fois) ne font qu'un."""
+    return _cat()[0].famille(nom) if nom.startswith("ancien_") else nom
+
+
 def convient(f, m, gc):
     """Ce modèle du catalogue peut-il tenir le rôle `gc` dans un lieu du milieu `m` ?"""
     if f["genre"] != gc or f["trous"] or f["aire"] < 60:
@@ -328,11 +333,11 @@ def zones(villes, R):
                 c = []
                 for g in ORDINAIRES[nom]:
                     for f in F.values():
-                        if not convient(f, m, g) or pris.count(f["id"]) >= FOIS:
+                        if not convient(f, m, g) or pris.count(f["famille"]) >= FOIS:
                             continue
                         fa = U.fiche(f["id"], graine, qa, {"milieu": m})
                         if fa.l <= l0 and fa.p <= p0 and fa.l * fa.p >= .22 * l0 * p0:
-                            c.append((pris.count(f["id"]), ORDINAIRES[nom].index(g), -fa.l * fa.p, f["id"]))
+                            c.append((pris.count(f["famille"]), ORDINAIRES[nom].index(g), -fa.l * fa.p, f["id"]))
                 if c:
                     n = min(c)[3]
                     fa = U.fiche(n, graine, qa, {"milieu": m})
@@ -342,7 +347,7 @@ def zones(villes, R):
                     o = {k: v for k, v in opts.items() if k in ("chevauche", "route")}
                     o.update(milieu=m, remplace=[nom, x, z, int(l0), int(p0)])
                     choisi = [n, graine, int(a), int(d), qa, o]
-                    pris.append(n)
+                    pris.append(F[n]["famille"])
                 else:
                     raison = "aucun ancien bâtiment de ce genre ne tient dans son emprise"
             if choisi:
