@@ -184,6 +184,32 @@ villes du 28/12 ; rien d'autre à refaire).
   Sur les 387 modèles du catalogue, 126 sont écartés pour un creux dans le toit (certains ne sont qu'un toit plus bas entre deux pignons, ou un toit de neige perdu
   au découpage sur l'île arctique : à affiner si l'on veut plus de variété).
 
+## Revue de logique du 29/12 : les règles apprises
+
+Le propriétaire a demandé une revue de toute la carte (« que ce soit pas devant des portes, les étagères collées au mur, une voiture, faut pas qu'elle fasse qu'un bloc
+de largeur, les grillages des zones militaires au moins hauts de 3 »). Un juge a relu le monde bloc par bloc ; ses programmes sont dans `revue/` (notice :
+`revue/LISEZMOI.md`, tout relancer après une fabrication : `python3 revue/tout.py`). Ce qui en reste, pour tout nouveau lieu :
+
+- **Grillage d'enceinte : 3 blocs au moins** (aérodrome, Silo, Base Sentinelle, postes, Gaz, industrie, carrière, bunkers), comme la prison : deux `d:grillage` et un
+  `d:grillage_haut`, plus haut encore au pied d'une pente (`enceinte.py` : `colonne` pour une clôture qui suit le terrain, `volume` pour celles d'un bâtiment). Une
+  brèche se demande (`trous=`), elle ne se tire plus au sort. Les clôtures basses de jardin restent basses ; le square de Radio a une barrière de bois.
+- **Plus aucune épave de voiture d'une case** (`u:epave_rouge`, `epave_bleue`, `epave_brulee`, `epave_retournee`, `voiture_couchee`) : au plan, chacune devient la
+  voiture accidentée pleine taille (`heraliz_decors:voiture_accidentee`, 2 × 4) si elle a sa place (pas dans un mur, pas devant une porte, au sol), sinon elle est
+  retirée (`epaves.py`, ligne « épaves : … » du plan). Les 35 bus un peu courts (6,6 × 2,2) restent.
+- **Jamais de gravier ni de sable au-dessus du vide** : une dalle haute dessous (`regles.soutenir`, dans chaque bâtiment et à l'écriture des régions).
+- **Rien contre une porte, meubles dos au mur** dans les bâtiments fabriqués (`regles.degager`, `regles.adosser`, mêmes familles de meubles que le juge) : l'objet posé
+  devant ou derrière une porte glisse contre un mur ou part, un meuble à adosser de profil ou face au mur est retourné, un objet mural sans mur est retiré.
+- **Anciens bâtiments** : une seule matière par mur (`anciennes/couleurs.py`, `unifier` ; contrôle `couleurs.py rapiecages`) : un rapiéçage prend la couleur du mur
+  qui l'entoure, jamais une couleur à part (dans le vrai jeu, les rapiéçages bruns faisaient un damier) ; plus de rouge vif ni de sol criard (table) ; un sol sous
+  les pièces qui laissaient voir l'herbe. Sortis du catalogue (`anciennes/ecartes.json`, `catalogue.ecarter`) : les modèles jugés sur photo, les jumeaux, et d'office
+  tout modèle sans porte ni pièce close ou dont un étage est à ciel ouvert. Deux jumeaux comptent pour un seul modèle quand on évite les répétitions (`famille`).
+- Fausse alerte à connaître : les arcades orientales se traversent ; la médina de Mirage n'était pas fermée.
+- Les règles ne touchent jamais à la moitié d'un objet en deux blocs (lit de prison, lit superposé : `regles.LIES`), ni aux mâts d'éclairage de l'aérodrome.
+- Chiffres du juge, avant puis après (carte fabriquée ici le 29/12, `maquettes/revue_29dec/logique_rapport_apres.md`) : colonnes de grillage sous 3 blocs dans les
+  zones militaires et d'industrie 5 217 → 121 ; petites épaves 226 → 0 ; conteneurs hors de portée 447 (291 sans la fausse alerte des arcades) → 68 ; gravier ou
+  sable sur le vide 827 blocs → 0 ; objets contre une porte 97 → 0 ; objets muraux sans mur 56 → 1 ; meubles seuls au milieu d'une pièce 297 → 133. Les falaises
+  et l'eau tenue par rien sont du ressort du terrain (`terrain/`).
+
 ## Villes entières de l'ancienne carte (28/12, éteint par défaut le soir même)
 
 Le propriétaire ne veut plus des bâtiments écrits par programme dans les villes (objets devant les portes, toits « cassés », trous) : « tous nos anciens bâtiments étaient
