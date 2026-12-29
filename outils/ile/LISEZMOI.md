@@ -115,7 +115,7 @@ descend d'un lieu bâti qu'en pente douce. L'eau n'a pas bougé. Le passage secr
 téléphérique de Belcourt ne tient plus son sommet (Belcourt est reprise de l'ancienne carte).
 Le soir même, le propriétaire précise : « il faut jamais vraiment des vrais pics de montagne ; des sortes de sphères qui montent un peu, un peu plat, et qui
 redescendent ; c'est très chiant, les reliefs ». Le Bunker du Pic a donc suivi : sa terrasse descend de 21 blocs (y 86 ; pas plus bas, le lac du sud est à y 92), son piton
-de 44 blocs est devenu un dôme de 30 (`batiments/bunker_pic.py`, `massif`), pris sur trois côtés dans une colline douce (`villes/bunkers.py`, `_colline_du_pic`). Le Bunker
+de 44 blocs est devenu un dôme de 30 (`batiments/bunker_pic.py`, `massif`), enterré depuis le 29/12 dans une colline d'herbe écrite dans le terrain (`terrain/dome.py`, voir la revue du terrain plus bas). Le Bunker
 des Bois garde sa colline (13 blocs). Point le plus haut du terrain : y 113, contre 143.
 Règle pour un nouveau lieu : jamais de pic, jamais de falaise ; une bosse ronde d'une quinzaine de blocs au plus, au sommet plat.
 Cuvettes comblées (28/12, 16 h) : en comparant les photos du jeu au terrain, des trous sont apparus là où des buttes avaient été rabotées au bord de l'eau (une fosse de

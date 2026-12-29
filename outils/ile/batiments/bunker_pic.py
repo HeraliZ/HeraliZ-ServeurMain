@@ -1,5 +1,7 @@
 """Bunker du Pic : base de recherche creusée dans un dôme de roche bas, à moitié pris dans sa colline (28/12 : le propriétaire ne veut plus de pic ni de falaise ;
 le piton de 44 blocs est devenu une bosse ronde de 30, « une sorte de sphère qui monte un peu, un peu plat, et qui redescend » ; villes/bunkers.py pose la colline autour).
+29/12 (revue de la carte : « ça reste une falaise ») : le dôme est ENTERRÉ. terrain/dome.py monte une colline d'herbe jusqu'à son sommet sur tous les côtés ; ici, la roche
+ne reste qu'autour de la porte (FRONT : 22 blocs de large, un auvent), et le reste de la façade est taillé en talus d'herbe au-dessus de la cour (`berges`, `talus`).
 
 Façade sud (z grand) : l'aire bétonnée et l'écluse sous un surplomb. Côté ouest (x petit) : falaise à pic et baie vitrée de l'observatoire ; à la pose, `quarts=3`
 met l'entrée à l'est (le chemin arrive par là) et la baie au sud, au-dessus de la vallée.
@@ -62,6 +64,7 @@ def bunker_pic(v, alea, o):
         for p in v.notes["pieces"]:                                              # les pannes de lumière ne laissent jamais une pièce illisible
             if p["nom"] and p["nom"] not in ("Armurerie", "Chambrée"):
                 rallumer(v, (*p["p"], p["q"][0], max(p["q"][1], p["p"][1] + 5), p["q"][2]), 5.0)
+    talus(v)
     aire(v, alea)
     combler(v)
     if not o.get("vide"):
@@ -72,7 +75,8 @@ def bunker_pic(v, alea, o):
                 suspendu(v, x, y - h + 6, z, "A", "south")
             return True
         v.notes["lampes_ajoutees"] = eclairer_noirs(v, 3, tube)
-    verdure(v, alea, not o.get("nue"))
+    habiller(v)
+    verdure(v, alea, False)                                                      # plus d'arbre planté ici : la colline qui recouvre le dôme porte les siens (villes/bunkers.py)
     if not o.get("vide"):
         clarte(v, CLARTES)
     v.notes["sol"] = "enterre"
@@ -102,25 +106,19 @@ def massif(v, alea):
     n[: v.cave] = 0
     plein = r + n * (1 - np.clip((Y - 22) / 6, 0, 1)[:, None, None]).astype(np.float32) + (np.clip((Y - 22) / 8.6, 0, None) ** 3)[:, None, None].astype(np.float32) < 1
     yy = y[:, None, None].astype(np.float32)
-    brosse = np.sqrt(((x - 48) / 27) ** 2 + ((yy - 14) / 7.5) ** 2 + ((z - 69) / 14) ** 2) + n * 2.2          # le surplomb
+    brosse = np.sqrt(((x - 47.5) / 11.5) ** 2 + ((yy - 12.5) / 6.5) ** 2 + ((z - 68) / 11) ** 2) + n * 1.2    # l'auvent de roche au-dessus de la porte, pas plus large qu'elle
     plein |= (brosse < 1) & (yy >= 8)
     # ne garder que ce qui touche le sol
     from scipy import ndimage as nd
     lab, k = nd.label(plein)
     plein = lab == lab[v.cave + 1, 38, 48]
     v.a[plein] = roche(alea, v.a.shape)[plein]
-    # 29/12 (revue de la carte : « ça reste une falaise et non un dôme ») : la roche ne reste qu'autour de l'entrée, front sud et surplomb ; partout ailleurs le dôme
-    # porte deux blocs de terre et de l'herbe dessus, comme la colline qui le prend sur trois côtés. Les salles, creusées ensuite, gardent leurs murs.
-    front = (z > 56) & (np.abs(x - 48) < 34) & (yy < 24)
-    coque = plein & ~nd.binary_erosion(plein, iterations=2) & ~front & (yy >= 1)
-    dessus = coque & ~np.concatenate([plein[1:], np.zeros_like(plein[:1])])
-    v.a[coque] = B.ID("dirt"); v.a[dessus] = B.ID("grass_block[snowy=false]")
 
 
 def creuser(v, S, al):
     # abri sous le surplomb, devant l'écluse
     z, x = np.mgrid[68:102, 0:96]
-    haut = np.where(np.abs(x - 47.5) < 19, 9.5 - (np.abs(x - 47.5) / 19) ** 2 * 5.5, 0)
+    haut = np.where(np.abs(x - 47.5) < ABRI, 9.5 - (np.abs(x - 47.5) / ABRI) ** 4 * 4.0, 0)
     haut = haut + np.maximum(0, z - 74) * 0.25
     for y in range(1, 12):
         w = (y <= haut) & (z >= 68)
@@ -296,7 +294,7 @@ def puits_de_jour(v):
         w = np.hypot(x - cx, z - cz) <= r
         s = v.a[y + v.cave, 40:53, 53:66]
         roc = np.isin(s, [B.ID("stone"), B.ID("andesite"), B.ID("tuff"), B.ID("deepslate")])
-        s[w & (roc | (s == 1))] = 1
+        s[w & (roc | (s <= 1))] = 1                                              # jusqu'en haut du volume : la terre de la colline ne bouche pas le puits
     pris = v.a[v.cave:, 40:53, 53:66]
     for zz in range(40, 53):
         for xx in range(53, 66):
@@ -1102,7 +1100,7 @@ def aire(v, alea):
     porte_bunker(v, 48, SOL + 1, 67, "south", "pic")
     for a in (41, 54):
         v.boite(a, 1, 68, a, 7, 68, ACIER)
-    for q, w in ((38, 71), (57, 71), (47, 72)):                                  # éclairage de l'abri
+    for q, w in ((40, 71), (55, 71), (47, 72)):                                  # éclairage de l'abri
         k = 11
         while k > 4 and not v.libre(q, k, w):
             k -= 1
@@ -1142,7 +1140,7 @@ def aire(v, alea):
     objet(v, 68, 1, 76, "u:generateur", "west")
     for a, b in ((36, 76), (37, 76), (36, 77)):
         objet(v, a, 1, b, "d:fut_renverse" if (a, b) == (37, 76) else "d:fut_radioactif", "south")
-    for a, b in ((24, 96), (71, 97), (24, 75), (71, 72)):
+    for a, b in ((24, 96), (71, 97), (24, 75), (71, 75)):
         if v.libre(a, 1, b):
             v.pose(a, 1, b, "u:lampadaire_pied[facing=south]")
             for y in (2, 3, 4, 5):
@@ -1159,6 +1157,69 @@ def aire(v, alea):
     v.entree(72, 88, "east", principale=False)
     oublier(v, 25, 4, 78, 32, 14, 85)
     oublier(v, 61, 5, 89, 67, 14, 95)
+
+
+ABRI, FRONT, BLOC = 8.0, 10.5, 17          # demi-largeurs autour de x = 47,5 : l'abri creusé devant l'écluse, le front de roche gardé autour de la porte ; hauteur de ce front
+NATURE = ("stone", "andesite", "tuff", "deepslate", "dirt", "grass_block[snowy=false]", "gravel", "cobblestone", "d:mousse_sol")
+
+
+def berges(v):
+    """Ce que la cour demande au relief, pour ce fichier et pour terrain/dome.py (mêmes chiffres des deux côtés) : {cour, front, besoin, plafond, bord}, tableaux [z, x].
+    cour : la dalle à ciel ouvert et l'abri ; front : le bloc de roche gardé autour de la porte (22 de large, BLOC de haut, dessus plat) ; besoin : jusqu'où la roche doit
+    rester pour couvrir les salles (dessus du dernier bloc) ; plafond : dessus du sol permis autour de la cour, qui monte depuis le bord de la dalle ; bord : [x, z, pente]
+    des cases de ce bord.
+    La pente part de 0,5 et ne se raidit que là où une salle est trop près pour être couverte autrement (caverne derrière la façade, observatoire au coin sud-ouest)."""
+    from scipy import ndimage as nd
+    z, x = np.mgrid[0:v.p, 0:v.l]
+    a = v.a[v.cave:]
+    dalle = (z >= 74) & (z <= 98) & (np.abs(x - 47.5) <= 25 - np.maximum(0, z - 92) * 1.2)
+    cour = dalle | (z >= 67) & (z < 74) & (np.abs(x - 47.5) < ABRI)
+    front = (np.abs(x - 47.5) <= FRONT) & (z >= 52) & (z < 74)
+    bati = ~np.isin(a, [0] + [B.ID(k) for k in NATURE])
+    bati &= ~np.logical_and.accumulate((a <= 1)[::-1], 0)[::-1]                  # l'air ouvert sur le ciel (puits de jour) n'a rien à couvrir
+    bati[15:, 40:53, 53:66] = False                                              # ni ses grilles
+    bati[:, 70:, 77:82] = False                                                  # ni l'air devant la bouche de secours
+    bati[:, cour] = False
+    haut = np.where(bati.any(0), a.shape[0] - 1 - np.argmax(bati[::-1], 0), -99)
+    besoin = nd.maximum_filter(haut, 5) + 2
+    besoin[besoin < 0] = -99
+    bz, bx = np.nonzero(dalle & ~nd.binary_erosion(dalle))
+    cz, cx = np.nonzero((haut > 0) & ~front)
+    d = np.hypot(bx[:, None] - cx[None], bz[:, None] - cz[None])
+    pente = np.clip(((haut[cz, cx][None] + 2.0) / np.maximum(d - 2.5, 0.5)).max(1), 0.5, 1.25)
+    plafond = np.full(cour.shape, 99.0, np.float32)
+    for i in range(len(bx)):
+        plafond = np.minimum(plafond, pente[i] * np.maximum(0, np.hypot(x - bx[i], z - bz[i]) - 0.5))
+    plafond[front] = np.maximum(plafond[front], BLOC)
+    plafond[cour] = 0
+    return {"cour": cour, "front": front, "besoin": besoin, "plafond": plafond, "bord": np.stack([bx, bz, pente], 1)}
+
+
+def talus(v):
+    """La façade n'est plus une falaise : la roche qui dépasse du talus de la cour est retirée (la colline de terrain/dome.py prend sa place, en herbe) ; il ne reste
+    debout que le bloc de la porte. Les salles gardent deux blocs de roche au-dessus et autour d'elles."""
+    b = v.berges = berges(v)                                                     # gardé pour terrain/dome.py : calculé ici, avant les objets de la cour
+    a = v.a[v.cave:]
+    y = np.arange(a.shape[0])[:, None, None]
+    roc = np.isin(a, [B.ID(k) for k in NATURE])
+    a[roc & (y > np.maximum(np.floor(b["plafond"]), b["besoin"])[None]) & ~b["cour"][None] & (y >= 1)] = 0
+    auvent = b["cour"][None] & roc & (y > BLOC)                                  # l'auvent ne dépasse pas le bloc
+    a[auvent] = 0
+
+
+def habiller(v):
+    """Le dôme porte deux blocs de terre et de l'herbe dessus partout où il touche le dehors, comme la colline qui le recouvre ; la roche ne reste nue qu'au front de la porte."""
+    from scipy import ndimage as nd
+    a = v.a[v.cave:]
+    z, x = np.mgrid[0:v.p, 0:v.l]
+    roc = np.isin(a, PIERRES)
+    dehors = nd.binary_dilation(a == 0, iterations=2)
+    face = ((np.abs(x - 47.5) <= FRONT + 1) & (z >= 52))[None] & (np.arange(a.shape[0])[:, None, None] <= BLOC - 2)        # le dessus du bloc et de l'auvent est en herbe
+    coque = roc & dehors & ~face & ~nd.binary_dilation(a == 1, np.ones((3, 3, 3), bool))      # jamais une paroi de salle ou de galerie
+    coque[0] = False
+    dessus = coque & np.concatenate([a[1:] == 0, np.ones_like(a[:1], bool)])
+    a[coque] = B.ID("dirt")
+    a[dessus] = B.ID("grass_block[snowy=false]")
 
 
 def verdure(v, alea, arbres):
