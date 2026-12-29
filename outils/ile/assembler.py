@@ -622,6 +622,9 @@ def ecrire(P, rx, rz):
     A, be = zone(P, rx * 512 - 1, rz * 512 - 1, 514, 514, anciens=anc)
     B.raccorder(A, rx * 512 - 1, rz * 512 - 1)
     regles.soutenir(A, 1)                                            # gravier ou sable au-dessus du vide (terrain, aménagements) : une dalle dessous
+    nl, npan = regles.dehors(A)                                      # lampadaire coupé, panneau au milieu de la chaussée : retirés
+    if nl or npan:
+        print("r.%d.%d : %d lampadaire(s) incomplet(s) et %d panneau(x) dans la chaussée retirés" % (rx, rz, nl, npan), flush=True)
     n = epaves.garde(A)
     if n:
         print("ÉPAVES D'UNE CASE r.%d.%d : %d retirées à l'écriture (le plan aurait dû les remplacer)" % (rx, rz, n), flush=True)

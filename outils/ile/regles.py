@@ -316,3 +316,45 @@ def adosser(v):
         else:
             bilan["laisses"] += 1
     return bilan
+
+
+# ------------------------------------------------------------------------------------------------ dehors : dernier filet à l'écriture d'une région
+def dehors(A):
+    """Sur les blocs assemblés A[y, z, x] d'une région : un lampadaire coupé par autre chose (sans pied ou sans tête) est retiré en entier ; un panneau de ville ou
+    publicitaire planté au milieu de la chaussée (de l'asphalte dessous et tout autour) aussi. Rend (lampadaires, panneaux) retirés."""
+    import scipy.ndimage as nd
+    n = len(B.NOMS)
+    base = np.array([q.partition("[")[0] for q in B.NOMS], object)
+    lamp = np.array([b.startswith("heralisz_utils:lampadaire_") for b in base])
+    if not lamp.any() and not any("panneau_" in b for b in base):
+        return 0, 0
+    pied = np.array([b == "heralisz_utils:lampadaire_pied" for b in base])
+    tete = np.array([b.startswith("heralisz_utils:lampadaire_tete") for b in base])
+    L = lamp[A]
+    nl = 0
+    if L.any():
+        bas = L & ~np.concatenate([np.zeros((1,) + L.shape[1:], bool), L[:-1]])      # premier bloc de chaque fût
+        for y, z, x in np.argwhere(bas):
+            h = y
+            while h + 1 < A.shape[0] and L[h + 1, z, x]:
+                h += 1
+            if not (pied[A[y, z, x]] and tete[A[h, z, x]]):
+                A[y:h + 1, z, x] = 1
+                nl += 1
+    pan = np.array([b in ("heraliz_decors:panneau_ville", "heraliz_decors:panneau_publicitaire") for b in base])
+    asph = np.array(["asphalte" in b for b in base])
+    Pn = pan[A]
+    npan = 0
+    if Pn.any():
+        lab, k = nd.label(Pn, np.ones((3, 3, 3)))
+        for i, s in enumerate(nd.find_objects(lab), 1):
+            m = lab[s] == i
+            y0 = s[0].start
+            zz, xx = np.nonzero(m[0])
+            zz, xx = zz + s[1].start, xx + s[2].start
+            def route(z, x):
+                return 0 <= z < A.shape[1] and 0 <= x < A.shape[2] and y0 >= 1 and (asph[A[y0 - 1, z, x]] or asph[A[y0, z, x]])
+            if len(zz) and all(route(z, x) and all(route(z + a, x + b) for a, b in ((2, 0), (-2, 0), (0, 2), (0, -2))) for z, x in zip(zz, xx)):
+                A[s][m] = 1
+                npan += 1
+    return nl, npan
