@@ -2,6 +2,8 @@
 (« c'est pas une colline, c'est une falaise » ; « des sortes de sphères qui montent un peu, un peu plat, et qui redescendent »).
 
     python terrain/coffre.py sortir ; python terrain/cotes.py [essai=dossier] ; python terrain/coffre.py ranger
+    python terrain/cotes.py partout [essai=dossier]  la règle générale (29/12, revue de la carte) : toute la côte de l'île, hors du bâti, sans liste de zones
+    python terrain/cotes.py tenir                    avant « partout », après un « assembler.py plan » : les lieux à hauteur écrite entrent dans le bâti tenu
     python terrain/cotes.py mesurer [dossier]        les chiffres seulement (marches de bord de mer par zone et sur toute l'île), sans rien écrire
     python terrain/cotes.py hauteurs                 la hauteur du sol sous chaque éolienne (à recopier dans villes/ferme_vent.py après la passe)
     python terrain/cotes.py vues avant|apres ; python terrain/cotes.py planche     images de l'aperçu (après un « assembler.py plan ») : maquettes/relief_28dec/cotes_avant_apres.jpg
@@ -21,16 +23,35 @@ Dans chaque zone (ZONES), et nulle part ailleurs :
 On ne fait que baisser ; l'eau ne bouge pas ; une berge n'est jamais plus basse que son eau ; aucune cuvette fermée n'est créée (compté ici ; terrain/cuvettes.py ne regarde
 que ses propres zones). La roche des falaises fondues redevient de l'herbe. Peut être relancé : la deuxième fois, rien ne bouge de plus d'un quart de bloc. La voie ferrée
 est recalée comme dans collines.py (elle ne passe dans aucune des deux zones). Le bâti « tenu » qui a descendu est noté dans collines_tenus.npz, comme dans buttes.py.
-Après la passe : python terrain/coffre.py ranger, les hauteurs écrites des lieux, puis le plan complet (assembler.py plan) et ses contrôles."""
+Après la passe : python terrain/coffre.py ranger, les hauteurs écrites des lieux, puis le plan complet (assembler.py plan) et ses contrôles.
+
+« partout » (29/12, revue de la carte : 45 endroits de la côte tombaient encore de plus de 10 blocs dans la mer) : la même règle sans liste de zones.
+- La mer est l'eau au niveau 62 d'un seul tenant de OCEAN cases au moins. De son bord, le sol ne monte plus que de PENTE (0,30 à 0,42 selon l'endroit, pour ne pas faire
+  un talus de remblai) : on sort de l'eau à pied partout. L'arête qui resterait en haut de l'ancienne falaise est arrondie (ARRONDI).
+- Ne bougent pas : le bâti tenu (collines_tenus.npz), la voie ferrée et RAIL blocs autour, les deux bouts de chaque pont à hauteur écrite (OUVRAGE), les « fixes » des
+  zones. Au pied de ce qui ne bouge pas, le terrain d'avant reste en appui (pente PENTE) : jamais un bâtiment au bord d'un trou. Les routes et les chemins n'ont pas de
+  hauteur écrite : leur tracé ne change pas et ils se reposent sur le sol au plan suivant.
+- Une rivière ou un lac qui arrive à la côte garde ses berges : le sol ne passe jamais sous l'eau qu'il borde, ni sous une levée de quelques blocs autour d'elle.
+- On ne fait que baisser ; aucune case d'eau ne change ; aucune cuvette fermée et sèche n'est créée (fonds). Un trou d'eau au niveau de la mer, au fond d'un puits de
+  roche, devient une mare dans un vallon doux (« vallons d'eau » : comptés, voulus).
+- La roche des falaises fondues redevient de l'herbe, de la neige ou du sable selon le biome ; au bord de la mer, une plage de sable ou de galets (PLAGE).
+- SAUF : rectangles laissés de côté (aucun aujourd'hui). Peut être relancé : la deuxième fois, rien ne bouge.
+- Presqu'île de la prison (plateau perché 11 à 17 blocs au-dessus de la mer) : même règle, rien de plus. La prison, son enceinte, sa route et le bout du pont sont du
+  bâti tenu : ils gardent leur hauteur et le terrain d'avant reste en appui à leur pied ; la rive libre, elle, descend en pente douce jusqu'à l'eau.
+Les aiguilles de roche plantées en mer au pied des anciennes falaises sont devenues des îlots bas et ronds (terrain/paysage.py, ilot)."""
+import heapq
+import json
 import sys
 from pathlib import Path
 
 import numpy as np
+from numba import njit
 from scipy import ndimage as nd
 
 ICI = Path(__file__).resolve().parent
 ILE = ICI.parent
 sys.path[:0] = [str(ILE), str(ICI)]
+import bruit as BR  # noqa: E402
 import collines as CO  # noqa: E402
 import matieres as MA  # noqa: E402
 
@@ -177,6 +198,159 @@ def ile(T, combien=5):
            ["   %.1f blocs vers (%d, %d), %d cases" % q for q in o[:combien]]
 
 
+# ---------------------------------------------------------------------------------------------------- partout sur l'île (29/12, revue de la carte)
+OCEAN = 40                                     # cases d'eau au niveau de la mer d'un seul tenant (en comptant les diagonales) : la mer, une lagune, un bras de mer ; en dessous, une flaque, qui garde sa berge
+RAIL, OUVRAGE = 26.0, 16.0                     # tenu autour de la voie ferrée (ses hauteurs sont écrites dans routes/reseau.json) et des deux bouts d'un pont à hauteur écrite
+SOUPLE = 0.12                                  # la pente permise varie de PENTE - SOUPLE à PENTE par grandes nappes : les courbes de niveau ne suivent pas le rivage au cordeau
+ARRONDI = 3.0                                  # les arêtes du sol adouci sont arrondies sur quelques blocs (jamais une crête en toit)
+PLAGE = (3.0, 8.0)                             # largeur de la plage au pied d'une ancienne falaise
+SAUF = ()                                      # x0, z0, x1, z1 de rectangles laissés de côté. Vide depuis que la presqu'île de la prison y est passée (29/12, choix pris pour le
+                                               # propriétaire, comme au Silo : le plateau bâti garde sa hauteur, enceinte, route et pont compris ; seule la rive descend à l'eau)
+
+
+@njit(cache=True)
+def _detendre(F, fixe, pente):
+    """detendre(), mais par balayages aller et retour, toute l'île en quelques secondes, et avec seize voisins (les huit, plus les sauts du cavalier) : les courbes de niveau
+    sont rondes, sans facettes à 45 degrés. pente : une carte."""
+    H, W = F.shape; V = ((0, 1, 1.0), (1, 0, 1.0), (1, 1, 1.4142135), (1, -1, 1.4142135), (1, 2, 2.236068), (2, 1, 2.236068), (1, -2, 2.236068), (2, -1, 2.236068))
+    for _ in range(200):
+        pire = 0.0
+        for sens in range(2):
+            for a in range(H):
+                i = a if sens == 0 else H - 1 - a
+                for b in range(W):
+                    j = b if sens == 0 else W - 1 - b
+                    if fixe[i, j]: continue
+                    p = pente[i, j]; v = F[i, j]; m = v
+                    for di, dj, c in V:
+                        for s in (-1, 1):
+                            k, l = i + s * di, j + s * dj
+                            if k < 0 or k >= H or l < 0 or l >= W: continue
+                            w = F[k, l] + p * c
+                            if w < m: m = w
+                    if m < v:
+                        if v - m > pire: pire = v - m
+                        F[i, j] = m
+        if pire < 0.005: break
+    return F
+
+
+def appui(source, valeur, pente=PENTE):
+    """Le plus haut des cônes posés sur les cases `source` : max de valeur(y) - pente x distance. Le sol ne descend pas sous cet appui (pied d'un bâtiment, levée d'une rivière)."""
+    F = np.where(source, -valeur, 1e4).astype(f32)
+    return -_detendre(F, source.copy(), np.full(F.shape, pente, f32))
+
+
+@njit(cache=True)
+def _inonder(s):
+    """cuvettes.inonder pour toute l'île : niveau jusqu'où l'eau monterait en chaque point si elle ne pouvait sortir que par le bord."""
+    h, w = s.shape; W = np.zeros((h, w), np.float32); vu = np.zeros((h, w), np.bool_); tas = [(np.float32(0), 0, 0)]; tas.pop()
+    for z in range(h):
+        for x in range(w):
+            if z == 0 or z == h - 1 or x == 0 or x == w - 1: W[z, x] = s[z, x]; vu[z, x] = True; tas.append((s[z, x], z, x))
+    heapq.heapify(tas)
+    while len(tas) > 0:
+        v, z, x = heapq.heappop(tas)
+        for a, c in ((z + 1, x), (z - 1, x), (z, x + 1), (z, x - 1)):
+            if 0 <= a < h and 0 <= c < w and not vu[a, c]:
+                vu[a, c] = True; u = s[a, c] if s[a, c] > v else v; W[a, c] = u; heapq.heappush(tas, (u, a, c))
+    return W
+
+
+def fonds(hf, E, lv, profond=3.0):
+    """Cases au fond d'une cuvette fermée et sèche de plus de `profond` blocs, sur toute l'île (même règle que cuvettes()) ; à part, celles du vallon d'un plan d'eau (une
+    mare ou un bras de mer coupé de la mer au fond de son creux : l'eau y est déjà, ce n'est pas un trou)."""
+    surf = np.where(E, np.maximum(lv, hf), hf).astype(f32); prof = (_inonder(surf) - surf) * ~E
+    lab, k = nd.label(prof > 0.3); vide = np.zeros(hf.shape, bool)
+    if not k: return vide, vide
+    i = range(1, k + 1); gros = np.zeros(k + 1, bool); gros[1:] = nd.maximum(prof, lab, i) >= profond
+    mouille = np.zeros(k + 1, bool); mouille[1:] = nd.maximum(nd.binary_dilation(E, np.ones((3, 3))), lab, i) > 0
+    return (gros & ~mouille)[lab], (gros & mouille)[lab]
+
+
+def ocean(T):
+    """La mer, ses lagunes et ses bras : l'eau au niveau de la mer d'un seul tenant sur OCEAN cases au moins."""
+    lab, _ = nd.label((T["eau"] > -90) & (T["eau"] <= MER), np.ones((3, 3))); t = np.bincount(lab.ravel()); t[0] = 0
+    return (t >= OCEAN)[lab]
+
+
+def fixes():
+    """Ce qui est bâti et ne bouge pas, hors de l'eau : le bâti tenu des villes, des hameaux et des lieux (collines_tenus.npz), la voie ferrée et les bouts des ponts à hauteur
+    écrite (routes/reseau.json), les aires à hauteur écrite des zones (« fixes »). Les routes n'ont pas de hauteur écrite : comme les petites scènes posées à la hauteur du
+    sol et leurs sentiers, elles suivent le terrain (leur tracé ne change pas)."""
+    q = np.load(ICI / "collines_tenus.npz"); f = np.unpackbits(q["tenu"]).reshape(N, N).astype(bool) | (q["descendu"] != 0)
+    d = json.loads((ILE / "routes/reseau.json").read_text(encoding="utf8")); zz, xx = np.ogrid[-2048:2048, -2048:2048]
+    p = np.array(d["rail"]["points"], float)[:, [0, 2]]; p = np.concatenate([p, (p + np.roll(p, 1, 0)) / 2]); m = np.ones((N, N), bool)
+    m[np.clip(np.floor(p[:, 1]).astype(int) + 2048, 0, N - 1), np.clip(np.floor(p[:, 0]).astype(int) + 2048, 0, N - 1)] = False; f |= nd.distance_transform_edt(m) <= RAIL
+    for r in d["routes"]:
+        for u in r.get("ouvrages", ()):
+            for t in (u["a"], u["b"]):
+                x, z = (t, u["c"]) if u["axe"] == "x" else (u["c"], t); f |= np.hypot(xx - x, zz - z) <= OUVRAGE
+    for Z in ZONES:
+        for g in Z.get("fixes", ()):
+            if g[0] == "boite": f |= (xx >= g[1]) & (xx <= g[3]) & (zz >= g[2]) & (zz <= g[4])
+            else: f |= (np.maximum(np.abs(xx - g[1]), np.abs(zz - g[2])) <= g[3]) & (np.abs(xx - g[1]) + np.abs(zz - g[2]) <= g[4])
+    return f
+
+
+def tenir():
+    """Ajoute au bâti tenu (collines_tenus.npz) les lieux « qui suivent le sol » dont la hauteur est pourtant écrite (grotte marine, poste enterré, barrage routier, égouts,
+    épave d'avion... : opts « y » du plan) : sans ça, la côte fondrait autour d'eux et ils resteraient en l'air ou à nu. Lu sur cache/plan.pkl d'un « assembler.py plan »."""
+    import pickle
+    q = np.load(ICI / "collines_tenus.npz"); tenu = np.unpackbits(q["tenu"]).reshape(N, N).astype(bool); desc = q["descendu"]; k = int(tenu.sum()); noms = []
+    for p in pickle.load(open(ILE / "cache/plan.pkl", "rb"))["poses"]:
+        if "y" not in p.get("opts", {}) or p.get("ville") not in CO.SUIVENT or not p.get("l"): continue
+        m = max(p["l"], p["p"]); s = np.s_[max(0, p["z"] + 2048 - 6):p["z"] + 2048 + m + 6, max(0, p["x"] + 2048 - 6):p["x"] + 2048 + m + 6]
+        tenu[s] |= desc[s] == 0; noms.append(p["nom"])
+    np.savez_compressed(ICI / "collines_tenus.npz", tenu=np.packbits(tenu), descendu=desc)
+    print("lieux à hauteur écrite tenus : %d (%s) ; cases tenues : %d -> %d" % (len(noms), ", ".join(sorted(set(noms))), k, int(tenu.sum())))
+
+
+def partout(T, sauf=SAUF):
+    """La règle des deux zones, partout où rien n'est bâti : on sort de la mer à pied (berge de moins d'un bloc), puis le sol ne monte jamais de plus de PENTE par bloc en
+    s'éloignant du rivage. Tout ce qui dépasse descend : falaises, bourrelets de roche au bord d'un bras de mer, îlots à pic. Rien d'autre ne bouge."""
+    h0, n0, e0 = T["h"], T["n"], T["eau"]; hf, E, mer, lv = lire(T, np.s_[:, :]); oc = ocean(T); bati = fixes() & ~E
+    zz, xx = np.ogrid[-2048:2048, -2048:2048]; hors = np.zeros((N, N), bool)
+    for x0, z0, x1, z1 in sauf: hors |= (xx >= x0) & (xx < x1) & (zz >= z0) & (zz < z1)
+    cote = np.full((N, N), 0.75, f32)
+    for Z in ZONES:                                                                                       # la bouche de la galerie du Silo reste couverte
+        for ax, az, r0, r1, c in Z.get("abris", ()): cote = np.maximum(cote, Z["cote"] + (c - Z["cote"]) * (1 - lisse(r0, r1, np.hypot(xx - ax, zz - az)))).astype(f32)
+    pente = (PENTE - SOUPLE * np.clip(0.5 + 1.6 * CO.grossir(BR.champ(N // 4, 4.0, 70.0, 2912, 3)), 0, 1)).astype(f32)
+    G = _detendre(np.where(oc, MER + cote, 1e4).astype(f32), E | bati | hors, pente)                       # l'eau douce, le bâti et la prison font obstacle : la pente les contourne
+    S = np.minimum(hf, G); touche = hf - S > 0.13
+    # arêtes arrondies, là où le sol a été adouci seulement
+    w = nd.gaussian_filter(nd.binary_dilation(touche, iterations=4).astype(f32), 3.0); R = nd.gaussian_filter(np.where(E, np.maximum(lv, hf) + cote, S), ARRONDI)
+    S = S - w * np.maximum(S - R, 0)
+    # appuis : au pied de ce qui est bâti, le sol d'avant reste ; une rivière ou un lac garde sa berge, qui descend ensuite en pente douce
+    S = np.maximum(S, appui(bati | (hors & ~E), hf))
+    douce = E & ~oc; dr, (iz, ix) = nd.distance_transform_edt(~douce, return_indices=True); pres = (dr <= 5) & ~E
+    S = np.maximum(S, appui(pres, np.where(pres, lv[iz, ix] + 0.125 * np.minimum(dr, 4), 0).astype(f32))); del dr, iz, ix
+    fixe = E | bati | hors | (hf < MER)
+    S = np.where(fixe, hf, np.minimum(S, hf)); change = ~fixe & (hf - S > 0.13)
+    y = np.floor(S).astype(np.int16); n = np.floor((S - y) * 8 + 0.5).astype(np.int16); y[n == 8] += 1; n[n == 8] = 0
+    yb = np.where(change, y, h0); nn = np.where(change, n, n0).astype(np.uint8)
+    croix = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]])                                                   # une berge n'est jamais plus basse que son eau
+    haute = nd.maximum_filter(np.where(E, e0, -99), footprint=croix); k = ~E & (haute > yb); yb[k] = haute[k]; nn[k] = 0
+    Sn = yb.astype(f32) + nn.astype(f32) / 8; baisse = hf - Sn
+    # ------------------------------------------------------------ la roche des falaises fondues : plage au ras de l'eau, puis herbe, neige ou sable selon le pays
+    m = T["mat"].copy(); bio = T["bio"]; raide = nd.uniform_filter(np.hypot(*np.gradient(np.where(E, np.maximum(lv, Sn), Sn))), 3)       # pente du sol, l'eau comptée à son niveau
+    nue = np.isin(m, (MA.ROCHE, MA.ROCHE_BRUNE, MA.FALAISE, MA.GRAVIER, MA.CORNICHE_HERBE, MA.CORNICHE_HERBE_BRUNE, MA.CORNICHE_NEIGE, MA.CORNICHE_NEIGE_BRUNE, MA.CORNICHE_SABLE))
+    fondu = nue & ~E & (baisse > 1.0) & (raide < 0.8)
+    fondu |= nue & ~E & (raide < 0.8) & nd.binary_dilation(fondu, iterations=4)                           # et le liseré de roche resté à leur pied
+    froid = np.isin(bio, (10, 11)) | np.isin(m, (MA.CORNICHE_NEIGE, MA.CORNICHE_NEIGE_BRUNE)); sec = np.isin(bio, (8, 9)) | (m == MA.CORNICHE_SABLE)
+    g = CO.grossir(BR.champ(N // 4, 4.0, 46.0, 2913, 3)); dm = nd.distance_transform_edt(~oc).astype(f32)
+    plage = fondu & ~froid & (dm < PLAGE[0] + (PLAGE[1] - PLAGE[0]) * np.clip(0.5 + 2 * g, 0, 1)) & (Sn < MER + 2.5)
+    dalle = fondu & ~plage & ~froid & (CO.grossir(BR.champ(N // 4, 4.0, 24.0, 2914, 3)) > 0.33) & np.isin(m, (MA.ROCHE, MA.ROCHE_BRUNE, MA.FALAISE))    # quelques dalles de roche à fleur de sol
+    m[fondu] = np.where(froid, MA.NEIGE, np.where(sec, MA.SABLE, np.where(bio == 14, MA.HERBE_MORTE, np.where(bio == 15, MA.HERBE_SECHE, MA.HERBE))))[fondu]
+    m[plage] = np.where(g > 0.22, MA.GALETS, MA.SABLE)[plage]; m[dalle] = T["mat"][dalle]
+    q = np.load(ICI / "collines_tenus.npz"); tenu = np.unpackbits(q["tenu"]).reshape(N, N).astype(bool) | (q["descendu"] != 0); loin = nd.binary_dilation(tenu, iterations=6)
+    c0, m0 = chiffres(hf, E, mer, lv, loin); c1, m1 = chiffres(Sn, E, mer, lv, loin); f0, v0 = fonds(hf, E, lv); f1, v1 = fonds(Sn, E, lv)
+    bilan = dict(avant=c0, apres=c1, cases_baissees=int(change.sum()), baisse_max=round(float(baisse.max()), 1), hausse_max=round(float(-baisse.min()), 2), bati_tenu_baisse=int((tenu & (baisse >= 1)).sum()),
+                 roche_fondue=int(fondu.sum()), plage=int(plage.sum()), dalles=int(dalle.sum()), cuvettes_avant=int(f0.sum()), cuvettes_apres=int(f1.sum()), cuvettes_nouvelles=int((f1 & ~f0).sum()), vallons_d_eau_avant=int(v0.sum()), vallons_d_eau_apres=int(v1.sum()))
+    T.update(h=yb, n=nn, mat=m)
+    return bilan, baisse, tenu
+
+
 # ---------------------------------------------------------------------------------------------------- images de l'aperçu
 VUES = (("Éoliennes, depuis la mer (ouest)", (490, -1150, 800, -880), (505.0, 70.0, -1015.0), 262, -6),
         ("Éoliennes, depuis le plateau", (500, -1150, 800, -880), (668.0, "+16", -985.0), 118, 16),
@@ -252,6 +426,7 @@ if __name__ == "__main__":
     if a[:1] == ["planche"]: planche(); raise SystemExit
     if a[:1] == ["hauteurs"]: hauteurs(); raise SystemExit
     if a[:1] == ["photos"]: photos(); raise SystemExit
+    if a[:1] == ["tenir"]: tenir(); raise SystemExit
     if a[:1] == ["mesurer"]:
         z = np.load((Path(a[1]) if len(a) > 1 else ICI) / "terrain.npz"); T = {k: z[k] for k in ("h", "n", "eau")}
         for Z in ZONES:
@@ -262,10 +437,13 @@ if __name__ == "__main__":
         raise SystemExit
     essai = next((Path(q.split("=", 1)[1]) for q in a if q.startswith("essai=")), None)
     z = np.load(ICI / "terrain.npz"); T = {k: z[k] for k in z.files}; avant = {k: T[k].copy() for k in ("h", "n", "eau")}
-    bilan, baisse, tenu = adoucir(T)
-    for b in bilan: print(b)
     dans = np.zeros((N, N), bool)
-    for Z in ZONES: dans[Z["boite"][1] + 2048:Z["boite"][3] + 2048, Z["boite"][0] + 2048:Z["boite"][2] + 2048] = True
+    if "partout" in a:                                                                                    # la règle générale, hors des zones bâties
+        bilan, baisse, tenu = partout(T); print(bilan); dans[:] = True
+    else:
+        bilan, baisse, tenu = adoucir(T)
+        for b in bilan: print(b)
+        for Z in ZONES: dans[Z["boite"][1] + 2048:Z["boite"][3] + 2048, Z["boite"][0] + 2048:Z["boite"][2] + 2048] = True
     bouge = (T["h"] != avant["h"]) | (T["n"] != avant["n"])
     print("  cases d'eau changées : %d ; sol sous l'eau changé : %d ; cases changées hors des zones : %d" % (int((T["eau"] != avant["eau"]).sum()), int(((avant["eau"] > -90) & bouge).sum()), int((bouge & ~dans).sum())))
     for l in CO.controle(T, avant["eau"]) + CO.rail(avant, T, ecrire=not essai) + ile(T): print("  ", l)

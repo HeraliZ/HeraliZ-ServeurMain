@@ -139,6 +139,28 @@ quart de bloc).
   pires : 29,6 blocs vers (-816, -1648), 27,1 vers (160, -1464), 22,9 vers (-552, -1796), 20,4 vers (584, -1244), 20,0 vers (-1582, -637). Ce sont surtout des bras d'eau
   étroits bordés d'un bourrelet plus haut que le terrain derrière lui. Pour en reprendre un : une zone de plus dans `ZONES` de `terrain/cotes.py`, puis le plan complet.
 Images : `maquettes/relief_28dec/cotes_avant_apres.jpg` ; vrai jeu : `outils/capture/scripts/ci_cotes.json` (écrit par `python terrain/cotes.py photos`).
+
+Revue du terrain (29/12, `maquettes/revue_29dec/terrain_rapport.md`) : cinq passes, chacune une règle générale sans liste d'endroits, relançable, à faire dans cet ordre
+après `python terrain/coffre.py sortir` (puis `ranger`, le plan complet et ses contrôles). Chiffres avant et après : `python terrain/revue.py mesurer [--ou]`.
+1. Côtes : `python terrain/cotes.py tenir` (après un plan : les lieux à hauteur écrite entrent dans le bâti tenu), puis `python terrain/cotes.py partout`. De la mer, le
+   sol ne monte plus que de 0,30 à 0,42 bloc par bloc partout où rien n'est bâti ; on ne fait que baisser, l'eau ne change pas, aucune cuvette. La presqu'île de la
+   prison y est passée comme le Silo : le plateau bâti garde sa hauteur, seule la rive descend. Les aiguilles de roche en mer sont des îlots bas (`terrain/paysage.py`).
+2. Accidents des terres : `python terrain/accidents.py`. Trous et crevasses étroits comblés, plus de pente au-dessus de 0,75 (0,5 près d'une eau douce), roche fondue
+   rendue à l'herbe. Le dôme du Bunker du Pic est couvert d'herbe, roche seulement autour de l'entrée (`batiments/bunker_pic.py`).
+3. Matières : `python terrain/raccords.py`, UNE fois par version (relancé sur son propre résultat, il mêle un peu plus). Les limites entre neige, herbe, herbe sèche et
+   sable ondulent et s'effilochent en taches ; rives, plages et bâti tenu ne changent pas. La limite de la neige de Belcourt est peinte par `villes/belcourt.py`, pas ici.
+4. Bosquets : `python terrain/bosquets.py semer` après un plan. La liste `terrain/bosquets.json` (x, z, rayon, phase) est une donnée : `vegetation.py` y plante quelques
+   arbres de l'essence du pays et un rocher, `sous_bois.py` ses fourrés. Rien dans le cercle d'un lieu (sa végétation lui appartient), sauf au large de la piste de
+   l'aérodrome. Coût : 293 bosquets, moins de 1 % d'arbres et 2,4 % de fourrés en plus. Ôter un bosquet : ôter sa ligne.
+Règles apprises : avant de fondre un relief, tout lieu à hauteur écrite doit être dans le bâti tenu, sinon il reste en l'air ou à nu ; les routes n'ont pas de hauteur
+écrite, elles se reposent sur le sol au plan suivant (la voie ferrée et les ponts, si : ils sont tenus) ; une eau au fond d'un creux garde une levée autour d'elle, sinon
+une colonne reste au bord de chaque cascade ; une passe qui baisse le sol vérifie qu'aucune cuvette d'avant ne grandit.
+Images : `maquettes/revue_29dec/terrain_avant_apres.jpg` (depuis la racine du dépôt : `python outils/ile/terrain/revue.py vues avant|apres`, puis `planche` ; les aperçus
+ne dessinent ni les arbres ni les fourrés modelés : les bosquets ne s'y voient pas) ; vrai jeu : `outils/capture/scripts/ci_revue_terrain.json` (`python
+terrain/revue.py photos`, mêmes endroits et même angle que les photos du juge), jamais lancé.
+Reste (29/12) : ce qui touche du bâti tenu (pointe de la prison, phare, lagune sous le viaduc de l'ouest, deux buttes de la zone Radio, bord de l'aérodrome) ; les murs de
+soutènement des chemins à flanc de coteau (posés par le tracé des routes, pas par le terrain : vers (-1140, 1110)) ; les marches autour des postes enterrés (plateforme
+du lieu) ; la limite de neige de Belcourt ; les fourrés de neige en arcs ; les marches et cascades de rivière (l'eau ne change pas).
 Image : `maquettes/relief_28dec/mini_collines_coupes.jpg`.
 
 ## Bâtiments de l'ancienne carte, un par un (28/12, 22 h ; par défaut depuis le 29/12)

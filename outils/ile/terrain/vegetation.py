@@ -17,6 +17,7 @@ for _p in (str(ICI.parent), str(ICI)):
     if _p not in sys.path: sys.path.insert(0, _p)
 import arbres as AR  # noqa: E402
 import blocs as B  # noqa: E402
+import bosquets as BQ  # noqa: E402
 import bruit as BR  # noqa: E402
 import matieres as MA  # noqa: E402
 import plan as PL  # noqa: E402
@@ -218,6 +219,8 @@ def _candidats(T, F, C, passe):
     mo = (m == MA.HERBE_MORTE) | ((bio == 14) & (m == MA.TERRE)); p = np.where(mo, np.maximum(0.55 * lisse(0.04, 0.30, C["morts"]), 0.015), p)
     # neige : sapins enneigés partout où le sol est enneigé (Arctique, Belcourt, sommets) ; bord fondu : quelques-uns du côté vert, quelques arbres sans neige du côté blanc
     ne = m == MA.NEIGE; nf = C["neige"]; p = np.where(ne, 0.62 * lisse(0.02, 0.20, C["bois_neige"]) * lisse(48, 30, alt), p)
+    bq = C["bosquets"][z, x] * (passe == 0)                               # bosquets semés dans les étendues nues (terrain/bosquets.py, 29/12) : quelques arbres de l'essence du pays
+    sec = sec & ~((bq > 0.05) & (u4 < 0.4))                                # au désert, loin de l'eau : des palmiers parmi les arbres morts
     e = np.where(des, np.where(sec & ~pla, 10, 7), np.where(mo, 6, np.where(ne, np.where(nf + 0.7 * u4 > 0.55, 8, 4), e)))
     e = np.where((e == 0) | ((d < 0.10) & (rive < 0.4) & vert), np.where((nf > 0.06) | (alt > 42), 4, np.where(alt > 30, 3, np.where(C["bouleaux"] > 0.12, 2, 1))), e); e = np.where((rive > 0.35) & vert & (d < 0.4) & (u4 < 0.8), 9, e)
     e = np.where(vert & (nf > 0.08) & (u4 < 1.6 * nf), 8, e)
@@ -227,6 +230,7 @@ def _candidats(T, F, C, passe):
     for q in PL.HAMEAUX:
         w = lisse(q["r"] + 10, q["r"] * 0.55, np.hypot(x - O - q["x"], z - O - q["z"])); p = p * (1 - w) + (0.05 if passe == 0 else 0) * w * vert
         if RUE_LA(F): e = np.where((w > 0.5) & vert, 11, e)
+    p = np.maximum(p, 0.55 * bq)                                           # après les lieux : un bosquet semé au large de la piste de l'aérodrome pousse aussi
     if passe == 0 and "tordu" in F["modeles"]: k = vert & C["paroi"][z, x] & (u4 < 0.30); p = np.where(k, np.maximum(p, 0.30), p); e = np.where(k, 14, e)
     rv = RIVES * lisse(32, 13, C["deau2"][z, x])                          # le long des rivières et des lacs : moins d'arbres, plus espacés (l'eau et les roseaux coûtent déjà cher à dessiner)
     if passe: p = p * (1 - rv) * ((d > (0.30 if passe < 3 else 0.55)) | (ne & (p > (0.3 if passe < 3 else 0.5))))
@@ -296,7 +300,7 @@ def disposer(T):
     dvoie = nd.distance_transform_edt((oc < 1) | (oc > 7)).astype(f32) if ((oc > 0) & (oc < 8)).any() else np.full((N, N), 999, f32)
     deau = nd.distance_transform_edt(sec).astype(f32); deau2 = nd.distance_transform_edt(eau <= PL.MER).astype(f32)
     ch = lambda l, gr, o=3: BR.champ(1024, 4.0, l, gr, o)  # noqa: E731
-    C = dict(paroi=nd.maximum_filter(g, 9) > 3.0, g=g, dbat=dbat, dvoie=dvoie, deau=deau, deau2=deau2, bos=ch(95.0, 301), saules=ch(60.0, 302), palmes=ch(70.0, 303), morts=ch(110.0, 304), bois_neige=ch(150.0, 305, 4), bouleaux=ch(240.0, 306), plage=ch(80.0, 307),
+    C = dict(paroi=nd.maximum_filter(g, 9) > 3.0, g=g, dbat=dbat, dvoie=dvoie, deau=deau, deau2=deau2, bos=ch(95.0, 301), saules=ch(60.0, 302), palmes=ch(70.0, 303), morts=ch(110.0, 304), bois_neige=ch(150.0, 305, 4), bouleaux=ch(240.0, 306), plage=ch(80.0, 307), bosquets=BQ.champ(),
              chaud=nd.gaussian_filter((T["bio"][2::4, 2::4] == 8).astype(f32), 26), neige=nd.gaussian_filter((mat[2::4, 2::4] == MA.NEIGE).astype(f32), 3.5))
     X, Z, FM, r, pri, tir = (np.concatenate(q) for q in zip(*(_candidats(T, F, C, k) for k in range(len(TAILLES)))))
     gar = _glouton(np.argsort(-pri, kind="stable"), X, Z, r, np.full((256, 256), -1, np.int64), np.full(len(X), -1, np.int64), 256).astype(bool); k = int(gar.sum())
@@ -322,7 +326,7 @@ def disposer(T):
     poser(c & con, "buisson_sombre", v); poser(c & (esp == 2), "buisson_bouleau", v); poser(c & fl, "buisson_fleuri", v); poser(c & (w4 < 0.5), "buisson_vert", v); poser(c, "buisson_clair", v)
     # rochers : au pied des parois, en montagne, sur les côtes rocheuses, quelques-uns dans les prés
     paroi = nd.maximum_filter(g, 13)[z, x] > 1.4; t = np.clip(v ** 1.7, 0, 0.999); q = u - 0.35
-    pr = np.where(paroi, 0.085, 0.004) + 0.045 * lisse(0.70, 1.0, g[z, x]) * lisse(0.2, 0.5, d) + 0.02 * lisse(35, 60, alt); sab = np.isin(m, (MA.SABLE, MA.SABLE_TASSE, MA.GRES)) & np.isin(bio, (8, 9)); nei = m == MA.NEIGE
+    pr = np.where(paroi, 0.085, 0.004) + 0.045 * lisse(0.70, 1.0, g[z, x]) * lisse(0.2, 0.5, d) + 0.02 * lisse(35, 60, alt) + 0.10 * BQ.champ()[z, x]; sab = np.isin(m, (MA.SABLE, MA.SABLE_TASSE, MA.GRES)) & np.isin(bio, (8, 9)); nei = m == MA.NEIGE
     if "rocher_gris" in F["modeles"]:                                 # rochers modelés : aussi en lisière, et par groupes sur les plages (grès) et les côtes de galets
         gr = lisse(-0.02, 0.18, ch(48.0, 313)); mer = nd.distance_transform_edt((eau != PL.MER) | (h >= PL.MER)).astype(f32)[z, x]; cote = lisse(22, 10, mer) * gr; pr = pr + np.where(vert, 0.010 * lis, 0) + np.where(m == MA.GALETS, 0.05 * cote, 0)
         plage = (m == MA.SABLE) & ~sab; pr = np.where(plage, 0.035 * cote, pr); sab = sab | plage
@@ -472,13 +476,15 @@ def _litiere(P, ray, x0, z0, L, D, h, n8, eau, oc, mat, sol, ids, out, ecrire):
     """Feuilles mortes au pied de chaque arbre, bord irrégulier ; sol : tableau local marqué 1 là où il y en a."""
     c = 0; HH, WW = h.shape
     for p in range(len(P)):
-        px, pz = P[p, 0], P[p, 1]; r = 0.40 * ray[P[p, 2]] + 0.9; k = int(r + 1.5)
+        px, pz = P[p, 0], P[p, 1]; u = hasard(px, pz, 43)                 # 29/12 : plus le même losange sous chaque arbre : un sur cinq sans tapis, taille et allongement tirés par arbre
+        if u < 0.2: continue
+        r = (0.40 * ray[P[p, 2]] + 0.9) * (0.6 + 0.9 * u); et = 0.7 + 0.7 * hasard(px, pz, 44); k = int(1.45 * r + 1.5)
         for Z in range(max(z0, pz - k, 0), min(z0 + D, pz + k + 1, HH)):
             for X in range(max(x0, px - k, 0), min(x0 + L, px + k + 1, WW)):
                 if sol[Z - z0, X - x0] or oc[Z, X] != 0 or eau[Z, X] > -90: continue
                 m = mat[Z, X]
                 if m != 0 and m != 1 and m != 15: continue
-                if math.sqrt((X - px) ** 2 + (Z - pz) ** 2) > r + 1.7 * (hasard(X, Z, 41) - 0.55): continue
+                if math.sqrt(((X - px) * et) ** 2 + ((Z - pz) / et) ** 2) > r + 1.7 * (hasard(X, Z, 41) - 0.55): continue
                 sol[Z - z0, X - x0] = 1
                 if ecrire: met(out, c, X, h[Z, X], Z, ids[0])
                 c += 1

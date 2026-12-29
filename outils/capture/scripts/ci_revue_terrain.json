@@ -1,0 +1,384 @@
+{
+ "_lisez_moi": [
+  "Terrain, revue du 29/12 : côtes adoucies, presqu'île de la prison, accidents du relief, raccords de matières, bosquets des étendues nues.",
+  "Mêmes endroits et même angle que les photos du juge (ci_revue_ciel_*.json), sur la carte de la Release « carte-ile ».",
+  "Écrit par un programme : python outils/ile/terrain/revue.py photos"
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1568.5 150 -608.5 225 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1568.5 0 -608.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 225 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    225,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_-1568_-0608_b"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -32.5 150 -1376.5 45 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -32.5 0 -1376.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 45 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    45,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_-0032_-1376_a"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1504.5 150 -992.5 45 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1504.5 0 -992.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 45 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    45,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_+1504_-0992_a"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 352.5 150 -608.5 45 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 352.5 0 -608.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 45 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    45,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_+0352_-0608_a"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1184.5 150 1120.5 225 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1184.5 0 1120.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 225 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    225,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_-1184_+1120_b"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 736.5 150 -608.5 45 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 736.5 0 -608.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 45 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    45,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_+0736_-0608_a"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -224.5 150 928.5 45 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -224.5 0 928.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 45 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    45,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_-0224_+0928_a"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 928.5 150 544.5 45 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 928.5 0 544.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 45 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    45,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_+0928_+0544_a"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 160.5 150 1120.5 45 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 160.5 0 1120.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 45 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    45,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_+0160_+1120_a"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1696.5 150 -1184.5 225 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1696.5 0 -1184.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 225 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    225,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_+1696_-1184_b"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1184.5 150 1312.5 225 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1184.5 0 1312.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 225 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    225,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_-1184_+1312_b"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -800.5 150 -608.5 225 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -800.5 0 -608.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 225 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    225,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_-0800_-0608_b"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -992.5 150 -1184.5 225 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -992.5 0 -1184.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 225 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    225,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_-0992_-1184_b"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 352.5 150 -992.5 45 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 352.5 0 -992.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 45 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    45,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_+0352_-0992_a"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}
