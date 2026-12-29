@@ -2,6 +2,7 @@
 
   python anciennes/couleurs.py verifier      chaque remplaçant existe et a la même forme (mêmes propriétés) que le bloc d'origine
   python anciennes/couleurs.py compter       blocs remplacés par règle et par milieu, dans tout le catalogue
+  python anciennes/couleurs.py rapiecages    contrôle chiffré : petits amas d'une autre matière pris dans un mur ou un sol, avant et après la règle « une seule matière par mur »
   python anciennes/couleurs.py restes        contrôle chiffré : blocs orange, bleu vif, vert vif (et rouge vif) encore visibles dehors après la table (toit et façades)
 
 Un bloc n'est jamais remplacé que par un bloc qui existe déjà et qui a la même forme : seul le nom change, les propriétés (sens, moitié, angle) restent.
@@ -231,7 +232,135 @@ def restes(milieu=None, detail=False):
     return tot, ou
 
 
+# ------------------------------------------------------------------------------------------------ une seule matière par mur (revue du 29/12)
+# Les anciens murs étaient « salis » de carrés d'une autre matière ; dans le vrai jeu, cela fait un damier (refusé). Règle : un petit amas d'une matière minoritaire,
+# pris dans un mur ou un sol d'une autre matière, prend la matière qui l'entoure. Restent : une nuance usée de la même matière (fissurée, moussue, « _use »), les lignes
+# (linteau, appui, bandeau, pilier), ce qui dépasse du mur (plus de la moitié de ses faces à l'air), le bois de charpente, les vitres, les objets.
+PAS_MUR = re.compile(r"toile_|bache|auvent|tapis|store_|glass|lamp|light|glowstone|lantern|shelf|crafting|furnace|smoker|chest|barrel|_ore$|heraliz_loot|_bed$|tnt|hay_block|pumpkin|melon|command|spawner|note_block|jukebox|"
+                     r"piston|dispenser|dropper|observer|sponge|ice$|snow|leaves|_log$|_wood$|_stem$|hyphae|grass_block|farmland|podzol|mycelium|moss|bedrock|water|lava|poutre|rondin|"
+                     r"conteneur_|voie_|rail|cauldron|composter|loom|target|beacon|slime|honey|scaffolding|sea_lantern|shroomlight|magma|bookshelf|redstone_lamp")
+SOL_BRUT = re.compile(r":(dirt|coarse_dirt|rooted_dirt|sand|red_sand|gravel|clay|mud|soul_sand|soul_soil|dirt_path)$")      # jamais la matière d'un mur, mais une plaque de terre dans un plancher se remplace
+NUANCE = re.compile(r"^(cracked_|mossy_|chiseled_|polished_|smooth_|cut_)|(_use|_usee|_usees|_tache|_fissure|_fissuree|_sale|_moussu|_moussue|_abime|_abimee)$")
+AMAS_MAX = 24
+_MAT = {}
+
+
+def matiere(i):
+    """Numéro de matière d'un identifiant de bloc (0 : ni mur ni sol plein), les nuances usées d'une même matière réunies ; < 0 : sol brut (terre, sable)."""
+    m = _MAT.get(i)
+    if m is None:
+        nom = B.NOMS[i].partition("[")[0] if i > 1 else ""
+        d = B.DEFS.get(nom)
+        if not nom or d is None or not d.get("plein") or PAS_MUR.search(nom) or "[" in B.NOMS[i] and "axis=" not in B.NOMS[i]:
+            m = 0
+        else:
+            ns, _, c = nom.partition(":")
+            while NUANCE.search(c):
+                c = NUANCE.sub("", c, 1)
+            m = _MAT.setdefault("m:" + c, len([k for k in _MAT if isinstance(k, str)]) + 1)
+            if SOL_BRUT.search(nom):
+                m = -m
+        _MAT[i] = m
+    return m
+
+
+def amas(a):
+    """[(cases, identifiant du remplaçant)] : les petits amas d'une matière minoritaire pris dans un mur ou un sol d'une autre matière."""
+    import numpy as np
+    import scipy.ndimage as nd
+    ids = np.unique(a)
+    table = np.zeros(int(ids.max()) + 1, np.int32)
+    for i in ids.tolist():
+        table[i] = matiere(i)
+    M = table[a]
+    if not (M != 0).any():
+        return []
+    plein = np.zeros(a.shape, bool)
+    pl = np.array([i > 1 and bool((B.DEFS.get(B.NOMS[i].partition("[")[0]) or {}).get("plein")) for i in range(len(table))])
+    plein = pl[a]
+    air = np.zeros(a.shape, np.int8)                                  # faces à l'air de chaque case
+    P = np.pad(plein, 1, constant_values=False)
+    for dy, dz, dx in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+        air += ~P[1 + dy:P.shape[0] - 1 + dy, 1 + dz:P.shape[1] - 1 + dz, 1 + dx:P.shape[2] - 1 + dx]
+    compte = Counter(dict(zip(*[q.tolist() for q in np.unique(np.abs(M[M != 0]), return_counts=True)])))
+    out = []
+    for m in sorted(compte, key=lambda k: compte[k]):
+        lab, n = nd.label(np.abs(M) == m)
+        if not n:
+            continue
+        tailles = np.bincount(lab.ravel())
+        for k, s in enumerate(nd.find_objects(lab), 1):
+            t = int(tailles[k])
+            if t > AMAS_MAX:
+                continue
+            d = sorted(q.stop - q.start for q in s)
+            if d[0] == 1 and d[1] == 1 and d[2] >= 3:                # une ligne : linteau, appui, bandeau, pilier
+                continue
+            g = tuple(slice(max(0, q.start - 2), q.stop + 2) for q in s)
+            c = lab[g] == k
+            if air[g][c].mean() > 2.5:                                # dépasse du mur, ou posé sur le sol : un détail, un meuble en blocs
+                continue
+            coque = nd.binary_dilation(c, iterations=2) & ~c
+            v = M[g][coque]
+            v = v[v > 0]                                              # un sol brut n'est jamais la matière qui gagne
+            if len(v) < max(3, t // 2):
+                continue
+            mm, nn = np.unique(v, return_counts=True)
+            j = int(np.argmax(nn))
+            if mm[j] == m or nn[j] * 5 < len(v) * 2 or nn[j] < max(3, t // 2):
+                continue
+            if compte[int(mm[j])] < compte[m] or (compte[int(mm[j])] == compte[m] and int(mm[j]) > m):      # la matière du mur est la plus posée des deux (damier : une seule gagne)
+                continue
+            vo = a[g][coque & (M[g] == mm[j])]
+            ii, qq = np.unique(vo, return_counts=True)
+            zz, yy, xx = np.nonzero(c)
+            out.append(((zz + g[0].start, yy + g[1].start, xx + g[2].start), int(ii[np.argmax(qq)])))
+    return out
+
+
+def unifier(a, tours=8):
+    """Applique la règle « une seule matière par mur » à un volume a[y, z, x] (sur place). Rend le nombre de blocs changés."""
+    n = 0
+    for _ in range(tours):
+        l = amas(a)
+        if not l:
+            break
+        for c, i in l:
+            a[c] = i
+            n += len(c[0])
+    return n
+
+
+def rapiecages():
+    """Contrôle chiffré : par modèle du catalogue, petits amas d'une autre matière dans un mur, avant et après la règle."""
+    import catalogue as C
+    import reprise
+    avant = apres = 0
+    touches, restes_ = [], []
+    for ident in C.fiches():
+        v0 = reprise.volume(ident, unir=False)
+        v1 = reprise.volume(ident)
+        n0, n1 = len(amas(v0.a)), len(amas(v1.a))
+        avant += n0
+        apres += n1
+        if n0:
+            touches.append((n0, ident))
+        if n1:
+            restes_.append((n1, ident))
+    return avant, apres, sorted(touches, reverse=True), sorted(restes_, reverse=True)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["rapiecages"]:
+        __import__("os").environ.setdefault("HZ_ANCIENS", "1")
+        import registre as R
+        R.charger()
+        av, ap, t, r = rapiecages()
+        print("amas d'une autre matière pris dans un mur ou un sol : %d avant la règle (%d modèles), %d après (%d modèles)" % (av, len(t), ap, len(r)))
+        print("les plus rapiécés avant :", ", ".join("%s %d" % (i, n) for n, i in t[:12]))
+        if r:
+            print("restent :", ", ".join("%s %d" % (i, n) for n, i in r[:20]))
+        sys.exit(0)
     if sys.argv[1:2] == ["restes"]:
         os_ = __import__("os")
         os_.environ.setdefault("HZ_ANCIENS", "1")
