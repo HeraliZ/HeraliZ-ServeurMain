@@ -35,7 +35,9 @@ Après la passe : python terrain/coffre.py ranger, les hauteurs écrites des lie
 - On ne fait que baisser ; aucune case d'eau ne change ; aucune cuvette fermée et sèche n'est créée (fonds). Un trou d'eau au niveau de la mer, au fond d'un puits de
   roche, devient une mare dans un vallon doux (« vallons d'eau » : comptés, voulus).
 - La roche des falaises fondues redevient de l'herbe, de la neige ou du sable selon le biome ; au bord de la mer, une plage de sable ou de galets (PLAGE).
-- SAUF : rectangles laissés à une passe qui leur est propre. Peut être relancé : la deuxième fois, rien ne bouge.
+- SAUF : rectangles laissés de côté (aucun aujourd'hui). Peut être relancé : la deuxième fois, rien ne bouge.
+- Presqu'île de la prison (plateau perché 11 à 17 blocs au-dessus de la mer) : même règle, rien de plus. La prison, son enceinte, sa route et le bout du pont sont du
+  bâti tenu : ils gardent leur hauteur et le terrain d'avant reste en appui à leur pied ; la rive libre, elle, descend en pente douce jusqu'à l'eau.
 Les aiguilles de roche plantées en mer au pied des anciennes falaises sont devenues des îlots bas et ronds (terrain/paysage.py, ilot)."""
 import heapq
 import json
@@ -202,7 +204,8 @@ RAIL, OUVRAGE = 26.0, 16.0                     # tenu autour de la voie ferrée 
 SOUPLE = 0.12                                  # la pente permise varie de PENTE - SOUPLE à PENTE par grandes nappes : les courbes de niveau ne suivent pas le rivage au cordeau
 ARRONDI = 3.0                                  # les arêtes du sol adouci sont arrondies sur quelques blocs (jamais une crête en toit)
 PLAGE = (3.0, 8.0)                             # largeur de la plage au pied d'une ancienne falaise
-SAUF = ((1380, -1330, 1790, -930),)            # x0, z0, x1, z1 : la presqu'île de la prison, reprise à part
+SAUF = ()                                      # x0, z0, x1, z1 de rectangles laissés de côté. Vide depuis que la presqu'île de la prison y est passée (29/12, choix pris pour le
+                                               # propriétaire, comme au Silo : le plateau bâti garde sa hauteur, enceinte, route et pont compris ; seule la rive descend à l'eau)
 
 
 @njit(cache=True)
