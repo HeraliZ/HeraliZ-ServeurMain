@@ -3,7 +3,7 @@
 Bois et Pic : `quarts=3`, entrée à l'est, où arrivent les chemins C1 et C3 ; hauteurs imposées (le sol de la cour et de l'aire). Le volume apporte
 sa colline ou son dôme (`v.notes["sol"] = "enterre"`). Au Pic, la baie de l'observatoire regarde au sud, vers le lac.
 28/12 (« jamais de vrai pic ») : le Pic est descendu de 21 blocs (terrain/buttes.py, TERRASSES : pas plus bas, le lac du sud est à y 92 et la gorge du nord à y 72-76) ;
-ce n'est plus un piton sur un plateau mais un dôme bas, pris sur trois côtés dans une colline douce (`_colline_du_pic`). Le Bois n'a pas bougé : sa colline ne monte que de 13 blocs."""
+ce n'est plus un piton sur un plateau mais un dôme bas, enterré depuis le 29/12 dans une colline d'herbe écrite dans le terrain (terrain/dome.py). Le Bois n'a pas bougé : sa colline ne monte que de 13 blocs."""
 
 VOIES = [
     {"classe": "chemin", "points": [[-273.45, 206.55], [-272.0, 199.0], [-270.0, 191.0], [-270.5, 184.0], [-275.5, 179.5]]},
@@ -128,54 +128,20 @@ def _rampe_du_carreau(T, w, p, v, neuf, s, cible, voie):
     return np.where(ici, axe * (1 - t) + neuf * t, neuf), ici
 
 
-def _colline_du_pic(T, w, p, v, neuf, cible, dist, F, voie):
-    """Le dôme ne sort ni d'une pelouse ni d'une falaise : sur trois côtés, une colline douce monte contre sa roche et n'en laisse dépasser que la calotte.
-    Rien devant l'entrée, l'aire ni la bouche de secours ; moins haut au sud, sous la baie de l'observatoire ; jamais de berge raide au-dessus de la gorge ou du lac."""
+def _dessus_du_pic(T, w, p, v, F):
+    """Depuis le 29/12, la colline qui enterre le dôme est écrite dans le terrain (terrain/dome.py). Ici : les cases du dôme recouvertes d'au moins deux blocs de terre,
+    loin de ce qui reste à l'air (cour, bloc de la porte, baie, puits de jour) : la forêt y pousse comme sur le reste de la colline."""
     import numpy as np
     from scipy import ndimage as nd
-    import blocs as B
-    import matieres as MA
     D = 2048
-    HAUT, SOUS_LA_BAIE, LONG, PENTE = 17.0, 12.0, 54.0, 0.40
+    plein = v.a[v.cave:] != 0                                                    # l'air creusé compte : un puits de jour ouvert jusqu'en haut n'est pas recouvert
+    haut = np.where(plein.any(0), plein.shape[0] - 1 - np.argmax(plein[::-1], 0), -1) + p["y"]
     zz, xx = np.mgrid[w[0], w[1]]
-    g = np.random.default_rng(31)
-    n = nd.gaussian_filter(g.random(F.shape), 6)
-    n = (n - n.min()) / (np.ptp(n) + 1e-6)
-    aire = np.zeros(F.shape, bool)
-    x0, z0 = p["x"] + D - xx[0, 0], p["z"] + D - zz[0, 0]
-    aire[z0:z0 + p["p"], x0:x0 + p["l"]] = v.a[v.cave] == B.ID("d:beton_piste")
-    e = v.notes.get("sortie_secours", {}).get("p", [79, 4, 70])                  # bouche de secours : repère d'avant rotation (quarts = 3)
-    sx, sz = p["x"] + D + e[2], p["z"] + D + p["p"] - 1 - e[0]
-    poids = np.clip((nd.distance_transform_edt(~aire) - 10) / 30, 0, 1) * np.clip((np.hypot(xx - sx, zz - sz) - 6) / 26, 0, 1)
-    if voie.any():
-        poids = poids * np.clip((nd.distance_transform_edt(~voie) - 4) / 14, 0, 1)
-    poids = poids * poids * (3 - 2 * poids)
-    sud = np.clip((zz - (p["z"] + D + p["p"] - 12)) / 12, 0, 1)
-    haut = (HAUT - (HAUT - SOUS_LA_BAIE) * sud) * (0.86 + 0.28 * n)
-    # la colline se pose sur le sol qu'elle trouve : là où il est bien plus bas que la cour (côté gorge), elle s'efface, sinon elle ferait un mur
-    doux = nd.gaussian_filter(np.where(F, cible, neuf).astype(np.float32), 30)
-    haut = haut * np.clip(1 - (cible - doux) / 10.0, 0, 1)
-    bosse = np.maximum(neuf, np.minimum(neuf, cible) + haut * poids * np.clip(1 - dist / LONG, 0, 1) ** 1.25)
-    E = T["eau"][w] > -90
-    if E.any():                                                                  # au-dessus de l'eau, la colline ne monte jamais plus vite que PENTE
-        de, (iz, ix) = nd.distance_transform_edt(~E, return_indices=True)
-        bosse = np.minimum(bosse, T["eau"][w][iz, ix] + 2.0 + PENTE * de)
-    colline = ~F & ~E & (bosse > neuf + 0.06)
-    neuf = np.where(colline, bosse, neuf)
-    lac = E & (T["eau"][w] > cible - 2)                                          # le lac du sud est plus haut que la cour : plus de fosse sèche entre lui et le bunker
-    if lac.any():
-        dl, (iz, ix) = nd.distance_transform_edt(~lac, return_indices=True)
-        rive = T["eau"][w][iz, ix] + 1.0
-        k = np.clip((60 - dl) / 15, 0, 1) * np.clip((nd.distance_transform_edt(~aire) - 6) / 10, 0, 1)
-        fosse = ~F & ~E & (neuf < rive) & (k > 0)
-        neuf = np.where(fosse, neuf + (rive - neuf) * k, neuf)
-        colline |= fosse & (k > 0.5)
-    m = T["mat"][w].copy()                                                       # la roche du dôme affleure au contact, en dalles ; le reste est de l'herbe
-    dalle = colline & ~voie & (dist < 2.5 + 5 * n) & (n > 0.52)
-    m[colline & ~voie] = MA.HERBE
-    m[dalle] = MA.ROCHE
-    T["mat"][w] = m
-    return neuf
+    k, i = zz - (p["z"] + D), xx - (p["x"] + D)
+    dans = (k >= 0) & (k < p["p"]) & (i >= 0) & (i < p["l"])
+    dessus = np.full(F.shape, 999, np.int32)
+    dessus[dans] = haut[k[dans], i[dans]]
+    return nd.binary_erosion(F & (T["h"][w] >= dessus + 2), iterations=4)
 
 
 def amenager(T, poses):
@@ -231,9 +197,6 @@ def amenager(T, poses):
                 k = np.clip(1 - np.maximum(0, dr - 1.5) / (8 + 3 * leve), 0, 1)
                 neuf = np.where(voie, np.maximum(neuf, rampe), np.where(libre & ~F, np.maximum(neuf, s + leve * k * k * (3 - 2 * k)), neuf))
                 fait = voie
-        if p["nom"] == "bunker_pic":
-            neuf = _colline_du_pic(T, w, p, v, neuf, cible, dist, F, voie)
-            libre = libre | (np.isin(occ, (0, 3, 8, 9)) & ~F)
         if p["nom"] == "mine_combe":
             neuf, rampe = _rampe_du_carreau(T, w, p, v, neuf, s, cible, voie)
             libre = libre | rampe
@@ -241,9 +204,12 @@ def amenager(T, poses):
         e8 = np.round(neuf * 8).astype(np.int32)
         T["h"][w] = np.where(m, e8 // 8 - 1, T["h"][w])
         T["n"][w] = np.where(m, e8 % 8, T["n"][w])
+        couvert = np.zeros(F.shape, bool)
         if p["nom"] == "bunker_pic":                                             # rien ne pousse devant la baie de l'observatoire (au sud, une fois posé)
             loin = (xx >= p["x"] + D + 22) & (xx < p["x"] + D + 56) & (zz >= p["z"] + D + p["p"] - 6) & (zz < p["z"] + D + p["p"] + 40)
             occ[loin & (occ == 0)] = 8
+            couvert = _dessus_du_pic(T, w, p, v, F)
+            occ[couvert & (occ == 9)] = 0
         else:
             loin = np.zeros(F.shape, bool)
         # hors de la butte, la forêt reprend ses droits
@@ -259,7 +225,7 @@ def amenager(T, poses):
             f = 255 * dens * np.clip(1.25 - dist / larg, 0, 1) * (0.45 + 0.75 * bruit)
             for e in v.notes.get("entrees", []):                                 # clairière devant l'entrée
                 f *= np.clip((np.hypot(xx - (p["x"] + D + e["p"][0]), zz - (p["z"] + D + e["p"][2])) - 9) / 22, 0, 1)
-            f = np.where(F, 0, f)
+            f = np.where(F & ~couvert, 0, f)
             k = f > T["foret"][w]
             T["foret"][w] = np.where(k, f, T["foret"][w]).astype(np.uint8)
             if "essence" in T:
