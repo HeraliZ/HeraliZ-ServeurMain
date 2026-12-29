@@ -149,6 +149,7 @@ def volume(nom, graine, quarts, opts=None):
         if not nom.startswith("ancien_"):                                # bâtiments fabriqués : rien contre une porte, meubles dos au mur (29/12, regles.py)
             regles.degager(v)
             regles.adosser(v)
+        regles.finir(v)                                                  # tout bâtiment : lits contre un mur, meubles emmurés, conteneurs entiers (29/12 au soir)
         butin_pieces.completer(v, k[:2] + k[3:])                         # une pièce meublée sans rien à fouiller : un de ses meubles s'ouvre
         enceinte.volume(v, R.TOUS[nom]["genre"])                         # grillage d'enceinte : trois blocs au moins (29/12)
         regles.soutenir(v.a, v.cave + 1)                                 # jamais de gravier ni de sable au-dessus du vide : une dalle dessous (29/12)

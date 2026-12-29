@@ -87,6 +87,13 @@ def main():
             present = [c for c in cases if c == (x, y, z) or K.PARTIE[idx(*c)]]
             objs[(x, y, z, base, f)] = dict(cases=present, attendu=len(cases), p=p, g=g, base=base, f=f, manque=[c for c in cases if c not in present])
             continue
+        if "partie=" in L.NOMS[i]:                                     # lit en deux blocs (tête et pied) : un seul objet, jugé en entier (29/12 au soir ; avant, chaque
+            dx, dz = K.DIR[f]                                          # moitié était jugée seule, et le pied d'un lit dont la tête touche le mur sortait « au milieu »)
+            autre = [c for c in ((x + dx, y, z + dz), (x - dx, y, z - dz)) if K.BASES[idx(*c)] == base and K.FACE[idx(*c)] == f and L.NOMS[idx(*c)] != L.NOMS[i]]
+            if len(autre) == 1:
+                o = (min((x, y, z), autre[0]), base, f)
+                objs[o] = dict(cases=sorted([(x, y, z), autre[0]]), attendu=2, p=p, g=g, base=base, f=f)
+            continue
         cd = MO.cases_decor(base)
         k = int(K.CASE[i])
         if k >= len(cd):
