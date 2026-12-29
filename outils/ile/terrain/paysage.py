@@ -1,4 +1,4 @@
-"""Grands morceaux de nature posés sur le terrain : icebergs et banquise brisée autour de l'Arctique, aiguilles de roche au pied des falaises, arches naturelles.
+"""Grands morceaux de nature posés sur le terrain : icebergs et banquise brisée autour de l'Arctique, îlots bas et ronds au large des côtes hautes (les aiguilles de roche d'avant le 29/12, refusées), arches naturelles.
 
     paysage(T, x0, z0, L, D) -> tableau [x, y, z, identifiant] ; appelé par vegetation.planter. Tout est tiré de la position : même résultat quel que soit le découpage.
 Rien dans une zone de plan.py ni à moins de 14 blocs d'une voie, d'un pont ou d'un bâtiment ; roche et glace pleines, sans rien d'animé ni de transparent."""
@@ -59,6 +59,19 @@ def aiguille(g, R, H, fond, sable=False):
     return np.array(L, np.int32)
 
 
+def ilot(g, R, fond, sable=False):
+    """Îlot bas et rond à la place d'une aiguille (29/12 : plus aucun pic, même en mer) : un dos de roche de deux ou trois blocs, plus large que haut, herbe ou sable dessus."""
+    r = np.random.default_rng(g); on = _onde(r); Rr = R * 1.7 + 3; Hm = 2.0 + 0.25 * R; n2 = int(Rr * 1.5) + 2; L = []
+    RO, RB, DE = B.ID("sandstone" if sable else "stone"), B.ID("sandstone" if sable else "andesite"), B.ID("sand" if sable else "moss_block")
+    for a in range(-n2, n2 + 1):
+        for b in range(-n2, n2 + 1):
+            d = math.hypot(a, b) / (Rr * (1 + 0.18 * on(math.atan2(b, a))))
+            if d >= 1.3: continue
+            t = int(math.floor(Hm * (1 - d * d))) if d < 1 else int(-1 - (d - 1) * 3 * fond)                  # un dôme, puis le pied qui plonge
+            for y in range(-fond, min(t, int(Hm)) + 1): L.append((a, y, b, DE if y == t and y >= 1 else RB if y <= 0 else RO))
+    return np.array(L, np.int32)
+
+
 def arche(g, A, H, ep, sable):
     """Arche naturelle : deux pieds et une voûte cabossée, plus épaisse en bas ; ouverture de A blocs, posée dans le sens x."""
     r = np.random.default_rng(g); ph = r.uniform(0, 6.28, 6); L = []; RO, RB = B.ID("sandstone" if sable else "stone"), B.ID("smooth_sandstone" if sable else "andesite"); a = A / 2 + ep / 2; n = int(A / 2 + ep * 2.2) + 2
@@ -111,8 +124,8 @@ def places(T):
     haut = nd.maximum_filter(np.where(terre, H, 0), 9) - MER; doux = ~froid & (df > 160)
     def pilier(x, z, R, Ht, w):
         if not mer[w].all() or OC[w].any() or dl[w].min() < R + 14 or prof[w].min() < 2: return None
-        Ht = int(min(Ht, haut[w].max() + 3)); g = x * 7919 + z * 104729 & 0x7FFFFFF
-        return (x, z, MER, aiguille(g, R, max(6, Ht), int(prof[w].max()) + 2, bool(np.isin(BI[max(0, w[0].start - 12):w[0].stop + 12, max(0, w[1].start - 12):w[1].stop + 12], 8).mean() > 0.12)))
+        g = x * 7919 + z * 104729 & 0x7FFFFFF                             # plus d'aiguille plantée en mer : un îlot bas (la hauteur tirée ne sert plus)
+        return (x, z, MER, ilot(g, R, int(prof[w].max()) + 2, bool(np.isin(BI[max(0, w[0].start - 12):w[0].stop + 12, max(0, w[1].start - 12):w[1].stop + 12], 8).mean() > 0.12)))
     essayer(mer & doux & (dc > 6) & (dc < 40) & (haut > 9) & libre, 26, 34, [(3, 12), (4, 17), (5, 15), (4, 10), (6, 21), (3, 8)], pilier)
     def voute(x, z, R, Ht, w):
         s = (slice(w[0].start - 2, w[0].stop + 2), slice(w[1].start - 2, w[1].stop + 2))
