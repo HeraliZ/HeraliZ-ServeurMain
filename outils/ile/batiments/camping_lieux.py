@@ -121,7 +121,7 @@ def camping_accueil(v, alea, o):
     tout = b.emprise(n)
     for x, z in tout:
         v.pose(x, 5, z, "d:plafond_dalles" if (x, z) not in couronne(tout) else BLANC)
-    toit_doux(v, X - 1, Z - 1, X + 18, Z + 10, 6, TOIT_D, TOIT, "x", 1, BLANC, comble="")
+    toit_doux(v, X, Z - 1, X + 17, Z + 10, 6, TOIT_D, TOIT, "x", 1, BLANC, comble="")      # sans débord au pignon : il faisait des dents de scie vues de face (revue du 29/12)
     b.lampes([(5, 3), (5, 7), (14, 2)], 4)
     garnir_a(v, X, 0, Z, [(2, 4, "comptoir_accueil", "s"), (3, 4, "l:t1_comptoir_accueil", "s"), (4, 4, "comptoir_accueil", "s"), (5, 4, "l:t2_comptoir_accueil", "s"), (6, 4, "comptoir_accueil", "s"), (7, 4, "comptoir_accueil", "s"),
                           (3, 2, "chaise_bureau", "s"), (6, 2, "chaise_bureau_renversee", "e"), (1, 1, "l:t2_classeur_metal", "s"), (9, 1, "etagere_archives", "s"),
@@ -177,7 +177,7 @@ def camping_epicerie(v, alea, o):
     tout = b.emprise(n)
     for x, z in tout:
         v.pose(x, 5, z, "d:plafond_dalles" if (x, z) not in couronne(tout) else BOIS)
-    toit_doux(v, X - 1, Z - 1, X + 21, Z + 11, 6, TOIT_D, TOIT, "x", 1, BOIS, comble="")
+    toit_doux(v, X, Z - 1, X + 20, Z + 11, 6, TOIT_D, TOIT, "x", 1, BOIS, comble="")       # sans débord au pignon (revue du 29/12)
     b.lampes([(3, 3), (9, 3), (3, 7), (9, 7), (16, 3), (16, 8)], 4)
     garnir_a(v, X, 0, Z, [(2, 1, "l:nourriture1_rayon_magasin", "s"), (5, 1, "rayon_magasin_vide", "s"), (8, 1, "l:nourriture2_rayon_magasin", "s"), (3, 4, "rayon_magasin", "n"), (6, 4, "l:nourriture1_rayon_magasin_tombe", "s"), (9, 5, "rayon_magasin_vide", "n"),
                           (1, 7, "l:t2_caisse_supermarche", "e"), (11, 8, "l:nourriture2_vitrine_refrigeree", "o"), (11, 5, "l:t2_congelateur_coffre", "o"), (4, 7, "l:t1_caddie_renverse", "e"), (7, 7, "jonchee", "s"), (10, 9, "l:t1_presentoir_journaux", "n"),
@@ -399,7 +399,7 @@ def camping_emplacement(v, alea, o):
         p(3, 4, "tente_igloo", "s"), p(7, 4, "l:t2_tente_igloo", "s"), p(5, 8, "=campfire[lit=false,facing=south]", r=0), p(3, 8, "=c:chaise_jardin", "e"), p(7, 8, "=c:chaise_jardin", "o"), p(9, 7, "l:t2_glaciere", "o"), p(2, 6, "l:t1_sac_a_main", "s")
         p(8, 10, "velo_abandonne", "s")
     elif g == 1:                                                      # grande canadienne
-        tente_maison(v, 4, 1, 2, 6, "d:toile_rayee_bleue")
+        p(3, 3, "tente_igloo", "s"), p(7, 3, "tente_igloo", "e")       # deux tentes modelées : la canadienne en cubes de toile rayée ne se lisait pas (revue du 29/12)
         p(4, 5, "l:t1_tas_vetements", "s", r=1), p(4, 3, "=c:matelas", "s", r=1), p(8, 6, "table_pique_nique", "s"), p(9, 9, "barbecue", "o"), p(8, 3, "corde_linge", "s"), p(2, 10, "l:t2_materiel_camping", "s")
     elif g in (2, 4):                                                 # caravane et son auvent
         p(5, 3, ("l:t1_caravane_abandonnee", "l:t2_caravane_abandonnee")[g == 4], "e", r=1)
@@ -438,7 +438,7 @@ def camping_emplacement(v, alea, o):
         cable(v, 7, 1, 4, "east", "1x1", 2), cable(v, 4, 2, 6, "south", "1x1", 1)
         p(9, 6, "l:t2_sac_randonnee", "o"), p(8, 9, "=c:chaise_jardin", "o"), p(3, 9, "l:t2_glaciere", "s"), p(8, 2, "corde_linge", "s"), p(6, 9, "papiers_au_sol", "s"), p(2, 7, "tente_igloo", "e")
     elif g == 7:                                                      # famille : canadienne basse, igloo des enfants, linge
-        tente_maison(v, 3, 1, 2, 5, "d:toile_rayee_rouge", dechire=(3,))
+        p(3, 4, "tente_igloo", "e")                                    # tente modelée à la place de la canadienne en cubes (revue du 29/12)
         p(7, 3, "tente_igloo", "s"), p(8, 6, "corde_linge", "s"), p(5, 9, "table_pique_nique", "s"), p(9, 9, "l:t1_poussette", "o"), p(2, 9, "l:t1_coffre_jouets", "e"), p(3, 4, "l:t1_panier_linge", "s", r=1)
     else:                                                             # fourgon aménagé
         p(5, 4, "l:t1_camionnette_bleue", "e", r=2)
