@@ -154,6 +154,8 @@ def placer(T, F, pris, bruit, dvoie, dbat, deau, pente):
     N = 4096
     oc, mat, es, bio = T["occupe"], T["mat"], T["essence"], T["bio"]
     d = nd.uniform_filter(T["foret"].astype(np.float32) / 255, 9)
+    import bosquets as BQ
+    bq = BQ.champ(); d = np.maximum(d, 0.24 * bq)                    # bosquets semés dans les étendues nues (29/12) : fourrés au cœur, haie en lisière
     tronc = nd.distance_transform_edt(pris == 0) > 1.5                # pris : pieds des troncs, rochers et buissons, un bloc autour
     neige = np.isin(mat, (MA.NEIGE,))
     vert = np.isin(mat, (MA.HERBE, MA.HERBE_SECHE, MA.TERRE, MA.LITIERE, MA.MOUSSE, MA.BOUE, MA.HERBE_MORTE)) | neige
@@ -169,7 +171,7 @@ def placer(T, F, pris, bruit, dvoie, dbat, deau, pente):
     D = d[z, x]
     foret = (D > 0.16) & permis[z, x] & ~clair[z, x]
     if zone is not None:
-        foret &= ~zone[z, x]
+        foret &= ~zone[z, x] | (bq[z, x] > 0.3)                       # un bosquet semé au large de la piste de l'aérodrome garde ses fourrés
     P = T["_arbres"] if "_arbres" in T else np.zeros((0, 5), int)     # arbres par hectare autour : là où ils sont rares, les longues lignes passent, les bosquets se resserrent
     A = np.zeros((N, N), np.float32)
     np.add.at(A, (P[:, 1], P[:, 0]), 1)
