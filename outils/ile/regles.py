@@ -323,6 +323,9 @@ def adosser(v):
     return bilan
 
 
+COUPABLES = re.compile(r"^heraliz_decors:(transat|panneau_virage|panneau_stop|panneau_direction|panneau_ville|balise_polaire|banc_parc.*|abribus|table_pique_nique)$")
+
+
 # ------------------------------------------------------------------------------------------------ marche d'accès devant la porte d'un ancien bâtiment
 def seuils(P, zone):
     """Devant la porte d'entrée de chaque ancien bâtiment posé, là où la rue passe plus haut que le seuil : la couche de pavés ou de trottoir posée en plus sur le
@@ -372,7 +375,7 @@ def dehors(A):
     n = len(B.NOMS)
     base = np.array([q.partition("[")[0] for q in B.NOMS], object)
     lamp = np.array([b.startswith("heralisz_utils:lampadaire_") for b in base])
-    if not lamp.any() and not any("panneau_" in b for b in base):
+    if not lamp.any() and not any("panneau_" in b or "transat" in b or "banc_parc" in b or "tag_mur" in b or "boite_lettres" in b or "balise_" in b for b in base):
         return 0, 0
     pied = np.array([b == "heralisz_utils:lampadaire_pied" for b in base])
     tete = np.array([b.startswith("heralisz_utils:lampadaire_tete") for b in base])
@@ -389,6 +392,55 @@ def dehors(A):
             if not (pied[A[y, z, x]] and tete[A[h, z, x]]):
                 A[y:h + 1, z, x] = 1
                 nl += 1
+    # tag peint sur une façade, avec le mur du bâtiment voisin à une case devant lui : on ne le voit jamais -> retiré
+    tags = [int(i) for i in np.unique(A) if i > 1 and base[int(i)] == "heraliz_decors:tag_mur"]
+    if tags:
+        plein_ = np.array([bool(B.DEFS.get(b, {}).get("plein")) for b in base])
+        for i in tags:
+            f = B.decouper(B.NOMS[i])[1].get("facing")
+            if f not in FACES:
+                continue
+            dx, dz = DIR[FACES.index(f)]
+            for y, z, x in np.argwhere(A == i):
+                if 0 <= z + dz < A.shape[1] and 0 <= x + dx < A.shape[2] and plein_[A[y, z + dz, x + dx]]:
+                    A[y, z, x] = 1
+                    nl += 1
+    # mobilier de rue d'une case : en l'air, ou une boîte aux lettres plantée sur l'asphalte -> retiré
+    petit = np.array([b in ("heraliz_decors:banc_parc", "heraliz_decors:poubelle_ville", "heraliz_decors:boite_lettres_pied") for b in base])
+    boite = np.array([b == "heraliz_decors:boite_lettres_pied" for b in base])
+    asph0 = np.array(["asphalte" in b for b in base])
+    for y, z, x in np.argwhere(petit[A]):
+        if y >= 1 and (A[y - 1, z, x] <= 1 or boite[A[y, z, x]] and asph0[A[y - 1, z, x]]):
+            A[y, z, x] = 1
+            nl += 1
+    # objet de rue en plusieurs cases coupé par autre chose (un transat sous une marche de pierre, un panneau dans une haie) : ses restes sont retirés
+    from volume import cellule
+    coupe = {}
+    for i in np.unique(A):
+        i = int(i)
+        if i > 1 and COUPABLES.match(base[i]):
+            bb, pr = B.decouper(B.NOMS[i])
+            t = (B.PREVUS.get(bb) or {}).get("taille") or [1, 1, 1]
+            if "case" in pr and t[0] * t[1] * t[2] > 1:
+                coupe[i] = (bb, pr.get("facing", "south"), int(pr["case"]) + 10 * int(pr.get("dizaine", 0)), t)
+    faits = set()
+    for i, (bb, f, k, t) in coupe.items():
+        cd = [cellule((a, j, -q), f) for j in range(t[1]) for q in range(t[2]) for a in range(t[0])]
+        if k >= len(cd):
+            continue
+        for y, z, x in np.argwhere(A == i):
+            o = (int(x) - cd[k][0], int(y) - cd[k][1], int(z) - cd[k][2])
+            if (o, bb) in faits:
+                continue
+            faits.add((o, bb))
+            cases = [(o[1] + d[1], o[2] + d[2], o[0] + d[0]) for d in cd]
+            if any(not (0 <= c[0] < A.shape[0] and 0 <= c[1] < A.shape[1] and 0 <= c[2] < A.shape[2]) for c in cases):
+                continue                                                 # à cheval sur deux régions : on ne juge pas
+            la = [c for c in cases if A[c] > 1 and base[A[c]] == bb]
+            if len(la) < len(cases) and any(A[c] > 1 for c in cases if c not in la):
+                for c in la:
+                    A[c] = 1
+                nl += 1
     pan = np.array([b in ("heraliz_decors:panneau_ville", "heraliz_decors:panneau_publicitaire") for b in base])
     asph = np.array(["asphalte" in b for b in base])
     Pn = pan[A]
@@ -400,8 +452,8 @@ def dehors(A):
             y0 = s[0].start
             zz, xx = np.nonzero(m[0])
             zz, xx = zz + s[1].start, xx + s[2].start
-            def route(z, x):
-                return 0 <= z < A.shape[1] and 0 <= x < A.shape[2] and y0 >= 1 and (asph[A[y0 - 1, z, x]] or asph[A[y0, z, x]])
+            def route(z, x):                                         # de l'asphalte à cette case, un bloc plus haut ou plus bas compris (rue en pente)
+                return 0 <= z < A.shape[1] and 0 <= x < A.shape[2] and y0 >= 2 and asph[A[y0 - 2:y0 + 2, z, x]].any()
             if len(zz) and all(route(z, x) and all(route(z + a, x + b) for a, b in ((2, 0), (-2, 0), (0, 2), (0, -2))) for z, x in zip(zz, xx)):
                 A[s][m] = 1
                 npan += 1
