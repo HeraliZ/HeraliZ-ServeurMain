@@ -96,9 +96,9 @@ def commissariat(v, alea, o):
         for y in (-2, -1):
             v.pose(ox + x, y, oz + 9, "iron_bars")
         v.porte(ox + x, -4, oz + 9, "d:cellule_door", "north", ouverte=alea.random() < 0.6)
-        if c != 4:
-            v.pose(ox + x, -4, oz + 11, "d:lit_prison[cote=gauche,facing=east]")
-            v.pose(ox + x, -4, oz + 10, "d:lit_prison[cote=droite,facing=east]")
+        if c != 4:                                                   # le lit derrière la grille, dos au mur : la porte ouvre sur le passage (29/12)
+            v.pose(ox + x + 1, -4, oz + 10, "d:lit_prison[cote=gauche,facing=west]")
+            v.pose(ox + x + 1, -4, oz + 11, "d:lit_prison[cote=droite,facing=west]")
     if verte:
         b.carte_verte("Armurerie", (ox + 19, -4, oz + 1, ox + 28, -1, oz + 5), (ox + 22, -4, oz + 6), "south")
     v.conteneur(ox + 15, 1, oz + 12, "t1_cadavre_zombie_9", "south")
