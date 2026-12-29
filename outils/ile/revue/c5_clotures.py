@@ -3,6 +3,7 @@
   python3 -I c5_clotures.py      -> sorties/c5_clotures.json
 """
 import json
+import math
 import os
 import re
 import sys
@@ -23,6 +24,7 @@ FAM = [("grillage", re.compile(r"^heraliz_decors:(grillage|grillage_haut)$|^hera
        ("barricade", re.compile(r"^heraliz_decors:(barricade|glissiere.*|barrage_routier)$|sacs_sable"))]
 MILITAIRE = {"base_sentinelle", "aerodrome", "silo", "arctique", "prison", "radio", "gaz", "bunkers", "carriere", "industrie_lieux", "barrage", "casse", "port_quais", "avion_ecrase"}
 HAUT_PLUS = {"heraliz_decors:grillage_haut": 0.475}
+BRECHES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "breches.json"), encoding="utf-8"))["breches"]      # [lieu, x, z, rayon, où c'est écrit]
 
 
 def main():
@@ -135,6 +137,11 @@ def main():
         if not voie:
             # dans une ville, un trou de un à trois blocs dans une clôture de jardin est le plus souvent l'entrée du jardin : léger
             g = ("grave" if n >= 3 else "moyen" if n > 1 else "leger") if l in MILITAIRE else ("moyen" if n > 3 else "leger")
+            ecrit = next((b for b in BRECHES if math.hypot(x - b[1], z - b[2]) <= b[3] + 4), None)      # brèche écrite exprès dans le programme du lieu (breches.json)
+            if ecrit:
+                histo[l]["trous"]["brèche voulue"] += 1
+                defauts.append(dict(controle=5, type="brèche voulue dans le grillage", gravite="leger", lieu=l, x=x, y=y, z=z, detail="trou de %d bloc(s), écrit exprès : %s" % (n, ecrit[4]), n=n))
+                continue
             defauts.append(dict(controle=5, type="trou dans le grillage", gravite=g, lieu=l, x=x, y=y, z=z, detail="trou de %d bloc(s) hors portail (sol : %s)" % (n, sur), n=n))
     sous3_mil = Counter()
     for l, v in bas.items():

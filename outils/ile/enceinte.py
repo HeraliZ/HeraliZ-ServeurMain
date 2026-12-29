@@ -71,3 +71,52 @@ def volume(v, genre=""):
         v.a[yb + RANGS - 1, z, x] = tete_id
         n += 1
     return n
+
+
+def rehausser(A):
+    """Dernier filet, sur les blocs assemblés A[y, z, x] (à l'écriture d'une région, et dans le contrôle `revue/grillages.py`) : une colonne d'enceinte à ciel
+    ouvert (deux blocs ou plus, coiffée d'un grillage haut) qui dépasse de moins de trois blocs le sol voisin le plus haut est montée d'autant. Même mesure
+    que le contrôle. C'est le cas au bord d'un talus de route ou d'un remblai posé après la clôture (29/12 au soir). Rend le nombre de colonnes montées."""
+    n = len(B.NOMS)
+    bases = [q.partition("[")[0] for q in B.NOMS]
+    g = np.array([b in _NOMS for b in bases])
+    tete = np.array([b == _NOMS[1] for b in bases])
+    if not tete[np.unique(A)].any():
+        return 0
+    dur = np.array([i > 1 and B.DEFS.get(bases[i], {}).get("dur", True) and not bases[i].startswith("heraliz_decors:arbre_") and "leaves" not in bases[i] for i in range(n)])
+    frac = np.ones(n)
+    for i in range(n):
+        if bases[i].startswith("heraliz_decors:couche_") and "niveau=" in B.NOMS[i]:
+            frac[i] = int(B.decouper(B.NOMS[i])[1]["niveau"]) / 8
+    T = tete[A]
+    faits = 0
+    for z, x in np.argwhere(T.any(0)):
+        if not (1 <= z < A.shape[1] - 1 and 1 <= x < A.shape[2] - 1):
+            continue
+        col = A[:, z, x]
+        yt = int(np.flatnonzero(g[col])[-1])
+        if not tete[col[yt]] or dur[col[yt + 1:]].any():
+            continue
+        yb = yt
+        while g[col[yb - 1]]:
+            yb -= 1
+        if yt - yb + 1 < 2:
+            continue
+        pied = None
+        for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            c2 = A[:, z + dz, x + dx]
+            if g[c2].any():
+                continue
+            d = np.flatnonzero(dur[c2])
+            if len(d) and d[-1] <= yt:
+                h = int(d[-1]) + float(frac[c2[d[-1]]])
+                pied = h if pied is None else max(pied, h)
+        if pied is None:
+            continue
+        manque = math.ceil(3.0 - (yt + 1.475 - pied) - 1e-6)
+        if manque <= 0 or yt + manque >= A.shape[0] or (A[yt + 1:yt + manque + 1, z, x] > 1).any():
+            continue
+        A[yt + manque, z, x] = A[yt, z, x]
+        A[yt:yt + manque, z, x] = A[yt - 1, z, x]
+        faits += 1
+    return faits
