@@ -232,6 +232,32 @@ de largeur, les grillages des zones militaires au moins hauts de 3 »). Un juge 
   sable sur le vide 827 blocs → 0 ; objets contre une porte 97 → 0 ; objets muraux sans mur 56 → 1 ; meubles seuls au milieu d'une pièce 297 → 133. Les falaises
   et l'eau tenue par rien sont du ressort du terrain (`terrain/`).
 
+Dernier lot du 29/12 au soir (les restes de la liste) :
+
+- **Épaves variées** (`epaves.py`) : une petite épave devient un des véhicules pleine taille qui existent déjà sans butin (deux familles de voitures en quatre
+  couleurs, pick-up, camionnettes, tracteur rouillé à la campagne et à la casse) ou la voiture accidentée, tournée dans un des deux sens de la rue (quatre dans
+  une casse) ; jamais deux fois le même modèle à moins de 14 blocs quand un autre tient. Sur un râtelier de la casse, la voiture accidentée seule. Dans les
+  casses et sur les parkings et fourrières seulement, au plus une épave sur quatre devient une voiture à fouiller (`t1_vehicule_civil_*`) : son butin est écrit
+  dans `poses.json` (`amenagement_epaves_<zone>`), ligne « épaves : N voitures à fouiller ajoutées » du plan.
+- **Dedans, pour tout bâtiment, anciens compris** (`regles.finir`, après `degager` et `adosser`) : un lit qu'aucun côté ne touche glisse tout droit jusqu'à un mur
+  (trois cases au plus, les deux moitiés ensemble) ; un meuble large à adosser, seul au milieu d'une pièce couverte, recule jusqu'au mur (cinq cases au plus) ; un
+  meuble pris entre deux murs part, sauf dans une cabine ; un conteneur dont une case invisible manque est complété, ou retiré avec son butin si un mur ou un autre
+  objet tient la case ; un objet de décor en plusieurs cases coupé par autre chose part ; un objet à poser sans rien dessous, à l'étage, part. Quand la montée de
+  niveau donne un meuble plus grand (bibliothèque d'une case → deux), ses cases en plus sont posées là où la place est libre (`niveaux.poser`).
+- **Dehors, à l'écriture d'une région** (`regles.dehors`) : un transat, un panneau de route ou une balise coupés par un mur ou une haie partent ; un banc en l'air,
+  une boîte aux lettres sur l'asphalte, un tag face au mur du voisin aussi ; un panneau planté dans une chaussée en pente est vu. Une colonne d'enceinte au bord
+  d'un talus posé après elle est montée à trois blocs depuis le côté haut (`enceinte.rehausser`, même filet dans `revue/grillages.py`).
+- **Seuil plus bas que la rue** (`regles.seuils`, au plan) : devant la porte d'un ancien bâtiment, la couche de pavés posée en plus sur le bloc de la rue est
+  retirée et une dalle fait la demi-marche (Clairval). Dans une rue qui demande deux genres de bâtiments, un modèle bon pour le premier n'est plus compté comme
+  « à défaut » (`villes/_anciens.py`, `_candidats` : Pont-Rouge avait une parcelle vide).
+- **Brèches voulues** : les trous des enceintes sont tous écrits dans les programmes des lieux (`trous=`, portillons, pan couché) ; leur liste relue est dans
+  `revue/breches.json`, et le juge ne compte plus grave qu'un trou qui n'y est pas. Le juge compte aussi un lit en deux blocs comme un seul objet (avant, le pied
+  d'un lit dont la tête touche le mur sortait « au milieu » : 230 fausses alertes sur 370).
+- Plateforme en mer : le treillis du derrick passait au-dessus du haut de l'échelle (passerelle de l'accrocheur jamais atteinte) : ouvert. La salle à carte rouge
+  du pont bas est fermée exprès (porte de coffre) : le juge la compte « jamais atteinte », fausse alerte.
+- Troncs géants de Vertigny : essai d'une section en octogone avec chicots (`maquettes/revue_29dec/troncs_vertigny_essai.jpg`), pas nettement mieux : rien changé.
+  Dans le pack du jeu, leur bois (`dark_oak_wood`, `mangrove_wood`) porte déjà une vraie écorce ; c'est l'aperçu qui les montre bruns et lisses.
+
 ## Villes entières de l'ancienne carte (28/12, éteint par défaut le soir même)
 
 Le propriétaire ne veut plus des bâtiments écrits par programme dans les villes (objets devant les portes, toits « cassés », trous) : « tous nos anciens bâtiments étaient

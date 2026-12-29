@@ -22,6 +22,9 @@ DEHORS = [
     ("2_epaves_rue_tcherno", -76.5, 1464.5, 2.5, 55, 10), ("2_epaves_casse", 345.5, 877.5, 3.2, 180, 10),
     ("3_medina_arcades", 1203.5, 274.5, 1.6, 180, 0),
     ("7_haies_hameau", -238.5, 478.5, 7.0, 0, 30), ("7_lampadaire_clairval", -33.5, 527.5, 2.0, 315, -10),
+    # dernier lot du 29/12 : marche d'accès de Clairval, épaves variées (casse vue de l'autre bout, rue de Port-Margot), brèche voulue de Radio, cour de la prison
+    ("13_seuil_clairval", 119.5, 423.5, 2.0, 90, 8), ("13_epaves_casse_ouest", 318.5, 925.5, 3.2, 300, 10), ("13_epaves_bellerive", -470.5, 1500.5, 2.5, 90, 10),
+    ("13_breche_radio", 1236.5, 1210.5, 2.0, 90, 0), ("13_cour_prison", 1622.5, -1045.5, 3.0, 90, 6),
 ]
 # vues de bâtiments : (nom de vue, modèle, lieu préféré, genre de vue)
 BATIMENTS = [
@@ -30,6 +33,8 @@ BATIMENTS = [
     ("6_meubles_tour", "ville_tour", None, "dedans"), ("6_meubles_silo", "silo_missile", None, "dedans"),
     ("12_carburant", "aero_carburant", None, "dedans"), ("12_casemate", "petit_blockhaus_casemate", None, "devant"), ("12_camping_accueil", "camping_accueil", None, "devant"),
     ("12_camping_epicerie", "camping_epicerie", None, "devant"),
+    ("13_lits_dortoir", "ancien_170_527", None, "dedans"), ("13_lits_fort", "desert_fort", None, "dedans"), ("13_meubles_mine", "mine_combe", None, "dedans"),
+    ("13_station_service", "petit_station_service", None, "dedans"),
 ]
 ANCIENS = [("ancien_170_527", "clairval"), ("ancien_m101_m320", "aerodrome"), ("ancien_m1130_m1001", "tcherno"), ("ancien_m1437_m191", "belcourt"), ("ancien_222_481", "belcourt"),
            ("ancien_122_533", "port"), ("ancien_m1163_1580", "clairval"), ("ancien_m1138_1718", "clairval"), ("ancien_1030_m530", "aerodrome"), ("ancien_118_472", "tcherno")]
