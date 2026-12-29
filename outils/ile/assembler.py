@@ -650,9 +650,12 @@ def ecrire(P, rx, rz):
     ng = enceinte.rehausser(A)                                       # enceinte au bord d'un talus posé après elle : trois blocs depuis le côté haut
     if ng:
         print("r.%d.%d : %d colonne(s) d'enceinte montée(s) à trois blocs" % (rx, rz, ng), flush=True)
+    nv = regles.au_sol(A)                                            # un véhicule de décor qui ne repose sur rien descend jusqu'au sol (29/12 au soir)
+    if nv:
+        print("r.%d.%d : %d véhicule(s) de décor descendu(s) jusqu'au sol" % (rx, rz, nv), flush=True)
     nl, npan = regles.dehors(A)                                      # lampadaire coupé, panneau au milieu de la chaussée : retirés
     if nl or npan:
-        print("r.%d.%d : %d lampadaire(s) incomplet(s) et %d panneau(x) dans la chaussée retirés" % (rx, rz, nl, npan), flush=True)
+        print("r.%d.%d : %d objet(s) de rue coupé(s) ou sans appui (lampadaire, transat, panneau, banc, tag sans vue) et %d panneau(x) dans la chaussée retirés" % (rx, rz, nl, npan), flush=True)
     n = epaves.garde(A)
     if n:
         print("ÉPAVES D'UNE CASE r.%d.%d : %d retirées à l'écriture (le plan aurait dû les remplacer)" % (rx, rz, n), flush=True)

@@ -580,7 +580,51 @@ def seuils(P, zone):
     return np.asarray(pts, np.int64).reshape(-1, 4)
 
 
+# ------------------------------------------------------------------------------------------------ dehors : un véhicule de décor ne flotte pas
+VEHICULE_POSE = re.compile(r"^heraliz_decors:(vehicules_)?(avion_|bimoteur|helicoptere|camion_|bus_|autocar|ambulance|pick_up|camionnette|tracteur|caravane|semi_remorque|voiture_civile)")
+
+
+def au_sol(A):
+    """Sur les blocs assemblés A[y, z, x] d'une région : un véhicule de décor (épave d'avion, camion, car…) dont aucune case ne repose sur rien descend tout
+    droit jusqu'au sol, de six blocs au plus (un lieu posé à hauteur fixe sur un terrain retouché après lui : l'épave d'avion de l'aérodrome flottait à deux
+    blocs, 29/12 au soir). La voiture accidentée n'est pas concernée : `epaves.py` choisit ses appuis, râteliers de la casse compris. Rend le nombre descendu."""
+    import scipy.ndimage as nd
+    n = len(B.NOMS)
+    base = [q.partition("[")[0] for q in B.NOMS]
+    veh = np.array([bool(VEHICULE_POSE.search(b)) for b in base])
+    if not veh[np.unique(A)].any():
+        return 0
+    dur = np.array([i > 1 and B.DEFS.get(base[i], {}).get("dur", True) for i in range(n)])
+    lab, _ = nd.label(veh[A], np.ones((3, 3, 3)))
+    faits = 0
+    for k, s in enumerate(nd.find_objects(lab), 1):
+        if s[1].start == 0 or s[2].start == 0 or s[1].stop == A.shape[1] or s[2].stop == A.shape[2] or s[0].start < 8:
+            continue                                                 # à cheval sur le bord de la région : on n'en voit qu'un morceau
+        m = lab[s] == k
+        chute = 7
+        for zz, xx in np.argwhere(m.any(0)):
+            yb = s[0].start + int(np.argmax(m[:, zz, xx]))
+            g = 0
+            while g < 7 and not dur[A[yb - 1 - g, zz + s[1].start, xx + s[2].start]]:
+                g += 1
+            chute = min(chute, g)
+            if not chute:
+                break
+        if not 0 < chute <= 6:
+            continue
+        cases = [(int(y) + s[0].start, int(z) + s[1].start, int(x) + s[2].start) for y, z, x in np.argwhere(m)]
+        propres = set(cases)
+        if any((y - chute, z, x) not in propres and dur[A[y - chute, z, x]] for y, z, x in cases):
+            continue
+        for y, z, x in sorted(cases):
+            A[y - chute, z, x] = A[y, z, x]
+            A[y, z, x] = 1
+        faits += 1
+    return faits
+
+
 # ------------------------------------------------------------------------------------------------ dehors : dernier filet à l'écriture d'une région
+
 def dehors(A):
     """Sur les blocs assemblés A[y, z, x] d'une région : un lampadaire coupé par autre chose (sans pied ou sans tête) est retiré en entier, sauf les mâts
     d'éclairage de six fûts ou plus ; un panneau de ville ou
