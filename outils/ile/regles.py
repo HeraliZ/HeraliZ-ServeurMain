@@ -57,6 +57,9 @@ GENE = re.compile(r":(gravats|tas_|carlingue_|sacs_sable|pneu)")          # tas 
 _K, _CL = [], {}
 
 
+LIES = {"cote", "part", "partie", "bout", "part_role", "rang", "annexe", "poteau", "half"}      # propriétés qui lient un bloc à son voisin : jamais déplacé ni retiré seul
+
+
 def _classe(i):
     """(catégorie, face, case, partie, plat ou mural, dessus) d'un identifiant, d'après le classement du juge (revue/classes.py)."""
     c = _CL.get(i)
@@ -107,6 +110,8 @@ class _Vue:
             b, pr = B.decouper(B.NOMS[i]) if i > 1 else ("", {})
             if not b.startswith("heraliz_loot:") or b.endswith(":partie"):
                 return None
+        if LIES & set(pr) and not b.startswith("heraliz_loot:"):       # moitié d'un objet en deux blocs (lit de prison, lit superposé, lit du jeu…) : on n'y touche pas
+            return None
         f = pr.get("facing", "south")
         if b.startswith("heraliz_loot:"):
             n = b[13:]
