@@ -25,6 +25,7 @@ import niveaux  # noqa: E402
 import butin_pieces  # noqa: E402
 import enceinte  # noqa: E402
 import epaves  # noqa: E402
+import regles  # noqa: E402
 import recycleurs  # noqa: E402
 import plan as PLAN  # noqa: E402
 import registre as R  # noqa: E402
@@ -147,6 +148,7 @@ def volume(nom, graine, quarts, opts=None):
             recycleurs.poser(v)
         butin_pieces.completer(v, k[:2] + k[3:])                         # une pièce meublée sans rien à fouiller : un de ses meubles s'ouvre
         enceinte.volume(v, R.TOUS[nom]["genre"])                         # grillage d'enceinte : trois blocs au moins (29/12)
+        regles.soutenir(v.a, v.cave + 1)                                 # jamais de gravier ni de sable au-dessus du vide : une dalle dessous (29/12)
         _VOL[k] = v.tourne(quarts) if quarts % 4 else v
         if len(_VOL) > 60:
             _VOL.pop(next(iter(_VOL)))
@@ -616,6 +618,7 @@ def ecrire(P, rx, rz):
     anc = []
     A, be = zone(P, rx * 512 - 1, rz * 512 - 1, 514, 514, anciens=anc)
     B.raccorder(A, rx * 512 - 1, rz * 512 - 1)
+    regles.soutenir(A, 1)                                            # gravier ou sable au-dessus du vide (terrain, aménagements) : une dalle dessous
     n = epaves.garde(A)
     if n:
         print("ÉPAVES D'UNE CASE r.%d.%d : %d retirées à l'écriture (le plan aurait dû les remplacer)" % (rx, rz, n), flush=True)
