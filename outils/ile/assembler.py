@@ -146,6 +146,9 @@ def volume(nom, graine, quarts, opts=None):
         v = R.construire(nom, graine, **{a: b for a, b in (opts or {}).items() if a not in ("y", "recycleur")})
         if (opts or {}).get("recycleur"):
             recycleurs.poser(v)
+        if not nom.startswith("ancien_"):                                # bâtiments fabriqués : rien contre une porte, meubles dos au mur (29/12, regles.py)
+            regles.degager(v)
+            regles.adosser(v)
         butin_pieces.completer(v, k[:2] + k[3:])                         # une pièce meublée sans rien à fouiller : un de ses meubles s'ouvre
         enceinte.volume(v, R.TOUS[nom]["genre"])                         # grillage d'enceinte : trois blocs au moins (29/12)
         regles.soutenir(v.a, v.cave + 1)                                 # jamais de gravier ni de sable au-dessus du vide : une dalle dessous (29/12)
