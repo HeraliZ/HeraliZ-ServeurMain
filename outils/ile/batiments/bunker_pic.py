@@ -109,6 +109,12 @@ def massif(v, alea):
     lab, k = nd.label(plein)
     plein = lab == lab[v.cave + 1, 38, 48]
     v.a[plein] = roche(alea, v.a.shape)[plein]
+    # 29/12 (revue de la carte : « ça reste une falaise et non un dôme ») : la roche ne reste qu'autour de l'entrée, front sud et surplomb ; partout ailleurs le dôme
+    # porte deux blocs de terre et de l'herbe dessus, comme la colline qui le prend sur trois côtés. Les salles, creusées ensuite, gardent leurs murs.
+    front = (z > 56) & (np.abs(x - 48) < 34) & (yy < 24)
+    coque = plein & ~nd.binary_erosion(plein, iterations=2) & ~front & (yy >= 1)
+    dessus = coque & ~np.concatenate([plein[1:], np.zeros_like(plein[:1])])
+    v.a[coque] = B.ID("dirt"); v.a[dessus] = B.ID("grass_block[snowy=false]")
 
 
 def creuser(v, S, al):
