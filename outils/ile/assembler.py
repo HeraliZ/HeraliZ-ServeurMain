@@ -316,9 +316,29 @@ def preparer():
     d = {"poses": poses, "extra": extra, "couronnes": cour, "greffes": greffes, "montee": montee}
     if len(extra):
         petites += [tuple(int(k) for k in q[:3]) for q in extra[epaves.tables()[0][extra[:, 3]]]]
-    d["epaves"], bilan = epaves.remplacer(dict(d, T=T), zone, petites)   # plus aucune épave d'une case : la voiture accidentée pleine taille si elle a sa place, sinon rien
-    print("épaves : %d petites, %d remplacées par une épave pleine taille (%d tournées, %d descendues), %d retirées faute de place%s" % (
-        bilan["petites"], bilan["remplacees"], bilan["tournees"], bilan["descendues"], len(bilan["retirees"]), "".join(" (%d, %d, %d)" % q for q in bilan["retirees"][:40])), flush=True)
+    hameaux = {h["id"] for h in PLAN.HAMEAUX}
+    fourrieres = [p for p in poses if "fourriere" in p["nom"] or "parking" in p["nom"]]
+    rateliers = [p for p in poses if p["nom"] in ("casse_ratelier", "casse_presse")]
+
+    def lieu_epave(x, z):                                             # où l'on est, pour le choix du véhicule (epaves.py)
+        q = zone_de(x, z)
+        if q == "casse":                                              # sur un râtelier ou dans la presse : jamais une voiture à fouiller (on n'y monte pas)
+            return "ratelier" if any(p["x"] <= x < p["x"] + p["l"] and p["z"] <= z < p["z"] + p["p"] for p in rateliers) else "casse"
+        if any(p["x"] <= x < p["x"] + p["l"] and p["z"] <= z < p["z"] + p["p"] for p in fourrieres):
+            return "parking"
+        return "campagne" if not q or q in hameaux else "ville"
+    d["epaves"], bilan = epaves.remplacer(dict(d, T=T), zone, petites, lieu_epave)   # plus aucune épave d'une case : un véhicule pleine taille s'il a sa place, sinon rien
+    print("épaves : %d petites, %d remplacées par un véhicule pleine taille (%s ; %d tournées, %d descendues), %d retirées faute de place%s" % (
+        bilan["petites"], bilan["remplacees"], ", ".join("%s %d" % q for q in sorted(bilan["familles"].items(), key=lambda q: -q[1])), bilan["tournees"], bilan["descendues"],
+        len(bilan["retirees"]), "".join(" (%d, %d, %d)" % q for q in bilan["retirees"][:40])), flush=True)
+    if bilan["fouilles"]:                                             # voitures à fouiller des casses et fourrières : du butin de rue, compté par jeu.py
+        par = {}
+        for x, y, z, n in bilan["fouilles"]:
+            par.setdefault(zone_de(x, z) or "campagne", []).append([int(x), int(y), int(z), n])
+        for q, l in sorted(par.items()):
+            pj.append({"nom": "amenagement_epaves_" + q, "x": 0, "y": 0, "z": 0, "quarts": 0, "zone": q, "ville": q, "genre": "petit", "taille": [0, 0, 0, 0], "loot": l, "notes": {}})
+        (SORTIES / "poses.json").write_text(json.dumps(pj, ensure_ascii=False))
+        print("épaves : %d voitures à fouiller ajoutées (%s)" % (len(bilan["fouilles"]), ", ".join("%s %d" % (q, len(l)) for q, l in sorted(par.items()))), flush=True)
     marches = regles.seuils(dict(d, T=T), zone)              # marche d'accès là où la rue passe plus haut que le seuil d'un ancien bâtiment
     if len(marches):
         d["epaves"] = np.concatenate([d["epaves"], marches])          # même calque « posé en tout dernier » que les épaves
