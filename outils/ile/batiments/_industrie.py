@@ -22,6 +22,7 @@ from registre import batiment  # noqa: E402,F401
 from volume import CONT, DROITE, GAUCHE, OPP, VEC, Volume, cellule  # noqa: E402,F401
 from diagonales import cable, croix, poutre, relier, treillis  # noqa: E402,F401   pièces en pente lisses
 import _degats as _DG  # noqa: E402
+import enceinte as ENC  # noqa: E402
 from _degats import enlever, lierre, verdure  # noqa: E402,F401
 
 
@@ -1395,12 +1396,17 @@ class Dehors:
                 if (a, b) in vu or not s.libre(a, b) or any(math.hypot(a - u, b - w) < r for u, w, r in trous):
                     continue
                 vu.add((a, b))
-                if s.r.random() < casse:
+                enceinte = bas == "d:grillage" and haut == "d:grillage_haut"
+                if s.r.random() < casse and not enceinte:                 # une enceinte n'a que ses brèches voulues (`trous`) : un trou d'un bloc au hasard y serait un oubli
                     continue
                 y = s.haut(a, b)
-                s.bloc(a, y, b, bas)
-                if haut:
-                    s.bloc(a, y + 1, b, haut)
+                if enceinte:      # enceinte : trois blocs au moins, mesurés depuis le côté haut d'une pente (enceinte.py, 29/12)
+                    for k, e in enumerate(ENC.colonne(s.T, a, b, y)):
+                        s.bloc(a, y + k, b, e)
+                else:                                                     # clôture basse voulue (parc de Radio, bois d'un belvédère)
+                    s.bloc(a, y, b, bas)
+                    if haut:
+                        s.bloc(a, y + 1, b, haut)
                 s.pris.add((a, b))
         return vu
 

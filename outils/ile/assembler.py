@@ -23,6 +23,7 @@ import blocs as B  # noqa: E402
 import monde as M  # noqa: E402
 import niveaux  # noqa: E402
 import butin_pieces  # noqa: E402
+import enceinte  # noqa: E402
 import recycleurs  # noqa: E402
 import plan as PLAN  # noqa: E402
 import registre as R  # noqa: E402
@@ -144,6 +145,7 @@ def volume(nom, graine, quarts, opts=None):
         if (opts or {}).get("recycleur"):
             recycleurs.poser(v)
         butin_pieces.completer(v, k[:2] + k[3:])                         # une pièce meublée sans rien à fouiller : un de ses meubles s'ouvre
+        enceinte.volume(v, R.TOUS[nom]["genre"])                         # grillage d'enceinte : trois blocs au moins (29/12)
         _VOL[k] = v.tourne(quarts) if quarts % 4 else v
         if len(_VOL) > 60:
             _VOL.pop(next(iter(_VOL)))

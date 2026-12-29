@@ -658,8 +658,8 @@ def pile_cloture(nom, h):
         return ["d:balustrade_bois"]
     if nom == "grillage":
         return ["d:grillage"]
-    if nom == "grillage_haut":
-        return ["d:grillage", "d:grillage_haut"]
+    if nom == "grillage_haut":                                          # cour d'entrepôt, d'usine ou de dépôt : trois blocs au moins, comme une enceinte (29/12)
+        return ["d:grillage", "d:grillage", "d:grillage_haut"]
     if nom == "mur_haut":
         return ["stone_bricks", "stone_bricks" if h > .25 else "cracked_stone_bricks", "stone_brick_slab"]
     if nom == "mur_brique":                                           # brun sombre, comme les murs de brique des bâtiments repris : la terre cuite grise du pack est une brique rouge orangé (29/12)

@@ -123,7 +123,7 @@ def amenager(T, poses):
     d.lampadaires(av[2:], 27, 9.2, 6, .4)
     d.lampadaires(no[2:], 34, 7.0, 5, .4), d.lampadaires(d.courbe(BOUCLE_SUD), 32, 7.0, 5, .45), d.lampadaires(d.courbe(BOUCLE_NORD), 32, 7.0, 5, .45), d.lampadaires(es[4:], 42, 7.0, 5, .5)
     # parc : clôture basse percée, lampadaires, bancs, jouets et poussettes laissés sur place
-    d.cloture([(1262, 1340), (1268, 1318), (1286, 1313), (1318, 1316), (1348, 1328), (1368, 1346), (1374, 1380), (1368, 1420), (1322, 1424), (1292, 1404), (1274, 1392), (1263, 1375)], haut=None, trous=[(1318, 1316, 3), (1374, 1380, 4), (1292, 1404, 3)], casse=.06)
+    d.cloture([(1262, 1340), (1268, 1318), (1286, 1313), (1318, 1316), (1348, 1328), (1368, 1346), (1374, 1380), (1368, 1420), (1322, 1424), (1292, 1404), (1274, 1392), (1263, 1375)], bas="spruce_fence", haut=None, trous=[(1318, 1316, 3), (1374, 1380, 4), (1292, 1404, 3)], casse=.06)
     d.lampadaires([(1262, 1357), (1276, 1358), (1291, 1356), (1306, 1357), (1323, 1356)], 16, 4.6, 5, .3, deux=True), d.lampadaires([(1307, 1364), (1312, 1381), (1322, 1388)], 15, 4.6, 5, .5)
     for x, z, t, f in ((1277, 1354, "=d:banc_parc", "s"), (1296, 1362, "=d:banc_parc", "n"), (1318, 1352, "=d:banc_parc_casse", "s"), (1301, 1365, "=d:banc_parc", "o"), (1321, 1361, "l:t1_poussette", "s"), (1288, 1362, "l:t1_poubelle_parc", "n"), (1300, 1348, "=d:jonchee[taille=grand]", "s"),
                        (1310, 1376, "l:t4_sac_a_dos", "s"), (1322, 1347, "l:t5_kit_decontamination", "s"), (1276, 1366, "l:t1_poussette", "e"), (1306, 1396, "=u:panneau_radiation", "s"), (1319, 1330, "l:t5_aide_humanitaire", "s"), (1278, 1400, "tourniquet", "s"),

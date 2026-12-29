@@ -6,6 +6,7 @@ import numpy as np
 import scipy.ndimage as nd
 
 from _militaire import AIR, BETON, BETON_P, Volume, coin
+import enceinte as ENC  # noqa: E402
 
 O = 2048
 
@@ -61,7 +62,14 @@ class Lieu:
         for x, z in cases(pts):
             if not self.ok(x, z) or any(math.hypot(x - a, z - b) < r for a, b, r in trous) or not self.libre(x, z):
                 continue
-            self.v.pose(x - self.x0, self.haut(x, z), z - self.z0, e)
+            y = self.haut(x, z)
+            if e == "d:grillage_haut":                                  # enceinte : trois blocs au moins, mesurés depuis le côté haut d'une pente (enceinte.py, 29/12)
+                pile = ENC.colonne(self.T, x, z, y + self.base, lambda a, b: not self.ok(a, b) or self.bati[b - self.z0, a - self.x0])
+            else:
+                pile = [e]
+            for k, q in enumerate(pile):
+                if self.v.dedans(x - self.x0, y + k, z - self.z0) and (k == 0 or self.v.libre(x - self.x0, y + k, z - self.z0)):
+                    self.v.pose(x - self.x0, y + k, z - self.z0, q)
             self.pris[z - self.z0, x - self.x0] = True
 
     def pose(self, x, z, nom, face="south"):
