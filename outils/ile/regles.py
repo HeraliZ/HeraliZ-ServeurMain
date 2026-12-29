@@ -320,7 +320,8 @@ def adosser(v):
 
 # ------------------------------------------------------------------------------------------------ dehors : dernier filet à l'écriture d'une région
 def dehors(A):
-    """Sur les blocs assemblés A[y, z, x] d'une région : un lampadaire coupé par autre chose (sans pied ou sans tête) est retiré en entier ; un panneau de ville ou
+    """Sur les blocs assemblés A[y, z, x] d'une région : un lampadaire coupé par autre chose (sans pied ou sans tête) est retiré en entier, sauf les mâts
+    d'éclairage de six fûts ou plus ; un panneau de ville ou
     publicitaire planté au milieu de la chaussée (de l'asphalte dessous et tout autour) aussi. Rend (lampadaires, panneaux) retirés."""
     import scipy.ndimage as nd
     n = len(B.NOMS)
@@ -338,6 +339,8 @@ def dehors(A):
             h = y
             while h + 1 < A.shape[0] and L[h + 1, z, x]:
                 h += 1
+            if h - y + 1 >= 6 and not pied[A[y:h + 1, z, x]].any() and not tete[A[y:h + 1, z, x]].any():
+                continue                                                 # un mât d'éclairage fait de fûts seuls (aérodrome) : ce n'est pas un lampadaire de rue
             if not (pied[A[y, z, x]] and tete[A[h, z, x]]):
                 A[y:h + 1, z, x] = 1
                 nl += 1
