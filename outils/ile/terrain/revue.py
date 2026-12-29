@@ -85,7 +85,8 @@ VUES = (("Côte ouest : falaise de 20 blocs vers (-1585, -650)", -1568.5, -608.5
         ("Prairie nue du sud (-260, 960)", -224.5, 928.5, "a", True), ("Désert nu (890, 580)", 928.5, 544.5, "a", True),
         ("Côte sud et aiguille en mer (125, 1160)", 160.5, 1120.5, "a", False), ("Presqu'île de la prison : pointe nord (1712, -1256)", 1696.5, -1184.5, "b", False),
         ("Ravine sèche (-1186, 1270)", -1184.5, 1312.5, "b", False), ("Ruisseau au fond d'une fente (-777, -618)", -800.5, -608.5, "b", False),
-        ("Sable dans la neige (-950, -1210)", -992.5, -1184.5, "b", False), ("Abords de l'aérodrome (320, -960)", 352.5, -992.5, "a", False))
+        ("Sable dans la neige (-950, -1210)", -992.5, -1184.5, "b", False), ("Abords de l'aérodrome (320, -960)", 352.5, -992.5, "a", False),
+        ("Bunker du Pic, vu de derrière (290, -590)", 200.5, -512.5, "b", True), ("Belcourt : limite de la neige (-590, -800)", -560.5, -832.5, "a", True))
 IMAGES = ILE / "cache" / "revue"
 PLANCHE = ILE.parent.parent / "maquettes" / "revue_29dec" / "terrain_avant_apres.jpg"
 SCRIPT = ILE.parent / "capture" / "scripts" / "ci_revue_terrain.json"
@@ -131,7 +132,8 @@ def photos():
               {"console": "execute in minecraft:overworld positioned %.1f 0 %.1f positioned over motion_blocking_no_leaves run tp @j ~ ~%d ~ %d %d" % (x, z, HAUT, la, TANGAGE)}, {"attendre": 20},
               {"regard": [la, TANGAGE]}, {"attendre": 14}, {"capture": nom}]
     e += [{"console": "diag etat"}, {"attendre": 40}, {"fin": True}]
-    SCRIPT.write_text(json.dumps({"_lisez_moi": ["Terrain, revue du 29/12 : côtes adoucies, presqu'île de la prison, accidents du relief, raccords de matières, bosquets des étendues nues.",
+    SCRIPT.write_text(json.dumps({"_lisez_moi": ["Terrain, revue du 29/12 : côtes adoucies, presqu'île de la prison, accidents du relief, raccords de matières, bosquets des étendues nues ; puis le Bunker du Pic "
+                                                 "enterré dans sa colline (deux vues : côté cour et de derrière), les épaules des chemins, la limite de la neige de Belcourt.",
                                                  "Mêmes endroits et même angle que les photos du juge (ci_revue_ciel_*.json), sur la carte de la Release « carte-ile ».",
                                                  "Écrit par un programme : python outils/ile/terrain/revue.py photos"],
                                   "options": {"vue": 8, "largeur": 1600, "carte": "carte-ile"}, "depart": 120, "etapes": e}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

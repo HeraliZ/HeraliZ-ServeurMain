@@ -19,22 +19,29 @@ O = 2048
 # limite sud de la neige : au pied des crêtes ; la neige va jusqu'à la mer des trois autres côtés
 LIMITE = [(-1130, -1165), (-520, -1165), (-520, -860), (-570, -812), (-625, -778), (-675, -758), (-720, -738), (-780, -720), (-845, -712), (-905, -722), (-960, -746), (-1005, -772), (-1050, -800), (-1100, -815), (-1130, -820)]
 X0, Z0, L, H = -1130, -1165, 610, 520                                    # fenêtre où l'on travaille
+MELE, RECUL = 5.0, 16                                                    # bord de la neige : force du mélange en plaques ; recul devant le bord de la fenêtre
 
 
 def masque_neige(T):
-    """Cases sous la neige [z, x] de la fenêtre : dans la limite, avec un bord irrégulier et des plaques isolées sur une trentaine de blocs."""
+    """Cases sous la neige [z, x] de la fenêtre : dans la limite, avec un bord irrégulier et des plaques isolées sur une trentaine de blocs. Jamais de trait net (29/12, revue
+    de la carte) : sur une dizaine de blocs, neige et herbe se mêlent en plaques de quelques cases (`fin`, sans case isolée ni damier), et la limite recule de RECUL blocs devant
+    le bord de la fenêtre, où elle était coupée au cordeau."""
     from PIL import Image, ImageDraw
     from scipy import ndimage as nd
     im = Image.new("L", (L, H))
     ImageDraw.Draw(im).polygon([(x - X0, z - Z0) for x, z in LIMITE], fill=1)
     m = np.asarray(im).astype(bool)
     d = nd.distance_transform_edt(np.pad(m, 1, mode="edge"))[1:-1, 1:-1] - nd.distance_transform_edt(~m)
+    zz, xx = np.mgrid[:H, :L]
+    d = np.minimum(d, np.minimum(np.minimum(zz, H - 1 - zz), np.minimum(xx, L - 1 - xx)) - RECUL)
     rg = np.random.default_rng(24)
     b = sum(k * (lambda q: q / q.std())(nd.gaussian_filter(rg.normal(size=(H, L)), s)) for k, s in ((13, 16), (7, 6), (4, 2)))
     c = (slice(Z0 + O, Z0 + O + H), slice(X0 + O, X0 + O + L))
     h = T["h"][c]
     g = np.hypot(*np.gradient(nd.gaussian_filter(h.astype(np.float32), 1.0)))
-    return (d + b - 14 * np.clip(g - 0.9, 0, 2) > 0) & (T["eau"][c] <= h) & (h > 62), c, b
+    fin = (lambda q: q / q.std())(nd.gaussian_filter(np.random.default_rng(29).normal(size=(H, L)), 1.3))
+    m = nd.median_filter((d + b + MELE * fin - 14 * np.clip(g - 0.9, 0, 2) > 0).astype(np.uint8), 3) > 0
+    return m & (T["eau"][c] <= h) & (h > 62), c, b
 
 
 ETE = ("grass", "fern", "tall_grass", "large_fern", "poppy", "dandelion", "oxeye_daisy", "azure_bluet", "cornflower", "rose_bush", "lilac", "peony", "allium", "white_tulip", "red_tulip", "wheat", "carrots", "potatoes", "beetroots",

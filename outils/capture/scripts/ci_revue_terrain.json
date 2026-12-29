@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Terrain, revue du 29/12 : côtes adoucies, presqu'île de la prison, accidents du relief, raccords de matières, bosquets des étendues nues.",
+  "Terrain, revue du 29/12 : côtes adoucies, presqu'île de la prison, accidents du relief, raccords de matières, bosquets des étendues nues ; puis le Bunker du Pic enterré dans sa colline (deux vues : côté cour et de derrière), les épaules des chemins, la limite de la neige de Belcourt.",
   "Mêmes endroits et même angle que les photos du juge (ci_revue_ciel_*.json), sur la carte de la Release « carte-ile ».",
   "Écrit par un programme : python outils/ile/terrain/revue.py photos"
  ],
@@ -370,6 +370,54 @@
   },
   {
    "capture": "ciel_+0352_-0992_a"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 200.5 150 -512.5 225 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 200.5 0 -512.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 225 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    225,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_+0200_-0512_b"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -560.5 150 -832.5 45 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -560.5 0 -832.5 positioned over motion_blocking_no_leaves run tp @j ~ ~30 ~ 45 30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    45,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ciel_-0560_-0832_a"
   },
   {
    "console": "diag etat"
