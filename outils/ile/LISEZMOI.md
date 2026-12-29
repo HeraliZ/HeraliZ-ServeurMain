@@ -140,27 +140,44 @@ quart de bloc).
   étroits bordés d'un bourrelet plus haut que le terrain derrière lui. Pour en reprendre un : une zone de plus dans `ZONES` de `terrain/cotes.py`, puis le plan complet.
 Images : `maquettes/relief_28dec/cotes_avant_apres.jpg` ; vrai jeu : `outils/capture/scripts/ci_cotes.json` (écrit par `python terrain/cotes.py photos`).
 
-Revue du terrain (29/12, `maquettes/revue_29dec/terrain_rapport.md`) : cinq passes, chacune une règle générale sans liste d'endroits, relançable, à faire dans cet ordre
+Revue du terrain (29/12, `maquettes/revue_29dec/terrain_rapport.md`) : des passes, chacune une règle générale sans liste d'endroits, relançable, à faire dans cet ordre
 après `python terrain/coffre.py sortir` (puis `ranger`, le plan complet et ses contrôles). Chiffres avant et après : `python terrain/revue.py mesurer [--ou]`.
 1. Côtes : `python terrain/cotes.py tenir` (après un plan : les lieux à hauteur écrite entrent dans le bâti tenu), puis `python terrain/cotes.py partout`. De la mer, le
    sol ne monte plus que de 0,30 à 0,42 bloc par bloc partout où rien n'est bâti ; on ne fait que baisser, l'eau ne change pas, aucune cuvette. La presqu'île de la
    prison y est passée comme le Silo : le plateau bâti garde sa hauteur, seule la rive descend. Les aiguilles de roche en mer sont des îlots bas (`terrain/paysage.py`).
 2. Accidents des terres : `python terrain/accidents.py`. Trous et crevasses étroits comblés, plus de pente au-dessus de 0,75 (0,5 près d'une eau douce), roche fondue
-   rendue à l'herbe. Le dôme du Bunker du Pic est couvert d'herbe, roche seulement autour de l'entrée (`batiments/bunker_pic.py`).
+   rendue à l'herbe.
 3. Matières : `python terrain/raccords.py`, UNE fois par version (relancé sur son propre résultat, il mêle un peu plus). Les limites entre neige, herbe, herbe sèche et
-   sable ondulent et s'effilochent en taches ; rives, plages et bâti tenu ne changent pas. La limite de la neige de Belcourt est peinte par `villes/belcourt.py`, pas ici.
+   sable ondulent et s'effilochent en taches ; rives, plages et bâti tenu ne changent pas. La limite de la neige de Belcourt est peinte par `villes/belcourt.py`, pas ici :
+   elle y est mêlée de la même façon (`masque_neige` : bruit fin `MELE`, et la neige s'arrête `RECUL` blocs avant le bord droit de la fenêtre de la ville).
 4. Bosquets : `python terrain/bosquets.py semer` après un plan. La liste `terrain/bosquets.json` (x, z, rayon, phase) est une donnée : `vegetation.py` y plante quelques
    arbres de l'essence du pays et un rocher, `sous_bois.py` ses fourrés. Rien dans le cercle d'un lieu (sa végétation lui appartient), sauf au large de la piste de
    l'aérodrome. Coût : 293 bosquets, moins de 1 % d'arbres et 2,4 % de fourrés en plus. Ôter un bosquet : ôter sa ligne.
+5. Colline du Bunker du Pic : `python terrain/dome.py`. Les salles (23 blocs de haut) ne peuvent pas descendre : c'est le sol qui monte autour, de loin (0,38 par bloc au
+   plus), jusqu'au sommet du massif, sur tous les côtés sauf celui de la cour ; le bâtiment (`batiments/bunker_pic.py` : `berges`, `talus`, `habiller`) taille sa façade en
+   deux épaulements d'herbe et ne garde en roche que le front autour de la porte (22 blocs de large : l'armurerie est juste au-dessus du sas), `villes/bunkers.py` rend
+   le dessus du dôme à la forêt. On ne fait que monter ; chemin d'accès et sentiers gardent leur pente, les creux fermés par la colline sont comblés (0 cuvette nouvelle),
+   l'eau ne change pas. Relancé sur son résultat : « déjà faite, rien ne bouge ».
+6. Remblais des chemins : `python terrain/remblais.py` (pose les routes comme le plan, deux minutes par tour, quatre tours). Là où une route ou un chemin à flanc de
+   pente tenait sur un mur de soutènement de plus de 3 blocs, le sol monte à la hauteur de la voie, garde un replat de 5 blocs, puis redescend en épaule d'herbe ; deux
+   tours de finition font ensuite du talus de la voie le terrain lui-même, là où un muret restait. Murs de plus de 3 blocs sur toute l'île : 970 cases avant, 675 après ;
+   en pleine pente 608 → 314 (le chemin de (-1140, 1110) : 73 cases de mur → 0). Ne sont pas touchés, et sont comptés à part : culées de pont (139), routes de rive
+   (199 : l'eau ne change pas), rues tenues par le bâti, lacets trop serrés, versants de plus de 0,6 par bloc (une épaule y serait une falaise d'herbe). Le compte rendu
+   donne aussi les marches de plus de 3 blocs au bord des voies, hors murs (3 364 → 3 239) : un mur ôté ne doit pas laisser une marche de terre à sa place.
 Règles apprises : avant de fondre un relief, tout lieu à hauteur écrite doit être dans le bâti tenu, sinon il reste en l'air ou à nu ; les routes n'ont pas de hauteur
 écrite, elles se reposent sur le sol au plan suivant (la voie ferrée et les ponts, si : ils sont tenus) ; une eau au fond d'un creux garde une levée autour d'elle, sinon
-une colonne reste au bord de chaque cascade ; une passe qui baisse le sol vérifie qu'aucune cuvette d'avant ne grandit.
+une colonne reste au bord de chaque cascade ; une passe qui baisse le sol vérifie qu'aucune cuvette d'avant ne grandit ; une passe qui le monte comble les creux
+qu'elle ferme ; le profil d'une route est le sol lissé sous son axe : monter le sol sous elle la fait remonter d'un ou deux blocs, d'où le replat et la finition des
+remblais ; le sol ne monte jamais contre du bâti tenu ni contre une autre voie plus basse (sinon une marche de terre à pic remplace le mur) ; **le plan se lance de la
+racine du dépôt** (`python outils/ile/assembler.py plan`, comme GitHub) : lancé depuis `outils/ile`, il ne voit pas les modèles du mod et pose la version en blocs de
+quelques objets (barques, caravane).
 Images : `maquettes/revue_29dec/terrain_avant_apres.jpg` (depuis la racine du dépôt : `python outils/ile/terrain/revue.py vues avant|apres`, puis `planche` ; les aperçus
 ne dessinent ni les arbres ni les fourrés modelés : les bosquets ne s'y voient pas) ; vrai jeu : `outils/capture/scripts/ci_revue_terrain.json` (`python
 terrain/revue.py photos`, mêmes endroits et même angle que les photos du juge), jamais lancé.
 Reste (29/12) : ce qui touche du bâti tenu (pointe de la prison, phare, lagune sous le viaduc de l'ouest, deux buttes de la zone Radio, bord de l'aérodrome) ; les murs de
-soutènement des chemins à flanc de coteau (posés par le tracé des routes, pas par le terrain : vers (-1140, 1110)) ; les marches autour des postes enterrés (plateforme
-du lieu) ; la limite de neige de Belcourt ; les fourrés de neige en arcs ; les marches et cascades de rivière (l'eau ne change pas).
+soutènement des versants raides, des culées de pont et des routes de rive (liste à la fin de `remblais.py`, les pires : départementale à l'ouest de Belcourt vers
+(-1036, -830), nationale vers (-598, -965)) ; au Bunker du Pic, les épaulements d'herbe de part et d'autre de la cour sont raides (les salles sont à 20 blocs derrière) ;
+les marches autour des postes enterrés (plateforme du lieu) ; les fourrés de neige en arcs ; les marches et cascades de rivière (l'eau ne change pas).
 Image : `maquettes/relief_28dec/mini_collines_coupes.jpg`.
 
 ## Bâtiments de l'ancienne carte, un par un (28/12, 22 h ; par défaut depuis le 29/12)
