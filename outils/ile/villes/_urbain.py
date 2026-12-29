@@ -183,6 +183,10 @@ class Ville:
         s.vo = None
         s.avis = []
         s.anciens = {"poses": [], "gardes": [], "vides": []}         # bâtiments de l'ancienne carte (HZ_ANCIENS) : remplacés, gardés fabriqués, parcelles laissées vides
+        s.ailleurs, s._fab = None, False
+        if A.actif():
+            s.ailleurs = np.zeros((s.H, s.W), bool)
+            A.reserver(s, registre())
 
     # -------------------------------------------------------------------------------------------- rues
     def porte(s, route, i=0):
@@ -271,6 +275,8 @@ class Ville:
         c = (slice(j, j + p), slice(i, i + l))
         if s.defense[c].any() or s.reserve[c].any():
             return "réservé"
+        if s.ailleurs is not None and not s._fab and s.ailleurs[c].any():      # un ancien bâtiment ne se pose pas sur un autre lieu (cave, gare, Vertigny…)
+            return "autre lieu"
         if s.D[c].min() < retrait:
             return "voie"
         if s.noneau[c].min() < 3:
@@ -287,9 +293,12 @@ class Ville:
     def poser(s, nom, x, z, q=0, graine=None, style="maison", verifier=True, ecart=0, retrait=0, **o):
         """Pose un bâtiment : x, z = coin nord-ouest une fois tourné."""
         if A.actif():                                                  # bâtiments de l'ancienne carte (villes/_anciens.py)
-            r = A.remplacable(registre(), nom, style, o)
+            r = A.remplacable(registre(), nom, style, o, A.lieu(s)[0], verifier, s.id)
             if r is None:
-                return A.poser(s, registre(), sys.modules[__name__], nom, int(x), int(z), q, style, o)
+                d = A.poser(s, registre(), sys.modules[__name__], nom, int(x), int(z), q, style, o)
+                if d is not None or not A.tenu(registre(), nom, A.lieu(s)[0]):
+                    return d
+                r = "aucun ancien bâtiment de ce genre ne tient à sa place"      # bâtiment public, maison du désert : plutôt le fabriqué qu'un vide au milieu du bourg
             if r != "ancien":
                 s.anciens["gardes"].append((nom, r))
             else:
@@ -301,7 +310,9 @@ class Ville:
             graine = s.choisir_graine(nom, x, z)
         f = fiche(nom, graine, q, {k: v for k, v in opts.items() if k not in ("chevauche", "route")})
         if verifier:
+            s._fab = not nom.startswith("ancien_")
             r = s.rect_ok(x, z, f.l, f.p, ecart, retrait, 99)
+            s._fab = False
             if r:
                 s.avis.append("%s en (%d, %d) : %s" % (nom, x, z, r))
         n = len(s.b)
@@ -355,7 +366,7 @@ class Ville:
     def sur(s, nom, rue, d, cote, retrait=3, ecart=3, strict=False, **o):
         """Pose un bâtiment face à une rue, centré à l'abscisse d (nombre, ou (x, z) : point le plus proche), du côté « g » ou « d ».
         strict : rien n'est posé (None, sans avis) si le bâtiment ne tient nulle part à 16 blocs près."""
-        if A.actif() and A.remplacable(registre(), nom, o.get("style", "maison"), o) is None:
+        if A.actif() and A.remplacable(registre(), nom, o.get("style", "maison"), o, A.lieu(s)[0], True, s.id) is None:
             return A.sur(s, registre(), nom, rue, d, cote, retrait, ecart, o)
         r = s.rues[rue]
         if isinstance(d, tuple):
@@ -957,6 +968,8 @@ Ville.sauver = sauver
 def fichiers(ident, ecrire=False):
     """Les deux fichiers d'un lieu. HZ_VILLES=<dossier> : ceux d'un essai mis de côté (lus là s'ils y sont, écrits là), sans toucher à la version en place."""
     d = os.environ.get("HZ_VILLES")
+    if d and not Path(d).is_absolute():
+        d = ICI.parent / d                                              # « villes/fabriques » : compté depuis outils/ile, d'où que l'on lance
     if d and (ecrire or (Path(d) / ("_%s.json" % ident)).exists()):
         return Path(d) / ("_%s.json" % ident), Path(d) / ("_%s.npz" % ident)
     return ICI / ("_%s.json" % ident), ICI / ("_%s.npz" % ident)
@@ -1725,6 +1738,9 @@ def amenager(ident, T, poses=()):
         s0 = float(T["h"][z_ + O, x + O]) + 1 + float(T["n"][z_ + O, x + O]) / 8
         return max(abs(q - math.floor(s0 + .375 + 1e-6)) for q in s_)
 
+    import _anciens as ANC                                              # (ici, A est un tableau)
+    devant = ANC.couloirs(poses, sys.modules[__name__]) if ANC.actif() else set()      # devant la porte d'un ancien bâtiment : rien n'y glisse
+
     def glisser(t, x, z_, e):
         """L'objet va au plus près (trois cases) là où le sol tombe juste, sur le même genre de sol : ni trou ni socle sous lui dans une rue en pente. Les groupes (tables, chaises) ne bougent pas."""
         nom = str(e[3])
@@ -1739,7 +1755,7 @@ def amenager(ident, T, poses=()):
         for u, w in sorted(((u, w) for u in range(-3, 4) for w in range(-3, 4)), key=lambda q: q[0] ** 2 + q[1] ** 2)[1:]:
             X, Z = x + u, z_ + w
             l = {(q[0] + u, q[1] + w) for q in l0}
-            if l & tenu or not all(1 <= k_ - z0 < H - 1 and 1 <= i_ - x0 < W - 1 and not bati[k_ - z0, i_ - x0] and clo[k_ - z0, i_ - x0] == 0
+            if l & tenu or l & devant or not all(1 <= k_ - z0 < H - 1 and 1 <= i_ - x0 < W - 1 and not bati[k_ - z0, i_ - x0] and clo[k_ - z0, i_ - x0] == 0
                                    and (bool(voie[k_ - z0, i_ - x0]), int(T["occupe"][k_ + O, i_ + O]) in (1,), int(sol[k_ - z0, i_ - x0]), int(lot[k_ - z0, i_ - x0])) == cle_ for i_, k_ in l):
                 continue
             c_ = ecart_sol(l, X, Z)

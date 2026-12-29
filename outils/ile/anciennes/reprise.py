@@ -35,6 +35,9 @@ def _brut(ident, couleurs=True, graine=0, milieu=None):
     for i, e in enumerate(pal):
         if e == "":
             continue
+        if e.partition("[")[0].endswith("_leaves"):                    # plus aucun bloc de feuilles (haie, lierre, reste d'arbre collé au mur)
+            ids[i] = 1
+            continue
         try:
             ids[i] = B.ID(e)
         except B.BlocInconnu:

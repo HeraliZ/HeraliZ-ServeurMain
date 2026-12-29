@@ -2,6 +2,7 @@
 
   python anciennes/couleurs.py verifier      chaque remplaçant existe et a la même forme (mêmes propriétés) que le bloc d'origine
   python anciennes/couleurs.py compter       blocs remplacés par règle et par milieu, dans tout le catalogue
+  python anciennes/couleurs.py restes        contrôle chiffré : blocs orange, bleu vif, vert vif (et rouge vif) encore visibles dehors après la table (toit et façades)
 
 Un bloc n'est jamais remplacé que par un bloc qui existe déjà et qui a la même forme : seul le nom change, les propriétés (sens, moitié, angle) restent.
 """
@@ -45,13 +46,15 @@ def table(milieu, k=0, toit=False):
     for i, r in enumerate(regles()):
         if (r.get("ou") == "toit") != toit:
             continue
-        choix = r["vers"].get(milieu) or r["vers"]["defaut"]
+        choix = r["vers"].get(milieu) or r["vers"].get("defaut")
+        if not choix:                                                 # règle d'un seul milieu (le désert fond les murs gris dans le sable) : rien ailleurs
+            continue
         c = choix[(k + i) % len(choix)]                               # deux règles voisines ne tombent pas sur la même matière quand elles ont les mêmes choix
         for a, b in zip(r["de"], c):
             if r.get("formes"):
                 fa, fb = formes(a), formes(b)
                 for f, n in fa.items():
-                    if f in fb:
+                    if f in fb and f not in r.get("sauf", ()):
                         t[n] = fb[f]
             else:
                 t[a] = b
@@ -90,6 +93,8 @@ def verifier():
                         continue
                     fa, fb = formes(a), formes(b)
                     for f in (fa if r.get("formes") else [""]):
+                        if f in r.get("sauf", ()):                     # forme laissée à une règle d'avant (le muret de brique reste un muret)
+                            continue
                         if f not in fb:
                             fautes.append("%s (%s) : %s n'a pas de forme « %s » comme %s" % (r["nom"], m, b, f, fa[f]))
                         elif sorted(B.DEFS[fa[f]]["p"]) != sorted(B.DEFS[fb[f]]["p"]):
@@ -123,7 +128,123 @@ def compter():
         print("%-11s %4d bâtiments recolorés sur %4d" % (m, touches[(m, True)], touches[(m, True)] + touches[(m, False)]))
 
 
+# ------------------------------------------------------------------------------------------------ contrôle chiffré : ce qui reste de vif
+import re  # noqa: E402
+
+# permis, donc pas comptés : le bois, la terre et les plantes, et ce que le propriétaire laisse (bâches, auvents, conteneurs maritimes) ; le butin et les portes
+PERMIS = re.compile(r"planks|_log|_wood|_door|fence|trapdoor|_sign|ladder|barrel|bois_|rondin|echelle|poutre|palissade|bookshelf|chest|composter|lectern|scaffolding|"
+                    r"dirt|farmland|_path|sand|sable|moss|vine|grass|fern|leaves|palmier|fronde|bouquet|tulip|poppy|dandelion|orchid|azalea|bush|mousse|lierre|gravel|clay|podzol|"
+                    r"hay_block|pumpkin|melon|cactus|bamboo|ice|snow|pise|brique_crue|soul_|sugar_cane|sapling|wheat|carrots|potatoes|beetroots|flower|allium|bluet|daisy|cornflower|"
+                    r"bache|auvent|toile_|tapis|coussin|conteneur_|lantern|lanterne|guirlande|jarre|projecteur|chaise|barricade|balustrade|cheval_|barre_carrousel|tag_|pompe_|store_|tente|parasol|banne|pylone_|nacelle|wagonnet|(oak|spruce|birch|jungle|acacia|mangrove|cherry)_|arbre_|heraliz_loot:|heralizcasino:|porte_|couche_|jonchee|tache_|flaque|marquage")
+# blocs dont la couleur moyenne cache l'allure dans le pack du jeu (regardés sur un nuancier le 29/12)
+PIEGES = {"minecraft:light_blue_terracotta": "orange", "minecraft:gray_terracotta": "orange", "minecraft:blue_terracotta": "bleu", "minecraft:purple_terracotta": "rouge",
+          "minecraft:weathered_cut_copper": "vert"}
+_TEINTE = {}
+
+
+def teintes(nom):
+    """[(part, teinte en degrés, saturation, clarté)] des images que le jeu met sur ce bloc, toutes faces et toutes variantes comptées (le béton gris du pack a le dessus
+    gris et les côtés en brique : la couleur du dessus seule ne dit rien d'un mur)."""
+    if nom not in _TEINTE:
+        import colorsys
+        import numpy as np
+        sys.path.insert(0, str(ICI.parent / "villes"))
+        import apercu as AP
+        out = []
+        try:
+            c = Counter()
+            for l in AP._variantes(AP.pile(), B.etat(nom)):
+                for _, v in l:
+                    for q in AP._cuire(AP.pile(), v["model"], v.get("x", 0), v.get("y", 0), brut=True):
+                        c[q.tex] += q.aire * (v.get("weight") or 1)
+                break
+            tot = sum(c.values()) or 1
+            for tex, w in c.items():
+                x = AP.pile().texture(tex)
+                if x is None or w / tot < .12:
+                    continue
+                t = np.asarray(x[0])
+                t = t[:t.shape[1]]
+                m = t[..., 3] > 128 if t.shape[2] == 4 else np.ones(t.shape[:2], bool)
+                if m.mean() >= .3:
+                    h, s_, v_ = colorsys.rgb_to_hsv(*(t[..., :3][m].mean(0) / 255))
+                    out.append((w / tot, h * 360, s_, v_))
+        except Exception:  # noqa: BLE001
+            pass
+        _TEINTE[nom] = out
+    return _TEINTE[nom]
+
+
+def famille(nom):
+    """« orange », « bleu », « vert », « rouge » pour un bloc dont une des images est de couleur vive, sinon None."""
+    if PERMIS.search(nom):
+        return None
+    if nom in PIEGES:
+        return PIEGES[nom]
+    for _, h, s, v in teintes(nom):
+        if 5 <= h <= 38 and ((s >= .36 and v >= .5) or (s >= .44 and v >= .45)):
+            return "orange"
+        if 185 <= h <= 265 and s >= .35 and v >= .4:
+            return "bleu"
+        if 75 <= h <= 165 and s >= .4 and v >= .35:
+            return "vert"
+        if (h >= 340 or h < 5) and s >= .45 and v >= .4:
+            return "rouge"
+    return None
+
+
+def dehors(a):
+    """Cases vues de dehors d'un volume a[y, z, x] : le premier bloc touché en venant du ciel et des quatre côtés."""
+    import numpy as np
+    plein = a > 1
+    vu = np.zeros(a.shape, bool)
+    for axe, sens in ((0, -1), (1, 1), (1, -1), (2, 1), (2, -1)):
+        p = plein if sens == 1 else np.flip(plein, axe)
+        k = p.argmax(axe)
+        ok = p.any(axe)
+        idx = list(np.nonzero(ok))
+        pos = k[ok] if sens == 1 else a.shape[axe] - 1 - k[ok]
+        idx.insert(axe, pos)
+        vu[tuple(idx)] = True
+    return vu
+
+
+def restes(milieu=None, detail=False):
+    """Blocs de couleur vive encore visibles dehors dans chaque modèle du catalogue, après la table. Rend {famille: {bloc: nombre}} et {bloc: [modèles]}."""
+    import numpy as np
+    import catalogue as C
+    import reprise
+    tot, ou = {}, {}
+    for ident, f in C.fiches().items():
+        v = reprise.volume(ident, milieu=milieu)
+        a = v.a[v.cave:]
+        ids, n = np.unique(a[dehors(a)], return_counts=True)
+        for i, q in zip(ids.tolist(), n.tolist()):
+            nom = B.NOMS[i].partition("[")[0]
+            for fo in ("_escalier", "_dalle", "_mur", "_stairs", "_slab", "_wall"):
+                if nom.endswith(fo) and nom[:-len(fo)] in B.DEFS:
+                    nom = nom[:-len(fo)]
+            fa = famille(nom)
+            if fa:
+                tot.setdefault(fa, Counter())[nom] += q
+                ou.setdefault(nom, []).append((q, ident))
+    return tot, ou
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["restes"]:
+        os_ = __import__("os")
+        os_.environ.setdefault("HZ_ANCIENS", "1")
+        import registre as R
+        R.charger()
+        tot, ou = restes()
+        n = 0
+        for fa in ("orange", "bleu", "vert", "rouge"):
+            for nom, q in tot.get(fa, Counter()).most_common():
+                n += q if fa != "rouge" else 0
+                print("%-7s %-44s %6d blocs dans %3d modèles (surtout %s)" % (fa, nom, q, len(ou[nom]), ", ".join(i for _, i in sorted(ou[nom], reverse=True)[:3])))
+        print("%d blocs orange, bleu vif ou vert vif encore visibles dehors (hors bois, terre, plantes, bâches, auvents, conteneurs maritimes, portes)" % n)
+        sys.exit(0)
     if sys.argv[1:2] == ["verifier"]:
         f = verifier()
         print("\n".join(f) or "table des couleurs : %d règles, aucune faute" % len(regles()))

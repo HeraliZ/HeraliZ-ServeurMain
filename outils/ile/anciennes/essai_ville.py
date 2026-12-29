@@ -1,11 +1,15 @@
-"""Essai d'une ville ou d'un hameau faits avec les bâtiments de l'ancienne carte, à côté des mêmes lieux en bâtiments fabriqués. Rien du plan commun n'est touché :
-le plan d'essai de la ville s'écrit dans cache/essai_anciens/, les plans assemblés dans cache/urb/<lieu>_<mode>/. À lancer depuis outils/ile.
+"""Une ville ou un hameau faits avec les bâtiments de l'ancienne carte, à côté des mêmes lieux en bâtiments fabriqués (villes/fabriques). À lancer depuis outils/ile.
+Les plans assemblés d'un seul lieu s'écrivent dans cache/urb/<lieu>_<mode>/ : le plan commun n'est pas touché. `ile` à la place du lieu : toute l'île, sur le plan commun.
 
-  python anciennes/essai_ville.py <lieu> dessiner                       redessine le lieu avec les anciens bâtiments (HZ_ANCIENS=1) et dit ce qui est posé, gardé, vide
+  python anciennes/essai_ville.py <lieu> dessiner                       redessine le lieu en place (villes/_<lieu>.json) et dit ce qui est posé, gardé, vide
+                                                                        (HZ_VILLES=<dossier> : dans un dossier d'essai, sans toucher à la version en place)
+  python anciennes/essai_ville.py tout dessiner                         les sept villes et les douze hameaux, l'un après l'autre
   python anciennes/essai_ville.py <lieu> <anciens|fabriques> plan       assemble le lieu seul (terrain, rues, bâtiments, jardins)
   python anciennes/essai_ville.py <lieu> <anciens|fabriques> carte x0 z0 x1 z1 sortie.jpg
   python anciennes/essai_ville.py <lieu> <anciens|fabriques> vue x z rayon sortie.jpg --oeil "x,+1.7,z,lacet,tangage;…"
-  python anciennes/essai_ville.py <lieu> anciens portes                 contrôle : rien devant la porte d'entrée de chaque ancien bâtiment, de plain-pied avec le sol
+  python anciennes/essai_ville.py <lieu|ile> anciens portes             contrôle : rien devant la porte d'entrée de chaque ancien bâtiment, de plain-pied avec le sol
+  python anciennes/essai_ville.py <lieu|ile> anciens entrees            la porte de chaque ancien bâtiment et un point de vue devant elle
+  python anciennes/essai_ville.py ile anciens bilan                     par lieu : anciens bâtiments posés, fabriqués gardés, parcelles vides (après un plan complet)
 """
 import json
 import os
@@ -14,32 +18,39 @@ from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
 ILE = ICI.parent
-ESSAI = ILE / "cache" / "essai_anciens"
 a = sys.argv[1:]
 if len(a) < 2:
     sys.exit(__doc__)
 LIEU = a[0]
 MODE = "anciens" if a[1] in ("dessiner", "anciens") else "fabriques"
 if MODE == "anciens":
-    ESSAI.mkdir(parents=True, exist_ok=True)
-    os.environ["HZ_ANCIENS"], os.environ["HZ_VILLES"] = "1", str(ESSAI)
+    os.environ["HZ_ANCIENS"] = "1"
 else:
-    os.environ.pop("HZ_ANCIENS", None)
-    os.environ.pop("HZ_VILLES", None)
+    os.environ["HZ_ANCIENS"], os.environ["HZ_VILLES"] = "0", "villes/fabriques"
 sys.path[:0] = [str(ILE), str(ILE / "villes"), str(ICI)]
+VILLES = ("clairval", "valmont", "tcherno", "port", "belcourt", "marbois", "mirage")
 
 
-def dessiner():
+def bilan_ville(v):
+    A = v.anciens
+    return {"remplaces": len(A["poses"]), "rues": sum(b["nom"].startswith("ancien_") for b in v.b) - len(A["poses"]), "gardes": len(A["gardes"]), "vides": len(A["vides"]),
+            "modeles": len({b["nom"] for b in v.b if b["nom"].startswith("ancien_")}), "degages": A.get("degages", 0)}
+
+
+def dessiner(lieu=None):
     import _urbain as U
     import hameaux
-    if LIEU in hameaux.IDS:
-        v = hameaux.dessiner(LIEU)
+    lieu = lieu or LIEU
+    if lieu in hameaux.IDS:
+        v = hameaux.dessiner(lieu)
     else:
         import importlib
-        v = importlib.import_module(LIEU).dessiner()
+        v = importlib.import_module(lieu).dessiner()
+        if lieu == "mirage":                                          # la seule ville qui n'enregistre pas son plan elle-même
+            v.sauver()
     A = v.anciens
     print("%s : %d bâtiments fabriqués remplacés par un ancien, %d anciens posés le long des rues, %d gardés fabriqués, %d parcelles laissées vides" % (
-        LIEU, len(A["poses"]), sum(b["nom"].startswith("ancien_") for b in v.b) - len(A["poses"]), len(A["gardes"]), len(A["vides"])))
+        lieu, len(A["poses"]), sum(b["nom"].startswith("ancien_") for b in v.b) - len(A["poses"]), len(A["gardes"]), len(A["vides"])))
     for n, m in A["poses"]:
         print("   %s -> %s" % (n, m))
     for n, r in A["gardes"]:
@@ -48,7 +59,14 @@ def dessiner():
         print("   vide : %s (%s)" % (n, r))
     for x in v.avis:
         print("   avis :", x)
+    sys.stdout.flush()
     return v
+
+
+def tout():
+    import hameaux
+    for l in VILLES + tuple(hameaux.IDS):
+        dessiner(l)
 
 
 def regler():
@@ -57,6 +75,8 @@ def regler():
     import plan as PL
     import _urbain as U
     import hameaux as H0
+    if LIEU == "ile":                                                 # toute l'île : le plan commun, tel quel
+        return AS
     hameau = LIEU in H0.IDS
     d = ILE / "cache" / "urb" / ("%s_%s" % (LIEU, MODE))
     d.mkdir(parents=True, exist_ok=True)
@@ -105,6 +125,9 @@ def charger():
     import numpy as np
     import blocs as B
     AS = regler()
+    if LIEU == "ile":
+        AS.R.charger()
+        return AS
     charge = AS.charger_plan
 
     def charger_plan():
@@ -117,6 +140,43 @@ def charger():
         return P
     AS.charger_plan = charger_plan
     return AS
+
+
+from essai_lieux import lieu_de  # noqa: E402,F401
+
+
+def bilan():
+    """Par lieu, sur le plan commun : anciens bâtiments posés, fabriqués gardés (avec la raison la plus fréquente), parcelles laissées vides."""
+    import _urbain as U
+    import _anciens as A
+    import hameaux as H0
+    from collections import Counter
+    AS = charger()
+    P = AS.charger_plan()
+    R = AS.R
+    A.zones(AS.lire_villes(), R)
+    lignes = {}
+    for l in VILLES + tuple(H0.IDS):
+        d = json.loads(U.fichiers(l)[0].read_text()).get("anciens", {})
+        lignes[l] = {"gardes": Counter(r for _, r in d.get("gardes", [])), "vides": len(d.get("vides", []))}
+    for l, b in A.BILAN.items():
+        lignes[l] = {"gardes": Counter(r for _, r in b["gardes"]), "vides": 0}
+    poses, modeles, fab = Counter(), {}, Counter()
+    for p in P["poses"]:
+        l = lieu_de(p)
+        if p["nom"].startswith("ancien_"):
+            poses[l] += 1
+            modeles.setdefault(l, set()).add(p["nom"])
+        elif p["nom"] in R.TOUS and not p["nom"].startswith(A.GARDES):
+            fab[l] += 1
+    tp = tg = tv = 0
+    for l in sorted(set(lignes) | set(poses)):
+        g = lignes.get(l, {"gardes": Counter(), "vides": 0})
+        ng = sum(g["gardes"].values())
+        tp, tg, tv = tp + poses[l], tg + ng, tv + g["vides"]
+        print("%-18s %3d anciens (%2d modèles), %3d fabriqués gardés, %2d parcelles vides%s" % (l, poses[l], len(modeles.get(l, ())), ng, g["vides"],
+              "   [" + " ; ".join("%d : %s" % (n, r) for r, n in g["gardes"].most_common(4)) + "]" if ng else ""))
+    print("île : %d anciens bâtiments posés (%d modèles différents), %d fabriqués gardés dans ces lieux, %d parcelles vides" % (tp, len(set().union(*modeles.values())) if modeles else 0, tg, tv))
 
 
 def portes():
@@ -140,9 +200,11 @@ def portes():
         n = nom(i)
         return bool(B.DEFS.get(n, {}).get("plein")) or ":couche_" in n or n.endswith(("_slab", "_dalle", "_stairs", "_escalier", ":snow", ":dirt_path", ":farmland"))
     bons, marches, fautes = 0, 0, []
+    par = {}
     for p in P["poses"]:
         if not p["nom"].startswith("ancien_"):
             continue
+        c = par.setdefault(lieu_de(p), [0, 0, 0])
         f = U.fiche(p["nom"], p["graine"], p["quarts"], {k: v for k, v in p["opts"].items() if k not in ("chevauche", "route", "y", "recycleur")})
         ex, ez, face, _ = f.entrees[0]
         ey = f.notes["entrees"][0]["p"][1]
@@ -165,10 +227,16 @@ def portes():
             if ":couche_" not in nom(int(col[t])) and not nom(int(col[t])).endswith(("_slab", "_dalle", "_stairs", "_escalier")):
                 haut = max(haut, abs(t - (L - 1)))
         if mal:
-            fautes.append("%s (%d, %d) : %s" % (p["nom"], X, Z, mal))
+            fautes.append("%s, %s (%d, %d) : %s" % (lieu_de(p), p["nom"], X, Z, mal))
+            c[2] += 1
         else:
             bons += 1
             marches += haut >= 1
+            c[0] += 1
+            c[1] += haut >= 1
+    if len(par) > 1:
+        for l, (b_, m_, f_) in sorted(par.items()):
+            print("   %-18s %3d portes dégagées, dont %2d avec une marche ; %d à revoir" % (l, b_, m_, f_))
     print("%s : %d portes d'entrée dégagées (dont %d avec une marche d'un bloc ou deux, les autres de plain-pied), %d à revoir" % (LIEU, bons, marches, len(fautes)))
     for x in fautes:
         print("   -", x)
@@ -193,7 +261,9 @@ def entrees():
 
 if __name__ == "__main__":
     if a[1] == "dessiner":
-        dessiner()
+        tout() if LIEU == "tout" else dessiner()
+    elif a[2] == "bilan":
+        bilan()
     elif a[2] == "plan":
         plan()
     elif a[2] == "portes":
