@@ -1,0 +1,2867 @@
+{
+ "_lisez_moi": [
+  "Revue de la carte (29/12) : un bâtiment de chaque modèle, devant sa porte, dedans, et du fond vers la porte pour les anciens. Vision nocturne.",
+  "Écrit par outils/capture/revue_carte.py sur les poses de la carte fabriquée."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "effect give @j minecraft:night_vision infinite 0 true"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -921.5 80.00 -920.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_211_387_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -921.5 80.00 -913.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_211_387_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -921.5 80.00 -908.5 180 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_211_387_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -954.5 66.00 -1005.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_222_481_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -954.5 66.00 -998.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_222_481_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -954.5 66.00 -993.5 180 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_222_481_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -873.5 66.00 -1032.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_89_445_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -881.0 66.00 -1032.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_89_445_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -885.5 66.00 -1032.5 270 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_89_445_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1004.5 81.00 -909.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_94_477_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1004.5 81.00 -917.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_94_477_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1004.5 81.00 -921.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_94_477_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -710.5 76.00 -973.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1007_m875_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -710.5 76.00 -981.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1007_m875_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -710.5 76.00 -985.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1007_m875_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -807.5 73.00 -942.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1015_m820_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -807.5 73.00 -950.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1015_m820_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -807.5 73.00 -954.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1015_m820_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -985.5 72.00 -951.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1035_m745_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -985.5 72.00 -959.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1035_m745_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -985.5 72.00 -963.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1035_m745_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -959.5 66.00 -1018.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1126_1674_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -959.5 66.00 -1026.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1126_1674_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -959.5 66.00 -1030.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1126_1674_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -977.5 66.00 -1000.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1236_1657_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -977.5 66.00 -993.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1236_1657_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -977.5 66.00 -988.5 180 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1236_1657_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -994.5 66.00 -1005.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1241_1740_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -994.5 66.00 -1013.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1241_1740_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -994.5 66.00 -1017.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1241_1740_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -891.5 75.00 -945.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m127_m233_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -891.5 75.00 -953.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m127_m233_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -891.5 75.00 -957.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m127_m233_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -711.5 71.00 -1049.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1383_m130_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -711.5 71.00 -1057.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1383_m130_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -711.5 71.00 -1061.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1383_m130_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1013.5 71.00 -970.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1422_m268_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1021.0 71.00 -970.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1422_m268_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1025.5 71.00 -970.5 270 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1422_m268_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -801.5 66.00 -1005.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1437_m191_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -801.5 66.00 -1013.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1437_m191_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -801.5 66.00 -1017.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1437_m191_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -838.5 73.00 -941.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1491_1374_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -838.5 73.00 -934.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1491_1374_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -838.5 73.00 -929.5 180 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1491_1374_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -940.5 76.00 -935.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1532_m363_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -940.5 76.00 -943.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1532_m363_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -940.5 76.00 -947.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1532_m363_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -990.5 83.00 -902.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1557_402_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -990.5 83.00 -895.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1557_402_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -990.5 83.00 -890.5 180 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m1557_402_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -854.5 74.00 -945.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m400_1719_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -854.5 74.00 -938.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m400_1719_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -854.5 74.00 -933.5 180 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m400_1719_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -864.5 85.00 -886.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m765_1554_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -864.5 85.00 -879.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m765_1554_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -864.5 85.00 -874.5 180 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m765_1554_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1006.5 75.00 -946.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m934_m830_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1014.0 75.00 -946.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m934_m830_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1018.5 75.00 -946.5 270 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_ancien_m934_m830_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -789.5 74.00 -937.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_escalier_gare_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -789.5 74.00 -930.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_escalier_gare_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -921.5 96.00 -810.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_neige_petit_belvedere_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -921.5 96.00 -803.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_neige_petit_belvedere_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -660.5 66.00 -1078.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_neige_petit_chapelle_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -660.5 66.00 -1086.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_neige_petit_chapelle_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -870.5 99.00 -764.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_sanatorium_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -870.5 99.00 -772.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_sanatorium_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -959.5 79.00 -914.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_telepherique_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -959.5 79.00 -907.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_telepherique_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -963.5 115.00 -745.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_telepherique_cabine_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -963.5 115.00 -753.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_telepherique_cabine_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -944.5 119.00 -690.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_telepherique_haut_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -952.0 119.00 -690.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_telepherique_haut_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -959.5 92.00 -796.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_telepherique_pylone_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -959.5 92.00 -804.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_belcourt_telepherique_pylone_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -200.5 78.00 591.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_abri_collectif_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -200.5 78.00 599.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_abri_collectif_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1377.5 64.00 73.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_abri_jardin_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1377.5 64.00 66.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_abri_jardin_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -270.5 101.00 180.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_bunker_bois_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -278.0 101.00 180.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_bunker_bois_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 346.5 87.00 -586.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_bunker_pic_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 339.0 87.00 -586.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_bunker_pic_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1595.5 73.00 -15.5 270 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_cave_contrebandiers_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1588.0 73.00 -15.5 270 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_cave_contrebandiers_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1051.5 96.00 91.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_mine_combe_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1051.5 96.00 99.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_bunkers_mine_combe_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -124.5 72.00 913.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_accueil_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -124.5 72.00 921.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_accueil_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -62.5 72.00 864.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_chalet_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -62.5 72.00 872.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_chalet_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -101.5 72.00 865.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_emplacement_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -101.5 72.00 858.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_emplacement_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -123.5 73.00 853.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_epicerie_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -123.5 73.00 861.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_epicerie_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -85.5 71.00 864.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_jeux_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -85.5 71.00 857.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_jeux_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1.5 79.00 954.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_refuge_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1.5 79.00 947.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_refuge_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -113.5 71.00 902.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_sanitaires_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -121.0 71.00 902.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_sanitaires_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -41.5 73.00 865.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_vigie_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -41.5 73.00 858.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_camping_camping_vigie_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 620.5 82.00 603.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_carriere_ancien_m1601_m895_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 613.0 82.00 603.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_carriere_ancien_m1601_m895_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 608.5 82.00 603.5 270 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_carriere_ancien_m1601_m895_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 648.5 81.00 604.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_carriere_carriere_concasseur_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 648.5 81.00 597.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_carriere_carriere_concasseur_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 553.5 80.00 570.5 270 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_carriere_carriere_poudriere_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 561.0 80.00 570.5 270 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_carriere_carriere_poudriere_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 313.5 72.00 889.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_casse_casse_bureau_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 313.5 72.00 882.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_casse_casse_bureau_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 337.5 72.00 908.5 270 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_casse_casse_presse_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 345.0 72.00 908.5 270 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_casse_casse_presse_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 317.5 72.00 928.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_casse_casse_ratelier_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 317.5 72.00 936.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_casse_casse_ratelier_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1147.5 103.00 1216.5 270 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_chateau_chateau_esplanade_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1140.0 103.00 1216.5 270 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_chateau_chateau_esplanade_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1129.5 103.00 1216.5 270 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_chateau_chateau_ruines_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1122.0 103.00 1216.5 270 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_chateau_chateau_ruines_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 233.5 80.00 328.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_1244_1726_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 233.5 80.00 321.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_1244_1726_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 233.5 80.00 316.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_1244_1726_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 46.5 77.00 295.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_142_278_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 39.0 77.00 295.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_142_278_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 34.5 77.00 295.5 270 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_142_278_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 172.5 76.00 307.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_170_527_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 165.0 76.00 307.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_170_527_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 160.5 76.00 307.5 270 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_170_527_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 231.5 76.00 409.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_182_399_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 231.5 76.00 402.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_182_399_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 231.5 76.00 397.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_182_399_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 226.5 76.00 434.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_244_722_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 219.0 76.00 434.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_244_722_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 214.5 76.00 434.5 270 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_244_722_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 204.5 78.00 407.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_95_570_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 204.5 78.00 400.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_95_570_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 204.5 78.00 395.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_95_570_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -12.5 77.00 546.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1138_1718_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -12.5 77.00 554.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1138_1718_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -12.5 77.00 558.5 180 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1138_1718_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 232.5 75.00 490.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1149_m936_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 225.0 75.00 490.5 90 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1149_m936_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 220.5 75.00 490.5 270 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1149_m936_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 109.5 73.00 573.5 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m114_m244_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 109.5 73.00 581.0 0 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m114_m244_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 109.5 73.00 585.5 180 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m114_m244_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 243.5 74.00 477.5 270 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1163_1580_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 251.0 74.00 477.5 270 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1163_1580_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 255.5 74.00 477.5 90 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1163_1580_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 239.5 76.00 431.5 270 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1203_1598_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 247.0 76.00 431.5 270 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    270,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1203_1598_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 251.5 76.00 431.5 90 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1203_1598_3retour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 205.5 75.00 573.5 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1813_1731_1devant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 205.5 75.00 566.0 180 8"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1813_1731_2dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 205.5 75.00 561.5 0 5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bat_clairval_ancien_m1813_1731_3retour"
+  }
+ ]
+}
