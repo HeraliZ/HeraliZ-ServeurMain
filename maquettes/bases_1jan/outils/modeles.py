@@ -1,7 +1,8 @@
-"""Proposition de petits modèles 3D pour la sécurité des bases (1/01) : boîtier mural, fusibles, décodeurs, alarme, panneau « Terrain à prendre ».
+"""Proposition de petits modèles 3D pour la sécurité des bases (1/01) : boîtier mural, fusibles, décodeurs, alarme, pancarte du terrain libre.
+Aucun mot peint : des dessins (voir picto) ; seule la pancarte écrit, en français, anglais et russe.
 
 Formes et peinture : l'atelier du dépôt (modules/monde/outils/rue2). Repère : x à droite, y en haut, z vers celui qui regarde, en points (16 = 1 bloc).
-Une seule règle à retenir pour le joueur : la bague de couleur dit la taille, sur le fusible comme sur le décodeur (vert petit, jaune moyen, rouge gros).
+Une seule règle à retenir pour le joueur : la bague de couleur dit la taille, sur le fusible comme sur le décodeur (vert petit, jaune moyen, rouge gros) ; le bleu, en cage, est le fusible rare : un trésor, sans décodeur à lui.
 
     python maquettes/bases_1jan/outils/modeles.py         écrit les modèles dans maquettes/bases_1jan/modeles (lus par nos aperçus seulement, pas par le jeu)"""
 import json
@@ -18,7 +19,7 @@ ICI = Path(__file__).resolve().parent                                  # (le nom
 ASSETS = ICI.parent / "modeles"
 MOD = "maquette_bases"
 VERT, JAUNE_, ROUGE_ = "#4f9a3d", "#d8a41c", "#b93226"
-TAILLES = {"petit": VERT, "moyen": JAUNE_, "gros": ROUGE_}
+TAILLES = {"petit": VERT, "moyen": JAUNE_, "gros": ROUGE_, "rare": "#39a9e8"}
 COFFRET = "#5e6550"                                                    # vert armée passé, comme nos meubles militaires
 MIENS = []
 
@@ -36,25 +37,57 @@ def bande_danger(T, y0, y1, pas=1.7):
     T.c = np.where(((d < 0) & (((T.s + T.t) / pas) % 2 < 1))[..., None], hexa("#1b1b1c"), T.c)
 
 
-# ------------------------------------------------------------------------------------------------ fusibles
-def fusible(o, taille, C, L, r, N=8, D=10, cle=None, axe=(0, 1, 0), pose=False):
-    """Cartouche : corps de céramique crème, deux bouts de laiton, une bague de couleur ; un seul tube, tout est peint."""
-    coul = TAILLES[taille]
+CYR = str(RACINE / "modules/noyau/src/client/resources/assets/heraliz_noyau/font/cyrillique_bold.ttf")
 
-    def corps(T):
-        T.fond("#ddd4bf"); voile(T, 0.10, 31); T.grain(0.03, 7, 32, 2)
-        b = L * 0.20
-        for y0, y1 in ((0, b), (T.h_ - b, T.h_)):
-            T.mettre(T.rect(-1, y0, T.w + 1, y1), "#b98a45", 1, haut=0.05, rond=0.05, brillant=0.6)
-            for k in (0.25, 0.75): T.mettre(np.abs(T.t - (y0 + (y1 - y0) * k)) - 0.05 * r, "#6d4a1e", 0.8)
-        T.mettre(T.rect(-1, L * 0.40, T.w + 1, L * 0.60), coul, 1, haut=0.03)
-        T.mettre(np.abs(np.abs(T.t - L * 0.5) - L * 0.10) - 0.04 * r, "#1c1c1c", 0.5)
-        T.crasse(0.16, 33, 1.1, 0.4)
+
+def picto(T, nom, x, y, h, coul="#1d1f20", trou="#c6c0ae"):
+    """Dessin qui remplace les mots : bouclier, cadenas, eclair, maison, croix."""
+    q = h / 2
+    if nom == "bouclier":
+        T.mettre(T.poly([(x, y - q), (x + q * 0.85, y - q * 0.65), (x + q * 0.8, y + q * 0.2), (x, y + q), (x - q * 0.8, y + q * 0.2), (x - q * 0.85, y - q * 0.65)]), coul, 1)
+        T.mettre(T.croix(x, y - q * 0.1, q * 0.42, q * 0.26), trou, 1)
+    elif nom == "cadenas":
+        T.mettre(np.abs(T.rect(x - q * 0.42, y - q * 0.9, x + q * 0.42, y + q * 0.3, q * 0.4)) - q * 0.12, coul, 1)
+        T.mettre(T.rect(x - q * 0.75, y - q * 0.05, x + q * 0.75, y + q, q * 0.12), coul, 1); T.mettre(T.disque(x, y + q * 0.42, q * 0.2), trou, 1)
+    elif nom == "eclair":
+        T.mettre(T.poly([(x + q * 0.25, y - q), (x - q * 0.6, y + q * 0.15), (x - q * 0.05, y + q * 0.1), (x - q * 0.25, y + q), (x + q * 0.6, y - q * 0.2), (x + q * 0.05, y - q * 0.1)]), coul, 1)
+    elif nom == "maison":
+        T.mettre(T.poly([(x - q, y - q * 0.05), (x, y - q), (x + q, y - q * 0.05)]), coul, 1); T.mettre(T.rect(x - q * 0.72, y - q * 0.1, x + q * 0.72, y + q), coul, 1)
+        T.mettre(T.rect(x - q * 0.2, y + q * 0.25, x + q * 0.2, y + q), trou, 1)
+    elif nom == "croix":
+        T.mettre(T.croix(x, y, q, q * 0.62), coul, 1)
+
+
+# ------------------------------------------------------------------------------------------------ fusibles
+def fusible(o, taille, C, L, r, N=8, D=10, cle=None, axe=(0, 1, 0), pose=False, grille=False):
+    """Cartouche : deux bouts de laiton, une bague de couleur, un tube de verre allumé au milieu. Grillé : suie, verre fendu, plus de lumière. Un seul tube, tout est peint."""
+    coul = TAILLES[taille]; rare = taille == "rare"
+
+    def corps(T, fente=False):
+        T.fond("#ddd4bf" if not rare else "#2b3034"); voile(T, 0.10, 31); T.grain(0.03, 7, 32, 2)
+        b = L * 0.17; y0, y1 = L * 0.30, L * 0.70
+        for a, c in ((0, b), (T.h_ - b, T.h_)):
+            T.mettre(T.rect(-1, a, T.w + 1, c), "#b98a45" if not rare else "#d9ae4e", 1, haut=0.05, rond=0.05, brillant=0.6)
+            for k in (0.25, 0.75): T.mettre(np.abs(T.t - (a + (c - a) * k)) - 0.05 * r, "#6d4a1e", 0.8)
+        for a in (y0 - L * 0.06, y1 + L * 0.06): T.mettre(np.abs(T.t - a) - L * 0.045, coul, 1, haut=0.03)
+        v = T.rect(-1, y0, T.w + 1, y1); c = hexa(coul)
+        if grille:
+            T.mettre(v, "#1c1917", 1, haut=-0.04); T.c *= (1 - 0.75 * lisse(0.30, 0.62, bruit3(T.P, 1.6 / r, 35, 3)))[..., None]
+            x, u, w = T.w * 0.42, y1 - y0, T.w; P = ((x + w * .10, y0), (x - w * .06, y0 + u * .30), (x + w * .12, y0 + u * .46), (x + w * .02, y0 + u * .74), (x + w * .16, y1))        # fente de haut en bas, trois éclats
+            E = [(*a, *b) for a, b in zip(P, P[1:])] + [(*P[1], 0, y0 + u * .18), (*P[2], w, y0 + u * .36), (*P[2], w * .86, y0 + u * .62), (*P[3], w * .05, y0 + u * .88)]
+            d = np.minimum.reduce([T.trait(*e) for e in E])
+            if fente: T.mettre(d - 0.035 * r, "#b9b6ab", 0.85)
+        else:
+            T.mettre(v, c * 0.55, 1, haut=-0.04); q = lisse(L * 0.20, 0, np.abs(T.t - L * 0.5)); T.c = np.where((v < 0)[..., None], mel(T.c, mel(c, [1, 1, 1], 0.38), 0.95 * q), T.c)
+            T.mettre(np.maximum(np.abs(T.s - T.w / 2) - 0.10 * r, v), "#fff6dc", 0.9); T.g = np.where(v < 0, 1.0, T.g)
+        T.mettre(np.abs(v) - 0.05 * r, "#1c1c1c", 0.6); T.crasse(0.16, 33, 1.1, 0.4)
 
     def bout(T):
-        T.fond("#c4974f"); voile(T, 0.12, 34); d = T.disque(T.w / 2, T.h_ / 2, r * 0.45); T.mettre(np.abs(d) - 0.06 * r, "#6d4a1e", 0.9); T.b += 0.4
+        T.fond("#c4974f" if not grille else "#54442f"); voile(T, 0.12, 34); d = T.disque(T.w / 2, T.h_ / 2, r * 0.45); T.mettre(np.abs(d) - 0.06 * r, "#6d4a1e", 0.9); T.b += 0.4
     C, a = np.asarray(C, float), np.asarray(axe, float)
-    o.cylindre(C, a, [(r, L), (r, 0)], N, corps, D=D, cle=cle or ("corps", taille), haut=bout, bas=None if pose else bout, garder=(lambda k: k in (0, 1, N - 1)) if pose else None)
+    vus = (0, 1, N - 1) if pose else range(N); c = (*(cle or ("corps", taille)), grille)
+    o.cylindre(C, a, [(r, L), (r, 0)], N, corps, D=D, cle=c, haut=bout, bas=None if pose else bout, garder=lambda k: k in vus and not (grille and k == 0))
+    if grille: o.cylindre(C, a, [(r, L), (r, 0)], N, lambda T: corps(T, True), D=D, cle=c + ("fente",), haut=None, bas=None, garder=lambda k: k == 0)        # la fente du verre : une seule fois, devant
 
 
 def gros_lames(o, x, y, z, L, r):
@@ -64,23 +97,40 @@ def gros_lames(o, x, y, z, L, r):
         o.boite((x - 1.1, y0, z - 0.3), (x + 1.1, y1, z + 0.3), lame, "agdrhb", D=8, cle="lame")
 
 
-@modele("fusible_petit")
-def fusible_petit(o): fusible(o, "petit", (8, 0.1, 8), 5.2, 1.15, 6)
+def cage(o, x, y, z, L, r, grille=False):
+    """Le fusible rare : cage d'acier à quatre barres entre deux flasques dorées, poignée en haut ; il brille même la nuit."""
+    def flasque(T): acier(T, "#d9ae4e" if not grille else "#5b4c33", 42, "s", 0.5); contour(T, 0.25, 0.08, 0.3)
+    m = avec(acier, "#3a4044", 43); e = r + 1.0
+    for a in (y - 1.0, y + L): o.boite((x - e, a, z - e), (x + e, a + 1.0, z + e), flasque, "agdrhb", D=7, cle="flasque")
+    for i in (-1, 1):
+        for k in (-1, 1): o.boite((x + i * (e - 0.45) - 0.4, y, z + k * (e - 0.45) - 0.4), (x + i * (e - 0.45) + 0.4, y + L, z + k * (e - 0.45) + 0.4), m, "agdr", D=5, cle="barreau")
+    for i in (-1, 1): o.boite((x + i * 2.0 - 0.4, y + L + 1.0, z - 0.4), (x + i * 2.0 + 0.4, y + L + 2.4, z + 0.4), m, "agdr", D=5, cle="anse")
+    o.boite((x - 2.4, y + L + 2.4, z - 0.5), (x + 2.4, y + L + 3.2, z + 0.5), m, "agdrhb", D=5, cle="poignee")
+    if not grille:
+        def lueur(T): T.fond("#bfefff"); T.c = mel(T.c, hexa("#39b4ff"), 0.75 * lisse(T.h_ * 0.15, T.h_ * 0.5, np.abs(T.t - T.h_ / 2))); T.mettre(np.abs(T.s - T.w / 2 - 0.3 * np.sin(T.t * 3)) - 0.1, "#ffffff", 1)
+        o.cylindre((x, y + L * 0.30, z), (0, 1, 0), [(r + 0.06, L * 0.40), (r + 0.06, 0)], 8, lueur, D=7, lum=True, cle="lueur")
 
 
-@modele("fusible_moyen")
-def fusible_moyen(o): fusible(o, "moyen", (8, 0.1, 8), 8.0, 1.9, 8)
+def _fusibles(nom, f):
+    """Chaque fusible existe entier et grillé."""
+    modele("fusible_" + nom)(lambda o: f(o, False)); modele("fusible_%s_grille" % nom)(lambda o: f(o, True))
 
 
-@modele("fusible_gros")
-def fusible_gros(o): fusible(o, "gros", (8, 2.3, 8), 9.6, 2.7, 8); gros_lames(o, 8, 2.3, 8, 9.6, 2.7)
+def _gros(o, g): fusible(o, "gros", (8, 2.3, 8), 9.6, 2.7, 8, grille=g); gros_lames(o, 8, 2.3, 8, 9.6, 2.7)
+def _rare(o, g): fusible(o, "rare", (8, 1.1, 8), 10.0, 2.6, 8, grille=g); cage(o, 8, 1.1, 8, 10.0, 2.6, g)
+
+
+_fusibles("petit", lambda o, g: fusible(o, "petit", (8, 0.1, 8), 5.6, 1.25, 6, grille=g))
+_fusibles("moyen", lambda o, g: fusible(o, "moyen", (8, 0.1, 8), 8.0, 1.9, 8, grille=g))
+_fusibles("gros", _gros)
+_fusibles("rare", _rare)
 
 
 # ------------------------------------------------------------------------------------------------ boîtier de sécurité
-def boitier(o, plein=(), ouvert=True):
-    """Coffret mural de 12 x 14 x 5 : porte ouverte, neuf porte-fusibles. plein : taille de chaque fusible posé (None : place vide)."""
+def boitier(o, plein=(), force=False):
+    """Coffret mural de 12 x 14 x 5 : porte ouverte, neuf porte-fusibles. plein : taille de chaque fusible posé (None : place vide). force : ouvert de force, tout a sauté."""
     m = avec(peinture, COFFRET, 51, 0.30, 0.14); x0, x1, y0, y1, z1, e = 1.6, 14.4, 1.0, 15.2, 5.0, 0.7
-    ok = any(plein)
+    ok = any(plein); allumes = 0 if force else 1 if not ok else 3 if sum(map(bool, plein)) > 6 else 1        # un feu vert : peu rempli ; trois : rempli ; un rouge : vide ; éteint : forcé
 
     def cote(T): m(T); contour(T, 0.45, 0.10, 0.25)
     def dessus(T): m(T); poussiere(T, 0.35, 52)
@@ -91,15 +141,17 @@ def boitier(o, plein=(), ouvert=True):
         tole(T, "#4c5355", 53, 0.1); T.ombre_bord(0.5, 1.0)
         # bandeau du haut : titre et trois voyants
         T.mettre(T.rect(0.5, 0.5, T.w - 0.5, 2.7, 0.15), "#c6c0ae", 1, haut=0.05, rond=0.05)
-        T.texte("SÉCURITÉ", 3.7, 1.62, 0.85, "#1d1f20")
+        picto(T, "bouclier", 1.7, 1.6, 1.8); picto(T, "eclair", 3.5, 1.6, 1.7)
         for k in range(3):
-            voyant(T, T.w - 1.5 - 1.1 * (2 - k), 1.6, 0.32, "#63d45c" if ok else "#d23a2c", ok or k == 0)
+            voyant(T, T.w - 1.5 - 1.1 * (2 - k), 1.6, 0.32, "#63d45c" if ok else "#d23a2c", k < allumes)
         # neuf porte-fusibles : une gouttière noire, deux griffes de laiton
         for i in range(9):
             cx, cy = T.w / 2 + (i % 3 - 1) * 3.5, 4.7 + (i // 3) * 3.25
             T.mettre(T.rect(cx - 1.15, cy - 1.4, cx + 1.15, cy + 1.4, 0.15), "#101112", 1, haut=-0.10, rond=0.1)
             for s in (-1, 1): T.mettre(T.rect(cx - 0.75, cy + s * 1.08 - 0.25, cx + 0.75, cy + s * 1.08 + 0.25, 0.05), "#a87d3e", 1, haut=0.08, rond=0.08, brillant=0.5)
         bande_danger(T, T.h_ - 0.9, T.h_)
+        if force:                                                     # suie autour des griffes, deux traits de brûlure
+            for x, y, q in ((2.6, 5.2, 2.6), (6.4, 8.6, 3.2), (9.2, 4.6, 2.0)): T.c *= (1 - 0.82 * lisse(q, q * 0.2, np.hypot(T.s - x, (T.t - y) * 0.8) + 0.9 * bruit3(T.P, 0.8, 58, 3)))[..., None]
     # caisse : flancs, dessus, dessous, bord percé, dedans
     o.boite((x0, y0, 0), (x1, y1, z1), m, "gdhb", g=(cote, {"D": 5}), d=(cote, {"D": 5}), h=(dessus, {"D": 5}), b=(m, {"D": 2}), D=4)
     ajouree(o.plan([(x0, y1, z1), (x1, y1, z1), (x1, y0, z1), (x0, y0, z1)], cadre, D=7))
@@ -111,14 +163,16 @@ def boitier(o, plein=(), ouvert=True):
     for i, t in enumerate(plein):
         if t:
             cx, cy = x0 + e + L / 2 + (i % 3 - 1) * 3.5, y1 - e - 4.7 - (i // 3) * 3.25
-            fusible(o, t, (cx, cy - 1.3, 2.15), 2.6, 0.95, 6, 11, cle=("petit_" + t,), pose=True)
+            fusible(o, t, (cx, cy - 1.3, 2.15), 2.6, 0.95, 6, 11, cle=("petit_" + t,), pose=True, grille=force)
     # porte battante, ouverte à gauche
     def porte(T):
         m(T); contour(T, 0.45, 0.12, 0.35); danger(T, T.w / 2, 4.4, 2.8); plaque(T, 2.4, 8.0, T.w - 2.4, 10.2, 55)
         T.mettre(T.rect(T.w - 1.5, 6.0, T.w - 0.8, 8.0, 0.2), "#1e2021", 1, haut=0.2, rond=0.2); bande_danger(T, T.h_ - 1.7, T.h_ - 0.5)
     def dos(T):
         tole(T, "#4b5042", 56, 0.1); contour(T, 0.6, 0.12, 0.35); T.mettre(T.rect(2.2, 2.0, T.w - 2.2, 7.6, 0.1), "#ddd6c2", 0.95, haut=0.02); lignes(T, 2.7, 2.6, T.w - 2.7, 7.2, 0.7, g=57)
-    with o.place(x0, 0, z1, ry=-112 if ouvert else 0):
+    if force:                                                         # fils arrachés, fusibles grillés
+        for i, (x, x2) in enumerate(((5.2, 4.4), (7.6, 8.8), (10.6, 11.2))): fil(o, [(x, 10.6 - i, 1.8), (x + 0.4, 7.4, 4.2), (x2, 3.0 - 1.4 * i, 5.9)], 0.24, avec(caoutchouc, ("#a5342b", "#1f2123", "#c9982a")[i], 59 + i), 3, 4, cle=("arrache", i))
+    with o.place(x0, -1.6 if force else 0, z1, ry=-128 if force else -112, rz=13 if force else 0, pivot=(0, y1, 0)):
         w = x1 - x0
         o.boite((0, y0, 0), (w, y1, 0.6), m, "argdhb", a=(porte, {"D": 7}), r=(dos, {"D": 6}), D=3, cle="battant")
     # gaine du câble vers le sol
@@ -129,8 +183,12 @@ def boitier(o, plein=(), ouvert=True):
 def boitier_vide(o): boitier(o)
 
 
+@modele("boitier_peu")
+def boitier_peu(o): boitier(o, ["gros", "moyen", "petit"] + [None] * 6)
+
+
 @modele("boitier_plein")
-def boitier_plein(o): boitier(o, ["petit", "petit", "petit", "moyen", "moyen", "moyen", "gros", "gros", "gros"])
+def boitier_plein(o): boitier(o, ["rare", "gros", "gros", "moyen", "moyen", "moyen", "petit", "petit", "petit"])
 
 
 # ------------------------------------------------------------------------------------------------ décodeurs
@@ -172,7 +230,7 @@ def decodeur(o, taille, dx=0, dy=0, dz=0, branche=False):
             pinces = ((5.4, 0.3, 7.0), (10.2, 0.3, 7.0))
         else:
             def dedans(T):
-                coque(T, "#26292b", 64); ecran(T, 1.0, 0.9, T.w - 1.0, 5.1, ["47 13 88 ••", "DÉCODAGE"], "#ff8f5a", 1.15); T.mettre(T.rect(0, 5.9, T.w, 6.7), c, 1)
+                coque(T, "#26292b", 64); ecran(T, 1.0, 0.9, T.w - 1.0, 5.1, ["47 13 88", ""], "#ff8f5a", 1.35); picto(T, "cadenas", T.w / 2, 3.9, 1.7, "#ff8f5a", "#11301c"); T.mettre(T.rect(0, 5.9, T.w, 6.7), c, 1)
             def table(T):
                 coque(T, "#26292b", 65); touches(T, 0.8, 1.0, 6.4, 5.6, 4, 3); T.mettre(T.rect(7.2, 1.0, T.w - 0.8, 5.6, 0.2), "#3f4a2d", 1, haut=0.25, rond=0.2); T.texte("12 V", (7.2 + T.w - 0.8) / 2, 3.3, 1.1, "#e9dfb6")
                 for k in range(3): voyant(T, 1.6 + 1.5 * k, 6.5, 0.38, ("#63d45c", "#ffb347", "#d23a2c")[k])
@@ -191,20 +249,20 @@ def decodeur(o, taille, dx=0, dy=0, dz=0, branche=False):
             o.barre(b, (b[0] + s * 1.9, b[1], b[2] + 0.5), 0.9, 0.7, avec(acier, "#b98a45", 70), "agdh", D=6, cle="pince")
 
 
-for _t in TAILLES:
+for _t in ("petit", "moyen", "gros"):
     modele("decodeur_" + _t)(lambda o, t=_t: decodeur(o, t))
 
 
 @modele("boitier_attaque")
 def boitier_attaque(o):
     """Pour la planche du raid : le moyen décodeur accroché devant le boîtier plein."""
-    boitier(o, ["petit", "petit", "petit", "moyen", "moyen", "moyen", "gros", "gros", "gros"]); decodeur(o, "moyen", 3.4, 1.2, -0.6, True)
+    boitier(o, ["rare", "gros", "gros", "moyen", "moyen", "moyen", "petit", "petit", "petit"]); decodeur(o, "moyen", 3.4, 1.2, -0.6, True)
 
 
-@modele("boitier_grille")
-def boitier_grille(o):
-    """Après le raid : tous les fusibles ont sauté."""
-    boitier(o)
+@modele("boitier_force")
+def boitier_force(o):
+    """Après le raid : porte tordue, suie, fils arrachés, les fusibles sont là mais grillés."""
+    boitier(o, [None, "gros", "moyen", "gros", None, "petit", "moyen", "petit", None], force=True)
 
 
 # ------------------------------------------------------------------------------------------------ alarme
@@ -224,7 +282,7 @@ def alarme(o):
     o.cylindre((8, 9.0, 2.6), (0, 1, 0), [(1.2, 3.6), (1.7, 2.9), (1.7, 0)], 6, feu, D=6, lum=True, haut=feu)
 
 
-# ------------------------------------------------------------------------------------------------ panneau « Terrain à prendre »
+# ------------------------------------------------------------------------------------------------ pancarte du terrain libre
 @modele("panneau_terrain", (3, 3, 1))
 def panneau_terrain(o):
     """Deux piquets, trois planches peintes : se lit de la route."""
@@ -235,10 +293,10 @@ def panneau_terrain(o):
         bois(T, "#b9a583", "#8a7453", 83 + k, "s", 0, 0.45, 0.5); T.crasse(0.22, 90 + k, 0.5)
         for x in (2.2, T.w - 2.2) if k % 4 == 2 else (4.2, T.w - 4.2):
             for y in (1.6, T.h_ - 1.6): T.mettre(T.disque(x, y, 0.34), "#3b3a38", 1, haut=0.06, rond=0.2)
-    def p0(T): planche(T, 0); T.texte("TERRAIN", T.w / 2, T.h_ / 2, 4.9, "#9c2a1e", gras=0.15, force=0.95)
-    def p1(T): planche(T, 1); T.texte("À PRENDRE", T.w / 2, T.h_ / 2, 4.9, "#9c2a1e", gras=0.15, force=0.95)
-    def p2(T): planche(T, 2); T.texte("31 × 31 BLOCS, POUR UN CLAN", T.w / 2, T.h_ / 2, 1.45, "#2a2420", force=0.9)
-    for k, (y0, y1, p, a) in enumerate(((27.6, 35.6, p0, 0.9), (19.0, 27.0, p1, -0.6), (14.0, 18.4, p2, 0.5))):
+    def p0(T): planche(T, 0); picto(T, "maison", 6.0, T.h_ / 2, 5.6, "#9c2a1e", "#b9a583"); T.texte("TERRAIN LIBRE", T.w / 2 + 4, T.h_ / 2, 3.1, "#9c2a1e", gras=0.12, force=0.95)
+    def p1(T): planche(T, 1); T.texte("FREE PLOT", T.w / 2, T.h_ / 2, 3.5, "#9c2a1e", gras=0.12, force=0.95)
+    def p2(T): planche(T, 2); T.texte("СВОБОДНО", T.w / 2, T.h_ / 2, 3.1, "#9c2a1e", police=CYR, gras=0.1, force=0.95)
+    for k, (y0, y1, p, a) in enumerate(((28.4, 35.8, p0, 0.9), (20.8, 27.8, p1, -0.6), (14.0, 20.2, p2, 0.5))):
         with o.place(rz=a, pivot=(24, y0, 9)):
             o.boite((1.0 + k * 0.6, y0, 9.0), (47.0 - k * 0.5, y1, 10.0), lambda T, k=k: planche(T, k), "argdhb", a=(p, {"D": 6}), r=(lambda T, k=k: planche(T, k + 4), {"D": 2}), D=2)
 
@@ -247,10 +305,10 @@ def panneau_terrain(o):
 GROUPES = {"securite": [m for m in MIENS if m != "panneau_terrain"], "panneau": ["panneau_terrain"]}
 
 
-def fabriquer(ecrire=True):
+def fabriquer(ecrire=True, groupes=None):
     """{nom: (meuble, planche)} ; écrit maillages, modèles, états de bloc et images dans modeles/."""
     out = {}
-    for image, noms in GROUPES.items():
+    for image, noms in (groupes or GROUPES).items():
         L = [A.FACES[n]() for n in noms]
         P = A.Planche(image, L, 512).peindre()
         print("[modèles] %s : image 512 x 512 remplie à %.0f %% (finesse x %.2f)" % (image, P.plein * 100, P.k))
@@ -271,5 +329,6 @@ def fabriquer(ecrire=True):
 
 
 if __name__ == "__main__":
-    for n, (m, _) in fabriquer().items():
+    import modeles_terrain as MT
+    for n, (m, _) in {**fabriquer(), **fabriquer(groupes=MT.GROUPES)}.items():
         print("  %-18s %4d faces" % (n, m.compte()))

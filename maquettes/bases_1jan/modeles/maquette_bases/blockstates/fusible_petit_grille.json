@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "maquette_bases:block/fusible_petit_grille"
+  },
+  "facing=west": {
+   "model": "maquette_bases:block/fusible_petit_grille",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "maquette_bases:block/fusible_petit_grille",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "maquette_bases:block/fusible_petit_grille",
+   "y": 270
+  }
+ }
+}

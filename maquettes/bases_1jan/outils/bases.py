@@ -89,7 +89,7 @@ class Batiment(Volume):
             if q["bloc"].startswith("crac:"):
                 self.pose(*q["pos"], MOD + q["bloc"][5:] + ("_ouvert" if self.ouvert else "") + "[facing=%s]" % q["face"])
 
-    boitier_modele, ouvert = "boitier_plein", False
+    boitier_modele, ouvert = "boitier_peu", False        # peu rempli : trois fusibles, c'est le cas courant
 
     def boitier(self, x, y, z, face="south"):
         self.boitier_en = (x, y, z, face)
@@ -206,6 +206,7 @@ def maison_2():
     v.huis(11, 1, 6, "d:porte_atelier", "south")
     v.volee(7, 1, 7, "west", 4, "spruce_stairs", 1, "spruce_planks")
     # étage : salle d'eau, palier, chambre
+    v.boite(8, 5, 8, 8, 8, 8, ACIER)
     v.boite(2, 5, 4, 5, 7, 4, I)
     v.boite(5, 5, 2, 5, 7, 4, I)
     v.boite(8, 5, 2, 8, 7, 7, I)
@@ -311,6 +312,7 @@ def maison_3():
     v.boite(6, 4, 14, 12, 4, 14, ACIER + "_slab[type=top]")
     v.volee(11, 1, 2, "east", 4, "spruce_stairs", 2, P)
     # étage
+    v.boite(9, 5, 10, 9, 8, 10, ACIER)                               # un poteau au milieu de la façade, entre les deux groupes de meurtrières
     v.boite(9, 5, 2, 9, 7, 9, I)
     v.huis(9, 5, 6, "d:porte_atelier", "west")
     for x in range(11, 15):
@@ -373,7 +375,7 @@ def maison_3():
     v.m(2, 5, 6, "casiers_ecole", "east")
     v.m(8, 5, 8, "table_chevet", "west")
     v.m(4, 5, 9, "table_cuisine", "north")
-    v.m(3, 5, 8, "chaise_bois", "east")
+    v.m(6, 5, 9, "chaise_bois", "west")
     v.m(11, 5, 9, "table_tactique", "north")
     v.m(12, 5, 8, "chaise_bureau", "south")
     v.m(14, 5, 9, "pupitre_commande", "north")
@@ -416,9 +418,7 @@ def _dependance(nom, mur, sol="d:beton_piste", porte=True):
 
 def garage():
     v = _dependance("garage", "d:tole_grise", porte=False)
-    for x in (2, 8):
-        v.boite(x, 0, 9, x, 4, 9, ACIER)
-    v.boite(2, 4, 9, 8, 4, 9, ACIER)
+    v.boite(3, 0, 9, 7, 0, 9, ACIER)
     v.portail(3, 1, 9, "porte_garage")
     v.entree(5, 10)
     v.boitier(9, 2, 10)
@@ -532,11 +532,12 @@ def finir(v):
     return v
 
 
-def batir(nom, meubles=True, montre=True):
+def batir(nom, meubles=True, montre=True, modele="boitier_peu"):
     """montre : pose aussi boîtier, alarmes, plans et portails (pour les images) ; le fichier du jeu ne les contient pas."""
     v = {**MAISONS, **DEPENDANCES}[nom]()
     if meubles:
         v.meubler(CHOIX[int(nom[-1]) if nom in MAISONS else nom])
+    v.boitier_modele = modele
     if montre:
         v.monter()
     return finir(v)
@@ -570,7 +571,7 @@ def contour(nom):
                 v.pose(x, haut + 1, z, "d:barbele[axis=%s]" % ("x" if z in (0, n) else "z"))
     if nom == "contour_bois":
         for x in (a, b):
-            v.boite(x, 1, n, x, 3, n, "spruce_log")
+            v.boite(x, 1, n, x, 3, n, "spruce_fence")
         v.boite(c - 1, 1, n, c + 1, 3, n, "spruce_log")
         v.pose(c, 3, n, "spruce_log[axis=x]")
         v.huis(c, 1, n, "d:porte_grange", "south", "left")
@@ -622,7 +623,7 @@ def poser(t, v, nom, lieu=""):
 ETATS = {1: ("maison_1", "contour_grillage", {}), 2: ("maison_2", "contour_tole", {"gauche": "garage"}), 3: ("maison_3", "contour_beton", {"gauche": "garage", "droite": "atelier"})}
 
 
-def terrain(etat, arbres=True, ouvert=False, maison=None, modele="boitier_plein", mur=None):
+def terrain(etat, arbres=True, ouvert=False, maison=None, modele="boitier_peu", mur=None):
     """État 0 à 3 du même terrain. 0 : vide ; 1 : maison 1 et grillage ; 2 : maison 2, tôle, une dépendance ; 3 : maison 3, béton, deux dépendances."""
     import _arbres3d as AR
     N = COTE + 2 * MARGE

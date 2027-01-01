@@ -1,0 +1,13 @@
+{
+ "loader": "forge:obj",
+ "model": "maquette_bases:models/block/fusible_gros_grille.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "maquette_bases:block/securite"
+ }
+}

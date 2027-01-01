@@ -1,0 +1,6 @@
+newmtl corps
+map_Kd maquette_bases:block/plans
+Ka 0 0 0
+newmtl lumiere
+map_Kd maquette_bases:block/plans
+Ka 1 1 1
