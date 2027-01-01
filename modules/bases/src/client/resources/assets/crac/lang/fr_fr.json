@@ -917,5 +917,15 @@
   "crac.terrain.sans_clan": "Il faut un clan pour avoir un terrain.",
   "crac.terrain.sans_droit": "Ton clan ne t'a pas donné ce droit.",
   "crac.terrain.titre": "« %s » demande le titre de terrain %s.",
-  "crac.terrain.vendu": "« %s » revendu : %s hérals dans la banque du clan."
+  "crac.terrain.vendu": "« %s » revendu : %s hérals dans la banque du clan.",
+  "crac.terrain.chez": "Terrain du clan %s.",
+  "crac.terrain.coeur_deja": "Ton clan a déjà un cœur posé.",
+  "crac.terrain.pas_a_toi": "Ce terrain est celui d'un autre clan.",
+  "crac.terrain.plus_de_rust": "Ici, la base d'un clan est un terrain : va en prendre un à sa pancarte.",
+  "crac.terrain.protege": "Rien ne se pose ni ne se casse dans un terrain de clan.",
+  "crac.terrain.renvoye": "Tu étais dans le terrain d'un autre clan : te voilà dehors.",
+  "crac.terrain.trousse_info": "Avec cette trousse, ton clan réapparaît ici après une mort.",
+  "crac.terrain.sans_trousse": "Ta base n'a pas de trousse : sans elle, personne n'y réapparaît après une mort.",
+  "crac.terrain.coeur_protege": "Ce cœur est à l'abri tant que la maison n'est pas forcée.",
+  "crac.terrain.sethome": "Le home est déjà dans la maison de ton terrain : /home t'y ramène."
 }

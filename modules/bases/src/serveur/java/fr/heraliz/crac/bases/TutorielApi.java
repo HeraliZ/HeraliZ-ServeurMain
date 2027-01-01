@@ -12,7 +12,8 @@ public final class TutorielApi {
 
     /** -1 : pas de tutoriel ici (réglage coupé, monde des bases absent) ; 0 : à faire ; 1 : kit reçu ; 2 : en cours ; 3 : fini. */
     public static int etat(ServerPlayer p) {
-        if (!BasesReglages.b(BasesReglages.TUTO_ACTIF, true) || p.server.getLevel(MondeBases.TUTO) == null) {
+        // terrains de clan (01/01) : plus de cabane à bâtir, donc plus de tutoriel
+        if (fr.heraliz.crac.terrains.Systeme.terrains() || !BasesReglages.b(BasesReglages.TUTO_ACTIF, true) || p.server.getLevel(MondeBases.TUTO) == null) {
             return -1;
         }
         BasesDonnees.Joueur j = BasesDonnees.get(p.server).siConnu(p.getUUID());

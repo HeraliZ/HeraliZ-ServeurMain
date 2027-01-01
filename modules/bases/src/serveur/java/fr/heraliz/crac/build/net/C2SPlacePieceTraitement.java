@@ -36,6 +36,10 @@ public final class C2SPlacePieceTraitement {
         if (!PacketGuard.allowAvance(player, PacketGuard.Limit.PLACE, C2SPlacePiece.COOLDOWN_MS)) {
             return;
         }
+        if (fr.heraliz.crac.terrains.Systeme.terrains()) {
+            player.displayClientMessage(fr.heraliz.crac.terrains.TerrainsAcces.PLUS_DE_RUST.copy().withStyle(net.minecraft.ChatFormatting.RED), true);
+            return;
+        }
         StructureService.Outcome out = StructureService.place(level, player, key);
         if (!out.ok()) {
             player.displayClientMessage(out.message().copy().withStyle(ChatFormatting.RED), true);

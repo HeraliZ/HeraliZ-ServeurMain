@@ -43,6 +43,10 @@ public final class C2SHammerTraitement {
         if (!PacketGuard.near(player, level, msg.pos(), PacketGuard.reach() + 3.0)) {
             return;
         }
+        if (fr.heraliz.crac.terrains.Systeme.terrains()) {
+            player.displayClientMessage(fr.heraliz.crac.terrains.TerrainsAcces.PLUS_DE_RUST.copy().withStyle(net.minecraft.ChatFormatting.RED), true);
+            return;
+        }
         boolean allowed = msg.action() == C2SHammer.REPAIR
             ? PacketGuard.allow(player, PacketGuard.Limit.REPAIR, C2SHammer.repairCooldownMs())
             : PacketGuard.allow(player, PacketGuard.Limit.HAMMER, ACTION_COOLDOWN_MS);

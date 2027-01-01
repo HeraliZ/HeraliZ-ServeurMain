@@ -114,6 +114,11 @@ public final class PriseCoeur {
         if (e.getUseBlock() == net.minecraftforge.eventbus.api.Event.Result.DENY) {
             return;
         }
+        if (fr.heraliz.crac.terrains.TerrainsAcces.terrain(level, e.getPos()) != null) {
+            // terrain de clan (01/01) : le cœur ne se prend que dans une maison forcée (raid au décodeur, à venir)
+            barre(p, Purge.t("crac.terrain.coeur_protege", "Ce cœur est à l'abri tant que la maison n'est pas forcée."), ChatFormatting.RED);
+            return;
+        }
         commencer(p, level, e.getPos(), groupe, clanPris, monClan);
     }
 

@@ -83,6 +83,13 @@ public final class CoeursClans extends SafeSavedData {
         d.setDirty();
     }
 
+    /** Terrains de clan (01/01) : cœur posé par ce joueur à sa place dans la maison (place et droits déjà vérifiés). */
+    public static void poserDansLaBase(ServerPlayer p, UUID groupe, GlobalPos ou) {
+        deplacerAvecLaBase(p.server, groupe, ou);
+        CoeurDeplacement.repose(p.server, groupe);
+        JournalClan.groupe(p.server, groupe, "crac.journal.coeur_pose", p.getGameProfile().getName());
+    }
+
     /** Le cœur du groupe n'est plus posé (repris par {@code /coeur deplacer}, clan dissous). */
     static void oublier(MinecraftServer server, UUID groupe) {
         CoeursClans d = get(server);

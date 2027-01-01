@@ -263,7 +263,8 @@ public final class ClaimProtectionHandler {
     /** Whether {@code pos} lies in a claim other than {@code own}. */
     private static boolean crossesInto(ServerLevel level, @Nullable Claim own, BlockPos pos) {
         Claim c = ClaimManager.getAt(level, pos);
-        return c != null && c != own;
+        // un terrain de clan (01/01), même libre : aucun piston n'y touche
+        return c != null && c != own || fr.heraliz.crac.terrains.TerrainsAcces.terrain(level, pos) != null;
     }
 
     /**
@@ -272,7 +273,11 @@ public final class ClaimProtectionHandler {
      */
     public static boolean fluidMayEnter(ServerLevel level, BlockPos from, BlockPos to) {
         Claim target = ClaimManager.getAt(level, to);
-        return target == null || target.contains(from);
+        if (target != null && !target.contains(from)) {
+            return false;
+        }
+        var terrain = fr.heraliz.crac.terrains.TerrainsAcces.terrain(level, to);   // terrain de clan libre (01/01)
+        return terrain == null || terrain.contient(from);
     }
 
     /** Same rule for fire spreading from {@code from} to {@code to} (FireBlockMixin): it stays out of claims it is not in. */

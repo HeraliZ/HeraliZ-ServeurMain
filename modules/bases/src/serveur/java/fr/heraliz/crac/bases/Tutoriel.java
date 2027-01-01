@@ -399,7 +399,7 @@ public final class Tutoriel {
     }
 
     private static boolean actif() {
-        return BasesReglages.b(BasesReglages.TUTO_ACTIF, true);
+        return BasesReglages.b(BasesReglages.TUTO_ACTIF, true) && !fr.heraliz.crac.terrains.Systeme.terrains();
     }
 
     // ---------------------------------------------------------------------------------------------- détection

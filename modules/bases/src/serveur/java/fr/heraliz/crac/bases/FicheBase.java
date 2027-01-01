@@ -61,6 +61,10 @@ final class FicheBase {
     }
 
     static void envoyer(ServerPlayer p) {
+        if (fr.heraliz.crac.terrains.Systeme.terrains()) {   // terrains de clan (01/01) : plus de pièces à fabriquer
+            T.chat(p, fr.heraliz.crac.terrains.TerrainsAcces.PLUS_DE_RUST.copy(), net.minecraft.ChatFormatting.GOLD);
+            return;
+        }
         List<S2CFicheBase.Pose> poses = new ArrayList<>();
         for (PieceKind k : PieceKind.values()) {
             if (!k.isRetired()) {   // plus de toits (26/10)

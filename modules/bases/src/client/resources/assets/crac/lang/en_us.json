@@ -874,7 +874,7 @@
   "crac.terrain.a_debloquer": "“%s” must be unlocked first (%s herals, for the whole season).",
   "crac.terrain.abime": "Your base save cannot be read: tell the staff, nothing is lost.",
   "crac.terrain.achete": "“%s”: done.",
-  "crac.terrain.aucun": "Your clan has no plot: take one at its sign.",
+  "crac.terrain.aucun": "Your clan has no plot: claim one at its sign.",
   "crac.terrain.case_prise": "This slot is not free.",
   "crac.terrain.cote_pris": "This side already has an outbuilding: tear it down first.",
   "crac.terrain.dans_l_ordre": "You need the previous level first.",
@@ -917,5 +917,15 @@
   "crac.terrain.sans_clan": "You need a clan to own a plot.",
   "crac.terrain.sans_droit": "Your clan has not given you this right.",
   "crac.terrain.titre": "“%s” requires plot title %s.",
-  "crac.terrain.vendu": "“%s” sold back: %s herals in the clan bank."
+  "crac.terrain.vendu": "“%s” sold back: %s herals in the clan bank.",
+  "crac.terrain.chez": "Plot of clan %s.",
+  "crac.terrain.coeur_deja": "Your clan already has a heart placed.",
+  "crac.terrain.pas_a_toi": "This plot belongs to another clan.",
+  "crac.terrain.plus_de_rust": "Here, a clan's base is a plot: go claim one at its sign.",
+  "crac.terrain.protege": "Nothing can be placed or broken in a clan plot.",
+  "crac.terrain.renvoye": "You were inside another clan's plot: you are now outside.",
+  "crac.terrain.trousse_info": "With this kit, your clan respawns here after death.",
+  "crac.terrain.sans_trousse": "Your base has no respawn kit: without it, nobody respawns there after death.",
+  "crac.terrain.coeur_protege": "This heart is safe as long as the house is not breached.",
+  "crac.terrain.sethome": "Your home is already the house on your plot: /home takes you there."
 }

@@ -122,6 +122,11 @@ final class Essai {
         if (avant != null) {
             d.donner(avant, null);
         }
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-20, -2, -20), c.offset(20, Composition.HAUT, 20))) {
+            if (!this.level.getBlockState(p).isAir()) {   // et ses blocs
+                this.level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+            }
+        }
         d.essais.put(t.id(), t);
         TerrainsVie.composer(this.server);
         ClaimsTerrains.retirer(this.level, t);

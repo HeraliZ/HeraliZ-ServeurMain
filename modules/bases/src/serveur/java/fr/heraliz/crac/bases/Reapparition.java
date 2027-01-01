@@ -40,7 +40,7 @@ public final class Reapparition {
             return;
         }
         CHOIX.remove(p.getUUID());
-        int raison = TeleportBase.raison(p);
+        int raison = TeleportBase.raisonMort(p);
         if (raison == TeleportBase.OK) {
             // 01/11 : « À la base » proposé : les tronçons de l'armoire chargés en tâche de fond pendant l'écran de mort
             // (avant : à la réapparition, sur le fil du serveur)
@@ -62,7 +62,7 @@ public final class Reapparition {
                     TeleportBase.precharger(p, 1);   // ticket de 30 s rafraîchi (long arrêt sur l'écran de mort)
                     // 15/11 (audit perf n° 2) : base possible maintenant : réapparition sur la carte, d'où la base est
                     // dans le même monde (avant : carte, puis camp, puis base, trois changements de monde)
-                    if (TeleportBase.raison(p) == TeleportBase.OK) {
+                    if (TeleportBase.raisonMort(p) == TeleportBase.OK) {
                         Deplacements.reapparitionALaBase(p);
                     }
                 }
@@ -112,7 +112,7 @@ public final class Reapparition {
     public static void connexion(PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer p && !p.isAlive() && !p.getTags().contains("heraliz_bot")) {
             CHOIX.remove(p.getUUID());
-            NetworkHandler.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new S2CReapparition(TeleportBase.raison(p), TeleportBase.resteMs(p)));
+            NetworkHandler.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new S2CReapparition(TeleportBase.raisonMort(p), TeleportBase.resteMs(p)));
         }
     }
 
