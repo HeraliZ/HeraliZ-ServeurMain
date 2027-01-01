@@ -1,0 +1,4 @@
+{
+  "_aide": "Terrains de clan de la carte, écrits par la fabrication de l'île. id : nom unique (figé) ; x, y, z : bloc de sol du milieu du terrain de 31 × 31 ; sens : côté de l'entrée (north, south, east, west). Relu par /recharger terrains.",
+  "terrains": []
+}

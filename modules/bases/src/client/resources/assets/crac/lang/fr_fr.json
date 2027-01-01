@@ -679,5 +679,7 @@
   "crac.build.tourner_place": "Impossible de la tourner : %s",
   "crac.rule.tree": "Un arbre gêne : coupe-le à la hache.",
   "crac.rule.self": "Recule un peu : tu es à cette place.",
-  "crac.rule.rock": "Un rocher ou un gros tronc gêne : construis un peu à côté."
+  "crac.rule.rock": "Un rocher ou un gros tronc gêne : construis un peu à côté.",
+  "crac.terrain.recharge": "Terrains de clan relus : %s terrain(s) sur la carte.",
+  "crac.terrain.recharge_rate": "Un fichier des terrains est illisible (voir la console) : ses valeurs d'avant sont gardées (%s terrain(s))."
 }

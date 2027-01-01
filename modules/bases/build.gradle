@@ -27,3 +27,37 @@ sourceSets {
 }
 
 tasks.named('check').configure { dependsOn 'compileEssaisJava' }
+
+// Lancer les essais automatiques dans un vrai serveur Minecraft (01/01/2027) : seulement avec -Pessais, jamais pendant la
+// fabrication. ./gradlew :bases:runGameTestServer -Pessais        tous les essais
+//           ./gradlew :bases:runGameTestServer -Pessais=terrains  ceux des terrains seulement (espace « crac_terrains »)
+if (project.hasProperty('essais')) {
+    evaluationDependsOn(':noyau')
+    evaluationDependsOn(':clans')
+    dependencies {
+        runtimeOnly fg.deobf("blank:geckolib222:4.4.7")
+        runtimeOnly fg.deobf("blank:curios-forge:5.14.1")   // GeckoLib 222 en a besoin pour démarrer
+        runtimeOnly fg.deobf("blank:tacz-1.20.1:1.1.8-hotfix")      // de même (et la table d'armurier, posée dans les terrains)
+    }
+    def espace = project.property('essais') == 'terrains' ? 'crac_terrains' : 'crac,crac_terrains'
+    minecraft.runs {
+        gameTestServer {
+            workingDirectory file('build/essais').absolutePath
+            property 'forge.logging.console.level', 'info'
+            property 'forge.enabledGameTestNamespaces', espace
+            args '--mixin.config', 'crac.mixins.json', '--mixin.config', 'crac_serveur.mixins.json',
+                    '--mixin.config', 'heraliz_noyau_serveur.mixins.json'
+            mods {
+                crac { sources sourceSets.main, sourceSets.serveur, sourceSets.essais }
+                ['noyau', 'clans'].each { nom ->
+                    create(nom) { sources project(":${nom}").sourceSets.main, project(":${nom}").sourceSets.serveur }
+                }
+            }
+        }
+    }
+    afterEvaluate {
+        tasks.matching { it.name in ['prepareRunGameTestServer', 'runGameTestServer'] }.configureEach {
+            dependsOn 'compileEssaisJava', 'processEssaisResources', ':noyau:serveurClasses', ':noyau:classes', ':clans:serveurClasses', ':clans:classes', 'serveurClasses'
+        }
+    }
+}

@@ -679,5 +679,7 @@
   "crac.build.tourner_place": "Cannot rotate it: %s",
   "crac.rule.tree": "A tree is in the way: cut it down with an axe.",
   "crac.rule.self": "Step back a little: you are standing there.",
-  "crac.rule.rock": "A rock or a big log is in the way: build a little to the side."
+  "crac.rule.rock": "A rock or a big log is in the way: build a little to the side.",
+  "crac.terrain.recharge": "Clan plots reloaded: %s plot(s) on the map.",
+  "crac.terrain.recharge_rate": "A plot file cannot be read (see the console): its previous values are kept (%s plot(s))."
 }

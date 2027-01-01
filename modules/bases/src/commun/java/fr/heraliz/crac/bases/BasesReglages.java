@@ -15,6 +15,8 @@ public final class BasesReglages {
     public static final ForgeConfigSpec SPEC;
 
     // [bases]
+    /** HeraliZ (01/01) : système de bases, lu au démarrage seulement ({@link fr.heraliz.crac.terrains.Systeme}). */
+    public static final ForgeConfigSpec.EnumValue<fr.heraliz.crac.terrains.Systeme> SYSTEME;
     public static final BooleanValue CONSTRUCTION_ICI_SEULEMENT;
     public static final BooleanValue CREATURES;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> CREATURES_PERMISES;
@@ -51,6 +53,9 @@ public final class BasesReglages {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         b.comment("Bases des clans (sur la carte depuis le 21/10) et monde du tutoriel (crac:tuto). L'ancien monde des bases",
                 "(crac:bases) est ferme depuis le 02/11 : sa bordure n'est plus reglee ici.").push("bases");
+        SYSTEME = b.comment("RUST : pieces de construction, armoire a outils et C4 ; TERRAINS : terrains fixes, la meme base pour tous,",
+                "amelioree avec des herals (config/crac/terrains.json et terrains_prix.json). Change au redemarrage du serveur.")
+            .defineEnum("systeme", fr.heraliz.crac.terrains.Systeme.RUST);
         CONSTRUCTION_ICI_SEULEMENT = b.comment(
                 "Vrai : en survie, les pieces de construction et le Claim Block ne se posent QUE dans le monde des bases",
                 "(la carte depuis le 21/10 ; spawn et autres mondes refuses). Le staff (creatif) n'est pas concerne.")
