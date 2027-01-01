@@ -138,6 +138,18 @@ public final class BasesClans extends SafeSavedData {
         }
     }
 
+    /** Terrains de clan (01/01) : le joueur est dans un clan et y a ce droit (le chef : toujours). */
+    public static boolean aLeDroit(UUID joueur, ClanAccess.Action droit) {
+        if (!actif()) {
+            return false;
+        }
+        try {
+            return Pont.perm(joueur, droit);
+        } catch (LinkageError | RuntimeException e) {
+            return false;
+        }
+    }
+
     /**
      * Le joueur peut faire cette action dans la base de ce groupe de clan : membre du clan avec le droit voulu (le chef
      * toujours). Faux pour un groupe qui n'est pas celui d'un clan.
@@ -224,6 +236,7 @@ public final class BasesClans extends SafeSavedData {
             ArbreBases.appliquer(server, get(server));
             CoeurDeplacement.majScores(server);
             ArmoiresPerdues.seconde(server);
+            fr.heraliz.crac.terrains.TerrainsVie.entretien(server);
         } catch (LinkageError | RuntimeException e) {
             Crac.LOGGER.error("[CRac] saison des clans : mise à jour en erreur", e);
         }
@@ -258,6 +271,7 @@ public final class BasesClans extends SafeSavedData {
      * monde ; son groupe disparaît.
      */
     static void liberer(MinecraftServer server, BasesClans d, UUID clan) {
+        fr.heraliz.crac.terrains.TerrainsService.dissoudre(server, clan);   // terrain de clan (01/01) : rendu, avec sa zone
         UUID gid = d.groupes.remove(clan);
         d.setDirty();
         if (gid == null) {
@@ -559,7 +573,7 @@ public final class BasesClans extends SafeSavedData {
                 }
                 if (d.vus.add(info.id())) {
                     d.setDirty();
-                    if (!d.premierPassage) {
+                    if (!d.premierPassage && !fr.heraliz.crac.terrains.Systeme.terrains()) {
                         ServerPlayer chef = info.chef() == null ? null : server.getPlayerList().getPlayer(info.chef());
                         if (chef != null) {
                             fr.heraliz.crac.bases.TutorielApi.clanCree(chef);
@@ -585,8 +599,10 @@ public final class BasesClans extends SafeSavedData {
                 }
             }
             d.attenteKit.keySet().retainAll(existants);
-            kits(server, d);
-            prevenirChefs(server, d);
+            if (!fr.heraliz.crac.terrains.Systeme.terrains()) {   // matériel et tutoriel des bases façon Rust
+                kits(server, d);
+                prevenirChefs(server, d);
+            }
         }
 
         /**

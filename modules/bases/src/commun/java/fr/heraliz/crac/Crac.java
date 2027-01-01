@@ -29,6 +29,7 @@ public class Crac {
 
     public Crac() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        fr.heraliz.crac.terrains.ContenuTerrains.charger();   // terrains de clan (01/01) : blocs, objets, menu
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
@@ -69,6 +70,7 @@ public class Crac {
             event.accept(ModItems.CLAIM_BLOCK);
             event.accept(ModItems.ECHELLE);
             event.accept(ModItems.COEUR_CLAN);
+            fr.heraliz.crac.terrains.ContenuTerrains.FUSIBLES.values().forEach(event::accept);
             event.accept(ModItems.GLASS_WINDOW);
             event.accept(ModItems.METAL_WINDOW);
             event.accept(ModItems.NAIL);

@@ -1,0 +1,93 @@
+package fr.heraliz.crac.terrains;
+
+import fr.heraliz.crac.registry.ModBlocks;
+import fr.heraliz.crac.registry.ModItems;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.registries.RegistryObject;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Blocs et objets des terrains de clan. Identifiants figés ({@code crac:…}). Les blocs n'ont pas d'objet : ils s'achètent
+ * et se posent par les écrans du terrain. Modèles : {@code modules/bases/outils/terrains/modeles_en_jeu.py}.
+ */
+public final class ContenuTerrains {
+    /** Meubles à placer (l'établi est la table d'armurier de TaCZ, posée telle quelle). */
+    public static final Map<Article, RegistryObject<GrandBloc>> MEUBLES;
+    public static final Map<Article, RegistryObject<Item>> FUSIBLES;
+
+    public static final RegistryObject<PortailBlock> PORTAIL_GRILLAGE = portail("portail_grillage", 3, 3);
+    public static final RegistryObject<PortailBlock> PORTAIL_TOLE = portail("portail_tole", 5, 4);
+    public static final RegistryObject<PortailBlock> PORTAIL_BLINDE = portail("portail_blinde", 5, 4);
+    public static final RegistryObject<PortailBlock> PORTE_GARAGE = portail("porte_garage", 5, 3);
+
+    public static final RegistryObject<BoitierBlock> BOITIER = ModBlocks.BLOCKS.register("boitier", () -> new BoitierBlock(metal()));
+    public static final RegistryObject<GrandBloc> ALARME = ModBlocks.BLOCKS.register("alarme", () -> new GrandBloc(metal().noCollission(), 1, 1, 0, 9, 14));
+    /** Table du plan, dehors, et plan accroché au mur, dedans : ils ouvrent l'écran du terrain. */
+    public static final RegistryObject<GrandBloc> TABLE_PLAN = ModBlocks.BLOCKS.register("table_plan", () -> new GrandBloc(bois(), 1, 1, 1.5, 14.5, 15));
+    public static final RegistryObject<GrandBloc> PLAN_MURAL = ModBlocks.BLOCKS.register("plan_mural", () -> new GrandBloc(bois().noCollission(), 1, 1, 0, 1, 16));
+    /** Pancarte d'un terrain libre : on y prend le terrain. */
+    public static final RegistryObject<GrandBloc> PANNEAU = ModBlocks.BLOCKS.register("panneau_terrain", () -> new GrandBloc(bois(), 3, 2, 6, 10, 16));
+    public static final RegistryObject<LimiteBlock> LIMITE = ModBlocks.BLOCKS.register("limite_terrain", LimiteBlock::new);
+
+    static {
+        Map<Article, RegistryObject<GrandBloc>> m = new EnumMap<>(Article.class);
+        meuble(m, Article.RANGEMENT_PETIT, bois(), 1, 1, 14, 8);
+        meuble(m, Article.RANGEMENT_MOYEN, metal(), 1, 1, 14, 16);
+        meuble(m, Article.RANGEMENT_GRAND, metal(), 1, 2, 14, 16);
+        meuble(m, Article.COFFRE_FORT_PETIT, metal(), 1, 1, 14, 11);
+        meuble(m, Article.COFFRE_FORT_MOYEN, metal(), 1, 1, 15, 16);
+        meuble(m, Article.COFFRE_FORT_GRAND, metal(), 1, 2, 15, 16);
+        meuble(m, Article.ETAGERE_PETITE, metal(), 2, 1, 14, 11);
+        meuble(m, Article.ETAGERE_MOYENNE, metal(), 2, 1, 14, 16);
+        meuble(m, Article.ETAGERE_GRANDE, metal(), 2, 2, 14, 16);
+        meuble(m, Article.ARMOIRE_SECURISEE_PETITE, metal(), 2, 1, 13, 11);
+        meuble(m, Article.ARMOIRE_SECURISEE_MOYENNE, metal(), 2, 1, 13, 16);
+        meuble(m, Article.ARMOIRE_SECURISEE_GRANDE, metal(), 2, 2, 13, 16);
+        meuble(m, Article.TROUSSE, bois(), 1, 1, 12, 14);
+        MEUBLES = Collections.unmodifiableMap(m);
+        Map<Article, RegistryObject<Item>> f = new EnumMap<>(Article.class);
+        for (Article a : Article.tous()) {
+            if (a.genre == Article.Genre.FUSIBLE) {
+                f.put(a, ModItems.ITEMS.register(a.id, () -> new FusibleItem(a)));
+            }
+        }
+        FUSIBLES = Collections.unmodifiableMap(f);
+    }
+
+    private ContenuTerrains() {
+    }
+
+    /** Charge cette classe avant l'enregistrement. */
+    public static void charger() {
+        java.util.Objects.requireNonNull(MeubleMenu.TYPE);   // le type de menu s'inscrit en même temps
+    }
+
+    private static Properties metal() {
+        return Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL);
+    }
+
+    private static Properties bois() {
+        return Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD);
+    }
+
+    private static RegistryObject<PortailBlock> portail(String nom, int l, int h) {
+        return ModBlocks.BLOCKS.register(nom, () -> new PortailBlock(metal(), l, h));
+    }
+
+    private static void meuble(Map<Article, RegistryObject<GrandBloc>> m, Article a, Properties p, int l, int h, double avant, double haut) {
+        m.put(a, ModBlocks.BLOCKS.register(a.id, () -> new GrandBloc(p, l, h, 0.5, avant, haut)));
+    }
+
+    @Nullable
+    public static Block bloc(Article a) {
+        RegistryObject<GrandBloc> r = MEUBLES.get(a);
+        return r == null ? null : r.get();
+    }
+}

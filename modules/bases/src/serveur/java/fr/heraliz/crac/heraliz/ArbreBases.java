@@ -58,7 +58,7 @@ public final class ArbreBases {
             int voulu = 1 + Math.max(0, Math.min(3, SaisonPont.palier(e.getKey(), "base")));
             for (ServerLevel level : server.getAllLevels()) {
                 Claim c = ClaimData.get(level).getByGroup(e.getValue());
-                if (c == null || c.tier() >= voulu) {
+                if (c == null || c.estTerrain() || c.tier() >= voulu) {
                     continue;
                 }
                 String probleme = ClaimManager.upgradeProblem(level, c, voulu);

@@ -51,6 +51,8 @@ public final class WipeBases {
         int pieces = 0;
         int claims = 0;
         int poses = 0;
+        // terrains de clan (01/01) d'abord : chaque terrain rendu et chaque base vidée, leurs zones retirées avec eux
+        claims += fr.heraliz.crac.terrains.TerrainsService.toutEffacer(server, garder, rendus);
         int coeurs = BasesClans.toutOublier(server);
         GroupData groupes = GroupData.get(server);
         for (ServerLevel level : server.getAllLevels()) {
@@ -175,7 +177,7 @@ public final class WipeBases {
         }
     }
 
-    private static void garderDe(Container c, @Nullable UUID proprio, Predicate<ItemStack> garder, Map<UUID, List<ItemStack>> rendus) {
+    public static void garderDe(Container c, @Nullable UUID proprio, Predicate<ItemStack> garder, Map<UUID, List<ItemStack>> rendus) {
         if (proprio == null) {
             return;
         }

@@ -133,7 +133,8 @@ public class ClaimData extends SafeSavedData {
 
     /** The largest horizontal zone radius any tier has now ({@link Claim#radius}: tiers 1 to 4). */
     private static int maxRadius() {
-        return Math.max(Math.max(Config.claimRadius(1), Config.claimRadius(2)), Math.max(Config.claimRadius(3), Config.claimRadius(4)));
+        return Math.max(Claim.RAYON_TERRAIN, Math.max(Math.max(Config.claimRadius(1), Config.claimRadius(2)),
+            Math.max(Config.claimRadius(3), Config.claimRadius(4))));
     }
 
     private static long cellKey(int cx, int cz) {
@@ -216,7 +217,10 @@ public class ClaimData extends SafeSavedData {
             CompoundTag t = list.getCompound(i);
             try {
                 Claim c = Claim.load(t);
-                data.byGroup.put(c.groupId(), c);
+                Claim deja = data.byGroup.get(c.groupId());
+                if (deja == null || !deja.estTerrain()) {
+                    data.byGroup.put(c.groupId(), c);   // le terrain du clan passe devant une ancienne base façon Rust
+                }
                 data.byAnchor.put(c.anchor().asLong(), c);
             } catch (RuntimeException e) {
                 Crac.LOGGER.error("[CRac] Unreadable claim entry, kept unchanged: {}", t, e);

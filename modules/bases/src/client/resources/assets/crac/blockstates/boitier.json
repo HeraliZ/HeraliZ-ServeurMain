@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "etat=vide,facing=south,principal=true": {
+      "model": "crac:block/terrains/boitier_vide"
+    },
+    "etat=vide,facing=south,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=vide,facing=west,principal=true": {
+      "model": "crac:block/terrains/boitier_vide",
+      "y": 90
+    },
+    "etat=vide,facing=west,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=vide,facing=north,principal=true": {
+      "model": "crac:block/terrains/boitier_vide",
+      "y": 180
+    },
+    "etat=vide,facing=north,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=vide,facing=east,principal=true": {
+      "model": "crac:block/terrains/boitier_vide",
+      "y": 270
+    },
+    "etat=vide,facing=east,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=peu,facing=south,principal=true": {
+      "model": "crac:block/terrains/boitier_peu"
+    },
+    "etat=peu,facing=south,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=peu,facing=west,principal=true": {
+      "model": "crac:block/terrains/boitier_peu",
+      "y": 90
+    },
+    "etat=peu,facing=west,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=peu,facing=north,principal=true": {
+      "model": "crac:block/terrains/boitier_peu",
+      "y": 180
+    },
+    "etat=peu,facing=north,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=peu,facing=east,principal=true": {
+      "model": "crac:block/terrains/boitier_peu",
+      "y": 270
+    },
+    "etat=peu,facing=east,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=plein,facing=south,principal=true": {
+      "model": "crac:block/terrains/boitier_plein"
+    },
+    "etat=plein,facing=south,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=plein,facing=west,principal=true": {
+      "model": "crac:block/terrains/boitier_plein",
+      "y": 90
+    },
+    "etat=plein,facing=west,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=plein,facing=north,principal=true": {
+      "model": "crac:block/terrains/boitier_plein",
+      "y": 180
+    },
+    "etat=plein,facing=north,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=plein,facing=east,principal=true": {
+      "model": "crac:block/terrains/boitier_plein",
+      "y": 270
+    },
+    "etat=plein,facing=east,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=force,facing=south,principal=true": {
+      "model": "crac:block/terrains/boitier_force"
+    },
+    "etat=force,facing=south,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=force,facing=west,principal=true": {
+      "model": "crac:block/terrains/boitier_force",
+      "y": 90
+    },
+    "etat=force,facing=west,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=force,facing=north,principal=true": {
+      "model": "crac:block/terrains/boitier_force",
+      "y": 180
+    },
+    "etat=force,facing=north,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=force,facing=east,principal=true": {
+      "model": "crac:block/terrains/boitier_force",
+      "y": 270
+    },
+    "etat=force,facing=east,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=attaque,facing=south,principal=true": {
+      "model": "crac:block/terrains/boitier_attaque"
+    },
+    "etat=attaque,facing=south,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=attaque,facing=west,principal=true": {
+      "model": "crac:block/terrains/boitier_attaque",
+      "y": 90
+    },
+    "etat=attaque,facing=west,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=attaque,facing=north,principal=true": {
+      "model": "crac:block/terrains/boitier_attaque",
+      "y": 180
+    },
+    "etat=attaque,facing=north,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "etat=attaque,facing=east,principal=true": {
+      "model": "crac:block/terrains/boitier_attaque",
+      "y": 270
+    },
+    "etat=attaque,facing=east,principal=false": {
+      "model": "crac:block/terrains/vide"
+    }
+  }
+}

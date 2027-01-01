@@ -12,6 +12,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class Claim {
+    /** Zone d'un terrain de clan : 31 × 31 blocs. */
+    public static final int RAYON_TERRAIN = 15, HAUTEUR_TERRAIN = 40;
     private final UUID groupId;
     private final BlockPos anchor;
     private int tier;
@@ -29,11 +31,32 @@ public final class Claim {
      * tant qu'aucun home n'est posé (choix du propriétaire : on le garde). Faux pour toute base posée depuis.
      */
     private boolean homeArmoire;
+    /**
+     * Terrain de clan (01/01, {@code fr.heraliz.crac.terrains}) : sa zone est celle du terrain, sans armoire à l'ancre. Vide :
+     * base façon Rust.
+     */
+    private String terrain = "";
 
     public Claim(UUID groupId, BlockPos anchor, int tier) {
         this.groupId = groupId;
         this.anchor = anchor.immutable();
         this.tier = clampTier(tier);
+    }
+
+    /** Identifiant du terrain de clan (vide : base façon Rust, autour d'une armoire). */
+    public String terrain() {
+        return this.terrain;
+    }
+
+    public boolean estTerrain() {
+        return !this.terrain.isEmpty();
+    }
+
+    /** La zone d'un terrain de clan, centrée sur lui. */
+    public static Claim deTerrain(UUID groupId, String terrain, BlockPos centre) {
+        Claim c = new Claim(groupId, centre, 1);
+        c.terrain = terrain;
+        return c;
     }
 
     /** HeraliZ (03/11) : le home posé de la base (pieds), ou null. */
@@ -90,11 +113,11 @@ public final class Claim {
     }
 
     public int radius() {
-        return Config.claimRadius(this.tier);
+        return this.estTerrain() ? RAYON_TERRAIN : Config.claimRadius(this.tier);
     }
 
     public int yRadius() {
-        return Config.claimYRadius(this.tier);
+        return this.estTerrain() ? HAUTEUR_TERRAIN : Config.claimYRadius(this.tier);
     }
 
     public boolean contains(BlockPos pos) {
@@ -193,6 +216,9 @@ public final class Claim {
             tag.put("Home", h);
         }
         tag.putBoolean("HomeArmoire", this.homeArmoire);
+        if (this.estTerrain()) {
+            tag.putString("Terrain", this.terrain);
+        }
         return tag;
     }
 
@@ -203,7 +229,8 @@ public final class Claim {
             c.setHome(new Vec3(h.getDouble("X"), h.getDouble("Y"), h.getDouble("Z")), h.getFloat("Lacet"), h.getString("Nom"));
         }
         // HeraliZ (03/11) : un claim écrit avant le home à poser soi-même garde son home devant l'armoire
-        c.homeArmoire = c.home == null && (!tag.contains("HomeArmoire") || tag.getBoolean("HomeArmoire"));
+        c.terrain = tag.getString("Terrain");
+        c.homeArmoire = c.home == null && !c.estTerrain() && (!tag.contains("HomeArmoire") || tag.getBoolean("HomeArmoire"));
         return c;
     }
 }

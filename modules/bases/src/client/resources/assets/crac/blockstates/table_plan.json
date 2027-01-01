@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=south,principal=true": {
+      "model": "crac:block/terrains/table_plan"
+    },
+    "facing=south,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "facing=west,principal=true": {
+      "model": "crac:block/terrains/table_plan",
+      "y": 90
+    },
+    "facing=west,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "facing=north,principal=true": {
+      "model": "crac:block/terrains/table_plan",
+      "y": 180
+    },
+    "facing=north,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "facing=east,principal=true": {
+      "model": "crac:block/terrains/table_plan",
+      "y": 270
+    },
+    "facing=east,principal=false": {
+      "model": "crac:block/terrains/vide"
+    }
+  }
+}

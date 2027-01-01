@@ -328,6 +328,9 @@ public final class ClaimMaintenanceManager {
         if (m.cd.getByAnchor(anchor) != claim) {
             return 1;   // retiré (ou remplacé) depuis le début de la passe : plus rien à payer pour lui
         }
+        if (claim.estTerrain()) {
+            return 1;   // terrain de clan (01/01) : pas d'armoire, pas de pièces, rien à entretenir
+        }
         int impayees = 0, usure = 0;
         int cout = 1;
         // HeraliZ (19/11, audit des lenteurs, C4) : armoire dans un tronçon complet seulement (jamais attendu, jamais retirée

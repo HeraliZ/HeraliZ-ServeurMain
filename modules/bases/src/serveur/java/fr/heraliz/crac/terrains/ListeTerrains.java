@@ -28,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class ListeTerrains {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static final Terrain[] AUCUN = new Terrain[0];
     private static final ListeTerrains VIDE = new ListeTerrains(Map.of());
     private static volatile ListeTerrains actuelle = VIDE;
 
@@ -92,6 +93,12 @@ public final class ListeTerrains {
             }
         }
         return null;
+    }
+
+    /** Les terrains qui touchent ce tronçon (presque toujours aucun). */
+    Terrain[] duTroncon(int cx, int cz) {
+        Terrain[] l = this.parTroncon.get(ChunkPos.asLong(cx, cz));
+        return l == null ? AUCUN : l;
     }
 
     /** Terrains du fichier, puis {@code essais} (ceux du staff) ; un identifiant du fichier l'emporte. */

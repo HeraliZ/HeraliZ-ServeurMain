@@ -1,0 +1,20 @@
+{
+ "nom": "contour_bois",
+ "taille": [
+  31,
+  4,
+  31
+ ],
+ "origine": [
+  0,
+  0,
+  0
+ ],
+ "places": [],
+ "portes": [],
+ "boitier": null,
+ "alarmes": [],
+ "plan": null,
+ "plan_interieur": null,
+ "reapparition": null
+}
