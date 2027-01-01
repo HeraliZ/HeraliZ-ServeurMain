@@ -1,0 +1,22 @@
+{
+ "nom": "contour_tole",
+ "taille": [31, 8, 31],
+ "origine": [0, 0, 0],
+ "places": [],
+ "portes": [
+  {
+   "pos": [13, 1, 29],
+   "bloc": "crac:portail_tole",
+   "face": "south",
+   "taille": [5, 4]
+  }
+ ],
+ "boitier": {
+  "pos": [18, 2, 30],
+  "face": "south"
+ },
+ "alarmes": [],
+ "plan": null,
+ "plan_interieur": null,
+ "reapparition": null
+}

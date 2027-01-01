@@ -1,0 +1,84 @@
+{
+ "nom": "maison_1",
+ "taille": [11, 8, 11],
+ "origine": [10, 0, 7],
+ "places": [
+  {
+   "id": "e1",
+   "type": "etagere",
+   "pos": [2, 1, 2],
+   "face": "south",
+   "taille": [2, 1]
+  },
+  {
+   "id": "c1",
+   "type": "coeur",
+   "pos": [5, 1, 2],
+   "face": "south",
+   "taille": [1, 1]
+  },
+  {
+   "id": "t1",
+   "type": "etabli",
+   "pos": [2, 1, 4],
+   "face": "east",
+   "taille": [2, 1]
+  },
+  {
+   "id": "r1",
+   "type": "rangement",
+   "pos": [3, 1, 6],
+   "face": "north",
+   "taille": [1, 1]
+  },
+  {
+   "id": "r2",
+   "type": "rangement",
+   "pos": [4, 1, 6],
+   "face": "north",
+   "taille": [1, 1]
+  },
+  {
+   "id": "s1",
+   "type": "trousse",
+   "pos": [8, 1, 6],
+   "face": "west",
+   "taille": [1, 1]
+  }
+ ],
+ "portes": [
+  {
+   "pos": [5, 1, 7],
+   "bloc": "heraliz_decors:porte_atelier",
+   "face": "south",
+   "taille": [1, 2]
+  }
+ ],
+ "boitier": {
+  "pos": [3, 2, 8],
+  "face": "south"
+ },
+ "alarmes": [
+  {
+   "pos": [5, 3, 8],
+   "face": "south"
+  },
+  {
+   "pos": [0, 3, 4],
+   "face": "west"
+  },
+  {
+   "pos": [10, 3, 3],
+   "face": "east"
+  }
+ ],
+ "plan": {
+  "pos": [2, 1, 9],
+  "face": "south"
+ },
+ "plan_interieur": {
+  "pos": [2, 2, 3],
+  "face": "east"
+ },
+ "reapparition": [7, 1, 5]
+}

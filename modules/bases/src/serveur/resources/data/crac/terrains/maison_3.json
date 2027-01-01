@@ -1,0 +1,191 @@
+{
+ "nom": "maison_3",
+ "taille": [19, 16, 17],
+ "origine": [6, 0, 1],
+ "places": [
+  {
+   "id": "c1",
+   "type": "coeur",
+   "pos": [9, 1, 2],
+   "face": "south",
+   "taille": [1, 1]
+  },
+  {
+   "id": "r1",
+   "type": "rangement",
+   "pos": [2, 1, 2],
+   "face": "east",
+   "taille": [1, 1]
+  },
+  {
+   "id": "r2",
+   "type": "rangement",
+   "pos": [2, 1, 3],
+   "face": "east",
+   "taille": [1, 1]
+  },
+  {
+   "id": "r3",
+   "type": "rangement",
+   "pos": [2, 1, 4],
+   "face": "east",
+   "taille": [1, 1]
+  },
+  {
+   "id": "r4",
+   "type": "rangement",
+   "pos": [2, 1, 5],
+   "face": "east",
+   "taille": [1, 1]
+  },
+  {
+   "id": "t1",
+   "type": "etabli",
+   "pos": [2, 1, 7],
+   "face": "south",
+   "taille": [2, 1]
+  },
+  {
+   "id": "t2",
+   "type": "etabli",
+   "pos": [2, 1, 10],
+   "face": "east",
+   "taille": [2, 1]
+  },
+  {
+   "id": "e1",
+   "type": "etagere",
+   "pos": [5, 1, 7],
+   "face": "south",
+   "taille": [2, 1]
+  },
+  {
+   "id": "e2",
+   "type": "etagere",
+   "pos": [12, 1, 8],
+   "face": "south",
+   "taille": [2, 1]
+  },
+  {
+   "id": "e3",
+   "type": "etagere",
+   "pos": [14, 1, 8],
+   "face": "south",
+   "taille": [2, 1]
+  },
+  {
+   "id": "e4",
+   "type": "etagere",
+   "pos": [16, 1, 9],
+   "face": "west",
+   "taille": [2, 1]
+  },
+  {
+   "id": "e5",
+   "type": "etagere",
+   "pos": [16, 1, 11],
+   "face": "west",
+   "taille": [2, 1]
+  },
+  {
+   "id": "r5",
+   "type": "rangement",
+   "pos": [12, 1, 12],
+   "face": "north",
+   "taille": [1, 1]
+  },
+  {
+   "id": "r6",
+   "type": "rangement",
+   "pos": [13, 1, 12],
+   "face": "north",
+   "taille": [1, 1]
+  },
+  {
+   "id": "r7",
+   "type": "rangement",
+   "pos": [2, 5, 8],
+   "face": "east",
+   "taille": [1, 1]
+  },
+  {
+   "id": "s1",
+   "type": "trousse",
+   "pos": [8, 5, 2],
+   "face": "south",
+   "taille": [1, 1]
+  },
+  {
+   "id": "t3",
+   "type": "etabli",
+   "pos": [16, 5, 5],
+   "face": "west",
+   "taille": [2, 1]
+  }
+ ],
+ "portes": [
+  {
+   "pos": [9, 1, 11],
+   "bloc": "heralisz_bunker:door_bunker",
+   "face": "south",
+   "taille": [1, 2]
+  },
+  {
+   "pos": [9, 1, 7],
+   "bloc": "heraliz_decors:porte_atelier",
+   "face": "north",
+   "taille": [1, 2]
+  },
+  {
+   "pos": [7, 1, 9],
+   "bloc": "heraliz_decors:porte_atelier",
+   "face": "west",
+   "taille": [1, 2]
+  },
+  {
+   "pos": [11, 1, 9],
+   "bloc": "heraliz_decors:porte_atelier",
+   "face": "east",
+   "taille": [1, 2]
+  },
+  {
+   "pos": [7, 1, 4],
+   "bloc": "heralisz_bunker:door_bunker",
+   "face": "east",
+   "taille": [1, 2]
+  },
+  {
+   "pos": [9, 5, 6],
+   "bloc": "heraliz_decors:porte_atelier",
+   "face": "west",
+   "taille": [1, 2]
+  }
+ ],
+ "boitier": {
+  "pos": [12, 2, 14],
+  "face": "south"
+ },
+ "alarmes": [
+  {
+   "pos": [9, 3, 12],
+   "face": "south"
+  },
+  {
+   "pos": [0, 3, 8],
+   "face": "west"
+  },
+  {
+   "pos": [18, 3, 8],
+   "face": "east"
+  }
+ ],
+ "plan": {
+  "pos": [5, 1, 15],
+  "face": "south"
+ },
+ "plan_interieur": {
+  "pos": [8, 2, 8],
+  "face": "south"
+ },
+ "reapparition": [8, 5, 4]
+}
