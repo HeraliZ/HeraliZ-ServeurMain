@@ -1,0 +1,65 @@
+{
+ "nom": "fonderie",
+ "taille": [11, 9, 11],
+ "origine": {
+  "gauche": [1, 0, 17],
+  "droite": [19, 0, 17]
+ },
+ "rotation": {
+  "gauche": 0,
+  "droite": 180
+ },
+ "places": [
+  {
+   "id": "f1",
+   "type": "four",
+   "pos": [2, 1, 6],
+   "face": "east",
+   "taille": [2, 2]
+  },
+  {
+   "id": "f2",
+   "type": "four",
+   "pos": [2, 1, 3],
+   "face": "east",
+   "taille": [2, 2]
+  },
+  {
+   "id": "e1",
+   "type": "etagere",
+   "pos": [5, 1, 8],
+   "face": "north",
+   "taille": [2, 1]
+  },
+  {
+   "id": "e2",
+   "type": "etagere",
+   "pos": [5, 1, 2],
+   "face": "south",
+   "taille": [2, 1]
+  },
+  {
+   "id": "r1",
+   "type": "rangement",
+   "pos": [7, 1, 8],
+   "face": "north",
+   "taille": [1, 1]
+  }
+ ],
+ "portes": [
+  {
+   "pos": [9, 1, 5],
+   "bloc": "heraliz_decors:porte_atelier",
+   "face": "east",
+   "taille": [1, 2]
+  }
+ ],
+ "boitier": {
+  "pos": [10, 2, 3],
+  "face": "east"
+ },
+ "alarmes": [],
+ "plan": null,
+ "plan_interieur": null,
+ "reapparition": null
+}

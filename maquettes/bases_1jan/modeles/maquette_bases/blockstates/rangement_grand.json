@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "maquette_bases:block/rangement_grand"
+  },
+  "facing=west": {
+   "model": "maquette_bases:block/rangement_grand",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "maquette_bases:block/rangement_grand",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "maquette_bases:block/rangement_grand",
+   "y": 270
+  }
+ }
+}
