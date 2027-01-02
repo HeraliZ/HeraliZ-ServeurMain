@@ -219,6 +219,9 @@ villes du 28/12 ; rien d'autre à refaire).
   (porte dégagée et de plain-pied, par lieu), `… ile anciens bilan` (anciens posés, fabriqués gardés, parcelles vides, par lieu), `python anciennes/controler.py
   --en-l-air` (0 amas), `python anciennes/couleurs.py restes`. Planches et script de captures du vrai jeu (points de vue choisis sur le plan du moment) :
   `python anciennes/planches_ile.py planches` et `… photos` (`outils/capture/scripts/ci_batiments_anciens.json`).
+- **Toujours lancer le plan depuis la racine du dépôt** (`python outils/ile/assembler.py plan`, comme GitHub), après `python outils/ile/terrain/coffre.py sortir` si
+  `terrain.xz` a changé : lancé depuis `outils/ile`, le plan ne voit pas les modèles du mod (`Path("modules")`) et pose la version en blocs de quelques objets
+  (barques, caravane) ; et un `terrain.npz` resté d'une version d'avant fait tourner le plan sur l'ancien terrain sans rien dire (vu le 29/12 au soir).
 - **Chiffres du 29/12** : 683 anciens bâtiments posés (93 modèles), 373 bâtiments fabriqués gardés dans ces lieux, 0 parcelle vide ; 683 portes sur 683 dégagées.
   Sur les 387 modèles du catalogue, 126 sont écartés pour un creux dans le toit (certains ne sont qu'un toit plus bas entre deux pignons, ou un toit de neige perdu
   au découpage sur l'île arctique : à affiner si l'on veut plus de variété).
@@ -253,7 +256,8 @@ Dernier lot du 29/12 au soir (les restes de la liste) :
 
 - **Épaves variées** (`epaves.py`) : une petite épave devient un des véhicules pleine taille qui existent déjà sans butin (deux familles de voitures en quatre
   couleurs, pick-up, camionnettes, tracteur rouillé à la campagne et à la casse) ou la voiture accidentée, tournée dans un des deux sens de la rue (quatre dans
-  une casse) ; jamais deux fois le même modèle à moins de 14 blocs quand un autre tient. Sur un râtelier de la casse, la voiture accidentée seule. Dans les
+  une casse) ; jamais deux fois le même modèle à moins de 14 blocs quand un autre tient. Sur un râtelier de la casse et dans un tas (une épave posée sur une
+  autre), la voiture accidentée seule : un autre modèle dessous laissait celle du dessus en l'air. Dans les
   casses et sur les parkings et fourrières seulement, au plus une épave sur quatre devient une voiture à fouiller (`t1_vehicule_civil_*`) : son butin est écrit
   dans `poses.json` (`amenagement_epaves_<zone>`), ligne « épaves : N voitures à fouiller ajoutées » du plan.
 - **Dedans, pour tout bâtiment, anciens compris** (`regles.finir`, après `degager` et `adosser`) : un lit qu'aucun côté ne touche glisse tout droit jusqu'à un mur
@@ -263,13 +267,17 @@ Dernier lot du 29/12 au soir (les restes de la liste) :
   niveau donne un meuble plus grand (bibliothèque d'une case → deux), ses cases en plus sont posées là où la place est libre (`niveaux.poser`).
 - **Dehors, à l'écriture d'une région** (`regles.dehors`) : un transat, un panneau de route ou une balise coupés par un mur ou une haie partent ; un banc en l'air,
   une boîte aux lettres sur l'asphalte, un tag face au mur du voisin aussi ; un panneau planté dans une chaussée en pente est vu. Une colonne d'enceinte au bord
-  d'un talus posé après elle est montée à trois blocs depuis le côté haut (`enceinte.rehausser`, même filet dans `revue/grillages.py`).
+  d'un talus ou d'un trottoir posé après elle est montée à trois blocs depuis le côté haut, de deux blocs au plus (`enceinte.rehausser`, même filet dans
+  `revue/grillages.py`) ; le côté haut doit être du vrai sol qui continue une case plus loin : jamais un bac, un vélo, un panneau accroché, un muret ni un mur
+  (premier essai sans cette règle : 366 colonnes montées, dont des bosses à côté d'objets ; avec : 236). Un véhicule de décor dont aucune case ne repose sur
+  rien descend jusqu'au sol (`regles.au_sol` : l'épave d'avion de l'aérodrome flottait à deux blocs sur le terrain retouché).
 - **Seuil plus bas que la rue** (`regles.seuils`, au plan) : devant la porte d'un ancien bâtiment, la couche de pavés posée en plus sur le bloc de la rue est
   retirée et une dalle fait la demi-marche (Clairval). Dans une rue qui demande deux genres de bâtiments, un modèle bon pour le premier n'est plus compté comme
   « à défaut » (`villes/_anciens.py`, `_candidats` : Pont-Rouge avait une parcelle vide).
 - **Brèches voulues** : les trous des enceintes sont tous écrits dans les programmes des lieux (`trous=`, portillons, pan couché) ; leur liste relue est dans
   `revue/breches.json`, et le juge ne compte plus grave qu'un trou qui n'y est pas. Le juge compte aussi un lit en deux blocs comme un seul objet (avant, le pied
   d'un lit dont la tête touche le mur sortait « au milieu » : 230 fausses alertes sur 370).
+- Commissariat : dans les cellules du sous-sol, le lit était derrière la porte et la grille devant le passage ; le lit est passé derrière la grille, dos au mur.
 - Plateforme en mer : le treillis du derrick passait au-dessus du haut de l'échelle (passerelle de l'accrocheur jamais atteinte) : ouvert. La salle à carte rouge
   du pont bas est fermée exprès (porte de coffre) : le juge la compte « jamais atteinte », fausse alerte.
 - Troncs géants de Vertigny : essai d'une section en octogone avec chicots (`maquettes/revue_29dec/troncs_vertigny_essai.jpg`), pas nettement mieux : rien changé.
