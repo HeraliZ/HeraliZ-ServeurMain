@@ -616,5 +616,11 @@
   "gui.heraliz_quetes.demande.question": "Продать также одежду и оружие?",
   "gui.heraliz_quetes.demande.nombre": "Одежда и оружие в этой продаже: %s",
   "gui.heraliz_quetes.demande.garder": "Оставить их, продать остальное · %s хералов",
-  "gui.heraliz_quetes.demande.tout": "Продать всё · %s хералов"
+  "gui.heraliz_quetes.demande.tout": "Продать всё · %s хералов",
+  "heraliz_quetes.tuto.varga_terrains": "Тебе нужна база. Создай клан, потом займи участок. А пока у меня есть для тебя первое задание.",
+  "heraliz_quetes.guide.batisseur_terrains": "А это Строитель. Он продаёт металл, топоры и кирки.",
+  "heraliz_quetes.guide.varga_terrains": "А это командир Варга. Он даёт задания. Он же подскажет, где найти участок для базы.",
+  "heraliz_quetes.dialogue.infos_base_terrains": "Где найти участок?",
+  "heraliz_quetes.terrains.libres": "Свободных участков: %s. Набери /rtp здесь: окажешься перед одним из них. На острове карта (M) показывает их зелёным.",
+  "heraliz_quetes.terrains.aucun": "Сейчас все участки заняты. На острове карта (M) показывает зелёным те, что освобождаются."
 }

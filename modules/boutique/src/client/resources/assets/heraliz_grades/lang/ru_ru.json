@@ -1240,5 +1240,11 @@
   "gui.heraliz_grades.warps.staff": "Персонал",
   "gui.heraliz_grades.warps.staff_seul": "Только для персонала",
   "heraliz_grades.warp.staff": "персонал",
-  "heraliz_grades.kit_depart.enfile": "На тебе стартовая одежда. В инвентаре: пистолет, патроны, бита, шина и немного еды."
+  "heraliz_grades.kit_depart.enfile": "На тебе стартовая одежда. В инвентаре: пистолет, патроны, бита, шина и немного еды.",
+  "heraliz_grades.perm.homes.aide_terrains": "Больше не используется: /home ведёт на базу клана",
+  "heraliz_grades.perm.rtp_recharge.aide_terrains": "Случайная отправка к свободному участку",
+  "heraliz_grades.staff.cmd.home_terrains": "Со спавна на базу своего клана (общая перезарядка).",
+  "heraliz_grades.staff.cmd.rtp_terrains": "Со спавна к случайному свободному участку, перед воротами.",
+  "heraliz_grades.staff.cmd.base_terrains": "База игрока: посмотреть, удалить (op).",
+  "heraliz_grades.staff.cmd.tuto_terrains": "Обучение строительству: отключено при участках кланов."
 }

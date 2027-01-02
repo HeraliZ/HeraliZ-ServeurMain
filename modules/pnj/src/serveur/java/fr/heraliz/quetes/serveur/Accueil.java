@@ -1,5 +1,6 @@
 package fr.heraliz.quetes.serveur;
 
+import fr.heraliz.noyau.api.SystemeBases;
 import fr.heraliz.quetes.HeralizQuetes;
 import fr.heraliz.quetes.Texte;
 import fr.heraliz.quetes.entite.Pnj;
@@ -258,7 +259,7 @@ final class Accueil {
                 Reseau.envoyer(p, new Reseau.Presentation(e.getX(), e.getY(), e.getZ(), VISITE_RAYON, VISITE_TICKS, Float.NaN));
                 camera = true;
             }
-            radio(p, GUIDE, 0, "heraliz_quetes.guide." + etape);
+            radio(p, GUIDE, 0, etape.equals(BATISSEUR) || etape.equals(PNJ) ? SystemeBases.cle("heraliz_quetes.guide." + etape) : "heraliz_quetes.guide." + etape);
         }
         // étape sans caméra (point pas posé, PNJ pas là) : la caméra de l'étape d'avant est rendue au joueur (04/11 : après
         // un appui sur Espace, elle restait jusqu'à 12 s sur le PNJ précédent pendant que le Guide parlait d'autre chose)
@@ -268,7 +269,12 @@ final class Accueil {
 
     /** Le joueur doit d'abord faire le tutoriel des bases : Varga ne propose que « Faire ma base ». Jamais en créatif. */
     static boolean tutoAFaire(ServerPlayer p) {
-        return !p.isCreative() && !p.isSpectator() && Ponts.tutoEtat(p) == 0;
+        return !p.isCreative() && !p.isSpectator() && aFaire(Ponts.tutoEtat(p)) && !Ponts.aUnTerrain(p);
+    }
+
+    /** Nouveau joueur : tutoriel des bases à faire, ou pas de tutoriel du tout avec des terrains de clan (02/01). */
+    private static boolean aFaire(int tuto) {
+        return tuto == 0 || tuto < 0 && SystemeBases.terrains();
     }
 
     /**
@@ -277,8 +283,9 @@ final class Accueil {
      * finie (23/12 : sans base de clan, « Bienvenue sur HeraliZ » revenait à l'écran entre deux quêtes, pour toujours).
      */
     private static boolean intro(ServerPlayer p, int tuto) {
-        return tuto == 0 && !p.isCreative() && !p.isSpectator() && Ponts.cinematiqueFinie(p)
-                && Donnees.de(p.getUUID()).actives.isEmpty() && Donnees.de(p.getUUID()).finies.isEmpty();
+        return aFaire(tuto) && !p.isCreative() && !p.isSpectator() && Ponts.cinematiqueFinie(p)
+                && Donnees.de(p.getUUID()).actives.isEmpty() && Donnees.de(p.getUUID()).finies.isEmpty()
+                && !Ponts.aUnTerrain(p);
     }
 
     /** Le PNJ vers qui envoyer le nouveau joueur : le guide tant que la visite n'est pas faite, ensuite Varga. */

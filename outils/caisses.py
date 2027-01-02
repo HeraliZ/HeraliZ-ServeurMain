@@ -423,6 +423,36 @@ def commande(icone, nom, cmd, w, rar):
             "commands": [cmd]}
 
 
+# 02/01 (terrains de clan, accord du propriétaire) : ce qui ne sert qu'à bâtir une base façon Rust sort des caisses quand les
+# terrains tournent. Clé « si » (LootManager) : l'entrée d'origine ne vaut que sur "RUST", ses remplaçantes que sur
+# "TERRAINS" ; même place dans la caisse (parts de 1 000), même valeur en hérals à
+# 5 % près. Un petit fusible ou un petit décodeur de
+# temps en temps, jamais plus gros : le reste se trouve en fouillant.
+# matériau -> [(objet, nombre pour un, part, rareté annoncée)]
+TERRAINS_CAISSES = {
+    "brindilles": [("heraliz_composants:clou", 4, 880, "common"), ("crac:fusible_petit", 0, 120, "uncommon")],
+    "planches": [("heraliz_composants:corde", 4, 880, "common"), ("crac:decodeur_petit", 0, 120, "uncommon")],
+    "pierres_taillees": [("heraliz_composants:ferraille_iii", 0.5, 1000, "epic")],
+    "sac_ciment": [("heraliz_composants:scotch_iii", 0.5, 1000, "epic")],
+}
+
+
+def par_systeme(entrees):
+    """Entrées d'une caisse, celles de TERRAINS_CAISSES coupées en deux selon le système de bases."""
+    out, fin = [], []
+    for e in entrees:
+        rempl = TERRAINS_CAISSES.get(e["item"].split(":")[1]) if e["item"].startswith("heraliz_composants:") else None
+        if rempl:
+            reste = e["weight"]
+            for i, (o, n, part, rar) in enumerate(rempl):
+                w = reste if i == len(rempl) - 1 else round(e["weight"] * part / 1000)
+                reste -= w
+                fin.append({"item": o, "count": max(1, round(e["count"] * n)), "weight": w, "rarity": rar, "si": "terrains"})
+            e = dict(e, si="rust")
+        out.append(e)
+    return out + fin
+
+
 def recompenses(lignes):
     soins = raretes_soins()
     comps = composants()
@@ -563,7 +593,7 @@ def verifier():
         if retire(e.get("nbt")):
             print("[caisses] casino.json (caisse du casino) : objet retiré du jeu : %s" % retire(e.get("nbt")))
             problemes += 1
-    for pool in json.loads(LARGAGE.read_text(encoding="utf-8")).get("pools", []):
+    for pool in [p for f in (LARGAGE, LARGAGE_TERRAINS) for p in json.loads(f.read_text(encoding="utf-8")).get("pools", [])]:
         for e in pool.get("entries", []):
             if not existe(e["name"], jars):
                 print("[caisses] largage aérien : objet de Minecraft ou inconnu : %s" % e["name"])
@@ -585,6 +615,8 @@ def verifier():
 
 
 LARGAGE = RACINE / "modules/monde/src/serveur/resources/data/airstrike/loot_tables/chests/supply_drop.json"
+# 02/01 : la même table avec des terrains de clan (choisie par SupplyCrateEntityServeur) ; seuls les matériaux changent
+LARGAGE_TERRAINS = LARGAGE.with_name("supply_drop_terrains.json")
 COFFRE_T6 = RACINE / "modules/loot/src/serveur/resources/data/heraliz_loot/coffres/t6.json"
 
 
@@ -616,6 +648,12 @@ LARGAGE_BASE_TIRAGES = [2, 3]
 LARGAGE_BASE = [("planches", 20, 8, 20), ("clou", 20, 8, 20), ("brindilles", 14, 10, 24), ("corde", 10, 2, 5),
                 ("sac_ciment", 12, 3, 8), ("pierres_taillees", 10, 3, 8), ("equerres_acier", 6, 2, 5),
                 ("fragments_metal", 5, 2, 6), ("metal_renforce", 2, 1, 3), ("fil_souder", 1, 1, 2)]
+# avec des terrains de clan (02/01) : les matériaux qui ne servent plus remplacés un pour un (même poids, même rareté, mêmes
+# quantités, donc même valeur) ; un petit fusible et un petit décodeur de temps en temps, jamais plus gros
+LARGAGE_BASE_TERRAINS = [("scotch", 19, 8, 20), ("clou", 20, 8, 20), ("ferraille", 13, 10, 24), ("corde", 10, 2, 5),
+                         ("ferraille_ii", 12, 3, 8), ("scotch_ii", 10, 3, 8), ("ferraille_iii", 6, 2, 5),
+                         ("scotch_iii", 5, 2, 6), ("metal_renforce", 2, 1, 3), ("fil_souder", 1, 1, 2),
+                         ("crac:fusible_petit", 1, 1, 1), ("crac:decodeur_petit", 1, 1, 1)]
 # objets à revendre : 1 à 3 lots ; poids par rareté, quantité par rareté
 LARGAGE_VENTE_TIRAGES = [1, 3]
 LARGAGE_VENTE = {"common": (10, 1, 3), "uncommon": (6, 1, 2), "rare": (3, 1, 2), "epic": (1, 1, 1), "legendary": (0.3, 1, 1)}
@@ -647,7 +685,7 @@ def _poids(x):
     return max(1, round(x * 10))
 
 
-def largage_aerien():
+def largage_aerien(lot_base=None):
     """Table de butin du largage : armes, composants I à IV, matériaux de base, objets à revendre, grenades, munitions
     variées et soins, en quantités au hasard (tableaux LARGAGE_* ci-dessus)."""
     r = json.loads(RARETES.read_text(encoding="utf-8"))
@@ -663,7 +701,7 @@ def largage_aerien():
              for rar, l in par_rarete.items() for nbt in l]
     pieces = [_entree("heraliz_composants:" + c + niv, _poids(w / len(PIECES)), mini=a, maxi=b)
               for c in PIECES for niv, (w, a, b) in LARGAGE_PIECES.items()]
-    base = [_entree("heraliz_composants:" + i, _poids(w), mini=a, maxi=b) for i, w, a, b in LARGAGE_BASE]
+    base = [_entree(i if ":" in i else "heraliz_composants:" + i, _poids(w), mini=a, maxi=b) for i, w, a, b in lot_base or LARGAGE_BASE]
     vente_ids = {}
     for i, cat, rar in re.findall(r'new Def\("([a-z_0-9]+)", "([^"]*)", HeralizRarity\.([A-Z]+), \d+\)',
                                   COMPOSANTS_DEFS.read_text(encoding="utf-8")):
@@ -700,19 +738,20 @@ def largage_aerien():
 
 def ecrire():
     ecrire_texte(LARGAGE, json.dumps(largage_aerien(), ensure_ascii=False, indent=1) + "\n")
-    print("[caisses] largage aérien écrit (%s)" % LARGAGE.relative_to(RACINE))
+    ecrire_texte(LARGAGE_TERRAINS, json.dumps(largage_aerien(LARGAGE_BASE_TERRAINS), ensure_ascii=False, indent=1) + "\n")
+    print("[caisses] largage aérien écrit (%s et %s)" % (LARGAGE.relative_to(RACINE), LARGAGE_TERRAINS.name))
     for nom, lignes in CAISSES.items():
         f = CAISSES_DIR / ("%s.json" % nom)
-        ecrire_texte(f, json.dumps({"_aide": AIDE, "rewards": recompenses(lignes)}, ensure_ascii=False, indent=2) + "\n")
+        ecrire_texte(f, json.dumps({"_aide": AIDE, "rewards": par_systeme(recompenses(lignes))}, ensure_ascii=False, indent=2) + "\n")
         print("[caisses] %s : %d récompenses" % (nom, len(json.loads(f.read_text(encoding="utf-8"))["rewards"])))
     # caisses de la bêta (26/10) : passent devant celles du dessus ; les autres sont vidées
     for nom, lignes in CAISSES_BETA.items():
-        r = recompenses_beta(nom, lignes)
+        r = par_systeme(recompenses_beta(nom, lignes))
         f = CAISSES_DIR / ("%s.json" % nom)
         ecrire_texte(f, json.dumps({"_aide": AIDE, "rewards": r}, ensure_ascii=False, indent=2) + "\n")
-        total = sum(x["weight"] for x in r)
+        total = sum(x["weight"] for x in r if x.get("si") != "terrains")
         par = {}
-        for x in r:
+        for x in (x for x in r if x.get("si") != "terrains"):
             par[x["rarity"]] = par.get(x["rarity"], 0) + x["weight"]
         print("[caisses] %s (bêta) : %d récompenses ; %s" % (nom, len(r), ", ".join(
             "%s %.2f %%" % (k, 100 * v / total) for k, v in sorted(par.items(), key=lambda kv: -kv[1]))))

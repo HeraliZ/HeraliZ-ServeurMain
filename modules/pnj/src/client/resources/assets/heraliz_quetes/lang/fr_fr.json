@@ -616,5 +616,11 @@
   "gui.heraliz_quetes.demande.question": "Vendre aussi tes vêtements et tes armes ?",
   "gui.heraliz_quetes.demande.nombre": "Vêtements et armes dans cette vente : %s",
   "gui.heraliz_quetes.demande.garder": "Les garder, vendre le reste · %s hérals",
-  "gui.heraliz_quetes.demande.tout": "Tout vendre · %s hérals"
+  "gui.heraliz_quetes.demande.tout": "Tout vendre · %s hérals",
+  "heraliz_quetes.tuto.varga_terrains": "Il te faut une base. Crée ton clan, puis prends un terrain. En attendant, j'ai une première mission pour toi.",
+  "heraliz_quetes.guide.batisseur_terrains": "Lui, c'est le Bâtisseur. Il vend du métal, des haches et des pioches.",
+  "heraliz_quetes.guide.varga_terrains": "Et voici le Commandant Varga. Il donne les missions. Il te dira aussi où trouver un terrain pour ta base.",
+  "heraliz_quetes.dialogue.infos_base_terrains": "Où trouver un terrain ?",
+  "heraliz_quetes.terrains.libres": "Terrains libres : %s. Tape /rtp ici : tu arrives devant l'un d'eux. Une fois sur l'île, ta carte (M) les montre en vert.",
+  "heraliz_quetes.terrains.aucun": "Tous les terrains sont pris pour l'instant. Sur l'île, ta carte (M) montre en vert ceux qui se libèrent."
 }

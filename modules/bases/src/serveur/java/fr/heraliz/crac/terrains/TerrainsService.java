@@ -101,6 +101,10 @@ public final class TerrainsService {
             throw refus("crac.terrain.abime", "La sauvegarde de ta base ne se lit pas : préviens le staff, rien n'est perdu.");
         }
         if (d.enRaid()) {
+            int minutes = RaidsTerrain.encoreOuvert(d.base);
+            if (minutes > 0) {
+                throw refus("crac.terrain.en_raid_minutes", "Ta base est encore ouverte : réessaie dans %s min.", minutes);
+            }
             throw refus("crac.terrain.en_raid", "Impossible pendant un raid.");
         }
         return d;
@@ -152,6 +156,19 @@ public final class TerrainsService {
     // ---------------------------------------------------------------------------------------------- terrain
 
     /** Ce que coûte ce terrain libre à ce clan : le premier, maison comprise, ou un déménagement. */
+    /** Ce terrain peut être pris tout de suite. */
+    public static boolean libre(MinecraftServer server, Terrain t) {
+        return ListeTerrains.get().terrain(t.id()) != null && TerrainsDonnees.get(server).clan(t.id()) == null;
+    }
+
+    /** Terrains libres, au hasard, {@code max} au plus (/rtp). */
+    public static List<Terrain> libres(MinecraftServer server, int max) {
+        List<Terrain> l = new java.util.ArrayList<>(ListeTerrains.get().tous());
+        l.removeIf(t -> !libre(server, t));
+        java.util.Collections.shuffle(l);
+        return List.copyOf(l.subList(0, Math.min(max, l.size())));
+    }
+
     static long prixPrise(@Nullable BaseClan b) {
         PrixTerrains px = PrixTerrains.get();
         return b != null && b.maison > 0 ? px.demenagement : px.prix(Article.MAISON_1).montant();

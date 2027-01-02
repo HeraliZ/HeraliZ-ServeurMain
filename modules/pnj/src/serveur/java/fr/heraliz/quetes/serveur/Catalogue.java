@@ -1,6 +1,7 @@
 package fr.heraliz.quetes.serveur;
 
 import com.google.gson.JsonObject;
+import fr.heraliz.noyau.api.SystemeBases;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -51,7 +52,8 @@ final class Catalogue {
         for (Path f : fichiers) {
             try {
                 JsonObject o = JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject();
-                Defs.Pnj p = Defs.pnj(o, erreurs);
+                Defs.Pnj p = Defs.pnj(Variantes.choisir(o), erreurs);
+                p.marchandPropre = SystemeBases.terrains() && o.has(Variantes.CLE) && o.getAsJsonObject(Variantes.CLE).has("marchand");
                 if (p.id.isEmpty()) {
                     erreurs.add(f.getFileName() + " : pas d'« id »");
                     continue;

@@ -332,7 +332,7 @@ public final class ZoneManager {
         Offer best = null;
         for (CasinoConfig.Exchange e : CasinoConfig.get().caisse.echanges) {
             if (!CasinoConfig.get().caisse.echangesObjets) break;
-            if (!e.achat || e.jetons <= 0 || (e.nbt != null && !e.nbt.isBlank())) continue;
+            if (!e.permis() || !e.achat || e.jetons <= 0 || (e.nbt != null && !e.nbt.isBlank())) continue;
             Item it = CashierBlockEntity.item(e);
             if (it == null) continue;
             long need = (price + e.jetons - 1) / e.jetons;
@@ -442,7 +442,7 @@ public final class ZoneManager {
         }
         if (!CasinoConfig.get().caisse.echangesObjets) return false;
         for (CasinoConfig.Exchange e : CasinoConfig.get().caisse.echanges) {
-            if (!e.achat || e.jetons <= 0 || (e.nbt != null && !e.nbt.isBlank())) continue;
+            if (!e.permis() || !e.achat || e.jetons <= 0 || (e.nbt != null && !e.nbt.isBlank())) continue;
             Item it = CashierBlockEntity.item(e);
             if (it != null && CashierBlockEntity.countItems(p, it) > 0) return true;
         }

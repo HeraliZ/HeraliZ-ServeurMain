@@ -10,6 +10,7 @@ public final class EtatClient {
    private static volatile long combatFinMs;
    private static volatile int combatTotalS;
    private static volatile boolean enMatch;
+   private static volatile boolean terrains;
 
    /** Réservé au réseau du noyau : secondes de tag restantes (0 = fini). */
    public static void combat(int secondes) {
@@ -42,5 +43,15 @@ public final class EtatClient {
 
    public static boolean enMatch() {
       return enMatch;
+   }
+
+   /** Réservé au réseau du noyau : les bases de ce serveur sont des terrains de clan (dit à la connexion ; faux en la quittant). */
+   public static void terrains(boolean oui) {
+      terrains = oui;
+   }
+
+   /** Les bases de ce serveur sont-elles des terrains de clan ? (voir {@link SystemeBases} côté serveur) */
+   public static boolean terrains() {
+      return terrains;
    }
 }

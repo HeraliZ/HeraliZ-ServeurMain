@@ -9,13 +9,23 @@
   "role": {
     "fr": "Matériaux de construction",
     "en": "Building materials",
-    "ru": "Стройматериалы"
+    "ru": "Стройматериалы",
+    "terrains": {
+      "fr": "Métal et outils",
+      "en": "Metal and tools",
+      "ru": "Металл и инструменты"
+    }
   },
   "ambiance": [
     {
       "fr": "Planches, pierre, métal. Tout ce qu'il faut pour tenir.",
       "en": "Planks, stone, metal. Everything you need to hold out.",
-      "ru": "Доски, камень, металл. Всё, чтобы выстоять."
+      "ru": "Доски, камень, металл. Всё, чтобы выстоять.",
+      "terrains": {
+        "fr": "Du métal solide et de bons outils. Le reste, c'est du travail.",
+        "en": "Solid metal and good tools. The rest is hard work.",
+        "ru": "Крепкий металл и хороший инструмент. Остальное — труд."
+      }
     },
     {
       "fr": "Une base, ça se mérite.",
@@ -26,18 +36,33 @@
   "presentation": {
     "fr": "Tu montes une base ? J'ai des planches, de la pierre taillée et du métal. Ça se paie en hérals.",
     "en": "Building a base? I've got planks, cut stone and metal. Paid in herals.",
-    "ru": "Строишь базу? У меня есть доски, тёсаный камень и металл. Плата в гералах."
+    "ru": "Строишь базу? У меня есть доски, тёсаный камень и металл. Плата в гералах.",
+    "terrains": {
+      "fr": "J'ai du métal renforcé, des haches, des pioches et le cœur de clan. Ça se paie en hérals.",
+      "en": "I've got reinforced metal, axes, pickaxes and the clan heart. Paid in herals.",
+      "ru": "У меня есть усиленный металл, топоры, кирки и сердце клана. Плата в гералах."
+    }
   },
   "accueil": {
     "inconnu": {
       "fr": "Tu montes une base ? J'ai des planches, de la pierre taillée et du métal. Ça se paie en hérals.",
       "en": "Building a base? I've got planks, cut stone and metal. Paid in herals.",
-      "ru": "Строишь базу? У меня есть доски, тёсаный камень и металл. Плата в гералах."
+      "ru": "Строишь базу? У меня есть доски, тёсаный камень и металл. Плата в гералах.",
+      "terrains": {
+        "fr": "J'ai du métal renforcé, des haches, des pioches et le cœur de clan. Ça se paie en hérals.",
+        "en": "I've got reinforced metal, axes, pickaxes and the clan heart. Paid in herals.",
+        "ru": "У меня есть усиленный металл, топоры, кирки и сердце клана. Плата в гералах."
+      }
     },
     "connu": {
       "fr": "De retour ? Qu'est-ce qu'il te faut pour ta base ?",
       "en": "Back again? What do you need for your base?",
-      "ru": "Снова ты? Что нужно для базы?"
+      "ru": "Снова ты? Что нужно для базы?",
+      "terrains": {
+        "fr": "De retour ? Qu'est-ce qu'il te faut ?",
+        "en": "Back again? What do you need?",
+        "ru": "Снова ты? Что нужно?"
+      }
     }
   },
   "marchand": {
@@ -45,19 +70,23 @@
     "articles": [
       {
         "objet": "heraliz_composants:brindilles",
-        "prix": 2
+        "prix": 2,
+        "si": "rust"
       },
       {
         "objet": "heraliz_composants:planches",
-        "prix": 50
+        "prix": 50,
+        "si": "rust"
       },
       {
         "objet": "heraliz_composants:pierres_taillees",
-        "prix": 100
+        "prix": 100,
+        "si": "rust"
       },
       {
         "objet": "heraliz_composants:fragments_metal",
-        "prix": 250
+        "prix": 250,
+        "si": "rust"
       },
       {
         "objet": "heraliz_composants:metal_renforce",

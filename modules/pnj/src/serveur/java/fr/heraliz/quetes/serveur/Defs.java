@@ -51,6 +51,8 @@ final class Defs {
         final List<Modele> contrats = new ArrayList<>();
         /** Ce qu'il vend ou rachète (clé « marchand »), null s'il n'est pas marchand. */
         Marchand marchand;
+        /** Ce marchand n'est celui du fichier que sur ce système de bases ({@link Variantes}) : ses changements faits en jeu sont à part. */
+        boolean marchandPropre;
         /** Questions fréquentes (clé « faq » : [{"question": ..., "reponse": ...}], 28/10), bouton « Questions ». */
         final List<Faq> faq = new ArrayList<>();
 
@@ -292,7 +294,7 @@ final class Defs {
         if (o.has("marchand") && o.get("marchand").isJsonObject()) p.marchand = marchand(o.getAsJsonObject("marchand"));
         if (o.has("faq") && o.get("faq").isJsonArray()) {
             for (JsonElement e : o.getAsJsonArray("faq")) {
-                if (!e.isJsonObject()) continue;
+                if (!e.isJsonObject() || !permis(chaine(e.getAsJsonObject(), "si", ""))) continue;
                 Texte q = Texte.json(e.getAsJsonObject().get("question")), r = Texte.json(e.getAsJsonObject().get("reponse"));
                 if (q.vide() || r.vide()) erreurs.add(p.id + " : une question de « faq » sans « question » ou « reponse »");
                 else p.faq.add(new Faq(q, r));

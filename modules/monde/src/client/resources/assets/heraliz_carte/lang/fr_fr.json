@@ -105,5 +105,13 @@
   "heraliz_carte.extraction.fermee": "Fermée pour l'instant",
   "heraliz_carte.legende.interdite": "Construction interdite",
   "heraliz_carte.legende.libre": "Libre",
-  "heraliz_carte.drapeau": "Drapeau : %s"
+  "heraliz_carte.drapeau": "Drapeau : %s",
+  "heraliz_carte.calque.terrains": "Terrains",
+  "heraliz_carte.terrain.libre": "Libre",
+  "heraliz_carte.terrain.clan": "Ton clan",
+  "heraliz_carte.terrain.pris": "Pris",
+  "heraliz_carte.terrain.libre.nom": "Terrain libre",
+  "heraliz_carte.terrain.libre.aide": "Va à sa pancarte pour le prendre",
+  "heraliz_carte.terrain.clan.nom": "Le terrain de ton clan",
+  "heraliz_carte.terrain.pris.nom": "Terrain déjà pris"
 }

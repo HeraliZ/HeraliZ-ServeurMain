@@ -105,5 +105,13 @@
   "heraliz_carte.extraction.fermee": "Closed for now",
   "heraliz_carte.legende.interdite": "No building",
   "heraliz_carte.legende.libre": "Free",
-  "heraliz_carte.drapeau": "Flag: %s"
+  "heraliz_carte.drapeau": "Flag: %s",
+  "heraliz_carte.calque.terrains": "Plots",
+  "heraliz_carte.terrain.libre": "Free",
+  "heraliz_carte.terrain.clan": "Your clan",
+  "heraliz_carte.terrain.pris": "Taken",
+  "heraliz_carte.terrain.libre.nom": "Free plot",
+  "heraliz_carte.terrain.libre.aide": "Go to its sign to take it",
+  "heraliz_carte.terrain.clan.nom": "Your clan's plot",
+  "heraliz_carte.terrain.pris.nom": "Plot already taken"
 }

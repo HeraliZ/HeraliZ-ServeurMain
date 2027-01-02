@@ -68,7 +68,7 @@ public final class TerrainsGameTests {
         Essai.CLANS.banque.put(e.clan, 10_000L);
         e.installe();
         egal(e.solde(), 2_500L, "banque");
-                egal(e.base().maison, 1, "maison");
+        egal(e.base().maison, 1, "maison");
         Claim c = ClaimsTerrains.claim(e.level, e.t(0));
         vrai(c != null && c.estTerrain() && c.home() != null, "zone du clan absente");
         e.non(TerrainsService.prendre(e.chef, e.t(0).id()));
@@ -77,6 +77,36 @@ public final class TerrainsGameTests {
             e.commeLaSauvegarde(e.t(0));
             e.bloc(e.t(0), new net.minecraft.core.BlockPos(11, 1, 11), Blocks.OAK_PLANKS);
         });
+    }
+
+    /** /rtp et la carte : un terrain libre est proposé et montré libre, plus jamais une fois pris ; la carte ne dit pas par qui. */
+    @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
+    public static void terrainsLibres(GameTestHelper h) {
+        Essai e = new Essai(h, 1_000_000, Direction.SOUTH, Direction.EAST);
+        int tous = ListeTerrains.get().tous().size();
+        vrai(TerrainsService.libres(e.server, tous).containsAll(e.terrains), "terrain libre pas proposé");
+        vrai(TerrainsService.libres(e.server, 1).size() == 1, "un seul demandé");
+        egal(etat(e, e.chef, 0), 0, "carte avant");
+        ServerPlayer autre = e.joueur(null);
+        e.installe();
+        vrai(!TerrainsService.libres(e.server, tous).contains(e.t(0)), "terrain pris encore proposé");
+        egal(etat(e, e.chef, 0), 1, "carte du clan");
+        egal(etat(e, autre, 0), 2, "carte d'un autre");
+        egal(etat(e, e.chef, 1), 0, "carte, second terrain");
+        Systeme.fixer(Systeme.RUST);
+        vrai(fr.heraliz.crac.api.BaseCracApi.terrains(e.server, e.chef.getUUID()) == null, "RUST : aucun terrain sur la carte");
+        Systeme.fixer(Systeme.TERRAINS);
+        h.succeed();
+    }
+
+    private static int etat(Essai e, ServerPlayer p, int i) {
+        int[] l = fr.heraliz.crac.api.BaseCracApi.terrains(e.server, p.getUUID());
+        for (int n = 0; n < l.length; n += 3) {
+            if (l[n] == e.t(i).centre().getX() && l[n + 1] == e.t(i).centre().getZ()) {
+                return l[n + 2];
+            }
+        }
+        return -1;
     }
 
     /** Droits : sans le droit de gérer, rien ne s'achète ; un étranger ne fait rien ; la maison qu'il faut se respecte. */

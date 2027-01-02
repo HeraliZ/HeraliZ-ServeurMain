@@ -123,10 +123,16 @@ final class CalquesCarte {
             if (!z.dimension().equals(Level.OVERWORLD.location())) continue;
             extractions.add(new CarteNet.Point(String.valueOf(zones.numero(z)), (int) Math.floor(z.pos().x), (int) Math.floor(z.pos().z)));
         }
+        if (fr.heraliz.noyau.api.SystemeBases.terrains()) {
+            // 02/01 : terrains de clan : plus de zone de construction, les terrains à la place (libre, au clan du joueur, pris)
+            CarteNet.CalquesS2C c = CarteNet.CalquesS2C.de(0, 0, 1, 0, 0, new byte[0], List.of(), extractions, fr.heralisz.utils.inspecter.BaseCrac.terrains(p.server, p.getUUID()));
+            if (c.version() != version) CarteNet.versJoueur(p, c);
+            return;
+        }
         Masque k = masque;
         boolean bunkers = BonusLootConfig.montrerBunkers();
-        CarteNet.CalquesS2C m = k == null ? CarteNet.CalquesS2C.de(0, 0, 1, 0, 0, new byte[0], List.of(), extractions)
-                : CarteNet.CalquesS2C.de(k.x0(), k.z0(), k.pas(), k.largeur(), k.hauteur(), bunkers ? k.montre() : k.cache(), bunkers ? k.secrets() : List.of(), extractions);
+        CarteNet.CalquesS2C m = k == null ? CarteNet.CalquesS2C.de(0, 0, 1, 0, 0, new byte[0], List.of(), extractions, new int[0])
+                : CarteNet.CalquesS2C.de(k.x0(), k.z0(), k.pas(), k.largeur(), k.hauteur(), bunkers ? k.montre() : k.cache(), bunkers ? k.secrets() : List.of(), extractions, new int[0]);
         if (m.version() != version) CarteNet.versJoueur(p, m);
     }
 

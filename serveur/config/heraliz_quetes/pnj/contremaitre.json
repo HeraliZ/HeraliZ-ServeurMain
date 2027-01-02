@@ -122,5 +122,75 @@
         }
       }
     ]
+  },
+  "terrains": {
+    "role": {
+      "fr": "Achat des matières brutes",
+      "en": "Buys raw materials",
+      "ru": "Скупка сырья"
+    },
+    "presentation": {
+      "fr": "Tu coupes du bois, tu casses des gisements ? Rapporte-moi tes bûches, tes pierres et ton minerai. Je te les achète en hérals.",
+      "en": "Cutting wood, breaking deposits? Bring me your logs, stone and ore. I buy them for herals.",
+      "ru": "Рубишь лес, разбиваешь залежи? Неси мне брёвна, камень и руду. Я покупаю их за гералы."
+    },
+    "ambiance": [
+      {
+        "fr": "Du bois, de la pierre, du métal. Le reste, c'est de la sueur.",
+        "en": "Wood, stone, metal. The rest is sweat.",
+        "ru": "Дерево, камень, металл. Остальное — пот."
+      },
+      {
+        "fr": "Une bûche, c'est toujours ça de gagné.",
+        "en": "A log is always something earned.",
+        "ru": "Бревно — уже заработок."
+      },
+      {
+        "fr": "Le minerai rare, ça paie bien. Encore faut-il le trouver.",
+        "en": "Rare ore pays well. You still have to find it.",
+        "ru": "За редкую руду платят хорошо. Только найди её сначала."
+      }
+    ],
+    "accueil": {
+      "inconnu": {
+        "fr": "Rapporte-moi du bois, de la pierre ou du minerai. Je paie en hérals.",
+        "en": "Bring me wood, stone or ore. I pay in herals.",
+        "ru": "Неси дерево, камень или руду. Плачу гералами."
+      },
+      "connu": {
+        "fr": "Alors, qu'est-ce que tu m'as rapporté aujourd'hui ?",
+        "en": "So, what did you bring me today?",
+        "ru": "Ну, что принёс сегодня?"
+      }
+    },
+    "marchand": {
+      "type": "rachat",
+      "rachat": [
+        {
+          "objet": "heraliz_recolte:buche",
+          "prix": {
+            "commun": 1
+          }
+        },
+        {
+          "objet": "heraliz_recolte:pierre_brute",
+          "prix": {
+            "commun": 2
+          }
+        },
+        {
+          "objet": "heraliz_recolte:minerai_fer",
+          "prix": {
+            "peu_commun": 3
+          }
+        },
+        {
+          "objet": "heraliz_recolte:minerai_rare",
+          "prix": {
+            "rare": 12
+          }
+        }
+      ]
+    }
   }
 }

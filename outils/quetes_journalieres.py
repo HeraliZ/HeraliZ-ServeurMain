@@ -105,6 +105,16 @@ def objet(i, n=1):
     return i, n, None
 
 
+# 02/01 (terrains de clan) : prime d'un seul système de bases (clé « si » du fichier, lue par Journalieres) ; les chances font 100 %
+# dans chacun, à valeur égale. Jamais mieux qu'un petit fusible : moyens, gros et rares restent de la fouille.
+SI = {"planches": "rust", "metal": "rust", "scotch": "terrains", "ferraille_iii": "terrains", "petit_fusible": "terrains"}
+VALEUR_FUSIBLE = 1000  # son prix au terrain (catalogue.json), pour la simulation : Mila ne le rachète pas
+
+
+def du_systeme(l, systeme):
+    return [e for e in l if SI.get(e[0], systeme) == systeme]
+
+
 RECOMPENSES = {
     # petites quantités de ressources communes, quelques objets intéressants très rares
     "facile": [
@@ -113,6 +123,7 @@ RECOMPENSES = {
         ("balles_9mm", 14.0) + balles("tacz:9mm", 30),
         ("bandages", 12.0) + soin("heralisz_heal:bandage", 3),
         ("planches", 10.0) + objet(C + "planches", 3),
+        ("scotch", 10.0) + objet(C + "scotch", 3),
         ("composant_ii", 9.0) + objet(C + "circuit_imprime_ii", 1),
         ("kit_fortune", 7.0) + objet("heraliz_usure:kit_fortune", 1),
         ("recup_rare", 6.0) + objet(C + "montre_gousset", 1),
@@ -127,6 +138,8 @@ RECOMPENSES = {
         ("balles_556", 13.0) + balles("tacz:556x45", 30),
         ("soin_rare", 11.0) + soin("heralisz_heal:carfak", 1),
         ("metal", 10.0) + objet(C + "fragments_metal", 2),
+        ("ferraille_iii", 9.5) + objet(C + "ferraille_iii", 1),
+        ("petit_fusible", 0.5) + objet("crac:fusible_petit", 1),
         ("arme_rare", 9.0) + arme("tacz:ump45", "AUTO"),
         ("kit_standard", 8.0) + objet("heraliz_usure:kit_standard", 1),
         ("recup_epique", 8.0) + objet(C + "chronographe", 1),
@@ -159,7 +172,8 @@ RECOMPENSES = {
 # valeur (hérals) des cartes d'accès et des clés, pour la simulation seulement (estimations, à valider)
 VALEUR_SPECIALE = {"heralisz_bunker:keycard_green": 600, "heralisz_bunker:keycard_blue": 2000, "heralisz_bunker:keycard_red": 5000,
                    "fragment_green": 150, "fragment_blue": 500, "fragment_red": 1250,
-                   "cle:quete": 150, "cle:camo": 290, "cle:spectacle": 290, "cle:gemme": 390}
+                   "cle:quete": 150, "cle:camo": 290, "cle:spectacle": 290, "cle:gemme": 390,
+                   "crac:fusible_petit": VALEUR_FUSIBLE}
 
 
 def valeur(e):
@@ -175,9 +189,10 @@ def controle():
     import re
     r = LZ.RARETES
     for d, l in RECOMPENSES.items():
-        total = sum(e[1] for e in l)
-        if abs(total - 100) > 1e-6:
-            sys.exit(f"{d} : chances = {total} % (100 % attendus)")
+        for s in ("rust", "terrains"):
+            total = sum(e[1] for e in du_systeme(l, s))
+            if abs(total - 100) > 1e-6:
+                sys.exit(f"{d} ({s}) : chances = {total} % (100 % attendus)")
         if len({e[0] for e in l}) != len(l):
             sys.exit(f"{d} : identifiants en double")
         for e in l:
@@ -208,6 +223,8 @@ def recompense_json(e):
         out["objet"] = o
         if nbt:
             out["nbt"] = nbt
+    if i in SI:
+        out["si"] = SI[i]
     return out
 
 
@@ -228,12 +245,12 @@ def ecrire():
 def simuler(n=100_000):
     controle()
     rnd = random.Random(3)
-    for d, l in RECOMPENSES.items():
+    for d, l, s in [(d, du_systeme(l, s), s) for d, l in RECOMPENSES.items() for s in ("rust", "terrains")]:
         ev = sum(e[1] / 100 * valeur(e) for e in l)
         tir = rnd.choices(l, [e[1] for e in l], k=n)
         ev_t = sum(valeur(e) for e in tir) / n
         rares = [e for e in l if e[1] <= 5]
-        print(f"{d:9} : valeur moyenne {ev:6.0f} hérals (tirages {ev_t:6.0f}) ; raretés : "
+        print(f"{d:9} ({s:8}) : valeur moyenne {ev:6.0f} hérals (tirages {ev_t:6.0f}) ; raretés : "
               + ", ".join(f"{e[0]} {e[1]} % (1 sur {100 / e[1]:.0f})" for e in rares))
 
 

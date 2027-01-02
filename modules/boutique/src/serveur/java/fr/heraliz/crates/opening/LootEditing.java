@@ -82,6 +82,7 @@ public final class LootEditing {
             LootEntry e;
             if (r.orig() >= 0 && r.orig() < old.size()) {
                 e = LootEntry.fromTag(old.get(r.orig()).toTag());
+                e.si = old.get(r.orig()).si;
             } else {
                 ItemStack st = r.stack();
                 if (st.isEmpty()) continue;

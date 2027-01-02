@@ -15,6 +15,8 @@ import java.util.function.Predicate;
 public final class CrateLoot {
     public final CrateType type;
     public final List<LootEntry> entries = new ArrayList<>();
+    /** Recompenses de l'autre systeme de bases (cle « si ») : jamais tirees ni montrees, seulement recopiees dans le fichier. */
+    public final List<LootEntry> enAttente = new ArrayList<>();
 
     public CrateLoot(CrateType type) {
         this.type = type;

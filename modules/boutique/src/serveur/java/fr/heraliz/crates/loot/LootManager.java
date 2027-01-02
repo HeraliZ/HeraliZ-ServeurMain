@@ -9,6 +9,7 @@ import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.heraliz.crates.HeralizCrates;
 import fr.heraliz.crates.crate.CrateType;
+import fr.heraliz.noyau.api.SystemeBases;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceLocation;
@@ -99,7 +100,7 @@ public final class LootManager {
                             HeralizCrates.LOGGER.warn("[HeralizCrates] {} : objet inconnu ou poids nul -> {}", file.getFileName(), e.item);
                             fileErrors++;
                         }
-                        loot.entries.add(e);
+                        (SystemeBases.permis(e.si) ? loot.entries : loot.enAttente).add(e);
                     } catch (Exception ex) {
                         HeralizCrates.LOGGER.warn("[HeralizCrates] {} : entree invalide {}", file.getFileName(), el);
                         fileErrors++;
@@ -252,6 +253,7 @@ public final class LootManager {
                 + "Astuce : /heraliz edit " + type.id + " ouvre l'editeur de butin (objets ajoutes depuis l'inventaire). Fichier modifie a la main : /recharger.");
         JsonArray arr = new JsonArray();
         for (LootEntry e : loot.entries) arr.add(e.toJson());
+        for (LootEntry e : loot.enAttente) arr.add(e.toJson());
         root.add("rewards", arr);
         write((enJeu ? dirJeu() : dir()).resolve(type.id + ".json"), root);
     }

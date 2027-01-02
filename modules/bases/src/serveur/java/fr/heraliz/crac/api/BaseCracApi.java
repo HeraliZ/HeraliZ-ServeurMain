@@ -43,6 +43,27 @@ public final class BaseCracApi {
     }
 
     /**
+     * Terrains de clan de la carte, pour la carte du monde (02/01) : x, z et état de chacun, à la suite ; 0 libre, 1 à son clan,
+     * 2 pris (jamais par qui). Null sans terrains de clan (« RUST »).
+     */
+    public static int[] terrains(MinecraftServer server, UUID joueur) {
+        if (!fr.heraliz.crac.terrains.Systeme.terrains()) {
+            return null;
+        }
+        java.util.Collection<fr.heraliz.crac.terrains.Terrain> l = fr.heraliz.crac.terrains.ListeTerrains.get().tous();
+        fr.heraliz.crac.terrains.TerrainsDonnees d = fr.heraliz.crac.terrains.TerrainsDonnees.get(server);
+        String mien = d.terrain(fr.heraliz.crac.terrains.PontClans.get().clanDe(joueur));
+        int[] r = new int[l.size() * 3];
+        int i = 0;
+        for (fr.heraliz.crac.terrains.Terrain t : l) {
+            r[i++] = t.centre().getX();
+            r[i++] = t.centre().getZ();
+            r[i++] = t.id().equals(mien) ? 1 : d.clan(t.id()) == null ? 0 : 2;
+        }
+        return r;
+    }
+
+    /**
      * HeraliZ (15/11, audit C1, demande du propriétaire) : le joueur est dans la zone de l'armoire de la base de SON clan
      * et n'a pas le droit de clan « Accepter un /tpa dans la base » ({@code Perm.BASE_TP_ACCEPTER}) : il ne peut pas y faire
      * venir quelqu'un par téléportation. Faux hors d'une base, dans la base d'un autre clan, pour le chef (il a tous les

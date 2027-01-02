@@ -105,5 +105,13 @@
   "heraliz_carte.extraction.fermee": "Пока закрыто",
   "heraliz_carte.legende.interdite": "Строить нельзя",
   "heraliz_carte.legende.libre": "Свободно",
-  "heraliz_carte.drapeau": "Флаг: %s"
+  "heraliz_carte.drapeau": "Флаг: %s",
+  "heraliz_carte.calque.terrains": "Участки",
+  "heraliz_carte.terrain.libre": "Свободен",
+  "heraliz_carte.terrain.clan": "Твой клан",
+  "heraliz_carte.terrain.pris": "Занят",
+  "heraliz_carte.terrain.libre.nom": "Свободный участок",
+  "heraliz_carte.terrain.libre.aide": "Подойди к табличке, чтобы занять его",
+  "heraliz_carte.terrain.clan.nom": "Участок твоего клана",
+  "heraliz_carte.terrain.pris.nom": "Участок уже занят"
 }

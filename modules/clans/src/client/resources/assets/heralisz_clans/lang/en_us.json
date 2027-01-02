@@ -1041,5 +1041,8 @@
   "gui.saison.c.cargo_garde": "counted when the ship leaves, 12 guards at most",
   "historique.source.cargo_t7": "Cargo briefcase held",
   "historique.source.cargo_caisse": "Cargo crate held",
-  "historique.source.cargo_garde": "Cargo guards killed"
+  "historique.source.cargo_garde": "Cargo guards killed",
+  "perm.base_construire_terrains": "Place fuses",
+  "msg.arbre.inconnue_terrains": "Unknown upgrade (tp, revenu, ravitaillement, loot, territoires).",
+  "msg.dissoudre.confirmer_terrains": "Disband [%s]? The bank is shared among the members and the clan chest goes to your inventory. The base and everything in it are lost. Do it again within 30 s to confirm."
 }

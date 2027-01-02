@@ -21,8 +21,8 @@ import java.util.function.Supplier;
 public final class NoyauNet {
    private NoyauNet() {}
 
-   /** 3 (18/11) : bandeaux des messages à l'écran ({@link BandeauS2C}). */
-   public static final String VERSION = "3";
+   /** 4 (02/01) : système de bases du serveur ({@link TerrainsS2C}) ; 3 (18/11) : bandeaux des messages à l'écran ({@link BandeauS2C}). */
+   public static final String VERSION = "4";
    public static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(HeralizNoyau.id("main"),
          () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -39,6 +39,8 @@ public final class NoyauNet {
             .encoder(DiagRapportC2S::write).decoder(DiagRapportC2S::read).consumerMainThread(DiagRapportC2S::handle).add();
       CANAL.messageBuilder(BandeauS2C.class, 3, NetworkDirection.PLAY_TO_CLIENT)
             .encoder(BandeauS2C::write).decoder(BandeauS2C::read).consumerMainThread(BandeauS2C::handle).add();
+      CANAL.messageBuilder(TerrainsS2C.class, 4, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(TerrainsS2C::write).decoder(TerrainsS2C::read).consumerMainThread(TerrainsS2C::handle).add();
    }
 
    public static void versServeur(Object paquet) {
@@ -119,6 +121,21 @@ public final class NoyauNet {
 
    public static void versJoueur(ServerPlayer joueur, Object paquet) {
       CANAL.send(PacketDistributor.PLAYER.with(() -> joueur), paquet);
+   }
+
+   /** À la connexion, seulement si les bases du serveur sont des terrains de clan ({@link EtatClient#terrains()}). */
+   public record TerrainsS2C() {
+      public void write(FriendlyByteBuf buf) {
+      }
+
+      public static TerrainsS2C read(FriendlyByteBuf buf) {
+         return new TerrainsS2C();
+      }
+
+      public static void handle(TerrainsS2C p, Supplier<NetworkEvent.Context> ctx) {
+         EtatClient.terrains(true);
+         ctx.get().setPacketHandled(true);
+      }
    }
 
    /** Indicateur « EN COMBAT » : secondes restantes (0 = masqué). Le client décompte seul. */

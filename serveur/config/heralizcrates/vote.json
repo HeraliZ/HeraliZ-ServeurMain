@@ -238,7 +238,8 @@
       "item": "heraliz_composants:brindilles",
       "count": 2,
       "weight": 444,
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "si": "rust"
     },
     {
       "item": "heraliz_composants:briquet",
@@ -286,7 +287,8 @@
       "item": "heraliz_composants:planches",
       "count": 2,
       "weight": 444,
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "si": "rust"
     },
     {
       "item": "heraliz_composants:plaque_identite",
@@ -317,6 +319,34 @@
       "count": 2,
       "weight": 444,
       "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:clou",
+      "count": 8,
+      "weight": 391,
+      "rarity": "common",
+      "si": "terrains"
+    },
+    {
+      "item": "crac:fusible_petit",
+      "count": 1,
+      "weight": 53,
+      "rarity": "uncommon",
+      "si": "terrains"
+    },
+    {
+      "item": "heraliz_composants:corde",
+      "count": 8,
+      "weight": 391,
+      "rarity": "common",
+      "si": "terrains"
+    },
+    {
+      "item": "crac:decodeur_petit",
+      "count": 1,
+      "weight": 53,
+      "rarity": "uncommon",
+      "si": "terrains"
     }
   ]
 }

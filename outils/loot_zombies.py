@@ -288,7 +288,8 @@ def valeur(objet, nbt, n=1):
 
 # ---------------------------------------------------------------------------------------------- conteneurs (vrais tirages)
 def lire_table(nom):
-    return json.loads((COFFRES / f"{nom}.json").read_text(encoding="utf-8"))
+    d = json.loads((COFFRES / f"{nom}.json").read_text(encoding="utf-8"))
+    return dict(d, objets=[o for o in d["objets"] if o.get("si", "rust") == "rust"])
 
 
 def tirer_conteneur(t, rnd):
@@ -377,6 +378,10 @@ def cout_munitions_zombie():
 PRECISION = 1_000_000  # poids pour 100 zombies x PRECISION / 100
 
 
+# 02/01 (terrains de clan, clé « si » des tables) : matériaux des murs façon Rust -> composant de même rareté, même chance
+MATERIAUX_TERRAINS = {C + "sac_ciment": C + "scotch_ii", C + "equerres_acier": C + "scotch_iii"}
+
+
 def table_json(nom):
     lignes_ = TABLES[nom]
     total = sum(x[3] for x in lignes_)
@@ -389,6 +394,9 @@ def table_json(nom):
             o["nbt"] = nbt
         o["_pour_100"] = round(pour100, 4)
         objets.append(o)
+        if objet in MATERIAUX_TERRAINS:
+            o["si"] = "rust"
+            objets.append(dict(o, item=MATERIAUX_TERRAINS[objet], si="terrains"))
     return {"_note": "Écrit par outils/loot_zombies.py (jamais à la main). Un tirage par zombie compté ; minecraft:air = rien.",
             "emplacements": [1, 1], "objets": objets}
 

@@ -1,6 +1,7 @@
 package fr.heraliz.quetes.serveur;
 
 import com.google.gson.JsonParser;
+import fr.heraliz.noyau.api.SystemeBases;
 import fr.heraliz.quetes.Texte;
 import fr.heraliz.quetes.entite.Pnj;
 import fr.heraliz.quetes.reseau.Reseau;
@@ -122,13 +123,10 @@ final class Dialogues {
                 choix.add(new Rep(Texte.cle("heraliz_quetes.tuto.premiere_mission"), 1, () -> proposer(p, ent, def, premiere)));
             }
             // 22/10 : plus de tutoriel des bases chez Varga (il vient à la création d'un clan) : la fiche /base info
-            choix.add(new Rep(Texte.cle("heraliz_quetes.dialogue.infos_base"), 0, () -> {
-                fermer(p);
-                Ponts.tutoFiche(p);
-            }));
+            choix.add(infosBase(p, ent, def));
             if (!def.faq.isEmpty()) choix.add(new Rep(Texte.cle("heraliz_quetes.faq.bouton"), 0, () -> faq(p, ent, def, 0, null)));
             choix.add(new Rep(Texte.cle("heraliz_quetes.dialogue.revoir"), 3, () -> fermer(p)));
-            page(p, ent, def, Texte.cle("heraliz_quetes.tuto.varga"), choix);
+            page(p, ent, def, Texte.cle(SystemeBases.cle("heraliz_quetes.tuto.varga")), choix);
             return;
         }
         Donnees.DJoueur j = Donnees.de(p.getUUID());
@@ -222,10 +220,7 @@ final class Dialogues {
         // 6. Varga : la fiche technique des bases (/base info), pour qui a oublié la commande (20/10) ; plus de
         // tutoriel des bases ici (22/10 : il vient à la création d'un clan)
         if (def.id.equals(Accueil.PNJ)) {
-            reps.add(new Rep(Texte.cle("heraliz_quetes.dialogue.infos_base"), 0, () -> {
-                fermer(p);
-                Ponts.tutoFiche(p);
-            }));
+            reps.add(infosBase(p, ent, def));
         }
         // 7. ses questions fréquentes (28/10 : clé « faq » de son fichier, Varga d'abord)
         if (!def.faq.isEmpty()) reps.add(new Rep(Texte.cle("heraliz_quetes.faq.bouton"), 0, () -> faq(p, ent, def, 0, null)));
@@ -265,6 +260,21 @@ final class Dialogues {
         if (pages > 1) reps.add(new Rep(Texte.cle("heraliz_quetes.faq.suite"), 1, () -> faq(p, ent, def, (pg + 1) % pages, null)));
         reps.add(new Rep(Texte.cle("heraliz_quetes.dialogue.retour"), 3, () -> accueil(p, ent, def, null)));
         page(p, ent, def, reponse != null ? reponse : Texte.cle("heraliz_quetes.faq.intro"), reps);
+    }
+
+    /** Varga : la fiche des bases, ou (02/01, terrains de clan) combien de terrains sont libres et comment y aller. */
+    private static Rep infosBase(ServerPlayer p, Pnj ent, Defs.Pnj def) {
+        if (!SystemeBases.terrains()) {
+            return new Rep(Texte.cle("heraliz_quetes.dialogue.infos_base"), 0, () -> {
+                fermer(p);
+                Ponts.tutoFiche(p);
+            });
+        }
+        return new Rep(Texte.cle("heraliz_quetes.dialogue.infos_base_terrains"), 0, () -> {
+            int libres = Ponts.terrainsLibres(p);
+            page(p, ent, def, libres == 0 ? Texte.cle("heraliz_quetes.terrains.aucun") : Texte.cle("heraliz_quetes.terrains.libres", Texte.brut(libres)),
+                    List.of(new Rep(Texte.cle("heraliz_quetes.dialogue.retour"), 3, () -> accueil(p, ent, def, null))));
+        });
     }
 
     private static boolean aUneQuete(Donnees.DJoueur j, Defs.Pnj def) {

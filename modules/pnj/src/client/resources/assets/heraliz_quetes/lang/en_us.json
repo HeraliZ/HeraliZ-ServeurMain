@@ -616,5 +616,11 @@
   "gui.heraliz_quetes.demande.question": "Sell your clothes and weapons too?",
   "gui.heraliz_quetes.demande.nombre": "Clothes and weapons in this sale: %s",
   "gui.heraliz_quetes.demande.garder": "Keep them, sell the rest · %s herals",
-  "gui.heraliz_quetes.demande.tout": "Sell everything · %s herals"
+  "gui.heraliz_quetes.demande.tout": "Sell everything · %s herals",
+  "heraliz_quetes.tuto.varga_terrains": "You need a base. Create your clan, then take a plot. Meanwhile, I have a first mission for you.",
+  "heraliz_quetes.guide.batisseur_terrains": "That's the Builder. He sells metal, axes and pickaxes.",
+  "heraliz_quetes.guide.varga_terrains": "And this is Commander Varga. He gives out the missions. He'll also tell you where to find a plot for your base.",
+  "heraliz_quetes.dialogue.infos_base_terrains": "Where can I find a plot?",
+  "heraliz_quetes.terrains.libres": "Free plots: %s. Type /rtp here: you arrive in front of one. Once on the island, your map (M) shows them in green.",
+  "heraliz_quetes.terrains.aucun": "All plots are taken for now. On the island, your map (M) shows in green the ones that become free."
 }

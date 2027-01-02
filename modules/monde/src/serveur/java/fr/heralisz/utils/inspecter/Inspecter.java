@@ -274,7 +274,9 @@ public final class Inspecter {
         }
         Object[] base = BaseCrac.base(c.srv, c.uuid);
         if (base == null) {
-            dire(staff, Component.translatableWithFallback("heralisz_utils.inspecter.sans_base", "%s n'a pas de base (pas de groupe ou pas de Claim Block).", c.nom)
+            dire(staff, (fr.heraliz.noyau.api.SystemeBases.terrains()
+                    ? Component.translatableWithFallback("heralisz_utils.inspecter.sans_base_terrains", "%s n'a pas de terrain (ou pas de clan).", c.nom)
+                    : Component.translatableWithFallback("heralisz_utils.inspecter.sans_base", "%s n'a pas de base (pas de groupe ou pas de Claim Block).", c.nom))
                     .withStyle(ChatFormatting.RED));
             return;
         }

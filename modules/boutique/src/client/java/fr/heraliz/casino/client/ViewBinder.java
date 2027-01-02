@@ -292,7 +292,7 @@ public final class ViewBinder {
         for (CasinoConfig.Exchange e : CasinoConfig.get().caisse.echanges) {
             if (!c.echangesObjets) break;
             ItemStack st = CashierBlockEntity.stack(e);
-            if (st == null) continue;
+            if (st == null || !e.permis()) continue;
             lines.add("1 " + st.getHoverName().getString() + " = " + e.jetons);
         }
         for (CasinoConfig.CommandExchange e : CasinoConfig.get().caisse.encaissements) {

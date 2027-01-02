@@ -58,7 +58,7 @@ public class CashierBlockEntityServeur extends CashierBlockEntity {
             if (index < 0 || index >= list.size()) return;
             CasinoConfig.Exchange e = list.get(index);
             ItemStack ref = stack(e);
-            if (ref == null || e.jetons <= 0) return;
+            if (ref == null || e.jetons <= 0 || !e.permis()) return;
             Item item = ref.getItem();
             if (action == ACTION_BUY) {
                 // achat de capsules avec un objet : seulement les objets sans NBT (jamais un soin ou des munitions)

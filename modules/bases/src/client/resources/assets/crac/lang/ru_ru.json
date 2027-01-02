@@ -1059,5 +1059,11 @@
   "crac.journal.terrain.tenu.fonderie": "Плавильня устояла: рейд прекращён",
   "crac.terrain.ecran.secondes": "%s с",
   "crac.terrain.cmd.vitrine": "Участок «%s»: дом %s, ограда %s, только для показа (без клана).",
-  "crac.terrain.cmd.vitrine_non": "Только на свободном участке, созданном командой /terrain creer."
+  "crac.terrain.cmd.vitrine_non": "Только на свободном участке, созданном командой /terrain creer.",
+  "crac.zone.aucun_terrain": "Сейчас все участки заняты.",
+  "crac.zone.terrain": "Свободный участок",
+  "crac.zone.terrain.prendre": "Нажми на табличку, чтобы занять его.",
+  "crac.zone.terrain.sans_clan": "Сначала создай клан (/clan).",
+  "crac.zone.terrain.demenager": "Если занять его, твоя база переедет сюда.",
+  "crac.terrain.en_raid_minutes": "Твоя база ещё открыта: попробуй через %s мин."
 }

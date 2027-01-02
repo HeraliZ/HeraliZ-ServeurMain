@@ -234,6 +234,11 @@ public class SupplyCrateEntityServeur extends SupplyCrateEntity {
         entityData.set(LANDED, true);
         entityData.set(LANDED_AT, server.getGameTime());
         ResourceLocation rl = ResourceLocation.tryParse(AirstrikeConfig.SUPPLY_LOOT_TABLE.get());
+        // 02/01 : avec des terrains de clan, la table « <nom>_terrains » si elle existe (outils/caisses.py : sans matériaux de base)
+        if (rl != null && fr.heraliz.noyau.api.SystemeBases.terrains()) {
+            ResourceLocation t = rl.withSuffix("_terrains");
+            if (server.getServer().getLootData().getLootTable(t) != net.minecraft.world.level.storage.loot.LootTable.EMPTY) rl = t;
+        }
         lootTable = rl;
         lootSeed = random.nextLong();
         int fumee = AirstrikeConfig.SUPPLY_SMOKE_SECONDS.get() * 20, duree = AirstrikeConfig.SUPPLY_DESPAWN_MINUTES.get() * 1200;

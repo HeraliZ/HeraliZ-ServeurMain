@@ -1240,5 +1240,11 @@
   "gui.heraliz_grades.warps.staff": "Staff",
   "gui.heraliz_grades.warps.staff_seul": "Staff seulement",
   "heraliz_grades.warp.staff": "staff",
-  "heraliz_grades.kit_depart.enfile": "Tu portes ta tenue de départ. Dans ton inventaire : pistolet, munitions, batte, attelle et de quoi manger."
+  "heraliz_grades.kit_depart.enfile": "Tu portes ta tenue de départ. Dans ton inventaire : pistolet, munitions, batte, attelle et de quoi manger.",
+  "heraliz_grades.perm.homes.aide_terrains": "Plus utilisé : /home va dans la base du clan",
+  "heraliz_grades.perm.rtp_recharge.aide_terrains": "Départ au hasard vers un terrain libre",
+  "heraliz_grades.staff.cmd.home_terrains": "Du spawn vers la base de son clan (délai partagé).",
+  "heraliz_grades.staff.cmd.rtp_terrains": "Du spawn vers un terrain libre au hasard, devant son portail.",
+  "heraliz_grades.staff.cmd.base_terrains": "Base d'un joueur : voir, effacer (op).",
+  "heraliz_grades.staff.cmd.tuto_terrains": "Tutoriel des bases : éteint avec les terrains de clan."
 }

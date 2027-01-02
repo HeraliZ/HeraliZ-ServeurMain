@@ -115,7 +115,7 @@ final class Points {
     }
 
     /** Pieds sur le vrai sol, au huitième de bloc près sur une pente (24/12, nouvelle île), pas au-dessus. */
-    private static Vec3 auSol(ServerLevel level, BlockPos pieds) {
+    static Vec3 auSol(ServerLevel level, BlockPos pieds) {
         return new Vec3(pieds.getX() + 0.5, fr.heraliz.noyau.api.Sols.dessus(level, pieds.getX(), pieds.getY(), pieds.getZ()), pieds.getZ() + 0.5);
     }
 

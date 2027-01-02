@@ -83,8 +83,9 @@ final class EditionMarchands {
     static void appliquer(Map<String, Defs.Pnj> pnj, List<String> erreurs) {
         MarchandsCrees.ajouter(pnj, erreurs);
         for (Map.Entry<String, JsonObject> e : MODIFS.entrySet()) {
-            Defs.Pnj def = pnj.get(e.getKey());
-            if (def == null) continue;
+            boolean propre = e.getKey().endsWith(PROPRE);
+            Defs.Pnj def = pnj.get(propre ? e.getKey().substring(0, e.getKey().length() - PROPRE.length()) : e.getKey());
+            if (def == null || def.marchandPropre != propre) continue;
             Defs.Marchand m = Defs.marchand(e.getValue());
             if (def.marchand != null) m.bouton = def.marchand.bouton;
             // marchand créé en jeu : son rôle est celui de pnj_jeu.json
@@ -94,8 +95,15 @@ final class EditionMarchands {
         }
     }
 
+    /** Fin de la clé d'un marchand qui change avec les terrains de clan : ses changements n'y remplacent pas ceux de « RUST ». */
+    private static final String PROPRE = "@terrains";
+
+    private static String cle(Defs.Pnj def) {
+        return def.marchandPropre ? def.id + PROPRE : def.id;
+    }
+
     private static void enregistrer(Defs.Pnj def) {
-        MODIFS.put(def.id, versJson(def.marchand));
+        MODIFS.put(cle(def), versJson(def.marchand));
         sauver();
         Marchands.oublierCache();
     }
@@ -214,7 +222,7 @@ final class EditionMarchands {
             ItemStack d = Echanges.donne(e), r = Echanges.recu(e);
             echanges.add(new Reseau.EEchange(d.isEmpty() ? inconnu(e.donne()) : d, e.nDonne(), r.isEmpty() ? inconnu(e.recu()) : r, e.nRecu()));
         }
-        Reseau.envoyer(p, new Reseau.Edition(id, def.nom.vide() ? Texte.fr(id) : def.nom, m.rachat && !m.troc, MODIFS.containsKey(id),
+        Reseau.envoyer(p, new Reseau.Edition(id, def.nom.vide() ? Texte.fr(id) : def.nom, m.rachat && !m.troc, MODIFS.containsKey(cle(def)),
                 articles, regles, MarchandsCrees.cree(id), m.troc, echanges));
     }
 
@@ -344,7 +352,7 @@ final class EditionMarchands {
             }
             case Reseau.Modif.REINITIALISER -> {
                 // un marchand créé en jeu n'a pas de fichier où revenir : on le supprime à la place (bouton à part)
-                if (MarchandsCrees.cree(def.id) || MODIFS.remove(def.id) == null) break;
+                if (MarchandsCrees.cree(def.id) || MODIFS.remove(cle(def)) == null) break;
                 sauver();
                 Catalogue.charger();
                 LOG.info("[heraliz_quetes] marchand {} remis à son fichier par {}", def.id, p.getGameProfile().getName());

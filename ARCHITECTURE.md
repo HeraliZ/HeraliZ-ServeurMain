@@ -601,7 +601,7 @@ Rien de tout cela n'a été testé en jeu.
 
 Rien de tout cela n'a été testé en jeu.
 
-**Terrains de clan** (01/01/2027, `bases`, CRac 1.42.0-beta, canal 37 ; paquet `fr.heraliz.crac.terrains`, éteint tant que `[bases] systeme` de `crac-bases.toml` vaut `"RUST"`, redémarrage pour
+**Terrains de clan** (01/01/2027, `bases`, CRac 1.43.0-beta, canal 37 ; paquet `fr.heraliz.crac.terrains`, éteint tant que `[bases] systeme` de `crac-bases.toml` vaut `"RUST"`, redémarrage pour
 en changer) :
 - Terrains de 31 × 31 blocs à places fixes (`serveur/config/crac/terrains.json`, écrit par l'île) ; trois maisons, quatre clôtures, deux bâtiments à côté ; prix uniques et défenses dans
   `serveur/config/crac/terrains_prix.json` ; `/recharger terrains` relit les deux.
@@ -621,6 +621,13 @@ en changer) :
   Loot : `SEULEMENT_RUST` et `TERRAINS` de `outils/loot_armes.py` (C4 et charges d'un côté ; décodeurs et fusibles de l'autre, « 1 conteneur sur N » après la bêta, contrôle `--explosifs`) ; marchands :
   `SEULEMENT_RUST` de `outils/marchands.py` ; recettes : `SEULEMENT_RUST` de `outils/crafts.py`, écrit `serveur/config/heraliz_tactique/recettes_si.json`. Le système n'est connu qu'au démarrage du serveur, après la
   lecture des données : loot et recettes sont relus à ce moment-là, sur `"TERRAINS"` seulement.
+- Le reste du jeu sur `"TERRAINS"` (02/01), toujours par `SystemeBases` : côté serveur `terrains()` et `permis(si)` ; des deux côtés `estTerrains()` et `cle("clé")`, qui rend `clé_terrains` (le joueur
+  l'apprend en entrant, `NoyauNet.TerrainsS2C`). `/rtp` mène devant le portail d'un terrain libre (`bases/VersTerrain`) ; carte M : calque « Terrains » (`BaseCracApi.terrains`, jamais le nom du clan) ;
+  arbre du clan sans « Taille de la base » (`Arbre.Branche.existe`, points déjà payés gardés) ; PNJ : clé `"terrains": {...}` qui remplace dans n'importe quel objet de leur fichier (`quetes/serveur/Variantes`,
+  guide : `serveur/config/heraliz_quetes/LISEZMOI.md`), le Contremaître y achète les matières brutes.
+- Les six matériaux qui ne servent qu'aux murs (planches, brindilles, pierres taillées, ciment, fragments de métal, équerres) n'y tombent plus : `MATERIAUX_TERRAINS` de `outils/loot_armes.py` (contrôle à 5 % près :
+  `--valeur`) et de `outils/loot_zombies.py`, `TERRAINS_CAISSES` et `LARGAGE_BASE_TERRAINS` de `outils/caisses.py`, `SI` de `outils/quetes_journalieres.py`, `casino.json`, `ravitaillement.json`. En récompense,
+  jamais mieux qu'un petit fusible ou un petit décodeur : le reste se trouve en fouillant. Un nouveau gain de matériaux doit suivre la même règle.
 - Essais automatiques : `./gradlew :bases:runGameTestServer -Pessais=terrains`.
 - Raid (`RaidsTerrain`) : des décodeurs (`crac:decodeur_petit`, `_moyen`, `_gros`) posés un par un sur le boîtier ; l'avancée appartient au bâtiment (`BaseClan.Raid`), la clôture d'abord. À zéro : fusibles
   grillés, portes et fenêtres ouvertes 7 min, puis 2 h de repos ; défense doublée si le clan est absent. Coffres-forts et armoires : un `crac:passe_partout`. Arrêt du serveur : décodeur en cours rendu, temps

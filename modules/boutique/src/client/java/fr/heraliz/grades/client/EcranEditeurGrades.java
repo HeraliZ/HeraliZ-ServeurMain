@@ -717,7 +717,7 @@ public final class EcranEditeurGrades extends Screen {
             Integer v = perms.get(p.cle());
             int base = Grade.SURVIVANT.perms.getOrDefault(p.cle(), p.defaut());
             ligne(g, x, y, 210, Component.translatable("heraliz_grades.perm." + p.cle()).getString(),
-                    v == null ? t("comme_survivant", valeur(p, base)) : Component.translatable("heraliz_grades.perm." + p.cle() + ".aide").getString(),
+                    v == null ? t("comme_survivant", valeur(p, base)) : Component.translatable(EcranStaff.cleBases("heraliz_grades.perm." + p.cle() + ".aide")).getString(),
                     p.sorte() == PermsGrades.Sorte.OUI_NON ? INTERRUPTEUR : COMPTEUR);
             if (p.sorte() == PermsGrades.Sorte.OUI_NON) {
                 interrupteur(g, droite - 34, y + 6, (v == null ? base : v) >= 1);

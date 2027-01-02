@@ -467,5 +467,6 @@
   "heralisz_utils.zombies.cmd.stats.animaux_coupes": "Животные-зомби: выключены (actif = false в config/heraliz_zombies/animaux.json); ещё на карте: %s",
   "heralisz_utils.zombies.cmd.animal.ok": "Животные-зомби: %s, вид %s.",
   "heralisz_utils.zombies.cmd.animal.aucun": "В выборке нет животных-зомби.",
-  "heralisz_utils.zombies.cmd.animal.corps": "Животные-зомби: %s, тело изменено."
+  "heralisz_utils.zombies.cmd.animal.corps": "Животные-зомби: %s, тело изменено.",
+  "heralisz_utils.inspecter.sans_base_terrains": "У %s нет участка (или клана)."
 }

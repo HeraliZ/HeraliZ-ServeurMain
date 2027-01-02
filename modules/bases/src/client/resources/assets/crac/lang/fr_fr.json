@@ -1059,5 +1059,11 @@
   "crac.journal.terrain.tenu.fonderie": "La fonderie a tenu : raid abandonné",
   "crac.terrain.ecran.secondes": "%s s",
   "crac.terrain.cmd.vitrine": "Terrain « %s » : maison %s, clôture %s, pour regarder (aucun clan).",
-  "crac.terrain.cmd.vitrine_non": "Seulement sur un terrain libre créé avec /terrain creer."
+  "crac.terrain.cmd.vitrine_non": "Seulement sur un terrain libre créé avec /terrain creer.",
+  "crac.zone.aucun_terrain": "Tous les terrains sont pris pour l'instant.",
+  "crac.zone.terrain": "Terrain libre",
+  "crac.zone.terrain.prendre": "Clique sur la pancarte pour le prendre.",
+  "crac.zone.terrain.sans_clan": "Crée d'abord ton clan (/clan).",
+  "crac.zone.terrain.demenager": "Le prendre déménage ta base ici.",
+  "crac.terrain.en_raid_minutes": "Ta base est encore ouverte : réessaie dans %s min."
 }

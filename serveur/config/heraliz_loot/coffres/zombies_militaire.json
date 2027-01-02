@@ -516,7 +516,18 @@
     6
    ],
    "poids": 4875,
-   "_pour_100": 0.4875
+   "_pour_100": 0.4875,
+   "si": "rust"
+  },
+  {
+   "item": "heraliz_composants:scotch_ii",
+   "nombre": [
+    1,
+    6
+   ],
+   "poids": 4875,
+   "_pour_100": 0.4875,
+   "si": "terrains"
   },
   {
    "item": "heraliz_composants:equerres_acier",
@@ -525,7 +536,18 @@
     6
    ],
    "poids": 1625,
-   "_pour_100": 0.1625
+   "_pour_100": 0.1625,
+   "si": "rust"
+  },
+  {
+   "item": "heraliz_composants:scotch_iii",
+   "nombre": [
+    1,
+    6
+   ],
+   "poids": 1625,
+   "_pour_100": 0.1625,
+   "si": "terrains"
   },
   {
    "item": "tacz:ammo",
