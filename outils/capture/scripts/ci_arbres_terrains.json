@@ -1,7 +1,7 @@
 {
  "_lisez_moi": [
   "Arbres et terrains de clan (02/01) : 13 arbres coupés, neuf d'entre eux là où un terrain est créé ensuite. Ils doivent repousser autour, jamais à moins de leur couronne + 5 blocs",
-  "de la clôture (lignes « arbres » du journal : distance à la base la plus proche), même après /recolte arbres retablir ; le terrain supprimé, la forêt d'origine revient (« foret » relevée deux fois)."
+  "de la clôture (lignes « arbres » du journal : distance à la base la plus proche), même après /recolte arbres retablir ; le terrain supprimé, ceux d'autour reviennent à leur place. Joué le 02/01 : 5 repoussés autour, à 8 puis 7 blocs de la clôture ; les 8 qui étaient sous le terrain créé sont perdus (ses travaux effacent leurs souches), ce qui n'arrive pas sur l'île : aucun arbre n'y est sur un terrain."
  ],
  "options": {
   "monde": "plat",
