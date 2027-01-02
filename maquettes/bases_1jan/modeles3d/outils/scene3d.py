@@ -1,0 +1,136 @@
+"""Met les fichiers fabriqués (bases.png, bases3d.bin, caravane.json) dans un décor du serveur, pour les images. Rien d'autre que ce que lira le jeu."""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vue3d import Maillage, image, Image  # noqa: E402,F401
+import formes3d as F  # noqa: E402
+
+ICI = Path(__file__).resolve().parents[1]
+_f = {}
+
+
+def fichiers(dos=ICI):
+    if dos not in _f:
+        _f[dos] = (np.asarray(Image.open(dos / "bases.png")), F.lire((dos / "bases3d.bin").read_bytes())[1], json.loads((dos / "caravane.json").read_text()))
+    return _f[dos]
+
+
+def tourne(q, t, centre=None):
+    """q quarts de tour autour de l'axe vertical, sur des coordonnées de modèle."""
+    for _ in range(q % 4):
+        t = np.stack([-t[..., 2], t[..., 1], t[..., 0]], -1)
+    return t
+
+
+def piece(m, nom, dec=(0, 0, 0), version=0, q=0, dos=ICI):
+    """Pose une pièce du fichier : dec = place de son repère dans le monde, q quarts de tour."""
+    a, P, _ = fichiers(dos)
+    t = m.image("bases", a)
+    for c, v in P[nom].items():
+        d = v[version]
+        n = len(d["p"])
+        if not n:
+            continue
+        cc = np.floor(tourne(q, np.array([[c[0] + .5, c[1] + .5, c[2] + .5]])) + np.array(dec)).astype(int)
+        for g in np.unique(d["genre"]):
+            k = d["genre"] == g
+            m.ajouter(tourne(q, d["p"][k]) + np.array(dec, float), d["uv"][k], d["vc"][k], t, np.repeat(cc, k.sum(), 0), 1 if g == 2 else 0, d["lum"][k], d["lumiere"][k], mip=g != 3)
+
+
+def caravane(m, dec, version=0, stores="ouvert", battants="ferme", porte="fermee", meubles=True, dos=ICI, seuls=None):
+    """stores, battants : un mot pour toutes, ou {fenêtre: mot}."""
+    J = fichiers(dos)[2]
+    piece(m, "corps", dec, version, dos=dos)
+    if version == 0:
+        piece(m, "porte_" + porte, dec, dos=dos)
+        for f in J["fenetres"]:
+            i = f["id"]
+            piece(m, "%s_store_%s" % (i, stores if isinstance(stores, str) else stores.get(i, "ouvert")), dec, dos=dos)
+            piece(m, "%s_battant_%s" % (i, battants if isinstance(battants, str) else battants.get(i, "ferme")), dec, dos=dos)
+    for k, q in J["collisions"]["cases"].items():
+        c = tuple(int(i) + d for i, d in zip(k.split(","), dec))
+        m.murs[m.i(c)] |= q[1]
+        m.lampes[m.i(c)] = max(m.lampes[m.i(c)], q[2])
+        if len(q) > 3:
+            m.absorbe[m.i(c)] = 5
+    if meubles:
+        M = "maquette_bases:"
+        nom = {"trousse": M + "trousse[facing=%s]", "rangement": M + "rangement_moyen[facing=%s]", "etagere": M + "etagere_moyenne[facing=%s]", "etabli": "heraliz_decors:etabli_outils[facing=%s,case=0]", "coeur": "crac:coeur_clan"}
+        b = {}
+        for p in J["places"]:
+            x, y, z = p["pos"]
+            l = p["taille"][0]
+            x += {"south": 0, "north": l - 1}[p["face"]]                 # première case : à gauche quand on regarde le meuble
+            n = nom[p["type"]]
+            n = M + "rangement_petit[facing=%s]" if p["id"] == "r1" else n
+            b[(x, y, z)] = n % p["face"] if "%s" in n else n
+        b[tuple(J["boitier"]["pos"])] = M + "boitier_peu[facing=%s]" % J["boitier"]["face"]
+        for a in J["alarmes"]:
+            b[tuple(a["pos"])] = M + "alarme[facing=%s]" % a["face"]
+        b[tuple(J["plan"]["pos"])] = M + "table_plan[facing=%s]" % J["plan"]["face"]
+        b[tuple(J["plan_interieur"]["pos"])] = M + "plan_mural[facing=%s]" % J["plan_interieur"]["face"]
+        m.blocs({tuple(i + d for i, d in zip(c, dec)): e for c, e in b.items() if seuls is None or c in seuls})
+
+
+def survivant(m, x, y, z, lacet=0, arme=False):
+    """Un joueur en blocs, 1,8 de haut, peint à 8 points par morceau comme une peau du jeu : sert d'échelle."""
+    g = np.random.default_rng(3)
+    import math
+
+    def toile(l, h, c, motif=None):
+        a = np.ones((h, l, 4), np.uint8) * 255
+        a[..., :3] = np.clip(np.array(c) * (1 + .10 * (g.random((h, l, 1)) - .5)), 0, 255)
+        if motif:
+            motif(a)
+        return a
+    PEAU, CHEV, VESTE, PANT, BOT, SAC = (196, 148, 112), (62, 42, 28), (86, 92, 56), (62, 66, 74), (48, 38, 30), (122, 84, 48)
+
+    def visage(a):
+        a[:2, :, :3] = CHEV
+        a[2, [0, 7], :3] = CHEV
+        a[4, [1, 6], :3], a[4, [2, 5], :3] = (236, 232, 222), (54, 78, 84)
+        a[5, 3:5, :3] = (176, 126, 94)
+        a[6:, :, :3] = (112, 84, 64)
+        a[6, 3:5, :3] = (140, 82, 70)
+
+    def torse(a):
+        a[:, 3:5, :3] = (60, 64, 40)
+        a[:2, 3:5, :3] = (150, 60, 44)
+        a[7, [1, 2, 5, 6], :3] = (66, 70, 44)
+        a[10, :, :3] = (54, 38, 26)
+        a[10, 3:5, :3] = (176, 160, 110)
+
+    def tete(a):
+        a[:4, :, :3] = CHEV
+    u = 1 / 16 * .9375
+    R = F.rot("y", -lacet)
+
+    def boite(c, l, h, p, coul, faces=None, axe=None, ang=0, bas=None):
+        """c : centre du bas, en points ; l largeur, h hauteur, p profondeur."""
+        faces = faces or {}
+        for f, (w, k) in {"s": (l, h), "n": (l, h), "e": (p, h), "o": (p, h), "h": (l, p), "b": (l, p)}.items():
+            def mot(a, f=f):
+                if bas is not None and f in "sneo":
+                    a[-3:, :, :3] = np.array(bas) * .97
+                if f in faces:
+                    faces[f](a)
+            X0, X1, Y0, Y1, Z0, Z1 = c[0] - l / 2, c[0] + l / 2, c[1], c[1] + h, c[2] - p / 2, c[2] + p / 2
+            q = {"s": ((X0, Y1, Z1), (X0, Y0, Z1), (X1, Y0, Z1), (X1, Y1, Z1)), "n": ((X1, Y1, Z0), (X1, Y0, Z0), (X0, Y0, Z0), (X0, Y1, Z0)), "e": ((X1, Y1, Z1), (X1, Y0, Z1), (X1, Y0, Z0), (X1, Y1, Z0)),
+                 "o": ((X0, Y1, Z0), (X0, Y0, Z0), (X0, Y0, Z1), (X0, Y1, Z1)), "h": ((X0, Y1, Z0), (X0, Y1, Z1), (X1, Y1, Z1), (X1, Y1, Z0)), "b": ((X0, Y0, Z1), (X0, Y0, Z0), (X1, Y0, Z0), (X1, Y0, Z1))}[f]
+            q = np.array(q, float)
+            if axe is not None:
+                q = (q - axe) @ F.rot("x", ang).T + axe
+            q = q @ R.T * u + np.array((x, y, z))
+            n = len(m.tex)
+            sh = {"h": 1, "b": .5, "s": .85, "n": .85, "e": .66, "o": .66}[f]
+            m.ajouter(q[None], np.array([[(0, 0), (0, 1), (1, 1), (1, 0)]], float), np.full((1, 4, 3), sh), m.image("perso%d" % n, toile(int(w), int(k), coul, mot)), [(math.floor(x), math.floor(y + 1), math.floor(z))])
+    boite((0, 24, 0), 8, 8, 8, PEAU, {"s": visage, "n": tete, "e": tete, "o": tete, "h": lambda a: a.__setitem__((..., slice(0, 3)), CHEV)})
+    boite((0, 12, 0), 8, 12, 4, VESTE, {"s": torse})
+    boite((0, 13, -4), 7, 9, 4, SAC)
+    for s in (-1, 1):
+        boite((s * 2, 0, 0), 3.99, 12, 4, PANT, bas=BOT, axe=np.array((0, 12, 0)), ang=s * 9)
+        boite((s * 6, 12, 0), 4, 12, 4, VESTE, bas=PEAU, axe=np.array((0, 22, 0)), ang=-s * 11)
