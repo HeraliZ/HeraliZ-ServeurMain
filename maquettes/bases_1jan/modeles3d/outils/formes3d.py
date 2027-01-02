@@ -17,6 +17,7 @@ class Face:
         self.p, self.uv, self.tex = np.array(p, float), np.array(uv, float), tex
         self.dedans, self.genre, self.lumiere, self.nue = dedans, genre, lumiere, nue      # dedans : se voit d'une pièce ; nue : ne fait d'ombre à personne
         self.vc, self.lum, self.case = np.ones((4, 3)), np.zeros((4, 2)), None
+        self.recul = .05                                                 # la lumière se mesure un peu en retrait des coins
 
     def normale(self):
         n = np.cross(self.p[2] - self.p[0], self.p[3] - self.p[1])
@@ -250,7 +251,7 @@ def eclairer(faces, occulteurs, lampes=(), sol=True, chaud=(1.0, .93, .80), rayo
         n, c = f.normale(), f.p.mean(0)
         for q in f.p:
             d = c - q
-            P.append(q + d * min(.5, .05 / max(np.linalg.norm(d), 1e-6)) + n * .004)
+            P.append(q + d * min(.5, f.recul / max(np.linalg.norm(d), 1e-6)) + n * .004)
             N.append(n)
     P, N = np.array(P), np.array(N)
     A, E1, E2 = triangles(occulteurs)
@@ -298,7 +299,7 @@ def ecrire(pieces, cote, lieux, tex="crac:block/bases"):
     """pieces : {nom: [faces de près, de loin, d'horizon]}, déjà découpées. Entiers gros-boutistes :
     magie, nom de la planche, nombre de pièces ; par pièce : nom, nombre de cases, puis par case x, y, z (octets signés) et le nombre de faces des trois versions ;
     nombre total de faces ; par face (64 octets) : genre (0 à 3 ; + 64 plein éclairage), normale (3 octets), puis par sommet x, y, z (1/2048 de bloc, repère de la case),
-    u, v (1/65535 de la planche), rouge, vert, bleu, ciel et lampes (un octet : quatre bits chacun). Deux octets de plus par sommet : ciel et lampes au 1/16 de niveau."""
+    u, v (1/65535 de la planche), rouge, vert, bleu (ombre comprise), puis la lumière écrite du sommet : ciel et lampes, un octet chacun, au 1/16 de niveau."""
     texte = lambda s: struct.pack(">H", len(s.encode())) + s.encode()  # noqa: E731
     tete, corps, total = [struct.pack(">I", MAGIE), texte(tex), struct.pack(">H", len(pieces))], [], 0
     for nom, v in pieces.items():

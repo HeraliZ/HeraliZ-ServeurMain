@@ -373,6 +373,9 @@ def fenetre(t, face, pos, l, piece):
             m.barre((l / 2 - .07, .12, -.01), (l / 2 + .07, .12, -.01), .03, .03, "galva", "gdhb", lv=.05)
             m.dedans = False
         m.nue = False
+    for f in m.f:
+        if f.tex.startswith("store"):                                    # ses coins sont cachés par le rideau : mesurer plus au milieu
+            f.recul = .35
     x, y, z = pos
     placer(m, 0, face, {"south": x, "north": L - x - l, "west": z, "east": P - z - l}[face], y)
     return m.f
