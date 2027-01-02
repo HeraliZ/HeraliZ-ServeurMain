@@ -145,8 +145,28 @@ final class Defs {
     }
 
     // ------------------------------------------------------------------ marchands
-    /** Un objet vendu : identifiant, données (« {ConsumableId:\"heralisz_heal:cms\"} »), prix à l'unité. */
-    record ArticleDef(String objet, String nbt, long prix) {
+    /**
+     * Un objet vendu : identifiant, données (« {ConsumableId:\"heralisz_heal:cms\"} »), prix à l'unité. {@code si} : ne vaut que
+     * si ce système tourne ({@link #permis}) ; vide : toujours.
+     */
+    record ArticleDef(String objet, String nbt, long prix, String si) {
+        ArticleDef(String objet, String nbt, long prix) {
+            this(objet, nbt, prix, "");
+        }
+    }
+
+    /**
+     * Clé « si » d'un article ou d'une règle de rachat (02/01) : « terrains » = seulement quand les bases des clans sont des
+     * terrains (réglage {@code systeme} de crac-bases.toml, lu au démarrage) ; sinon il n'existe pour personne, et le marchand
+     * est le même qu'avant. Une clé inconnue, ou CRac absent : jamais.
+     */
+    static boolean permis(String si) {
+        if (si.isEmpty()) return true;
+        try {
+            return si.equals("terrains") && (boolean) Class.forName("fr.heraliz.crac.terrains.Systeme").getMethod("terrains").invoke(null);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return false;
+        }
     }
 
     /**
@@ -154,10 +174,11 @@ final class Defs {
      * commence par « = » vise UN objet ({@code "=minecraft:diamond"} ; clé « objet » du fichier, règle ajoutée en jeu).
      * {@code selonEtatMin} (clé « selon_etat_min » du fichier, 02/11, choix du propriétaire pour les armes de Mila) : prix
      * x état de l'objet (usure d'une arme, durabilité), jamais moins de ce pourcentage du prix ; -1 (absente) : prix plein.
+     * {@code si} : comme {@link ArticleDef}.
      */
-    record Regle(String tag, Map<String, Long> prix, int selonEtatMin) {
+    record Regle(String tag, Map<String, Long> prix, int selonEtatMin, String si) {
         Regle(String tag, Map<String, Long> prix) {
-            this(tag, prix, -1);
+            this(tag, prix, -1, "");
         }
     }
 
@@ -176,6 +197,8 @@ final class Defs {
         boolean hdv;
         final List<ArticleDef> articles = new ArrayList<>();
         final List<Regle> regles = new ArrayList<>();
+        /** Articles et règles d'un système qui ne tourne pas ({@link #permis}) : gardés tels quels pour le fichier, jamais montrés. */
+        final List<JsonObject> articlesEnAttente = new ArrayList<>(), reglesEnAttente = new ArrayList<>();
         /** Ses échanges (tout marchand peut en avoir, en plus de ses ventes ou de son rachat). */
         final List<EchangeDef> echanges = new ArrayList<>();
         Texte bouton = Texte.VIDE;
@@ -200,20 +223,28 @@ final class Defs {
             for (JsonElement e : o.getAsJsonArray("articles")) {
                 if (!e.isJsonObject()) continue;
                 JsonObject a = e.getAsJsonObject();
-                m.articles.add(new ArticleDef(chaine(a, "objet", ""), chaine(a, "nbt", ""), Math.max(1, nombre(a.get("prix")))));
+                if (!permis(chaine(a, "si", ""))) {
+                    m.articlesEnAttente.add(a);
+                    continue;
+                }
+                m.articles.add(new ArticleDef(chaine(a, "objet", ""), chaine(a, "nbt", ""), Math.max(1, nombre(a.get("prix"))), chaine(a, "si", "")));
             }
         }
         if (o.has("rachat") && o.get("rachat").isJsonArray()) {
             for (JsonElement e : o.getAsJsonArray("rachat")) {
                 if (!e.isJsonObject()) continue;
                 JsonObject r = e.getAsJsonObject();
+                if (!permis(chaine(r, "si", ""))) {
+                    m.reglesEnAttente.add(r);
+                    continue;
+                }
                 Map<String, Long> prix = new LinkedHashMap<>();
                 if (r.has("prix") && r.get("prix").isJsonObject()) {
                     for (Map.Entry<String, JsonElement> p : r.getAsJsonObject("prix").entrySet()) prix.put(p.getKey().toLowerCase(Locale.ROOT), nombre(p.getValue()));
                 }
                 String objet = chaine(r, "objet", "");
                 int etat = r.has("selon_etat_min") ? (int) Math.max(0, Math.min(100, nombre(r.get("selon_etat_min")))) : -1;
-                m.regles.add(new Regle(objet.isEmpty() ? chaine(r, "tag", "") : "=" + objet, prix, etat));
+                m.regles.add(new Regle(objet.isEmpty() ? chaine(r, "tag", "") : "=" + objet, prix, etat, chaine(r, "si", "")));
             }
         }
         if (o.has("echanges") && o.get("echanges").isJsonArray()) {

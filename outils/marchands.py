@@ -88,7 +88,9 @@ MATERIAUX = [  # matériaux de construction du Bâtisseur (heraliz_composants), 
 # jamais vendus ni reçus par un échange chez un marchand des fichiers : l'outil refuse de les écrire. 16/11 : la hache-pioche
 # de survie (Légendaire) se trouve seulement dans le loot T6, T7 et les coffres des événements (choix du propriétaire :
 # pas de pay2win)
-JAMAIS_VENDUS = {"heraliz_recolte:hache_pioche"}
+JAMAIS_VENDUS = {"heraliz_recolte:hache_pioche",
+                 # 02/01 (terrains de clan) : décodeurs et fusibles se trouvent sur la carte
+                 *(f"crac:{o}" for o in ("decodeur_petit", "decodeur_moyen", "decodeur_gros", "fusible_petit", "fusible_moyen", "fusible_gros", "fusible_rare"))}
 # 16/11 (HeraliZ Récolte, maquettes/recolte/PROPOSITION.md §2, choix du propriétaire) : le Contremaître du spawn échange
 # les matières brutes récoltées sur la carte (arbres à abattre, gisements de pierre, de métal et de titane) contre les
 # matériaux des bases de CRac, ceux que vend le Bâtisseur (MATERIAUX). Troc seulement : ni hérals, ni rachat. Cher exprès.
@@ -250,7 +252,14 @@ def armes_passeur(bavard=False):
 # 3 200 hérals). Compté sur une dizaine de gisements de métal (6 minerais) et trois de titane (3,5) par heure, trajets compris :
 # 10 lingots de métal (6 minerais) et 3 à 4 de titane (3 minerais), soit 2 500 à 2 700 hérals. Recettes : « fonderie » de
 # serveur/config/crac/terrains_prix.json. Les minerais bruts ne se vendent toujours pas.
+# « si » : « terrains » (HeraliZ Quêtes 1.24.12) : cet article ou cette règle n'existe que si les bases des clans sont des terrains
+# (systeme = "TERRAINS" de crac-bases.toml) ; sur "RUST", les marchands sont exactement ceux d'avant.
 RACHAT_LINGOTS = [("crac:lingot_metal", {"peu_commun": 180}), ("crac:lingot_titane", {"rare": 220})]
+# 02/01 (terrains de clan) : le passe-partout du raid, chez le Passeur ; même prix que « passe_partout » de terrains_prix.json.
+# Les décodeurs et les fusibles ne se vendent jamais : ils se trouvent sur la carte (controle_jamais_vendus).
+PASSE_PARTOUT = [{"objet": "crac:passe_partout",
+                  "prix": json.loads((RACINE / "serveur/config/crac/terrains_prix.json").read_text(encoding="utf-8"))["articles"]["passe_partout"]["prix"],
+                  "si": "terrains"}]
 
 MARCHANDS = {
     "mila": {"type": "rachat", "rachat": [{"tag": "heraliz_composants:vente", "prix": RACHAT_VALEUR},
@@ -261,12 +270,12 @@ MARCHANDS = {
                                           {"tag": "heraliz_quetes:rachat_sacs", "prix": RACHAT_SACS},
                                           {"objet": "heralisz_tactical:throwable", "prix": RACHAT_GRENADES},
                                           {"objet": "tacz:attachment", "prix": RACHAT_ACCESSOIRES}]
-             + [{"objet": o, "prix": p} for o, p in RACHAT_LINGOTS]},
+             + [{"objet": o, "prix": p, "si": "terrains"} for o, p in RACHAT_LINGOTS]},
     "jacqueline": {"type": "achat", "articles": soins()},
     "doyen": {"type": "achat", "articles": nourriture()},
     "jack": {"type": "achat", "articles": accessoires()},
     "batisseur": {"type": "achat", "articles": [{"objet": o, "prix": p} for o, p in MATERIAUX]},
-    "passeur": {"type": "achat", "articles": armes_passeur()},
+    "passeur": {"type": "achat", "articles": armes_passeur() + PASSE_PARTOUT},
     "contremaitre": {"type": "troc", "echanges": [{"donne": {"objet": d, "nombre": nd}, "recoit": {"objet": r, "nombre": nr}}
                                                  for d, nd, r, nr in CONTREMAITRE]},
 }

@@ -126,7 +126,7 @@ final class EditionMarchands {
         JsonObject o = new JsonObject();
         o.addProperty("type", m.hdv ? "hdv" : m.recyclage ? "recyclage" : m.troc ? "troc" : m.rachat ? "rachat" : "achat");
         // les deux listes sont gardées quand elles ne sont pas vides : changer le rôle d'un marchand créé ne perd rien
-        if (m.rachat || !m.regles.isEmpty()) {
+        if (m.rachat || !m.regles.isEmpty() || !m.reglesEnAttente.isEmpty()) {
             JsonArray l = new JsonArray();
             for (Defs.Regle r : m.regles) {
                 JsonObject j = new JsonObject();
@@ -136,19 +136,23 @@ final class EditionMarchands {
                 r.prix().forEach(prix::addProperty);
                 j.add("prix", prix);
                 if (r.selonEtatMin() >= 0) j.addProperty("selon_etat_min", r.selonEtatMin());
+                if (!r.si().isEmpty()) j.addProperty("si", r.si());
                 l.add(j);
             }
+            m.reglesEnAttente.forEach(l::add);
             o.add("rachat", l);
         }
-        if ((!m.rachat && !m.troc) || !m.articles.isEmpty()) {
+        if ((!m.rachat && !m.troc) || !m.articles.isEmpty() || !m.articlesEnAttente.isEmpty()) {
             JsonArray l = new JsonArray();
             for (Defs.ArticleDef a : m.articles) {
                 JsonObject j = new JsonObject();
                 j.addProperty("objet", a.objet());
                 if (!a.nbt().isEmpty()) j.addProperty("nbt", a.nbt());
                 j.addProperty("prix", a.prix());
+                if (!a.si().isEmpty()) j.addProperty("si", a.si());
                 l.add(j);
             }
+            m.articlesEnAttente.forEach(l::add);
             o.add("articles", l);
         }
         if (!m.echanges.isEmpty()) {
@@ -240,7 +244,7 @@ final class EditionMarchands {
             case Reseau.Modif.PRIX -> {
                 if (m.rachat || r.index() < 0 || r.index() >= l.size() || r.prix() < 1) break;
                 Defs.ArticleDef a = l.get(r.index());
-                l.set(r.index(), new Defs.ArticleDef(a.objet(), a.nbt(), r.prix()));
+                l.set(r.index(), new Defs.ArticleDef(a.objet(), a.nbt(), r.prix(), a.si()));
                 quoi = a.objet() + " : " + a.prix() + " -> " + r.prix();
             }
             case Reseau.Modif.RETIRER -> {
@@ -283,7 +287,7 @@ final class EditionMarchands {
                 Map<String, Long> prix = new LinkedHashMap<>(g.prix());
                 prix.remove("unique");
                 prix.put(RARETES.get(r.rarete()), r.prix());
-                m.regles.set(r.index(), new Defs.Regle(g.tag(), prix, g.selonEtatMin()));
+                m.regles.set(r.index(), new Defs.Regle(g.tag(), prix, g.selonEtatMin(), g.si()));
                 quoi = g.tag() + " " + RARETES.get(r.rarete()) + " -> " + r.prix();
             }
             case Reseau.Modif.AJOUTER_REGLE -> {

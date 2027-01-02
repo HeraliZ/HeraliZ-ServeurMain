@@ -231,6 +231,11 @@
         "objet": "tacz:ammo",
         "nbt": "{AmmoId:\"tacz:338\"}",
         "prix": 60
+      },
+      {
+        "objet": "crac:passe_partout",
+        "prix": 2750,
+        "si": "terrains"
       }
     ]
   }

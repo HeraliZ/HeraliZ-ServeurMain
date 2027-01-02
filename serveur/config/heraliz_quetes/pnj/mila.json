@@ -149,13 +149,15 @@
         "objet": "crac:lingot_metal",
         "prix": {
           "peu_commun": 180
-        }
+        },
+        "si": "terrains"
       },
       {
         "objet": "crac:lingot_titane",
         "prix": {
           "rare": 220
-        }
+        },
+        "si": "terrains"
       }
     ]
   }
