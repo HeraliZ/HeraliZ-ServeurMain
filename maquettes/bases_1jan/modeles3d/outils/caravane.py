@@ -2,13 +2,18 @@
 
 Repère du modèle : dedans x 0 à 9, z 0 à 4, plancher à y 1, plafond à y 3,5 ; la façade (porte) regarde le sud. Les parois sont sur les bords des cases."""
 import math
+import sys
 
-from formes3d import DECOUPE, FIL, PLEIN, VERRE, Modele, rot
+import batiment as B
+from formes3d import DECOUPE, PLEIN, VERRE, Modele, rot
 
-L, P, SOL, PLAF, E = 9, 4, 1.0, 3.5, .05                             # E : épaisseur de la tôle devant la paroi (le fond du boîtier est à 0,075)
+NOM, FICHE, PREFIXE, HAUT, QUARTS = "maison_1", "caravane.json", "", 3, 0
+L, P, SOL, PLAF, E = 9, 4, 1, 3.5, .05                             # E : épaisseur de la tôle devant la paroi (le fond du boîtier est à 0,075)
 # id, case (en bas à gauche vue de dehors, côté intérieur), face, largeur
 FENETRES = (("f1", (6, 2, 3), "south", 2), ("f2", (5, 2, 0), "north", 2), ("f3", (0, 2, 1), "west", 2), ("f4", (8, 2, 1), "east", 2))
 PORTE = (4, 1, 3)
+PORTES = (("porte", PORTE, "south", 1, 2),)
+ORIGINE = (11, 1, 11)                                                    # coin dans le terrain de 31 x 31
 LAMPES = ((1.5, 3.42, 2.0), (4.5, 3.42, 2.0), (7.5, 3.42, 2.0))
 PLACES = (("s1", "trousse", (0, 1, 3), "north", (1, 1)), ("t1", "etabli", (1, 1, 3), "north", (2, 1)), ("r1", "rangement", (1, 1, 0), "south", (1, 1)),
           ("r2", "rangement", (2, 1, 0), "south", (1, 1)), ("e1", "etagere", (3, 1, 0), "south", (2, 1)), ("c1", "coeur", (8, 1, 0), "south", (1, 1)))
@@ -16,78 +21,53 @@ BOITIER, ALARMES = ((3, 1, 4), "south"), (((4, 3, 4), "south"), ((-1, 3, 0), "we
 PLAN, PLAN_INT = ((6, 0, 5), "south"), ((3, 2, 3), "north")
 REAPPARITION = (2, 1, 2)
 
-# meubles : cases prises par chaque place (largeur, hauteur)
-PRIS = {"trousse": 1, "etabli": 2, "rangement": 2, "etagere": 2, "coeur": 2}
+CLOISONS, COUPES, EPAIS = (), {}, ("west", "east")                      # EPAIS : côtés où la tôle est à 0,30 de la paroi
 
 
-def _trous(face):
-    """Ouvertures d'une paroi : (début, bas, fin, haut) le long de la paroi vue de dehors, de gauche à droite."""
-    o = []
-    for _, (x, y, z), f, l in FENETRES:
-        if f == face:
-            a = {"south": x, "north": L - x - l, "west": z, "east": P - z - l}[f]
-            o.append((a, y, a + l, y + 1))
-    if face == "south":
-        o.append((PORTE[0], SOL, PORTE[0] + 1, SOL + 2))
-    return o
+ICI = sys.modules[__name__]
+
+
+def _anneau(e, s, rx):
+    """Contour de la caisse à une hauteur : bouts à e de la paroi, flancs à s ; trois points par angle. Départ : bout ouest, angle nord."""
+    rz, k = .42, 1 - .707
+    c = [(-e, -s + rz), (-e + rx * k, -s + rz * k), (-e + rx, -s)]
+    d = [(x, P - z) for x, z in c]
+    est = lambda l: [(L - x, z) for x, z in l]  # noqa: E731
+    return c + est(c[::-1]) + est(d) + d[::-1]
 
 
 def coque(m):
-    """La tôle : flancs, bouts, arrondis, toit, angles."""
-    yb, yh, yt = .75, 3.35, 3.88
-    H = yh - yb
-    tr = lambda face, dec: [(a + dec, yh - d, c + dec, yh - b) for a, b, c, d in _trous(face)]  # noqa: E731
-    # flancs (vus de dehors, de gauche à droite)
-    m.nappe((-.05, yh, P + E), (-.05, yb, P + E), (L + .05, yb, P + E), (L + .05, yh, P + E), "flanc_a", 1.95, 0, nx=9, ny=3, trous=tr("south", .05), cy=(.55, 1.53))
-    m.nappe((L + .05, yh, -E), (L + .05, yb, -E), (-.05, yb, -E), (-.05, yh, -E), "flanc_b", 1.95, 0, nx=9, ny=3, trous=tr("north", .05), cy=(.55, 1.53))
-    m.nappe((-.30, yh, .15), (-.30, yb, .15), (-.30, yb, 3.85), (-.30, yh, 3.85), "bout", .15, 0, nx=4, ny=3, trous=tr("west", -.15), cy=(.55, 1.53))
-    m.nappe((L + .30, yh, 3.85), (L + .30, yb, 3.85), (L + .30, yb, .15), (L + .30, yh, .15), "bout", .15, 0, nx=4, ny=3, trous=tr("east", -.15), cy=(.55, 1.53))
-    # pans coupés des quatre angles
-    for a, b, u in (((-.30, 3.85), (-.05, P + E), 1.62), ((L + .05, P + E), (L + .30, 3.85), 0), ((L + .30, .15), (L + .05, -E), 1.62), ((-.05, -E), (-.30, .15), 0)):
-        m.nappe((a[0], yh, a[1]), (a[0], yb, a[1]), (b[0], yb, b[1]), (b[0], yh, b[1]), "bout", u, 0, ny=3, cy=(1.53,))
-    # arrondi du toit : deux bandes qui tournent autour de la caisse, puis deux pentes douces
-    T0 = [(-.30, .15), (-.05, -E), (L + .05, -E), (L + .30, .15), (L + .30, 3.85), (L + .05, P + E), (-.05, P + E), (-.30, 3.85)]
-    T1 = [(-.18, .20), (.02, .01), (L - .02, .01), (L + .18, .20), (L + .18, 3.80), (L - .02, 3.99), (.02, 3.99), (-.18, 3.80)]
-    T2 = [(.20, .52), (.40, .36), (L - .40, .36), (L - .20, .52), (L - .20, 3.48), (L - .40, 3.64), (.40, 3.64), (.20, 3.48)]
-    ym, yf = 3.64, 4.0
-    for A, ya, Bb, yb2, v in ((T1, ym, T0, yh, .25), (T2, yt, T1, ym, 0)):
-        for i in range(8):
-            a, b = Bb[i], Bb[(i + 1) % 8]
-            c, d = A[i], A[(i + 1) % 8]
-            n = {1: 6, 5: 6, 3: 4, 7: 4}.get(i, 1)
-            m.nappe((d[0], ya, d[1]), (b[0], yb2, b[1]), (a[0], yb2, a[1]), (c[0], ya, c[1]), "rive", .4 * i, v, lu=None if n > 1 else .3, lv=.25, nx=n)
-    m.nappe((.40, yf, 2), (.40, yt, 3.64), (L - .40, yt, 3.64), (L - .40, yf, 2), "toit", .25, .05, nx=6)
-    m.nappe((L - .40, yf, 2), (L - .40, yt, .36), (.40, yt, .36), (.40, yf, 2), "toit", .25, .05, nx=6, miroir=True)
+    """La tôle : flancs droits, bouts bombés aux angles arrondis, toit."""
+    yb, yh = .75, 3.35
+    R = ((3.92, -.44, -.40, .30), (3.66, .04, -.02, .24), (yh, .23, E, .27), (3.08, .30, E, .34), (1.70, .30, E, .34), (yb, .10, E, .14))           # du haut vers le bas
+    tr = lambda face, dec: B.trous(ICI, face, dec, yh)  # noqa: E731
+    m.nappe((.04, yh, P + E), (.04, yb, P + E), (L - .04, yb, P + E), (L - .04, yh, P + E), "flanc_a", 2, 0, nx=9, ny=3, trous=tr("south", -.04), cy=(.55, 1.53))
+    m.nappe((L - .04, yh, -E), (L - .04, yb, -E), (.04, yb, -E), (.04, yh, -E), "flanc_a", .9, 0, nx=9, ny=3, trous=tr("north", -.04), cy=(.55, 1.53))
+    for (ya, *e), (y2, *e2) in zip(R[:-1], R[1:]):
+        A, Bb = _anneau(*e), _anneau(*e2)
+        for i in range(12):
+            a, b, c, d = Bb[i], Bb[(i + 1) % 12], A[i], A[(i + 1) % 12]
+            q = ((d[0], ya, d[1]), (b[0], y2, b[1]), (a[0], y2, a[1]), (c[0], ya, c[1]))
+            n = 6 if i in (2, 8) else 4 if i in (5, 11) else 1
+            if ya > yh:
+                v = .25 if ya < 3.7 else 0
+                m.nappe(*q, "rive", .4 * i, v, lu=None if n > 1 else .2, lv=.25, nx=n)
+            elif i not in (2, 8):
+                mil = ya == 3.08 and i in (5, 11)
+                u = .42 if n > 1 else (0, .21, 0, 1.58, 1.79)[i % 3 + (2 if i % 6 > 2 else 0)]
+                z = (d[1] if i == 11 else P - d[1]) if mil else 0                      # début du bout, vu de dehors
+                m.nappe(*q, "bout", u, yh - ya, lu=.2 if n == 1 else None, lv=ya - y2, nx=n, trous=[(t0 - z, h0 - (yh - ya), t1 - z, h1 - (yh - ya)) for t0, h0, t1, h1 in tr("west" if i == 11 else "east", 0)] if mil else ())
+    yt, yf, T = R[0][0], 4.02, _anneau(*R[0][1:])
+    x0, x1, z0, z1 = T[2][0], T[3][0], T[2][1], T[9][1]
+    m.nappe((x0, yf, 2), (x0, yt, z1), (x1, yt, z1), (x1, yf, 2), "toit", .25, .05, nx=6)
+    m.nappe((x1, yf, 2), (x1, yt, z0), (x0, yt, z0), (x0, yf, 2), "toit", .25, .05, nx=6, miroir=True)
     for s in (0, 1):
-        for q in ([(.40, yf, 2), (.20, yt, 2), (.20, yt, 3.48), (.40, yt, 3.64)], [(.40, yf, 2), (.40, yt, .36), (.20, yt, .52), (.20, yt, 2)]):
-            q = [(L - x, y, P - z) for x, y, z in q] if s else q
+        f = (x0, 2)
+        for l in ((f, T[2], T[1], T[0]), (f, T[0], T[11], T[11]), (f, T[11], T[10], T[9])):
+            q = [(x, yf if (x, z) == f else yt, z) for x, z in l]
+            q = [(L - x, y, z) for x, y, z in q][::-1] if s else q
             m.face(q, [((L - x if s else x) * .8 + .1, z * .4) for x, y, z in q], "toit")
-    m.nappe((-.30, yb, P), (-.30, yb, 0), (L + .30, yb, 0), (L + .30, yb, P), "dessous", nx=5, ny=2)
-
-
-def cadre_dehors(m, face, a, b, c, d, prof):
-    """Encadrement d'aluminium d'une ouverture, et son épaisseur ; prof : de la paroi de dedans à la tôle."""
-    s, h = .07, .03
-    n0 = len(m.f)
-    z = prof + h
-    # repère : x le long de la paroi, z vers dehors ; posé ensuite
-    for x0, x1, y0, y1, cote in ((a - s, c + s, d, d + s, "h"), (a - s, c + s, b - s, b, "b"), (a - s, a, b, d, "v"), (c, c + s, b, d, "v")):
-        if cote == "v":
-            m.nappe((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), "alu", 0, .0, lv=.1)
-        else:
-            m.nappe((x0, y1, z), (x0, y0, z), (x1, y0, z), (x1, y1, z), "alu", 0, .0, lv=.1)
-    for p, q in (((a - s, b - s), (a - s, d + s)), ((c + s, d + s), (c + s, b - s)), ((a - s, d + s), (c + s, d + s))):
-        m.nappe((p[0], p[1], prof - .02), (p[0], p[1], z), (q[0], q[1], z), (q[0], q[1], prof - .02), "alu", .3, .05, lv=.05)
-    # épaisseur de la paroi
-    for p, q in (((a, d), (a, b)), ((c, b), (c, d)), ((c, d), (a, d)), ((a, b), (c, b))):
-        m.nappe((p[0], p[1], 0), (p[0], p[1], z), (q[0], q[1], z), (q[0], q[1], 0), "alu", .5, 0, lv=.12)
-    placer(m, n0, face)
-
-
-def placer(m, n0, face, x0=0.0, y0=0.0):
-    """Passe du repère « paroi vue de dehors » (x de gauche à droite, z vers dehors) au modèle."""
-    q = {"south": (0, (x0, y0, P)), "north": (180, (L - x0, y0, 0)), "east": (90, (L, y0, P - x0)), "west": (-90, (0, y0, x0))}[face]
-    m.bouger(n0, rot("y", q[0]), q[1])
+    m.nappe((-.10, yb, P), (-.10, yb, 0), (L + .10, yb, 0), (L + .10, yb, P), "dessous", nx=5, ny=2)
 
 
 def chassis(m):
@@ -108,7 +88,7 @@ def chassis(m):
     for a, b, z, f, u in ((-.22, 1.15, 4.06, 1, 0), (1.75, 3.35, 4.07, 1, .4), (6.0, 7.8, 4.06, 1, .2), (8.5, 9.22, 4.06, 1, .9), (-.22, 2.5, -.06, -1, .1), (3.0, 5.0, -.06, -1, .6), (6.1, 9.22, -.06, -1, 0)):
         q = ((a, .78, z), (a, 0, z), (b, 0, z), (b, .78, z))
         m.nappe(*(q if f > 0 else (q[3], q[2], q[1], q[0])), "jupe", u, 0, lv=.75, nx=2, dos=False)
-    for x, f in ((-.22, -1), (L + .22, 1)):
+    for x, f in ((-.15, -1), (L + .15, 1)):
         q = ((x, .78, 4.06), (x, 0, 4.06), (x, 0, -.06), (x, .78, -.06))
         m.nappe(*(q if f > 0 else (q[3], q[2], q[1], q[0])), "jupe", .3, 0, lv=.75, nx=2)
     # timon en V, béquille, attache
@@ -193,27 +173,25 @@ def plaques(m):
         m.nappe((-l / 2, h / 2, 0), (-l / 2, -h / 2, 0), (l / 2, -h / 2, 0), (l / 2, h / 2, 0), tex, u, v, lu, lv)
         m.genre, m.nue = PLEIN, False
         m.bouger(n0, rot("z", a), (x, y, prof + r))
-        placer(m, n0, face)
+        B.placer(m, n0, face)
     coller("south", 1.25, 2.62, 1.0, .75, "contreplaque", -3)
     coller("south", 2.35, 1.22, .9, .62, "rustine", 2, lu=1, lv=.75)
     coller("south", 7.55, 1.30, .62, .5, "rustine", -5, u=.2, v=.1)
     coller("south", 5.45, 2.55, .5, .5, "impacts", 20, genre=DECOUPE)
     coller("north", 1.6, 2.5, 1.0, .75, "rustine", 2)
     coller("north", 6.6, 1.35, 1.0, .7, "contreplaque", 4)
-    coller("west", 3.3, 1.35, .7, .55, "rustine", 3, prof=.30, u=.1)
-    coller("east", 1.0, 1.4, .8, .6, "contreplaque", -2, prof=.30, lu=1, lv=.75)
-    coller("east", 3.35, 2.6, .5, .5, "impacts", 70, prof=.30, genre=DECOUPE)
+    coller("east", 2.2, 1.84, 1.1, .17, "planche", 3, prof=.30)
+    coller("west", 1.6, 1.84, .9, .17, "planche", -4, prof=.30, u=.4)
     # feux, plaque de contrôle, lampe du seuil
     n0 = len(m.f)
     m.boite((5.20, 2.72, E), (5.42, 2.94, E + .12), "galva", "eoh", lv=.1)
     m.lumiere = True
     m.nappe((5.20, 2.94, E + .12), (5.20, 2.72, E + .12), (5.42, 2.72, E + .12), (5.42, 2.94, E + .12), "lampe", .1, .1, .3, .3)
     m.lumiere = False
-    placer(m, n0, "south")
+    B.placer(m, n0, "south")
     m.genre, m.nue = DECOUPE, True
-    for x0, x1, z, u in ((-.1, 1.2, 4.16, 0), (1.9, 3.1, 4.20, .4), (6.2, 7.7, 4.16, .1), (0, 2.6, -.18, .2), (3.0, 4.9, -.16, .5), (6.3, 9.0, -.18, 0)):
+    for x0, x1, z, u in ((-.1, 1.2, 4.16, 0), (6.2, 7.7, 4.16, .1), (3.0, 4.9, -.16, .5)):
         m.nappe((x0, .42, z), (x0, 0, z), (x1, 0, z), (x1, .42, z), "herbe", u, .08, lv=.42, dos=True)
-    m.nappe((-.32, .42, .2), (-.32, 0, .2), (-.32, 0, 1.4), (-.32, .42, 1.4), "herbe", .3, .08, lv=.42, dos=True)
     m.genre, m.nue = PLEIN, False
 
 
@@ -221,32 +199,15 @@ def dedans(m):
     """La pièce : murs, sol, plafond, cuisine, lit, petites affaires."""
     m.dedans = True
     H = PLAF - SOL
-    tr = lambda face: [({"south": L, "north": L, "west": P, "east": P}[face] - c, PLAF - d, {"south": L, "north": L, "west": P, "east": P}[face] - a, PLAF - b) for a, b, c, d in _trous(face)]  # noqa: E731
+    tr = lambda face: B.trous_dedans(ICI, face, PLAF)  # noqa: E731
     m.nappe((0, PLAF, 0), (0, SOL, 0), (L, SOL, 0), (L, PLAF, 0), "mur", 0, 0, nx=9, ny=3, trous=tr("north"))
     m.nappe((L, PLAF, P), (L, SOL, P), (0, SOL, P), (0, PLAF, P), "mur", 1, 0, nx=9, ny=3, trous=tr("south"))
     m.nappe((0, PLAF, P), (0, SOL, P), (0, SOL, 0), (0, PLAF, 0), "mur", 0, 0, nx=4, ny=3, trous=tr("west"))
     m.nappe((L, PLAF, 0), (L, SOL, 0), (L, SOL, P), (L, PLAF, P), "mur", 0, 0, nx=4, ny=3, trous=tr("east"))
-    m.nappe((0, SOL, 0), (0, SOL, P), (L, SOL, P), (L, SOL, 0), "sol", 0, 0, nx=9, ny=4)
+    m.nappe((0, SOL, 0), (0, SOL, P), (L, SOL, P), (L, SOL, 0), "lino", 0, 0, nx=9, ny=4)
     m.nappe((0, PLAF, P), (0, PLAF, 0), (L, PLAF, 0), (L, PLAF, P), "plafond", 0, 0, nx=9, ny=4)
-    # encadrements de bois, appuis, rideaux
-    for _, (x, y, z), face, l in FENETRES:
-        n0 = len(m.f)
-        a, b, c, d, s, e = 0, 0, l, 1, .08, -.03
-        for p in ((a - s, d, c + s, d + s), (a - s, b - s, c + s, b)):
-            m.nappe((p[2], p[3], e), (p[2], p[1], e), (p[0], p[1], e), (p[0], p[3], e), "bois_trim", 0, 0, lv=.125)
-        for x0, x1 in ((a - s, a), (c, c + s)):
-            m.nappe((x0, b, e), (x0, d, e), (x1, d, e), (x1, b, e), "bois_trim", 0, 0, lv=.125)
-        m.nappe((c + s, b, -.13), (c + s, b - .03, -.13), (a - s, b - .03, -.13), (a - s, b, -.13), "bois_trim", 0, 0, lv=.06)
-        m.nappe((c + s, b, 0), (c + s, b, -.13), (a - s, b, -.13), (a - s, b, 0), "bois_trim", 0, 0, lv=.125)
-        m.barre((a - .28, d + .14, -.13), (c + .28, d + .14, -.13), .025, .025, "bois_trim", "gdb", lv=.06)
-        m.genre = DECOUPE
-        for x0, x1, k in ((a - .26, a + .07, 0), (c - .07, c + .26, .17)):
-            ps = [x0, (x0 + x1) / 2, x1]
-            for i in range(2):
-                za, zb = (-.10, -.17) if i % 2 == 0 else (-.17, -.10)
-                m.nappe((ps[i + 1], d + .15, zb), (ps[i + 1], b - .10, zb), (ps[i], b - .10, za), (ps[i], d + .15, za), "rideau", k + i * .16, 0, lu=.16, lv=1.25, dos=True)
-        m.genre = PLEIN
-        placer(m, n0, face, {"south": x, "north": L - x - l, "west": z, "east": P - z - l}[face], y)
+    for _, pos, face, l in FENETRES:
+        B.cadre_dedans(m, face, pos, l, (L, P))
     # cuisine sous la fenêtre du nord
     yc = SOL + .90
     m.nappe((5, yc - .04, .62), (5, SOL, .62), (7, SOL, .62), (7, yc - .04, .62), "cuisine", 0, 0, lv=.9, nx=2)
@@ -288,6 +249,9 @@ def dedans(m):
     m.genre, m.nue = DECOUPE, True
     m.nappe((3.5, 3.28, .012), (3.5, 2.53, .012), (4.5, 2.53, .012), (4.5, 3.28, .012), "papiers")
     m.nappe((5.92, 2.95, 3.95), (5.92, 1.85, 3.95), (5.17, 1.85, 3.95), (5.17, 2.95, 3.95), "veste")
+    m.nappe((7.95, 3.36, .02), (7.95, 2.61, .02), (8.70, 2.61, .02), (8.70, 3.36, .02), "linge")
+    for x0, z0, u in ((1.25, 1.25, 0), (6.9, 2.6, 1), (4.9, 2.75, 0)):   # ce qui traîne
+        m.nappe((x0, SOL + .010, z0), (x0, SOL + .010, z0 + .95), (x0 + .95, SOL + .010, z0 + .95), (x0 + .95, SOL + .010, z0), "desordre", u, 0, 1, 1)
     m.genre = PLEIN
     m.nappe((3.1, SOL + .012, 1.45), (3.1, SOL + .012, 2.55), (6.4, SOL + .012, 2.55), (6.4, SOL + .012, 1.45), "tapis", 0, 0, 3, 1, nx=3)
     m.nue = False
@@ -299,6 +263,8 @@ def dedans(m):
     m.boite((8.42, yt, 3.55), (8.92, yt + .27, 3.78), "sombre", "eoh", sur={"h": ("plan_travail", 0, .02, .1, .1)})
     m.nappe((8.92, yt + .27, 3.55), (8.92, yt, 3.55), (8.42, yt, 3.55), (8.42, yt + .27, 3.55), "radio")
     m.tube((8.28, yt, 3.3), (8.28, yt + .09, 3.3), .038, 6, "email", lu=.3, lv=.3, dessus=("sombre", 0, 0, .07))
+    m.boite((8.26, SOL, 3.28), (8.78, SOL + .46, 3.80), "caisse", "ohn", lu=1, lv=1)
+    m.boite((.10, SOL, 2.10), (.78, SOL + .26, 2.50), "sac", "seh", lu=.5, lv=.5)
     # plafonniers
     for x, y, z in LAMPES:
         m.boite((x - .25, PLAF - .07, z - .25), (x + .25, PLAF, z + .25), "bois_trim", "onse", lv=.07)
@@ -319,65 +285,19 @@ def porte(t, ouverte):
     m.nappe((x1, y1, z0), (x1, y0, z0), (x0, y0, z0), (x0, y1, z0), "porte_dedans", 0, 0, **a)
     m.dedans = False
     for p, q in (((x0, y1), (x0, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1))):
-        m.nappe((p[0], p[1], z0)[:], (p[0], p[1], z1), (q[0], q[1], z1), (q[0], q[1], z0), "alu", 0, 0, lv=.1)
+        m.nappe((q[0], q[1], z0), (q[0], q[1], z1), (p[0], p[1], z1), (p[0], p[1], z0), "alu", 0, 0, lv=.1)
     m.genre = VERRE
     h = ((.25, 1.78), (.25, 1.18), (.75, 1.18), (.75, 1.78))
     m.nappe(*((x, y, z1) for x, y in h), "verre", .3, .1, .9, .8)
+    m.genre = PLEIN                                                      # un rideau derrière le hublot : porte fermée, rien ne se voit de dehors
+    m.nappe(*((x, y, z1 - .02) for x, y in ((.21, 1.82), (.21, 1.14), (.79, 1.14), (.79, 1.82))), "store_dos", .3, .0, lu=.5, lv=.6)
     m.dedans = not ouverte
-    m.nappe(*((x, y, z0) for x, y in h[::-1]), "verre", .3, .1, .9, .8)
-    m.dedans, m.genre = False, PLEIN
+    m.nappe(*((x, y, z0) for x, y in h[::-1]), "store", .3, .0, lu=.5, lv=.6)
+    m.dedans = False
     m.barre((.10, .90, z1 + .05), (.10, 1.06, z1 + .05), .03, .03, "galva", "gdhb", haut=(0, 0, 1), lv=.05)
     if ouverte:
         m.bouger(0, rot("y", 98), pivot=(1, 0, .09))
-    placer(m, 0, "south", PORTE[0], SOL)
-    return m.f
-
-
-def fenetre(t, face, pos, l, piece):
-    """Une des quatre pièces d'une fenêtre : store_ferme, store_ouvert, battant_ferme, battant_ouvert. Mêmes formes pour toutes, posées sur chaque paroi."""
-    m = Modele(t)
-    if piece.startswith("store"):
-        m.dedans = True
-        y = .02 if piece == "store_ferme" else .80
-        m.barre((l + .08, .965, -.055), (-.08, .965, -.055), .085, .085, "store", "gdhb", v=.05, lv=.09, lu=2)
-        m.nappe((l + .08, .95, -.045), (l + .08, y, -.045), (-.08, y, -.045), (-.08, .95, -.045), "store", 0, y, lu=2, lv=.93 - y)
-        m.nappe((-.08, .95, -.035), (-.08, y, -.035), (l + .08, y, -.035), (l + .08, .95, -.035), "store_dos", 0, y, lu=2, lv=.93 - y)
-        m.barre((l + .08, y, -.045), (-.08, y, -.045), .035, .035, "bois_trim", "gdb", lv=.05, lu=2)
-        if y < .1:                                                       # glissières : pas un jour sur les côtés
-            m.nappe((0, 1, 0), (0, 0, 0), (0, 0, -.036), (0, 1, -.036), "bois_trim", lv=.125)
-            m.nappe((l, 1, -.036), (l, 0, -.036), (l, 0, 0), (l, 1, 0), "bois_trim", lv=.125)
-        m.barre((l / 2, y, -.055), (l / 2, y - .10 if y > .1 else y + .10, -.07), .012, .012, "sombre", "gdh", haut=(1, 0, 0), lv=.05)
-    else:
-        ouvert = piece.endswith("ouvert")
-        c, z = .05, .02
-        m.nue = True
-        for s, zz in ((1, z + .03), (-1, z)):
-            m.dedans = s < 0 and not ouvert
-            for a in (((0, l, 0, .03 + c)), ((0, l, .97 - c, 1))):
-                q = ((a[0], a[3], zz), (a[0], a[2], zz), (a[1], a[2], zz), (a[1], a[3], zz))
-                m.nappe(*(q if s > 0 else q[::-1]), "alu", 0, .03, lv=.05)
-            for x in (0, l / 2 - c / 2, l - c):
-                q = ((x, .03 + c, zz), (x + c, .03 + c, zz), (x + c, .97 - c, zz), (x, .97 - c, zz))
-                m.nappe(*(q if s > 0 else (q[3], q[2], q[1], q[0])), "alu", .2, .03, lv=.05)
-            m.genre = VERRE
-            q = ((c, .97 - c, zz), (c, .03 + c, zz), (l - c, .03 + c, zz), (l - c, .97 - c, zz))
-            m.nappe(*(q if s > 0 else (q[3], q[2], q[1], q[0])), "verre", 0, 0, 2, 1)
-            m.genre = PLEIN
-        m.dedans = False
-        if ouvert:                                                       # relevé comme celui d'une caravane, tenu par deux compas
-            m.bouger(0, rot("x", -86), pivot=(0, .97, .05))
-            for x in (.03, l - .03):
-                m.barre((x, .40, .05), (x, .93, .62), .02, .02, "galva", "gdhb", haut=(1, 0, 0), lv=.05)
-        else:
-            m.dedans = True
-            m.barre((l / 2 - .07, .12, -.01), (l / 2 + .07, .12, -.01), .03, .03, "galva", "gdhb", lv=.05)
-            m.dedans = False
-        m.nue = False
-    for f in m.f:
-        if f.tex.startswith("store"):                                    # ses coins sont cachés par le rideau : mesurer plus au milieu
-            f.recul = .35
-    x, y, z = pos
-    placer(m, 0, face, {"south": x, "north": L - x - l, "west": z, "east": P - z - l}[face], y)
+    B.placer(m, 0, "south", PORTE[0], SOL)
     return m.f
 
 
@@ -386,8 +306,8 @@ def corps(t):
     for f in (coque, chassis, reserves, marches, auvent, dessus, plaques):
         f(m)
     for face in ("south", "north", "west", "east"):
-        for a, b, c, d in _trous(face):
-            cadre_dehors(m, face, a, b, c, d, .30 if face in ("west", "east") else E)
+        for a, b, c, d in B.trous(ICI, face):
+            B.cadre_dehors(m, face, a, b, c, d, .30 if face in ("west", "east") else E, (L, P))
     dedans(m)
     return m.f
 
@@ -398,7 +318,7 @@ def loin(t):
     yb, yh, yt = .75, 3.35, 3.88
     b = .25
     m.nappe((-b, yh, P + E), (-b, yb, P + E), (L + b, yb, P + E), (L + b, yh, P + E), "flanc_a", 1.75, 0, nx=2)
-    m.nappe((L + b, yh, -E), (L + b, yb, -E), (-b, yb, -E), (-b, yh, -E), "flanc_b", 1.75, 0, nx=2)
+    m.nappe((L + b, yh, -E), (L + b, yb, -E), (-b, yb, -E), (-b, yh, -E), "flanc_a", .7, 0, nx=2)
     m.nappe((-b, yh, -E), (-b, yb, -E), (-b, yb, P + E), (-b, yh, P + E), "bout", 0, 0, lu=4)
     m.nappe((L + b, yh, P + E), (L + b, yb, P + E), (L + b, yb, -E), (L + b, yh, -E), "bout", 0, 0, lu=4)
     x0, x1, z0, z1, yf = .25, L - .25, .36, P - .36, 4.0
@@ -418,7 +338,7 @@ def loin(t):
         n0 = len(m.f)
         pr = (.25 if face in ("west", "east") else E) + .03
         m.nappe((-.07, 1.07, pr), (-.07, -.07, pr), (l + .07, -.07, pr), (l + .07, 1.07, pr), "fenetre_loin", 0, 0, 2, 1)
-        placer(m, n0, face, {"south": x, "north": L - x - l, "west": z, "east": P - z - l}[face], y)
+        B.placer(m, n0, face, {"south": x, "north": L - x - l, "west": z, "east": P - z - l}[face], y)
     m.nappe((4.0, 3, 4.14), (4.0, 1, 4.14), (5.0, 1, 4.14), (5.0, 3, 4.14), "porte_dehors", 0, 0)
     m.boite((-.2, 0, -.06), (L + .2, .75, P + .06), "jupe", "nseo", lv=.75)
     m.boite((3.92, .4, 4.1), (5.08, .5, 5.0), "planche", "eosh", u=.1)
@@ -449,7 +369,7 @@ def horizon(t):
     m = Modele(t, 12)
     yb, yh, yt = 0, 3.35, 3.9
     m.nappe((-.2, yh, P + E), (-.2, yb, P + E), (L + .2, yb, P + E), (L + .2, yh, P + E), "flanc_a", 0, 0, lv=2.6)
-    m.nappe((L + .2, yh, -E), (L + .2, yb, -E), (-.2, yb, -E), (-.2, yh, -E), "flanc_b", 0, 0, lv=2.6)
+    m.nappe((L + .2, yh, -E), (L + .2, yb, -E), (-.2, yb, -E), (-.2, yh, -E), "flanc_a", 0, 0, lv=2.6)
     m.nappe((-.2, yh, -E), (-.2, yb, -E), (-.2, yb, P + E), (-.2, yh, P + E), "bout", 0, 0, lu=4, lv=2.6)
     m.nappe((L + .2, yh, P + E), (L + .2, yb, P + E), (L + .2, yb, -E), (L + .2, yh, -E), "bout", 0, 0, lu=4, lv=2.6)
     m.nappe((.2, yt, 2), (-.2, yh, P + E), (L + .2, yh, P + E), (L - .2, yt, 2), "toit", 0, 0, lv=2, nx=4)
@@ -461,38 +381,24 @@ def horizon(t):
         n0 = len(m.f)
         pr = (.2 if face in ("west", "east") else E) + .05
         m.nappe((0, 1, pr), (0, 0, pr), (l, 0, pr), (l, 1, pr), "fenetre_loin", 0, 0, 2, 1)
-        placer(m, n0, face, {"south": x, "north": L - x - l, "west": z, "east": P - z - l}[face], y)
+        B.placer(m, n0, face, {"south": x, "north": L - x - l, "west": z, "east": P - z - l}[face], y)
     m.nappe((4.0, 3, 4.15), (4.0, 1, 4.15), (5.0, 1, 4.15), (5.0, 3, 4.15), "porte_dehors", 0, 0)
     m.nappe((2.3, 3.30, 4.11), (2.3, 2.6, 6.55), (7.7, 2.6, 6.55), (7.7, 3.30, 4.11), "auvent", 0, 0, lv=2, dos=True)
     return m.f
 
 
-# ------------------------------------------------------------------------------------------------ cases : collisions et lumière
-def pieces():
-    """Cases d'air de la pièce."""
-    return {(x, y, z) for x in range(L) for y in (1, 2, 3) for z in range(P)}
-
-
-def reservees():
-    """Cases qui portent déjà un autre bloc du jeu : elles ne dessinent rien, leurs voisines le font pour elles."""
-    r = {BOITIER[0], PLAN_INT[0], *(a[0] for a in ALARMES)}
-    r |= {(PLAN[0][0] + i, 0, PLAN[0][2]) for i in range(1)}
-    for _, t, (x, y, z), _, (l, h) in PLACES:
-        r |= {(x + i, y + j, z) for i in range(l) for j in range(PRIS[t])}
-    return r
-
-
-def bords():
-    """Chaque morceau de paroi : (case de dedans, côté, case de dehors, côté vu de dehors, sorte) ; sorte : mur, porte, ou le nom d'une fenêtre."""
-    o = []
-    vit = {}
-    for n, (x, y, z), f, l in FENETRES:
-        for i in range(l):
-            vit[((x + i, y, z) if f in ("south", "north") else (x, y, z + i), f)] = n
-    for y in (1, 2, 3):
-        for f, l in (("north", [(x, y, 0) for x in range(L)]), ("south", [(x, y, P - 1) for x in range(L)]), ("west", [(0, y, z) for z in range(P)]), ("east", [(L - 1, y, z) for z in range(P)])):
-            d = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0)}[f]
-            for c in l:
-                s = vit.get((c, f)) or ("porte" if f == "south" and c[0] == PORTE[0] and y < 3 else "mur")
-                o.append((c, f, tuple(a + b for a, b in zip(c, d)), {"north": "south", "south": "north", "west": "east", "east": "west"}[f], s))
-    return o
+# ------------------------------------------------------------------------------------------------ cases : ce qui s'ajoute aux parois, au sol et au plafond
+def cases(g):
+    g.ajoute((4, 0, 4), "marche_s")
+    for x, z in ((2, 6), (7, 6)):
+        for y in range(3):
+            g.ajoute((x, y, z), "poteau")
+    for z in (1, 2):
+        g.ajoute((-1, 0, z), "plein"), g.ajoute((-1, 1, z), "gaz"), g.ajoute((-2, 0, z), "demi")
+    for x in (5, 6):                                                     # cuisine, réfrigérateur, lit, table
+        g.ajoute((x, 1, 0), "plein")
+    g.ajoute((7, 1, 0), "plein"), g.ajoute((7, 2, 0), "plein")
+    for z in (0, 1):
+        g.ajoute((0, 1, z), "demi")
+    g.ajoute((8, 1, 3), "plein")
+    g.ajoute((8, 0, 4), "demi"), g.ajoute((1, 0, -1), "demi"), g.ajoute((2, 0, -1), "demi")

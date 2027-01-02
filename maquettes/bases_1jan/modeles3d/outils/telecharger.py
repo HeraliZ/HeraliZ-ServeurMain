@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 NOMS = ("CorrugatedSteel005 MetalPlates013 Metal022 Metal032 Rust003 Wood026 Wood049 Wood060 Wood062 WoodFloor051 Planks021 Planks037A Fabric030 Fabric045 Fabric061 Fabric066 "
-        "Concrete034 Concrete042A Concrete044D Leather026 Plastic010 RoofingTiles013A Ground054").split()
+        "Wood051 Concrete034 Concrete042A Concrete044D Leather026 Plastic010 RoofingTiles013A Ground054").split()
 
 
 def une(n):

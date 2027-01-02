@@ -1,4 +1,4 @@
-"""Toutes les images des modèles 3D des bases : une seule planche de 1024 x 1024, 64 points par bloc, partagée par la caravane, la clôture et la suite.
+"""Toutes les images des modèles 3D des bases : une seule planche de 1024 x 1024, 64 points par bloc, partagée par tous les bâtiments et toutes les clôtures (suite : textures_suite.py).
 
 Palette : crème, bleu pétrole et moutarde dehors ; bois miel, rouge et crème dedans ; acier et aluminium pour le reste."""
 import numpy as np
@@ -63,10 +63,6 @@ def _flanc(T, g, portes=()):
 
 @image("flanc_a", 4, 2.6)
 def _(T): _flanc(T, 3)
-
-
-@image("flanc_b", 4, 2.6)
-def _(T): _flanc(T, 17)
 
 
 @image("bout", 2, 2.6)
@@ -461,7 +457,7 @@ def _(T):
 @image("bois_trim", 2, .125)
 def _(T):
     """Baguette de bois verni : encadrements, plinthes, tringles."""
-    T.matiere("Wood026", "#8a5a30", 1.0, 1.15, .2, .8, .5)
+    T.matiere("Wood026", "#775236", 1.0, 1.15, .2, .8, .5)
     e = np.minimum(T.y, .125 - T.y)
     T.r += 2 * lisse(0, .03, e)
     T.ombre *= .62 + .38 * lisse(0, .018, e)
@@ -504,22 +500,34 @@ def _(T):
 # ================================================================================================ dedans
 @image("mur", 2, 2.5)
 def _(T):
-    """Lambris miel, lames verticales ; cimaise à hauteur de hanche, plinthe, ombre douce en haut et en bas."""
-    T.matiere("Wood049", MIEL, 1.0, 1.15, .2, .8, .5, True)
+    """Lambris brun éteint, lames verticales ; cimaise à hauteur de hanche, peinture ivoire dessous. Des années d'usage : auréoles, rayures, traces de mains, bas noirci."""
+    T.matiere("Wood049", "#7d5d3e", 1.0, 1.25, .2, .9, .6, True)
     al = np.random.default_rng(5)
     for i in range(16):
-        T.c *= np.where((T.x >= i / 8) & (T.x < (i + 1) / 8), al.uniform(.88, 1.12), 1)[..., None]
-        T.joint(T.x - i / 8 - .005, .010, .78)
+        l = (T.x >= i / 8) & (T.x < (i + 1) / 8)
+        T.c *= np.where(l, al.uniform(.80, 1.12), 1)[..., None]
+        T.joint(T.x - i / 8 - .005, .011, .85)
+    l = (T.x >= 11 / 8) & (T.x < 12 / 8)                                 # une lame remplacée par une planche claire
+    T.c = np.where(l[..., None], T.c * np.array([1.16, 1.16, 1.18]), T.c)
     bas = T.y > 1.62
     av = T.c
-    T.matiere("Wood049", "#ded0a8", 1.0, .9, 0, .7, .4, True)
-    T.c = mel(av, T.c * np.clip(av.mean(-1, keepdims=True) / .47, .8, 1.15), bas * 1.0)
-    T.poser(np.abs(T.y - 1.62) - .045, "#8a5a30", 1, 2.6, .025, .02)
-    T.poser(2.38 - T.y, "#6f4727", 1, 2.2, .02)
-    T.poser(T.y - .05, "#8a5a30", 1, 2.0, .02, .03)
-    T.ombre *= (.74 + .26 * lisse(0, .30, T.y)) * (.70 + .30 * lisse(2.5, 2.02, T.y))
-    T.voile("#5a3d20", .28, 6, 1.6, .5)
-    T.sale(1.95, 2.5, "#5d452a", .45, 7, 3)
+    T.matiere("Wood049", "#b9ab86", 1.0, 1.0, 0, .7, .4, True)
+    T.c = mel(av, T.c * np.clip(av.mean(-1, keepdims=True) / .36, .8, 1.15), bas * 1.0)
+    T.voile("#33251a", .55, 6, 1.5, .50)                                 # humidité
+    T.voile("#a58a63", .30, 16, 2.6, .58)
+    for x, y, r in ((.52, .46, .20), (1.62, .95, .15)):                  # auréoles : bord plus sombre
+        d = T.disque(x, y, r) + .07 * (T.bruit(4, 21, 3) - .5)
+        T.c = mel(T.c, hexa("#4a3320"), .38 * T.dans(d, 2) + .30 * np.exp(-(d / .012) ** 2))
+    for x in (.3, .95, 1.7):
+        T.coulure(x, .06, al.uniform(.5, 1.1), .035, "#3d2b1b", .55, 8)
+    T.ecailler(np.where(bas, np.minimum(np.abs(T.y - 1.67), 2.38 - T.y), 9), 12, .50, .12, "#6b4e33", "#8f7f60")
+    T.poser(np.abs(T.y - 1.62) - .045, "#5d4029", 1, 2.6, .025, .02)
+    T.poser(2.38 - T.y, "#46311f", 1, 2.2, .02)
+    T.poser(T.y - .05, "#5d4029", 1, 2.0, .02, .03)
+    T.rayures(9, 6, "#b79c74", .55, .35), T.rayures(8, 7, "#2b1d12", .6, .3)
+    T.c = mel(T.c, hexa("#3a2a1b"), .40 * np.exp(-((T.y - 1.45) / .16) ** 2) * lisse(.45, .8, T.bruit(2.2, 9, 3)))      # traces de mains
+    T.ombre *= (.66 + .34 * lisse(0, .34, T.y)) * (.62 + .38 * lisse(2.5, 1.95, T.y))
+    T.sale(1.80, 2.5, "#3b2c1c", .72, 7, 3)
 
 
 @image("plafond", 2, 1)
@@ -531,21 +539,23 @@ def _(T):
     T.rivets(0, .083, 2, .083, 1, r=.01)
 
 
-@image("sol", 2, 2)
+@image("lino", 2, 2)
 def _(T):
-    """Linoléum à carreaux crème et rouge brique, usé au milieu du passage."""
-    i, j = np.floor(T.x * 4), np.floor(T.y * 4)
-    T.matiere("Concrete034", "#d8c69c", 2.0, 1.2, .1, .4, .3)
-    a = T.c
-    T.matiere("Concrete034", "#93402f", 2.0, 1.3, .1, .4, .3, dec=(.3, .2))
-    T.c = mel(a, T.c, ((i + j) % 2).astype(float))
-    al = np.random.default_rng(2).uniform(.90, 1.08, (8, 8))
-    T.c *= al[j.astype(int), i.astype(int)][..., None]
-    for k in range(8):
-        T.joint(T.x - k / 4 - .003, .007, .45), T.joint(T.y - k / 4 - .003, .007, .45)
-    T.voile("#4b3a26", .45, 4, 2.0, .45)
-    T.voile("#c9b58c", .30, 5, 1.1, .55)
-    T.rayures(18, 6, "#d8c8a4", .35, .5)
+    """Linoléum uni, fatigué : gris vert, usé au passage, déchiré sur la vieille planche ; une soudure tous les deux blocs."""
+    T.matiere("Concrete034", "#6f7464", 2.0, 1.35, .1, .5, .3).varier(.10, 3, 1.2)
+    T.c *= (1 + .10 * (T.bruit(26, 8, 2) - .5))[..., None]               # moucheté
+    T.voile("#99967f", .55, 5, 1.0, .50)                                 # le passage l'a poli
+    T.voile("#33301f", .55, 4, 2.0, .50)
+    T.voile("#4b3722", .45, 9, 3.4, .60)
+    T.joint(T.x - .03, .010, .7)
+    for x, y, r in ((1.35, .55, .15), (.42, 1.52, .11)):
+        d = T.disque(x, y, r) + .16 * (T.bruit(5, int(r * 99), 4) - .5)
+        av = T.c
+        T.matiere("Wood062", "#5c4a36", 1.0, 1.3, .25, 1.0, .7)
+        T.joint(np.where(d < 0, (T.y * 6 % 1 - .5) / 6, 9), .010, .8)
+        T.c = mel(av, T.c, T.dans(d))
+        T.joint(d, .016, .7)
+    T.rayures(16, 6, "#a8a58c", .45, .5), T.rayures(12, 9, "#24211a", .5, .25)
 
 
 @image("tapis", 3, 1, 96)
@@ -893,15 +903,15 @@ def _(T):
         T.poser(d, "#82796c" if y < .2 else "#aab0ae", 1)
 
 
-@image("barbele", 2, .25)
+@image("barbele", 2, .125)
 def _(T):
-    """Deux rangs de barbelé et leurs pointes."""
+    """Un rang de barbelé, serré dans son image."""
     T.matiere("CorrugatedSteel005", "#9a958b", 1.0, 1.3, .1)
-    d = np.minimum(np.abs(T.y - .07 - .006 * np.sin(T.x * 40)), np.abs(T.y - .19 + .006 * np.sin(T.x * 37))) - .009
-    for i in range(16):
-        x, y = (i + .3) / 8, (.07, .19)[i % 2]
+    d = np.abs(T.y - .0625 - .008 * np.sin(T.x * 40)) - .010
+    for i in range(12):
+        x = (i + .5) / 6
         for s in (-1, 1):
-            d = np.minimum(d, T.trait(x - .025 * s, y - .045, x + .025 * s, y + .045, .012))
+            d = np.minimum(d, T.trait(x - .028 * s, .006, x + .028 * s, .119, .013))
     T.a = (d < 0) * 1.0
     T.voile("#7b4527", .85, 3, 3, .42)
 
@@ -944,6 +954,9 @@ def _(T):
         k = (d < 0) & (T.y > .5 - h)
         T.c = np.where(k[..., None], c * (.55 + .6 * t)[..., None], T.c)
         T.a = np.where(k, 1, T.a)
+
+
+import textures_suite  # noqa: E402,F401  (maison 2, garage, clôtures pleines)
 
 
 # ================================================================================================ la planche
