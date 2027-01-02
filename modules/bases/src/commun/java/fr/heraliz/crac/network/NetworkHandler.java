@@ -87,6 +87,8 @@ public final class NetworkHandler {
             fr.heraliz.crac.terrains.S2CTerrain::handle);
         toServer(id++, fr.heraliz.crac.terrains.C2STerrain.class, fr.heraliz.crac.terrains.C2STerrain::encode, fr.heraliz.crac.terrains.C2STerrain::decode,
             fr.heraliz.crac.terrains.C2STerrain::handle);
+        toClient(id++, fr.heraliz.crac.terrains.S2CPlaces.class, fr.heraliz.crac.terrains.S2CPlaces::encode, fr.heraliz.crac.terrains.S2CPlaces::decode,
+            fr.heraliz.crac.terrains.S2CPlaces::handle);
         // 11/11 (protocole 32) : le sens des objets collés aux murs choisi avec R (28/10) est retiré : sens du joueur seulement
     }
 

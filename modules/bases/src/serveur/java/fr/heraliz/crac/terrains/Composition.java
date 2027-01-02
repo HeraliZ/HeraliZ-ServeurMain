@@ -79,9 +79,12 @@ final class Composition {
                 Boitier bo = base.boitier(b.ou());
                 this.mettre(b.pos(), ContenuTerrains.BOITIER.get().etat(b.face(), true).setValue(BoitierBlock.ETAT, etat(bo)).rotate(this.tour));
             }
-            for (int i = 0; i < Math.min(base.alarmes.length, plan.alarmes.size()); i++) {
-                if (base.alarmes[i] > 0) {
-                    grand(ContenuTerrains.ALARME.get(), plan.alarmes.get(i).pos(), plan.alarmes.get(i).face());
+            for (String ou : base.alarmes.keySet()) {
+                for (PlanTerrain.Mural a : plan.alarmes) {
+                    if (a.ou().equals(ou)) {   // une par bâtiment : la première place prévue au dessin
+                        grand(ContenuTerrains.ALARME.get(), a.pos(), a.face());
+                        break;
+                    }
                 }
             }
             var claim = ClaimsTerrains.claim(level, t);

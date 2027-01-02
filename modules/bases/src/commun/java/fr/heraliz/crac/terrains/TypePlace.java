@@ -8,6 +8,11 @@ public enum TypePlace {
 
     public final String id = this.name().toLowerCase(java.util.Locale.ROOT);
 
+    /** Un meuble en vente va à cette place (le cœur se pose à la main ; four et véhicule : lot 2). */
+    public boolean meublable() {
+        return this == RANGEMENT || this == ETAGERE || this == ETABLI || this == TROUSSE;
+    }
+
     /** {@code table} : ancien nom de l'établi dans les maquettes. */
     @Nullable
     public static TypePlace de(String id) {

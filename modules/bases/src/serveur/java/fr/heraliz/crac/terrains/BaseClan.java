@@ -3,7 +3,6 @@ package fr.heraliz.crac.terrains;
 import fr.heraliz.crac.Crac;
 import fr.heraliz.crac.data.SafeSavedData;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,8 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * La base d'un clan : tout ce qu'il a payé (titre, maison, contour, dépendances, meubles et leur contenu, fusibles, alarmes,
- * déblocages). Un fichier par clan ({@code data/crac_terrain_<clan>.dat} du monde principal), indépendant du terrain occupé :
+ * La base d'un clan : tout ce qu'il a payé (maison, contour, dépendances, meubles et leur contenu, fusibles, alarmes). Un fichier par clan ({@code data/crac_terrain_<clan>.dat} du monde principal), indépendant du terrain occupé :
  * déménager ne change que {@link TerrainsDonnees}. Le monde n'est que l'image de cet état ({@link Travaux}).
  */
 public final class BaseClan extends SafeSavedData {
@@ -27,27 +25,22 @@ public final class BaseClan extends SafeSavedData {
     public static final String MAISON = "maison", CONTOUR = "contour";
     public static final String[] COTES = {"gauche", "droite"};
 
-    int titre;
+    /** 0 : jamais eu de terrain ; sinon 1 à 3. */
     int maison;
     /** 0 : aucun ; sinon le niveau de l'article. */
     int contour;
     final Article[] dependances = new Article[2];
     /** « bâtiment:place » -> meuble. */
     final Map<String, Meuble> meubles = new LinkedHashMap<>();
-    /** Meubles repris ou sans place : à reposer quand le clan veut. */
+    /** Filet de sécurité, jamais montré : meubles (pleins) restés sans place après un changement de dessin ; reposés dès qu'une place se libère. */
     final List<Meuble> reserve = new ArrayList<>();
     final Map<String, Boitier> boitiers = new LinkedHashMap<>();
-    /** Fusibles d'un boîtier disparu (dépendance démolie), bons et grillés, par rang. */
-    final Boitier fusiblesReserve = new Boitier(64);
     /** « bâtiment:fenêtre » -> 1 store levé, 2 battant ouvert aussi ; absente : fermée ({@link FenetreBlock.Etat}). */
     final Map<String, Integer> fenetres = new LinkedHashMap<>();
     /** Bâtiments au boîtier forcé (lot 2) : leurs fenêtres laissent passer. */
     final Set<String> forces = new java.util.HashSet<>();
-    final Set<Article> debloques = EnumSet.noneOf(Article.class);
-    /** Saison des déblocages. */
-    int saison;
-    /** Alarme montée à chacune des trois places de la maison (1 sirène, 2 alerte du chef, 3 alerte du clan ; 0 : libre). */
-    final int[] alarmes = new int[3];
+    /** Bâtiment -> son alarme (1 sirène, 2 prévient le chef, 3 prévient tout le clan) ; absente : aucune. */
+    final Map<String, Integer> alarmes = new LinkedHashMap<>();
     /** Prochain loyer (ms ; 0 : pas encore compté) et loyers refusés de suite. */
     long loyerLe;
     int loyerRetards;
@@ -73,24 +66,18 @@ public final class BaseClan extends SafeSavedData {
 
     /** Clan dissous ou remise à zéro : plus rien (l'appelant garde une copie du fichier). */
     void vider() {
-        this.titre = this.maison = this.contour = this.loyerRetards = 0;
+        this.maison = this.contour = this.loyerRetards = 0;
         this.loyerLe = 0;
         this.coeurGarde = false;
-        java.util.Arrays.fill(this.alarmes, 0);
+        this.alarmes.clear();
         this.dependances[0] = this.dependances[1] = null;
         this.meubles.clear();
         this.reserve.clear();
         this.boitiers.clear();
-        this.fusiblesReserve.cases = new byte[64];
-        this.debloques.clear();
         this.fenetres.clear();
         this.forces.clear();
         this.illisibles.clear();
         this.setDirty();
-    }
-
-    public int titre() {
-        return this.titre;
     }
 
     public int maison() {
@@ -155,25 +142,13 @@ public final class BaseClan extends SafeSavedData {
         return PrixTerrains.get().defense(a.id).base() + (b == null ? 0 : b.force());
     }
 
-    /** Les déblocages d'une saison passée ne comptent plus. */
-    boolean debloque(Article a) {
-        int s = PontClans.get().saison();
-        if (s > 0 && s != this.saison) {   // 0 : hors saison, ou saison pas encore lue
-            this.saison = s;
-            this.debloques.clear();
-            this.setDirty();
-        }
-        return PrixTerrains.get().prix(a).deblocage() == 0 || this.debloques.contains(a);
-    }
-
     public static BaseClan load(CompoundTag tag) {
         BaseClan b = new BaseClan();
-        b.titre = borne(tag.getInt("Titre"), 3);
         b.maison = borne(tag.getInt("Maison"), 3);
         b.contour = borne(tag.getInt("Contour"), 4);
-        int[] al = tag.getIntArray("Alarmes");
-        for (int i = 0; i < Math.min(3, al.length); i++) {
-            b.alarmes[i] = borne(al[i], 3);
+        CompoundTag al = tag.getCompound("Alarmes");
+        for (String ou : al.getAllKeys()) {
+            b.alarmes.put(ou, borne(al.getInt(ou), 3));
         }
         for (int i = 0; i < 2; i++) {
             Article a = Article.de(tag.getString("Dependance" + i));
@@ -202,17 +177,6 @@ public final class BaseClan extends SafeSavedData {
         for (String ou : bs.getAllKeys()) {
             b.boitiers.put(ou, Boitier.lire(bs.getCompound(ou)));
         }
-        if (tag.contains("FusiblesReserve", Tag.TAG_COMPOUND)) {
-            b.fusiblesReserve.cases = java.util.Arrays.copyOf(Boitier.lire(tag.getCompound("FusiblesReserve")).cases,
-                Math.max(64, tag.getCompound("FusiblesReserve").getByteArray("Cases").length));
-        }
-        ListTag d = tag.getList("Debloques", Tag.TAG_STRING);
-        for (int i = 0; i < d.size(); i++) {
-            Article a = Article.de(d.getString(i));
-            if (a != null) {
-                b.debloques.add(a);
-            }
-        }
         CompoundTag fe = tag.getCompound("Fenetres");
         for (String cle : fe.getAllKeys()) {
             b.fenetres.put(cle, borne(fe.getInt(cle), 2));
@@ -221,7 +185,6 @@ public final class BaseClan extends SafeSavedData {
         for (int i = 0; i < fo.size(); i++) {
             b.forces.add(fo.getString(i));
         }
-        b.saison = tag.getInt("Saison");
         b.loyerLe = tag.getLong("LoyerLe");
         b.loyerRetards = tag.getInt("LoyerRetards");
         b.coeurGarde = tag.getBoolean("CoeurGarde");
@@ -235,10 +198,11 @@ public final class BaseClan extends SafeSavedData {
     @NotNull
     @Override
     public CompoundTag save(@NotNull CompoundTag tag) {
-        tag.putInt("Titre", this.titre);
         tag.putInt("Maison", this.maison);
         tag.putInt("Contour", this.contour);
-        tag.putIntArray("Alarmes", this.alarmes.clone());
+        CompoundTag al = new CompoundTag();
+        this.alarmes.forEach(al::putInt);
+        tag.put("Alarmes", al);
         for (int i = 0; i < 2; i++) {
             tag.putString("Dependance" + i, this.dependances[i] == null ? "" : this.dependances[i].id);
         }
@@ -254,17 +218,12 @@ public final class BaseClan extends SafeSavedData {
         CompoundTag bs = new CompoundTag();
         this.boitiers.forEach((ou, b) -> bs.put(ou, b.ecrire()));
         tag.put("Boitiers", bs);
-        tag.put("FusiblesReserve", this.fusiblesReserve.ecrire());
-        ListTag d = new ListTag();
-        this.debloques.forEach(a -> d.add(StringTag.valueOf(a.id)));
-        tag.put("Debloques", d);
         CompoundTag fe = new CompoundTag();
         this.fenetres.forEach(fe::putInt);
         tag.put("Fenetres", fe);
         ListTag fo = new ListTag();
         this.forces.forEach(x -> fo.add(StringTag.valueOf(x)));
         tag.put("Forces", fo);
-        tag.putInt("Saison", this.saison);
         tag.putLong("LoyerLe", this.loyerLe);
         tag.putInt("LoyerRetards", this.loyerRetards);
         tag.putBoolean("CoeurGarde", this.coeurGarde);

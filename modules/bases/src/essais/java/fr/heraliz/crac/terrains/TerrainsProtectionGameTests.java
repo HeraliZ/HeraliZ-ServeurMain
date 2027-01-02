@@ -212,7 +212,6 @@ public final class TerrainsProtectionGameTests {
     public static void meubleAPages(GameTestHelper h) {
         Essai e = new Essai(h, 1_000_000, Direction.SOUTH);
         e.installe();
-        e.achete(Article.TITRE_2, "");
         e.achete(Article.RANGEMENT_MOYEN, "maison:r1");
         e.achete(Article.ETAGERE_PETITE, "maison:e1");
         ServerPlayer membre = e.joueur(e.clan, ClanAccess.Action.CHESTS);
@@ -247,7 +246,7 @@ public final class TerrainsProtectionGameTests {
             vrai(e.base().meubles.get("maison:e1").cases[0].is(Items.IRON_CHESTPLATE), "armure pas rangée");
             egal(e.base().meubles.get("maison:e1").occupees(), 1, "objets sur l'étagère");
             // meuble repris pendant qu'il est ouvert : impossible tant qu'il est plein, et l'écran se ferme
-            e.non(TerrainsService.reprendre(e.chef, "maison:e1"));
+            e.non(TerrainsService.retirer(e.chef, "maison:e1"));
             vrai(!(e.chef.containerMenu instanceof MeubleMenu), "écran resté ouvert");
         }).thenSucceed();
     }
@@ -280,7 +279,7 @@ public final class TerrainsProtectionGameTests {
     @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
     public static void demandesDesEcrans(GameTestHelper h) {
         Essai e = new Essai(h, 20_000, Direction.SOUTH);
-        C2STerrain prendre = new C2STerrain(C2STerrain.Action.PRENDRE, e.t(0).id(), null, "", 0, "");
+        C2STerrain prendre = new C2STerrain(C2STerrain.Action.PRENDRE, e.t(0).id(), null, "", 0);
         e.chef.teleportTo(0, 100, 0);
         vrai(EcransTerrain.recu(e.chef, prendre) == null, "terrain pris de loin");
         BlockPos c = e.t(0).monde(15, 1, 28);
@@ -289,25 +288,24 @@ public final class TerrainsProtectionGameTests {
         dehors.teleportTo(c.getX(), c.getY(), c.getZ());
         e.non(EcransTerrain.recu(dehors, prendre));
         e.ok(EcransTerrain.recu(e.chef, prendre));
-        e.ok(EcransTerrain.recu(e.chef, new C2STerrain(C2STerrain.Action.DEBLOQUER, e.t(0).id(), Article.TROUSSE, "", 0, "")));
-        C2STerrain trousse = new C2STerrain(C2STerrain.Action.MEUBLER, e.t(0).id(), Article.TROUSSE, "maison:s1", 0, "");
+        C2STerrain trousse = new C2STerrain(C2STerrain.Action.MEUBLER, e.t(0).id(), Article.TROUSSE, "maison:s1", 0);
         vrai(EcransTerrain.recu(dehors, trousse) == null, "étranger écouté");
-        vrai(EcransTerrain.recu(e.chef, new C2STerrain(C2STerrain.Action.MEUBLER, e.t(0).id(), null, "maison:s1", 0, "")) == null, "demande sans article");
+        vrai(EcransTerrain.recu(e.chef, new C2STerrain(C2STerrain.Action.MEUBLER, e.t(0).id(), null, "maison:s1", 0)) == null, "demande sans article");
         vrai(!TerrainsAcces.trousse(e.server, ClaimsTerrains.claim(e.level, e.t(0))), "trousse déjà là");
         e.ok(EcransTerrain.recu(e.chef, trousse));
         vrai(TerrainsAcces.trousse(e.server, ClaimsTerrains.claim(e.level, e.t(0))), "pas de réapparition à la base");
         e.base().boitier("maison").cases[0] = -3;
-        VueTerrain v = EcransTerrain.vue(e.chef, e.t(0), VueTerrain.Page.BOITIER, "maison");
+        VueTerrain v = EcransTerrain.vue(e.chef, e.t(0), VueTerrain.Page.MEUBLE, "maison:s1");
         FriendlyByteBuf b = new FriendlyByteBuf(Unpooled.buffer());
         VueTerrain.encode(v, b);
         int taille = b.readableBytes();
         VueTerrain lu = VueTerrain.decode(b);
         egal(b.readableBytes(), 0, "octets restants");
         vrai(taille < 4096, "paquet trop gros : " + taille);
-        egal(lu.places, v.places, "places");
+        egal(lu.place, new VueTerrain.Place("maison:s1", TypePlace.TROUSSE, Article.TROUSSE, 0), "place visée");
+        egal(lu.maisons[1], v.maisons[1], "maison 2");
         egal(lu.boitiers.get(0).cases()[0], (byte) -3, "fusible grillé");
-        egal(lu.prix(Article.FUSIBLE_RARE).achat(), -1L, "prix du fusible rare");
-        egal(lu.debloques, v.debloques, "déblocages");
+        egal(lu.prix(Article.FUSIBLE_RARE).montant(), -1L, "prix du fusible rare");
         h.succeed();
     }
 }

@@ -51,7 +51,7 @@ public final class UtiliserServeur {
         Object o = la(l, t, clan, pos);
         if (clan == null) {
             if (o instanceof PlanTerrain.Plan) {
-                EcransTerrain.ouvrir(p, t, VueTerrain.Page.TERRAIN, "");
+                EcransTerrain.ouvrir(p, t, VueTerrain.Page.PRISE, "");
             }
             return;
         }
@@ -72,22 +72,20 @@ public final class UtiliserServeur {
             return;
         }
         if (o instanceof PlanTerrain.Plan) {
-            EcransTerrain.ouvrir(p, t, VueTerrain.Page.TERRAIN, "");
+            EcransTerrain.ouvrir(p, t, VueTerrain.Page.BASE, "");
         } else if (o instanceof PlanTerrain.Mural m) {
-            EcransTerrain.ouvrir(p, t, VueTerrain.Page.BOITIER, m.ou());
+            EcransTerrain.ouvrir(p, t, VueTerrain.Page.DEFENSE, m.ou());
         } else if (o instanceof PlanTerrain.Place pl) {
             place(p, l, t, clan, pl, pos);
         }
     }
 
-    /** Place d'un meuble : elle est ouverte s'il y en a un, sinon l'écran des meubles s'ouvre sur elle. */
+    /** Place d'un meuble : il s'ouvre ; place vide, ou meuble visé accroupi : l'écran pour en choisir un. */
     static void place(ServerPlayer p, ServerLevel l, Terrain t, UUID clan, PlanTerrain.Place pl, BlockPos pos) {
         BaseClan base = BaseClan.get(l.getServer(), clan);
         Meuble m = base.meuble(pl.cle());
-        if (m == null) {
-            if (pl.type() != TypePlace.COEUR) {
-                EcransTerrain.ouvrir(p, t, VueTerrain.Page.INTERIEUR, pl.cle());
-            }
+        if (m == null || p.isShiftKeyDown()) {
+            EcransTerrain.viser(p, t, clan, pl.cle());
         } else if (!m.article.stockage()) {
             dire(p, "crac.terrain.trousse_info", "Avec cette trousse, ton clan réapparaît ici après une mort.");
         } else if (!TerrainsAcces.coffres(p, clan)) {
