@@ -155,6 +155,7 @@ def fps():
         "Bâtiments en modèle 3D des terrains de clan (02/01), « zéro lag » : même partie, même endroit, alterné deux fois, de près (20 blocs) et de loin (60 à 130) : rien posé",
         "(« sans »), un terrain en caravane et grillage (« un »), douze terrains visibles (« douze »), puis portes, portails et fenêtres d'un terrain, et des douze, manœuvrés",
         "deux fois par seconde (« boucle_un », « boucle_douze » : bien plus qu'en vrai), pour le coût du redessin. Lignes « cpu_ » : sans rien peindre, à comparer entre elles.",
+        "Comparer aussi le nombre « C: » : « pres__boucle_douze » en a moins (les morceaux du lointain arrivent plus tard après le déplacement), sa durée ne se compare donc pas.",
         "Écrit par modules/bases/outils/terrains/scripts_jeu.py."],
         "options": {"vue": 10, "largeur": 1600, "fichiers": fichiers}, "depart": 120, "etapes": e})
 
