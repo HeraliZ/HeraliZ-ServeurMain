@@ -32,6 +32,8 @@ récoltées sur la carte contre les matériaux des bases (ceux que vend le Bâti
 tenir, regarder dans la direction où il doit regarder, puis `/pnj creer contremaitre` (`/pnj deplacer contremaitre`
 pour le bouger). Son apparence est dans son fichier ; pour lui donner la sienne : `/pnj apparence contremaitre moi`.
 Sans le mod HeraliZ Récolte sur le serveur, ses échanges ne s'affichent pas.
+Avec les **terrains de clan**, ces matériaux ne servent plus : il achète alors les matières brutes en hérals (bûche 1, pierre 2,
+minerai de métal 3, minerai de titane 12 ; tableau `CONTREMAITRE_TERRAINS`).
 
 **Le Passeur** (19/11, fichier `pnj/passeur.json`, articles **écrits** par `outils/marchands.py` : tableaux `PRIX_ARMES`,
 `ARMES_RARES_PASSEUR` et `PRIX_MUNITIONS`) fait passer des armes du continent et les vend cher : toutes les armes Commun et
@@ -46,6 +48,14 @@ Son apparence (créateur de personnage) est dans son fichier.
 la quantité (champ, − et +, ×1, ×10, une pile, Max), le total, le solde avant et après, puis Confirmer ou Annuler. Le
 serveur revérifie la quantité (2 304 au plus), le prix (s'il a changé, rien n'est acheté), la place dans l'inventaire et les
 hérals : tout ou rien.
+
+### Ce qui change avec les terrains de clan (02/01)
+
+Le serveur a deux systèmes de bases (`systeme` de `crac-bases.toml` : `RUST` ou `TERRAINS`). Dans un fichier de PNJ :
+- `"terrains": {...}` à l'intérieur de n'importe quel objet : ce qu'il contient remplace les clés du même nom quand les terrains
+  tournent, et rien ne change sinon. Exemple : `{"fr": "Ses planches.", "terrains": {"fr": "Son métal."}}` ;
+- `"si": "terrains"` ou `"si": "rust"` sur un article, une règle de rachat, une question ou une prime du jour : seulement avec ce système.
+Les changements faits en jeu au Registre sont gardés à part quand le marchand n'est pas le même dans les deux systèmes.
 
 ### Créer son propre marchand, en jeu (sans fichier)
 
@@ -113,7 +123,7 @@ Se placer à l'endroit voulu, regarder dans la direction où le PNJ doit regarde
 
 **Le Commandant Varga accueille les nouveaux joueurs** (son `id` doit rester `varga`) : après la cinématique, le
 suivi à droite leur dit d'aller le voir ; tant qu'ils n'ont fini aucune mission (ni fait le tutoriel des bases), il ne leur
-propose que sa première mission et « Infos sur les bases » (fiche /base info). Le tutoriel des bases vient à la création d'un
+propose que sa première mission et « Infos sur les bases » (fiche /base info ; avec les terrains de clan, « Où trouver un terrain ? »). Le tutoriel des bases vient à la création d'un
 clan (CRac).
 Ses textes d'accueil et de radio sont dans les langues du mod (`outils/langues.py`, clés `heraliz_quetes.tuto.*`), pas
 dans `varga.json`. Le poser au spawn avant d'ouvrir le serveur : sans lui, les nouveaux ne peuvent pas commencer.

@@ -735,9 +735,12 @@ public final class ClanService {
         Long jusqua = DISSOLUTION_A_CONFIRMER.get(p.getUUID());
         if (jusqua == null || jusqua <= now) {
             DISSOLUTION_A_CONFIRMER.put(p.getUUID(), now + DISSOLUTION_CONFIRMER_MS);
-            p.sendSystemMessage(Component.translatableWithFallback("msg.dissoudre.confirmer",
+            p.sendSystemMessage((fr.heraliz.noyau.api.SystemeBases.terrains()
+                    ? Component.translatableWithFallback("msg.dissoudre.confirmer_terrains",
+                    "Dissoudre [%s] ? La banque est partagée entre les membres et le contenu du coffre du clan va dans ton inventaire. La base et tout ce qu'elle contient sont perdus. Recommence dans les 30 s pour confirmer.", c.tag)
+                    : Component.translatableWithFallback("msg.dissoudre.confirmer",
                     "Dissoudre [%s] ? La banque est partagée entre les membres, le contenu du coffre du clan va dans ton inventaire, l'armoire de la base est retirée et la base devient libre pour tout le monde. Recommence dans les 30 s pour confirmer.",
-                    c.tag).withStyle(net.minecraft.ChatFormatting.GOLD));
+                    c.tag)).withStyle(net.minecraft.ChatFormatting.GOLD));
             ClansNet.toPlayer(p, new Packets.NoticeS2C(Packets.NoticeS2C.Genre.INFO,
                     ServerHandlers.cleEtArgs("msg.dissoudre.confirmer_court"), "", null));
             return false;
@@ -1368,7 +1371,7 @@ public final class ClanService {
     public static boolean ameliorer(ServerPlayer p, fr.heralisz.clans.model.Arbre.Branche b) {
         ClanStore s = store();
         Clan c = monClan(p);
-        if (c == null || s == null || b == null) return false;
+        if (c == null || s == null || b == null || !b.existe()) return false;
         if (!exigerChef(p, c)) return false;
         // double clic ou commande repetee : le premier achat n'est pas encore affiche, le second partirait au palier suivant
         Long dernierAchat = DERNIER_ACHAT_ARBRE.get(c.id);

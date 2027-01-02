@@ -1059,5 +1059,11 @@
   "crac.journal.terrain.tenu.fonderie": "The foundry held: raid abandoned",
   "crac.terrain.ecran.secondes": "%s s",
   "crac.terrain.cmd.vitrine": "Plot “%s”: house %s, fence %s, display only (no clan).",
-  "crac.terrain.cmd.vitrine_non": "Only on a free plot made with /terrain creer."
+  "crac.terrain.cmd.vitrine_non": "Only on a free plot made with /terrain creer.",
+  "crac.zone.aucun_terrain": "All plots are taken for now.",
+  "crac.zone.terrain": "Free plot",
+  "crac.zone.terrain.prendre": "Click the sign to take it.",
+  "crac.zone.terrain.sans_clan": "Create your clan first (/clan).",
+  "crac.zone.terrain.demenager": "Taking it moves your base here.",
+  "crac.terrain.en_raid_minutes": "Your base is still open: try again in %s min."
 }

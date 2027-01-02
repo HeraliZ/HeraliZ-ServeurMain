@@ -736,6 +736,35 @@ final class Ponts {
         }
     }
 
+    private static Method terrains;
+    private static boolean terrainsCherches;
+
+    /** Terrains de clan libres sur la carte ; 0 sans eux. */
+    static int terrainsLibres(ServerPlayer p) {
+        return terrains(p, 0);
+    }
+
+    /** Le clan du joueur a son terrain ; toujours faux avec les bases façon Rust. */
+    static boolean aUnTerrain(ServerPlayer p) {
+        return fr.heraliz.noyau.api.SystemeBases.terrains() && terrains(p, 1) > 0;
+    }
+
+    /** Nombre de terrains dans cet état (CRac, {@code BaseCracApi.terrains} : 0 libre, 1 à son clan, 2 pris). */
+    private static int terrains(ServerPlayer p, int etat) {
+        try {
+            if (!terrainsCherches) {
+                terrainsCherches = true;
+                terrains = Class.forName("fr.heraliz.crac.api.BaseCracApi").getMethod("terrains", net.minecraft.server.MinecraftServer.class, java.util.UUID.class);
+            }
+            int[] l = terrains == null ? null : (int[]) terrains.invoke(null, p.server, p.getUUID());
+            int n = 0;
+            for (int i = 2; l != null && i < l.length; i += 3) if (l[i] == etat) n++;
+            return n;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return 0;
+        }
+    }
+
     /** Ouvre la fiche technique des bases de CRac (/base info) chez le joueur ; false si impossible. */
     static boolean tutoFiche(ServerPlayer p) {
         if (!tuto() || tutoFiche == null) return false;

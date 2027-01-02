@@ -158,14 +158,16 @@
         "nbt": "",
         "jetons": 30,
         "achat": false,
-        "vente": true
+        "vente": true,
+        "si": "rust"
       },
       {
         "item": "heraliz_composants:planches",
         "nbt": "",
         "jetons": 60,
         "achat": false,
-        "vente": true
+        "vente": true,
+        "si": "rust"
       },
       {
         "item": "heraliz_composants:clou",
@@ -179,14 +181,16 @@
         "nbt": "",
         "jetons": 170,
         "achat": false,
-        "vente": true
+        "vente": true,
+        "si": "rust"
       },
       {
         "item": "heraliz_composants:sac_ciment",
         "nbt": "",
         "jetons": 220,
         "achat": false,
-        "vente": true
+        "vente": true,
+        "si": "rust"
       },
       {
         "item": "crac:coeur_clan",
@@ -222,6 +226,38 @@
         "jetons": 25000,
         "achat": false,
         "vente": true
+      },
+      {
+        "item": "heraliz_composants:scotch",
+        "nbt": "",
+        "jetons": 60,
+        "achat": false,
+        "vente": true,
+        "si": "terrains"
+      },
+      {
+        "item": "heraliz_composants:ferraille",
+        "nbt": "",
+        "jetons": 60,
+        "achat": false,
+        "vente": true,
+        "si": "terrains"
+      },
+      {
+        "item": "heraliz_composants:ferraille_ii",
+        "nbt": "",
+        "jetons": 170,
+        "achat": false,
+        "vente": true,
+        "si": "terrains"
+      },
+      {
+        "item": "heraliz_composants:scotch_ii",
+        "nbt": "",
+        "jetons": 220,
+        "achat": false,
+        "vente": true,
+        "si": "terrains"
       }
     ],
     "encaissements": [

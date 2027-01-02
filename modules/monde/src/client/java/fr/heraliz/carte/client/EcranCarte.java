@@ -41,7 +41,7 @@ import java.util.Set;
  *     <li>Fond : vue du ciel ({@link Fond}), coupée à la <b>bordure</b> : bordure du monde envoyée par le serveur, bordure écrite dans carte.json et emprise des
  *     images (la plus petite des trois). Dehors : la mer, rien d'autre ; le déplacement et le zoom ne sortent pas de la bordure.</li>
  *     <li>Calques (panneau de gauche, chacun se coupe d'un clic, retenus d'une partie à l'autre) : où l'on ne construit pas ({@link Interdits} : villes et grands
- *     lieux de loin, maisons isolées et routes de près), territoires des clans, extractions (vert vif : ouvertes ; éteint : fermées), recycleurs, gares, lieux,
+ *     lieux de loin, maisons isolées et routes de près ; 02/01, bases en terrains de clan : les terrains à la place, libres, au clan ou pris), territoires des clans, extractions (vert vif : ouvertes ; éteint : fermées), recycleurs, gares, lieux,
  *     mon clan (membres et pings), grille de 500 m.</li>
  *     <li>Un nom ne passe jamais sous un signe ni sur un autre nom ; les villes sont toujours nommées, les autres noms viennent en s'approchant.</li>
  *     <li>Le joueur : flèche dans sa direction. Jamais d'autres joueurs que ceux de son clan, jamais la base d'un autre clan, jamais les bunkers (ni nommés ni
@@ -79,6 +79,19 @@ public final class EcranCarte extends Screen {
             this.signe = signe;
             this.reglage = reglage;
         }
+
+        /** 02/01 : avec des terrains de clan, on ne construit plus : le calque montre les terrains. */
+        private boolean terrains() {
+            return this == CONSTRUCTION && fr.heraliz.noyau.api.EtatClient.terrains();
+        }
+
+        String cle() {
+            return terrains() ? "heraliz_carte.calque.terrains" : cle;
+        }
+
+        int signe() {
+            return terrains() ? Pixels.MAISON : signe;
+        }
     }
 
     private static final Calque[] CALQUES = Calque.values();
@@ -111,6 +124,8 @@ public final class EcranCarte extends Screen {
     private List<Sources.Allie> allies = List.of();
     private List<Sources.Extraction> ouvertes = List.of();
     private List<CarteNet.Point> fermees = List.of(), bunkers = List.of();
+    /** Terrains de clan (02/01) : x, z, état (0 libre, 1 au clan, 2 pris) à la suite. */
+    private int[] terrains = {};
     /** Base du clan dans le monde affiché (04/11), ou null. */
     @Nullable
     private CarteNet.BaseS2C baseIci;
@@ -430,6 +445,7 @@ public final class EcranCarte extends Screen {
         }
         construction = ile ? CalquesClient.construction() : null;
         bunkers = ile ? CalquesClient.bunkers() : List.of();
+        terrains = ile ? CalquesClient.terrains() : new int[0];
         fermees = new ArrayList<>();
         if (ile) {
             for (CarteNet.Point q : CalquesClient.extractions()) {
@@ -532,6 +548,7 @@ public final class EcranCarte extends Screen {
     private void signes(long maintenant) {
         boolean loin = k < LOIN;
         int r = loin ? 3 : 4;
+        if (montre(Calque.CONSTRUCTION)) for (int i = 0; i + 2 < terrains.length; i += 3) terrain(terrains[i] + 0.5, terrains[i + 1] + 0.5, terrains[i + 2]);
         if (montre(Calque.LIEUX) && !loin) {
             for (Lieu l : lieuxIci) if (signeDe(l.type()) >= 0) signe(signeDe(l.type()), l.x() + 0.5, l.z() + 0.5, BLANC, l.type() == Lieu.Type.POINT ? 3 : 4);
         }
@@ -568,6 +585,20 @@ public final class EcranCarte extends Screen {
         int X = Math.round(sx(px)), Y = Math.round(sy(pz));
         places.add(new int[]{X - 6, Y - 6, X + 7, Y + 7});
         if (ecran(X, Y, 8)) Pixels.tourne(Pixels.FLECHE, X + 0.5f, Y + 0.5f, cap, BLANC);
+    }
+
+    /** Couleurs d'un terrain : libre, à son clan, pris ; bord, puis dedans. */
+    private static final int[][] TERRAIN = {{0xFF7FE58E, 0xB0285A34}, {0xFF8FC2FF, 0xFF2C4A78}, {0xFFA8705E, 0xFF4A2C26}};
+
+    /** Un terrain, à sa taille (31 blocs), 7 pixels au moins ; celui du clan porte sa maison. */
+    private void terrain(double x, double z, int etat) {
+        int X = Math.round(sx(x)), Y = Math.round(sy(z)), r = Math.max(3, Math.round(15.5f * k));
+        if (!ecran(X, Y, r + 2)) return;
+        places.add(new int[]{X - r - 1, Y - r - 1, X + r + 2, Y + r + 2});
+        int[] c = TERRAIN[Mth.clamp(etat, 0, 2)];
+        Pixels.rect(X - r - 1, Y - r - 1, X + r + 2, Y + r + 2, BORD);
+        Pixels.rect(X - r, Y - r, X + r + 1, Y + r + 1, c[0]);
+        Pixels.rect(X - r + 1, Y - r + 1, X + r, Y + r, 0xFF000000 | c[1]);
     }
 
     /** Signe d'un lieu du calque « Lieux » ; -1 : son nom seul, ou un autre calque. */
@@ -849,8 +880,15 @@ public final class EcranCarte extends Screen {
             case GARES -> String.valueOf(gares);
             case LIEUX -> String.valueOf(lieuxIci.size() - recycleurs - gares);
             case CLAN -> monClan == null ? "-" : String.valueOf(allies.size() + 1);
+            case CONSTRUCTION -> terrains.length == 0 ? "" : terrainsLibres() + "/" + terrains.length / 3;
             default -> "";
         };
+    }
+
+    private int terrainsLibres() {
+        int n = 0;
+        for (int i = 2; i < terrains.length; i += 3) if (terrains[i] == 0) n++;
+        return n;
     }
 
     private int teinte(Calque c) {
@@ -870,7 +908,7 @@ public final class EcranCarte extends Screen {
                 int cy = y + 14 + c.ordinal() * CASE;
                 boolean survol = mx >= x + 3 && mx < x + 23 && my >= cy && my < cy + 20;
                 Pixels.caseObjet(x + 3, cy, montre(c), survol);
-                Pixels.signe(c.signe, x + 12, cy + 9, teinte(c));
+                Pixels.signe(c.signe(), x + 12, cy + 9, teinte(c));
                 cible(x + 3, cy, x + 23, cy + 20, () -> basculer(c));
             }
             return;
@@ -892,10 +930,10 @@ public final class EcranCarte extends Screen {
             int ly = y + ENTETE + 1 + c.ordinal() * LIGNE;
             boolean survol = mx >= x + 3 && mx < x + PANNEAU_L - 3 && my >= ly && my < ly + LIGNE;
             if (survol) Pixels.rect(x + 3, ly, x + PANNEAU_L - 3, ly + LIGNE, 0x1EFFFFFF);
-            Pixels.signe(c.signe, xi + 4, ly + 6, teinte(c));
+            Pixels.signe(c.signe(), xi + 4, ly + 6, teinte(c));
             String n = compte(c);
             mot(n, xd, ly + 3, montre(c) ? GRIS : ETEINT, 1, 0);
-            mot(Mots.couper(font, I18n.get(c.cle), xd - xi - 16 - Mots.largeur(font, n)), xi + 14, ly + 3, montre(c) ? BLANC : ETEINT, -1, 0);
+            mot(Mots.couper(font, I18n.get(c.cle()), xd - xi - 16 - Mots.largeur(font, n)), xi + 14, ly + 3, montre(c) ? BLANC : ETEINT, -1, 0);
             cible(x + 3, ly, x + PANNEAU_L - 3, ly + LIGNE, () -> basculer(c));
         }
         int yb = y + ENTETE + 3 + CALQUES.length * LIGNE;
@@ -959,6 +997,10 @@ public final class EcranCarte extends Screen {
 
     // =================================================================== bas de l'écran, coordonnées, zoom
     private void legende() {
+        if (terrains.length > 0 && montre(Calque.CONSTRUCTION)) {
+            legendeTerrains();
+            return;
+        }
         if (construction == null || !montre(Calque.CONSTRUCTION)) return;
         String non = I18n.get("heraliz_carte.legende.interdite"), oui = I18n.get("heraliz_carte.legende.libre");
         int ln = Mots.largeur(font, non), lo = Mots.largeur(font, oui), l = 7 + 12 + ln + 12 + 12 + lo + 7;
@@ -972,6 +1014,23 @@ public final class EcranCarte extends Screen {
         Pixels.rect(xo + 1, y + 6, xo + 7, y + 11, 0xFF7A9E42);
         mot(oui, xo + 12, y + 5, BLANC, -1, 0);
     }
+
+    /** « Libre », « Ton clan », « Pris » (02/01). */
+    private void legendeTerrains() {
+        int l = 2;
+        for (String s : TERRAIN_CLES) l += 24 + Mots.largeur(font, I18n.get(s));
+        int x = Math.max(gauche() + 4, Math.min(width - 104 - l, Math.round(ox) - l / 2)), y = height - 22;
+        Pixels.cadre(x, y, x + l, y + 17);
+        for (int i = 0; i < TERRAIN_CLES.length; i++) {
+            String s = I18n.get(TERRAIN_CLES[i]);
+            Pixels.rect(x + 7, y + 5, x + 15, y + 12, TERRAIN[i][0]);
+            Pixels.rect(x + 8, y + 6, x + 14, y + 11, 0xFF000000 | TERRAIN[i][1]);
+            mot(s, x + 19, y + 5, BLANC, -1, 0);
+            x += 24 + Mots.largeur(font, s);
+        }
+    }
+
+    private static final String[] TERRAIN_CLES = {"heraliz_carte.terrain.libre", "heraliz_carte.terrain.clan", "heraliz_carte.terrain.pris"};
 
     /** Position sous la souris, et son carré de la grille quand elle est montrée. */
     private void coordonnees(int mx, int my) {
@@ -1132,7 +1191,7 @@ public final class EcranCarte extends Screen {
             if (i < 0 || i >= CALQUES.length) return;
             String n = compte(CALQUES[i]);
             bulleCouleur = montre(CALQUES[i]) ? BLANC : ETEINT;
-            bulle.add(n.isEmpty() ? I18n.get(CALQUES[i].cle) : I18n.get(CALQUES[i].cle) + "  " + n);
+            bulle.add(n.isEmpty() ? I18n.get(CALQUES[i].cle()) : I18n.get(CALQUES[i].cle()) + "  " + n);
         } else chercher(mx, my, maintenant);
         if (bulle.isEmpty()) return;
         int l = 0;
@@ -1203,6 +1262,17 @@ public final class EcranCarte extends Screen {
             for (Sources.Zone z : zones) {
                 if (!z.drapeau() || !vise(z.drapeauX() + 0.5, z.drapeauZ() + 0.5, mx, my)) continue;
                 bulle(clair(couleurZone(z)), z.drapeauX() + 0.5, z.drapeauZ() + 0.5, I18n.get("heraliz_carte.drapeau", z.nom()), z.libre() ? libelleEtat(z) : z.proprioNom());
+                return;
+            }
+        }
+        if (montre(Calque.CONSTRUCTION)) {
+            float r = Math.max(4, 15.5f * k);
+            for (int i = 0; i + 2 < terrains.length; i += 3) {
+                double x = terrains[i] + 0.5, z = terrains[i + 1] + 0.5;
+                if (Math.abs(sx(x) - mx) > r || Math.abs(sy(z) - my) > r) continue;
+                int e = Mth.clamp(terrains[i + 2], 0, 2);
+                bulle(TERRAIN[e][0], x, z, I18n.get(TERRAIN_CLES[e] + ".nom"));
+                if (e == 0) bulle.add(I18n.get("heraliz_carte.terrain.libre.aide"));
                 return;
             }
         }

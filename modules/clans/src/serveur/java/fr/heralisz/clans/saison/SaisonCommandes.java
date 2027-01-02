@@ -94,13 +94,13 @@ public final class SaisonCommandes {
                 .then(Commands.argument("branche", StringArgumentType.word())
                         .suggests((c, b) -> {
                             List<String> l = new ArrayList<>();
-                            for (Arbre.Branche x : Arbre.Branche.values()) l.add(x.id());
+                            for (Arbre.Branche x : Arbre.Branche.values()) if (x.existe()) l.add(x.id());
                             return SharedSuggestionProvider.suggest(l, b);
                         })
                         .executes(c -> {
                             ServerPlayer p = c.getSource().getPlayerOrException();
                             Arbre.Branche b = Arbre.Branche.parId(StringArgumentType.getString(c, "branche"));
-                            if (b == null) return Reponses.echec(c.getSource(), Component.translatable("msg.arbre.inconnue"));
+                            if (b == null || !b.existe()) return Reponses.echec(c.getSource(), Component.translatable(fr.heraliz.noyau.api.SystemeBases.cle("msg.arbre.inconnue")));
                             return ClanService.ameliorer(p, b) ? 1 : 0;
                         }))));
     }

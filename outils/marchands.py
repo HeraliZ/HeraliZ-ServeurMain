@@ -87,7 +87,7 @@ MATERIAUX = [  # matériaux de construction du Bâtisseur (heraliz_composants), 
 ]
 # 02/01 (terrains de clan) : ce qui ne sert qu'à bâtir une base façon Rust, vendu seulement sur "RUST" (voir « si » plus bas). Le
 # cœur de clan se pose aussi dans une maison de terrain : gardé.
-SEULEMENT_RUST = {"crac:building_plan", "crac:building_hammer", "crac:claim_block", "crac:metal_crate", "crac:metal_window", "crac:glass_window"}
+SEULEMENT_RUST = {*(f"heraliz_composants:{o}" for o in ("brindilles", "planches", "pierres_taillees", "fragments_metal")), "crac:building_plan", "crac:building_hammer", "crac:claim_block", "crac:metal_crate", "crac:metal_window", "crac:glass_window"}
 # jamais vendus ni reçus par un échange chez un marchand des fichiers : l'outil refuse de les écrire. 16/11 : la hache-pioche
 # de survie (Légendaire) se trouve seulement dans le loot T6, T7 et les coffres des événements (choix du propriétaire :
 # pas de pay2win)
@@ -110,6 +110,12 @@ CONTREMAITRE = [  # (objet donné, nombre, objet reçu, nombre)
     ("heraliz_recolte:minerai_fer", 20, "heraliz_composants:fragments_metal", 1),   # minerai de métal
     ("heraliz_recolte:minerai_rare", 16, "heraliz_composants:metal_renforce", 1),    # minerai de titane
 ]
+# 02/01 (terrains de clan, accord du propriétaire) : ces matériaux ne servent plus ; sur "TERRAINS" le Contremaître achète les
+# matières brutes en hérals, à la valeur de ses échanges (8 bûches : une planche à 8 ; 12 pierres : 20 ; 20 minerais de métal :
+# 50 ; 16 minerais de titane : 200). Pas d'objet en échange : un objet reçu par un échange ne se revend plus nulle part.
+# (objet, rareté de raretes.json, prix à l'unité) ; clé « terrains » de contremaitre.json, lue par Variantes
+CONTREMAITRE_TERRAINS = [("heraliz_recolte:buche", "commun", 1), ("heraliz_recolte:pierre_brute", "commun", 2),
+                         ("heraliz_recolte:minerai_fer", "peu_commun", 3), ("heraliz_recolte:minerai_rare", "rare", 12)]
 # 19/11 (demande du propriétaire : « un PNJ qui vend directement des armes et des munitions : toutes les armes grises et
 # vertes, et quelques bleues ; ça doit rester cher, mais un joueur riche, ou un débutant avec un peu d'argent, peut
 # s'acheter une arme pas trop forte, et des balles s'il veut dépenser son argent ») : le Passeur (PNJ « passeur », fichier
@@ -282,6 +288,36 @@ MARCHANDS = {
     "contremaitre": {"type": "troc", "echanges": [{"donne": {"objet": d, "nombre": nd}, "recoit": {"objet": r, "nombre": nr}}
                                                  for d, nd, r, nr in CONTREMAITRE]},
 }
+
+# marchands différents sur "TERRAINS" (clé « terrains » du fichier du PNJ)
+MARCHANDS_TERRAINS = {"contremaitre": {"type": "rachat", "rachat": [{"objet": o, "prix": {r: p}} for o, r, p in CONTREMAITRE_TERRAINS]}}
+
+
+def par_systeme(marchands, variantes, si):
+    """Les marchands tels que le serveur les montre sur ce système de bases (« terrains » ou « rust »)."""
+    out = {}
+    for pid, m in marchands.items():
+        m = dict(variantes.get(pid, m) if si == "terrains" else m)
+        for k in ("articles", "rachat"):
+            if k in m:
+                m[k] = [x for x in m[k] if x.get("si", si) == si]
+        out[pid] = m
+    return out
+
+
+def controle_terrains(marchands, variantes):
+    """02/01 : les mêmes contrôles sur "TERRAINS" ; les matières brutes ne s'y vendent qu'au Contremaître."""
+    t = par_systeme(marchands, variantes, "terrains")
+    print("[marchands] terrains de clan :")
+    controle(t)
+    controle_echanges(t)
+    controle_jamais_vendus(t)
+    controle_matieres_brutes({k: m for k, m in t.items() if k not in variantes})
+    for pid in variantes:
+        for a in [a["objet"] for m in t.values() for a in m.get("articles", [])]:
+            if prix_regle(variantes[pid], a, "") > 0:
+                raise SystemExit(f"Refusé : {pid} rachète {a}, qu'un marchand vend.")
+
 
 TAGS = RACINE / "modules" / "equipement" / "src" / "serveur" / "resources" / "data" / "heraliz_composants" / "tags" / "items"
 MARCHANDS_JAVA = (RACINE / "modules" / "pnj" / "src" / "serveur" / "java" / "fr" / "heraliz" / "quetes" / "serveur"
@@ -670,16 +706,20 @@ if __name__ == "__main__":
     import sys
     if "--controle" in sys.argv:
         # tous les marchands, troc compris (19/11 : un objet reçu par un échange compte pour un prix d'achat de 0)
-        tous = {}
+        tous, variantes = {}, {}
         for f in sorted(PNJ.glob("*.json")):
-            m = json.loads(f.read_text(encoding="utf-8")).get("marchand")
+            d = json.loads(f.read_text(encoding="utf-8"))
+            m = d.get("marchand")
             if m:
                 tous[f.stem] = m
+            if "marchand" in d.get("terrains", {}):
+                variantes[f.stem] = d["terrains"]["marchand"]
         controle(tous)
         controle_echanges(tous)
         controle_jamais_vendus(tous)
         controle_matieres_brutes(tous)
         controle_passeur(tous)
+        controle_terrains(tous, variantes)
         raise SystemExit(0)
     tags_rachat()
     controle(MARCHANDS)
@@ -687,10 +727,13 @@ if __name__ == "__main__":
     controle_jamais_vendus(MARCHANDS)
     controle_matieres_brutes(MARCHANDS)
     controle_passeur(MARCHANDS)
+    controle_terrains(MARCHANDS, MARCHANDS_TERRAINS)
     for pid, m in MARCHANDS.items():
         f = PNJ / f"{pid}.json"
         d = json.loads(f.read_text(encoding="utf-8"))
         d["marchand"] = m
+        if pid in MARCHANDS_TERRAINS:
+            d.setdefault("terrains", {})["marchand"] = MARCHANDS_TERRAINS[pid]
         ecrire_texte(f, json.dumps(d, ensure_ascii=False, indent=2) + "\n")
         cle = next((k for k in ("articles", "echanges", "rachat") if k in m), "rachat")
         print(f"{pid} : {len(m.get(cle, []))} {dict(articles='articles', echanges='échanges', rachat='règles')[cle]}")

@@ -33,13 +33,15 @@ public final class NiveauTab extends Tab {
     private static final int TEXTE_X = 20, PALIERS_X = 140;
     private final List<HzButton> boutons = new ArrayList<>();
     private int tx, tw, rang;
+    /** Ameliorations montrees, dans l'ordre (« Taille de la base » : pas avec des terrains de clan, 02/01). */
+    private Arbre.Branche[] branches = {};
 
     @Override
     protected void construire() {
         boutons.clear();
         tx = x + GAUCHE + 24;
         tw = w - GAUCHE - 24;
-        Arbre.Branche[] br = Arbre.Branche.values();
+        Arbre.Branche[] br = branches = java.util.Arrays.stream(Arbre.Branche.values()).filter(Arbre.Branche::existe).toArray(Arbre.Branche[]::new);
         rang = (h - ENTETE) / (br.length + 1);
         for (int i = 0; i < br.length; i++) {
             Arbre.Branche b = br[i];
@@ -63,7 +65,7 @@ public final class NiveauTab extends Tab {
 
     private void majBoutons() {
         Packets.ArbreSaisonS2C a = ClientClans.arbre();
-        Arbre.Branche[] br = Arbre.Branche.values();
+        Arbre.Branche[] br = branches;
         for (int i = 0; i < boutons.size(); i++) boutons.get(i).visible = boutons.get(i).active = achetable(s, a, br[i]);
     }
 
@@ -82,7 +84,7 @@ public final class NiveauTab extends Tab {
     @Nullable
     static Arbre.Branche achetable(ClanSnapshot s, @Nullable Packets.ArbreSaisonS2C a) {
         if (a == null || !a.chef() || a.pointsLibres() <= 0) return null;
-        for (Arbre.Branche b : Arbre.Branche.values()) if (achetable(s, a, b)) return b;
+        for (Arbre.Branche b : Arbre.Branche.values()) if (b.existe() && achetable(s, a, b)) return b;
         return null;
     }
 
@@ -196,8 +198,9 @@ public final class NiveauTab extends Tab {
         membres(g, ligneY(0));
         if (dans(mouseX, mouseY, tx - 4, ligneY(0), tw + 8, rang)) ecran.infobulle(infobulleMembres());
         Arbre.Branche premiere = achetable(s, a);
-        for (Arbre.Branche b : Arbre.Branche.values()) {
-            int ry = ligneY(b.ordinal() + 1);
+        for (int i = 0; i < branches.length; i++) {
+            Arbre.Branche b = branches[i];
+            int ry = ligneY(i + 1);
             branche(g, a, b, ry, b == premiere);
             if (dans(mouseX, mouseY, tx - 4, ry, tw - BOUTON_W, rang)) ecran.infobulle(infobulleBranche(a, b));
         }
@@ -224,7 +227,7 @@ public final class NiveauTab extends Tab {
         }
         ligne(g, picto(b), achat ? Ui.OR : accent, tr("arbre." + b.id()),
                 plein ? Ui.tr(Ui.SMALL, "arbre.effet." + b.id(), Arbre.effet(b, p)) : passe(b.id(), Arbre.effet(b, p), Arbre.effet(b, p + 1)), p, b.max, ry);
-        if (b.ordinal() < Arbre.Branche.values().length - 1) Ui.hairline(g, tx, tx + tw, ry + rang, 0xFFFFFF, 12, false, false);
+        if (b != branches[branches.length - 1]) Ui.hairline(g, tx, tx + tw, ry + rang, 0xFFFFFF, 12, false, false);
     }
 
     /** « 1 pt · 7 500 (héral) » du palier qui suit {@code p}. */

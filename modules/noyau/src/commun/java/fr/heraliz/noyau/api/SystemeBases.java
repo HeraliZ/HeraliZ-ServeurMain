@@ -22,4 +22,17 @@ public final class SystemeBases {
     public static boolean permis(String si) {
         return si == null || si.isEmpty() || si.equals(terrains() ? "terrains" : "rust");
     }
+
+    /** Comme {@link #terrains()}, mais juste aussi chez un joueur relié à un serveur ({@link EtatClient#terrains()}). */
+    public static boolean estTerrains() {
+        return EtatClient.terrains() || terrains();
+    }
+
+    /**
+     * Clé d'un texte qui change avec le système de bases, des deux côtés : {@code <clé>_terrains} avec des terrains de clan
+     * ({@link #estTerrains()}), sinon la clé telle quelle.
+     */
+    public static String cle(String cle) {
+        return estTerrains() ? cle + "_terrains" : cle;
+    }
 }

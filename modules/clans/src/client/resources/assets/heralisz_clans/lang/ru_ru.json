@@ -1041,5 +1041,8 @@
   "gui.saison.c.cargo_garde": "считается при уходе судна, до 12 охранников",
   "historique.source.cargo_t7": "Удержан кейс судна",
   "historique.source.cargo_caisse": "Удержан ящик судна",
-  "historique.source.cargo_garde": "Убиты охранники судна"
+  "historique.source.cargo_garde": "Убиты охранники судна",
+  "perm.base_construire_terrains": "Ставить предохранители",
+  "msg.arbre.inconnue_terrains": "Неизвестное улучшение (tp, revenu, ravitaillement, loot, territoires).",
+  "msg.dissoudre.confirmer_terrains": "Распустить [%s]? Банк делится между участниками, содержимое сундука клана попадёт в твой инвентарь. База и всё, что в ней, будут потеряны. Повтори в течение 30 с для подтверждения."
 }

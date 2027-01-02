@@ -1041,5 +1041,8 @@
   "gui.saison.c.cargo_garde": "compté au départ du cargo, 12 gardes au plus",
   "historique.source.cargo_t7": "Mallette du cargo tenue",
   "historique.source.cargo_caisse": "Caisse du cargo tenue",
-  "historique.source.cargo_garde": "Gardes du cargo tués"
+  "historique.source.cargo_garde": "Gardes du cargo tués",
+  "perm.base_construire_terrains": "Poser les fusibles",
+  "msg.arbre.inconnue_terrains": "Amélioration inconnue (tp, revenu, ravitaillement, loot, territoires).",
+  "msg.dissoudre.confirmer_terrains": "Dissoudre [%s] ? La banque est partagée entre les membres et le contenu du coffre du clan va dans ton inventaire. La base et tout ce qu'elle contient sont perdus. Recommence dans les 30 s pour confirmer."
 }

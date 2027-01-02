@@ -97,6 +97,16 @@ public final class RaidsTerrain {
         return r != null && maintenant() < r.fin;
     }
 
+    /** Minutes avant que tout ce qui a été forcé se referme ; 0 si rien ne l'est. */
+    static int encoreOuvert(BaseClan b) {
+        long fin = 0;
+        for (String ou : b.forces) {
+            BaseClan.Raid r = b.raids.get(ou);
+            fin = Math.max(fin, r == null ? 0 : r.fin);
+        }
+        return fin == 0 ? 0 : (int) Math.max(1, (fin - maintenant() + 59_999) / 60_000);
+    }
+
     static boolean attaque(BaseClan b, String ou) {
         BaseClan.Raid r = b.raids.get(ou);
         return r != null && r.total > 0;

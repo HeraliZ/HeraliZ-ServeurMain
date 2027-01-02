@@ -387,6 +387,18 @@ TERRAINS = {
     "crac:fusible_gros": {6: 200, 7: 70},
     "crac:fusible_rare": {7: 600},
 }
+# matériaux des murs façon Rust, sans usage sur "TERRAINS" (02/01) : même poids (donc autant d'objets par conteneur), remplacés par
+# des composants des recettes, partagés à parts égales. « base » : même rareté et même quantité, donc même prix chez Mila (sac de
+# ciment, équerres) ; « pieces » : petite quantité de composant, parce que sur "RUST" Mila ne rachète pas l'objet remplacé (reçu par un
+# échange du Contremaître). Valeur d'un conteneur tenue à 5 % près : python outils/loot_armes.py --valeur
+MATERIAUX_TERRAINS = {
+    "planches": ("pieces", ["scotch", "caoutchouc", "clou"]),
+    "brindilles": ("pieces", ["tissu", "corde"]),
+    "pierres_taillees": ("pieces", ["caoutchouc_ii"]),
+    "fragments_metal": ("pieces", ["ferraille_iii"]),
+    "sac_ciment": ("base", ["ferraille_ii", "scotch_ii", "kit_pieces_ii", "ressort_ii"]),
+    "equerres_acier": ("base", ["ferraille_iii", "scotch_iii"]),
+}
 # armes de mêlée de GeckoLib (machette, tuyau de plomb, batte, masse…) et nourriture : Commun
 COMMUN_PREFIXES = ("geckolib:item_",)
 
@@ -767,6 +779,32 @@ def ajouter_extras(objets, t):
     return objets[:k] + ajout + objets[k:]
 
 
+def materiaux_terrains(objets, t):
+    """Les matériaux de MATERIAUX_TERRAINS marqués « rust », et leurs remplaçants « terrains » (même poids en tout) à la fin."""
+    raretes = json.loads(RARETES.read_text(encoding="utf-8"))["objets"]
+    ajout = []
+    for e in objets:
+        sorte, noms = MATERIAUX_TERRAINS.get(e["item"].removeprefix(COMPOSANT), (None, ())) if e["item"].startswith(COMPOSANT) else (None, ())
+        if not noms:
+            continue
+        e["si"] = "rust"
+        for k, n in enumerate(noms):
+            r = raretes[COMPOSANT + n]
+            r = "peu_commun" if r == "commun" else r  # clou, corde : comme un composant de niveau I
+            x = {"item": COMPOSANT + n, "nombre": [1, 1], "_cat": "composants"}
+            if sorte == "base":
+                x.update({c: e[c] for c in ("nombre", "suite") if c in e})
+            else:
+                x = quantite_composant(dict(x, _sorte="pieces"), r, t)
+            x["poids"] = e["poids"] // len(noms) + (k < e["poids"] % len(noms))
+            if t == 7:
+                x["rarete"] = r
+            x["si"] = "terrains"
+            if x["poids"] > 0:
+                ajout.append(x)
+    return objets + ajout
+
+
 def ajouter_terrains(data, t):
     """Objets de TERRAINS du palier t, à la fin de la table : poids cherchés par essais pour tomber, réglage « bêta » compris,
     sur le « 1 conteneur sur N » voulu. Les autres poids ne changent pas."""
@@ -901,7 +939,7 @@ def ecrire():
             objets.append(n)
         objets = ajouter_fragments(objets, t)
         objets = ajouter_extras(objets, t)
-        data["objets"] = objets
+        data["objets"] = materiaux_terrains(objets, t)
         ajouter_terrains(data, t)
         ecrire_table(COFFRES / f"t{t}.json", data)
         print(f"T{t} : " + ", ".join(f"{sum(len(l) for r, l in fams[f].items() if r in PARTS_FAMILLE.get((f, t), PARTS[t]))} {f}" for f in fams))
@@ -1017,8 +1055,42 @@ def explosifs():
                       + ", ".join(f"{i.split(':')[1]} 1 sur {1 / chance(table, x, r):.1f}" for i, x in p.items()))
 
 
+def valeurs():
+    """02/01 : valeur moyenne d'un conteneur T1 à T7 en hérals, sur "RUST" et sur "TERRAINS" (calcul exact, réglage « bêta » compris ;
+    fusibles, décodeurs et explosifs à part). Refus (SystemExit) au-delà de 5 % d'écart."""
+    import loot_beta as lb
+    import loot_zombies as lz
+    r = lb.bornes(lb.reglages())
+    # jamais rachetés sur "RUST" : reçus par un échange du Contremaître (SaisonQuetes.calculerVentes)
+    zero = {COMPOSANT + n for n in ("planches", "brindilles", "pierres_taillees", "fragments_metal")}
+
+    def moyenne(e):
+        a, b = e.get("nombre", [1, 1])
+        s = e.get("suite", -1)
+        return a + sum(s ** k for k in range(1, b - a + 1)) if s >= 0 else (a + b) / 2
+
+    def valeur(t, systeme):
+        table = lb.table(f"t{t}", systeme)
+        w = lb.poids_beta(table, r)
+        cp = {int(k): v for k, v in table["cases_poids"].items()}
+        n = sum(k * v for k, v in cp.items()) / sum(cp.values()) * (r["quantite"] if r["actif"] else 1)
+        return n / sum(w) * sum(x * lz.valeur(e["item"], e.get("nbt"), moyenne(e)) for e, x in zip(table["objets"], w)
+                                if not e["item"].startswith("crac:") and not (systeme == "rust" and e["item"] in zero))
+
+    mauvais = []
+    for t in PARTS:
+        a, b = valeur(t, "rust"), valeur(t, "terrains")
+        print(f"T{t} : RUST {a:.1f} hérals par conteneur, TERRAINS {b:.1f} ({100 * (b / a - 1):+.1f} %)")
+        if abs(b / a - 1) > 0.05:
+            mauvais.append(t)
+    if mauvais:
+        raise SystemExit(f"Refusé : plus de 5 % d'écart en T{mauvais}")
+
+
 if __name__ == "__main__":
-    if "--simuler" in sys.argv:
+    if "--valeur" in sys.argv:
+        valeurs()
+    elif "--simuler" in sys.argv:
         simuler()
     elif "--explosifs" in sys.argv:
         explosifs()

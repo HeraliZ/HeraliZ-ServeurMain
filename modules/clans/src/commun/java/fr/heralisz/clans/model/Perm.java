@@ -141,7 +141,9 @@ public enum Perm {
 
     /** Cle de traduction du libelle (perm.inviter = « Inviter des joueurs »...). */
     public String libelle() {
-        return "perm." + name().toLowerCase(Locale.ROOT);
+        String cle = "perm." + name().toLowerCase(Locale.ROOT);
+        // 02/01 : sur un terrain de clan, ce droit est celui de poser les fusibles
+        return this == BASE_CONSTRUIRE ? fr.heraliz.noyau.api.SystemeBases.cle(cle) : cle;
     }
 
     /** Bit de la permission dans un masque. */

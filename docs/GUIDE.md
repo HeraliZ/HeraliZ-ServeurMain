@@ -85,7 +85,8 @@ bases CRac, lieux de la carte, extractions…).
 
 | Je veux… | Je touche… | Puis |
 |---|---|---|
-| changer une quantité de loot, une rareté | les tableaux en tête de `outils/loot_armes.py` (ou `raretes.json`) ; décodeurs et fusibles des terrains : `TERRAINS` | `python outils/loot_armes.py`, fabriquer `loot` |
+| changer une quantité de loot, une rareté | les tableaux en tête de `outils/loot_armes.py` (ou `raretes.json`) ; décodeurs et fusibles des terrains : `TERRAINS`, ce qui remplace planches et ciment : `MATERIAUX_TERRAINS` | `python outils/loot_armes.py` (contrôle `--valeur`), fabriquer `loot` |
+| un texte de PNJ, un prix ou un gain seulement avec les terrains de clan | clé `"terrains"` ou `"si"` (`serveur/config/heraliz_quetes/LISEZMOI.md`) | `/recharger quetes` |
 | changer un prix de marchand | `outils/marchands.py` (tableaux) | relancer l'outil ; rien à fabriquer (fichiers de `serveur/config`) |
 | changer une recette de craft | tableaux de `outils/crafts.py` | relancer l'outil (gunpack `heraliz_crafts`) |
 | changer les dégâts d'une arme | tableaux de `outils/equilibrage_armes.py` | relancer l'outil |

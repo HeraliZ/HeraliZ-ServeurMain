@@ -1151,9 +1151,14 @@ public final class EcranStaff extends Screen {
     }
 
     // ------------------------------------------------------------------ commandes du Fondateur (28/10)
+    /** Le texte des terrains de clan, s'il y en a un pour cette clé et si le serveur les a (02/01) ; sinon celui d'avant. */
+    static String cleBases(String cle) {
+        return fr.heraliz.noyau.api.EtatClient.terrains() && net.minecraft.client.resources.language.I18n.exists(cle + "_terrains") ? cle + "_terrains" : cle;
+    }
+
     /** Description d'une commande : texte des langues du mod, sinon texte générique (plugin ou mod inconnu). */
     private static String descriptionCmd(String racine) {
-        return Component.translatableWithFallback("heraliz_grades.staff.cmd." + racine, t(racine.startsWith("/") ? "cmd_worldedit" : "cmd_inconnue"))
+        return Component.translatableWithFallback(cleBases("heraliz_grades.staff.cmd." + racine), t(racine.startsWith("/") ? "cmd_worldedit" : "cmd_inconnue"))
                 .getString();
     }
 

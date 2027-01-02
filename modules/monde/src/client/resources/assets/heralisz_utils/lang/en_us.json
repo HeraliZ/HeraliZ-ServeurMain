@@ -467,5 +467,6 @@
   "heralisz_utils.zombies.cmd.stats.animaux_coupes": "Zombie animals: off (actif = false in config/heraliz_zombies/animaux.json); %s still on the map",
   "heralisz_utils.zombies.cmd.animal.ok": "%s zombie animal(s): %s.",
   "heralisz_utils.zombies.cmd.animal.aucun": "No zombie animal in the selection.",
-  "heralisz_utils.zombies.cmd.animal.corps": "%s zombie animal(s): body changed."
+  "heralisz_utils.zombies.cmd.animal.corps": "%s zombie animal(s): body changed.",
+  "heralisz_utils.inspecter.sans_base_terrains": "%s has no plot (or no clan)."
 }

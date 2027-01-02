@@ -21,7 +21,7 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
 /**
- * Canal {@code heraliz_carte:main} (version 3, facultatif des deux côtés). La liste des lieux nommés de la carte
+ * Canal {@code heraliz_carte:main} (version 4, facultatif des deux côtés). La liste des lieux nommés de la carte
  * ({@link LieuxS2C}), envoyée à la connexion et à chaque changement fait par le staff, avec un repère par recycleur de la
  * carte (19/11 : type {@link Lieu.Type#RECYCLEUR}, ajouté et retiré tout seul) ; la base de son clan
  * ({@link BaseC2S} à l'ouverture de la carte, réponse {@link BaseS2C}) ; où l'on ne construit pas et les zones d'extraction possibles
@@ -33,8 +33,8 @@ public final class CarteNet {
     private CarteNet() {
     }
 
-    /** 2 (04/11) : repère de la base de son clan ({@link BaseC2S}, {@link BaseS2C}). 3 (24/12) : calques ({@link CalquesC2S}, {@link CalquesS2C}). */
-    public static final String VERSION = "3";
+    /** 2 (04/11) : repère de la base de son clan ({@link BaseC2S}, {@link BaseS2C}). 3 (24/12) : calques ({@link CalquesC2S}, {@link CalquesS2C}). 4 (02/01) : terrains de clan. */
+    public static final String VERSION = "4";
     public static final SimpleChannel CANAL = NetworkRegistry.ChannelBuilder.named(HeralizCarte.id("main"))
             .networkProtocolVersion(() -> VERSION)
             .clientAcceptedVersions(NetworkRegistry.acceptMissingOr(VERSION))
@@ -78,16 +78,16 @@ public final class CarteNet {
     /**
      * Calques de la carte (24/12) : cases où l'on ne construit pas (0 libre, 1 trait fin, 2 grand lieu), compressées ({@link #compresser}, une vingtaine de
      * ko pour toute l'île ; vide : le serveur n'en a pas), bunkers à nommer (vide tant que le serveur les cache) et toutes les zones d'extraction (nom : leur numéro).
-     * version : empreinte du contenu.
+     * version : empreinte du contenu. terrains (02/01, bases en terrains de clan) : x, z, état de chacun à la suite (0 libre, 1 au clan du joueur, 2 pris).
      */
-    public record CalquesS2C(long version, int x0, int z0, int pas, int largeur, int hauteur, byte[] donnees, List<Point> bunkers, List<Point> extractions) {
-        private static final int COTE_MAX = 4096, OCTETS_MAX = 512 * 1024, POINTS_MAX = 512;
+    public record CalquesS2C(long version, int x0, int z0, int pas, int largeur, int hauteur, byte[] donnees, List<Point> bunkers, List<Point> extractions, int[] terrains) {
+        private static final int COTE_MAX = 4096, OCTETS_MAX = 512 * 1024, POINTS_MAX = 512, TERRAINS_MAX = 3 * 1024;
 
-        public static CalquesS2C de(int x0, int z0, int pas, int largeur, int hauteur, byte[] donnees, List<Point> bunkers, List<Point> extractions) {
+        public static CalquesS2C de(int x0, int z0, int pas, int largeur, int hauteur, byte[] donnees, List<Point> bunkers, List<Point> extractions, int[] terrains) {
             CRC32 c = new CRC32();
             c.update(donnees);
-            long suite = 31L * (31L * (31L * x0 + z0) + pas) + bunkers.hashCode() * 17L + extractions.hashCode();
-            return new CalquesS2C(c.getValue() << 32 | suite & 0xFFFFFFFEL | 1L, x0, z0, pas, largeur, hauteur, donnees, List.copyOf(bunkers), List.copyOf(extractions));
+            long suite = 31L * (31L * (31L * x0 + z0) + pas) + bunkers.hashCode() * 17L + extractions.hashCode() + (terrains.length == 0 ? 0 : java.util.Arrays.hashCode(terrains));
+            return new CalquesS2C(c.getValue() << 32 | suite & 0xFFFFFFFEL | 1L, x0, z0, pas, largeur, hauteur, donnees, List.copyOf(bunkers), List.copyOf(extractions), terrains.length > TERRAINS_MAX ? java.util.Arrays.copyOf(terrains, TERRAINS_MAX) : terrains);
         }
 
         public static byte[] compresser(byte[] cases) {
@@ -123,13 +123,14 @@ public final class CarteNet {
             b.writeByteArray(donnees);
             points(b, bunkers);
             points(b, extractions);
+            b.writeVarIntArray(terrains);
         }
 
         public static CalquesS2C lire(FriendlyByteBuf b) {
             long v = b.readLong();
             int x0 = b.readInt(), z0 = b.readInt(), pas = Math.max(1, b.readVarInt()), l = b.readVarInt(), h = b.readVarInt();
             if (l < 0 || h < 0 || l > COTE_MAX || h > COTE_MAX) throw new DecoderException("calques de la carte trop grands : " + l + " x " + h);
-            return new CalquesS2C(v, x0, z0, pas, l, h, b.readByteArray(OCTETS_MAX), points(b), points(b));
+            return new CalquesS2C(v, x0, z0, pas, l, h, b.readByteArray(OCTETS_MAX), points(b), points(b), b.readVarIntArray(TERRAINS_MAX));
         }
 
         private static void points(FriendlyByteBuf b, List<Point> l) {

@@ -55,6 +55,13 @@ public final class NoyauServeur implements Partie {
       fr.heraliz.noyau.serveur.sols.Socles.enregistrer();   // objets posés pour un temps sur une couche de sol (24/12)
       fr.heraliz.noyau.serveur.sons.PasEntendus.enregistrer();   // pas des autres joueurs et des monstres (03/11)
       fr.heraliz.noyau.serveur.survie.RegenLente.enregistrer();   // vie qui remonte lentement (04/11)
+      // 02/01 : le joueur apprend que les bases sont des terrains de clan, avant les autres mods (textes, arbre du clan) ; rien sur « RUST »
+      net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,
+            (net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
+               if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p && fr.heraliz.noyau.api.SystemeBases.terrains()) {
+                  fr.heraliz.noyau.net.NoyauNet.versJoueur(p, new fr.heraliz.noyau.net.NoyauNet.TerrainsS2C());
+               }
+            });
       fr.heraliz.noyau.serveur.combat.PingGarde.enregistrer();   // ping juste après une réapparition ou une connexion (23/12)
       ReglagesGardes.enregistrer();   // réglages SERVER gardés au serveur (audit du 02/11, point 11)
       fr.heraliz.noyau.serveur.commandes.CommandesRetirees.enregistrer();

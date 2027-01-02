@@ -95,7 +95,15 @@
           "id": "planches",
           "chance": 10.0,
           "nombre": 3,
-          "objet": "heraliz_composants:planches"
+          "objet": "heraliz_composants:planches",
+          "si": "rust"
+        },
+        {
+          "id": "scotch",
+          "chance": 10.0,
+          "nombre": 3,
+          "objet": "heraliz_composants:scotch",
+          "si": "terrains"
         },
         {
           "id": "composant_ii",
@@ -229,7 +237,22 @@
           "id": "metal",
           "chance": 10.0,
           "nombre": 2,
-          "objet": "heraliz_composants:fragments_metal"
+          "objet": "heraliz_composants:fragments_metal",
+          "si": "rust"
+        },
+        {
+          "id": "ferraille_iii",
+          "chance": 9.5,
+          "nombre": 1,
+          "objet": "heraliz_composants:ferraille_iii",
+          "si": "terrains"
+        },
+        {
+          "id": "petit_fusible",
+          "chance": 0.5,
+          "nombre": 1,
+          "objet": "crac:fusible_petit",
+          "si": "terrains"
         },
         {
           "id": "arme_rare",

@@ -105,6 +105,7 @@ public final class TableButin {
             for (JsonElement e : Json.arr(o, "entrees")) {
                 if (!e.isJsonObject()) continue;
                 JsonObject eo = e.getAsJsonObject();
+                if (!fr.heraliz.noyau.api.SystemeBases.permis(Json.str(eo, "si", ""))) continue;   // 02/01 : autre système de bases
                 String item = Json.str(eo, "item", "");
                 String nbt = Json.str(eo, "nbt", null);
                 long poidsLu = Json.lng(eo, "poids", 1);

@@ -112,6 +112,31 @@
         "fr": "Pour construire ta base, tu dois d'abord créer un clan (/clan, ça coûte des hérals). Une fois ton clan créé, reviens au spawn : je te guiderai à la radio pour bâtir ton premier abri sur un terrain d'entraînement, puis le matériel de ta première base t'attendra dans le coffre du clan (/clan coffre). Tu la poseras sur la carte, loin des villes et du loot.",
         "en": "To build your base, you first need to create a clan (/clan, it costs herals). Once your clan is created, come back to spawn: I'll guide you over the radio to build your first shelter on a training ground, then the materials for your first base will be waiting in the clan chest (/clan coffre). You'll set it up on the map, away from towns and loot.",
         "ru": "Чтобы построить базу, сначала создай клан (/clan, это стоит гералов). Когда клан будет создан, возвращайся на спавн: я по рации помогу тебе построить первое укрытие на учебной площадке, а потом материалы для первой базы будут ждать тебя в сундуке клана (/clan coffre). Ставь её на карте, подальше от городов и лута."
+      },
+      "terrains": {
+        "question": {
+          "fr": "Comment avoir ma base ?",
+          "en": "How do I get my base?",
+          "ru": "Как получить базу?"
+        },
+        "reponse": {
+          "fr": "Crée ton clan (/clan). Tape /rtp au spawn : tu arrives devant un terrain libre. Clique sur la pancarte pour le prendre. La maison se monte toute seule. Ensuite, améliore-la et pose tes coffres.",
+          "en": "Create your clan (/clan). Type /rtp at spawn: you arrive in front of a free plot. Click the sign to take it. The house goes up by itself. Then upgrade it and place your chests.",
+          "ru": "Создай клан (/clan). Набери /rtp на спавне: окажешься перед свободным участком. Нажми на табличку, чтобы занять его. Дом построится сам. Потом улучшай его и ставь сундуки."
+        }
+      }
+    },
+    {
+      "si": "terrains",
+      "question": {
+        "fr": "Comment protéger ma base ?",
+        "en": "How do I protect my base?",
+        "ru": "Как защитить базу?"
+      },
+      "reponse": {
+        "fr": "Pose des fusibles dans ta maison. Plus tu en as, plus il faut de décodeurs pour entrer. Les meilleurs se trouvent en fouillant la carte. Après un raid, répare-les.",
+        "en": "Put fuses in your house. The more you have, the more decoders it takes to get in. The best ones are found by looting the map. After a raid, repair them.",
+        "ru": "Ставь предохранители в доме. Чем их больше, тем больше декодеров нужно, чтобы войти. Лучшие находят, обыскивая карту. После рейда почини их."
       }
     },
     {
@@ -171,7 +196,12 @@
       "reponse": {
         "fr": "Un clan, c'est une base, un coffre commun et une place au classement. Chaque saison dure un mois : les clans marquent des points en PVE, en PVP et pendant les événements. Pour compter, ton clan doit poser son cœur de clan dans sa base ; des ennemis peuvent venir le prendre à toute heure et voler vos points : les bases se raident à tout moment. Tape /saison pour voir le classement.",
         "en": "A clan means a base, a shared chest and a place in the ranking. Each season lasts a month: clans score points in PVE, in PVP and during events. To count, your clan must place its clan heart in its base; enemies can come and take it at any time to steal your points: bases can be raided at any moment. Type /saison to see the ranking.",
-        "ru": "Клан — это база, общий сундук и место в рейтинге. Каждый сезон длится месяц: кланы зарабатывают очки в PVE, PVP и на событиях. Чтобы они засчитывались, клан должен поставить сердце клана на своей базе; враги могут прийти в любое время, захватить его и украсть ваши очки: базы можно рейдить когда угодно. Набери /saison, чтобы увидеть рейтинг."
+        "ru": "Клан — это база, общий сундук и место в рейтинге. Каждый сезон длится месяц: кланы зарабатывают очки в PVE, PVP и на событиях. Чтобы они засчитывались, клан должен поставить сердце клана на своей базе; враги могут прийти в любое время, захватить его и украсть ваши очки: базы можно рейдить когда угодно. Набери /saison, чтобы увидеть рейтинг.",
+        "terrains": {
+          "fr": "Un clan, c'est une base, un coffre commun et une place au classement. Une saison dure un mois. Vous marquez des points en PVE, en PVP et aux événements. Pour compter, pose ton cœur de clan dans ta maison. Attention : des ennemis peuvent venir le voler.",
+          "en": "A clan means a base, a shared chest and a place in the ranking. A season lasts a month. You score points in PVE, in PVP and at events. To count, place your clan heart in your house. Careful: enemies can come and steal it.",
+          "ru": "Клан — это база, общий сундук и место в рейтинге. Сезон длится месяц. Очки дают за PVE, PVP и события. Чтобы они засчитывались, поставь сердце клана в своём доме. Осторожно: враги могут прийти и украсть его."
+        }
       }
     },
     {
@@ -925,7 +955,12 @@
       "demande": {
         "fr": "Rapporte-moi 10 ferrailles et 3 fragments de métal.",
         "en": "Bring me 10 scrap metal and 3 metal fragments.",
-        "ru": "Принеси мне 10 металлолома и 3 металлических обломка."
+        "ru": "Принеси мне 10 металлолома и 3 металлических обломка.",
+        "terrains": {
+          "fr": "Rapporte-moi 10 ferrailles et 3 ferrailles III.",
+          "en": "Bring me 10 scrap metal and 3 scrap metal III.",
+          "ru": "Принеси мне 10 металлолома и 3 металлолома III."
+        }
       },
       "fin": {
         "fr": "Assez pour renforcer la barricade.",
@@ -951,7 +986,15 @@
             "ru": "Принести 3 металлических обломка"
           },
           "nombre": 3,
-          "objet": "heraliz_composants:fragments_metal"
+          "objet": "heraliz_composants:fragments_metal",
+          "terrains": {
+            "libelle": {
+              "fr": "Rapporter 3 ferrailles III",
+              "en": "Bring back 3 scrap metal III",
+              "ru": "Принести 3 металлолома III"
+            },
+            "objet": "heraliz_composants:ferraille_iii"
+          }
         }
       ],
       "recompense": {

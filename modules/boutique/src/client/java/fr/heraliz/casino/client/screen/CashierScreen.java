@@ -69,7 +69,7 @@ public class CashierScreen extends MachineScreen<CashierBlockEntity> {
         for (int i = 0; c.echangesObjets && i < c.echanges.size(); i++) {
             CasinoConfig.Exchange e = c.echanges.get(i);
             ItemStack s = CashierBlockEntity.stack(e);
-            if (s == null || e.jetons <= 0 || (!e.achat && !e.vente)) continue;
+            if (s == null || e.jetons <= 0 || !e.permis() || (!e.achat && !e.vente)) continue;
             // achat de capsules : jamais avec un objet a NBT (le serveur le refuse aussi)
             boolean buy = e.achat && !s.hasTag();
             if (!buy && !e.vente) continue;

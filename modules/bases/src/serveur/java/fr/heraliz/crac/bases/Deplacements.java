@@ -13,6 +13,10 @@ import java.util.function.BooleanSupplier;
 import fr.heraliz.crac.Crac;
 import fr.heraliz.crac.claim.Claim;
 import fr.heraliz.crac.claim.ClaimManager;
+import fr.heraliz.crac.terrains.PontClans;
+import fr.heraliz.crac.terrains.Systeme;
+import fr.heraliz.crac.terrains.Terrain;
+import fr.heraliz.crac.terrains.TerrainsDonnees;
 import fr.heraliz.crac.group.Group;
 import fr.heraliz.crac.group.GroupData;
 import fr.heraliz.crac.heraliz.ClanAccess;
@@ -66,7 +70,8 @@ public final class Deplacements {
     /** Attente de l'arrivée après le compte à rebours, au plus (ticks) : 3 s. */
     private static final int ATTENTE_ARRIVEE = 60;
 
-    private record Message(UUID joueur, int ticks, Component texte) {
+    /** {@code titre} présent : un bandeau ; sinon une ligne de chat. */
+    private record Message(UUID joueur, int ticks, Component texte, @Nullable Component titre) {
     }
 
     private static final Map<UUID, Attente> ATTENTES = new HashMap<>();
@@ -191,9 +196,44 @@ public final class Deplacements {
         // 01/11 : points d'arrivée tirés dès maintenant, leurs tronçons lus en tâche de fond pendant le compte à rebours ;
         // départ quand l'un d'eux convient (ou qu'ils sont tous lus), 3 s de plus au plus
         ServerLevel niveau = p.server.getLevel(MondeBases.BASES);
+        if (Systeme.terrains()) {
+            // 02/01 : terrains de clan : devant un terrain libre au hasard ; aucun : rien n'est lancé ni compté
+            List<Terrain> tires = VersTerrain.tirer(niveau);
+            if (tires.isEmpty()) {
+                T.chat(p, T.t("crac.zone.aucun_terrain", "Tous les terrains sont pris pour l'instant."), ChatFormatting.RED);
+                return 0;
+            }
+            attendre(p, "zone", () -> partirTerrain(p, tires), () -> VersTerrain.prets(niveau, tires));
+            return 1;
+        }
         long[] points = Points.preparer(niveau);
         attendre(p, "zone", () -> partirZone(p, points), () -> Points.parmi(niveau, p, points) != null || Points.tousCharges(niveau, points));
         return 1;
+    }
+
+    private static void partirTerrain(ServerPlayer p, List<Terrain> tires) {
+        ServerLevel bases = refusAuDepart(p) ? null : p.server.getLevel(MondeBases.BASES);
+        if (bases == null) {
+            return;
+        }
+        VersTerrain.Arrivee a = VersTerrain.arrivee(bases, p, tires);
+        if (a == null) {
+            T.chat(p, T.t("crac.home.pas_de_place", "Aucune place sûre trouvée : réessaie dans un instant."), ChatFormatting.RED);
+            return;
+        }
+        p.stopRiding();
+        p.teleportTo(bases, a.pos().x, a.pos().y, a.pos().z, a.lacet(), 0f);
+        p.resetFallDistance();
+        BasesDonnees d = BasesDonnees.get(p.server);
+        d.joueur(p.getUUID()).dernierZone = System.currentTimeMillis();
+        d.marquer();
+        UUID clan = PontClans.get().clanDe(p.getUUID());
+        MESSAGES.add(new Message(p.getUUID(), APRES_ARRIVEE, clan == null
+            ? T.t("crac.zone.terrain.sans_clan", "Crée d'abord ton clan (/clan).")
+            : TerrainsDonnees.get(p.server).terrain(clan) != null
+            ? T.t("crac.zone.terrain.demenager", "Le prendre déménage ta base ici.")
+            : T.t("crac.zone.terrain.prendre", "Clique sur la pancarte pour le prendre."),
+            T.t("crac.zone.terrain", "Terrain libre")));
     }
 
     private static void partirZone(ServerPlayer p, long[] points) {
@@ -421,7 +461,7 @@ public final class Deplacements {
 
     /** Message dans le chat un peu après l'arrivée d'une téléportation (l'écran de chargement d'un monde passé). */
     static void apres(ServerPlayer p, Component texte) {
-        MESSAGES.add(new Message(p.getUUID(), APRES_ARRIVEE, texte));
+        MESSAGES.add(new Message(p.getUUID(), APRES_ARRIVEE, texte, null));
     }
 
     // ---------------------------------------------------------------------------------------------- départ immobile
@@ -472,7 +512,7 @@ public final class Deplacements {
             List<Message> prets = new ArrayList<>();
             for (Message m : MESSAGES) {
                 if (m.ticks() > 1) {
-                    encore.add(new Message(m.joueur(), m.ticks() - 1, m.texte()));
+                    encore.add(new Message(m.joueur(), m.ticks() - 1, m.texte(), m.titre()));
                 } else {
                     prets.add(m);
                 }
@@ -481,7 +521,9 @@ public final class Deplacements {
             MESSAGES.addAll(encore);
             for (Message m : prets) {
                 ServerPlayer p = server.getPlayerList().getPlayer(m.joueur());
-                if (p != null) {
+                if (p != null && m.titre() != null) {
+                    fr.heraliz.noyau.api.Notifs.envoyer(p, m.titre(), m.texte(), fr.heraliz.noyau.api.Notifs.OK);
+                } else if (p != null) {
                     p.sendSystemMessage(m.texte());
                 }
             }

@@ -1240,5 +1240,11 @@
   "gui.heraliz_grades.warps.staff": "Staff",
   "gui.heraliz_grades.warps.staff_seul": "Staff only",
   "heraliz_grades.warp.staff": "staff",
-  "heraliz_grades.kit_depart.enfile": "You are wearing your starter outfit. In your inventory: pistol, ammo, bat, splint and some food."
+  "heraliz_grades.kit_depart.enfile": "You are wearing your starter outfit. In your inventory: pistol, ammo, bat, splint and some food.",
+  "heraliz_grades.perm.homes.aide_terrains": "No longer used: /home goes to the clan base",
+  "heraliz_grades.perm.rtp_recharge.aide_terrains": "Random trip to a free plot",
+  "heraliz_grades.staff.cmd.home_terrains": "From spawn to your clan base (shared cooldown).",
+  "heraliz_grades.staff.cmd.rtp_terrains": "From spawn to a random free plot, in front of its gate.",
+  "heraliz_grades.staff.cmd.base_terrains": "A player's base: view, delete (op).",
+  "heraliz_grades.staff.cmd.tuto_terrains": "Base tutorial: off with clan plots."
 }

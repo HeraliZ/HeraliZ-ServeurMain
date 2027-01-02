@@ -39,6 +39,8 @@ public final class LootEntry {
     public String name;
     public boolean giveItem = true;
     public List<String> commands = new ArrayList<>();
+    /** Seulement avec ce systeme de bases (02/01) : « terrains » ou « rust » (SystemeBases) ; vide : toujours. */
+    public String si = "";
 
     public LootEntry() {
     }
@@ -183,6 +185,7 @@ public final class LootEntry {
             for (String c : commands) a.add(c);
             o.add("commands", a);
         }
+        if (!si.isEmpty()) o.addProperty("si", si);
         return o;
     }
 
@@ -194,6 +197,7 @@ public final class LootEntry {
         e.rarity = LootRarity.byId(o.has("rarity") ? o.get("rarity").getAsString() : "common");
         e.nbt = o.has("nbt") ? o.get("nbt").getAsString() : null;
         e.name = o.has("name") ? o.get("name").getAsString() : null;
+        e.si = o.has("si") ? o.get("si").getAsString() : "";
         e.giveItem = !o.has("give_item") || o.get("give_item").getAsBoolean();
         if (o.has("commands") && o.get("commands").isJsonArray()) {
             for (JsonElement el : o.getAsJsonArray("commands")) e.commands.add(el.getAsString());

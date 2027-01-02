@@ -90,6 +90,14 @@ public final class Arbre {
             return name().toLowerCase(Locale.ROOT);
         }
 
+        /**
+         * 02/01 : avec des terrains de clan, la taille de la base vient du terrain : « Taille de la base » ne se montre et ne
+         * s'achete plus. Le palier deja paye reste dans le clan (il revaut des que le reglage revient a « RUST »).
+         */
+        public boolean existe() {
+            return this != BASE || !fr.heraliz.noyau.api.SystemeBases.estTerrains();
+        }
+
         public static Branche parId(String s) {
             for (Branche b : values()) if (b.id().equalsIgnoreCase(s)) return b;
             return null;

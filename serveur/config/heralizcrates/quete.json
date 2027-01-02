@@ -215,7 +215,8 @@
       "item": "heraliz_composants:brindilles",
       "count": 3,
       "weight": 444,
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "si": "rust"
     },
     {
       "item": "heraliz_composants:briquet",
@@ -263,7 +264,8 @@
       "item": "heraliz_composants:planches",
       "count": 3,
       "weight": 444,
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "si": "rust"
     },
     {
       "item": "heraliz_composants:plaque_identite",
@@ -377,7 +379,8 @@
       "item": "heraliz_composants:pierres_taillees",
       "count": 2,
       "weight": 278,
-      "rarity": "rare"
+      "rarity": "rare",
+      "si": "rust"
     },
     {
       "item": "heraliz_composants:ressort_ii",
@@ -389,7 +392,8 @@
       "item": "heraliz_composants:sac_ciment",
       "count": 2,
       "weight": 278,
-      "rarity": "rare"
+      "rarity": "rare",
+      "si": "rust"
     },
     {
       "item": "heraliz_composants:scotch_ii",
@@ -479,6 +483,48 @@
       "commands": [
         "heraliz givekey {player} quete 1"
       ]
+    },
+    {
+      "item": "heraliz_composants:clou",
+      "count": 12,
+      "weight": 391,
+      "rarity": "common",
+      "si": "terrains"
+    },
+    {
+      "item": "crac:fusible_petit",
+      "count": 1,
+      "weight": 53,
+      "rarity": "uncommon",
+      "si": "terrains"
+    },
+    {
+      "item": "heraliz_composants:corde",
+      "count": 12,
+      "weight": 391,
+      "rarity": "common",
+      "si": "terrains"
+    },
+    {
+      "item": "crac:decodeur_petit",
+      "count": 1,
+      "weight": 53,
+      "rarity": "uncommon",
+      "si": "terrains"
+    },
+    {
+      "item": "heraliz_composants:ferraille_iii",
+      "count": 1,
+      "weight": 278,
+      "rarity": "epic",
+      "si": "terrains"
+    },
+    {
+      "item": "heraliz_composants:scotch_iii",
+      "count": 1,
+      "weight": 278,
+      "rarity": "epic",
+      "si": "terrains"
     }
   ]
 }

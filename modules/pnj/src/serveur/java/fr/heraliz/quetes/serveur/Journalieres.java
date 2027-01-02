@@ -140,6 +140,8 @@ final class Journalieres {
                 double total = 0;
                 for (JsonElement e : od.getAsJsonArray("recompenses")) {
                     JsonObject r = e.getAsJsonObject();
+                    // 02/01 : prime d'un seul système de bases ; les chances font 100 % dans chacun
+                    if (!Defs.permis(Defs.chaine(r, "si", ""))) continue;
                     Recompense rec = new Recompense(r.get("id").getAsString(), r.get("chance").getAsDouble(),
                             r.has("objet") ? r.get("objet").getAsString() : "", r.has("nbt") ? r.get("nbt").getAsString() : "",
                             r.has("nombre") ? Math.max(1, r.get("nombre").getAsInt()) : 1, r.has("cle") ? r.get("cle").getAsString() : "",

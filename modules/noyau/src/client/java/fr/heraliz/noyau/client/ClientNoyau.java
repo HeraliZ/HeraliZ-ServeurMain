@@ -31,7 +31,10 @@ public final class ClientNoyau implements Partie {
             p.texte() == null ? null : p.texte().getString(), p.couleur(), p.secondes()));
       busMod.addListener((RegisterGuiOverlaysEvent e) -> e.registerAboveAll("bandeaux", Bandeaux::rendu));
       net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
-            (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> Bandeaux.vider());
+            (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
+               Bandeaux.vider();
+               fr.heraliz.noyau.api.EtatClient.terrains(false);
+            });
       busMod.addListener((RegisterGuiOverlaysEvent e) ->
             e.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "combat", (gui, g, partial, w, h) -> HudCombat.dessiner(g, w, h)));
    }

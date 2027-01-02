@@ -1,5 +1,5 @@
 {
-  "_aide": "Table de butin de la caisse de ravitaillement HeraliZ. tirages = [min, max] objets par caisse ; chaque entree : item, nbt (optionnel, format /give), min/max (quantite), poids (relatif). Les armes TaCZ passent par le NBT GunId. Un objet d'un mod absent est ignore. Copie editable : config/heralisz_clans/ravitaillement.json (relue par /recharger territoires).",
+  "_aide": "Table de butin de la caisse de ravitaillement HeraliZ. tirages = [min, max] objets par caisse ; chaque entree : item, nbt (optionnel, format /give), min/max (quantite), poids (relatif), si (optionnel : terrains ou rust, le systeme de bases qui doit tourner). Les armes TaCZ passent par le NBT GunId. Un objet d'un mod absent est ignore. Copie editable : config/heralisz_clans/ravitaillement.json (relue par /recharger territoires).",
   "tirages": [10, 14],
   "entrees": [
     {"item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:762x39\"}", "min": 30, "max": 60, "poids": 80},
@@ -19,10 +19,16 @@
     {"item": "heralisz_heal:surv12", "min": 1, "max": 1, "poids": 20},
     {"item": "heralisz_heal:cms", "min": 1, "max": 1, "poids": 14},
 
-    {"item": "heraliz_composants:fragments_metal", "min": 2, "max": 4, "poids": 40},
-    {"item": "heraliz_composants:pierres_taillees", "min": 2, "max": 4, "poids": 30},
-    {"item": "heraliz_composants:sac_ciment", "min": 2, "max": 4, "poids": 25},
-    {"item": "heraliz_composants:equerres_acier", "min": 1, "max": 2, "poids": 20},
+    {"item": "heraliz_composants:fragments_metal", "min": 2, "max": 4, "poids": 40, "si": "rust"},
+    {"item": "heraliz_composants:ferraille_iii", "min": 2, "max": 4, "poids": 36, "si": "terrains"},
+    {"item": "crac:fusible_petit", "min": 1, "max": 1, "poids": 2, "si": "terrains"},
+    {"item": "crac:decodeur_petit", "min": 1, "max": 1, "poids": 2, "si": "terrains"},
+    {"item": "heraliz_composants:pierres_taillees", "min": 2, "max": 4, "poids": 30, "si": "rust"},
+    {"item": "heraliz_composants:ferraille_ii", "min": 2, "max": 4, "poids": 30, "si": "terrains"},
+    {"item": "heraliz_composants:sac_ciment", "min": 2, "max": 4, "poids": 25, "si": "rust"},
+    {"item": "heraliz_composants:scotch_ii", "min": 2, "max": 4, "poids": 25, "si": "terrains"},
+    {"item": "heraliz_composants:equerres_acier", "min": 1, "max": 2, "poids": 20, "si": "rust"},
+    {"item": "heraliz_composants:scotch_iii", "min": 1, "max": 2, "poids": 20, "si": "terrains"},
     {"item": "heraliz_composants:metal_renforce", "min": 1, "max": 2, "poids": 12},
     {"item": "heraliz_composants:fil_souder", "min": 1, "max": 2, "poids": 10},
 

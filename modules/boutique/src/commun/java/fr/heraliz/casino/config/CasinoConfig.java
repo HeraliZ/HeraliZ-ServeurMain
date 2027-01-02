@@ -320,8 +320,17 @@ public final class CasinoConfig {
         public boolean achat = false;
         /** Le joueur peut echanger des capsules contre cet objet. */
         public boolean vente = true;
+        /**
+         * Seulement avec ce systeme de bases (02/01) : "terrains" ou "rust" ; absente : toujours. La place dans la liste ne
+         * bouge pas (c'est elle que le joueur envoie) : un echange de l'autre systeme est cache et refuse.
+         */
+        public String si;
 
         public Exchange() {
+        }
+
+        public boolean permis() {
+            return si == null || si.isEmpty() || si.equals(fr.heraliz.noyau.api.SystemeBases.estTerrains() ? "terrains" : "rust");
         }
 
         Exchange(String item, long jetons, boolean achat, boolean vente) {

@@ -467,5 +467,6 @@
   "heralisz_utils.zombies.cmd.stats.animaux_coupes": "Animaux zombies : coupes (actif = false dans config/heraliz_zombies/animaux.json) ; %s encore sur la carte",
   "heralisz_utils.zombies.cmd.animal.ok": "%s animal(aux) zombie(s) : %s.",
   "heralisz_utils.zombies.cmd.animal.aucun": "Aucun animal zombie dans la selection.",
-  "heralisz_utils.zombies.cmd.animal.corps": "%s animal(aux) zombie(s) : corps change."
+  "heralisz_utils.zombies.cmd.animal.corps": "%s animal(aux) zombie(s) : corps change.",
+  "heralisz_utils.inspecter.sans_base_terrains": "%s n'a pas de terrain (ou pas de clan)."
 }
