@@ -599,6 +599,23 @@ def loin_des_lieux(I, X, Z, zone, autres, radio):
     return ok & ~e & (d > 60)
 
 
+LOIN_TERRAIN = 60                                     # une extraction ou une arrivée ne se met jamais à moins de ça d'un terrain de clan (02/01)
+
+
+def terrains_de_clan():
+    """Milieux (x, z) des terrains de clan de donnees/terrains.json (villes/zx_terrains.py)."""
+    f = ICI / "donnees/terrains.json"
+    return [(t["x"], t["z"]) for t in json.loads(f.read_text(encoding="utf-8"))["terrains"]] if f.exists() else []
+
+
+def bord_des_terrains(X, Z):
+    """Distance de chaque point au bord du terrain de clan de 31 × 31 le plus proche ; très loin s'il n'y en a pas."""
+    d = np.full(X.shape, 1e9, f32)
+    for x, z in terrains_de_clan():
+        d = np.minimum(d, np.hypot(np.maximum(np.abs(X - x) - 15, 0), np.maximum(np.abs(Z - z) - 15, 0)))
+    return d
+
+
 def clairiere(I, x, z, r=10, bord=6):
     """Pas d'arbre à moins de r blocs de (x, z), et de moins en moins de forêt en approchant : l'herbe reste. Écrit dans le terrain du plan, donc dans les régions (main() le range)."""
     i, j = I.i(x, z)
@@ -620,7 +637,8 @@ def extractions(I, B, radio):
     sec = nd.distance_transform_edt(~I.eau)[zz, xx]
     libre = nd.distance_transform_edt(I.occ == 0)[zz, xx]
     foret = nd.uniform_filter(I.T["foret"].astype(f32), 21)[zz, xx] / 255
-    base = I.grande[zz, xx] & (sec > R + 2) & (libre > R + 6) & (np.abs(X) < 1880) & (np.abs(Z) < 1880)
+    terrain = bord_des_terrains(X, Z) > LOIN_TERRAIN + R + 2            # les terrains de clan sont posés avant : l'extraction s'en écarte
+    base = I.grande[zz, xx] & (sec > R + 2) & (libre > R + 6) & (np.abs(X) < 1880) & (np.abs(Z) < 1880) & terrain
     ok = base & (plat <= 3.2) & ~np.isin(I.T["bio"][zz, xx], NEIGE) & (foret < 0.45) & loin_des_lieux(I, X, Z, 110, 45, radio)
     # montagnes du nord-ouest : rien d'aussi plat ; là où la meilleure place serait à plus de 380 blocs, une pente un peu plus forte ou enneigée est admise
     vide = nd.distance_transform_edt(~ok) * pas > 380 if ok.any() else ~ok
@@ -683,7 +701,8 @@ def extractions(I, B, radio):
         loin = np.min([np.hypot(X - a, Z - b) for a, b in out], 0) if out else np.full(X.shape, 1e9)
         mieux = None
         for pente, marge, bati in ((3.2, 110, 6), (5.4, 80, 6), (7.5, 60, 2), (9.5, 40, 1)):
-            t = I.grande[zz, xx] & (sec > R + 2) & (libre > R + bati) & (np.abs(X) < 1880) & (np.abs(Z) < 1880) & (plat <= pente) & (D <= VILLE_MAX) & (loin >= 240) & loin_des_lieux(I, X, Z, marge, 30, radio)
+            t = I.grande[zz, xx] & (sec > R + 2) & (libre > R + bati) & (np.abs(X) < 1880) & (np.abs(Z) < 1880) & (plat <= pente) & (D <= VILLE_MAX) & (loin >= 240) & loin_des_lieux(I, X, Z, marge, 30, radio) \
+                & terrain
             l = np.flatnonzero(t)
             for k in l[np.argsort((plat * 45 + foret * 60 + D * 0.15).flat[l])][:90]:
                 x, z = int(X.flat[k]), int(Z.flat[k])
@@ -763,6 +782,7 @@ def arrivees(I, terr, radio, froid, reg, ext):
     out = []
     note0 = lisse(1000, 300, facile) * 0.7 + lisse(150, 420, dur) * 0.8 + 0.8 * lisse(150, 50, cote) - 0.9 * lisse(110, 140, I.s[zz, xx])
     pris = np.zeros((0, 2))
+    terrain = bord_des_terrains(X, Z)                                   # on n'arrive pas devant la base d'un clan : toute la zone d'arrivée reste à LOIN_TERRAIN d'un terrain
     for ray, combien, bord in ((60, ARRIVEES * 2 // 3, 170), (110, ARRIVEES, 9999), (80, ARRIVEES, 9999), (50, ARRIVEES, 9999)):
         k = int(ray // pas)
         yy, xa = np.mgrid[-k:k + 1, -k:k + 1]
@@ -770,7 +790,7 @@ def arrivees(I, terr, radio, froid, reg, ext):
         part = nd.convolve(chance.astype(f32), dis / dis.sum(), mode="constant")
         while len(out) < combien:
             d = np.min(np.hypot(X[..., None] - pris[:, 0], Z[..., None] - pris[:, 1]), -1) if len(pris) else np.full(X.shape, 1e9)
-            n = np.where((part > 0.42) & (d > 2.1 * ray + 90) & (cote < bord) & (sortie > ray + 90), note0 + part + 0.5 * lisse(200, 800, d), -1)
+            n = np.where((part > 0.42) & (d > 2.1 * ray + 90) & (cote < bord) & (sortie > ray + 90) & (terrain > ray + LOIN_TERRAIN), note0 + part + 0.5 * lisse(200, 800, d), -1)
             i, j = np.unravel_index(int(np.argmax(n)), n.shape)
             if n[i, j] < 0.9:
                 break

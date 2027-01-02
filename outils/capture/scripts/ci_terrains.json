@@ -1,0 +1,338 @@
+{
+ "_lisez_moi": [
+  "Terrains de clan (02/01) : six terrains vides de la carte, de climats et de genres différents, vus de biais puis d'au-dessus.",
+  "Écrit par outils/ile/terrains_planches.py captures d'après outils/ile/donnees/terrains.json : à relancer si la liste change."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "effect give @j minecraft:night_vision infinite 0 true"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -653.5 150 -691.5 302 38"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -653.5 138.00 -691.5 302 38"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    302,
+    38
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t05_biais"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -609.5 150 -651.5 180 75"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -609.5 141.00 -651.5 180 75"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    75
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t05_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1434.5 150 -17.5 32 38"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1434.5 111.00 -17.5 32 38"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    32,
+    38
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t45_biais"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1406.5 150 38.5 180 75"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1406.5 114.00 38.5 180 75"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    75
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t45_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 822.5 150 -766.5 302 38"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 822.5 133.00 -766.5 302 38"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    302,
+    38
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t12_biais"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 866.5 150 -726.5 180 75"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 866.5 136.00 -726.5 180 75"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    75
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t12_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 756.5 150 -737.5 32 38"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 756.5 121.00 -737.5 32 38"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    32,
+    38
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t10_biais"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 728.5 150 -681.5 180 75"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 728.5 124.00 -681.5 180 75"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    75
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t10_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 171.5 150 -331.5 302 38"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 171.5 137.00 -331.5 302 38"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    302,
+    38
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t27_biais"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 215.5 150 -291.5 180 75"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 215.5 140.00 -291.5 180 75"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    75
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t27_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 136.5 150 -587.5 122 38"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 136.5 141.00 -587.5 122 38"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    122,
+    38
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t08_biais"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 92.5 150 -603.5 180 75"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 92.5 144.00 -603.5 180 75"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    75
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "terrain_t08_dessus"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

@@ -283,6 +283,38 @@ Dernier lot du 29/12 au soir (les restes de la liste) :
 - Troncs géants de Vertigny : essai d'une section en octogone avec chicots (`maquettes/revue_29dec/troncs_vertigny_essai.jpg`), pas nettement mieux : rien changé.
   Dans le pack du jeu, leur bois (`dark_oak_wood`, `mangrove_wood`) porte déjà une vraie écorce ; c'est l'aperçu qui les montre bruns et lisses.
 
+## Terrains de clan (02/01) : `villes/zx_terrains.py`
+
+Les places fixes du nouveau système de bases (31 × 31 blocs, `ARCHITECTURE.md`, « Terrains de clan ») sont écrites par l'île, jamais à la main :
+
+- **La liste** : `donnees/terrains.json` (id figé `t01`…, x y z du bloc de sol au milieu, sens de l'entrée, genre, climat, chemin). Un terrain retiré laisse un trou
+  dans les numéros : on ne renumérote jamais. `python outils/ile/villes/zx_terrains.py ecrire` recopie la liste dans `serveur/config/crac/terrains.json`.
+- **Dans le plan** (`zx_terrains.amenager`, après les villes et les scènes de bord de route, avant les replats) : un carré de 37 × 37 (le terrain et 3 blocs de bord)
+  d'un seul niveau et d'une seule matière (herbe, terre ou sable tassé selon le lieu), raccord en pente douce comme les replats, clairière (aucun arbre à moins de
+  4 blocs du carré), carré noté « bâti » : ni arbre, ni fourré, ni herbe, ni replat, ni petite scène dessus. Quatre piquets aux coins, deux plus hauts à l'entrée,
+  tous hors du carré (poteaux de clôture en sapin : aucun bloc neuf) ; chemin de terre (piste de sable tassé dans le désert) jusqu'à la voie si elle passe à moins de 60 blocs. Une place prise par autre chose est sautée et dite.
+- **Choisir les places** (`villes/_terrains_placer.py` ; refait et renumérote toute la liste : seulement avant la mise en ligne, avec `--refaire` ; ensuite, la liste
+  se retouche à la main) :
+  `HZ_TERRAINS=photo python3 outils/ile/assembler.py plan` (le sol tel que les terrains le trouvent, 5 min, s'arrête tout seul), un `jeu.py` récent (masque des
+  bases, points du jeu), puis `python3 outils/ile/villes/zx_terrains.py placer 72 --refaire`. Règles : carré libre et sec, hors des zones interdites à la construction,
+  3 blocs de terrassement au plus, 60 blocs au moins (depuis le bord du terrain) d'un lieu militaire, d'un bunker, d'une gare, d'une extraction, d'un coffre de
+  bunker, de la zone irradiée, d'une plage du cargo et de tout le disque d'une zone d'arrivée de joueurs, 90 blocs entre deux terrains (bord à bord) ; pas de
+  sommet voisin qui plonge dedans (12 blocs plus haut à 70 blocs du milieu, 18 à 110), pas de cuvette, accès à pied ; un tiers près d'une ville (80 à 200 blocs),
+  un tiers en campagne avec un chemin, un tiers reculé. D'abord les places les plus éloignées les unes des autres, puis on remplit.
+- **`jeu.py` vient après** : extractions et zones d'arrivée sont rechoisies à chaque plan et s'écartent maintenant des terrains (`LOIN_TERRAIN`, 60 blocs, tout
+  le disque d'une zone d'arrivée). « placer » évite les zones d'arrivée du dernier `jeu.py` : sans cela, `jeu.py` perdait ses grandes zones (24 → 17).
+- **Contrôle** : `revue/c8_terrains.py`, lancé à la fin de `revue/tout.py`, dans les vrais blocs de la carte fabriquée (plat, d'une seule matière, libre sur
+  24 blocs, zones interdites, distances, accès à pied, fichier du serveur identique à la liste ; code 1 au moindre problème ; sur les 3 blocs de bord, la couche
+  pleine de même hauteur que l'assembleur pose au bord d'une marche est admise, jamais dans le carré de 31). Il lit le masque et les points du
+  dernier `jeu.py` : toujours plan, puis `jeu.py`, puis régions, puis la revue.
+- **Limites connues** : aucun terrain dans la neige (toute l'île arctique est interdite à la construction) ; les deux tiers de la terre sont interdits à la
+  construction, d'où des terrains groupés dans le centre-nord et l'est ; la forêt perd environ 1 400 arbres (1,8 %) sous les clairières. Un arbre abattu peut
+  repousser sur un terrain vide (`heraliz_recolte` ne connaît pas les terrains) : à régler dans le mod. Images : `python3 outils/ile/terrains_planches.py carte`,
+  `vues` (notre aperçu) et `captures` (script du vrai jeu `ci_terrains.json`) ; planches dans `maquettes/bases_1jan/terrains/`.
+- **Arbres dans notre aperçu** : il ne dessine les arbres modelés que si leurs modèles sont dans `outils/ile/props/` (45 Mo, jamais enregistré) :
+  `python3 modules/monde/outils/rue/fabriquer.py --sortie <dossier temporaire>/assets/heraliz_decors --seulement arbres --apercu outils/ile/props/assets/heraliz_decors`
+  (avec `--sortie`, rien n'est écrit dans `modules/`). Sans cela, une forêt sort comme un pré nu.
+
 ## Villes entières de l'ancienne carte (28/12, éteint par défaut le soir même)
 
 Le propriétaire ne veut plus des bâtiments écrits par programme dans les villes (objets devant les portes, toits « cassés », trous) : « tous nos anciens bâtiments étaient
