@@ -21,6 +21,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import fr.heraliz.noyau.api.SystemeBases;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -39,6 +40,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TagsUpdatedEvent;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -78,6 +80,10 @@ public final class ArmurierServeur {
       Armurier.MODIF_SERVEUR.brancher(r -> modif(r.joueur(), r.paquet()));
       MinecraftForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> gestionnaire = e.getServerResources().getRecipeManager());
       MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, TagsUpdatedEvent.class, ArmurierServeur::donneesLues);
+      // le système de bases n'est connu qu'ici, après la première lecture des données
+      MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> {
+         if (SystemeBases.terrains()) appliquer();
+      });
       MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> commandes(e.getDispatcher()));
    }
 
@@ -152,8 +158,28 @@ public final class ArmurierServeur {
             if (o != null) toutes.add(o);
          }
       }
+      Map<String, String> si = siSysteme();
+      toutes.removeIf(r -> !SystemeBases.permis(si.get(r.getId().toString())));
       gestionnaire.replaceRecipes(toutes);
       if (!MODIFS.isEmpty()) LOG.info("[heraliz_tactique] Registre de l'armurier : {} changement(s), {} recette(s) posée(s)", MODIFS.size(), poses);
+   }
+
+   /**
+    * Recettes qui n'existent que si un des deux systèmes de bases tourne ({@link SystemeBases}) : identifiant -> « rust » ou
+    * « terrains ». {@code config/heraliz_tactique/recettes_si.json}, écrit par {@code outils/crafts.py} ; absent : aucune.
+    */
+   private static Map<String, String> siSysteme() {
+      Path f = FMLPaths.CONFIGDIR.get().resolve("heraliz_tactique").resolve("recettes_si.json");
+      Map<String, String> m = new java.util.HashMap<>();
+      if (!Files.isRegularFile(f)) return m;
+      try {
+         JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("recettes")
+            .entrySet().forEach(e -> m.put(e.getKey(), e.getValue().getAsString()));
+      } catch (Exception ex) {
+         LOG.error("[heraliz_tactique] {} illisible : toutes les recettes restent", f, ex);
+         m.clear();
+      }
+      return m;
    }
 
    private static GunSmithTableRecipe construire(ResourceLocation id, JsonObject json) {

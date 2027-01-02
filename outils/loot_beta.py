@@ -65,6 +65,16 @@ def reglages():
     return r
 
 
+def table(nom, systeme="rust"):
+    """Table du serveur, telle qu'il la lit avec ce système de bases (clé « si » des objets, TablesCoffres, 02/01)."""
+    d = json.loads((COFFRES / f"{nom}.json").read_text(encoding="utf-8"))
+    return dict(d, objets=selon(d["objets"], systeme))
+
+
+def selon(objets, systeme):
+    return [e for e in objets if e.get("si", systeme) == systeme]
+
+
 def bornes(r):
     """Mêmes bornes que ConfigLoot."""
     return dict(r, quantite=min(3.0, max(1.0, r["quantite"])),
@@ -348,11 +358,11 @@ def main():
           f"par conteneur ; exclus : Unique, objets à vie, {', '.join(r1['exclus']) or 'rien'}")
     lignes = []
     for t in range(1, 8):
-        lignes.append(ligne(f"T{t}", json.loads((COFFRES / f"t{t}.json").read_text(encoding="utf-8")), r0, r1))
+        lignes.append(ligne(f"T{t}", table(f"t{t}"), r0, r1))
     for nom in ("soins3", "munitions"):
-        lignes.append(ligne(nom, json.loads((COFFRES / f"{nom}.json").read_text(encoding="utf-8")), r0, r1))
+        lignes.append(ligne(nom, table(nom), r0, r1))
     for nom in ("zombies", "zombies_militaire"):
-        lignes.append(ligne(nom, json.loads((COFFRES / f"{nom}.json").read_text(encoding="utf-8")), r0, r1, zombie=True))
+        lignes.append(ligne(nom, table(nom), r0, r1, zombie=True))
 
     def pc(x):
         return f"{x * 100:.2f}".rstrip("0").rstrip(".").replace(".", ",") + " %"

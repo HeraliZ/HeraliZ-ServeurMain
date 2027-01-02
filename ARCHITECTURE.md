@@ -617,6 +617,10 @@ en changer) :
   `ci_bases3d_fps.json`, écrits par `modules/bases/outils/terrains/scripts_jeu.py`. Coût mesuré le 02/01 sur une machine sans carte graphique : le même que les dessins en blocs remplacés,
   rien de loin ; de près, ce sont les trous du grillage et les triangles qui comptent, jamais le calcul du jeu.
 - Écrans : `EcranTerrain` (logique), `DessinTerrain` (dessin) ; places vides à moins de six blocs : `PlacesClient`. Commandes : `/terrain`.
+- Clé `"si"` (02/01) : un article de marchand, un objet du loot ou une recette de la Table d'armurier qui n'existe que sur `"terrains"` ou que sur `"rust"` (`fr.heraliz.noyau.api.SystemeBases`, même règle partout).
+  Loot : `SEULEMENT_RUST` et `TERRAINS` de `outils/loot_armes.py` (C4 et charges d'un côté ; décodeurs et fusibles de l'autre, « 1 conteneur sur N » après la bêta, contrôle `--explosifs`) ; marchands :
+  `SEULEMENT_RUST` de `outils/marchands.py` ; recettes : `SEULEMENT_RUST` de `outils/crafts.py`, écrit `serveur/config/heraliz_tactique/recettes_si.json`. Le système n'est connu qu'au démarrage du serveur, après la
+  lecture des données : loot et recettes sont relus à ce moment-là, sur `"TERRAINS"` seulement.
 - Essais automatiques : `./gradlew :bases:runGameTestServer -Pessais=terrains`.
 - Raid (`RaidsTerrain`) : des décodeurs (`crac:decodeur_petit`, `_moyen`, `_gros`) posés un par un sur le boîtier ; l'avancée appartient au bâtiment (`BaseClan.Raid`), la clôture d'abord. À zéro : fusibles
   grillés, portes et fenêtres ouvertes 7 min, puis 2 h de repos ; défense doublée si le clan est absent. Coffres-forts et armoires : un `crac:passe_partout`. Arrêt du serveur : décodeur en cours rendu, temps

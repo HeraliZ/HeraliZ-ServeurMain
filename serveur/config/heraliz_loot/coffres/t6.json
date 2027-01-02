@@ -18,8 +18,8 @@
   {"item": "heraliz_armory:hazmat_suit", "nombre": [1, 1], "_cat": "extras", "poids": 5958},
   {"item": "heraliz_armory:arctique_renforcee_suit", "nombre": [1, 1], "_cat": "extras", "poids": 894},
   {"item": "heraliz_armory:hazmat_renforce_suit", "nombre": [1, 1], "_cat": "extras", "poids": 894},
-  {"item": "crac:c4", "nombre": [1, 1], "_cat": "extras", "poids": 655},
-  {"item": "crac:explosive_charge", "nombre": [1, 2], "_cat": "extras", "poids": 1936},
+  {"item": "crac:c4", "nombre": [1, 1], "_cat": "extras", "poids": 655, "si": "rust"},
+  {"item": "crac:explosive_charge", "nombre": [1, 2], "_cat": "extras", "poids": 1936, "si": "rust"},
   {"item": "heralisz_bunker:keycard_fragment_blue_1", "nombre": [1, 1], "_cat": "fragments", "poids": 433},
   {"item": "heralisz_bunker:keycard_fragment_blue_2", "nombre": [1, 1], "_cat": "fragments", "poids": 433},
   {"item": "heralisz_bunker:keycard_fragment_blue_3", "nombre": [1, 1], "_cat": "fragments", "poids": 433},
@@ -617,6 +617,10 @@
   {"item": "heralisz_tactical:consumable", "nombre": [1, 1], "nbt": "{ConsumableId:\"heralisz_heal:condensed_milk\"}", "_cat": "nourriture", "poids": 2040},
   {"item": "heraliz_composants:planches", "nombre": [5, 14], "_cat": "composants", "poids": 37286},
   {"item": "heraliz_composants:clou", "nombre": [5, 14], "_cat": "composants", "poids": 24857},
-  {"item": "heraliz_composants:sac_ciment", "nombre": [3, 8], "_cat": "composants", "poids": 24857}
+  {"item": "heraliz_composants:sac_ciment", "nombre": [3, 8], "_cat": "composants", "poids": 24857},
+  {"item": "crac:decodeur_moyen", "nombre": [1, 1], "_cat": "extras", "poids": 2679, "si": "terrains"},
+  {"item": "crac:decodeur_gros", "nombre": [1, 1], "_cat": "extras", "poids": 887, "si": "terrains"},
+  {"item": "crac:fusible_moyen", "nombre": [1, 1], "_cat": "extras", "poids": 1908, "si": "terrains"},
+  {"item": "crac:fusible_gros", "nombre": [1, 1], "_cat": "extras", "poids": 665, "si": "terrains"}
  ]
 }

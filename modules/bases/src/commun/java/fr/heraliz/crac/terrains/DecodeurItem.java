@@ -21,6 +21,5 @@ public class DecodeurItem extends Item {
     @Override
     public void appendHoverText(ItemStack s, @Nullable Level l, List<Component> lignes, TooltipFlag f) {
         lignes.add(Component.translatable("crac.terrain.decodeur.points", this.points).withStyle(ChatFormatting.GRAY));
-        lignes.add(Component.translatable("crac.terrain.decodeur.aide").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

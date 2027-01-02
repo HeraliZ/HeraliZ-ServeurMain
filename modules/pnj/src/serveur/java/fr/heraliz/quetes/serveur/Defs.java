@@ -3,6 +3,7 @@ package fr.heraliz.quetes.serveur;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import fr.heraliz.noyau.api.SystemeBases;
 import fr.heraliz.quetes.Texte;
 import net.minecraft.nbt.CompoundTag;
 
@@ -156,17 +157,11 @@ final class Defs {
     }
 
     /**
-     * Clé « si » d'un article ou d'une règle de rachat (02/01) : « terrains » = seulement quand les bases des clans sont des
-     * terrains (réglage {@code systeme} de crac-bases.toml, lu au démarrage) ; sinon il n'existe pour personne, et le marchand
-     * est le même qu'avant. Une clé inconnue, ou CRac absent : jamais.
+     * Clé « si » d'un article ou d'une règle de rachat (02/01) : « terrains » ou « rust », le système de bases qui doit tourner
+     * ({@link SystemeBases}) ; sinon il n'existe pour personne.
      */
     static boolean permis(String si) {
-        if (si.isEmpty()) return true;
-        try {
-            return si.equals("terrains") && (boolean) Class.forName("fr.heraliz.crac.terrains.Systeme").getMethod("terrains").invoke(null);
-        } catch (ReflectiveOperationException | LinkageError e) {
-            return false;
-        }
+        return SystemeBases.permis(si);
     }
 
     /**
