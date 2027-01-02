@@ -91,8 +91,8 @@ public final class TerrainsGameTests {
         e.non(TerrainsService.acheter(dehors, Article.TITRE_2, ""));
         e.non(TerrainsService.acheter(e.chef, Article.MAISON_2, ""));           // titre 2 d'abord
         e.non(TerrainsService.debloquer(e.chef, Article.CONTOUR_TOLE));         // titre 2
-        e.non(TerrainsService.meubler(e.chef, Article.RANGEMENT_PETIT, "maison:r1"));   // pas débloqué
         e.ok(TerrainsService.debloquer(e.chef, Article.RANGEMENT_PETIT));
+        e.non(TerrainsService.debloquer(e.chef, Article.RANGEMENT_PETIT));
         e.non(TerrainsService.meubler(membre, Article.RANGEMENT_PETIT, "maison:r1"));
         e.non(TerrainsService.meubler(e.chef, Article.RANGEMENT_PETIT, "maison:e1"));   // mauvaise place
         e.non(TerrainsService.meubler(e.chef, Article.RANGEMENT_PETIT, "maison:zz"));
@@ -100,6 +100,14 @@ public final class TerrainsGameTests {
         e.ok(TerrainsService.meubler(e.chef, Article.RANGEMENT_PETIT, "maison:r1"));
         e.non(TerrainsService.meubler(e.chef, Article.RANGEMENT_PETIT, "maison:r1"));   // déjà prise
         egal(e.solde(), avant - 950, "banque");
+        // pas débloqué : tout en un seul geste, compté en une fois ; un refus ne débloque rien
+        Essai.CLANS.banque.put(e.clan, 250L + 749);
+        e.non(TerrainsService.meubler(e.chef, Article.TROUSSE, "maison:s1"));
+        vrai(!e.base().debloque(Article.TROUSSE) && e.solde() == 999, "déblocage sans l'achat");
+        Essai.CLANS.banque.put(e.clan, 2_000L);
+        e.ok(TerrainsService.meubler(e.chef, Article.TROUSSE, "maison:s1"));
+        egal(e.solde(), 1_000L, "banque après déblocage et achat ensemble");
+        vrai(e.base().debloque(Article.TROUSSE), "pas débloqué");
         Meuble m = e.base().meubles.get("maison:r1");
         vrai(new Stockages.Ouvert(e.server, e.clan, e.base(), "maison:r1", m, membre.blockPosition()).stillValid(membre), "le membre ne peut pas ouvrir");
         vrai(!new Stockages.Ouvert(e.server, e.clan, e.base(), "maison:r1", m, dehors.blockPosition()).stillValid(dehors), "un étranger peut ouvrir");
@@ -373,11 +381,11 @@ public final class TerrainsGameTests {
         e.achete(Article.TITRE_2, "");
         e.achete(Article.MAISON_2, "");
         e.achete(Article.TITRE_3, "");
-        e.ok(TerrainsService.debloquer(e.chef, Article.MAISON_3));
         long avant = e.solde();
         e.non(TerrainsService.acheter(e.chef, Article.MAISON_3, ""));
         egal(e.solde(), avant, "banque");
         egal(e.base().maison, 2, "maison");
+        vrai(!e.base().debloque(Article.MAISON_3), "déblocage gardé sans la maison");
         h.succeed();
     }
 

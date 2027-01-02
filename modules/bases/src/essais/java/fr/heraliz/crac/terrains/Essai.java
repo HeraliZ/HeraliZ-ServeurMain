@@ -173,11 +173,8 @@ final class Essai {
         this.ok(TerrainsService.prendre(this.chef, this.t(0).id()));
     }
 
-    /** Débloque et achète (un meuble à sa place, le reste au côté {@code ou}). */
+    /** Achète, déblocage compris (un meuble à sa place, le reste au côté {@code ou}). */
     void achete(Article a, String ou) {
-        if (!this.base().debloque(a)) {
-            this.ok(TerrainsService.debloquer(this.chef, a));
-        }
         this.ok(a.genre == Article.Genre.MEUBLE ? TerrainsService.meubler(this.chef, a, ou) : TerrainsService.acheter(this.chef, a, ou));
     }
 

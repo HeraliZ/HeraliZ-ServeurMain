@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * La base d'un clan : tout ce qu'il a payé (titre, maison, contour, dépendances, meubles et leur contenu, fusibles, alarme,
+ * La base d'un clan : tout ce qu'il a payé (titre, maison, contour, dépendances, meubles et leur contenu, fusibles, alarmes,
  * déblocages). Un fichier par clan ({@code data/crac_terrain_<clan>.dat} du monde principal), indépendant du terrain occupé :
  * déménager ne change que {@link TerrainsDonnees}. Le monde n'est que l'image de cet état ({@link Travaux}).
  */
@@ -39,10 +39,15 @@ public final class BaseClan extends SafeSavedData {
     final Map<String, Boitier> boitiers = new LinkedHashMap<>();
     /** Fusibles d'un boîtier disparu (dépendance démolie), bons et grillés, par rang. */
     final Boitier fusiblesReserve = new Boitier(64);
+    /** « bâtiment:fenêtre » -> 1 store levé, 2 battant ouvert aussi ; absente : fermée ({@link FenetreBlock.Etat}). */
+    final Map<String, Integer> fenetres = new LinkedHashMap<>();
+    /** Bâtiments au boîtier forcé (lot 2) : leurs fenêtres laissent passer. */
+    final Set<String> forces = new java.util.HashSet<>();
     final Set<Article> debloques = EnumSet.noneOf(Article.class);
     /** Saison des déblocages. */
     int saison;
-    int alarme;
+    /** Alarme montée à chacune des trois places de la maison (1 sirène, 2 alerte du chef, 3 alerte du clan ; 0 : libre). */
+    final int[] alarmes = new int[3];
     /** Prochain loyer (ms ; 0 : pas encore compté) et loyers refusés de suite. */
     long loyerLe;
     int loyerRetards;
@@ -68,15 +73,18 @@ public final class BaseClan extends SafeSavedData {
 
     /** Clan dissous ou remise à zéro : plus rien (l'appelant garde une copie du fichier). */
     void vider() {
-        this.titre = this.maison = this.contour = this.alarme = this.loyerRetards = 0;
+        this.titre = this.maison = this.contour = this.loyerRetards = 0;
         this.loyerLe = 0;
         this.coeurGarde = false;
+        java.util.Arrays.fill(this.alarmes, 0);
         this.dependances[0] = this.dependances[1] = null;
         this.meubles.clear();
         this.reserve.clear();
         this.boitiers.clear();
         this.fusiblesReserve.cases = new byte[64];
         this.debloques.clear();
+        this.fenetres.clear();
+        this.forces.clear();
         this.illisibles.clear();
         this.setDirty();
     }
@@ -133,6 +141,10 @@ public final class BaseClan extends SafeSavedData {
         return b;   // réglage baissé : les cases en trop restent lisibles, rien ne se perd
     }
 
+    FenetreBlock.Etat fenetre(PlanTerrain.Fenetre f) {
+        return this.forces.contains(f.ou()) ? FenetreBlock.Etat.FORCEE : FenetreBlock.Etat.values()[borne(this.fenetres.getOrDefault(f.cle(), 0), 2)];
+    }
+
     /** Défense d'un bâtiment : sa base et ses fusibles bons. */
     public int defense(String ou) {
         Article a = this.batiment(ou);
@@ -159,7 +171,10 @@ public final class BaseClan extends SafeSavedData {
         b.titre = borne(tag.getInt("Titre"), 3);
         b.maison = borne(tag.getInt("Maison"), 3);
         b.contour = borne(tag.getInt("Contour"), 4);
-        b.alarme = borne(tag.getInt("Alarme"), 3);
+        int[] al = tag.getIntArray("Alarmes");
+        for (int i = 0; i < Math.min(3, al.length); i++) {
+            b.alarmes[i] = borne(al[i], 3);
+        }
         for (int i = 0; i < 2; i++) {
             Article a = Article.de(tag.getString("Dependance" + i));
             b.dependances[i] = a != null && a.genre == Article.Genre.DEPENDANCE ? a : null;
@@ -198,6 +213,14 @@ public final class BaseClan extends SafeSavedData {
                 b.debloques.add(a);
             }
         }
+        CompoundTag fe = tag.getCompound("Fenetres");
+        for (String cle : fe.getAllKeys()) {
+            b.fenetres.put(cle, borne(fe.getInt(cle), 2));
+        }
+        ListTag fo = tag.getList("Forces", Tag.TAG_STRING);
+        for (int i = 0; i < fo.size(); i++) {
+            b.forces.add(fo.getString(i));
+        }
         b.saison = tag.getInt("Saison");
         b.loyerLe = tag.getLong("LoyerLe");
         b.loyerRetards = tag.getInt("LoyerRetards");
@@ -215,7 +238,7 @@ public final class BaseClan extends SafeSavedData {
         tag.putInt("Titre", this.titre);
         tag.putInt("Maison", this.maison);
         tag.putInt("Contour", this.contour);
-        tag.putInt("Alarme", this.alarme);
+        tag.putIntArray("Alarmes", this.alarmes.clone());
         for (int i = 0; i < 2; i++) {
             tag.putString("Dependance" + i, this.dependances[i] == null ? "" : this.dependances[i].id);
         }
@@ -235,6 +258,12 @@ public final class BaseClan extends SafeSavedData {
         ListTag d = new ListTag();
         this.debloques.forEach(a -> d.add(StringTag.valueOf(a.id)));
         tag.put("Debloques", d);
+        CompoundTag fe = new CompoundTag();
+        this.fenetres.forEach(fe::putInt);
+        tag.put("Fenetres", fe);
+        ListTag fo = new ListTag();
+        this.forces.forEach(x -> fo.add(StringTag.valueOf(x)));
+        tag.put("Forces", fo);
         tag.putInt("Saison", this.saison);
         tag.putLong("LoyerLe", this.loyerLe);
         tag.putInt("LoyerRetards", this.loyerRetards);

@@ -1,0 +1,82 @@
+{
+ "nom": "entrepot",
+ "taille": [
+  8,
+  5,
+  8
+ ],
+ "origine": {
+  "gauche": [
+   1,
+   0,
+   20
+  ],
+  "droite": [
+   22,
+   0,
+   20
+  ]
+ },
+ "places": [
+  {
+   "id": "r1",
+   "type": "rangement",
+   "pos": [
+    5,
+    1,
+    1
+   ],
+   "face": "south",
+   "taille": [
+    1,
+    1
+   ]
+  }
+ ],
+ "portes": [
+  {
+   "pos": [
+    4,
+    1,
+    7
+   ],
+   "bloc": "minecraft:oak_door",
+   "face": "south",
+   "taille": [
+    1,
+    2
+   ]
+  }
+ ],
+ "boitier": {
+  "pos": [
+   5,
+   2,
+   8
+  ],
+  "face": "south"
+ },
+ "alarmes": [],
+ "fenetres": [
+  {
+   "id": "f1",
+   "pos": [
+    1,
+    2,
+    7
+   ],
+   "face": "south",
+   "taille": [
+    2,
+    1
+   ]
+  }
+ ],
+ "plan": null,
+ "plan_interieur": null,
+ "reapparition": null,
+ "rotation": {
+  "gauche": 0,
+  "droite": 180
+ }
+}

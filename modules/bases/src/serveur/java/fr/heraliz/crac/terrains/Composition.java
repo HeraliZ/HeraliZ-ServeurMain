@@ -72,12 +72,17 @@ final class Composition {
                     meuble(m.article, p);
                 }
             }
+            for (PlanTerrain.Fenetre f : plan.fenetres.values()) {
+                fenetre(f, base.fenetre(f));
+            }
             for (PlanTerrain.Mural b : plan.boitiers.values()) {
                 Boitier bo = base.boitier(b.ou());
                 this.mettre(b.pos(), ContenuTerrains.BOITIER.get().etat(b.face(), true).setValue(BoitierBlock.ETAT, etat(bo)).rotate(this.tour));
             }
-            if (base.alarme > 0) {
-                plan.alarmes.forEach(a -> grand(ContenuTerrains.ALARME.get(), a.pos(), a.face()));
+            for (int i = 0; i < Math.min(base.alarmes.length, plan.alarmes.size()); i++) {
+                if (base.alarmes[i] > 0) {
+                    grand(ContenuTerrains.ALARME.get(), plan.alarmes.get(i).pos(), plan.alarmes.get(i).face());
+                }
             }
             var claim = ClaimsTerrains.claim(level, t);
             g = claim == null ? null : claim.groupId();
@@ -108,6 +113,15 @@ final class Composition {
         for (int i = 0; i < b.largeur; i++) {
             for (int j = 0; j < b.hauteur; j++) {
                 this.mettre(GrandBloc.cellule(pos, face, i, j), b.etat(face, i == 0 && j == 0).rotate(this.tour));
+            }
+        }
+    }
+
+    private void fenetre(PlanTerrain.Fenetre f, FenetreBlock.Etat e) {
+        for (int i = 0; i < f.bloc().largeur; i++) {
+            for (int j = 0; j < f.bloc().hauteur; j++) {
+                this.mettre(GrandBloc.cellule(f.pos(), f.face(), i, j),
+                    f.bloc().etat(f.face(), i == 0 && j == 0).setValue(FenetreBlock.ETAT, e).rotate(this.tour));
             }
         }
     }

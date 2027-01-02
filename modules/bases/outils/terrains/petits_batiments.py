@@ -43,7 +43,7 @@ def ecrire(nom, taille, blocs, **fiche):
         os.makedirs(os.path.join(DATA, d), exist_ok=True)
     with open(os.path.join(DATA, "structures", "terrains_essai", nom + ".nbt"), "wb") as f:
         f.write(gzip.compress(nbt, mtime=0))
-    base = {"nom": nom, "taille": list(taille), "origine": [0, 0, 0], "places": [], "portes": [], "boitier": None, "alarmes": [],
+    base = {"nom": nom, "taille": list(taille), "origine": [0, 0, 0], "places": [], "portes": [], "boitier": None, "alarmes": [], "fenetres": [],
             "plan": None, "plan_interieur": None, "reapparition": None}
     base.update(fiche)
     with open(os.path.join(DATA, "terrains_essai", nom + ".json"), "w", encoding="utf-8", newline="\n") as f:
@@ -101,6 +101,22 @@ def main():
            rotation={"gauche": 0, "droite": 180}, portes=[{"pos": [4, 1, 7], "bloc": "minecraft:oak_door", "face": "south", "taille": [1, 2]}],
            places=[place("r1", "rangement", [1, 1, 1], "south"), place("e1", "etagere", [3, 1, 1], "south", 2)],
            boitier={"pos": [2, 2, 8], "face": "south"})
+    # entrepôt d'un tenant (MorceauBlock) : murs et toit en cases 0 (pleine), 13 (moitié nord) et 105 (lampe), une fenêtre de 2 x 1 au sud
+    def case(k):
+        return b("crac:batiment_essai", facing="south", centaine=str(k // 100), dizaine=str(k // 10 % 10), case=str(k % 10))
+    o = {c: case(0) if e["Name"] == "minecraft:stone_bricks" else e for c, e in boite(8, 5, 8, "minecraft:stone_bricks", 4).items()}
+    o[3, 3, 3], o[2, 3, 0] = case(105), case(13)
+    del o[1, 2, 7], o[2, 2, 7]
+    ecrire("entrepot", (8, 5, 8), o, origine={"gauche": [1, 0, 20], "droite": [22, 0, 20]},
+           rotation={"gauche": 0, "droite": 180}, portes=[{"pos": [4, 1, 7], "bloc": "minecraft:oak_door", "face": "south", "taille": [1, 2]}],
+           fenetres=[{"id": "f1", "pos": [1, 2, 7], "face": "south", "taille": [2, 1]}],
+           places=[place("r1", "rangement", [5, 1, 1], "south")], boitier={"pos": [5, 2, 8], "face": "south"})
+    cases = [{"boites": [[0, 0, 0, 16, 16, 16]], "opaque": True}] + [{"boites": []} for _ in range(105)]
+    cases[13] = {"boites": [[0, 0, 0, 16, 16, 8]], "opaque": False}
+    cases[105] = {"boites": [[6, 10, 6, 10, 16, 10]], "lumiere": 12}
+    with open(os.path.join(DATA, "..", "..", "crac_batiments_essai.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"essai": {"cases": cases}}, f)
+        f.write("\n")
 
 
 main()

@@ -28,6 +28,10 @@ final class PlanTerrain {
     record Portail(String ou, BlockPos pos, Direction face, PortailBlock bloc) {
     }
 
+    /** Une fenêtre : {@code cle} = « bâtiment:fenêtre » (celle de la sauvegarde). */
+    record Fenetre(String cle, String ou, BlockPos pos, Direction face, FenetreBlock bloc) {
+    }
+
     enum Genre { TABLE_PLAN, PLAN_MURAL, PANNEAU }
 
     record Plan(Genre genre, BlockPos pos, Direction face) {
@@ -42,12 +46,13 @@ final class PlanTerrain {
 
     final Map<String, Place> places = new LinkedHashMap<>();
     final Map<String, Mural> boitiers = new LinkedHashMap<>();
+    final Map<String, Fenetre> fenetres = new LinkedHashMap<>();
     final List<Mural> alarmes = new ArrayList<>();
     final List<Portail> portails = new ArrayList<>();
     final List<Porte> portes = new ArrayList<>();
     final List<Plan> plans = new ArrayList<>();
     final Long2ObjectOpenHashMap<BlockState> blocs = new Long2ObjectOpenHashMap<>();
-    /** Case du terrain -> {@link Place}, {@link Mural} (boîtier), {@link Portail} ou {@link Plan}. */
+    /** Case du terrain -> {@link Place}, {@link Mural} (boîtier), {@link Portail}, {@link Fenetre} ou {@link Plan}. */
     final Long2ObjectOpenHashMap<Object> parCase = new Long2ObjectOpenHashMap<>();
     /** Pieds de qui revient à la base. */
     BlockPos reapparition = new BlockPos(Terrain.RAYON, 1, Terrain.RAYON);
@@ -153,6 +158,15 @@ final class PlanTerrain {
                     for (int j = 0; j < po.bloc.hauteur; j++) {
                         this.parCase.put(GrandBloc.cellule(pos, face, i, j).asLong(), po);
                     }
+                }
+            }
+        }
+        for (Modele.Fenetre x : m.fenetres) {
+            Fenetre fe = new Fenetre(ou + ":" + x.id(), ou, local(m, lieu, x.pos()), lieu.tour().rotate(x.face()), x.bloc());
+            this.fenetres.put(fe.cle, fe);
+            for (int i = 0; i < fe.bloc.largeur; i++) {
+                for (int j = 0; j < fe.bloc.hauteur; j++) {
+                    this.parCase.put(GrandBloc.cellule(fe.pos, fe.face, i, j).asLong(), fe);
                 }
             }
         }

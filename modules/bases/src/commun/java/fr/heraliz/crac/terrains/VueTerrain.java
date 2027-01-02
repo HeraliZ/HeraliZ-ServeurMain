@@ -38,7 +38,9 @@ public final class VueTerrain {
     public String clan = "";
     public long banque;
     public boolean gerer, construire, raid;
-    public int titre, maison, contour, alarme;
+    public int titre, maison, contour;
+    /** Alarme de chaque place de la maison (0 : libre). */
+    public final int[] alarmes = new int[3];
     public final Article[] dependances = new Article[2];
     /** Articles débloqués, un bit par rang. */
     public long debloques;
@@ -64,6 +66,11 @@ public final class VueTerrain {
         return this.prix[a.ordinal()];
     }
 
+    /** Ce que coûte l'article en un seul geste : l'achat, et le déblocage s'il n'est pas encore fait. */
+    public long total(Article a) {
+        return this.prix(a).achat() + (this.debloque(a) ? 0 : this.prix(a).deblocage());
+    }
+
     public static void encode(VueTerrain v, FriendlyByteBuf b) {
         b.writeUtf(v.terrain, 32);
         b.writeBoolean(v.libre);
@@ -77,7 +84,9 @@ public final class VueTerrain {
         b.writeVarInt(v.titre);
         b.writeVarInt(v.maison);
         b.writeVarInt(v.contour);
-        b.writeVarInt(v.alarme);
+        for (int a : v.alarmes) {
+            b.writeVarInt(a);
+        }
         article(b, v.dependances[0]);
         article(b, v.dependances[1]);
         b.writeVarLong(v.debloques);
@@ -125,7 +134,9 @@ public final class VueTerrain {
         v.titre = b.readVarInt();
         v.maison = b.readVarInt();
         v.contour = b.readVarInt();
-        v.alarme = b.readVarInt();
+        for (int i = 0; i < v.alarmes.length; i++) {
+            v.alarmes[i] = b.readVarInt();
+        }
         v.dependances[0] = article(b);
         v.dependances[1] = article(b);
         v.debloques = b.readVarLong();

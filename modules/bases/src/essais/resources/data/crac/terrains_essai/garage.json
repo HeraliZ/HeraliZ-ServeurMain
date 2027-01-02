@@ -71,6 +71,7 @@
   "face": "south"
  },
  "alarmes": [],
+ "fenetres": [],
  "plan": null,
  "plan_interieur": null,
  "reapparition": null,

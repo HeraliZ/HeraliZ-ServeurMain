@@ -927,5 +927,8 @@
   "crac.terrain.trousse_info": "With this kit, your clan respawns here after death.",
   "crac.terrain.sans_trousse": "Your base has no respawn kit: without it, nobody respawns there after death.",
   "crac.terrain.coeur_protege": "This heart is safe as long as the house is not breached.",
-  "crac.terrain.sethome": "Your home is already the house on your plot: /home takes you there."
+  "crac.terrain.sethome": "Your home is already the house on your plot: /home takes you there.",
+  "crac.terrain.fenetre_dehors": "A window is operated from the inside.",
+  "crac.terrain.fenetre_fermee": "Already closed. Click to raise the blind.",
+  "crac.terrain.fenetre_ouverte": "Already open. Sneak and click to close it."
 }

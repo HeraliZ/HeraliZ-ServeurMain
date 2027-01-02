@@ -63,7 +63,7 @@ public final class EcransTerrain {
         v.raid = c != null && fr.heraliz.crac.raid.RaidBlockManager.isRaidBlocked(p.serverLevel(), c.groupId());
         v.maison = b.maison;
         v.contour = b.contour;
-        v.alarme = b.alarme;
+        System.arraycopy(b.alarmes, 0, v.alarmes, 0, 3);
         v.dependances[0] = b.dependances[0];
         v.dependances[1] = b.dependances[1];
         PlanTerrain plan = PlanTerrain.get(p.server, b);
@@ -136,6 +136,8 @@ public final class EcransTerrain {
             case FUSIBLE_RETIRER -> TerrainsService.retirerFusible(p, m.ou(), m.i());
             case FUSIBLE_PASSER -> TerrainsService.passerFusible(p, m.ou(), m.i(), m.vers(), -1);
             case FUSIBLE_REPARER -> TerrainsService.reparer(p, m.ou(), m.i());
+            case FUSIBLES_POSER -> TerrainsService.toutPoserFusibles(p, m.ou());
+            case TOUT_REPOSER -> TerrainsService.toutReposer(p);
         };
         boolean boitier = m.action().name().startsWith("FUSIBLE");
         VueTerrain v = vue(p, t, boitier ? VueTerrain.Page.BOITIER : VueTerrain.Page.TERRAIN, m.ou());

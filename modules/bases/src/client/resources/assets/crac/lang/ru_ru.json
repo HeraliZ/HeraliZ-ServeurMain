@@ -927,5 +927,8 @@
   "crac.terrain.trousse_info": "С этой аптечкой твой клан возрождается здесь после смерти.",
   "crac.terrain.sans_trousse": "На базе нет аптечки: без неё никто не возрождается там после смерти.",
   "crac.terrain.coeur_protege": "Это сердце в безопасности, пока дом не взломан.",
-  "crac.terrain.sethome": "Твой дом уже на участке клана: /home вернёт тебя туда."
+  "crac.terrain.sethome": "Твой дом уже на участке клана: /home вернёт тебя туда.",
+  "crac.terrain.fenetre_dehors": "Окно открывается изнутри.",
+  "crac.terrain.fenetre_fermee": "Уже закрыто. Нажмите, чтобы поднять штору.",
+  "crac.terrain.fenetre_ouverte": "Уже открыто. Нажмите приседая, чтобы закрыть."
 }

@@ -124,16 +124,14 @@ public final class TerrainsService {
         }
     }
 
-    /** Titre et déblocage de l'article ; rend ce qu'il reste à payer pour le débloquer. */
-    private static void permis(Dossier d, Article a) {
+    /** Titre de l'article ; rend son prix en un seul geste : l'achat, et le déblocage s'il n'est pas encore fait. */
+    private static long permis(Dossier d, Article a) {
         PrixTerrains.Prix p = PrixTerrains.get().prix(a);
         if (!p.enVente()) {
             throw refus("crac.terrain.pas_en_vente", "« %s » ne s'achète pas : on le trouve sur la carte.", nom(a));
         }
         titre(d, a);
-        if (!d.base.debloque(a)) {
-            throw refus("crac.terrain.a_debloquer", "« %s » est à débloquer d'abord (%s hérals, pour toute la saison).", nom(a), p.deblocage());
-        }
+        return p.achat() + (d.base.debloque(a) ? 0 : p.deblocage());
     }
 
     private static void titre(Dossier d, Article a) {
@@ -373,8 +371,7 @@ public final class TerrainsService {
     public static Reponse acheter(ServerPlayer p, Article a, String ou) {
         return faire(() -> {
             Dossier d = dossier(p, ClanAccess.Action.MANAGE, true);
-            permis(d, a);
-            long prix = PrixTerrains.get().prix(a).achat();
+            long prix = permis(d, a);
             BaseClan b = d.base;
             return switch (a.genre) {
                 case TITRE -> {
@@ -393,9 +390,12 @@ public final class TerrainsService {
                     yield batir(d, a, prix, () -> b.contour = a.niveau);
                 }
                 case ALARME -> {
-                    suivant(a, b.alarme, 1);
+                    int i = placeAlarme(b, ou);
+                    if (b.alarmes[i] == a.niveau) {
+                        throw refus("crac.terrain.deja_la", "Ton clan a déjà « %s ».", nom(a));
+                    }
                     yield payer(d, prix, "terrain : alarme " + a.niveau, () -> {
-                        b.alarme = a.niveau;
+                        b.alarmes[i] = a.niveau;
                         return fini(d, a, true);
                     });
                 }
@@ -425,6 +425,16 @@ public final class TerrainsService {
         if (a.niveau > la + pas) {
             throw refus("crac.terrain.dans_l_ordre", "Il faut d'abord le niveau juste avant.");
         }
+    }
+
+    /** Place d'alarme demandée (« 0 » à « 2 »), ou la première libre si rien n'est demandé. */
+    private static int placeAlarme(BaseClan b, String ou) {
+        for (int i = 0; i < b.alarmes.length; i++) {
+            if (ou.isEmpty() ? b.alarmes[i] == 0 : ou.equals(String.valueOf(i))) {
+                return i;
+            }
+        }
+        throw refus("crac.terrain.alarmes_pleines", "Les trois places d'alarme sont prises.");
     }
 
     private static int cote(String ou) {
@@ -483,6 +493,7 @@ public final class TerrainsService {
         d.base.meubles.clear();
         d.base.meubles.putAll(apres);
         d.base.reserve.addAll(reserve);
+        d.base.fenetres.keySet().retainAll(p.fenetres.keySet());
         ServerLevel level = monde(d.server);
         Claim c = ClaimsTerrains.claim(level, d.terrain);
         if (c != null) {
@@ -492,6 +503,9 @@ public final class TerrainsService {
     }
 
     private static Reponse fini(Dossier d, Article a, boolean travaux) {
+        if (!d.base.debloque(a)) {   // payé avec l'achat
+            d.base.debloques.add(a);
+        }
         d.ecrire();
         if (travaux) {
             d.travaux();
@@ -548,14 +562,26 @@ public final class TerrainsService {
         return pl;
     }
 
-    /** Achète un meuble pour cette place libre, ou un plus grand à la place d'un meuble du même genre (le contenu reste). */
+    /**
+     * Achète un meuble pour cette place libre, ou un plus grand à la place d'un meuble du même genre (le contenu reste).
+     * Sans place ({@code cle} vide), il attend dans la réserve du clan.
+     */
     public static Reponse meubler(ServerPlayer p, Article a, String cle) {
         return faire(() -> {
             Dossier d = dossier(p, ClanAccess.Action.MANAGE, true);
             if (a.genre != Article.Genre.MEUBLE) {
                 throw refus("crac.terrain.pas_encore", "« %s » ne s'achète pas ici.", nom(a));
             }
-            permis(d, a);
+            long prix = permis(d, a);
+            if (cle.isEmpty()) {
+                if (d.base.reserve.size() >= RESERVE_MAX) {
+                    throw refus("crac.terrain.reserve_meubles", "La réserve du clan est pleine : pose ou revends d'abord un meuble.");
+                }
+                return payer(d, prix, "terrain : " + a.id.replace('_', ' '), () -> {
+                    d.base.reserve.add(new Meuble(a));
+                    return fini(d, a, false);
+                });
+            }
             PlanTerrain.Place pl = place(d, cle);
             if (pl.type() != a.place) {
                 throw refus("crac.terrain.mauvaise_place", "« %s » ne va pas à cette place.", nom(a));
@@ -565,7 +591,6 @@ public final class TerrainsService {
                 throw refus("crac.terrain.place_prise", "Cette place est prise : reprends d'abord son meuble, ou choisis-en un plus grand.");
             }
             long rendu = la == null ? 0 : PrixTerrains.get().revente(la.article);
-            long prix = PrixTerrains.get().prix(a).achat();
             return payer(d, prix, "terrain : " + a.id.replace('_', ' '), () -> {
                 if (la == null) {
                     d.base.meubles.put(cle, new Meuble(a));
@@ -638,6 +663,31 @@ public final class TerrainsService {
         });
     }
 
+    /** Repose tous les meubles de la réserve qui trouvent une place libre de leur type. */
+    public static Reponse toutReposer(ServerPlayer p) {
+        return faire(() -> {
+            Dossier d = dossier(p, ClanAccess.Action.BUILD, true);
+            PlanTerrain plan = PlanTerrain.get(d.server, d.base);
+            int n = 0;
+            for (java.util.Iterator<Meuble> it = d.base.reserve.iterator(); plan != null && it.hasNext(); ) {
+                Meuble m = it.next();
+                PlanTerrain.Place pl = plan.libre(m.article.place, d.base.meubles.keySet(), null);
+                if (pl != null) {
+                    it.remove();
+                    d.base.meubles.put(pl.cle(), m);
+                    n++;
+                }
+            }
+            if (n == 0) {
+                throw refus("crac.terrain.rien_a_poser", "Rien à poser, ou plus de place libre.");
+            }
+            d.ecrire();
+            d.travaux();
+            journal(d, "tout_pose", String.valueOf(n));
+            return Reponse.oui("crac.terrain.tout_pose", "%s meuble(s) posé(s).", n);
+        });
+    }
+
     /** Revend un meuble vide, de la réserve ({@code cle} null) ou de sa place. */
     public static Reponse vendre(ServerPlayer p, int i, Article a, @Nullable String cle) {
         return faire(() -> {
@@ -667,6 +717,8 @@ public final class TerrainsService {
 
     // ---------------------------------------------------------------------------------------------- fusibles
 
+    /** Meubles que garde la réserve du clan pour un achat sans place (un meuble plein y va toujours). */
+    private static final int RESERVE_MAX = 64;
     /** Nom de la réserve de fusibles dans les demandes. */
     public static final String RESERVE = "reserve";
 
@@ -729,6 +781,44 @@ public final class TerrainsService {
             d.travaux();
             journal(d, "fusible_pose." + f.id);
             return Reponse.oui("crac.terrain.fusible_pose", "« %s » posé : défense %s.", nom(f), d.base.defense(ou));
+        });
+    }
+
+    /** Pose dans ce boîtier tous les fusibles que le joueur a sur lui, les plus forts d'abord, tant qu'il y a des cases. */
+    public static Reponse toutPoserFusibles(ServerPlayer p, String ou) {
+        return faire(() -> {
+            Dossier d = dossier(p, ClanAccess.Action.BUILD, true);
+            Boitier b = RESERVE.equals(ou) ? null : boitier(d, ou);
+            Article bati = d.base.batiment(ou);
+            if (b == null || bati == null) {
+                throw refus("crac.terrain.sans_boitier", "Ce bâtiment n'a pas de boîtier.");
+            }
+            int cases = Math.min(b.taille(), PrixTerrains.get().defense(bati.id).cases()), n = 0, c = 0;
+            net.minecraft.world.entity.player.Inventory inv = p.getInventory();
+            for (int rang = 4; rang > 0; rang--) {
+                for (int k = 0; k < inv.getContainerSize(); k++) {
+                    while (inv.getItem(k).getItem() instanceof FusibleItem f && Boitier.rang(f.article) == rang) {
+                        while (c < cases && !b.vide(c)) {
+                            c++;
+                        }
+                        if (c >= cases) {
+                            break;
+                        }
+                        inv.removeItem(k, 1);
+                        b.cases[c] = (byte) rang;
+                        n++;
+                    }
+                }
+            }
+            if (n == 0) {
+                throw refus("crac.terrain.rien_a_poser", "Rien à poser, ou plus de place libre.");
+            }
+            p.inventoryMenu.broadcastChanges();
+            Joueurs.ecrire(p);   // le joueur d'abord, comme pour un seul
+            d.ecrire();
+            d.travaux();
+            journal(d, "fusibles_poses", String.valueOf(n));
+            return Reponse.oui("crac.terrain.fusibles_poses", "%s fusible(s) posé(s) : défense %s.", n, d.base.defense(ou));
         });
     }
 

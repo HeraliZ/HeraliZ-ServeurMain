@@ -19,7 +19,7 @@ public record C2STerrain(Action action, String terrain, @Nullable Article articl
     /** L'ordre ne sert qu'au réseau : ajouter à la fin. */
     public enum Action {
         PRENDRE, QUITTER, DEBLOQUER, ACHETER, DEMOLIR, MEUBLER, REPRENDRE, REPOSER, VENDRE, FUSIBLE_ACHETER, FUSIBLE_POSER, FUSIBLE_RETIRER,
-        FUSIBLE_PASSER, FUSIBLE_REPARER
+        FUSIBLE_PASSER, FUSIBLE_REPARER, FUSIBLES_POSER, TOUT_REPOSER
     }
 
     public static void encode(C2STerrain m, FriendlyByteBuf b) {

@@ -927,5 +927,8 @@
   "crac.terrain.trousse_info": "Avec cette trousse, ton clan réapparaît ici après une mort.",
   "crac.terrain.sans_trousse": "Ta base n'a pas de trousse : sans elle, personne n'y réapparaît après une mort.",
   "crac.terrain.coeur_protege": "Ce cœur est à l'abri tant que la maison n'est pas forcée.",
-  "crac.terrain.sethome": "Le home est déjà dans la maison de ton terrain : /home t'y ramène."
+  "crac.terrain.sethome": "Le home est déjà dans la maison de ton terrain : /home t'y ramène.",
+  "crac.terrain.fenetre_dehors": "Une fenêtre se manœuvre de l'intérieur.",
+  "crac.terrain.fenetre_fermee": "Déjà fermée. Un clic lève le store.",
+  "crac.terrain.fenetre_ouverte": "Déjà ouverte. Accroupi, un clic la referme."
 }
