@@ -38,7 +38,7 @@ public final class DessinsGameTests {
     private static final List<String> NOMS = List.of("terrain_vide", "maison_1", "maison_2", "maison_3", "contour_bois", "contour_grillage",
         "contour_tole", "contour_beton", "garage", "entrepot", "atelier", "fonderie");
     /** En modèle 3D : leurs cases sont dans la fiche, pas dans une structure. */
-    private static final Set<String> EN_3D = Set.of("maison_1", "contour_grillage");
+    private static final Set<String> EN_3D = Set.of("maison_1", "maison_2", "garage", "contour_bois", "contour_grillage", "contour_tole", "contour_beton");
 
     private DessinsGameTests() {
     }
@@ -65,7 +65,9 @@ public final class DessinsGameTests {
         for (String nom : EN_3D) {
             Modele m = Modele.get(s, nom);
             vrai(m != null && m.modele3d && !m.blocs.isEmpty(), nom + " : pas de cases");
-            vrai(m.portes.stream().allMatch(p -> p.portail() instanceof PorteModele) && m.portes.size() == 1, nom + " : sans sa porte en 3D");
+            vrai(m.portes.stream().allMatch(p -> p.portail() instanceof PorteModele && p.largeur() == p.portail().largeur && p.hauteur() == p.portail().hauteur),
+                nom + " : porte d'une autre taille, ou pas en 3D");
+            egal(m.portes.size(), nom.equals("garage") ? 2 : 1, nom + ", portes");
         }
         for (String nom : NOMS) {
             if (EN_3D.contains(nom)) {
@@ -146,6 +148,9 @@ public final class DessinsGameTests {
         Set<BlockPos> prises = new HashSet<>(), murs = new HashSet<>();
         for (PlanTerrain.Place x : p.places.values()) {
             for (int i = 0; i < x.largeur(); i++) {
+                if (x.type() == TypePlace.VEHICULE && libre(p, GrandBloc.cellule(x.pos(), x.face(), i, 0))) {
+                    continue;   // rien ne s'y pose : une voiture y roule
+                }
                 vide(p, GrandBloc.cellule(x.pos(), x.face(), i, 0), x.cle() + " (" + x.type() + ")", prises, fautes);
             }
         }
@@ -257,10 +262,113 @@ public final class DessinsGameTests {
         }).thenSucceed();
     }
 
+    /**
+     * La maison 2, un garage de chaque côté et chaque clôture, en vrai : tout clos on ne sort de nulle part, même en rampant ; la porte
+     * ouverte, si ; et une voiture de 2,5 blocs de large et 5 de long sort du garage tout droit.
+     */
+    @GameTest(template = VIDE, batch = LOT, timeoutTicks = 4000)
+    public static void maisonGaragesEtClotures(GameTestHelper h) {
+        Essai e = new Essai(h, 1_000_000, Direction.NORTH);
+        Terrain t = e.t(0);
+        for (BlockPos p : BlockPos.betweenClosed(t.monde(0, -1, 0), t.monde(30, -1, 30))) {
+            e.level.setBlock(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2 | 16);
+        }
+        e.installe();
+        var suite = h.startSequence().thenWaitUntil(() -> e.commeLaSauvegarde(t));
+        for (int k = 1; k <= 4; k++) {
+            int contour = k;
+            suite = suite.thenExecute(() -> {
+                BaseClan b = e.base();
+                b.maison = 2;
+                b.contour = contour;
+                b.dependances[0] = b.dependances[1] = Article.GARAGE;
+                Travaux.demander(e.level, t);
+            }).thenWaitUntil(() -> e.commeLaSauvegarde(t)).thenExecute(() -> {
+                PlanTerrain p = PlanTerrain.get(e.server, e.base());
+                egal(p.poses.size(), 4, "bâtiments en 3D");
+                int haut = contour < 3 ? 3 : 4;
+                vrai(!sort(e, t, p, BaseClan.CONTOUR, new BlockPos(15, 1, 23), haut), "clôture " + contour + " : un trou");
+                ouvrir(e, t, portail(p, BaseClan.CONTOUR, 5));
+                vrai(sort(e, t, p, BaseClan.CONTOUR, new BlockPos(15, 1, 23), haut), "clôture " + contour + " : portail ouvert, on ne sort pas");
+                bouger(e, t, portail(p, BaseClan.CONTOUR, 5), false);       // des travaux laissent une porte comme elle est
+                if (contour > 1) {
+                    return;
+                }
+                BlockPos lit = p.reapparition;
+                vrai(!sort(e, t, p, BaseClan.MAISON, lit, 9), "on sort de la maison 2 fermée");
+                for (PlanTerrain.Fenetre f : p.fenetres.values()) {
+                    f.bloc().cases(f.pos(), f.face(), (c, s) -> e.level.setBlock(t.monde(c),
+                        e.level.getBlockState(t.monde(c)).setValue(FenetreBlock.ETAT, FenetreBlock.Etat.OUVERTE), 2 | 16));
+                }
+                vrai(!sort(e, t, p, BaseClan.MAISON, lit, 9), "on sort de la maison 2 par une fenêtre ouverte");
+                ouvrir(e, t, portail(p, BaseClan.MAISON, 1));
+                vrai(sort(e, t, p, BaseClan.MAISON, lit, 9), "maison 2 : porte ouverte, on ne sort pas");
+                for (String cote : BaseClan.COTES) {
+                    PlanTerrain.Place v = p.places.get(cote + ":v1");
+                    BlockPos dedans = GrandBloc.cellule(v.pos(), v.face(), 1, 0);
+                    vrai(!sort(e, t, p, cote, dedans, 9), "garage, " + cote + " : on sort tout fermé");
+                    PlanTerrain.Portail service = portail(p, cote, 1);
+                    ouvrir(e, t, service);
+                    vrai(sort(e, t, p, cote, dedans, 9), "garage, " + cote + " : porte de service ouverte, on ne sort pas");
+                    vrai(!roule(e, t, v), "garage, " + cote + " : la voiture traverse la grande porte");
+                    ouvrir(e, t, portail(p, cote, 5));
+                    vrai(roule(e, t, v), "garage, " + cote + " : la voiture ne sort pas");
+                }
+            });
+        }
+        suite.thenSucceed();
+    }
+
+    private static PlanTerrain.Portail portail(PlanTerrain p, String ou, int largeur) {
+        return p.portails.stream().filter(x -> x.ou().equals(ou) && x.bloc().largeur == largeur).findFirst().orElseThrow();
+    }
+
+    /** La voiture garée là sort tout droit, huit blocs devant. */
+    private static boolean roule(Essai e, Terrain t, PlanTerrain.Place v) {
+        Direction f = t.monde(v.face());
+        net.minecraft.world.phys.Vec3 a = net.minecraft.world.phys.Vec3.atBottomCenterOf(t.monde(GrandBloc.cellule(v.pos(), v.face(), 1, 0)));
+        for (double d = -2; d <= 8; d += 0.25) {
+            double x = a.x + f.getStepX() * d, z = a.z + f.getStepZ() * d, lx = f.getAxis() == Direction.Axis.X ? 2.5 : 1.25, lz = 3.75 - lx;
+            if (!e.level.noCollision(e.chef, new net.minecraft.world.phys.AABB(x - lx, a.y + 0.05, z - lz, x + lx, a.y + 2, z + lz))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Un joueur qui rampe, à la demi-case près, sans monter plus haut que {@code haut} cases : quitte-t-il ce bâtiment (ou la cour) ? */
+    private static boolean sort(Essai e, Terrain t, PlanTerrain p, String ou, BlockPos depart, int haut) {
+        Set<BlockPos> vus = new HashSet<>();
+        java.util.ArrayDeque<BlockPos> file = new java.util.ArrayDeque<>();
+        BlockPos w = t.monde(depart);
+        file.add(BlockPos.ZERO);
+        vus.add(BlockPos.ZERO);
+        while (!file.isEmpty()) {
+            BlockPos c = file.poll();
+            BlockPos la = t.local(BlockPos.containing(w.getX() + 0.5 + c.getX() / 2.0, w.getY() + 0.1 + c.getY() / 2.0, w.getZ() + 0.5 + c.getZ() / 2.0));
+            if (ou.equals(BaseClan.CONTOUR) ? la.getX() < 0 || la.getZ() < 0 || la.getX() > 30 || la.getZ() > 29 : !ou.equals(p.batimentDe(la))) {
+                return true;
+            }
+            for (Direction d : Direction.values()) {
+                BlockPos n = c.relative(d);
+                double x = w.getX() + 0.5 + n.getX() / 2.0, y = w.getY() + 0.01 + n.getY() / 2.0, z = w.getZ() + 0.5 + n.getZ() / 2.0;
+                if (n.getY() >= 0 && n.getY() / 2.0 + 0.6 <= haut && vus.add(n)
+                    && e.level.noCollision(e.chef, new net.minecraft.world.phys.AABB(x - 0.3, y, z - 0.3, x + 0.3, y + 0.6, z + 0.3))) {
+                    file.add(n);
+                }
+            }
+        }
+        return false;
+    }
+
     private static void ouvrir(Essai e, Terrain t, PlanTerrain.Portail g) {
+        bouger(e, t, g, true);
+    }
+
+    private static void bouger(Essai e, Terrain t, PlanTerrain.Portail g, boolean ouvert) {
         g.bloc().cases(g.pos(), g.face(), (c, b) -> {
             BlockPos w = t.monde(c);
-            e.level.setBlock(w, e.level.getBlockState(w).setValue(PortailBlock.OUVERT, true), 2 | 16);
+            e.level.setBlock(w, e.level.getBlockState(w).setValue(PortailBlock.OUVERT, ouvert), 2 | 16);
         });
     }
 

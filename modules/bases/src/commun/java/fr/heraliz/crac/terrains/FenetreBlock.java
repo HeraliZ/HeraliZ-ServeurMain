@@ -73,6 +73,14 @@ public class FenetreBlock extends GrandBloc {
         return e == null || e instanceof Projectile && !(e instanceof ThrownEnderpearl);
     }
 
+    /** Changée chez le joueur : ce qu'on voit par là a peut-être à être dessiné (Forge). */
+    @Override
+    public void onBlockStateChange(net.minecraft.world.level.LevelReader l, BlockPos pos, BlockState avant, BlockState apres) {
+        if (this.modele && l.isClientSide()) {
+            OuvrantChange.ICI.accept(pos);
+        }
+    }
+
     @Override
     public boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos pos) {
         return this.modele || s.getValue(ETAT) != Etat.FERMEE;

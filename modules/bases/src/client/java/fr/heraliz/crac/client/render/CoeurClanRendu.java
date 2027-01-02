@@ -35,7 +35,7 @@ public class CoeurClanRendu implements BlockEntityRenderer<CoeurClanBlockEntity>
     @Override
     public void render(CoeurClanBlockEntity be, float partial, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
         Minecraft mc = Minecraft.getInstance();
-        if (be.getLevel() == null || !(be.getBlockState().getBlock() instanceof CoeurClanBlock)) {
+        if (be.getLevel() == null || !(be.getBlockState().getBlock() instanceof CoeurClanBlock) || fr.heraliz.crac.terrains.Interieurs.cachee(be.getBlockPos())) {
             return;
         }
         double d2 = mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(Vec3.atCenterOf(be.getBlockPos()));

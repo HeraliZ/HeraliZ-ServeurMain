@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
  */
 @EventBusSubscriber(modid = "crac", value = Dist.CLIENT)
 public final class BatimentsClient {
-    record Pose(ModelesBases.Dessin dessin, BlockPos origine, int quarts) {
+    record Pose(ModelesBases.Dessin dessin, BlockPos origine, int quarts, Interieurs.Vue vue) {
         BlockPos monde(BlockPos local) {
             return this.origine.offset(ModelesBases.tourner(local, this.quarts));
         }
@@ -37,6 +37,20 @@ public final class BatimentsClient {
     private static volatile Long2ObjectOpenHashMap<Pose[]> parTroncon = new Long2ObjectOpenHashMap<>();
 
     private BatimentsClient() {
+    }
+
+    /** Le bâtiment dont cette case est à l'intérieur (un meuble, le cœur), ou null. Lisible de tous les fils. */
+    @Nullable
+    static Pose autour(BlockPos pos) {
+        Pose[] l = parTroncon.get(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
+        if (l != null) {
+            for (Pose p : l) {
+                if (p.dessin.dedans(p.local(pos))) {
+                    return p;
+                }
+            }
+        }
+        return null;
     }
 
     /** Le bâtiment qui a cette case, ou null. Lisible de tous les fils. */
@@ -78,11 +92,15 @@ public final class BatimentsClient {
     /** La copie figée, refaite de ce qui a été reçu. */
     static void relire() {
         Long2ObjectOpenHashMap<Pose[]> m = new Long2ObjectOpenHashMap<>();
+        List<Pose> dedans = new ArrayList<>();
         for (List<S2CBatiments.Pose> l : TERRAINS.values()) {
             for (S2CBatiments.Pose x : l) {
                 Pose p = pose(x);
                 if (p == null) {
                     continue;
+                }
+                if (p.dessin.coin != null) {
+                    dedans.add(p);
                 }
                 BlockPos a = p.monde(p.dessin.min), b = p.monde(p.dessin.max);
                 for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++) {
@@ -97,28 +115,32 @@ public final class BatimentsClient {
             }
         }
         parTroncon = m;
+        Interieurs.suivre(dedans);
     }
 
     @Nullable
     private static Pose pose(S2CBatiments.Pose p) {
         ModelesBases.Dessin d = ModelesBases.dessin(p.nom());
-        return d == null ? null : new Pose(d, p.origine(), p.quarts());
+        return d == null ? null : new Pose(d, p.origine(), p.quarts(), Interieurs.vue(p.origine()));
     }
 
     /** Les morceaux de carte de ces bâtiments se redessinent, rien d'autre. */
     private static void refaire(List<S2CBatiments.Pose> l) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) {
-            return;
-        }
         for (S2CBatiments.Pose x : l) {
             Pose p = pose(x);
             if (p != null) {
-                BlockPos a = p.monde(p.dessin.min), b = p.monde(p.dessin.max);
-                SectionPos.betweenClosedStream(Math.min(a.getX(), b.getX()) >> 4, a.getY() >> 4, Math.min(a.getZ(), b.getZ()) >> 4,
-                    Math.max(a.getX(), b.getX()) >> 4, b.getY() >> 4, Math.max(a.getZ(), b.getZ()) >> 4)
-                    .filter(s -> mc.level.getChunkSource().hasChunk(s.x(), s.z())).forEach(s -> mc.levelRenderer.setSectionDirty(s.x(), s.y(), s.z()));
+                refaire(p.monde(p.dessin.min), p.monde(p.dessin.max));
             }
+        }
+    }
+
+    /** Les morceaux de carte entre ces deux coins (le premier en bas) se redessinent. */
+    static void refaire(BlockPos a, BlockPos b) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) {
+            SectionPos.betweenClosedStream(Math.min(a.getX(), b.getX()) >> 4, a.getY() >> 4, Math.min(a.getZ(), b.getZ()) >> 4,
+                Math.max(a.getX(), b.getX()) >> 4, b.getY() >> 4, Math.max(a.getZ(), b.getZ()) >> 4)
+                .filter(s -> mc.level.getChunkSource().hasChunk(s.x(), s.z())).forEach(s -> mc.levelRenderer.setSectionDirty(s.x(), s.y(), s.z()));
         }
     }
 
@@ -126,5 +148,6 @@ public final class BatimentsClient {
     public static void partir(ClientPlayerNetworkEvent.LoggingOut e) {
         TERRAINS.clear();
         parTroncon = new Long2ObjectOpenHashMap<>();
+        Interieurs.oublier();
     }
 }

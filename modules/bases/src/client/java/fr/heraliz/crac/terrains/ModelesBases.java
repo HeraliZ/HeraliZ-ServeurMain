@@ -47,7 +47,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Dessin des bâtiments en modèle 3D des terrains de clan, comme les arbres de l'île ({@code ModelesArbres}) : découpé case par
  * case et rangé avec le morceau de carte, aucune entité, rien à chaque image. Ce que montre une case vient de sa place
- * ({@link BatimentsClient}) et de l'état de sa porte ou de sa fenêtre ; quelle version (près, loin, horizon), de {@link Legers}.
+ * ({@link BatimentsClient}) et de l'état de sa porte ou de sa fenêtre ; quelle version (près, loin, horizon), de {@link Legers} ;
+ * et si le dedans se dessine, avec les meubles posés, de {@link Interieurs}.
  * <p>
  * {@code bases3d.bin} et {@code bases3d.json} sont lus une fois, au premier bâtiment annoncé par le serveur : jamais quand le
  * système de bases est « RUST ». Une face naît la première fois qu'un morceau de carte s'en sert. Écrits par
@@ -69,7 +70,8 @@ public final class ModelesBases {
 
     @SubscribeEvent
     public static void remplacer(ModelEvent.ModifyBakingResult e) {
-        List<Block> l = new ArrayList<>(List.of(ContenuTerrains.CASE.get(), ContenuTerrains.PORTAIL_MODELE.get(), ContenuTerrains.PORTE_MODELE.get()));
+        List<Block> l = new ArrayList<>(List.of(ContenuTerrains.CASE.get(), ContenuTerrains.PORTAIL_MODELE.get(), ContenuTerrains.PORTAIL_MODELE_HAUT.get(),
+            ContenuTerrains.PORTE_MODELE.get(), ContenuTerrains.PORTE_GARAGE_MODELE.get()));
         for (Map.Entry<String, RegistryObject<FenetreBlock>> f : ContenuTerrains.FENETRES.entrySet()) {
             if (f.getKey().startsWith("fenetre_modele")) {
                 l.add(f.getValue().get());
@@ -83,6 +85,13 @@ public final class ModelesBases {
                     m = new Modele(e.getModels().get(cle));
                 }
                 e.getModels().put(cle, m);
+            }
+        }
+        List<Block> meubles = new ArrayList<>(List.of(ContenuTerrains.PLAN_MURAL.get()));
+        ContenuTerrains.MEUBLES.values().forEach(b -> meubles.add(b.get()));
+        for (Block b : meubles) {
+            for (BlockState s : b.getStateDefinition().getPossibleStates()) {
+                e.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(s), (k, entier) -> new Meuble(entier));
             }
         }
     }
@@ -244,8 +253,8 @@ public final class ModelesBases {
     private record Part(Morceau morceau, int quarts) {
     }
 
-    /** Ce qui change de version d'un coup dans une case : même {@code pied}. */
-    private record Groupe(BlockPos pied, List<Part> parts) {
+    /** Ce qui change de version d'un coup dans une case : même {@code pied} ; {@code dedans} : seulement quand l'intérieur se dessine. */
+    private record Groupe(BlockPos pied, boolean dedans, List<Part> parts) {
         int contenu() {
             int c = 0;
             for (Part p : this.parts) {
@@ -266,22 +275,28 @@ public final class ModelesBases {
         /** Quarts de tour, état, versions de chaque groupe -> faces. Quelques entrées au plus. */
         private final Map<Integer, ModelData> faits = new ConcurrentHashMap<>();
 
-        private static void ajouter(List<Groupe> l, BlockPos pied, Part p) {
+        private static void ajouter(List<Groupe> l, BlockPos pied, boolean dedans, Part p) {
             for (Groupe g : l) {
-                if (g.pied.equals(pied)) {
+                if (g.pied.equals(pied) && g.dedans == dedans) {
                     g.parts.add(p);
                     return;
                 }
             }
-            l.add(new Groupe(pied, new ArrayList<>(List.of(p))));
+            l.add(new Groupe(pied, dedans, new ArrayList<>(List.of(p))));
         }
 
         ModelData donnees(BlockPos pos, BatimentsClient.Pose pose, int etat) {
+            if (etat > 0 && !pose.vue().pret) {
+                etat = 0;   // le dedans n'est pas encore à l'écran : la porte ou le store paraît clos un instant de plus
+            }
+            boolean interieur = pose.vue().dessine;
             List<Groupe> bouge = etat >= 0 && etat < this.etats.size() ? this.etats.get(etat) : List.of();
             int cle = pose.quarts() | (etat + 1) << 2, decale = 5, n = this.fixes.size();
             for (int i = 0; i < n + bouge.size(); i++, decale += VERSIONS) {
                 Groupe g = i < n ? this.fixes.get(i) : bouge.get(i - n);
-                cle |= Legers.versionsEn(pos, pose.monde(g.pied), g.contenu()) << decale;
+                if (!g.dedans || interieur) {
+                    cle |= Legers.versionsEn(pos, pose.monde(g.pied), g.contenu()) << decale;
+                }
             }
             ModelData d = this.faits.get(cle);
             if (d == null) {
@@ -324,19 +339,32 @@ public final class ModelesBases {
     /** Un bâtiment entier, dans son repère. Jamais modifié après sa lecture. */
     static final class Dessin {
         private final Long2ObjectOpenHashMap<Cellule> cases = new Long2ObjectOpenHashMap<>();
-        /** Coins de ce qu'il occupe. */
+        /** Coins de ce qu'il occupe ; coins de son intérieur (null : aucun, une clôture) ; ce qui commande ses versions. */
         final BlockPos min, max;
+        @Nullable
+        final BlockPos coin, fond, pied;
+        /** Une case de chaque porte et fenêtre : ce qui peut laisser voir l'intérieur. */
+        final List<BlockPos> ouvrants = new ArrayList<>();
 
         private Dessin(Donnees d, JsonObject o) {
-            BlockPos commun = o.get("pied").isJsonNull() ? null : pos(o.getAsJsonArray("pied"), 0);
+            BlockPos commun = this.pied = o.get("pied").isJsonNull() ? null : pos(o.getAsJsonArray("pied"), 0);
+            boolean clos = !o.get("interieur").isJsonNull();
+            this.coin = clos ? pos(o.getAsJsonArray("interieur"), 0) : null;
+            this.fond = clos ? pos(o.getAsJsonArray("interieur"), 3) : null;
             for (JsonElement p : o.getAsJsonArray("poses")) {
-                this.poser(d, p.getAsJsonArray(), commun, -1);
+                this.poser(d, p.getAsJsonArray(), commun, false, -1);
+            }
+            for (JsonElement p : o.getAsJsonArray("dedans")) {
+                this.poser(d, p.getAsJsonArray(), commun, true, -1);
             }
             for (JsonElement x : o.getAsJsonArray("ouvrants")) {
                 JsonArray etats = x.getAsJsonArray();
                 for (int e = 0; e < etats.size(); e++) {
                     for (JsonElement p : etats.get(e).getAsJsonArray()) {
-                        this.poser(d, p.getAsJsonArray(), commun, e);
+                        BlockPos c = this.poser(d, p.getAsJsonArray(), commun, false, e);
+                        if (e == 0 && clos && p == etats.get(0).getAsJsonArray().get(0)) {
+                            this.ouvrants.add(c);
+                        }
                     }
                 }
             }
@@ -354,21 +382,29 @@ public final class ModelesBases {
             return new BlockPos(a.get(i).getAsInt(), a.get(i + 1).getAsInt(), a.get(i + 2).getAsInt());
         }
 
-        /** Une pièce [nom, x, y, z, quarts], toujours là ou dans un seul état ; sans {@code pied} commun, elle suit sa première case. */
-        private void poser(Donnees d, JsonArray p, @Nullable BlockPos pied, int etat) {
+        /** Une pièce [nom, x, y, z, quarts], toujours là ou dans un seul état ; sans {@code pied} commun, elle suit sa première case. Rend une de ses cases. */
+        private BlockPos poser(Donnees d, JsonArray p, @Nullable BlockPos pied, boolean dedans, int etat) {
             BlockPos ou = pos(p, 1);
             int quarts = p.get(4).getAsInt();
             List<Morceau> piece = d.pieces.get(p.get(0).getAsString());
             if (piece == null) {
                 throw new IllegalArgumentException("pièce inconnue : " + p.get(0));
             }
+            BlockPos une = ou;
             for (Morceau m : piece) {
-                Cellule c = this.cases.computeIfAbsent(ou.offset(tourner(m.dans, quarts)).asLong(), k -> new Cellule());
+                une = ou.offset(tourner(m.dans, quarts));
+                Cellule c = this.cases.computeIfAbsent(une.asLong(), k -> new Cellule());
                 while (c.etats.size() <= etat) {
                     c.etats.add(new ArrayList<>());
                 }
-                Cellule.ajouter(etat < 0 ? c.fixes : c.etats.get(etat), pied == null ? ou : pied, new Part(m, quarts));
+                Cellule.ajouter(etat < 0 ? c.fixes : c.etats.get(etat), pied == null ? ou : pied, dedans, new Part(m, quarts));
             }
+            return une;
+        }
+
+        boolean dedans(BlockPos c) {
+            return this.coin != null && c.getX() >= this.coin.getX() && c.getY() >= this.coin.getY() && c.getZ() >= this.coin.getZ()
+                && c.getX() <= this.fond.getX() && c.getY() <= this.fond.getY() && c.getZ() <= this.fond.getZ();
         }
 
         boolean contient(BlockPos local) {
@@ -382,6 +418,35 @@ public final class ModelesBases {
     }
 
     // ------------------------------------------------------------------------------------------ modèle
+
+    /** Meuble posé : pas dessiné tant que l'intérieur de son bâtiment ne peut pas se voir, ni de loin. */
+    private static final class Meuble extends net.minecraftforge.client.model.BakedModelWrapper<BakedModel> {
+        private static final ModelProperty<Boolean> CACHE = new ModelProperty<>();
+        private static final ModelData CACHEE = ModelData.builder().with(CACHE, true).build();
+
+        Meuble(BakedModel entier) {
+            super(entier);
+        }
+
+        @Override
+        public ModelData getModelData(BlockAndTintGetter l, BlockPos pos, BlockState s, ModelData d) {
+            BatimentsClient.Pose p = BatimentsClient.autour(pos);
+            if (p != null && (!p.vue().dessine || (Legers.versionsEn(pos, p.monde(p.dessin().pied), 1) & 1) == 0)) {
+                return CACHEE;
+            }
+            return super.getModelData(l, pos, s, d);
+        }
+
+        @Override
+        public List<BakedQuad> getQuads(@Nullable BlockState s, @Nullable Direction cote, RandomSource r, ModelData d, @Nullable RenderType passe) {
+            return d.has(CACHE) ? List.of() : super.getQuads(s, cote, r, d, passe);
+        }
+
+        @Override
+        public ChunkRenderTypeSet getRenderTypes(BlockState s, RandomSource r, ModelData d) {
+            return d.has(CACHE) ? ChunkRenderTypeSet.none() : super.getRenderTypes(s, r, d);
+        }
+    }
 
     /** Le même pour tous les blocs des bâtiments en 3D. L'ombre est dans les couleurs : pas d'ombre de coin en plus. */
     private record Modele(BakedModel vide) implements IDynamicBakedModel {

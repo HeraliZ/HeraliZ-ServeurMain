@@ -23,10 +23,14 @@ RACINE = Path(__file__).resolve().parents[4]
 MAQ = RACINE / "maquettes/bases_1jan/modeles3d"
 SRC = RACINE / "modules/bases/src"
 CLIENT, COMMUN, SERVEUR = SRC / "client/resources/assets/crac", SRC / "commun/resources", SRC / "serveur/resources/data/crac"
-BATIMENTS = {"maison_1": "caravane.json", "contour_grillage": "cloture.json"}
+BATIMENTS = {"maison_1": "caravane.json", "contour_grillage": "cloture.json", "maison_2": "maison_2.json", "garage": "garage.json", "contour_bois": "cloture_bois.json",
+             "contour_tole": "cloture_tole.json", "contour_beton": "cloture_beton.json"}
 MAGIE, FACE = 0x42415331, 64
 DEHORS = {"south": (0, 1), "north": (0, -1), "west": (-1, 0), "east": (1, 0)}
 MAX_SORTES = 100
+PORTES = {(1, 2): "crac:porte_modele", (5, 3): "crac:porte_garage_modele"}               # une autre taille : ajouter son bloc dans ContenuTerrains
+PORTAILS = {3: "crac:portail_modele", 4: "crac:portail_modele_5x4"}                      # par hauteur
+RANGEE = (4, 5, 6)                                                                       # {@code PorteModele.RANGEE} : rangs, derrière la porte de garage, où elle est à plat une fois ouverte
 
 
 # ------------------------------------------------------------------------------------------ bases3d.bin
@@ -133,10 +137,13 @@ def tourne(q, x, z):
 class Batiment:
     """Cases dans le repère de la maquette ; finir() passe au repère du jeu."""
     def __init__(self, nom, origine):
-        self.nom, self.origine = nom, origine
+        self.nom = nom
+        self.lieux = {k: (v["origine"], v["quarts"]) for k, v in origine.items()} if isinstance(origine, dict) else {"": (origine, 0)}        # case (0, 0, 0) de la maquette, quarts de tour
+        self.haut = next(iter(self.lieux.values()))[0][1]
         self.cases = {}                                              # case -> (sorte, quarts)
         self.poses, self.ouvrants, self.hotes = [], [], set()        # [pièce, x, y, z, quarts] ; {"etats": [[poses]…]} ; cases des portes et fenêtres
         self.fiche = {"places": [], "portes": [], "fenetres": [], "boitier": None, "alarmes": [], "plan": None, "plan_interieur": None, "reapparition": None}
+        self.dedans, self.interieur = [], None                       # poses dessinées seulement si l'intérieur peut se voir ; ses coins
         self.pied = None                                             # ce que tout le bâtiment suit pour changer de version ; sinon chaque pièce suit sa première case
 
     def finir(self):
@@ -144,9 +151,16 @@ class Batiment:
         d = [-min(c[0] for c in toutes), 0, -min(c[2] for c in toutes)]
         if self.nom.startswith("contour"):
             d = [0, 0, 0]
-        d[1] = self.origine[1]                                       # 0 = sol du terrain
+        d[1] = self.haut                                             # 0 = sol du terrain
         pt = lambda p: [p[a] + d[a] for a in range(3)]  # noqa: E731
-        f = {"nom": self.nom, "taille": [max(c[a] for c in toutes) + d[a] + 1 for a in range(3)], "origine": [self.origine[0] - d[0], 0, self.origine[2] - d[2]]}
+        t = [max(c[a] for c in toutes) + d[a] + 1 for a in range(3)]
+        coins = {}
+        for k, (o, q) in self.lieux.items():                         # coin nord-ouest du bâtiment une fois tourné
+            a, b = zip(*(tourne(q, x - d[0], z - d[2]) for x in (0, t[0] - 1) for z in (0, t[2] - 1)))
+            coins[k] = [o[0] + min(a), 0, o[2] + min(b)]
+        f = {"nom": self.nom, "taille": t, "origine": coins.get("", coins)}
+        if "" not in coins:
+            f["rotation"] = {k: 90 * q for k, (_, q) in self.lieux.items()}
         for k, v in self.fiche.items():
             f[k] = pt(v) if k == "reapparition" and v else [dict(x, pos=pt(x["pos"])) for x in v] if isinstance(v, list) else dict(v, pos=pt(v["pos"])) if v else None
         groupes = {}
@@ -154,44 +168,63 @@ class Batiment:
             groupes.setdefault(s, []).extend(pt(c))
         f["cases"] = [[s, q, l] for (s, q), l in sorted(groupes.items())]
         pose = lambda p: [p[0], *pt(p[1:4]), p[4]]  # noqa: E731
-        dessin = {"pied": pt(self.pied) if self.pied else None, "poses": [pose(p) for p in self.poses], "ouvrants": [[[pose(p) for p in e] for e in o] for o in self.ouvrants]}
+        dessin = {"pied": pt(self.pied) if self.pied else None, "interieur": pt(self.interieur[:3]) + pt(self.interieur[3:]) if self.interieur else None,
+                  "poses": [pose(p) for p in self.poses], "dedans": [pose(p) for p in self.dedans], "ouvrants": [[[pose(p) for p in e] for e in o] for o in self.ouvrants]}
         return f, dessin
 
 
-def caravane(J, P, sortes, nom):
-    C, b = J["collisions"], Batiment(nom, J["origine"])
+def maison(J, P, sortes, nom):
+    """Caravane, maison ou garage : un corps, des portes, des fenêtres. Ses faces du dedans sont une pièce à part, que le jeu ne dessine pas quand tout est fermé."""
+    C, b = J["collisions"], Batiment(nom, J.get("emplacements") or J["origine"])
     formes = [C["formes"][k] for k in C["ordre"]]
-    b.poses = [["corps", 0, 0, 0, 0]]
-    b.pied = (4, 1, 2)
-    P["corps"] = sur_terre(P["corps"])
+    corps, (x0, y0, z0, x1, y1, z1) = J["corps"], J["interieur"]
+    b.pied = ((x0 + x1) // 2, max(1 - b.haut, y0), (z0 + z1) // 2)
+    b.interieur = J["interieur"]
+    # à droite ou à gauche, rien ne touche la clôture : les bouts qui dépassent restent dans la ceinture de murs
+    P[corps] = deplacer(P[corps], (lambda c: (max(-1, c[0]), max(0, c[1]), max(-1, c[2]))) if "emplacements" in J else (lambda c: (c[0], max(0, c[1]), c[2])))
+    cases, dedans = set(P[corps]), {}
+    for c, v in P[corps].items():
+        if x0 <= c[0] <= x1 and y0 <= c[1] <= y1 and z0 <= c[2] <= z1 and v[0]:
+            dedans[c] = [v[0], [], []]
+            v[0] = []
+    P[corps] = {c: v for c, v in P[corps].items() if any(v)}
+    P[corps + "_dedans"] = dedans
+    b.poses, b.dedans = [[corps, 0, 0, 0, 0]], [[corps + "_dedans", 0, 0, 0, 0]]
     case = lambda k: tuple(map(int, k.split(",")))  # noqa: E731
     lues = {case(k): v for k, v in C["cases"].items()}
     f = b.fiche
     for cle in ("places", "boitier", "alarmes", "plan", "plan_interieur", "reapparition"):
         f[cle] = J[cle]
     for p in J["portes"]:
-        l = [tuple(c) for c, _ in C["ouvrants"]["porte"]]
-        assert len(l) == 2 and p["taille"] == [1, 2], "porte d'une autre taille : ajouter son bloc dans ContenuTerrains"
+        l = [tuple(c) for c, _ in C["ouvrants"][p["id"]]]
+        assert len(l) == p["taille"][0] * p["taille"][1]
+        f["portes"].append({"pos": list(min(l)), "bloc": PORTES[tuple(p["taille"])], "face": p["face"], "taille": p["taille"]})
+        ferme, ouvert = p["pieces"]
+        P[ferme] = chez(P[ferme], l)
+        if p["taille"][0] > 1:                                       # porte de garage : ouverte, elle est à plat sous le plafond, dans les cases que son bloc garde pour elle
+            dx, dz = DEHORS[p["face"]]
+            rang = [(x - dx * k, y, z - dz * k) for x, y, z in l if y == max(c[1] for c in l) for k in RANGEE]
+            P[ouvert] = chez(P[ouvert], rang)
+            l = l + rang
+        else:
+            P[ouvert] = chez(P[ouvert], l)
         b.hotes |= set(l)
-        f["portes"].append({"pos": list(min(l)), "bloc": "crac:porte_modele", "face": p["face"], "taille": p["taille"]})
-        for q in p["pieces"]:
-            P[q] = chez(P[q], l)
         b.ouvrants.append([[[q, 0, 0, 0, 0]] for q in p["pieces"]])
     for w in J["fenetres"]:
         l = [tuple(c) for c, _ in C["ouvrants"][w["id"]]]
         assert len(l) == w["taille"][0] * w["taille"][1]
         b.hotes |= set(l)
         f["fenetres"].append({"id": w["id"], "pos": [min(c[a] for c in l) for a in range(3)], "bloc": "crac:fenetre_modele_%dx%d" % tuple(w["taille"]), "face": w["face"], "taille": w["taille"]})
-        n = lambda q: [w["id"] + "_" + q, 0, 0, 0, 0]  # noqa: E731
-        for q in ("store_ferme", "store_ouvert", "battant_ferme", "battant_ouvert"):
-            P[n(q)[0]] = chez(P[n(q)[0]], l)
+        n = lambda q: [w["pieces"][q], 0, 0, 0, 0]  # noqa: E731
+        for q in w["pieces"].values():
+            P[q] = chez(P[q], l)
         # dans l'ordre de FenetreBlock.Etat : fermée, store levé, ouverte, forcée
         b.ouvrants.append([[n("store_ferme"), n("battant_ferme")], [n("store_ouvert"), n("battant_ferme")], *[[n("store_ouvert"), n("battant_ouvert")]] * 2])
-    for c in set(P["corps"]) | set(lues):
+    for c in cases | set(lues):
         v = lues.get(c, [-1, 0, 0])
         if c in b.hotes:
             # la porte arrête déjà la lumière d'elle-même ; la fenêtre la laisse toujours passer
-            assert v[0] < 0 and not v[2] and len(v) < 4, "case d'ouvrant avec autre chose : %s %s" % (c, v)
+            assert (v[0] < 0 or not formes[v[0]]) and not v[2] and len(v) < 4, "case d'ouvrant avec autre chose : %s %s" % (c, v)
             continue
         b.cases[c] = (sortes.num(formes[v[0]] if v[0] >= 0 else [], v[1], v[2], len(v) > 3), 0)
     return b
@@ -205,7 +238,7 @@ def cloture(J, P, sortes, nom):
     larg = 1 + max(int(k.split(",")[0]) for k in C["pieces"][ferme])
     haut = 1 + max(int(k.split(",")[1]) for k in C["pieces"][ferme])
     prof = max(int(k.split(",")[2]) for k in C["pieces"][ouvert])
-    assert (larg, haut, prof) == (5, 3, 2), "portail d'une autre taille : ajouter son bloc dans ContenuTerrains"
+    assert (larg, prof) == (5, 2) and haut in PORTAILS, "portail d'une autre taille : ajouter son bloc dans ContenuTerrains"
     devant = [(x, y, 0) for x in range(larg) for y in range(haut)]
     derriere = [(x, y, z) for x in (0, larg - 1) for y in range(haut) for z in range(prof + 1)]
     P[ferme], P[ouvert] = chez(P[ferme], devant), chez(P[ouvert], derriere)
@@ -216,18 +249,19 @@ def cloture(J, P, sortes, nom):
         x, z = tourne(pq, x, z)
         b.hotes.add((px + x, y, pz + z))
     l = [c for c in b.hotes if c[2] == pz]
-    b.fiche["portes"] = [{"pos": list(min(l)), "bloc": "crac:portail_modele", "face": "south", "taille": [larg, haut]}]
-    b.fiche["boitier"] = {"pos": [px, 1, pz + 1], "face": "south"}
+    b.fiche["portes"] = [{"pos": list(min(l)), "bloc": PORTAILS[haut], "face": "south", "taille": [larg, haut]}]
     b.ouvrants = [[[[q, px, 0, pz, pq]] for q in (ferme, ouvert)]]
-    P["console_boitier"] = console(P[ferme])
-    b.poses.append(["console_boitier", px, 1, pz, 0])
+    if nom != "contour_bois":                                        # le bois n'a aucune défense, donc pas de boîtier
+        b.fiche["boitier"] = {"pos": [px, 1, pz + 1], "face": "south"}
+        P["console_" + nom] = console(P[ferme])
+        b.poses.append(["console_" + nom, px, 1, pz, 0])
     vues = set()
     for n, x, z, q in J["poses"]:
         if n == ferme:
             continue
         if n not in vues:
             vues.add(n)
-            P[n] = sur_terre(P[n])
+            P[n] = deplacer(P[n], lambda c: (max(0, c[0]), max(0, c[1]), 0))      # tout dans l'épaisseur du mur : rien hors du terrain, ni contre le garage
         b.poses.append([n, x, 0, z, q])
         murs = {tuple(map(int, k.split(","))): v for k, v in C["pieces"][n].items()}
         for c in set(murs) | set(P[n]):
@@ -236,7 +270,7 @@ def cloture(J, P, sortes, nom):
             if d in b.hotes:
                 continue
             f = murs.get(c)
-            if f is None and c[1] == haut and c[2] == 0:
+            if f is None and c[1] == haut and "barbele_x" in forme:
                 f = "barbele_x"                                      # bout de barbelé au-dessus d'un poteau : aucun trou en haut du tour
             assert f is None or f.endswith("_x") or f == "poteau"
             s = (sortes.num(forme[f] if f else []), q if f else 0)
@@ -274,7 +308,7 @@ def fabriquer():
     sortes, dessins = Sortes(), {}
     for nom, fichier in BATIMENTS.items():
         J = json.loads((MAQ / fichier).read_text(encoding="utf8"))
-        b = (cloture if "poses" in J else caravane)(J, P, sortes, nom)
+        b = (cloture if "poses" in J else maison)(J, P, sortes, nom)
         fiche, dessins[nom] = b.finir()
         t = json.dumps(fiche, ensure_ascii=False, indent=1)
         import re
@@ -315,10 +349,12 @@ def verifier():
     S = json.loads((COMMUN / "crac_cases.json").read_text(encoding="utf8"))["sortes"]
     juge((MAQ / "bases.png").read_bytes() == (CLIENT / "textures/block/bases.png").read_bytes(), "planche identique à la maquette")
     juge(len(S) <= MAX_SORTES, "%d sortes de cases (%d au plus)" % (len(S), MAX_SORTES))
+    tous = {}
     for nom in BATIMENTS:
         d, f = D[nom], json.loads((SERVEUR / "terrains" / (nom + ".json")).read_text(encoding="utf8"))
-        poses = d["poses"] + [p for o in d["ouvrants"] for e in o for p in e]
-        juge(all(points(P, [p], 0) == points(avant, [p], 0) for p in poses if p[0] in avant), "%s : les pièces sont au même endroit qu'à la maquette" % nom)
+        fixes, mobiles = d["poses"] + d["dedans"], [p for o in d["ouvrants"] for e in o for p in e]
+        connus = [p for p in d["poses"] if p[0] in avant]
+        juge(points(P, [p for p in fixes if not p[0].startswith("console")], 0) == points(avant, connus, 0) and all(points(P, [p], 0) == points(avant, [p], 0) for p in mobiles), "%s : les pièces sont au même endroit qu'à la maquette" % nom)
         cases = {tuple(l[i:i + 3]) for _, _, l in f["cases"] for i in range(0, len(l), 3)}
         n = sum(len(l) // 3 for _, _, l in f["cases"])
         juge(n == len(cases), "%s : %d cases, aucune en double" % (nom, n))
@@ -331,19 +367,31 @@ def verifier():
                         ou.setdefault((x + a, y + c[1], z + b), set()).add(i)
         juge(not set(ou) & cases and all(len(v) == 1 for v in ou.values()), "%s : chaque case de porte ou de fenêtre est à une seule" % nom)
         vues = set()
-        for pc, x, y, z, q in d["poses"]:
+        for pc, x, y, z, q in fixes:
             for c in P[pc]:
                 a, b = tourne(q, c[0], c[2])
                 vues.add((x + a, y + c[1], z + b))
-        juge(vues <= cases | set(ou), "%s : chaque morceau dessiné a son bloc" % nom)
+        portail = {(p["pos"][0] + i, p["pos"][1] + j, p["pos"][2]) for p in f["portes"] if "portail" in p["bloc"] for i in range(p["taille"][0]) for j in range(p["taille"][1])}
+        juge(vues <= cases | set(ou) | portail, "%s : chaque morceau dessiné a son bloc" % nom)
         t = f["taille"]
         juge(all(0 <= c[a] < t[a] for c in cases | set(ou) for a in range(3)) and min(c[1] for c in cases) >= 1, "%s : tout tient dans %s, rien dans le sol" % (nom, t))
-        o = f["origine"]
-        juge(min(o) >= 0 and o[0] + t[0] <= 31 and o[2] + t[2] <= 31, "%s : dans le terrain" % nom)
-        loin = max(abs(v - 1024) / 2048 for pc in {p[0] for p in poses} for l in P[pc].values() for fa in l[0] for s in sommets(fa) for v in s)
+        for cote, o in (f["origine"].items() if isinstance(f["origine"], dict) else [("", f["origine"])]):
+            q = f["rotation"][cote] // 90 if cote else 0
+            lx, lz = (t[2], t[0]) if q % 2 else (t[0], t[2])
+            juge(min(o) >= 0 and o[0] + lx <= 31 and o[2] + lz <= 31, "%s %s: dans le terrain" % (nom, cote and cote + " "))
+            dx, dz = (-min(v) for v in zip(*(tourne(q, x, z) for x in (0, t[0] - 1) for z in (0, t[2] - 1))))
+            plus = {tuple(f[k]["pos"]) for k in ("boitier", "plan") if f[k]} | {tuple(a["pos"]) for a in f["alarmes"]}
+            tous[nom, cote] = {(o[0] + a + dx, y, o[2] + b + dz) for x, y, z in cases | set(ou) | plus for a, b in [tourne(q, x, z)]}
+        loin = max(abs(v - 1024) / 2048 for pc in {p[0] for p in fixes + mobiles} for l in P[pc].values() for fa in l[0] for s in sommets(fa) for v in s)
         juge(loin < 7.5, "%s : de près, rien à plus de %.2f bloc du milieu de sa case" % (nom, loin))
-        k = [sum(len(l[i]) for p in d["poses"] + [q for w in d["ouvrants"] for q in w[0]] for l in P[p[0]].values()) for i in range(3)]
-        print("      %s : %d faces de près, %d de loin, %d à l'horizon" % (nom, *k))
+        k = [sum(len(l[i]) for p in fixes + [q for w in d["ouvrants"] for q in w[0]] for l in P[p[0]].values()) for i in range(3)]
+        print("      %s : %d faces de près (dont %d dedans), %d de loin, %d à l'horizon" % (nom, k[0], sum(len(l[0]) for p in d["dedans"] for l in P[p[0]].values()), *k[1:]))
+    noms, chocs = list(tous), []
+    for i, a in enumerate(noms):
+        for b in noms[i + 1:]:
+            if a[0] != b[0] and a[0][:6] != b[0][:6] and tous[a] & tous[b]:       # deux maisons, ou deux clôtures, ne sont jamais ensemble
+                chocs.append("%s/%s %s" % (a, b, sorted(tous[a] & tous[b])[:4]))
+    juge(not chocs, "aucun bâtiment n'empiète sur un autre %s" % " ; ".join(chocs))
     print("%d problème(s)" % len(pb))
     return len(pb)
 

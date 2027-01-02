@@ -52,10 +52,13 @@ public final class ContenuTerrains {
     public static final Map<String, RegistryObject<FenetreBlock>> FENETRES;
     /** Bâtiments en modèle 3D : murs et décor, puis ce qui s'ouvre ; les fenêtres sont {@code crac:fenetre_modele_<l>x<h>}. */
     public static final RegistryObject<CaseBlock> CASE = ModBlocks.BLOCKS.register("case_batiment", CaseBlock::new);
-    public static final RegistryObject<PortailBlock> PORTAIL_MODELE = ModBlocks.BLOCKS.register("portail_modele", () -> new PorteModele(metal(), 5, 3));
-    /** Sans « noOcclusion » : elle arrête la lumière ({@link PorteModele}). */
+    public static final RegistryObject<PortailBlock> PORTAIL_MODELE = ModBlocks.BLOCKS.register("portail_modele", () -> new PorteModele(metal(), PorteModele.Genre.PORTAIL, 5, 3));
+    public static final RegistryObject<PortailBlock> PORTAIL_MODELE_HAUT = ModBlocks.BLOCKS.register("portail_modele_5x4", () -> new PorteModele(metal(), PorteModele.Genre.PORTAIL, 5, 4));
+    /** Ces deux-là sans « noOcclusion » : elles arrêtent la lumière ({@link PorteModele}). */
     public static final RegistryObject<PortailBlock> PORTE_MODELE = ModBlocks.BLOCKS.register("porte_modele",
-        () -> new PorteModele(Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL), 1, 2));
+        () -> new PorteModele(Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL), PorteModele.Genre.PORTE, 1, 2));
+    public static final RegistryObject<PortailBlock> PORTE_GARAGE_MODELE = ModBlocks.BLOCKS.register("porte_garage_modele",
+        () -> new PorteModele(Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL), PorteModele.Genre.GARAGE, 5, 3));
 
     static {
         Map<String, RegistryObject<FenetreBlock>> fe = new java.util.LinkedHashMap<>();
