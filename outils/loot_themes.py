@@ -66,7 +66,9 @@ THEMES = [
 
 
 def tables():
-    return {n: json.loads((RACINE / "serveur/config/heraliz_loot/coffres" / ("t%d.json" % n)).read_text(encoding="utf-8")) for n in range(1, 7)}
+    """Tables des bases façon Rust : les fusibles et les décodeurs des terrains (« extras » aussi) suivent les mêmes parts."""
+    import loot_beta
+    return {n: loot_beta.table("t%d" % n) for n in range(1, 7)}
 
 
 def theme(nom):

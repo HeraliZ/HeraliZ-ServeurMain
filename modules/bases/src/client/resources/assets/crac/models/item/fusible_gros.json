@@ -1,0 +1,135 @@
+{
+  "loader": "forge:obj",
+  "model": "crac:models/block/terrains/fusible_gros.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "crac:block/terrains/securite"
+  },
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -40
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ],
+      "translation": [
+        0.69,
+        0.83,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        -40
+      ],
+      "scale": [
+        1.029,
+        1.029,
+        1.029
+      ],
+      "translation": [
+        0.6,
+        0.71,
+        0
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.457,
+        0.457,
+        0.457
+      ],
+      "translation": [
+        0.0,
+        2.01,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.571,
+        0.571,
+        0.571
+      ],
+      "translation": [
+        0.0,
+        2.91,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.571,
+        0.571,
+        0.571
+      ],
+      "translation": [
+        0.0,
+        2.91,
+        0
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.571,
+        0.571,
+        0.571
+      ],
+      "translation": [
+        0.0,
+        2.91,
+        0
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.571,
+        0.571,
+        0.571
+      ],
+      "translation": [
+        0.0,
+        2.91,
+        0
+      ]
+    }
+  }
+}

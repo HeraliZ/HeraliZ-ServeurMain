@@ -10,5 +10,14 @@
     "sounds": [
       "crac:sheet_metal_upgrade"
     ]
+  },
+  "sirene": {
+    "subtitle": "subtitles.crac.sirene",
+    "sounds": [
+      {
+        "name": "crac:sirene",
+        "attenuation_distance": 48
+      }
+    ]
   }
 }

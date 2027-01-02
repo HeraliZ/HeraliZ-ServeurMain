@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "maquette_bases:block/boitier_peu"
+  },
+  "facing=west": {
+   "model": "maquette_bases:block/boitier_peu",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "maquette_bases:block/boitier_peu",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "maquette_bases:block/boitier_peu",
+   "y": 270
+  }
+ }
+}

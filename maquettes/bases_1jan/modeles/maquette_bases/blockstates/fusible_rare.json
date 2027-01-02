@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "maquette_bases:block/fusible_rare"
+  },
+  "facing=west": {
+   "model": "maquette_bases:block/fusible_rare",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "maquette_bases:block/fusible_rare",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "maquette_bases:block/fusible_rare",
+   "y": 270
+  }
+ }
+}

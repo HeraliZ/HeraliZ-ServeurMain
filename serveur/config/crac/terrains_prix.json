@@ -1,0 +1,63 @@
+{
+  "_aide": "Terrains de clan, montants en hérals. prix : payé en une fois ; maison : niveau de maison (1 à 3) qu'il faut. maison_1 : le prix du premier terrain, maison comprise. defense : défense de départ du bâtiment et fusibles que tient son boîtier. fusibles : prix absent = pas en vente (trouvé sur la carte) ; reparation : remettre en état un fusible grillé. loyer.montant 0 : pas de loyer. raid : un décodeur retire ses points en decodeur_secondes, à distance blocs du boîtier au plus ; sans décodeur pendant abandon_minutes, la défense remonte ; forcé, un bâtiment reste ouvert ouvert_minutes, puis ne se force plus pendant repos_minutes ; défense multipliée par absence_fois quand aucun membre du clan n'est connecté depuis absence_minutes. fonderie : minerai et secondes de four pour un lingot. Relu en jeu par /recharger terrains.",
+  "articles": {
+    "maison_1": { "prix": 7500, "maison": 0 },
+    "maison_2": { "prix": 90000, "maison": 1 },
+    "maison_3": { "prix": 250000, "maison": 2 },
+    "contour_bois": { "prix": 30, "maison": 1 },
+    "contour_grillage": { "prix": 2000, "maison": 1 },
+    "contour_tole": { "prix": 7500, "maison": 2 },
+    "contour_beton": { "prix": 35000, "maison": 3 },
+    "garage": { "prix": 1750, "maison": 1 },
+    "entrepot": { "prix": 11500, "maison": 1 },
+    "atelier": { "prix": 10000, "maison": 1 },
+    "fonderie": { "prix": 13500, "maison": 1 },
+    "rangement_petit": { "prix": 300, "maison": 1 },
+    "rangement_moyen": { "prix": 1800, "maison": 1 },
+    "rangement_grand": { "prix": 2800, "maison": 1 },
+    "coffre_fort_petit": { "prix": 2200, "maison": 1 },
+    "coffre_fort_moyen": { "prix": 4500, "maison": 1 },
+    "coffre_fort_grand": { "prix": 8000, "maison": 1 },
+    "etagere_petite": { "prix": 300, "maison": 1 },
+    "etagere_moyenne": { "prix": 1600, "maison": 1 },
+    "etagere_grande": { "prix": 2800, "maison": 1 },
+    "armoire_securisee_petite": { "prix": 2000, "maison": 1 },
+    "armoire_securisee_moyenne": { "prix": 4500, "maison": 1 },
+    "armoire_securisee_grande": { "prix": 8000, "maison": 1 },
+    "etabli": { "prix": 1000, "maison": 1 },
+    "trousse": { "prix": 1000, "maison": 1 },
+    "alarme_1": { "prix": 2250, "maison": 1 },
+    "alarme_2": { "prix": 4250, "maison": 1 },
+    "alarme_3": { "prix": 12500, "maison": 1 },
+    "passe_partout": { "prix": 2750, "maison": 1 }
+  },
+  "fusibles": {
+    "fusible_petit": { "prix": 1000, "reparation": 100 },
+    "fusible_moyen": { "reparation": 500 },
+    "fusible_gros": { "reparation": 1250 },
+    "fusible_rare": { "reparation": 5000 }
+  },
+  "defense": {
+    "maison_1": { "base": 5, "fusibles": 9 },
+    "maison_2": { "base": 15, "fusibles": 27 },
+    "maison_3": { "base": 30, "fusibles": 42 },
+    "contour_grillage": { "base": 2, "fusibles": 3 },
+    "contour_tole": { "base": 5, "fusibles": 6 },
+    "contour_beton": { "base": 10, "fusibles": 9 },
+    "garage": { "base": 4, "fusibles": 6 },
+    "entrepot": { "base": 10, "fusibles": 15 },
+    "atelier": { "base": 5, "fusibles": 9 },
+    "fonderie": { "base": 3, "fusibles": 6 }
+  },
+  "revente_pourcent": 40,
+  "demenagement": 5000,
+  "dependances_max": 2,
+  "gros_objets_en_etagere_seulement": false,
+  "loyer": { "montant": 0, "heures": 24, "retards": 3 },
+  "raid": { "decodeur_secondes": 12, "distance": 6, "abandon_minutes": 5, "ouvert_minutes": 7, "repos_minutes": 120, "absence_minutes": 15, "absence_fois": 2, "passe_partout_secondes": 10 },
+  "fonderie": {
+    "lingots_par_file": 10,
+    "lingot_metal": { "minerai": 6, "secondes": 60 },
+    "lingot_titane": { "minerai": 3, "secondes": 120 }
+  }
+}

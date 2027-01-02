@@ -1,0 +1,14 @@
+{
+  "_aide": "Recettes de la Table d'armurier qui n'existent qu'avec un système de bases (rust ou terrains : systeme de crac-bases.toml). Écrit par outils/crafts.py (SEULEMENT_RUST), pas à la main.",
+  "recettes": {
+    "heraliz_crafts:divers/10_echelle": "rust",
+    "heraliz_crafts:divers/9_table_armurier": "rust",
+    "heraliz_crafts:explosifs/c4": "rust",
+    "heraliz_crafts:explosifs/explosive_charge": "rust",
+    "heraliz_crafts:rangement/1_caisse_metal": "rust",
+    "heraliz_crafts:rangement/2_malle_chantier": "rust",
+    "heraliz_crafts:rangement/3_casier_metallique": "rust",
+    "heraliz_crafts:rangement/4_caisse_armes": "rust",
+    "heraliz_crafts:rangement/5_coffre_fort": "rust"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:swords",
+    { "id": "tacz:modern_kinetic_gun", "required": false },
+    { "id": "backpacked:backpack", "required": false },
+    { "id": "lrtactical:melee", "required": false },
+    { "id": "lrtactical:flash_shield", "required": false }
+  ]
+}

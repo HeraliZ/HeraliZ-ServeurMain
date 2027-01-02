@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "maquette_bases:block/etagere_grande"
+  },
+  "facing=west": {
+   "model": "maquette_bases:block/etagere_grande",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "maquette_bases:block/etagere_grande",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "maquette_bases:block/etagere_grande",
+   "y": 270
+  }
+ }
+}

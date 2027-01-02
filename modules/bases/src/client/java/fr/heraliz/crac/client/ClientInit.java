@@ -51,6 +51,7 @@ public class ClientInit {
         }
         MenuScreens.register(ModMenus.CLAIM_UPKEEP.get(), ClaimUpkeepScreen::new);
         MenuScreens.register(ModMenus.COFFRE.get(), CoffreScreen::new);
+        MenuScreens.register(fr.heraliz.crac.terrains.MeubleMenu.TYPE.get(), fr.heraliz.crac.terrains.EcranMeuble::new);
     }
 
     /** Coffres par rareté (27/10). */

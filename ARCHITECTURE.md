@@ -601,6 +601,34 @@ Rien de tout cela n'a été testé en jeu.
 
 Rien de tout cela n'a été testé en jeu.
 
+**Terrains de clan** (01/01/2027, `bases`, CRac 1.42.0-beta, canal 37 ; paquet `fr.heraliz.crac.terrains`, éteint tant que `[bases] systeme` de `crac-bases.toml` vaut `"RUST"`, redémarrage pour
+en changer) :
+- Terrains de 31 × 31 blocs à places fixes (`serveur/config/crac/terrains.json`, écrit par l'île) ; trois maisons, quatre clôtures, deux bâtiments à côté ; prix uniques et défenses dans
+  `serveur/config/crac/terrains_prix.json` ; `/recharger terrains` relit les deux.
+- Le monde se déduit de la sauvegarde (`BaseClan`, `crac_terrains.dat`) : `Travaux` compare et corrige les blocs petit à petit, un arrêt en pleine pose se termine seul. Le contenu des meubles vit dans la
+  sauvegarde, jamais dans un bloc.
+- Dessins des bâtiments : `data/crac/terrains/*.json`, écrits par `maquettes/bases_1jan` (`modeles_en_jeu.py` et `images_ecrans.py` de `modules/bases/outils/terrains/` à relancer après une retouche).
+- Bâtiments en modèle 3D (caravane `maison_1`, grillage `contour_grillage`) : `modules/bases/outils/terrains/modeles3d.py` les lit dans `maquettes/bases_1jan/modeles3d` et écrit `bases3d.bin`, `bases3d.json`,
+  la planche, les sortes de cases (`crac_cases.json`) et la fiche ; un bâtiment de plus = une ligne dans `BATIMENTS`. Le monde n'a qu'un bloc, `crac:case_batiment` (`CaseBlock` : collision, lumière), plus
+  `porte_modele`, `portail_modele` et `fenetre_modele_LxH` ; ce que montre une case se lit d'après sa place (`BatimentsClient`, liste envoyée par `Batiments3D` en entrant puis à chaque changement) :
+  `ModelesBases`, rangé avec le morceau de carte, versions près, loin et horizon des arbres (`Legers.versionsEn`). Ouvrir une fenêtre ne refait que son morceau. Rien n'est lu sur `"RUST"`, sauf la planche,
+  toujours dans la grande image des blocs (1 024 × 1 024).
+- `/terrain vitrine <terrain> <maison 0-3> <clôture 0-4>` (staff) : montre une base sur un terrain d'essai, sans clan. Photos et images par seconde dans le vrai jeu : `ci_bases3d_vues.json` et
+  `ci_bases3d_fps.json`, écrits par `modules/bases/outils/terrains/scripts_jeu.py`. Coût mesuré le 02/01 sur une machine sans carte graphique : le même que les dessins en blocs remplacés,
+  rien de loin ; de près, ce sont les trous du grillage et les triangles qui comptent, jamais le calcul du jeu.
+- Écrans : `EcranTerrain` (logique), `DessinTerrain` (dessin) ; places vides à moins de six blocs : `PlacesClient`. Commandes : `/terrain`.
+- Clé `"si"` (02/01) : un article de marchand, un objet du loot ou une recette de la Table d'armurier qui n'existe que sur `"terrains"` ou que sur `"rust"` (`fr.heraliz.noyau.api.SystemeBases`, même règle partout).
+  Loot : `SEULEMENT_RUST` et `TERRAINS` de `outils/loot_armes.py` (C4 et charges d'un côté ; décodeurs et fusibles de l'autre, « 1 conteneur sur N » après la bêta, contrôle `--explosifs`) ; marchands :
+  `SEULEMENT_RUST` de `outils/marchands.py` ; recettes : `SEULEMENT_RUST` de `outils/crafts.py`, écrit `serveur/config/heraliz_tactique/recettes_si.json`. Le système n'est connu qu'au démarrage du serveur, après la
+  lecture des données : loot et recettes sont relus à ce moment-là, sur `"TERRAINS"` seulement.
+- Essais automatiques : `./gradlew :bases:runGameTestServer -Pessais=terrains`.
+- Raid (`RaidsTerrain`) : des décodeurs (`crac:decodeur_petit`, `_moyen`, `_gros`) posés un par un sur le boîtier ; l'avancée appartient au bâtiment (`BaseClan.Raid`), la clôture d'abord. À zéro : fusibles
+  grillés, portes et fenêtres ouvertes 7 min, puis 2 h de repos ; défense doublée si le clan est absent. Coffres-forts et armoires : un `crac:passe_partout`. Arrêt du serveur : décodeur en cours rendu, temps
+  de l'arrêt non compté. Ne tourne que si un raid est en cours. Durées dans `terrains_prix.json` (`raid`). Essais : avancer l'heure par `RaidsTerrain.decalage`.
+- Alarmes : sirène à 48 blocs et lampe dès le premier décodeur, bandeau au chef (niveau 2) ou à tous (niveau 3), un par minute et par bâtiment au plus.
+- Fonderie (`Fonderie`) : quatre files, avancée calculée d'après l'heure (aucun tick) ; minerais de `heraliz_recolte` en `crac:lingot_metal` et `crac:lingot_titane`, rachetés par Mila
+  (`RACHAT_LINGOTS` de `outils/marchands.py`) ; passe-partout vendu par le Passeur (`PASSE_PARTOUT`). Ces articles portent `"si": "terrains"` : sur `"RUST"`, ils n'existent pas ; recettes dans `terrains_prix.json` (`fonderie`). Modèle du four, passe-partout, lingots et sirène : `modules/bases/outils/terrains/objets_du_raid.py`.
+
 **Réglages du propriétaire du 31/10** (Bases 1.29.3-beta, Clans 3.10.1, Noyau 1.0.7 ; essais : `docs/TESTS_EN_JEU_31OCT_reglages.md`) :
 - Table d'armurier posée dans une base : une seule par base (`tables_armurier_par_base` de `serveur/config/crac/coffres.json`,
   `heraliz/CoffresLimites`) ; une table déjà en trop reste, seules les nouvelles sont refusées.

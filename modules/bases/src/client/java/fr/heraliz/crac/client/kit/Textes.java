@@ -40,7 +40,8 @@ public final class Textes {
 
     public static final Police TITRE = new Police(Ui.TITRE, 14), GRAS_11 = new Police(Ui.BOLD, 11), TEXTE_11 = new Police(Ui.FONT, 11),
         GRAS_9 = new Police(Dessin.GRAS_9, 9), TEXTE_9 = new Police(Ui.SMALL, 9), GRAS_7 = new Police(Dessin.MOYEN_GRAS, 7.5F),
-        TEXTE_7 = new Police(Dessin.MOYEN, 7.5F), GRAS_6 = new Police(Dessin.MINI_GRAS, 6.5F), TEXTE_6 = new Police(Dessin.MINI, 6.5F);
+        TEXTE_7 = new Police(Dessin.MOYEN, 7.5F), GRAS_6 = new Police(Dessin.MINI_GRAS, 6.5F), TEXTE_6 = new Police(Dessin.MINI, 6.5F),
+        CHIFFRE_17 = new Police(new ResourceLocation("crac", "ui_chiffre_17"), 17), CHIFFRE_40 = new Police(new ResourceLocation("crac", "ui_chiffre_40"), 40);
 
     /** Au-delà, les textes gardés d'une police sont oubliés (pseudos tapés, comptes à rebours...). */
     private static final int MAX = 400;
@@ -93,7 +94,7 @@ public final class Textes {
 
     /** Oublie tout (à l'ouverture d'un écran : langue ou polices changées). */
     public static void oublier() {
-        for (Police p : new Police[]{TITRE, GRAS_11, TEXTE_11, GRAS_9, TEXTE_9, GRAS_7, TEXTE_7, GRAS_6, TEXTE_6}) {
+        for (Police p : new Police[]{TITRE, GRAS_11, TEXTE_11, GRAS_9, TEXTE_9, GRAS_7, TEXTE_7, GRAS_6, TEXTE_6, CHIFFRE_17, CHIFFRE_40}) {
             p.mots.clear();
             p.capitales.clear();
         }

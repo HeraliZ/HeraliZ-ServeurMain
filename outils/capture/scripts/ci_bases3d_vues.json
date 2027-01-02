@@ -1,0 +1,1083 @@
+{
+ "_lisez_moi": [
+  "Bâtiments en modèle 3D des terrains de clan (02/01) : la caravane et le grillage dehors, dedans, fenêtre dans ses trois états, porte,",
+  "portail, à 10, 40, 80 et 120 blocs (versions près, loin, horizon), de nuit. Écrit par modules/bases/outils/terrains/scripts_jeu.py."
+ ],
+ "options": {
+  "monde": "plat",
+  "difficulte": "peaceful",
+  "vue": 10,
+  "largeur": 1600,
+  "reglages": {
+   "crac-bases.toml": {
+    "systeme": "\"TERRAINS\""
+   }
+  }
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "tp @j 400 -57 430 0 0"
+  },
+  {
+   "vue": 10
+  },
+  {
+   "fov": 70
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute positioned 400 -60 400 rotated 0 0 run terrain creer t1 confirmer"
+  },
+  {
+   "console": "terrain vitrine t1 1 2"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 404 -59.5 424"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "viser": [
+    399,
+    -58.5,
+    402
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "01_dehors_entree"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 409 -59.5 408"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    399,
+    -58,
+    399
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "02_dehors_cour"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 390 -58 389"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -58.5,
+    398
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "03_dehors_derriere"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 416 -48 420"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    399,
+    -60,
+    399
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "04_dehors_dessus"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 403.6 -58.95 398.6"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    394,
+    -58.2,
+    397
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "05_dedans_gauche"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 397.4 -58.95 398.6"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    405,
+    -58.2,
+    397
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "06_dedans_droite"
+  },
+  {
+   "console": "setblock 402 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]"
+  },
+  {
+   "console": "setblock 403 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]"
+  },
+  {
+   "console": "setblock 402 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]"
+  },
+  {
+   "console": "setblock 401 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]"
+  },
+  {
+   "console": "setblock 395 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]"
+  },
+  {
+   "console": "setblock 395 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]"
+  },
+  {
+   "console": "setblock 405 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]"
+  },
+  {
+   "console": "setblock 405 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 402.2 -58.95 397.3"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    403,
+    -57.5,
+    400.5
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "10_fenetre_fermee_dedans"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 404.5 -59.3 403.6"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    403,
+    -57.5,
+    400.5
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "10_fenetre_fermee_dehors"
+  },
+  {
+   "console": "setblock 402 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=store_leve]"
+  },
+  {
+   "console": "setblock 403 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=store_leve]"
+  },
+  {
+   "console": "setblock 402 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=store_leve]"
+  },
+  {
+   "console": "setblock 401 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=store_leve]"
+  },
+  {
+   "console": "setblock 395 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=store_leve]"
+  },
+  {
+   "console": "setblock 395 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=store_leve]"
+  },
+  {
+   "console": "setblock 405 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=store_leve]"
+  },
+  {
+   "console": "setblock 405 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=store_leve]"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 402.2 -58.95 397.3"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    403,
+    -57.5,
+    400.5
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "11_fenetre_store_leve_dedans"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 404.5 -59.3 403.6"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    403,
+    -57.5,
+    400.5
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "11_fenetre_store_leve_dehors"
+  },
+  {
+   "console": "setblock 402 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]"
+  },
+  {
+   "console": "setblock 403 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]"
+  },
+  {
+   "console": "setblock 402 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]"
+  },
+  {
+   "console": "setblock 401 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]"
+  },
+  {
+   "console": "setblock 395 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]"
+  },
+  {
+   "console": "setblock 395 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]"
+  },
+  {
+   "console": "setblock 405 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]"
+  },
+  {
+   "console": "setblock 405 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 402.2 -58.95 397.3"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    403,
+    -57.5,
+    400.5
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "12_fenetre_ouverte_dedans"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 404.5 -59.3 403.6"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    403,
+    -57.5,
+    400.5
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "12_fenetre_ouverte_dehors"
+  },
+  {
+   "console": "setblock 400 -59 400 crac:porte_modele[facing=south,principal=true,open=true]"
+  },
+  {
+   "console": "setblock 400 -58 400 crac:porte_modele[facing=south,principal=false,open=true]"
+  },
+  {
+   "console": "setblock 402 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]"
+  },
+  {
+   "console": "setblock 403 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]"
+  },
+  {
+   "console": "setblock 402 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]"
+  },
+  {
+   "console": "setblock 401 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]"
+  },
+  {
+   "console": "setblock 395 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]"
+  },
+  {
+   "console": "setblock 395 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]"
+  },
+  {
+   "console": "setblock 405 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]"
+  },
+  {
+   "console": "setblock 405 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 400.5 -59.4 404.5"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400.3,
+    -58.6,
+    399
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "20_porte_ouverte"
+  },
+  {
+   "console": "setblock 400 -59 400 crac:porte_modele[facing=south,principal=true,open=false]"
+  },
+  {
+   "console": "setblock 400 -58 400 crac:porte_modele[facing=south,principal=false,open=false]"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 397 -59.6 419"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400.5,
+    -59.2,
+    414
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "21_portail_ferme"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 404 -59.9 417"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    402.3,
+    -58.4,
+    414.8
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "21_portail_boitier"
+  },
+  {
+   "console": "setblock 398 -60 414 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]"
+  },
+  {
+   "console": "setblock 398 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "console": "setblock 398 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "console": "setblock 399 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]"
+  },
+  {
+   "console": "setblock 400 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]"
+  },
+  {
+   "console": "setblock 401 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]"
+  },
+  {
+   "console": "setblock 402 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]"
+  },
+  {
+   "console": "setblock 402 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "console": "setblock 402 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "console": "setblock 398 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]"
+  },
+  {
+   "console": "setblock 398 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "console": "setblock 398 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "console": "setblock 399 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]"
+  },
+  {
+   "console": "setblock 400 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]"
+  },
+  {
+   "console": "setblock 401 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]"
+  },
+  {
+   "console": "setblock 402 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]"
+  },
+  {
+   "console": "setblock 402 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "console": "setblock 402 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "console": "setblock 398 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]"
+  },
+  {
+   "console": "setblock 398 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "console": "setblock 398 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "console": "setblock 399 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]"
+  },
+  {
+   "console": "setblock 400 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]"
+  },
+  {
+   "console": "setblock 401 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]"
+  },
+  {
+   "console": "setblock 402 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]"
+  },
+  {
+   "console": "setblock 402 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "console": "setblock 402 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 397 -59.6 419"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400.5,
+    -59.2,
+    414
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "22_portail_ouvert"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 403 -59.6 407"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400.5,
+    -59.2,
+    414
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "23_portail_ouvert_dedans"
+  },
+  {
+   "console": "setblock 398 -60 414 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]"
+  },
+  {
+   "console": "setblock 398 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "console": "setblock 398 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "console": "setblock 399 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]"
+  },
+  {
+   "console": "setblock 400 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]"
+  },
+  {
+   "console": "setblock 401 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]"
+  },
+  {
+   "console": "setblock 402 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]"
+  },
+  {
+   "console": "setblock 402 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "console": "setblock 402 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "console": "setblock 398 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]"
+  },
+  {
+   "console": "setblock 398 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "console": "setblock 398 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "console": "setblock 399 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]"
+  },
+  {
+   "console": "setblock 400 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]"
+  },
+  {
+   "console": "setblock 401 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]"
+  },
+  {
+   "console": "setblock 402 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]"
+  },
+  {
+   "console": "setblock 402 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "console": "setblock 402 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "console": "setblock 398 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]"
+  },
+  {
+   "console": "setblock 398 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "console": "setblock 398 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "console": "setblock 399 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]"
+  },
+  {
+   "console": "setblock 400 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]"
+  },
+  {
+   "console": "setblock 401 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]"
+  },
+  {
+   "console": "setblock 402 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]"
+  },
+  {
+   "console": "setblock 402 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "console": "setblock 402 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 407 -57.5 412"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "viser": [
+    400,
+    -58.5,
+    402
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "3_loin_010"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "console": "tp @j 407 -57.5 412"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -58.5,
+    402
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "3_loin_010_zoom"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 407 -57.5 442"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "viser": [
+    400,
+    -58.5,
+    402
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "3_loin_040"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "console": "tp @j 407 -57.5 442"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -58.5,
+    402
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "3_loin_040_zoom"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 407 -57.5 482"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "viser": [
+    400,
+    -58.5,
+    402
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "3_loin_080"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "console": "tp @j 407 -57.5 482"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -58.5,
+    402
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "3_loin_080_zoom"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 407 -57.5 522"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "viser": [
+    400,
+    -58.5,
+    402
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "3_loin_120"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "console": "tp @j 407 -57.5 522"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    400,
+    -58.5,
+    402
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "3_loin_120_zoom"
+  },
+  {
+   "console": "time set 18000"
+  },
+  {
+   "console": "setblock 402 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=store_leve]"
+  },
+  {
+   "console": "setblock 403 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=store_leve]"
+  },
+  {
+   "console": "setblock 402 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=store_leve]"
+  },
+  {
+   "console": "setblock 401 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=store_leve]"
+  },
+  {
+   "console": "setblock 395 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=store_leve]"
+  },
+  {
+   "console": "setblock 395 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=store_leve]"
+  },
+  {
+   "console": "setblock 405 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=store_leve]"
+  },
+  {
+   "console": "setblock 405 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=store_leve]"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 405 -59.5 408"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "viser": [
+    400,
+    -58.3,
+    400
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "40_nuit_dehors"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 403.6 -58.95 398.6"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    394,
+    -58.2,
+    397
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "41_nuit_dedans"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "tp @j 404 -59.5 424"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "viser": [
+    399,
+    -58.5,
+    402
+   ]
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "fermer": true
+  },
+  {
+   "capture": "42_nuit_entree"
+  },
+  {
+   "fin": true
+  }
+ ]
+}

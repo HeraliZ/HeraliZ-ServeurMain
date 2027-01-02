@@ -285,6 +285,10 @@ RARETES_IMPOSEES = {
     # de la récolte : EXTRAS)
     "heraliz_recolte:buche": "commun", "heraliz_recolte:pierre_brute": "commun",
     "heraliz_recolte:minerai_fer": "peu_commun", "heraliz_recolte:minerai_rare": "rare",
+    # terrains de clan (02/01) : fusibles, décodeurs et passe-partout du raid, lingots de la fonderie
+    "crac:fusible_petit": "peu_commun", "crac:fusible_moyen": "rare", "crac:fusible_gros": "epique", "crac:fusible_rare": "legendaire",
+    "crac:decodeur_petit": "peu_commun", "crac:decodeur_moyen": "rare", "crac:decodeur_gros": "epique", "crac:passe_partout": "rare",
+    "crac:lingot_metal": "peu_commun", "crac:lingot_titane": "rare",
 }
 # fragments des cartes d'accès de HeraliZ Bunker (24/10, demande du propriétaire) : 4 fragments numérotés par carte, les
 # 4 DIFFÉRENTS donnent la carte (grille 2 x 2 ou clic droit). Chaque numéro est tiré à part : on peut trouver plusieurs
@@ -367,6 +371,22 @@ EXTRAS.update({
     "crac:explosive_charge": ("epique", {5: 0.16, 6: 0.65, 7: 3.25}, [1, 2]),
 })
 RARETES_IMPOSEES.update({i: v[0] for i, v in EXTRAS.items()})
+# 02/01 (terrains de clan) : clé « si » des tables (TablesCoffres). Les explosifs de CRac ne sortent que sur "RUST" (systeme de
+# crac-bases.toml) ; les décodeurs et les fusibles, seulement sur "TERRAINS" : 1 conteneur sur N en donne un, APRÈS le réglage
+# « bêta » (poids cherchés par ajouter_terrains, contrôle : --explosifs). Sur "RUST", tables exactement celles d'avant.
+# Mesure : 60 conteneurs pleins par heure et par joueur (CONTENEURS_PAR_HEURE de outils/loot_zombies.py), 240 pour quatre. Forcer
+# une caravane nue (défense 5) : environ 1 h en T3 à T5 ; une maison 2 et quelques fusibles (25 à 30) : 3 à 4 h en T4 à T6 ;
+# une maison 3 bien remplie (100 et plus) : plusieurs soirées.
+SEULEMENT_RUST = {"crac:c4", "crac:explosive_charge"}
+TERRAINS = {
+    "crac:decodeur_petit": {3: 150, 4: 80, 5: 50},
+    "crac:decodeur_moyen": {5: 120, 6: 50, 7: 25},
+    "crac:decodeur_gros": {6: 150, 7: 40},
+    "crac:fusible_petit": {3: 120, 4: 80, 5: 60},
+    "crac:fusible_moyen": {5: 150, 6: 70, 7: 40},
+    "crac:fusible_gros": {6: 200, 7: 70},
+    "crac:fusible_rare": {7: 600},
+}
 # armes de mêlée de GeckoLib (machette, tuyau de plomb, batte, masse…) et nourriture : Commun
 COMMUN_PREFIXES = ("geckolib:item_",)
 
@@ -740,9 +760,58 @@ def ajouter_extras(objets, t):
              "poids": max(1, round(total * part / q))}
         if t == 7:
             e["rarete"] = EXTRAS[i][0]
+        if i in SEULEMENT_RUST:
+            e["si"] = "rust"
         ajout.append(e)
     k = next((k + 1 for k, e in enumerate(objets) if e.get("_cat") == "vide"), len(objets))
     return objets[:k] + ajout + objets[k:]
+
+
+def ajouter_terrains(data, t):
+    """Objets de TERRAINS du palier t, à la fin de la table : poids cherchés par essais pour tomber, réglage « bêta » compris,
+    sur le « 1 conteneur sur N » voulu. Les autres poids ne changent pas."""
+    import loot_beta as lb
+    lb.RARETES["objets"].update(RARETES_IMPOSEES)
+    r = lb.bornes(lb.reglages())
+    ajout = []
+    for i, d in TERRAINS.items():
+        if t in d:
+            e = {"item": i, "nombre": [1, 1], "_cat": "extras", "poids": 1.0, "si": "terrains"}
+            if t == 7:
+                e["rarete"] = RARETES_IMPOSEES[i]
+            ajout.append(e)
+    if not ajout:
+        return
+    table = dict(data, objets=lb.selon(data["objets"], "terrains") + ajout)
+    somme = sum(e["poids"] for e in table["objets"])
+    for e in ajout:
+        e["poids"] = somme / 1000
+    for _ in range(200):
+        w = lb.poids_beta(table, r)
+        tot = sum(w)
+        for e, x in zip(ajout, w[-len(ajout):]):
+            voulu = 1 / TERRAINS[e["item"]][t]
+            e["poids"] *= voulu / chance(table, x / tot, r)
+    for e in ajout:
+        e["poids"] = max(1, round(e["poids"]))
+    data["objets"] += ajout
+
+
+def chance(table, p, r):
+    """Chance qu'un conteneur de cette table donne au moins un objet de part p (nombre d'objets de la bêta compris)."""
+    q = r["quantite"] if r["actif"] else 1.0
+    cp = {int(k): v for k, v in table["cases_poids"].items()}
+    tc = sum(cp.values())
+    s = 0.0
+    for n, v in cp.items():
+        x = n * q
+        cap = max(n, r["objets_max"])
+        if x > cap:
+            s += v / tc * (1 - p) ** cap
+        else:
+            b, f = int(x), x - int(x)
+            s += v / tc * ((1 - f) * (1 - p) ** b + f * (1 - p) ** (b + 1))
+    return 1 - s
 
 
 def ecrire():
@@ -833,6 +902,7 @@ def ecrire():
         objets = ajouter_fragments(objets, t)
         objets = ajouter_extras(objets, t)
         data["objets"] = objets
+        ajouter_terrains(data, t)
         ecrire_table(COFFRES / f"t{t}.json", data)
         print(f"T{t} : " + ", ".join(f"{sum(len(l) for r, l in fams[f].items() if r in PARTS_FAMILLE.get((f, t), PARTS[t]))} {f}" for f in fams))
     ecrire_raretes_imposees()
@@ -906,7 +976,7 @@ def simuler(essais=1000):
     ra["plans"] = {e["item"]: r for r, l in fams.get("plans", {}).items() for e, _ in l}
     for t in PARTS:
         data = json.loads((COFFRES / f"t{t}.json").read_text(encoding="utf-8"))
-        objs = [e for e in data["objets"] if not e["item"].startswith(IGNORES)]
+        objs = [e for e in data["objets"] if not e["item"].startswith(IGNORES) and e.get("si") != "terrains"]
         w = [e["poids"] for e in objs]
         c = {f: Counter() for f in POUR_100}
         balles = capsules = 0
@@ -931,33 +1001,20 @@ def simuler(essais=1000):
 
 
 def explosifs():
-    """Chance qu'un conteneur T5 à T7 donne un explosif de CRac (C4, charges explosives), réglage « bêta » du loot compris
-    (même calcul que le serveur : outils/loot_beta.py) ; lit les tables écrites (serveur/config/heraliz_loot/coffres)."""
+    """Chance qu'un conteneur donne un objet des bases, réglage « bêta » du loot compris (même calcul que le serveur :
+    outils/loot_beta.py) ; lit les tables écrites (serveur/config/heraliz_loot/coffres). "RUST" : C4 et charges explosives ;
+    "TERRAINS" : décodeurs et fusibles."""
     import loot_beta as lb
-    r = lb.reglages()
-    q = r["quantite"] if r["actif"] else 1.0
-    for t in (5, 6, 7):
-        table = json.loads((CONFIG_COFFRES / f"t{t}.json").read_text(encoding="utf-8"))
-        w = lb.poids_beta(table, r)
-        tot = sum(w)
-        p = {i: sum(x for e, x in zip(table["objets"], w) if e["item"] == i) / tot for i in ("crac:c4", "crac:explosive_charge")}
-        cp = {int(k): v for k, v in table["cases_poids"].items()}
-        tc = sum(cp.values())
-
-        def aucun(pi):
-            s = 0.0
-            for n, v in cp.items():
-                x = n * q
-                cap = max(n, r["objets_max"])
-                if x > cap:
-                    s += v / tc * (1 - pi) ** cap
-                else:
-                    b, f = int(x), x - int(x)
-                    s += v / tc * ((1 - f) * (1 - pi) ** b + f * (1 - pi) ** (b + 1))
-            return s
-        tous = 1 - aucun(sum(p.values()))
-        print(f"T{t} : un explosif dans {tous * 100:.2f} % des conteneurs (1 sur {1 / tous:.0f}) ; C4 1 sur "
-              f"{1 / (1 - aucun(p['crac:c4'])):.0f}, charges 1 sur {1 / (1 - aucun(p['crac:explosive_charge'])):.0f}")
+    r = lb.bornes(lb.reglages())
+    for systeme, objets in (("rust", ("crac:c4", "crac:explosive_charge")), ("terrains", tuple(TERRAINS))):
+        for t in PARTS:
+            table = lb.table(f"t{t}", systeme)
+            w = lb.poids_beta(table, r)
+            p = {i: sum(x for e, x in zip(table["objets"], w) if e["item"] == i) / sum(w) for i in objets}
+            p = {i: x for i, x in p.items() if x > 0}
+            if p:
+                print(f"{systeme.upper()} T{t} : un de ces objets dans 1 conteneur sur {1 / chance(table, sum(p.values()), r):.0f} ; "
+                      + ", ".join(f"{i.split(':')[1]} 1 sur {1 / chance(table, x, r):.1f}" for i, x in p.items()))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,19 @@
+{
+ "nom": "contour_bois",
+ "taille": [31, 7, 31],
+ "origine": [0, 0, 0],
+ "places": [],
+ "portes": [
+  {
+   "pos": [15, 1, 29],
+   "bloc": "heraliz_decors:porte_grange",
+   "face": "south",
+   "taille": [1, 2]
+  }
+ ],
+ "boitier": null,
+ "alarmes": [],
+ "plan": null,
+ "plan_interieur": null,
+ "reapparition": null
+}

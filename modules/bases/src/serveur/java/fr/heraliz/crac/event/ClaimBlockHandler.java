@@ -75,6 +75,9 @@ public final class ClaimBlockHandler {
      */
     @Nullable
     public static Component claim(ServerLevel level, ServerPlayer player, BlockPos pos) {
+        if (fr.heraliz.crac.terrains.Systeme.terrains()) {
+            return fr.heraliz.crac.terrains.TerrainsAcces.PLUS_DE_RUST.copy().withStyle(ChatFormatting.RED);
+        }
         Component heraliz = Heraliz.buildProblem(player);
         if (heraliz != null) {
             return heraliz.copy().withStyle(ChatFormatting.RED);

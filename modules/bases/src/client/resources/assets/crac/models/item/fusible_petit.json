@@ -1,0 +1,135 @@
+{
+  "loader": "forge:obj",
+  "model": "crac:models/block/terrains/fusible_petit.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "crac:block/terrains/securite"
+  },
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -40
+      ],
+      "scale": [
+        3.0,
+        3.0,
+        3.0
+      ],
+      "translation": [
+        9.83,
+        11.72,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        -40
+      ],
+      "scale": [
+        2.571,
+        2.571,
+        2.571
+      ],
+      "translation": [
+        8.43,
+        10.04,
+        0
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.143,
+        1.143,
+        1.143
+      ],
+      "translation": [
+        0.0,
+        7.43,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.429,
+        1.429,
+        1.429
+      ],
+      "translation": [
+        0.0,
+        9.69,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.429,
+        1.429,
+        1.429
+      ],
+      "translation": [
+        0.0,
+        9.69,
+        0
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.429,
+        1.429,
+        1.429
+      ],
+      "translation": [
+        0.0,
+        9.69,
+        0
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.429,
+        1.429,
+        1.429
+      ],
+      "translation": [
+        0.0,
+        9.69,
+        0
+      ]
+    }
+  }
+}

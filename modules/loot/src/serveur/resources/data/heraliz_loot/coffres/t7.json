@@ -23,8 +23,8 @@
   {"item": "heraliz_armory:hazmat_suit", "nombre": [1, 1], "_cat": "extras", "poids": 64956, "rarete": "rare"},
   {"item": "heraliz_armory:arctique_renforcee_suit", "nombre": [1, 1], "_cat": "extras", "poids": 17322, "rarete": "epique"},
   {"item": "heraliz_armory:hazmat_renforce_suit", "nombre": [1, 1], "_cat": "extras", "poids": 17322, "rarete": "epique"},
-  {"item": "crac:c4", "nombre": [1, 1], "_cat": "extras", "poids": 33561, "rarete": "legendaire"},
-  {"item": "crac:explosive_charge", "nombre": [1, 2], "_cat": "extras", "poids": 70369, "rarete": "epique"},
+  {"item": "crac:c4", "nombre": [1, 1], "_cat": "extras", "poids": 33561, "rarete": "legendaire", "si": "rust"},
+  {"item": "crac:explosive_charge", "nombre": [1, 2], "_cat": "extras", "poids": 70369, "rarete": "epique", "si": "rust"},
   {"item": "heralisz_bunker:keycard_fragment_red_1", "nombre": [1, 1], "_cat": "fragments", "poids": 7495, "rarete": "unique"},
   {"item": "heralisz_bunker:keycard_fragment_red_2", "nombre": [1, 1], "_cat": "fragments", "poids": 7495, "rarete": "unique"},
   {"item": "heralisz_bunker:keycard_fragment_red_3", "nombre": [1, 1], "_cat": "fragments", "poids": 7495, "rarete": "unique"},
@@ -660,6 +660,11 @@
   {"item": "heraliz_composants:sac_ciment", "nombre": [4, 12], "_cat": "composants", "poids": 435000, "rarete": "rare"},
   {"item": "heraliz_composants:pierres_taillees", "nombre": [4, 12], "_cat": "composants", "poids": 326250, "rarete": "rare"},
   {"item": "heraliz_composants:fragments_metal", "nombre": [2, 8], "_cat": "composants", "poids": 217500, "rarete": "epique"},
-  {"item": "heraliz_composants:corde", "nombre": [8, 20], "_cat": "composants", "poids": 217500, "rarete": "commun"}
+  {"item": "heraliz_composants:corde", "nombre": [8, 20], "_cat": "composants", "poids": 217500, "rarete": "commun"},
+  {"item": "crac:decodeur_moyen", "nombre": [1, 1], "_cat": "extras", "poids": 47316, "si": "terrains", "rarete": "rare"},
+  {"item": "crac:decodeur_gros", "nombre": [1, 1], "_cat": "extras", "poids": 29352, "si": "terrains", "rarete": "epique"},
+  {"item": "crac:fusible_moyen", "nombre": [1, 1], "_cat": "extras", "poids": 29352, "si": "terrains", "rarete": "rare"},
+  {"item": "crac:fusible_gros", "nombre": [1, 1], "_cat": "extras", "poids": 16684, "si": "terrains", "rarete": "epique"},
+  {"item": "crac:fusible_rare", "nombre": [1, 1], "_cat": "extras", "poids": 1934, "si": "terrains", "rarete": "legendaire"}
  ]
 }

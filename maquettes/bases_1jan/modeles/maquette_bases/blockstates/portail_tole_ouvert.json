@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "maquette_bases:block/portail_tole_ouvert"
+  },
+  "facing=west": {
+   "model": "maquette_bases:block/portail_tole_ouvert",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "maquette_bases:block/portail_tole_ouvert",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "maquette_bases:block/portail_tole_ouvert",
+   "y": 270
+  }
+ }
+}

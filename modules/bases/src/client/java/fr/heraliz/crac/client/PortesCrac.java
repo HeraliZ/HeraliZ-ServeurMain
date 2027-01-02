@@ -30,6 +30,7 @@ final class PortesCrac {
     }
 
     private static boolean visee(Level level, BlockHitResult hit) {
+        if (level.getBlockState(hit.getBlockPos()).getBlock() instanceof fr.heraliz.crac.terrains.PortailBlock) return true;   // terrains de clan (01/01)
         if (!(level.getBlockState(hit.getBlockPos()).getBlock() instanceof StructureBlock)) return false;
         for (Piece p : ClientMirror.view().occupants(hit.getBlockPos())) {
             if (p.kind().hasDoor() && PieceSolids.viseBattant(p.key(), p.isOpen(), hit.getLocation())) return true;

@@ -409,6 +409,11 @@ public class BuildEventHandler {
      */
     private static final java.util.Map<Class<?>, Boolean> AGIT_SUR_BLOC = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Terrains de clan (01/01) : cet objet pose, change ou fait apparaître quelque chose sur le bloc visé. */
+    public static boolean agitSurLeMonde(Item item) {
+        return placesSomething(item) || objetEtranger(item);
+    }
+
     private static boolean objetEtranger(Item item) {
         if (item instanceof BlockItem || item == net.minecraft.world.item.Items.AIR) {
             return false;

@@ -145,15 +145,23 @@ public final class TeleportBase {
         return resteMs(p) > 0 ? ATTENTE : OK;
     }
 
+    /** Comme {@link #raison}, pour revenir après une mort : sur un terrain de clan (01/01), il y faut en plus une trousse posée. */
+    static int raisonMort(ServerPlayer p) {
+        Claim c = base(p);
+        return c != null && c.estTerrain() && !fr.heraliz.crac.terrains.TerrainsAcces.trousse(p.server, c) ? SANS_HOME : raison(p);
+    }
+
     /** Texte d'un refus, pour le chat. */
     static MutableComponent texte(ServerPlayer p, int raison) {
         return switch (raison) {
             case MATCH -> T.t("crac.cmd.match", "Impossible pendant un match.");
             case TUTO -> T.t("crac.tpbase.tuto", "Pas pendant le tutoriel des bases : finis d'abord ta cabane d'essai.");
             case CARTE -> T.t("crac.bases.absent", "La carte n'est pas chargée sur ce serveur : préviens le staff.");
-            case SANS_BASE -> T.t("crac.tpbase.sans_base", "Ton clan n'a pas de base (armoire à outils posée sur la carte).");
+            case SANS_BASE -> fr.heraliz.crac.terrains.Systeme.terrains()
+                ? T.t("crac.terrain.aucun", "Ton clan n'a pas de terrain : prends-en un à sa pancarte.") : T.t("crac.tpbase.sans_base", "Ton clan n'a pas de base (armoire à outils posée sur la carte).");
             case SANS_DROIT -> T.t("crac.tpbase.sans_droit", "Ton clan ne t'a pas donné le droit « Se téléporter à la base ».");
-            case SANS_HOME -> T.t("crac.tpbase.sans_home",
+            case SANS_HOME -> fr.heraliz.crac.terrains.Systeme.terrains()
+                ? T.t("crac.terrain.sans_trousse", "Ta base n'a pas de trousse : sans elle, personne n'y réapparaît après une mort.") : T.t("crac.tpbase.sans_home",
                 "Ta base n'a pas encore de home : un membre qui gère la base doit le poser dedans, debout sur une fondation, avec %s <nom>.",
                 Homes.commande());
             case ATTENTE -> T.t("crac.tpbase.attendre", "Prochaine téléportation vers ta base dans %s (/home et réapparition partagent ce délai).",
@@ -177,7 +185,7 @@ public final class TeleportBase {
                     l.getChunk(cx, cz);
                 }
             }
-            return c.contains(h) && Homes.surFondation(l, c, home) && Points.homeSur(l, p, home) ? new Arrivee(home, c.homeLacet()) : null;
+            return c.contains(h) && (c.estTerrain() || Homes.surFondation(l, c, home)) && Points.homeSur(l, p, home) ? new Arrivee(home, c.homeLacet()) : null;
         }
         BlockPos tc = c.anchor();
         // tronçons de l'armoire ET de sa place devant / autour (4 blocs) : une armoire au bord d'un tronçon avait sa
@@ -214,6 +222,9 @@ public final class TeleportBase {
         Claim c = base(p);
         if (l == null || c == null) {
             return SANS_BASE;
+        }
+        if (c.estTerrain() && fr.heraliz.crac.terrains.Travaux.enCours(l, c.anchor())) {
+            return -1;   // terrain de clan (01/01) : sa maison est en train de se monter
         }
         Arrivee a = arrivee(p, l, c);
         if (a == null) {

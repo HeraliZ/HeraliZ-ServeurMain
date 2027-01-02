@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "facing=south,open=false,principal=true": {
+      "model": "crac:block/terrains/portail_blinde"
+    },
+    "facing=south,open=false,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "facing=west,open=false,principal=true": {
+      "model": "crac:block/terrains/portail_blinde",
+      "y": 90
+    },
+    "facing=west,open=false,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "facing=north,open=false,principal=true": {
+      "model": "crac:block/terrains/portail_blinde",
+      "y": 180
+    },
+    "facing=north,open=false,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "facing=east,open=false,principal=true": {
+      "model": "crac:block/terrains/portail_blinde",
+      "y": 270
+    },
+    "facing=east,open=false,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "facing=south,open=true,principal=true": {
+      "model": "crac:block/terrains/portail_blinde_ouvert"
+    },
+    "facing=south,open=true,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "facing=west,open=true,principal=true": {
+      "model": "crac:block/terrains/portail_blinde_ouvert",
+      "y": 90
+    },
+    "facing=west,open=true,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "facing=north,open=true,principal=true": {
+      "model": "crac:block/terrains/portail_blinde_ouvert",
+      "y": 180
+    },
+    "facing=north,open=true,principal=false": {
+      "model": "crac:block/terrains/vide"
+    },
+    "facing=east,open=true,principal=true": {
+      "model": "crac:block/terrains/portail_blinde_ouvert",
+      "y": 270
+    },
+    "facing=east,open=true,principal=false": {
+      "model": "crac:block/terrains/vide"
+    }
+  }
+}

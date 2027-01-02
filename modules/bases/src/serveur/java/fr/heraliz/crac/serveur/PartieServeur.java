@@ -61,6 +61,7 @@ public final class PartieServeur implements Partie {
         // monde des bases (1.5.0) : décision des carrières
         fr.heraliz.crac.bases.CarrieresServeur.brancher();
         fr.heraliz.crac.placable.EchelleServeur.brancher();   // échelles : balles de TaCZ (03/11)
+        fr.heraliz.crac.terrains.UtiliserServeur.brancher();   // terrains de clan (01/01)
         NetworkHandler.RECEPTION_SERVEUR.brancher(PartieServeur::recevoir);
     }
 
@@ -87,6 +88,8 @@ public final class PartieServeur implements Partie {
             C2SPlacePieceTraitement.traiter(p, recu.ctx());
         } else if (paquet instanceof fr.heraliz.crac.network.C2SAccesBase p) {
             fr.heraliz.crac.bases.AccesBaseTraitement.traiter(p, recu.ctx());
+        } else if (paquet instanceof fr.heraliz.crac.terrains.C2STerrain p) {
+            fr.heraliz.crac.terrains.EcransTerrain.traiter(p, recu.ctx());
         } else if (paquet instanceof fr.heraliz.crac.network.C2SReapparition p) {
             fr.heraliz.crac.bases.Reapparition.traiter(p, recu.ctx());
         }

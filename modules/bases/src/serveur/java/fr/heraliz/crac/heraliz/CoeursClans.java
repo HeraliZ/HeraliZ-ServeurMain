@@ -58,12 +58,36 @@ public final class CoeursClans extends SafeSavedData {
         }
         ServerLevel l = server.getLevel(g.dimension());
         // chunk pas chargé : on le croit là (on ne charge rien pour ça)
-        if (l != null && fr.heraliz.noyau.api.Troncons.charge(l, g.pos()) && !(l.getBlockState(g.pos()).getBlock() instanceof CoeurClanBlock)) {
+        if (l != null && fr.heraliz.noyau.api.Troncons.charge(l, g.pos()) && !fr.heraliz.crac.terrains.Travaux.enCours(l, g.pos()) && !(l.getBlockState(g.pos()).getBlock() instanceof CoeurClanBlock)) {
             d.coeurs.remove(groupe);
             d.setDirty();
             return null;
         }
         return l == null ? null : g;
+    }
+
+    /** Terrains de clan (01/01) : la place écrite du cœur, sans regarder le monde (pendant des travaux, il n'y est pas encore). */
+    @Nullable
+    public static GlobalPos place(MinecraftServer server, UUID groupe) {
+        return get(server).coeurs.get(groupe);
+    }
+
+    /** Terrains de clan (01/01) : le cœur passe à cette place avec la base (maison améliorée, déménagement) ; null : retiré. */
+    public static void deplacerAvecLaBase(MinecraftServer server, UUID groupe, @Nullable GlobalPos ou) {
+        CoeursClans d = get(server);
+        if (ou == null) {
+            d.coeurs.remove(groupe);
+        } else {
+            d.coeurs.put(groupe, ou);
+        }
+        d.setDirty();
+    }
+
+    /** Terrains de clan (01/01) : cœur posé par ce joueur à sa place dans la maison (place et droits déjà vérifiés). */
+    public static void poserDansLaBase(ServerPlayer p, UUID groupe, GlobalPos ou) {
+        deplacerAvecLaBase(p.server, groupe, ou);
+        CoeurDeplacement.repose(p.server, groupe);
+        JournalClan.groupe(p.server, groupe, "crac.journal.coeur_pose", p.getGameProfile().getName());
     }
 
     /** Le cœur du groupe n'est plus posé (repris par {@code /coeur deplacer}, clan dissous). */

@@ -146,6 +146,10 @@ public final class Homes {
             T.chat(p, T.t("crac.tpbase.tuto", "Pas pendant le tutoriel des bases : finis d'abord ta cabane d'essai."), ChatFormatting.RED);
             return 0;
         }
+        if (fr.heraliz.crac.terrains.Systeme.terrains()) {
+            T.chat(p, T.t("crac.terrain.sethome", "Le home est déjà dans la maison de ton terrain : /home t'y ramène."), ChatFormatting.YELLOW);
+            return 0;
+        }
         ServerLevel l = p.serverLevel();
         if (!MondeBases.estBases(l)) {
             T.chat(p, T.t("crac.sethome.pas_carte", "Le home se pose dans la base de ton clan, sur la carte."), ChatFormatting.RED);

@@ -1,0 +1,135 @@
+{
+  "loader": "forge:obj",
+  "model": "crac:models/block/terrains/decodeur_petit.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "crac:block/terrains/securite"
+  },
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [
+        25,
+        -30,
+        0
+      ],
+      "scale": [
+        1.241,
+        1.241,
+        1.241
+      ],
+      "translation": [
+        1.11,
+        2.66,
+        -0.06
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.175,
+        1.175,
+        1.175
+      ],
+      "translation": [
+        0.35,
+        2.26,
+        -1.49
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.522,
+        0.522,
+        0.522
+      ],
+      "translation": [
+        0.16,
+        2.61,
+        -0.66
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.718,
+        0.718,
+        0.718
+      ],
+      "translation": [
+        0.22,
+        4.58,
+        -0.91
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.718,
+        0.718,
+        0.718
+      ],
+      "translation": [
+        0.22,
+        4.58,
+        -0.91
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -12,
+        0
+      ],
+      "scale": [
+        0.444,
+        0.444,
+        0.444
+      ],
+      "translation": [
+        0.25,
+        3.42,
+        -0.52
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -12,
+        0
+      ],
+      "scale": [
+        0.444,
+        0.444,
+        0.444
+      ],
+      "translation": [
+        0.25,
+        3.42,
+        -0.52
+      ]
+    }
+  }
+}

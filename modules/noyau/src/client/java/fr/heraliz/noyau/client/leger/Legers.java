@@ -305,6 +305,15 @@ public final class Legers {
         return new ModeleLeger(entier, Famille.ARBRES, pied != null, loin == null ? ModeleFige.vide(entier) : loin, horizon == null ? ModeleFige.vide(entier) : horizon, false);
     }
 
+    /**
+     * Pour un modèle dont les faces dépendent de sa place dans la carte (bâtiments des clans : un seul bloc pour tous) : versions à dessiner en {@code pos}, un bit
+     * chacune (1 entière, 2 de loin, 4 d'horizon ; deux pendant un changement). Tout ce qui partage le même {@code pied} change ensemble, comme un arbre, aux
+     * distances des arbres. {@code contenu} : les versions où cette case a des faces. À demander dans {@code getModelData} (fils de construction), jamais ailleurs.
+     */
+    public static int versionsEn(BlockPos pos, BlockPos pied, int contenu) {
+        return contenu == 0 ? 0 : Morceaux.versions(pos, pied, contenu) & contenu;
+    }
+
     // ------------------------------------------------------------------------------------------ versions calculées
     /**
      * Le modèle {@code entier} avec une version légère, calculée en fond une fois la grande texture prête. À appeler pendant

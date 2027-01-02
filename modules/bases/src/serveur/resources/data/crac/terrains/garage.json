@@ -1,0 +1,58 @@
+{
+ "nom": "garage",
+ "taille": [11, 9, 11],
+ "origine": {
+  "gauche": [1, 0, 17],
+  "droite": [19, 0, 17]
+ },
+ "rotation": {
+  "gauche": 0,
+  "droite": 180
+ },
+ "places": [
+  {
+   "id": "r1",
+   "type": "rangement",
+   "pos": [2, 1, 8],
+   "face": "east",
+   "taille": [1, 1]
+  },
+  {
+   "id": "r2",
+   "type": "rangement",
+   "pos": [2, 1, 2],
+   "face": "east",
+   "taille": [1, 1]
+  },
+  {
+   "id": "e1",
+   "type": "etagere",
+   "pos": [2, 1, 5],
+   "face": "east",
+   "taille": [2, 1]
+  },
+  {
+   "id": "v1",
+   "type": "vehicule",
+   "pos": [4, 1, 4],
+   "face": "east",
+   "taille": [3, 5]
+  }
+ ],
+ "portes": [
+  {
+   "pos": [9, 1, 3],
+   "bloc": "crac:porte_garage",
+   "face": "east",
+   "taille": [5, 3]
+  }
+ ],
+ "boitier": {
+  "pos": [10, 2, 1],
+  "face": "east"
+ },
+ "alarmes": [],
+ "plan": null,
+ "plan_interieur": null,
+ "reapparition": null
+}

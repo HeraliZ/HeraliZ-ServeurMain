@@ -1,0 +1,135 @@
+{
+  "loader": "forge:obj",
+  "model": "crac:models/block/terrains/fusible_rare.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "emissive_ambient": true,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "crac:block/terrains/securite"
+  },
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -40
+      ],
+      "scale": [
+        1.183,
+        1.183,
+        1.183
+      ],
+      "translation": [
+        0.61,
+        0.72,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        -40
+      ],
+      "scale": [
+        1.014,
+        1.014,
+        1.014
+      ],
+      "translation": [
+        0.52,
+        0.62,
+        0
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.451,
+        0.451,
+        0.451
+      ],
+      "translation": [
+        0.0,
+        1.96,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.563,
+        0.563,
+        0.563
+      ],
+      "translation": [
+        0.0,
+        2.85,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.563,
+        0.563,
+        0.563
+      ],
+      "translation": [
+        0.0,
+        2.85,
+        0
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.563,
+        0.563,
+        0.563
+      ],
+      "translation": [
+        0.0,
+        2.85,
+        0
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.563,
+        0.563,
+        0.563
+      ],
+      "translation": [
+        0.0,
+        2.85,
+        0
+      ]
+    }
+  }
+}

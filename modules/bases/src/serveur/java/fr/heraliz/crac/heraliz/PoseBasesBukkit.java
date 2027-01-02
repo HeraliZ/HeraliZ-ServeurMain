@@ -252,6 +252,9 @@ public final class PoseBasesBukkit {
      * d'une base (jamais un coffre, une porte de la carte...).
      */
     private static boolean blocDeBase(ServerLevel sl, BlockPos pos, Block b) {
+        if (fr.heraliz.crac.terrains.TerrainsAcces.terrain(sl, pos) != null) {
+            return true;   // terrain de clan (01/01) : portes, portails et meubles, jugés par ProtectionTerrains
+        }
         return b instanceof StructureBlock || b instanceof EchelleBlock
                 || (b instanceof ClaimBlockHaut || objetDeBase(sl, b)) && ClaimManager.getAt(sl, pos) != null;
     }

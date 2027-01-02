@@ -133,6 +133,12 @@ final class EffacerBase {
             Claim c = aEffacer.get(i);
             ServerLevel level = mondes.get(i);
             BlockPos a = c.anchor();
+            if (c.estTerrain()) {
+                // terrain de clan (01/01) : rendu ; la base payée et son contenu attendent le prochain terrain du clan
+                fr.heraliz.crac.terrains.TerrainsService.rendre(server, c);
+                claims++;
+                continue;
+            }
             BlockPos min = new BlockPos(a.getX() - c.radius(), Math.max(level.getMinBuildHeight(), a.getY() - c.yRadius()), a.getZ() - c.radius());
             BlockPos max = new BlockPos(a.getX() + c.radius(), Math.min(level.getMaxBuildHeight() - 1, a.getY() + c.yRadius()), a.getZ() + c.radius());
             Set<Piece> tout = new LinkedHashSet<>(AdminManager.piecesIn(level, min, max));
