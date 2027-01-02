@@ -972,5 +972,6 @@
   "crac.terrain.cmd.pas_essai": "“%s” is not a plot created by staff: the island's plots are in terrains.json.",
   "crac.terrain.cmd.supprime": "Plot “%s” deleted: a square of grass remains.",
   "crac.terrain.cmd.sans_clan": "This player has no clan.",
-  "crac.terrain.cmd.donne": "Plot “%s” given to clan %s."
+  "crac.terrain.cmd.donne": "Plot “%s” given to clan %s.",
+  "crac.terrain.ecran.gain.etabli": "table"
 }

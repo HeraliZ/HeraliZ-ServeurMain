@@ -289,7 +289,7 @@ public final class EcranTerrain extends Screen {
         this.d.image(apres.id, x + 231, y + 48, 97, 1F);
         VueTerrain.Niveau a = this.vue.maisons[la - 1], b = this.vue.maisons[la];
         int[] plus = {b.rangements() - a.rangements(), b.etageres() - a.etageres(), b.etablis() - a.etablis(), b.fusibles() - a.fusibles()};
-        String[] noms = {"gain.rangements", "gain.etageres", "gain.etablis", "gain.fusibles"};
+        String[] noms = {"gain.rangements", "gain.etageres", plus[2] == 1 ? "gain.etabli" : "gain.etablis", "gain.fusibles"};
         int n = 0;
         for (int p : plus) {
             n += p > 0 ? 1 : 0;

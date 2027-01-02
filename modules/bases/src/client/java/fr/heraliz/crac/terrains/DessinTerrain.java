@@ -43,7 +43,7 @@ final class DessinTerrain {
         String s = Long.toString(n);
         StringBuilder b = new StringBuilder(s);
         for (int i = s.length() - 3; i > 0; i -= 3) {
-            b.insert(i, '\u202F');
+            b.insert(i, ' ');
         }
         return b.toString();
     }

@@ -972,5 +972,6 @@
   "crac.terrain.cmd.pas_essai": "« %s » n'est pas un terrain créé par le staff : ceux de l'île sont dans terrains.json.",
   "crac.terrain.cmd.supprime": "Terrain « %s » supprimé : il reste un carré d'herbe.",
   "crac.terrain.cmd.sans_clan": "Ce joueur n'a pas de clan.",
-  "crac.terrain.cmd.donne": "Terrain « %s » donné au clan %s."
+  "crac.terrain.cmd.donne": "Terrain « %s » donné au clan %s.",
+  "crac.terrain.ecran.gain.etabli": "table"
 }

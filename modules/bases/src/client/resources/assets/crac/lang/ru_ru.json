@@ -909,7 +909,7 @@
   "crac.terrain.ecran.reprendre": "Забрать?",
   "crac.terrain.ecran.tout_reparer": "Починить всё",
   "crac.terrain.ecran.fusibles_sur": "%s из %s предохранителей. Остальные ищите на карте.",
-  "crac.terrain.ecran.ajouter_fusible": "Добавить предохранитель",
+  "crac.terrain.ecran.ajouter_fusible": "Предохранители",
   "crac.terrain.ecran.sur_toi": "У вас: %s",
   "crac.terrain.ecran.a_acheter": "Купить",
   "crac.terrain.ecran.poser": "Поставить",
@@ -972,5 +972,6 @@
   "crac.terrain.cmd.pas_essai": "«%s» создан не персоналом: участки острова находятся в terrains.json.",
   "crac.terrain.cmd.supprime": "Участок «%s» удалён: остался квадрат травы.",
   "crac.terrain.cmd.sans_clan": "У этого игрока нет клана.",
-  "crac.terrain.cmd.donne": "Участок «%s» передан клану %s."
+  "crac.terrain.cmd.donne": "Участок «%s» передан клану %s.",
+  "crac.terrain.ecran.gain.etabli": "стол"
 }
