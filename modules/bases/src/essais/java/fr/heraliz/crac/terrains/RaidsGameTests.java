@@ -5,6 +5,7 @@ import static fr.heraliz.crac.terrains.Essai.vrai;
 
 import fr.heraliz.crac.heraliz.ClanAccess;
 import fr.heraliz.crac.raid.RaidBlockManager;
+import fr.heraliz.noyau.api.Matchs;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -150,6 +151,32 @@ public final class RaidsGameTests {
             egal(b.defense(MAISON), 8, "défense de la maison");
             donner(r, ContenuTerrains.DECODEUR_MOYEN.get(), 2);
             donner(r, ContenuTerrains.DECODEUR_GROS.get(), 1);
+            // en match : rien
+            UUID qui = r.getUUID();
+            Matchs.brancher(new Matchs.Fournisseur() {
+                public boolean enMatch(UUID j) {
+                    return qui.equals(j);
+                }
+
+                public String partie(UUID j) {
+                    return null;
+                }
+
+                public String equipe(UUID j) {
+                    return null;
+                }
+
+                public int couleurEquipe(UUID j) {
+                    return -1;
+                }
+
+                public boolean spectateur(UUID j) {
+                    return false;
+                }
+            });
+            Reponse enMatch = poser(e, r, CONTOUR);
+            Matchs.brancher(null);
+            e.non(enMatch);
             // du dehors, la maison attend la clôture
             aller(e, r, new BlockPos(15, 1, 30));
             e.non(RaidsTerrain.poser(r, e.t(0), MAISON));
@@ -242,6 +269,7 @@ public final class RaidsGameTests {
     public static void clanAbsent(GameTestHelper h) {
         Essai e = new Essai(h, 1_000_000, Direction.WEST);
         e.installe();
+        e.achete(Article.CONTOUR_BOIS, "");   // n'arrête personne : la maison se force tout de suite
         ServerPlayer r = raideur(e);
         h.startSequence().thenWaitUntil(() -> e.commeLaSauvegarde(e.t(0))).thenExecute(() -> {
             BaseClan b = e.base();

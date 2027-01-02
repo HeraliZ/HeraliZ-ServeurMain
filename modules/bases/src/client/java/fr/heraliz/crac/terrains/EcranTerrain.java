@@ -573,7 +573,7 @@ public final class EcranTerrain extends Screen {
         }
         this.d.image(r.points() >= 5 ? "decodeur_gros" : r.points() >= 3 ? "decodeur_moyen" : "decodeur_petit", x + 228, y + 34, 64, tourne ? 1F : 0.5F);
         if (tourne) {
-            this.d.texte(Textes.GRAS_11, (ms + 999) / 1000 + " s", x + 228, y + 76, Palette.TEXTE, Textes.CENTRE);
+            this.d.texte(Textes.GRAS_11, t("secondes", (ms + 999) / 1000), x + 228, y + 76, Palette.TEXTE, Textes.CENTRE);
             this.d.barre(x + 188, y + 87, 80, 1F - ms / (float) r.msDuree());
         }
         this.d.texte(Textes.TEXTE_7, tourne ? r.encore() == 0 ? this.t("encore_0") : t("encore", r.encore()) : t(r.encore() == 1 ? "il_faut_un" : "il_faut_n", r.encore()),
@@ -613,7 +613,7 @@ public final class EcranTerrain extends Screen {
                 this.d.texte(Textes.GRAS_7, this.t("pret"), cx + l / 2, y + 63, DessinTerrain.OK, Textes.CENTRE);
             } else {
                 int s = (ms + 999) / 1000;
-                this.d.texte(Textes.TEXTE_7, s >= 60 ? t("minutes", (s + 59) / 60) : s + " s", cx + l / 2, y + 62, Palette.ATTENUE, Textes.CENTRE);
+                this.d.texte(Textes.TEXTE_7, s >= 60 ? t("minutes", (s + 59) / 60) : t("secondes", s), cx + l / 2, y + 62, Palette.ATTENUE, Textes.CENTRE);
                 this.d.barre(cx + 8, y + 69, l - 16, 1F - Math.min(1F, ms / (float) (un * (long) Math.max(1, f.lingots()))));
             }
         }

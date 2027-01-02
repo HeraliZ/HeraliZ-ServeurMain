@@ -1,0 +1,7 @@
+newmtl corps
+map_Kd crac:block/terrains/securite
+Ka 0 0 0
+newmtl lumiere
+map_Kd crac:block/terrains/securite
+Ka 0 0 0
+Kd 0.38 0.34 0.34

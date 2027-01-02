@@ -16,7 +16,7 @@ TAILLES = ("petit", "moyen", "grand"), ("petite", "moyenne", "grande")
 
 MEUBLES = ["%s_%s" % (m, t) for m in ("rangement", "coffre_fort") for t in TAILLES[0]] \
     + ["%s_%s" % (m, t) for m in ("etagere", "armoire_securisee") for t in TAILLES[1]] + ["trousse"]
-SIMPLES = MEUBLES + ["alarme", "table_plan", "plan_mural", "panneau_terrain"]
+SIMPLES = MEUBLES + ["table_plan", "plan_mural", "panneau_terrain"]
 PORTAILS = ["portail_grillage", "portail_tole", "portail_blinde", "porte_garage"]
 BOITIERS = ["vide", "peu", "plein", "force", "attaque"]
 FUSIBLES = ["fusible_petit", "fusible_moyen", "fusible_gros", "fusible_rare"]
@@ -69,6 +69,25 @@ def etats(bloc, choix):
     ecrire("blockstates/%s.json" % bloc, {"variants": v})
 
 
+def alarme():
+    """Lampe sombre au repos, brillante pendant un raid : même dessin, seule la matière de la lampe change."""
+    etats("alarme", {"lit=true": "alarme"})
+    d = os.path.join("models", "block", "terrains")
+    lire = lambda n: open(os.path.join(ASSETS, d, n), encoding="utf-8").read()
+    obj = lire("alarme.obj")
+    mtl = [l.split()[1] for l in obj.splitlines() if l.startswith("mtllib")][0]
+    fin = lire(mtl).replace("Ka 1 1 1", "Ka 0 0 0\nKd 0.38 0.34 0.34")
+    json_ = lire("alarme.json").replace("alarme.obj", "alarme_eteinte.obj")
+    for n, t in (("alarme_eteinte.mtl", fin), ("alarme_eteinte.obj", obj.replace("mtllib " + mtl, "mtllib alarme_eteinte.mtl")),
+                 ("alarme_eteinte.json", json_)):
+        with open(os.path.join(ASSETS, d, n), "w", encoding="utf-8", newline="\n") as f:
+            f.write(t)
+    chemin = os.path.join("blockstates", "alarme.json")
+    v = json.loads(lire(os.path.join("..", "..", "..", chemin)))["variants"]
+    v.update({k.replace("lit=true", "lit=false"): dict(e, model=e["model"].replace("/alarme", "/alarme_eteinte")) for k, e in list(v.items())})
+    ecrire(chemin, {"variants": v})
+
+
 def fusible(nom):
     m = json.loads(texte("models/block/%s.json" % nom))
     modele(nom)
@@ -106,10 +125,10 @@ def decodeur(nom):
         x, z = x * math.cos(b) + z * math.sin(b), -x * math.sin(b) + z * math.cos(b)
         y, z = y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
         return {"rotation": list(tours), "scale": [round(e, 3)] * 3, "translation": [round(16 * (dx - x), 2), round(16 * (dy - y), 2), round(-16 * z, 2)]}
-    main = vue(0.55, [0, 0, 0], 0, 0.2)
+    main, oeil = vue(0.55, [0, 0, 0], 0, 0.2), vue(0.34, [0, -12, 0], 0, 0.16)   # œil : plus petit, pour voir devant soi
     m["gui_light"] = "front"
     m["display"] = {"gui": vue(0.95, [25, -30, 0]), "fixed": vue(0.9, [0, 0, 0]), "ground": vue(0.4, [0, 0, 0], 0, 0.1),
-                    "thirdperson_righthand": main, "thirdperson_lefthand": main, "firstperson_righthand": main, "firstperson_lefthand": main}
+                    "thirdperson_righthand": main, "thirdperson_lefthand": main, "firstperson_righthand": oeil, "firstperson_lefthand": oeil}
     ecrire("models/item/%s.json" % nom, m)
 
 
@@ -120,6 +139,7 @@ def main():
             os.remove(os.path.join(d, f))
     for b in SIMPLES:
         etats(b, {"": b})
+    alarme()
     for b in PORTAILS:
         etats(b, {"open=false": b, "open=true": b + "_ouvert"})
     etats("boitier", {"etat=" + e: "boitier_" + e for e in BOITIERS})

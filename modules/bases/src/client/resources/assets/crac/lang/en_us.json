@@ -1058,5 +1058,6 @@
   "crac.journal.terrain.tenu.garage": "The garage held: raid abandoned",
   "crac.journal.terrain.tenu.entrepot": "The warehouse held: raid abandoned",
   "crac.journal.terrain.tenu.atelier": "The workshop held: raid abandoned",
-  "crac.journal.terrain.tenu.fonderie": "The foundry held: raid abandoned"
+  "crac.journal.terrain.tenu.fonderie": "The foundry held: raid abandoned",
+  "crac.terrain.ecran.secondes": "%s s"
 }

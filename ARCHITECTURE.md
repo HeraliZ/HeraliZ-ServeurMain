@@ -601,7 +601,7 @@ Rien de tout cela n'a été testé en jeu.
 
 Rien de tout cela n'a été testé en jeu.
 
-**Terrains de clan** (01/01/2027, `bases`, CRac 1.40.0-beta, canal 35 ; paquet `fr.heraliz.crac.terrains`, éteint tant que `[bases] systeme` de `crac-bases.toml` vaut `"RUST"`, redémarrage pour
+**Terrains de clan** (01/01/2027, `bases`, CRac 1.41.0-beta, canal 36 ; paquet `fr.heraliz.crac.terrains`, éteint tant que `[bases] systeme` de `crac-bases.toml` vaut `"RUST"`, redémarrage pour
 en changer) :
 - Terrains de 31 × 31 blocs à places fixes (`serveur/config/crac/terrains.json`, écrit par l'île) ; trois maisons, quatre clôtures, deux bâtiments à côté ; prix uniques et défenses dans
   `serveur/config/crac/terrains_prix.json` ; `/recharger terrains` relit les deux.
@@ -609,7 +609,13 @@ en changer) :
   sauvegarde, jamais dans un bloc.
 - Dessins des bâtiments : `data/crac/terrains/*.json`, écrits par `maquettes/bases_1jan` (`modeles_en_jeu.py` et `images_ecrans.py` de `modules/bases/outils/terrains/` à relancer après une retouche).
 - Écrans : `EcranTerrain` (logique), `DessinTerrain` (dessin) ; places vides à moins de six blocs : `PlacesClient`. Commandes : `/terrain`.
-- Essais automatiques : `./gradlew :bases:runGameTestServer -Pessais=terrains`. Raid au décodeur : pas encore fait.
+- Essais automatiques : `./gradlew :bases:runGameTestServer -Pessais=terrains`.
+- Raid (`RaidsTerrain`) : des décodeurs (`crac:decodeur_petit`, `_moyen`, `_gros`) posés un par un sur le boîtier ; l'avancée appartient au bâtiment (`BaseClan.Raid`), la clôture d'abord. À zéro : fusibles
+  grillés, portes et fenêtres ouvertes 7 min, puis 2 h de repos ; défense doublée si le clan est absent. Coffres-forts et armoires : un `crac:passe_partout`. Arrêt du serveur : décodeur en cours rendu, temps
+  de l'arrêt non compté. Ne tourne que si un raid est en cours. Durées dans `terrains_prix.json` (`raid`). Essais : avancer l'heure par `RaidsTerrain.decalage`.
+- Alarmes : sirène à 48 blocs et lampe dès le premier décodeur, bandeau au chef (niveau 2) ou à tous (niveau 3), un par minute et par bâtiment au plus.
+- Fonderie (`Fonderie`) : quatre files, avancée calculée d'après l'heure (aucun tick) ; minerais de `heraliz_recolte` en `crac:lingot_metal` et `crac:lingot_titane`, rachetés par Mila
+  (`RACHAT_LINGOTS` de `outils/marchands.py`) ; recettes dans `terrains_prix.json` (`fonderie`). Modèle du four, passe-partout, lingots et sirène : `modules/bases/outils/terrains/objets_du_raid.py`.
 
 **Réglages du propriétaire du 31/10** (Bases 1.29.3-beta, Clans 3.10.1, Noyau 1.0.7 ; essais : `docs/TESTS_EN_JEU_31OCT_reglages.md`) :
 - Table d'armurier posée dans une base : une seule par base (`tables_armurier_par_base` de `serveur/config/crac/coffres.json`,

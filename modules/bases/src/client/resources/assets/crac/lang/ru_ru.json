@@ -1058,5 +1058,6 @@
   "crac.journal.terrain.tenu.garage": "Гараж устоял: рейд прекращён",
   "crac.journal.terrain.tenu.entrepot": "Склад устоял: рейд прекращён",
   "crac.journal.terrain.tenu.atelier": "Мастерская устояла: рейд прекращён",
-  "crac.journal.terrain.tenu.fonderie": "Плавильня устояла: рейд прекращён"
+  "crac.journal.terrain.tenu.fonderie": "Плавильня устояла: рейд прекращён",
+  "crac.terrain.ecran.secondes": "%s с"
 }
