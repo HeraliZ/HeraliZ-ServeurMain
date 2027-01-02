@@ -163,6 +163,12 @@ DIVERS = [
     ("10_echelle", "crac:echelle", {C + "planche": 6, C + "brindilles": 10, C + "corde": 2}),
 ]
 
+# 02/01 (terrains de clan) : ce qui ne se pose plus que dans une base façon Rust ; sur "TERRAINS" (crac-bases.toml), ces recettes
+# n'existent pour personne (recettes_si.json, lu par le Registre de l'armurier). Sur "RUST", rien ne change.
+SEULEMENT_RUST = {"explosifs/explosive_charge", "explosifs/c4", "divers/9_table_armurier", "divers/10_echelle", "rangement/1_caisse_metal",
+                  "rangement/2_malle_chantier", "rangement/3_casier_metallique", "rangement/4_caisse_armes", "rangement/5_coffre_fort"}
+SI = RACINE / "serveur/config/heraliz_tactique/recettes_si.json"
+
 # coffres de base par rareté (27/10, validés par le propriétaire) : comme le reste, le niveau des composants suit la
 # rareté du coffre (I Commun, II Peu commun, III Rare, IV Épique) ; le coffre-fort (Légendaire) est une exception comme les
 # jumelles : composants IV et matériaux légendaires des bases (métal renforcé, fil à souder). La caisse en métal reste aussi
@@ -304,6 +310,14 @@ def main():
             recettes[f"composants/{i:02d}_{c}_{j}a{haut}"] = recette(
                 [{"item": {"item": C + c + bas}, "count": PAR_NIVEAU}],
                 {"type": "custom", "item": {"item": C + c + haut}, "group": f"{NS}:composants"})
+
+    inconnues = SEULEMENT_RUST - set(recettes)
+    if inconnues:
+        raise SystemExit(f"SEULEMENT_RUST : recettes inconnues {sorted(inconnues)}")
+    SI.write_text(json.dumps({
+        "_aide": "Recettes de la Table d'armurier qui n'existent qu'avec un système de bases (rust ou terrains : systeme de crac-bases.toml). "
+                 "Écrit par outils/crafts.py (SEULEMENT_RUST), pas à la main.",
+        "recettes": {f"{NS}:{r}": "rust" for r in sorted(SEULEMENT_RUST)}}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     # gunpack refait en entier
     if PACK.exists():

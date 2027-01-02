@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import fr.heraliz.noyau.api.SystemeBases;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -37,6 +38,8 @@ import net.minecraftforge.registries.ForgeRegistries;
  *                 "nom": "facultatif", "nbt": "{facultatif}" } ] }</pre>
  * « rarete » est facultatif : sans elle, l'objet reste ordinaire (pas de marque, il s'empile avec les autres). Un objet
  * d'un mod absent est ignoré (journal en DEBUG) ; un objet inconnu d'un mod présent est signalé (WARN).
+ * « si » (facultatif, 02/01) : « terrains » ou « rust », l'objet n'est dans la table que si ce système de bases tourne
+ * ({@link SystemeBases}) ; sinon il en est retiré à la lecture, comme s'il n'était pas écrit.
  */
 public final class TablesCoffres extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new GsonBuilder().create();
@@ -86,6 +89,14 @@ public final class TablesCoffres extends SimpleJsonResourceReloadListener {
         charger();
     }
 
+    /** Système de bases pour lequel les tables ont été lues. */
+    private static boolean terrains;
+
+    /** Les données sont lues avant le réglage du système de bases : tables relues s'il n'est pas celui qu'on croyait. */
+    static void demarrage(net.minecraftforge.event.server.ServerAboutToStartEvent e) {
+        if (SystemeBases.terrains() != terrains) charger();
+    }
+
     /** Relit les tables du dossier de config par-dessus celles du jar ({@code /recharger loot}) ; nombre de tables. */
     static int charger() {
         Map<ResourceLocation, JsonElement> fichiers = new HashMap<>(DU_JAR);
@@ -109,6 +120,7 @@ public final class TablesCoffres extends SimpleJsonResourceReloadListener {
         }
         if (remplacees > 0) HeralizLoot.LOG.info("{} table(s) de loot prise(s) dans {}", remplacees, d);
         TABLES.clear();
+        terrains = SystemeBases.terrains();
         int[] absents = {0};
         fichiers.forEach((id, json) -> {
             try {
@@ -124,6 +136,7 @@ public final class TablesCoffres extends SimpleJsonResourceReloadListener {
                 List<Entree> l = new ArrayList<>();
                 for (JsonElement x : o.getAsJsonArray("objets")) {
                     JsonObject j = x.getAsJsonObject();
+                    if (j.has("si") && !SystemeBases.permis(j.get("si").getAsString())) continue;
                     String cle = j.get("item").getAsString();
                     ResourceLocation rl = ResourceLocation.tryParse(cle);
                     // le registre des objets a une valeur par défaut (air) : un id inconnu se teste avec containsKey

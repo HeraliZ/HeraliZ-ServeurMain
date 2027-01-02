@@ -62,6 +62,7 @@ public final class LootServeur {
             e.addListener(new TablesCoffres());
             e.addListener(new ZonesLoot());
         });
+        MinecraftForge.EVENT_BUS.addListener(TablesCoffres::demarrage);
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> {
             Commandes.enregistrer(e.getDispatcher());
             CommandesRarete.enregistrer(e.getDispatcher());

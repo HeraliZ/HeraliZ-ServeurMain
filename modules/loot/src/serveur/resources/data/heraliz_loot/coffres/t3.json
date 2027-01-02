@@ -608,6 +608,8 @@
   {"item": "geckolib:food_day", "nombre": [1, 1], "_cat": "nourriture", "poids": 192384},
   {"item": "geckolib:food_mre", "nombre": [1, 1], "_cat": "nourriture", "poids": 192384},
   {"item": "geckolib:food_bekon", "nombre": [1, 1], "_cat": "nourriture", "poids": 114988},
-  {"item": "heralisz_tactical:consumable", "nombre": [1, 1], "nbt": "{ConsumableId:\"heralisz_heal:condensed_milk\"}", "_cat": "nourriture", "poids": 77396}
+  {"item": "heralisz_tactical:consumable", "nombre": [1, 1], "nbt": "{ConsumableId:\"heralisz_heal:condensed_milk\"}", "_cat": "nourriture", "poids": 77396},
+  {"item": "crac:decodeur_petit", "nombre": [1, 1], "_cat": "extras", "poids": 102048, "si": "terrains"},
+  {"item": "crac:fusible_petit", "nombre": [1, 1], "_cat": "extras", "poids": 127657, "si": "terrains"}
  ]
 }

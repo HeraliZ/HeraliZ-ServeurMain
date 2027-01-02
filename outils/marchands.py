@@ -85,6 +85,9 @@ MATERIAUX = [  # matériaux de construction du Bâtisseur (heraliz_composants), 
     ("heraliz_recolte:hache", 1200),
     ("heraliz_recolte:pioche", 1200),
 ]
+# 02/01 (terrains de clan) : ce qui ne sert qu'à bâtir une base façon Rust, vendu seulement sur "RUST" (voir « si » plus bas). Le
+# cœur de clan se pose aussi dans une maison de terrain : gardé.
+SEULEMENT_RUST = {"crac:building_plan", "crac:building_hammer", "crac:claim_block", "crac:metal_crate", "crac:metal_window", "crac:glass_window"}
 # jamais vendus ni reçus par un échange chez un marchand des fichiers : l'outil refuse de les écrire. 16/11 : la hache-pioche
 # de survie (Légendaire) se trouve seulement dans le loot T6, T7 et les coffres des événements (choix du propriétaire :
 # pas de pay2win)
@@ -252,8 +255,8 @@ def armes_passeur(bavard=False):
 # 3 200 hérals). Compté sur une dizaine de gisements de métal (6 minerais) et trois de titane (3,5) par heure, trajets compris :
 # 10 lingots de métal (6 minerais) et 3 à 4 de titane (3 minerais), soit 2 500 à 2 700 hérals. Recettes : « fonderie » de
 # serveur/config/crac/terrains_prix.json. Les minerais bruts ne se vendent toujours pas.
-# « si » : « terrains » (HeraliZ Quêtes 1.24.12) : cet article ou cette règle n'existe que si les bases des clans sont des terrains
-# (systeme = "TERRAINS" de crac-bases.toml) ; sur "RUST", les marchands sont exactement ceux d'avant.
+# « si » : « terrains » (HeraliZ Quêtes 1.24.12) ou « rust » (1.24.13) : cet article ou cette règle n'existe que si les bases des clans sont des terrains
+# (systeme = "TERRAINS" de crac-bases.toml), ou seulement sur "RUST", où les marchands sont exactement ceux d'avant.
 RACHAT_LINGOTS = [("crac:lingot_metal", {"peu_commun": 180}), ("crac:lingot_titane", {"rare": 220})]
 # 02/01 (terrains de clan) : le passe-partout du raid, chez le Passeur ; même prix que « passe_partout » de terrains_prix.json.
 # Les décodeurs et les fusibles ne se vendent jamais : ils se trouvent sur la carte (controle_jamais_vendus).
@@ -274,7 +277,7 @@ MARCHANDS = {
     "jacqueline": {"type": "achat", "articles": soins()},
     "doyen": {"type": "achat", "articles": nourriture()},
     "jack": {"type": "achat", "articles": accessoires()},
-    "batisseur": {"type": "achat", "articles": [{"objet": o, "prix": p} for o, p in MATERIAUX]},
+    "batisseur": {"type": "achat", "articles": [{"objet": o, "prix": p, **({"si": "rust"} if o in SEULEMENT_RUST else {})} for o, p in MATERIAUX]},
     "passeur": {"type": "achat", "articles": armes_passeur() + PASSE_PARTOUT},
     "contremaitre": {"type": "troc", "echanges": [{"donne": {"objet": d, "nombre": nd}, "recoit": {"objet": r, "nombre": nr}}
                                                  for d, nd, r, nr in CONTREMAITRE]},

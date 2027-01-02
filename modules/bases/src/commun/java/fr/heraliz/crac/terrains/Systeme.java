@@ -12,7 +12,7 @@ public enum Systeme {
 
     private static volatile Systeme actuel = RUST;
 
-    /** Lu aussi par réflexion par HeraliZ Quêtes (marchands, clé « si ») : ne jamais renommer. Le système des terrains tourne (toujours faux chez un joueur relié à un serveur : il n'en décide rien). */
+    /** Lu aussi par réflexion par HeraliZ Noyau (SystemeBases : clé « si » des marchands, du loot et des recettes) : ne jamais renommer. Le système des terrains tourne (toujours faux chez un joueur relié à un serveur : il n'en décide rien). */
     public static boolean terrains() {
         return actuel == TERRAINS;
     }

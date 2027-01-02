@@ -21,6 +21,5 @@ public class FusibleItem extends Item {
     @Override
     public void appendHoverText(ItemStack s, @Nullable Level l, List<Component> lignes, TooltipFlag f) {
         lignes.add(Component.translatable("crac.terrain.fusible.defense", this.article.niveau).withStyle(ChatFormatting.GRAY));
-        lignes.add(Component.translatable("crac.terrain.fusible.aide").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

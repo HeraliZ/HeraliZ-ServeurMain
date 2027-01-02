@@ -65,27 +65,33 @@
       },
       {
         "objet": "crac:building_plan",
-        "prix": 50
+        "prix": 50,
+        "si": "rust"
       },
       {
         "objet": "crac:building_hammer",
-        "prix": 50
+        "prix": 50,
+        "si": "rust"
       },
       {
         "objet": "crac:claim_block",
-        "prix": 250
+        "prix": 250,
+        "si": "rust"
       },
       {
         "objet": "crac:metal_crate",
-        "prix": 300
+        "prix": 300,
+        "si": "rust"
       },
       {
         "objet": "crac:metal_window",
-        "prix": 300
+        "prix": 300,
+        "si": "rust"
       },
       {
         "objet": "crac:glass_window",
-        "prix": 500
+        "prix": 500,
+        "si": "rust"
       },
       {
         "objet": "crac:coeur_clan",
