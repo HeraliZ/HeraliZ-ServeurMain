@@ -100,6 +100,11 @@ public enum Article {
         return this.cases > 0;
     }
 
+    /** Ce meuble peut-il prendre la place de l'autre, contenu gardé ? Plus grand, ou à clé à taille égale. */
+    public boolean remplace(Article la) {
+        return la.stockage() && this != la && (this.cases > la.cases || this.cases == la.cases && this.cle && !la.cle);
+    }
+
     /** Colonnes et lignes montrées d'un coup (au plus 54 cases : le reste par pages). */
     public int colonnes() {
         return this.gros ? 3 : 9;

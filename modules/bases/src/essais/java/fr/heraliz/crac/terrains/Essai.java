@@ -73,11 +73,6 @@ final class Essai {
         }
 
         @Override
-        public int saison() {
-            return 1;
-        }
-
-        @Override
         public void journal(UUID clan, String cle, String... args) {
         }
     }

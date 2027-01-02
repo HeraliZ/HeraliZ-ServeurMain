@@ -37,7 +37,7 @@ public final class NetworkHandler {
     // 31 (02/11) : console admin retirée (5 paquets en moins, numéros décalés) : même fabrication des deux côtés
     // 32 (11/11) : plus de touche R pour tourner les objets posés (paquet C2SRotationObjet retiré) : même fabrication
     // 34 (01/01) : terrains de clan (nouveaux blocs, état du terrain, demandes des écrans) : même fabrication des deux côtés
-    private static final String PROTOCOL = "34";
+    private static final String PROTOCOL = "35";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation("crac", "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
     private NetworkHandler() {

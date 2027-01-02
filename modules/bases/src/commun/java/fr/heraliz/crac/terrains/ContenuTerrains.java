@@ -101,6 +101,10 @@ public final class ContenuTerrains {
         m.put(a, ModBlocks.BLOCKS.register(a.id, () -> new GrandBloc(p, l, h, 0.5, avant, haut)));
     }
 
+    public static boolean meuble(Block b) {
+        return b instanceof GrandBloc && MEUBLES.values().stream().anyMatch(r -> r.get() == b);
+    }
+
     @Nullable
     public static Block bloc(Article a) {
         RegistryObject<GrandBloc> r = MEUBLES.get(a);

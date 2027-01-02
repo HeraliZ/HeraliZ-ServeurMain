@@ -14,8 +14,8 @@ public final class VueTerrain {
     /** Un écran, une question. L'ordre ne sert qu'au réseau : ajouter à la fin. */
     public enum Page { PRISE, BASE, MAISON, CLOTURE, BATIMENTS, DEFENSE, FUSIBLES, ALARME, MEUBLE, RAID }
 
-    /** Prix d'un article ({@code montant} -1 : pas en vente), maison qu'il faut, et ce que rend ou coûte la suite. */
-    public record Prix(long montant, int maison, long revente, long reparation) {
+    /** Prix d'un article ({@code montant} -1 : pas en vente), maison qu'il faut, ce que rend ou coûte la suite, et défense de départ d'un bâtiment. */
+    public record Prix(long montant, int maison, long revente, long reparation, int defense) {
     }
 
     /** La place visée ; {@code meuble} null : libre. */
@@ -87,6 +87,7 @@ public final class VueTerrain {
             b.writeVarInt(p.maison);
             b.writeVarLong(p.revente);
             b.writeVarLong(p.reparation);
+            b.writeVarInt(p.defense);
         }
         for (Niveau n : v.maisons) {
             b.writeVarInt(n.rangements);
@@ -135,7 +136,7 @@ public final class VueTerrain {
         v.dependances[0] = article(b);
         v.dependances[1] = article(b);
         for (int i = 0; i < v.prix.length; i++) {
-            v.prix[i] = new Prix(b.readVarLong() - 1, b.readVarInt(), b.readVarLong(), b.readVarLong());
+            v.prix[i] = new Prix(b.readVarLong() - 1, b.readVarInt(), b.readVarLong(), b.readVarLong(), b.readVarInt());
         }
         for (int i = 0; i < v.maisons.length; i++) {
             v.maisons[i] = new Niveau(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt());

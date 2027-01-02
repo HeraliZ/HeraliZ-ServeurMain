@@ -370,6 +370,22 @@ public final class Travaux {
         PlanTerrain.oublier();
     }
 
+    /** Terrain d'essai supprimé : tout ce qui dépasse du sol s'en va d'un coup (commande du staff, rare). */
+    static void effacer(ServerLevel level, Terrain t) {
+        FILE.remove(t.id());
+        ATTENTE.remove(t.id());
+        VUS.remove(t.id());
+        A_REVOIR.remove(t.id());
+        BlockPos c = t.centre();
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-Terrain.RAYON, 1, -Terrain.RAYON), c.offset(Terrain.RAYON, Composition.HAUT, Terrain.RAYON))) {
+            BlockState la = level.getBlockState(p);
+            if (!la.isAir() && !CORPS.equals(ForgeRegistries.BLOCKS.getKey(la.getBlock()))) {
+                Clearable.tryClear(la.hasBlockEntity() ? level.getBlockEntity(p) : null);
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), DRAPEAUX);
+            }
+        }
+    }
+
     /** Essais et {@code /terrain reparer} : le terrain sera comparé en entier, comme au premier chargement. */
     static void revoir(ServerLevel level, Terrain t) {
         if (!FILE.containsKey(t.id())) {

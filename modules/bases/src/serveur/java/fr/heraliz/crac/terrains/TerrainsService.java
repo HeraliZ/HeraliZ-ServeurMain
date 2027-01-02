@@ -183,6 +183,29 @@ public final class TerrainsService {
         });
     }
 
+    /** Le staff met le clan de ce joueur sur ce terrain libre, sans rien débiter ; il y déménage s'il en a déjà un. */
+    static Reponse donner(MinecraftServer server, UUID joueur, Terrain t) {
+        return faire(() -> {
+            UUID clan = PontClans.get().clanDe(joueur), groupe = clan == null ? null : PontClans.get().groupe(server, joueur);
+            if (groupe == null) {
+                throw refus("crac.terrain.cmd.sans_clan", "Ce joueur n'a pas de clan.");
+            }
+            if (TerrainsDonnees.get(server).clan(t.id()) != null) {
+                throw refus("crac.terrain.pris", "Ce terrain est déjà pris.");
+            }
+            BaseClan b = BaseClan.get(server, clan);
+            if (b.isWriteProtected()) {
+                throw refus("crac.terrain.abime", "La sauvegarde de ta base ne se lit pas : préviens le staff, rien n'est perdu.");
+            }
+            if (PlanTerrain.get(server, b) == null || PlanTerrain.get(server, (BaseClan) null) == null) {
+                throw refus("crac.terrain.dessin", "Ce bâtiment n'est pas encore prêt sur le serveur : rien n'est débité, préviens le staff.");
+            }
+            installer(server, clan, groupe, b, t);
+            Crac.LOGGER.info("[CRac terrains] clan {} mis sur le terrain « {} » par le staff", clan, t.id());
+            return Reponse.oui("crac.terrain.cmd.donne", "Terrain « %s » donné au clan %s.", t.id(), PontClans.get().nom(clan));
+        });
+    }
+
     /** Le clan passe sur ce terrain (sans rien payer) : base, cœur et contenu le suivent. */
     static void installer(MinecraftServer server, UUID clan, UUID groupe, BaseClan base, Terrain t) {
         ServerLevel level = monde(server);
@@ -542,7 +565,7 @@ public final class TerrainsService {
                 throw refus("crac.terrain.mauvaise_place", "« %s » ne va pas à cette place.", nom(a));
             }
             Meuble la = d.base.meubles.get(cle);
-            if (la != null && (!la.article.stockage() || a.cases < la.article.cases || a == la.article || a.cases == la.article.cases && !a.cle)) {
+            if (la != null && !a.remplace(la.article)) {
                 throw refus("crac.terrain.place_prise", "Cette place est prise : choisis un meuble plus grand, ou retire d'abord celui-là.");
             }
             return payer(d, prix, "terrain : " + a.id.replace('_', ' '), () -> {

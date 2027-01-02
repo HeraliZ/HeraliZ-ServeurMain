@@ -106,6 +106,10 @@ public final class PartieClient implements Partie {
         } else if (paquet instanceof S2CTuto p) {
             // tutoriel des bases (1.8.0) : pièces à poser, objets et choix à montrer
             fr.heraliz.crac.bases.TutoClient.recevoir(p);
+        } else if (paquet instanceof fr.heraliz.crac.terrains.S2CTerrain p) {
+            fr.heraliz.crac.terrains.EcranTerrain.recevoir(p);
+        } else if (paquet instanceof fr.heraliz.crac.terrains.S2CPlaces p) {
+            fr.heraliz.crac.terrains.PlacesClient.recevoir(p);
         } else if (paquet instanceof S2CTutoFin p) {
             fr.heraliz.crac.bases.TutoClient.fin(p);
         } else if (paquet instanceof fr.heraliz.crac.network.S2CAccesBase p) {

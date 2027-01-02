@@ -7,6 +7,8 @@ import fr.heraliz.crac.claim.Claim;
 import fr.heraliz.crac.heraliz.ClanAccess;
 import fr.heraliz.crac.heraliz.CoeursClans;
 import fr.heraliz.crac.registry.ModBlocks;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.AfterBatch;
@@ -430,5 +432,42 @@ public final class TerrainsGameTests {
             PrixTerrains.fixer(avant);
         }
         h.succeed();
+    }
+
+    /** Les commandes du staff : créer, donner, état, réparer, supprimer ; rien d'un clan ne se perd. */
+    @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
+    public static void commandesDuStaff(GameTestHelper h) {
+        Essai e = new Essai(h, 0, Direction.SOUTH);
+        Terrain t = e.t(0);
+        net.minecraft.commands.CommandSourceStack s = e.server.createCommandSourceStack().withLevel(e.level)
+            .withPosition(net.minecraft.world.phys.Vec3.atBottomCenterOf(t.centre().above()));
+        e.non(TerrainCommande.creer(s, t.id()));                 // ce nom existe
+        e.non(TerrainCommande.creer(s, "Mauvais nom"));
+        e.non(TerrainCommande.creer(s, "autre"));                // touche le premier
+        e.ok(TerrainCommande.supprimer(s, t.id()));
+        e.non(TerrainCommande.supprimer(s, t.id()));
+        e.ok(TerrainCommande.creer(s, t.id()));
+        Terrain n = ListeTerrains.get().terrain(t.id());
+        vrai(n != null && n.centre().equals(t.centre()), "terrain pas créé aux pieds");
+        e.non(TerrainsService.donner(e.server, UUID.randomUUID(), n));   // sans clan
+        e.ok(TerrainsService.donner(e.server, e.chef.getUUID(), n));
+        e.non(TerrainsService.donner(e.server, e.chef.getUUID(), n));
+        egal(e.base().maison, 1, "maison");
+        egal(e.server.getCommands().performPrefixedCommand(s, "terrain etat " + n.id()), 1, "/terrain etat");
+        egal(e.server.getCommands().performPrefixedCommand(s.withPermission(0), "terrain etat " + n.id()), 0, "/terrain etat sans être du staff");
+        BlockPos mur = new BlockPos(Terrain.RAYON, 3, Terrain.RAYON);
+        h.startSequence().thenWaitUntil(() -> vrai(!Travaux.enCours(n.id()), "travaux pas finis")).thenExecute(() -> {
+            e.level.setBlock(n.monde(mur), Blocks.DIAMOND_BLOCK.defaultBlockState(), 2);
+            e.ok(TerrainCommande.reparer(s, n));
+        }).thenIdle(2).thenWaitUntil(() -> e.commeLaSauvegarde(n)).thenExecute(() -> {
+            e.base().meubles.put("maison:r1", new Meuble(Article.RANGEMENT_PETIT));
+            egal(e.server.getCommands().performPrefixedCommand(s, "terrain supprimer " + n.id()), 1, "avertissement");
+            vrai(ListeTerrains.get().terrain(n.id()) != null, "supprimé sans confirmer");
+            e.ok(TerrainCommande.supprimer(s, n.id()));
+            vrai(TerrainsDonnees.get(e.server).terrain(e.clan) == null && e.base().maison == 1 && e.base().meubles.containsKey("maison:r1"), "base du clan perdue");
+            for (BlockPos p : BlockPos.betweenClosed(n.monde(0, 1, 0), n.monde(30, Composition.HAUT, 30))) {
+                vrai(e.level.getBlockState(p).isAir(), "reste un bloc en " + p.toShortString());
+            }
+        }).thenSucceed();
     }
 }

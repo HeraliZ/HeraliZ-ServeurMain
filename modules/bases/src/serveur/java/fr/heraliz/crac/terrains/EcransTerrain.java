@@ -42,7 +42,7 @@ public final class EcransTerrain {
         for (Article a : Article.tous()) {
             PrixTerrains.Prix x = px.prix(a);
             v.prix[a.ordinal()] = new VueTerrain.Prix(x.montant(), x.maison(), a.genre == Article.Genre.MEUBLE ? px.revente(a) : 0,
-                a.genre == Article.Genre.FUSIBLE ? px.reparation(a) : 0);
+                a.genre == Article.Genre.FUSIBLE ? px.reparation(a) : 0, px.defense(a.id).base());
         }
         for (int i = 0; i < 3; i++) {
             v.maisons[i] = niveau(p.server, Article.de(Article.Genre.MAISON, i + 1));
