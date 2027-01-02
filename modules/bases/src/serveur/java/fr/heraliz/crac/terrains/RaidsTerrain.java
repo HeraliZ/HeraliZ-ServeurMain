@@ -530,18 +530,18 @@ public final class RaidsTerrain {
             if (!x.ou().equals(ou)) {
                 continue;
             }
-            for (int i = 0; i < x.largeur(); i++) {
-                for (int j = 0; j < x.hauteur(); j++) {
-                    BlockPos pos = t.monde(GrandBloc.cellule(x.pos(), x.face(), i, j));
-                    BlockState s = l.getBlockState(pos);
-                    if ((s.getBlock() instanceof DoorBlock || s.getBlock() instanceof PortailBlock) && s.getValue(BlockStateProperties.OPEN) != ouvre) {
-                        l.setBlock(pos, s.setValue(BlockStateProperties.OPEN, ouvre), 2 | 16);
-                        if (!son) {
-                            l.playSound(null, pos, ouvre ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.5F, 0.8F);
-                            son = true;
-                        }
-                    }
+            List<BlockPos> bougees = new ArrayList<>();
+            x.cases(c -> {
+                BlockPos pos = t.monde(c);
+                BlockState s = l.getBlockState(pos);
+                if ((s.getBlock() instanceof DoorBlock || s.getBlock() instanceof PortailBlock) && s.getValue(BlockStateProperties.OPEN) != ouvre) {
+                    l.setBlock(pos, s.setValue(BlockStateProperties.OPEN, ouvre), 2 | 16);
+                    bougees.add(pos);
                 }
+            });
+            if (!son && !bougees.isEmpty()) {
+                l.playSound(null, bougees.get(0), ouvre ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.5F, 0.8F);
+                son = true;
             }
         }
     }

@@ -48,23 +48,27 @@ public final class ContenuTerrains {
     public static final RegistryObject<GrandBloc> PANNEAU = ModBlocks.BLOCKS.register("panneau_terrain", () -> new GrandBloc(bois(), 3, 2, 6, 10, 16));
     public static final RegistryObject<LimiteBlock> LIMITE = ModBlocks.BLOCKS.register("limite_terrain", LimiteBlock::new);
 
-    /** Fenêtres, une par taille : « largeur x hauteur » -> bloc {@code crac:fenetre_<l>x<h>}. */
+    /** Fenêtres, une par taille : {@code fenetre_<l>x<h>}, et {@code fenetre_modele_<l>x<h>} pour un bâtiment en modèle 3D. */
     public static final Map<String, RegistryObject<FenetreBlock>> FENETRES;
-    /** Bâtiments en modèle 3D ({@link MorceauBlock}) : nom du bâtiment -> bloc. */
-    public static final Map<String, RegistryObject<MorceauBlock>> BATIMENTS;
+    /** Bâtiments en modèle 3D : murs et décor, puis ce qui s'ouvre ; les fenêtres sont {@code crac:fenetre_modele_<l>x<h>}. */
+    public static final RegistryObject<CaseBlock> CASE = ModBlocks.BLOCKS.register("case_batiment", CaseBlock::new);
+    public static final RegistryObject<PortailBlock> PORTAIL_MODELE = ModBlocks.BLOCKS.register("portail_modele", () -> new PorteModele(metal(), 5, 3));
+    /** Sans « noOcclusion » : elle arrête la lumière ({@link PorteModele}). */
+    public static final RegistryObject<PortailBlock> PORTE_MODELE = ModBlocks.BLOCKS.register("porte_modele",
+        () -> new PorteModele(Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL), 1, 2));
 
     static {
         Map<String, RegistryObject<FenetreBlock>> fe = new java.util.LinkedHashMap<>();
         for (int l = 1; l <= 3; l++) {
             for (int h = 1; h <= 2; h++) {
                 int lg = l, ht = h;
-                fe.put(l + "x" + h, ModBlocks.BLOCKS.register("fenetre_" + l + "x" + h, () -> new FenetreBlock(metal(), lg, ht)));
+                for (boolean modele : new boolean[] {false, true}) {
+                    String nom = "fenetre_" + (modele ? "modele_" : "") + l + "x" + h;
+                    fe.put(nom, ModBlocks.BLOCKS.register(nom, () -> new FenetreBlock(metal(), lg, ht, modele)));
+                }
             }
         }
         FENETRES = Collections.unmodifiableMap(fe);
-        Map<String, RegistryObject<MorceauBlock>> ba = new java.util.LinkedHashMap<>();
-        MorceauBlock.lire(MorceauBlock.FICHIER, "/crac_batiments_essai.json").forEach((nom, b) -> ba.put(nom, ModBlocks.BLOCKS.register("batiment_" + nom, b)));
-        BATIMENTS = Collections.unmodifiableMap(ba);
         Map<Article, RegistryObject<GrandBloc>> m = new EnumMap<>(Article.class);
         meuble(m, Article.RANGEMENT_PETIT, bois(), 1, 1, 14, 8);
         meuble(m, Article.RANGEMENT_MOYEN, metal(), 1, 1, 14, 16);
@@ -103,11 +107,11 @@ public final class ContenuTerrains {
     }
 
     private static Properties metal() {
-        return Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL);
+        return Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL).noOcclusion();
     }
 
     private static Properties bois() {
-        return Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD);
+        return Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).noOcclusion();
     }
 
     private static RegistryObject<DecodeurItem> decodeur(String taille, int points) {

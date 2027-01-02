@@ -37,6 +37,8 @@ public final class DessinsGameTests {
     private static final String VIDE = "vide", LOT = "terrains_dessins";
     private static final List<String> NOMS = List.of("terrain_vide", "maison_1", "maison_2", "maison_3", "contour_bois", "contour_grillage",
         "contour_tole", "contour_beton", "garage", "entrepot", "atelier", "fonderie");
+    /** En modèle 3D : leurs cases sont dans la fiche, pas dans une structure. */
+    private static final Set<String> EN_3D = Set.of("maison_1", "contour_grillage");
 
     private DessinsGameTests() {
     }
@@ -60,7 +62,15 @@ public final class DessinsGameTests {
     @GameTest(template = VIDE, batch = LOT)
     public static void lesDouzeFichiers(GameTestHelper h) throws java.io.IOException {
         MinecraftServer s = h.getLevel().getServer();
+        for (String nom : EN_3D) {
+            Modele m = Modele.get(s, nom);
+            vrai(m != null && m.modele3d && !m.blocs.isEmpty(), nom + " : pas de cases");
+            vrai(m.portes.stream().allMatch(p -> p.portail() instanceof PorteModele) && m.portes.size() == 1, nom + " : sans sa porte en 3D");
+        }
         for (String nom : NOMS) {
+            if (EN_3D.contains(nom)) {
+                continue;
+            }
             CompoundTag t;
             try (InputStream in = s.getResourceManager().open(new ResourceLocation("crac", "structures/terrains/" + nom + ".nbt"))) {
                 t = NbtIo.readCompressed(in);
@@ -133,26 +143,27 @@ public final class DessinsGameTests {
                 fautes.add("hors du terrain : " + c.toShortString());
             }
         });
-        Set<BlockPos> prises = new HashSet<>();
+        Set<BlockPos> prises = new HashSet<>(), murs = new HashSet<>();
         for (PlanTerrain.Place x : p.places.values()) {
             for (int i = 0; i < x.largeur(); i++) {
                 vide(p, GrandBloc.cellule(x.pos(), x.face(), i, 0), x.cle() + " (" + x.type() + ")", prises, fautes);
             }
         }
         for (PlanTerrain.Portail x : p.portails) {
-            for (int i = 0; i < x.bloc().largeur; i++) {
-                for (int j = 0; j < x.bloc().hauteur; j++) {
-                    vide(p, GrandBloc.cellule(x.pos(), x.face(), i, j), "portail " + x.ou(), prises, fautes);
-                }
-            }
+            x.bloc().cases(x.pos(), x.face(), (c, b) -> {
+                vide(p, c, "portail " + x.ou(), prises, fautes);
+                murs.add(c.immutable());
+            });
         }
-        p.boitiers.values().forEach(x -> accroche(p, x, "boîtier " + x.ou(), prises, fautes));
-        p.alarmes.forEach(x -> accroche(p, x, "alarme", prises, fautes));
+        p.boitiers.values().forEach(x -> accroche(p, x, "boîtier " + x.ou(), murs, prises, fautes));
+        p.alarmes.forEach(x -> accroche(p, x, "alarme", murs, prises, fautes));
         for (PlanTerrain.Plan x : p.plans) {
             vide(p, x.pos(), "plan " + x.genre(), prises, fautes);
         }
         for (int j = 0; j < 2; j++) {
-            vide(p, p.reapparition.above(j), "réapparition", prises, fautes);
+            if (!libre(p, p.reapparition.above(j))) {
+                fautes.add("réapparition dans " + p.blocs.get(p.reapparition.above(j).asLong()));
+            }
         }
         // dedans et dehors : chaque meuble est dans son bâtiment, chaque boîtier dehors, et on ressort sur deux cases libres
         for (PlanTerrain.Place x : p.places.values()) {
@@ -165,15 +176,16 @@ public final class DessinsGameTests {
                 fautes.add("boîtier " + x.ou() + " à l'intérieur");
             }
             BlockPos d = p.devant(x.ou());
-            if (d == null || !estVide(p, d) || !estVide(p, d.above())) {
+            if (d == null || !libre(p, d) || !libre(p, d.above())) {
                 fautes.add("pas de sortie libre pour " + x.ou() + " : " + d);
             }
         }
     }
 
-    private static void accroche(PlanTerrain p, PlanTerrain.Mural x, String quoi, Set<BlockPos> prises, Set<String> fautes) {
+    private static void accroche(PlanTerrain p, PlanTerrain.Mural x, String quoi, Set<BlockPos> murs, Set<BlockPos> prises, Set<String> fautes) {
         vide(p, x.pos(), quoi, prises, fautes);
-        if (estVide(p, x.pos().relative(x.face().getOpposite()))) {
+        BlockPos mur = x.pos().relative(x.face().getOpposite());
+        if (estVide(p, mur) && !murs.contains(mur)) {
             fautes.add(quoi + " sans mur derrière en " + x.pos().toShortString());
         }
     }
@@ -183,6 +195,13 @@ public final class DessinsGameTests {
         return b == null || b.isAir();
     }
 
+    /** On y tient : rien, ou une case de bâtiment 3D qui n'arrête pas. */
+    private static boolean libre(PlanTerrain p, BlockPos c) {
+        BlockState b = p.blocs.get(c.asLong());
+        return estVide(p, c) || b.getBlock() instanceof CaseBlock
+            && b.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+    }
+
     private static void vide(PlanTerrain p, BlockPos c, String quoi, Set<BlockPos> prises, Set<String> fautes) {
         if (!estVide(p, c)) {
             fautes.add(quoi + " dans " + p.blocs.get(c.asLong()).getBlock() + " en " + c.toShortString());
@@ -190,6 +209,86 @@ public final class DessinsGameTests {
         if (!prises.add(c.immutable())) {
             fautes.add(quoi + " sur une case déjà prise en " + c.toShortString());
         }
+    }
+
+    /**
+     * La caravane et le grillage en vrai : porte close et fenêtres ouvertes, même en rampant on ne sort pas ; une balle, si.
+     * Le portail laisse passer entre ses poteaux, ses vantaux rangés arrêtent.
+     */
+    @GameTest(template = VIDE, batch = LOT, timeoutTicks = 1200)
+    public static void caravaneEtPortail(GameTestHelper h) {
+        Essai e = new Essai(h, 1_000_000, Direction.WEST);
+        Terrain t = e.t(0);
+        for (BlockPos p : BlockPos.betweenClosed(t.monde(0, -1, 0), t.monde(30, -1, 30))) {   // un sol sous le gravier de l'allée
+            e.level.setBlock(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2 | 16);
+        }
+        e.installe();
+        e.achete(Article.CONTOUR_GRILLAGE, "");
+        h.startSequence().thenWaitUntil(() -> e.commeLaSauvegarde(t)).thenExecute(() -> {
+            PlanTerrain p = PlanTerrain.get(e.server, e.base());
+            egal(p.poses.stream().map(PlanTerrain.Pose::nom).sorted().toList(), List.of("contour_grillage", "maison_1"), "bâtiments en 3D");
+            egal(p.fenetres.size(), 4, "fenêtres");
+            BlockPos dedans = t.monde(p.reapparition);
+            vrai(!sortie(e, dedans), "on sort de la caravane fermée");
+            for (PlanTerrain.Fenetre f : p.fenetres.values()) {
+                f.bloc().cases(f.pos(), f.face(), (c, b) -> {
+                    BlockPos w = t.monde(c);
+                    e.level.setBlock(w, e.level.getBlockState(w).setValue(FenetreBlock.ETAT, FenetreBlock.Etat.OUVERTE), 2 | 16);
+                });
+            }
+            vrai(!sortie(e, dedans), "on sort par une fenêtre ouverte");
+            for (PlanTerrain.Fenetre f : p.fenetres.values()) {
+                net.minecraft.world.phys.Vec3 m = net.minecraft.world.phys.Vec3.atCenterOf(t.monde(f.pos())), d = net.minecraft.world.phys.Vec3.atLowerCornerOf(t.monde(f.face()).getNormal());
+                var balle = new net.minecraft.world.entity.projectile.Arrow(e.level, m.x, m.y, m.z);
+                vrai(e.level.clip(new net.minecraft.world.level.ClipContext(m.subtract(d.scale(0.9)), m.add(d.scale(0.9)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, balle)).getType() == net.minecraft.world.phys.HitResult.Type.MISS, "une balle ne passe pas par " + f);
+            }
+            PlanTerrain.Portail g = p.portails.stream().filter(x -> x.bloc().largeur == 5).findFirst().orElseThrow();
+            PlanTerrain.Portail porte = p.portails.stream().filter(x -> x.bloc().largeur == 1).findFirst().orElseThrow();
+            BlockPos milieu = GrandBloc.cellule(g.pos(), g.face(), 2, 0);
+            vrai(!tient(e, t.monde(milieu)), "portail fermé : on passe");
+            ouvrir(e, t, g);
+            ouvrir(e, t, porte);
+            for (int i = 1; i <= 3; i++) {
+                vrai(tient(e, t.monde(GrandBloc.cellule(g.pos(), g.face(), i, 0))), "portail ouvert : case " + i + " fermée");
+            }
+            vrai(!tient(e, t.monde(GrandBloc.cellule(g.pos(), g.face(), 0, 0).relative(g.face().getOpposite()))), "on traverse un vantail rangé");
+            vrai(sortie(e, dedans), "porte ouverte : on ne sort pas");
+        }).thenSucceed();
+    }
+
+    private static void ouvrir(Essai e, Terrain t, PlanTerrain.Portail g) {
+        g.bloc().cases(g.pos(), g.face(), (c, b) -> {
+            BlockPos w = t.monde(c);
+            e.level.setBlock(w, e.level.getBlockState(w).setValue(PortailBlock.OUVERT, true), 2 | 16);
+        });
+    }
+
+    /** Un joueur debout au milieu de cette case. */
+    private static boolean tient(Essai e, BlockPos w) {
+        return e.level.noCollision(e.chef, new net.minecraft.world.phys.AABB(w.getX() + 0.2, w.getY() + 0.01, w.getZ() + 0.2, w.getX() + 0.8, w.getY() + 1.8, w.getZ() + 0.8));
+    }
+
+    /** Un joueur qui rampe, au quart de case près, dans toutes les directions : arrive-t-il à 9 cases de là ? */
+    private static boolean sortie(Essai e, BlockPos depart) {
+        Set<BlockPos> vus = new HashSet<>();
+        java.util.ArrayDeque<BlockPos> file = new java.util.ArrayDeque<>();
+        file.add(BlockPos.ZERO);
+        vus.add(BlockPos.ZERO);
+        while (!file.isEmpty()) {
+            BlockPos c = file.poll();
+            if (Math.abs(c.getX()) > 36 || Math.abs(c.getZ()) > 36 || c.getY() > 20) {
+                return true;
+            }
+            for (Direction d : Direction.values()) {
+                BlockPos n = c.relative(d);
+                double x = depart.getX() + 0.5 + n.getX() / 4.0, y = depart.getY() + 0.01 + n.getY() / 4.0, z = depart.getZ() + 0.5 + n.getZ() / 4.0;
+                if (vus.add(n) && e.level.noCollision(e.chef, new net.minecraft.world.phys.AABB(x - 0.3, y, z - 0.3, x + 0.3, y + 0.6, z + 0.3))) {
+                    file.add(n);
+                }
+            }
+        }
+        return false;
     }
 
     /** Une dépendance de droite est tournée de 180° : sa porte donne sur l'allée. */

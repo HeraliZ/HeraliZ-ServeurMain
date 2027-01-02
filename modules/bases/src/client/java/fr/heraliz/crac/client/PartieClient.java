@@ -108,6 +108,8 @@ public final class PartieClient implements Partie {
             fr.heraliz.crac.bases.TutoClient.recevoir(p);
         } else if (paquet instanceof fr.heraliz.crac.terrains.S2CTerrain p) {
             fr.heraliz.crac.terrains.EcranTerrain.recevoir(p);
+        } else if (paquet instanceof fr.heraliz.crac.terrains.S2CBatiments p) {
+            fr.heraliz.crac.terrains.BatimentsClient.recevoir(p);
         } else if (paquet instanceof fr.heraliz.crac.terrains.S2CPlaces p) {
             fr.heraliz.crac.terrains.PlacesClient.recevoir(p);
         } else if (paquet instanceof S2CTutoFin p) {

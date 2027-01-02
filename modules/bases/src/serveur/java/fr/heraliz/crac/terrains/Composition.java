@@ -112,15 +112,12 @@ final class Composition {
     }
 
     private void ouvrir(PlanTerrain.Porte p) {
-        for (int i = 0; i < p.largeur(); i++) {
-            for (int j = 0; j < p.hauteur(); j++) {
-                long k = GrandBloc.cellule(p.pos(), p.face(), i, j).asLong();
-                BlockState s = this.blocs.get(k);
-                if (s != null && s.hasProperty(BlockStateProperties.OPEN)) {
-                    this.blocs.put(k, s.setValue(BlockStateProperties.OPEN, true));
-                }
+        p.cases(c -> {
+            BlockState s = this.blocs.get(c.asLong());
+            if (s != null && s.hasProperty(BlockStateProperties.OPEN)) {
+                this.blocs.put(c.asLong(), s.setValue(BlockStateProperties.OPEN, true));
             }
-        }
+        });
     }
 
     static BoitierBlock.Etat etat(BaseClan base, String ou) {
@@ -140,20 +137,11 @@ final class Composition {
     }
 
     private void grand(GrandBloc b, BlockPos pos, Direction face) {
-        for (int i = 0; i < b.largeur; i++) {
-            for (int j = 0; j < b.hauteur; j++) {
-                this.mettre(GrandBloc.cellule(pos, face, i, j), b.etat(face, i == 0 && j == 0).rotate(this.tour));
-            }
-        }
+        b.cases(pos, face, (c, s) -> this.mettre(c, s.rotate(this.tour)));
     }
 
     private void fenetre(PlanTerrain.Fenetre f, FenetreBlock.Etat e) {
-        for (int i = 0; i < f.bloc().largeur; i++) {
-            for (int j = 0; j < f.bloc().hauteur; j++) {
-                this.mettre(GrandBloc.cellule(f.pos(), f.face(), i, j),
-                    f.bloc().etat(f.face(), i == 0 && j == 0).setValue(FenetreBlock.ETAT, e).rotate(this.tour));
-            }
-        }
+        f.bloc().cases(f.pos(), f.face(), (c, s) -> this.mettre(c, s.setValue(FenetreBlock.ETAT, e).rotate(this.tour)));
     }
 
     private void meuble(Article a, PlanTerrain.Place p) {

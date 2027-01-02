@@ -31,18 +31,24 @@ def corps(v):
 
 
 def ecrire(nom, taille, blocs, **fiche):
+    """Sans blocs : bâtiment en modèle 3D, ses cases sont dans la fiche."""
+    fichier = os.path.join(DATA, "structures", "terrains_essai", nom + ".nbt")
     palette, index, lb = [], {}, []
-    for (x, y, z), etat in sorted(blocs.items()):
+    for (x, y, z), etat in sorted((blocs or {}).items()):
         cle = json.dumps(etat, sort_keys=True)
         if cle not in index:
             index[cle] = len(palette)
             palette.append(etat)
         lb.append({"state": index[cle], "pos": [x, y, z]})
+    if blocs is None:
+        if os.path.exists(fichier):
+            os.remove(fichier)
     nbt = b"\x0a" + chaine("") + corps({"DataVersion": 3465, "size": list(taille), "palette": palette, "blocks": lb, "entities": []})[1]
     for d in ("terrains_essai", os.path.join("structures", "terrains_essai")):
         os.makedirs(os.path.join(DATA, d), exist_ok=True)
-    with open(os.path.join(DATA, "structures", "terrains_essai", nom + ".nbt"), "wb") as f:
-        f.write(gzip.compress(nbt, mtime=0))
+    if blocs is not None:
+        with open(fichier, "wb") as f:
+            f.write(gzip.compress(nbt, mtime=0))
     base = {"nom": nom, "taille": list(taille), "origine": [0, 0, 0], "places": [], "portes": [], "boitier": None, "alarmes": [], "fenetres": [],
             "plan": None, "plan_interieur": None, "reapparition": None}
     base.update(fiche)
@@ -104,22 +110,14 @@ def main():
     ecrire("fonderie", (8, 5, 8), boite(8, 5, 8, "minecraft:bricks", 4), origine={"gauche": [1, 0, 20], "droite": [22, 0, 20]},
            rotation={"gauche": 0, "droite": 180}, portes=[{"pos": [4, 1, 7], "bloc": "minecraft:oak_door", "face": "south", "taille": [1, 2]}],
            places=[dict(place("f1", "four", [1, 1, 2], "south", 2), taille=[2, 2])], boitier={"pos": [2, 2, 8], "face": "south"})
-    # entrepôt d'un tenant (MorceauBlock) : murs et toit en cases 0 (pleine), 13 (moitié nord) et 105 (lampe), une fenêtre de 2 x 1 au sud
-    def case(k):
-        return b("crac:batiment_essai", facing="south", centaine=str(k // 100), dizaine=str(k // 10 % 10), case=str(k % 10))
-    o = {c: case(0) if e["Name"] == "minecraft:stone_bricks" else e for c, e in boite(8, 5, 8, "minecraft:stone_bricks", 4).items()}
-    o[3, 3, 3], o[2, 3, 0] = case(105), case(13)
+    # entrepôt en modèle 3D (CaseBlock) : murs, sol et toit pleins (sorte 6), une plaque au nord (7), une lampe (11), porte et fenêtre de 2 x 1 au sud
+    o = {c: 6 for c, e in boite(8, 5, 8, "minecraft:stone_bricks", 4).items() if e["Name"] not in ("minecraft:air", "minecraft:oak_door")}
+    o[3, 3, 3], o[2, 3, 0] = 11, 7
     del o[1, 2, 7], o[2, 2, 7]
-    ecrire("entrepot", (8, 5, 8), o, origine={"gauche": [1, 0, 20], "droite": [22, 0, 20]},
-           rotation={"gauche": 0, "droite": 180}, portes=[{"pos": [4, 1, 7], "bloc": "minecraft:oak_door", "face": "south", "taille": [1, 2]}],
-           fenetres=[{"id": "f1", "pos": [1, 2, 7], "face": "south", "taille": [2, 1]}],
+    ecrire("entrepot", (8, 5, 8), None, cases=[[s, 0, [v for c in sorted(o) if o[c] == s for v in c]] for s in sorted(set(o.values()))], origine={"gauche": [1, 0, 20], "droite": [22, 0, 20]},
+           rotation={"gauche": 0, "droite": 180}, portes=[{"pos": [4, 1, 7], "bloc": "crac:porte_modele", "face": "south", "taille": [1, 2]}],
+           fenetres=[{"id": "f1", "pos": [1, 2, 7], "bloc": "crac:fenetre_modele_2x1", "face": "south", "taille": [2, 1]}],
            places=[place("r1", "rangement", [5, 1, 1], "south")], boitier={"pos": [5, 2, 8], "face": "south"})
-    cases = [{"boites": [[0, 0, 0, 16, 16, 16]], "opaque": True}] + [{"boites": []} for _ in range(105)]
-    cases[13] = {"boites": [[0, 0, 0, 16, 16, 8]], "opaque": False}
-    cases[105] = {"boites": [[6, 10, 6, 10, 16, 10]], "lumiere": 12}
-    with open(os.path.join(DATA, "..", "..", "crac_batiments_essai.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"essai": {"cases": cases}}, f)
-        f.write("\n")
 
 
 main()

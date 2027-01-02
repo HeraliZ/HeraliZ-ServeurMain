@@ -32,8 +32,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Un bâtiment dessiné : la structure {@code data/crac/structures/terrains/<nom>.nbt} et sa fiche
- * {@code data/crac/terrains/<nom>.json}, écrites par {@code modules/bases/outils/terrains/exporter.py}. Positions dans le
- * repère du bâtiment ; {@link Lieu} dit où il va dans le terrain. Immuable, lu une fois puis gardé.
+ * {@code data/crac/terrains/<nom>.json}, écrites par {@code modules/bases/outils/terrains/exporter.py} ; en modèle 3D, la
+ * fiche seule, avec ses « cases » ({@code modeles3d.py}). Positions dans le repère du bâtiment ; {@link Lieu} dit où il va dans le terrain. Immuable, lu une fois puis gardé.
  */
 public final class Modele {
     record Bloc(int x, int y, int z, BlockState etat) {
@@ -60,6 +60,8 @@ public final class Modele {
 
     final String nom;
     final int l, h, p;
+    /** Dessiné par un modèle 3D chez le joueur ({@code bases3d.json}) : ses blocs ne font que les collisions et la lumière. */
+    final boolean modele3d;
     final List<Bloc> blocs = new ArrayList<>();
     final List<Place> places = new ArrayList<>();
     final List<Porte> portes = new ArrayList<>();
@@ -115,15 +117,18 @@ public final class Modele {
         try (InputStreamReader r = new InputStreamReader(ouvrir(server, dossier + "/" + nom + ".json"), StandardCharsets.UTF_8)) {
             f = JsonParser.parseReader(r).getAsJsonObject();
         }
-        CompoundTag t;
-        try (InputStream in = ouvrir(server, "structures/" + dossier + "/" + nom + ".nbt")) {
-            t = NbtIo.readCompressed(in);
-        }
         BlockPos taille = pos(f.get("taille"));
         this.l = taille.getX();
         this.h = taille.getY();
         this.p = taille.getZ();
-        this.lireBlocs(server, t);
+        this.modele3d = f.has("cases");
+        if (this.modele3d) {
+            this.lireCases(f);
+        } else {
+            try (InputStream in = ouvrir(server, "structures/" + dossier + "/" + nom + ".nbt")) {
+                this.lireBlocs(server, NbtIo.readCompressed(in));
+            }
+        }
         this.lireLieux(f);
         for (JsonElement e : liste(f, "places")) {
             JsonObject o = e.getAsJsonObject();
@@ -151,7 +156,7 @@ public final class Modele {
             Direction face = face(o);
             JsonArray d = o.getAsJsonArray("taille");
             int lg = d.get(0).getAsInt();
-            var bloc = ContenuTerrains.FENETRES.get(lg + "x" + d.get(1).getAsInt());
+            var bloc = ContenuTerrains.FENETRES.get((this.modele3d ? "fenetre_modele_" : "fenetre_") + lg + "x" + d.get(1).getAsInt());
             if (bloc == null) {
                 Crac.LOGGER.warn("[CRac terrains] {} : aucune fenêtre de cette taille, ignorée : {}", nom, o);
                 continue;
@@ -190,6 +195,17 @@ public final class Modele {
             BlockState e = etats[b.getInt("state")];
             if (!e.is(Blocks.STRUCTURE_VOID)) {
                 this.blocs.add(new Bloc(pos.getInt(0), pos.getInt(1), pos.getInt(2), e));
+            }
+        }
+    }
+
+    /** Cases d'un bâtiment en modèle 3D : [sorte, quarts de tour, [x, y, z, x, y, z…]] ({@code modeles3d.py}). */
+    private void lireCases(JsonObject f) {
+        for (JsonElement e : liste(f, "cases")) {
+            JsonArray a = e.getAsJsonArray(), l = a.get(2).getAsJsonArray();
+            BlockState s = ContenuTerrains.CASE.get().etat(a.get(0).getAsInt(), a.get(1).getAsInt());
+            for (int i = 0; i < l.size(); i += 3) {
+                this.blocs.add(new Bloc(l.get(i).getAsInt(), l.get(i + 1).getAsInt(), l.get(i + 2).getAsInt(), s));
             }
         }
     }

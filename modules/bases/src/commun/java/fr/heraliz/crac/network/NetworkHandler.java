@@ -38,7 +38,7 @@ public final class NetworkHandler {
     // 32 (11/11) : plus de touche R pour tourner les objets posés (paquet C2SRotationObjet retiré) : même fabrication
     // 34 (01/01) : terrains de clan (nouveaux blocs, état du terrain, demandes des écrans) : même fabrication des deux côtés
     // 36 (02/01) : raid au décodeur, alarmes et fonderie des terrains de clan : même fabrication des deux côtés
-    private static final String PROTOCOL = "36";
+    private static final String PROTOCOL = "37";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation("crac", "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
     private NetworkHandler() {
@@ -90,6 +90,9 @@ public final class NetworkHandler {
             fr.heraliz.crac.terrains.C2STerrain::handle);
         toClient(id++, fr.heraliz.crac.terrains.S2CPlaces.class, fr.heraliz.crac.terrains.S2CPlaces::encode, fr.heraliz.crac.terrains.S2CPlaces::decode,
             fr.heraliz.crac.terrains.S2CPlaces::handle);
+        // bâtiments en modèle 3D des terrains (02/01, protocole 37)
+        toClient(id++, fr.heraliz.crac.terrains.S2CBatiments.class, fr.heraliz.crac.terrains.S2CBatiments::encode,
+            fr.heraliz.crac.terrains.S2CBatiments::decode, fr.heraliz.crac.terrains.S2CBatiments::handle);
         // 11/11 (protocole 32) : le sens des objets collés aux murs choisi avec R (28/10) est retiré : sens du joueur seulement
     }
 

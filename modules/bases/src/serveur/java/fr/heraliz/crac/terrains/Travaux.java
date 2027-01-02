@@ -79,6 +79,7 @@ public final class Travaux {
         if (d.batis.add(t.id())) {
             d.setDirty();
         }
+        Batiments3D.change(level.getServer(), t);
         Travail w = FILE.get(t.id());
         if (w != null) {
             w.encore = true;
@@ -367,6 +368,7 @@ public final class Travaux {
         VUS.clear();
         A_REVOIR.clear();
         arretApres = -1;
+        Batiments3D.oublier();
         PlanTerrain.oublier();
     }
 

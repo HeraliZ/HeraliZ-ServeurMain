@@ -128,10 +128,9 @@ public final class TerrainsProtectionGameTests {
         h.startSequence().thenWaitUntil(() -> e.commeLaSauvegarde(e.t(0))).thenExecute(() -> {
             // dessin (x, y, z) -> côté droit, tourné de 180° : (22 + 7 - x, y, 20 + 7 - z)
             BlockState plein = e.bloc(e.t(0), 29, 1, 27), moitie = e.bloc(e.t(0), 27, 3, 27), lampe = e.bloc(e.t(0), 26, 3, 24);
-            vrai(plein.getBlock() instanceof MorceauBlock && plein.isCollisionShapeFullBlock(e.level, e.t(0).monde(29, 1, 27)), "mur : " + plein);
-            egal(plein.getLightBlock(e.level, e.t(0).monde(29, 1, 27)), 15, "mur opaque");
-            egal(lampe.getLightEmission(), 12, "lampe");
-            // la moitié pleine, au nord du dessin, est au sud du terrain (demi-tour), donc au sud-est du monde selon le sens
+            vrai(plein.getBlock() instanceof CaseBlock && plein.isCollisionShapeFullBlock(e.level, e.t(0).monde(29, 1, 27)), "mur : " + plein);
+            egal(lampe.getLightEmission(), 14, "lampe");
+            // la plaque, au nord du dessin, est au sud du terrain (demi-tour), donc au sud-est du monde selon le sens
             var b = moitie.getCollisionShape(e.level, e.t(0).monde(27, 3, 27)).bounds();
             Direction cote = e.t(0).monde(Direction.SOUTH);
             egal(Direction.getNearest(b.getCenter().x - 0.5, 0, b.getCenter().z - 0.5), cote, "côté du demi-mur");

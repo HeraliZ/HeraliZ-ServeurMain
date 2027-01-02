@@ -1059,5 +1059,7 @@
   "crac.journal.terrain.tenu.entrepot": "Склад устоял: рейд прекращён",
   "crac.journal.terrain.tenu.atelier": "Мастерская устояла: рейд прекращён",
   "crac.journal.terrain.tenu.fonderie": "Плавильня устояла: рейд прекращён",
-  "crac.terrain.ecran.secondes": "%s с"
+  "crac.terrain.ecran.secondes": "%s с",
+  "crac.terrain.cmd.vitrine": "Участок «%s»: дом %s, ограда %s, только для показа (без клана).",
+  "crac.terrain.cmd.vitrine_non": "Только на свободном участке, созданном командой /terrain creer."
 }

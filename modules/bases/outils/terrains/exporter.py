@@ -27,7 +27,8 @@ DONNEES = RACINE / "modules/bases/src/serveur/resources/data/crac"
 VERSION = 3465                                                       # Minecraft 1.20.1
 LETTRE = {"rangement": "r", "etagere": "e", "etabli": "t", "four": "f", "vehicule": "v", "trousse": "s", "coeur": "c"}
 TOUR = {"north": "east", "east": "south", "south": "west", "west": "north"}
-NOMS = [*M.MAISONS, *M.DEPENDANCES, *M.CONTOURS, "terrain_vide"]
+EN_3D = ("maison_1", "contour_grillage")                              # en modèle 3D : écrits par modeles3d.py
+NOMS = [n for n in (*M.MAISONS, *M.DEPENDANCES, *M.CONTOURS, "terrain_vide") if n not in EN_3D]
 
 
 # ------------------------------------------------------------------------------------------ format NBT

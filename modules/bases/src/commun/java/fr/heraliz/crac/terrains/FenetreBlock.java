@@ -40,8 +40,12 @@ public class FenetreBlock extends GrandBloc {
 
     public static final EnumProperty<Etat> ETAT = EnumProperty.create("etat", Etat.class);
 
-    public FenetreBlock(Properties p, int largeur, int hauteur) {
-        super(p.dynamicShape().isViewBlocking((s, l, pos) -> false).isSuffocating((s, l, pos) -> false), largeur, hauteur, 5, 11, 16);
+    /** Fenêtre d'un bâtiment en modèle 3D : contre le mur, et sa lumière passe toujours, adoucie (la manœuvrer ne recalcule rien). */
+    private final boolean modele;
+
+    public FenetreBlock(Properties p, int largeur, int hauteur, boolean modele) {
+        super(p.dynamicShape().isViewBlocking((s, l, pos) -> false).isSuffocating((s, l, pos) -> false), largeur, hauteur, modele ? 0 : 5, modele ? 2 : 11, 16);
+        this.modele = modele;
         this.registerDefaultState(this.defaultBlockState().setValue(ETAT, Etat.FERMEE));
     }
 
@@ -71,11 +75,11 @@ public class FenetreBlock extends GrandBloc {
 
     @Override
     public boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos pos) {
-        return s.getValue(ETAT) != Etat.FERMEE;
+        return this.modele || s.getValue(ETAT) != Etat.FERMEE;
     }
 
     @Override
     public int getLightBlock(BlockState s, BlockGetter l, BlockPos pos) {
-        return s.getValue(ETAT) == Etat.FERMEE ? 15 : 0;
+        return this.modele ? 5 : s.getValue(ETAT) == Etat.FERMEE ? 15 : 0;
     }
 }

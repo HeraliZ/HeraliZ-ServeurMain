@@ -38,7 +38,23 @@ final class PlanTerrain {
     }
 
     /** Porte d'un bâtiment, d'entrée ou de pièce : toutes s'ouvrent quand son boîtier est forcé. */
-    record Porte(String ou, BlockPos pos, Direction face, int largeur, int hauteur) {
+    record Porte(String ou, BlockPos pos, Direction face, int largeur, int hauteur, @Nullable PortailBlock bloc) {
+        /** Chaque case qui bouge avec elle. */
+        void cases(java.util.function.Consumer<BlockPos> c) {
+            if (this.bloc != null) {
+                this.bloc.cases(this.pos, this.face, (p, s) -> c.accept(p));
+                return;
+            }
+            for (int i = 0; i < this.largeur; i++) {
+                for (int j = 0; j < this.hauteur; j++) {
+                    c.accept(GrandBloc.cellule(this.pos, this.face, i, j));
+                }
+            }
+        }
+    }
+
+    /** Un bâtiment en modèle 3D, dans le repère du terrain : le joueur le dessine d'après ça ({@link S2CBatiments}). */
+    record Pose(String nom, BlockPos origine, net.minecraft.world.level.block.Rotation tour) {
     }
 
     private record Forme(int maison, int contour, @Nullable Article gauche, @Nullable Article droite, boolean libre) {
@@ -51,6 +67,7 @@ final class PlanTerrain {
     final List<Portail> portails = new ArrayList<>();
     final List<Porte> portes = new ArrayList<>();
     final List<Plan> plans = new ArrayList<>();
+    final List<Pose> poses = new ArrayList<>();
     final Long2ObjectOpenHashMap<BlockState> blocs = new Long2ObjectOpenHashMap<>();
     /** Case du terrain -> {@link Place}, {@link Mural} (boîtier), {@link Portail}, {@link Fenetre} ou {@link Plan}. */
     final Long2ObjectOpenHashMap<Object> parCase = new Long2ObjectOpenHashMap<>();
@@ -255,6 +272,9 @@ final class PlanTerrain {
         for (Modele.Bloc b : m.blocs) {
             this.blocs.put(m.local(lieu, b.x(), b.y(), b.z()).asLong(), b.etat().rotate(lieu.tour()));
         }
+        if (m.modele3d) {
+            this.poses.add(new Pose(m.nom, m.local(lieu, 0, 0, 0), lieu.tour()));
+        }
         if (!ou.isEmpty() && !ou.equals(BaseClan.CONTOUR)) {
             BlockPos a = m.local(lieu, 0, 0, 0), b = m.local(lieu, m.l - 1, 0, m.p - 1);
             this.emprises.put(ou, new BlockPos[] {new BlockPos(Math.min(a.getX(), b.getX()), 0, Math.min(a.getZ(), b.getZ())),
@@ -275,15 +295,11 @@ final class PlanTerrain {
         for (Modele.Porte x : m.portes) {
             BlockPos pos = local(m, lieu, x.pos());
             Direction face = lieu.tour().rotate(x.face());
-            this.portes.add(new Porte(ou, pos, face, x.largeur(), x.hauteur()));
+            this.portes.add(new Porte(ou, pos, face, x.largeur(), x.hauteur(), x.portail()));
             if (x.portail() != null) {
                 Portail po = new Portail(ou, pos, face, x.portail());
                 this.portails.add(po);
-                for (int i = 0; i < po.bloc.largeur; i++) {
-                    for (int j = 0; j < po.bloc.hauteur; j++) {
-                        this.parCase.put(GrandBloc.cellule(pos, face, i, j).asLong(), po);
-                    }
-                }
+                po.bloc.cases(pos, face, (c, s) -> this.parCase.put(c.asLong(), po));
             }
         }
         for (Modele.Fenetre x : m.fenetres) {

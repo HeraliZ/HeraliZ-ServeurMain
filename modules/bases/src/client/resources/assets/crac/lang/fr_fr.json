@@ -1059,5 +1059,7 @@
   "crac.journal.terrain.tenu.entrepot": "L'entrepôt a tenu : raid abandonné",
   "crac.journal.terrain.tenu.atelier": "L'atelier a tenu : raid abandonné",
   "crac.journal.terrain.tenu.fonderie": "La fonderie a tenu : raid abandonné",
-  "crac.terrain.ecran.secondes": "%s s"
+  "crac.terrain.ecran.secondes": "%s s",
+  "crac.terrain.cmd.vitrine": "Terrain « %s » : maison %s, clôture %s, pour regarder (aucun clan).",
+  "crac.terrain.cmd.vitrine_non": "Seulement sur un terrain libre créé avec /terrain creer."
 }

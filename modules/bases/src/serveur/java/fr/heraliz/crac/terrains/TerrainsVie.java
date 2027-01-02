@@ -49,6 +49,7 @@ public final class TerrainsVie {
             TerrainsService.verifierZones(e.getServer());
             RaidsTerrain.reprendre(e.getServer());
             Travaux.demarrer(TerrainsService.monde(e.getServer()));
+            Batiments3D.demarrer(e.getServer());
         }
         RechargementsNoyau.inscrire("terrains", s -> {
             boolean ok = lireFichiers();
@@ -56,6 +57,7 @@ public final class TerrainsVie {
             PlanTerrain.oublier();
             if (Systeme.terrains()) {
                 Travaux.demarrer(TerrainsService.monde(s.getServer()));
+                Batiments3D.demarrer(s.getServer());
             }
             s.sendSuccess(() -> net.minecraft.network.chat.Component.translatableWithFallback(ok ? "crac.terrain.recharge" : "crac.terrain.recharge_rate",
                 ok ? "Terrains de clan relus : %s terrain(s) sur la carte." : "Un fichier des terrains est illisible (voir la console) : ses valeurs d'avant sont gardées (%s terrain(s)).",

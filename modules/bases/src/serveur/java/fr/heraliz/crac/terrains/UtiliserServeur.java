@@ -158,15 +158,13 @@ public final class UtiliserServeur {
             return;   // travaux en cours
         }
         boolean ouvre = !s.getValue(PortailBlock.OUVERT);
-        for (int i = 0; i < po.bloc().largeur; i++) {
-            for (int j = 0; j < po.bloc().hauteur; j++) {
-                BlockPos q = t.monde(GrandBloc.cellule(po.pos(), po.face(), i, j));
-                BlockState c = l.getBlockState(q);
-                if (c.getBlock() == po.bloc()) {
-                    l.setBlock(q, c.setValue(PortailBlock.OUVERT, ouvre), 2 | 16);
-                }
+        po.bloc().cases(po.pos(), po.face(), (la, etat) -> {
+            BlockPos q = t.monde(la);
+            BlockState c = l.getBlockState(q);
+            if (c.getBlock() == po.bloc()) {
+                l.setBlock(q, c.setValue(PortailBlock.OUVERT, ouvre), 2 | 16);
             }
-        }
+        });
         l.playSound(null, pos, ouvre ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.8F);
     }
 
@@ -183,7 +181,7 @@ public final class UtiliserServeur {
             ferme(p, pos);
             return;
         }
-        if ( l.getBlockState(pos).getBlock() != f.bloc()) {
+        if (l.getBlockState(pos).getBlock() != f.bloc()) {
             return;
         }
         net.minecraft.core.Direction dehors = t.monde(f.face());

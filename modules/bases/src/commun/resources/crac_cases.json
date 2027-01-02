@@ -1,0 +1,20 @@
+{"sortes": [
+ {"boites": [[0, 0, 0, 5, 16, 16]], "cotes": 16, "lampe": 0, "ombre": false},
+ {"boites": [], "cotes": 0, "lampe": 0, "ombre": false},
+ {"boites": [[0, 0, 0, 16, 16, 16]], "cotes": 2, "lampe": 0, "ombre": true},
+ {"boites": [[7, 0, 7, 9, 16, 9]], "cotes": 0, "lampe": 0, "ombre": false},
+ {"boites": [[11, 0, 0, 16, 16, 16]], "cotes": 32, "lampe": 0, "ombre": false},
+ {"boites": [[0, 8, 0, 16, 16, 16]], "cotes": 2, "lampe": 0, "ombre": false},
+ {"boites": [[0, 0, 0, 16, 16, 16]], "cotes": 0, "lampe": 0, "ombre": false},
+ {"boites": [[0, 0, 0, 16, 16, 2]], "cotes": 4, "lampe": 0, "ombre": false},
+ {"boites": [[0, 0, 0, 16, 8, 16]], "cotes": 0, "lampe": 0, "ombre": false},
+ {"boites": [[0, 0, 14, 16, 16, 16]], "cotes": 8, "lampe": 0, "ombre": false},
+ {"boites": [[0, 8, 0, 16, 16, 16], [0, 0, 0, 2, 16, 16]], "cotes": 18, "lampe": 0, "ombre": false},
+ {"boites": [[0, 8, 0, 16, 16, 16]], "cotes": 2, "lampe": 14, "ombre": false},
+ {"boites": [[0, 8, 0, 16, 16, 16], [0, 0, 14, 16, 16, 16]], "cotes": 10, "lampe": 0, "ombre": false},
+ {"boites": [[0, 0, 0, 16, 16, 8], [0, 0, 8, 16, 8, 16]], "cotes": 0, "lampe": 0, "ombre": false},
+ {"boites": [[0, 8, 0, 16, 16, 16], [14, 0, 0, 16, 16, 16]], "cotes": 34, "lampe": 0, "ombre": false},
+ {"boites": [[11, 0, 0, 16, 16, 16], [2, 0, 2, 12, 8, 14]], "cotes": 32, "lampe": 0, "ombre": false},
+ {"boites": [[0, 0, 7, 16, 16, 9]], "cotes": 0, "lampe": 0, "ombre": false},
+ {"boites": [[0, 0, 2, 16, 8, 9]], "cotes": 0, "lampe": 0, "ombre": false}
+]}

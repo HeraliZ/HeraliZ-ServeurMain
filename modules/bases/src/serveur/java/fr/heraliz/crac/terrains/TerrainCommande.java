@@ -2,6 +2,7 @@ package fr.heraliz.crac.terrains;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.Collection;
@@ -25,8 +26,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code /terrain} : {@code quitter} pour le clan (rendre son terrain, base gardée) ; pour le staff {@code liste}, {@code etat},
- * {@code reparer}, {@code donner}, et {@code creer} / {@code supprimer} un terrain d'essai sans toucher au fichier de l'île. Ce qui
- * efface des blocs ou rend un terrain demande « confirmer ».
+ * {@code reparer}, {@code donner}, {@code creer} / {@code supprimer} un terrain d'essai sans toucher au fichier de l'île, et
+ * {@code vitrine} (y montrer une maison et une clôture, sans clan ni achat). Ce qui efface des blocs ou rend un terrain demande « confirmer ».
  */
 @EventBusSubscriber(modid = "crac")
 public final class TerrainCommande {
@@ -48,6 +49,10 @@ public final class TerrainCommande {
             .then(staff("creer", 4).then(nom(l -> List.of())
                 .executes(c -> dire(c, avertir("creer", "Tout ce qui se trouve à 15 blocs autour de toi, jusqu'à 24 blocs de haut, sera effacé. Pour le faire, regarde vers la future entrée : même commande, puis « confirmer ».")))
                 .then(Commands.literal("confirmer").executes(c -> dire(c, si(() -> creer(c.getSource(), StringArgumentType.getString(c, "terrain"))))))))
+            .then(staff("vitrine", 4).then(nom(l -> l)
+                .then(Commands.argument("maison", IntegerArgumentType.integer(0, 3)).then(Commands.argument("cloture", IntegerArgumentType.integer(0, 4))
+                    .executes(c -> dire(c, si(() -> vitrine(c.getSource().getServer(), StringArgumentType.getString(c, "terrain"),
+                        IntegerArgumentType.getInteger(c, "maison"), IntegerArgumentType.getInteger(c, "cloture")))))))))
             .then(staff("supprimer", 4).then(nom(l -> l)
                 .executes(c -> dire(c, avertir("supprimer", "Le terrain d'essai sera effacé ; un clan qui y est garde sa base pour son prochain terrain. Pour le faire : même commande, puis « confirmer ».")))
                 .then(Commands.literal("confirmer").executes(c -> dire(c, si(() -> supprimer(c.getSource(), StringArgumentType.getString(c, "terrain")))))))));
@@ -194,6 +199,24 @@ public final class TerrainCommande {
         Travaux.demander(s.getLevel(), t);
         d.ecrireMaintenant(s.getServer());
         return Reponse.oui("crac.terrain.cmd.cree", "Terrain « %s » créé. Sa pancarte arrive : un clan peut le prendre.", id);
+    }
+
+    /** Un terrain d'essai bâti pour être montré : la base d'un clan qui n'existe pas. 0 et 0 : de nouveau libre. */
+    static Reponse vitrine(net.minecraft.server.MinecraftServer server, String id, int maison, int cloture) {
+        TerrainsDonnees d = TerrainsDonnees.get(server);
+        Terrain t = d.essais.get(id);
+        UUID personne = UUID.nameUUIDFromBytes(("vitrine:" + id).getBytes(java.nio.charset.StandardCharsets.UTF_8)), la = d.clan(id);
+        if (t == null || la != null && !la.equals(personne)) {
+            return Reponse.non("crac.terrain.cmd.vitrine_non", "Seulement sur un terrain libre créé avec /terrain creer.");
+        }
+        BaseClan b = BaseClan.get(server, personne);
+        b.maison = maison;
+        b.contour = cloture;
+        b.ecrireMaintenant(server, personne);
+        d.donner(personne, maison + cloture == 0 ? null : id);
+        d.ecrireMaintenant(server);
+        Travaux.demander(TerrainsService.monde(server), t);
+        return Reponse.oui("crac.terrain.cmd.vitrine", "Terrain « %s » : maison %s, clôture %s, pour regarder (aucun clan).", id, maison, cloture);
     }
 
     static Reponse supprimer(CommandSourceStack s, String id) {

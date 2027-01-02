@@ -1059,5 +1059,7 @@
   "crac.journal.terrain.tenu.entrepot": "The warehouse held: raid abandoned",
   "crac.journal.terrain.tenu.atelier": "The workshop held: raid abandoned",
   "crac.journal.terrain.tenu.fonderie": "The foundry held: raid abandoned",
-  "crac.terrain.ecran.secondes": "%s s"
+  "crac.terrain.ecran.secondes": "%s s",
+  "crac.terrain.cmd.vitrine": "Plot “%s”: house %s, fence %s, display only (no clan).",
+  "crac.terrain.cmd.vitrine_non": "Only on a free plot made with /terrain creer."
 }

@@ -37,7 +37,7 @@ public class GrandBloc extends Block {
 
     /** {@code avant} et {@code arriere} : épaisseur prise dans la case, en 16es depuis le dos ; {@code haut} : case du haut. */
     public GrandBloc(Properties p, int largeur, int hauteur, double arriere, double avant, double haut) {
-        super(p.strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+        super(p.strength(-1.0F, 3600000.0F).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
         this.largeur = largeur;
         this.hauteur = hauteur;
         double h = hauteur == 1 ? haut : 16;
@@ -60,6 +60,15 @@ public class GrandBloc extends Block {
     /** La case {@code i} vers la droite (pour qui regarde la face), {@code j} vers le haut. */
     public static BlockPos cellule(BlockPos principale, Direction face, int i, int j) {
         return principale.relative(face.getCounterClockWise(), i).above(j);
+    }
+
+    /** Toutes ses cases, principale en {@code pos}, et l'état de chacune. */
+    public void cases(BlockPos pos, Direction face, java.util.function.BiConsumer<BlockPos, BlockState> c) {
+        for (int i = 0; i < this.largeur; i++) {
+            for (int j = 0; j < this.hauteur; j++) {
+                c.accept(cellule(pos, face, i, j), this.etat(face, i == 0 && j == 0));
+            }
+        }
     }
 
     @Override

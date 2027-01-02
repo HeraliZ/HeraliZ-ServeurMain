@@ -17,7 +17,11 @@ public class PortailBlock extends GrandBloc {
     public static final BooleanProperty OUVERT = BlockStateProperties.OPEN;
 
     public PortailBlock(Properties p, int largeur, int hauteur) {
-        super(p, largeur, hauteur, 5, 11, 16);
+        this(p, largeur, hauteur, 5, 11);
+    }
+
+    protected PortailBlock(Properties p, int largeur, int hauteur, double arriere, double avant) {
+        super(p, largeur, hauteur, arriere, avant, 16);
         this.registerDefaultState(this.defaultBlockState().setValue(OUVERT, false));
     }
 
