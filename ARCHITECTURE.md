@@ -605,6 +605,10 @@ Rien de tout cela n'a été testé en jeu.
 en changer) :
 - Terrains de 31 × 31 blocs à places fixes (`serveur/config/crac/terrains.json`, écrit par l'île) ; trois maisons, quatre clôtures, deux bâtiments à côté ; prix uniques et défenses dans
   `serveur/config/crac/terrains_prix.json` ; `/recharger terrains` relit les deux.
+- Places sur la carte (02/01) : 66 terrains `t01` à `t66` (23 près d'une ville, 23 en campagne avec un chemin, 20 reculés ; aucun dans la neige : toute l'île arctique est interdite à la
+  construction), liste `outils/ile/donnees/terrains.json`, aplanis par `outils/ile/villes/zx_terrains.py` (carré de 37 × 37 d'un seul niveau, clairière, six piquets, chemin de terre),
+  contrôlés dans les blocs par `outils/ile/revue/c8_terrains.py` ; `jeu.py` écarte extractions et zones d'arrivée de 60 blocs. Détail : `outils/ile/LISEZMOI.md`, « Terrains de clan » ;
+  images `maquettes/bases_1jan/terrains/`, script du vrai jeu `ci_terrains.json` (jamais joué).
 - Le monde se déduit de la sauvegarde (`BaseClan`, `crac_terrains.dat`) : `Travaux` compare et corrige les blocs petit à petit, un arrêt en pleine pose se termine seul. Le contenu des meubles vit dans la
   sauvegarde, jamais dans un bloc.
 - Dessins des bâtiments : `data/crac/terrains/*.json`, écrits par `maquettes/bases_1jan` (`modeles_en_jeu.py` et `images_ecrans.py` de `modules/bases/outils/terrains/` à relancer après une retouche).

@@ -14,7 +14,7 @@ from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
 SUITE = ["lecteur.py cache", "modeles.py", "passe.py", "passe2.py", "c1_portes.py", "c2_acces.py", "c3_meubles.py", "c4_echelle.py", "c5_clotures.py", "c6_dehors.py",
-         "c7_terrain.py", "c7b_chutes.py", "rapport.py"]
+         "c7_terrain.py", "c7b_chutes.py", "rapport.py", "c8_terrains.py"]      # c8 en dernier : le rapport est écrit, puis les terrains de clan rendent leur verdict (code 1 au moindre problème)
 
 if __name__ == "__main__":
     carte = Path(os.environ.get("HZ_CARTE", ICI.parent / "sorties" / "monde"))

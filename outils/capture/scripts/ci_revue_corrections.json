@@ -207,6 +207,126 @@
    "capture": "corr_7_lampadaire_clairval"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j 119.5 150 423.5 90 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 119.5 0 423.5 positioned over motion_blocking_no_leaves run tp @j ~ ~2.0 ~ 90 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "corr_13_seuil_clairval"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 318.5 150 925.5 300 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 318.5 0 925.5 positioned over motion_blocking_no_leaves run tp @j ~ ~3.2 ~ 300 10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    300,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "corr_13_epaves_casse_ouest"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -470.5 150 1500.5 90 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -470.5 0 1500.5 positioned over motion_blocking_no_leaves run tp @j ~ ~2.5 ~ 90 10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "corr_13_epaves_bellerive"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1236.5 150 1210.5 90 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1236.5 0 1210.5 positioned over motion_blocking_no_leaves run tp @j ~ ~2.0 ~ 90 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "corr_13_breche_radio"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1622.5 150 -1045.5 90 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1622.5 0 -1045.5 positioned over motion_blocking_no_leaves run tp @j ~ ~3.0 ~ 90 6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "corr_13_cour_prison"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j -1515.5 150 569.5 215 -8"
   },
   {
@@ -469,6 +589,102 @@
   },
   {
    "capture": "corr_12_camping_epicerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -657.5 150 933.0 0 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -657.5 78.00 933.0 0 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "corr_13_lits_dortoir"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1462.0 150 429.5 270 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1462.0 80.00 429.5 270 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "corr_13_lits_fort"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1051.5 150 99.0 0 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1051.5 96.00 99.0 0 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "corr_13_meubles_mine"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1370.0 150 -39.5 270 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1370.0 79.00 -39.5 270 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "corr_13_station_service"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 172.5 150 307.5 90 -4"

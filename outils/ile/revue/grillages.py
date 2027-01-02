@@ -13,6 +13,7 @@ ICI = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ICI), str(ICI / "villes"), str(ICI / "terrain")]
 import assembler as AS  # noqa: E402
 import blocs as B  # noqa: E402
+import enceinte as ENC  # noqa: E402
 
 LIEUX = ("aerodrome", "silo", "base_sentinelle", "gaz", "radio", "carriere", "ferme_vent", "industrie_lieux", "bunkers", "prison", "arctique", "casse", "barrage", "petits_lieux", "routes_postes")
 NOMS = ("heraliz_decors:grillage", "heraliz_decors:grillage_haut")
@@ -21,6 +22,7 @@ NOMS = ("heraliz_decors:grillage", "heraliz_decors:grillage_haut")
 def mesurer(P, x0, z0, x1, z1):
     """[(x, y bas, z, blocs, hauteur)] des colonnes de grillage à ciel ouvert du rectangle."""
     A, _ = AS.zone(P, x0 - 1, z0 - 1, x1 - x0 + 3, z1 - z0 + 3)
+    ENC.rehausser(A)                                                   # le dernier filet de l'écriture des régions (enceinte.rehausser), pour mesurer ce qui est écrit
     n = len(B.NOMS)
     g, tete, dur, frac = np.zeros(n, bool), np.zeros(n, bool), np.zeros(n, bool), np.ones(n)
     for i in np.unique(A):

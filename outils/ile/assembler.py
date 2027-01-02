@@ -149,6 +149,7 @@ def volume(nom, graine, quarts, opts=None):
         if not nom.startswith("ancien_"):                                # bâtiments fabriqués : rien contre une porte, meubles dos au mur (29/12, regles.py)
             regles.degager(v)
             regles.adosser(v)
+        regles.finir(v)                                                  # tout bâtiment : lits contre un mur, meubles emmurés, conteneurs entiers (29/12 au soir)
         butin_pieces.completer(v, k[:2] + k[3:])                         # une pièce meublée sans rien à fouiller : un de ses meubles s'ouvre
         enceinte.volume(v, R.TOUS[nom]["genre"])                         # grillage d'enceinte : trois blocs au moins (29/12)
         regles.soutenir(v.a, v.cave + 1)                                 # jamais de gravier ni de sable au-dessus du vide : une dalle dessous (29/12)
@@ -316,9 +317,33 @@ def preparer():
     d = {"poses": poses, "extra": extra, "couronnes": cour, "greffes": greffes, "montee": montee}
     if len(extra):
         petites += [tuple(int(k) for k in q[:3]) for q in extra[epaves.tables()[0][extra[:, 3]]]]
-    d["epaves"], bilan = epaves.remplacer(dict(d, T=T), zone, petites)   # plus aucune épave d'une case : la voiture accidentée pleine taille si elle a sa place, sinon rien
-    print("épaves : %d petites, %d remplacées par une épave pleine taille (%d tournées, %d descendues), %d retirées faute de place%s" % (
-        bilan["petites"], bilan["remplacees"], bilan["tournees"], bilan["descendues"], len(bilan["retirees"]), "".join(" (%d, %d, %d)" % q for q in bilan["retirees"][:40])), flush=True)
+    hameaux = {h["id"] for h in PLAN.HAMEAUX}
+    fourrieres = [p for p in poses if "fourriere" in p["nom"] or "parking" in p["nom"]]
+    rateliers = [p for p in poses if p["nom"] in ("casse_ratelier", "casse_presse")]
+
+    def lieu_epave(x, z):                                             # où l'on est, pour le choix du véhicule (epaves.py)
+        q = zone_de(x, z)
+        if q == "casse":                                              # sur un râtelier ou dans la presse : jamais une voiture à fouiller (on n'y monte pas)
+            return "ratelier" if any(p["x"] <= x < p["x"] + p["l"] and p["z"] <= z < p["z"] + p["p"] for p in rateliers) else "casse"
+        if any(p["x"] <= x < p["x"] + p["l"] and p["z"] <= z < p["z"] + p["p"] for p in fourrieres):
+            return "parking"
+        return "campagne" if not q or q in hameaux else "ville"
+    d["epaves"], bilan = epaves.remplacer(dict(d, T=T), zone, petites, lieu_epave)   # plus aucune épave d'une case : un véhicule pleine taille s'il a sa place, sinon rien
+    print("épaves : %d petites, %d remplacées par un véhicule pleine taille (%s ; %d tournées, %d descendues), %d retirées faute de place%s" % (
+        bilan["petites"], bilan["remplacees"], ", ".join("%s %d" % q for q in sorted(bilan["familles"].items(), key=lambda q: -q[1])), bilan["tournees"], bilan["descendues"],
+        len(bilan["retirees"]), "".join(" (%d, %d, %d)" % q for q in bilan["retirees"][:40])), flush=True)
+    if bilan["fouilles"]:                                             # voitures à fouiller des casses et fourrières : du butin de rue, compté par jeu.py
+        par = {}
+        for x, y, z, n in bilan["fouilles"]:
+            par.setdefault(zone_de(x, z) or "campagne", []).append([int(x), int(y), int(z), n])
+        for q, l in sorted(par.items()):
+            pj.append({"nom": "amenagement_epaves_" + q, "x": 0, "y": 0, "z": 0, "quarts": 0, "zone": q, "ville": q, "genre": "petit", "taille": [0, 0, 0, 0], "loot": l, "notes": {}})
+        (SORTIES / "poses.json").write_text(json.dumps(pj, ensure_ascii=False))
+        print("épaves : %d voitures à fouiller ajoutées (%s)" % (len(bilan["fouilles"]), ", ".join("%s %d" % (q, len(l)) for q, l in sorted(par.items()))), flush=True)
+    marches = regles.seuils(dict(d, T=T), zone)              # marche d'accès là où la rue passe plus haut que le seuil d'un ancien bâtiment
+    if len(marches):
+        d["epaves"] = np.concatenate([d["epaves"], marches])          # même calque « posé en tout dernier » que les épaves
+        print("seuils : %d retouches devant les portes des anciens bâtiments" % len(marches), flush=True)
     d["noms"] = list(B.NOMS)
     if LEGER:                                                         # essai d'une ville : seulement les cases changées du terrain (3 Mo au lieu de 170)
         base = lire_terrain()
@@ -622,9 +647,15 @@ def ecrire(P, rx, rz):
     A, be = zone(P, rx * 512 - 1, rz * 512 - 1, 514, 514, anciens=anc)
     B.raccorder(A, rx * 512 - 1, rz * 512 - 1)
     regles.soutenir(A, 1)                                            # gravier ou sable au-dessus du vide (terrain, aménagements) : une dalle dessous
+    ng = enceinte.rehausser(A)                                       # enceinte au bord d'un talus posé après elle : trois blocs depuis le côté haut
+    if ng:
+        print("r.%d.%d : %d colonne(s) d'enceinte montée(s) à trois blocs" % (rx, rz, ng), flush=True)
+    nv = regles.au_sol(A)                                            # un véhicule de décor qui ne repose sur rien descend jusqu'au sol (29/12 au soir)
+    if nv:
+        print("r.%d.%d : %d véhicule(s) de décor descendu(s) jusqu'au sol" % (rx, rz, nv), flush=True)
     nl, npan = regles.dehors(A)                                      # lampadaire coupé, panneau au milieu de la chaussée : retirés
     if nl or npan:
-        print("r.%d.%d : %d lampadaire(s) incomplet(s) et %d panneau(x) dans la chaussée retirés" % (rx, rz, nl, npan), flush=True)
+        print("r.%d.%d : %d objet(s) de rue coupé(s) ou sans appui (lampadaire, transat, panneau, banc, tag sans vue) et %d panneau(x) dans la chaussée retirés" % (rx, rz, nl, npan), flush=True)
     n = epaves.garde(A)
     if n:
         print("ÉPAVES D'UNE CASE r.%d.%d : %d retirées à l'écriture (le plan aurait dû les remplacer)" % (rx, rz, n), flush=True)

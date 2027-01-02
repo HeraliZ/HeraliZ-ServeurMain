@@ -208,6 +208,8 @@ def derrick(v):
         if v.libre(CX + h, q, CZ + 2):
             v.pose(CX + h, q, CZ + 2, SOMBRE)
         v.pose(CX + h - 1, q, CZ + 2, "d:echelle_jaune[facing=west]")
+    for q in (y + 2, y + 3):                                                # le treillis du derrick, qui se resserre, passait juste au-dessus du haut de l'échelle :
+        v.pose(CX + h - 1, q, CZ + 2, "air")                               # on ne prenait jamais pied sur la passerelle (caisse d'optiques hors de portée, revue du 29/12)
 
 
 def fut(v, x, z, y0, y1, porte):

@@ -264,4 +264,12 @@ def poser(A, x0, z0, montee):
         if j is None:
             nom, _, etat = B.NOMS[i].partition("[")
             j = _NEUFS[i, neuf] = B.ID("heraliz_loot:" + neuf + ("[" + etat if etat else "")) if nom == "heraliz_loot:" + vieux else i
+        if j != i:                                                    # le meuble monté de niveau est parfois plus grand (bibliothèque d'une case -> deux) : ses cases
+            from volume import CONT, cellule                        # invisibles en plus sont posées là où la place est libre (29/12 au soir)
+            face = B.decouper(B.NOMS[i])[1].get("facing", "south")
+            avant = {tuple(k) for k in CONT.get(vieux, {}).get("cellules", [[0, 0, 0]])}
+            for d in (cellule(k, face) for k in CONT.get(neuf, {}).get("cellules", [[0, 0, 0]]) if tuple(k) not in avant):
+                c = (y + 64 + d[1], z - z0 + d[2], x - x0 + d[0])
+                if abs(d[0]) <= 3 and abs(d[2]) <= 3 and 0 <= d[1] <= 3 and 0 <= c[1] < D and 0 <= c[2] < L and c[0] < A.shape[0] and A[c] <= 1:
+                    A[c] = B.ID("l:partie[dx=%d,dy=%d,dz=%d]" % (d[0] + 3, d[1], d[2] + 3))
         A[y + 64, z - z0, x - x0] = j

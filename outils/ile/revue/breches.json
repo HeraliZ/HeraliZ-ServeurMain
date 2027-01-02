@@ -1,0 +1,131 @@
+{
+ "note": "Brèches et entrées sans vantail écrites exprès dans les programmes des lieux, relues une à une le 29/12. Le juge (c5_clotures.py) classe « brèche voulue » un trou de grillage à moins de rayon + 4 blocs d'une de ces lignes ; tout autre trou d'une enceinte reste grave. À tenir à jour quand un `trous=` change.",
+ "breches": [
+  [
+   "silo",
+   -1484,
+   -885,
+   4,
+   "villes/silo.py : L.cloture(trous=…), la brèche de l'ouest"
+  ],
+  [
+   "industrie_lieux",
+   -450,
+   877,
+   3,
+   "villes/industrie_lieux.py : d.cloture(trous=…), conserverie"
+  ],
+  [
+   "industrie_lieux",
+   -484,
+   850,
+   3,
+   "villes/industrie_lieux.py : d.cloture(trous=…), conserverie"
+  ],
+  [
+   "industrie_lieux",
+   -207,
+   264,
+   3,
+   "batiments/industrie_hauteurs.py, relais_radio : l'entrée de la cour (z == 24, x de 12 à 15), sans vantail"
+  ],
+  [
+   "aerodrome",
+   163,
+   -846,
+   4,
+   "villes/aerodrome.py : P.cloture(trous=((62, 66), …)), clôture nord"
+  ],
+  [
+   "gaz",
+   446,
+   1214,
+   3,
+   "villes/gaz.py : d.cloture(trous=…)"
+  ],
+  [
+   "gaz",
+   530,
+   1450,
+   3,
+   "villes/gaz.py : d.cloture(trous=…)"
+  ],
+  [
+   "gaz",
+   620,
+   1372,
+   4,
+   "villes/gaz.py : d.cloture(trous=…)"
+  ],
+  [
+   "carriere",
+   562,
+   530,
+   4,
+   "villes/carriere.py : d.cloture(trous=…)"
+  ],
+  [
+   "carriere",
+   650,
+   489,
+   3,
+   "villes/carriere.py : d.cloture(trous=…)"
+  ],
+  [
+   "radio",
+   1229,
+   1210,
+   3,
+   "villes/radio.py : d.cloture(trous=…), enceinte de la centrale"
+  ],
+  [
+   "radio",
+   1462,
+   1180,
+   3,
+   "villes/radio.py : d.cloture(trous=…), enceinte de la centrale"
+  ],
+  [
+   "radio",
+   1420,
+   1323,
+   4,
+   "villes/radio.py : d.cloture(trous=…), enceinte de la centrale"
+  ],
+  [
+   "radio",
+   1272,
+   1284,
+   9,
+   "villes/radio.py : d.cloture(trous=…), enceinte de la centrale"
+  ],
+  [
+   "radio",
+   1370,
+   1313,
+   2,
+   "villes/radio.py : d.cloture(trous=…), enceinte de la centrale"
+  ],
+  [
+   "prison",
+   1612,
+   -1066,
+   2,
+   "batiments/prison_exterieur.py, prison_cour : portillon de l'ouest (0, 26 à 28)"
+  ],
+  [
+   "prison",
+   1612,
+   -1054,
+   4,
+   "batiments/prison_exterieur.py, prison_cour : le pan de grillage couché par la foule (0, 37 à 42)"
+  ],
+  [
+   "prison",
+   1676,
+   -1145,
+   5,
+   "batiments/prison_*.py, prison_mur_breche : la brèche du mur d'enceinte"
+  ]
+ ]
+}
