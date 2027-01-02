@@ -118,6 +118,61 @@ public final class TerrainsProtectionGameTests {
         }).thenSucceed();
     }
 
+    /** Bâtiment en modèle 3D coupé en cases, tourné deux fois : collision, lumière et fenêtre suivent ; la fenêtre au clan, de l'intérieur. */
+    @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
+    public static void batimentEnMorceauxEtFenetre(GameTestHelper h) {
+        Essai e = new Essai(h, 100_000, Direction.EAST);
+        e.installe();
+        e.achete(Article.ENTREPOT, "droite");
+        ServerPlayer dehors = e.joueur(null);
+        h.startSequence().thenWaitUntil(() -> e.commeLaSauvegarde(e.t(0))).thenExecute(() -> {
+            // dessin (x, y, z) -> côté droit, tourné de 180° : (22 + 7 - x, y, 20 + 7 - z)
+            BlockState plein = e.bloc(e.t(0), 29, 1, 27), moitie = e.bloc(e.t(0), 27, 3, 27), lampe = e.bloc(e.t(0), 26, 3, 24);
+            vrai(plein.getBlock() instanceof MorceauBlock && plein.isCollisionShapeFullBlock(e.level, e.t(0).monde(29, 1, 27)), "mur : " + plein);
+            egal(plein.getLightBlock(e.level, e.t(0).monde(29, 1, 27)), 15, "mur opaque");
+            egal(lampe.getLightEmission(), 12, "lampe");
+            // la moitié pleine, au nord du dessin, est au sud du terrain (demi-tour), donc au sud-est du monde selon le sens
+            var b = moitie.getCollisionShape(e.level, e.t(0).monde(27, 3, 27)).bounds();
+            Direction cote = e.t(0).monde(Direction.SOUTH);
+            egal(Direction.getNearest(b.getCenter().x - 0.5, 0, b.getCenter().z - 0.5), cote, "côté du demi-mur");
+            BlockPos f = new BlockPos(28, 2, 20);   // face au nord du terrain
+            vrai(e.bloc(e.t(0), f.getX(), 2, 20).getBlock() instanceof FenetreBlock && e.bloc(e.t(0), 27, 2, 20).getBlock() instanceof FenetreBlock, "pas de fenêtre");
+            Object[] rien = {FenetreBlock.Etat.FERMEE, FenetreBlock.Etat.STORE_LEVE, FenetreBlock.Etat.OUVERTE};
+            clic(e, e.chef, f, Direction.NORTH);
+            clic(e, dehors, f, Direction.SOUTH);
+            egal(etat(e, f), rien[0], "fenêtre ouverte du dehors ou par un autre");
+            vrai(!passe(e, f, e.chef), "on passe par une fenêtre fermée");
+            clic(e, e.chef, f, Direction.SOUTH);
+            egal(etat(e, f), rien[1], "store");
+            vrai(!passe(e, f, null), "les balles passent le battant fermé");
+            clic(e, e.chef, f, Direction.SOUTH);
+            egal(etat(e, f), rien[2], "battant");
+            egal(etat(e, f.west()), rien[2], "l'autre moitié du battant");
+            vrai(passe(e, f, null) && !passe(e, f, e.chef), "battant ouvert : les balles passent, pas les joueurs");
+            e.commeLaSauvegarde(e.t(0));
+            egal(BaseClan.load(e.base().save(new net.minecraft.nbt.CompoundTag())).fenetres, e.base().fenetres, "fenêtres relues");
+            e.chef.setShiftKeyDown(true);
+            clic(e, e.chef, f, Direction.SOUTH);
+            e.chef.setShiftKeyDown(false);
+            egal(etat(e, f), rien[1], "battant refermé");
+            e.base().forces.add("droite");
+            Travaux.demander(e.level, e.t(0));
+        }).thenWaitUntil(() -> {
+            e.commeLaSauvegarde(e.t(0));
+            BlockPos f = new BlockPos(28, 2, 20);
+            vrai(etat(e, f) == FenetreBlock.Etat.FORCEE && passe(e, f, e.chef), "bâtiment forcé : la fenêtre ne laisse pas passer");
+        }).thenSucceed();
+    }
+
+    private static FenetreBlock.Etat etat(Essai e, BlockPos f) {
+        return e.bloc(e.t(0), f.getX(), f.getY(), f.getZ()).getValue(FenetreBlock.ETAT);
+    }
+
+    private static boolean passe(Essai e, BlockPos f, ServerPlayer p) {
+        BlockPos pos = e.t(0).monde(f);
+        return e.level.getBlockState(pos).getCollisionShape(e.level, pos, p == null ? CollisionContext.empty() : CollisionContext.of(p)).isEmpty();
+    }
+
     /** La limite au-dessus du contour arrête qui vient du dehors, pas qui sort. */
     @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
     public static void limite(GameTestHelper h) {
@@ -157,7 +212,6 @@ public final class TerrainsProtectionGameTests {
     public static void meubleAPages(GameTestHelper h) {
         Essai e = new Essai(h, 1_000_000, Direction.SOUTH);
         e.installe();
-        e.achete(Article.TITRE_2, "");
         e.achete(Article.RANGEMENT_MOYEN, "maison:r1");
         e.achete(Article.ETAGERE_PETITE, "maison:e1");
         ServerPlayer membre = e.joueur(e.clan, ClanAccess.Action.CHESTS);
@@ -192,7 +246,7 @@ public final class TerrainsProtectionGameTests {
             vrai(e.base().meubles.get("maison:e1").cases[0].is(Items.IRON_CHESTPLATE), "armure pas rangée");
             egal(e.base().meubles.get("maison:e1").occupees(), 1, "objets sur l'étagère");
             // meuble repris pendant qu'il est ouvert : impossible tant qu'il est plein, et l'écran se ferme
-            e.non(TerrainsService.reprendre(e.chef, "maison:e1"));
+            e.non(TerrainsService.retirer(e.chef, "maison:e1"));
             vrai(!(e.chef.containerMenu instanceof MeubleMenu), "écran resté ouvert");
         }).thenSucceed();
     }
@@ -225,7 +279,7 @@ public final class TerrainsProtectionGameTests {
     @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
     public static void demandesDesEcrans(GameTestHelper h) {
         Essai e = new Essai(h, 20_000, Direction.SOUTH);
-        C2STerrain prendre = new C2STerrain(C2STerrain.Action.PRENDRE, e.t(0).id(), null, "", 0, "");
+        C2STerrain prendre = new C2STerrain(C2STerrain.Action.PRENDRE, e.t(0).id(), null, "", 0);
         e.chef.teleportTo(0, 100, 0);
         vrai(EcransTerrain.recu(e.chef, prendre) == null, "terrain pris de loin");
         BlockPos c = e.t(0).monde(15, 1, 28);
@@ -234,25 +288,24 @@ public final class TerrainsProtectionGameTests {
         dehors.teleportTo(c.getX(), c.getY(), c.getZ());
         e.non(EcransTerrain.recu(dehors, prendre));
         e.ok(EcransTerrain.recu(e.chef, prendre));
-        e.ok(EcransTerrain.recu(e.chef, new C2STerrain(C2STerrain.Action.DEBLOQUER, e.t(0).id(), Article.TROUSSE, "", 0, "")));
-        C2STerrain trousse = new C2STerrain(C2STerrain.Action.MEUBLER, e.t(0).id(), Article.TROUSSE, "maison:s1", 0, "");
+        C2STerrain trousse = new C2STerrain(C2STerrain.Action.MEUBLER, e.t(0).id(), Article.TROUSSE, "maison:s1", 0);
         vrai(EcransTerrain.recu(dehors, trousse) == null, "étranger écouté");
-        vrai(EcransTerrain.recu(e.chef, new C2STerrain(C2STerrain.Action.MEUBLER, e.t(0).id(), null, "maison:s1", 0, "")) == null, "demande sans article");
+        vrai(EcransTerrain.recu(e.chef, new C2STerrain(C2STerrain.Action.MEUBLER, e.t(0).id(), null, "maison:s1", 0)) == null, "demande sans article");
         vrai(!TerrainsAcces.trousse(e.server, ClaimsTerrains.claim(e.level, e.t(0))), "trousse déjà là");
         e.ok(EcransTerrain.recu(e.chef, trousse));
         vrai(TerrainsAcces.trousse(e.server, ClaimsTerrains.claim(e.level, e.t(0))), "pas de réapparition à la base");
         e.base().boitier("maison").cases[0] = -3;
-        VueTerrain v = EcransTerrain.vue(e.chef, e.t(0), VueTerrain.Page.BOITIER, "maison");
+        VueTerrain v = EcransTerrain.vue(e.chef, e.t(0), VueTerrain.Page.MEUBLE, "maison:s1");
         FriendlyByteBuf b = new FriendlyByteBuf(Unpooled.buffer());
         VueTerrain.encode(v, b);
         int taille = b.readableBytes();
         VueTerrain lu = VueTerrain.decode(b);
         egal(b.readableBytes(), 0, "octets restants");
         vrai(taille < 4096, "paquet trop gros : " + taille);
-        egal(lu.places, v.places, "places");
+        egal(lu.place, new VueTerrain.Place("maison:s1", TypePlace.TROUSSE, Article.TROUSSE, 0), "place visée");
+        egal(lu.maisons[1], v.maisons[1], "maison 2");
         egal(lu.boitiers.get(0).cases()[0], (byte) -3, "fusible grillé");
-        egal(lu.prix(Article.FUSIBLE_RARE).achat(), -1L, "prix du fusible rare");
-        egal(lu.debloques, v.debloques, "déblocages");
+        egal(lu.prix(Article.FUSIBLE_RARE).montant(), -1L, "prix du fusible rare");
         h.succeed();
     }
 }

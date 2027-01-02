@@ -7,6 +7,8 @@ import fr.heraliz.crac.claim.Claim;
 import fr.heraliz.crac.heraliz.ClanAccess;
 import fr.heraliz.crac.heraliz.CoeursClans;
 import fr.heraliz.crac.registry.ModBlocks;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.AfterBatch;
@@ -66,8 +68,7 @@ public final class TerrainsGameTests {
         Essai.CLANS.banque.put(e.clan, 10_000L);
         e.installe();
         egal(e.solde(), 2_500L, "banque");
-        egal(e.base().titre, 1, "titre");
-        egal(e.base().maison, 1, "maison");
+                egal(e.base().maison, 1, "maison");
         Claim c = ClaimsTerrains.claim(e.level, e.t(0));
         vrai(c != null && c.estTerrain() && c.home() != null, "zone du clan absente");
         e.non(TerrainsService.prendre(e.chef, e.t(0).id()));
@@ -78,7 +79,7 @@ public final class TerrainsGameTests {
         });
     }
 
-    /** Droits : sans le droit de gérer, rien ne s'achète ; un étranger ne fait rien ; le titre se respecte. */
+    /** Droits : sans le droit de gérer, rien ne s'achète ; un étranger ne fait rien ; la maison qu'il faut se respecte. */
     @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
     public static void droits(GameTestHelper h) {
         Essai e = new Essai(h, 1_000_000, Direction.SOUTH);
@@ -87,19 +88,27 @@ public final class TerrainsGameTests {
         e.non(TerrainsService.prendre(dehors, e.t(0).id()));
         e.installe();
         long avant = e.solde();
-        e.non(TerrainsService.debloquer(membre, Article.RANGEMENT_PETIT));
-        e.non(TerrainsService.acheter(dehors, Article.TITRE_2, ""));
-        e.non(TerrainsService.acheter(e.chef, Article.MAISON_2, ""));           // titre 2 d'abord
-        e.non(TerrainsService.debloquer(e.chef, Article.CONTOUR_TOLE));         // titre 2
-        e.non(TerrainsService.meubler(e.chef, Article.RANGEMENT_PETIT, "maison:r1"));   // pas débloqué
-        e.ok(TerrainsService.debloquer(e.chef, Article.RANGEMENT_PETIT));
-        e.non(TerrainsService.meubler(membre, Article.RANGEMENT_PETIT, "maison:r1"));
-        e.non(TerrainsService.meubler(e.chef, Article.RANGEMENT_PETIT, "maison:e1"));   // mauvaise place
-        e.non(TerrainsService.meubler(e.chef, Article.RANGEMENT_PETIT, "maison:zz"));
-        egal(e.solde(), avant - 750, "banque");
+        e.non(TerrainsService.acheter(membre, Article.MAISON_2, ""));
+        e.non(TerrainsService.acheter(dehors, Article.MAISON_2, ""));
+        e.non(TerrainsService.acheter(e.chef, Article.MAISON_3, ""));           // maison 2 d'abord
+        e.non(TerrainsService.acheter(e.chef, Article.CONTOUR_TOLE, ""));       // maison 2
+        e.non(TerrainsService.meubler(membre, Article.RANGEMENT_GRAND, "maison:r1"));
+        e.non(TerrainsService.meubler(e.chef, Article.RANGEMENT_GRAND, "maison:e1"));   // mauvaise place
+        e.non(TerrainsService.meubler(e.chef, Article.RANGEMENT_GRAND, "maison:zz"));
+        egal(e.solde(), avant, "banque");
         e.ok(TerrainsService.meubler(e.chef, Article.RANGEMENT_PETIT, "maison:r1"));
         e.non(TerrainsService.meubler(e.chef, Article.RANGEMENT_PETIT, "maison:r1"));   // déjà prise
-        egal(e.solde(), avant - 950, "banque");
+        egal(e.solde(), avant - 300, "banque");
+        // toutes les tailles dès la maison 1 ; un plus grand se paie plein prix
+        e.ok(TerrainsService.meubler(e.chef, Article.RANGEMENT_GRAND, "maison:r1"));
+        egal(e.solde(), avant - 3_100, "banque après l'agrandissement");
+        e.non(TerrainsService.meubler(e.chef, Article.RANGEMENT_MOYEN, "maison:r1"));   // plus petit
+        // une alarme par bâtiment, trois niveaux
+        e.non(TerrainsService.acheter(e.chef, Article.ALARME_1, "contour"));            // pas de boîtier là
+        e.ok(TerrainsService.acheter(e.chef, Article.ALARME_2, "maison"));
+        e.non(TerrainsService.acheter(e.chef, Article.ALARME_1, "maison"));
+        egal(e.solde(), avant - 7_350, "banque après l'alarme");
+        egal(BaseClan.load(e.base().save(new CompoundTag())).alarmes, java.util.Map.of("maison", 2), "alarmes relues");
         Meuble m = e.base().meubles.get("maison:r1");
         vrai(new Stockages.Ouvert(e.server, e.clan, e.base(), "maison:r1", m, membre.blockPosition()).stillValid(membre), "le membre ne peut pas ouvrir");
         vrai(!new Stockages.Ouvert(e.server, e.clan, e.base(), "maison:r1", m, dehors.blockPosition()).stillValid(dehors), "un étranger peut ouvrir");
@@ -127,7 +136,6 @@ public final class TerrainsGameTests {
         vrai(e.chef.containerMenu instanceof MeubleMenu, "écran pas ouvert");
         e.chef.containerMenu.clicked(0, 0, net.minecraft.world.inventory.ClickType.PICKUP, e.chef);
         egal(e.chef.containerMenu.getCarried().getCount(), 7, "objets au curseur");
-        e.achete(Article.TITRE_2, "");
         e.achete(Article.MAISON_2, "");
         vrai(!(e.chef.containerMenu instanceof MeubleMenu), "écran resté ouvert");
         egal(e.partout(Items.DIAMOND), 76, "diamants");
@@ -139,8 +147,7 @@ public final class TerrainsGameTests {
         e.achete(Article.RANGEMENT_MOYEN, "maison:r1");
         egal(r1.cases.length, 108, "cases");
         egal(e.partout(Items.DIAMOND), 76, "diamants après agrandissement");
-        e.non(TerrainsService.reprendre(e.chef, "maison:r1"));
-        e.non(TerrainsService.vendre(e.chef, 0, Article.RANGEMENT_MOYEN, "maison:r1"));
+        e.non(TerrainsService.retirer(e.chef, "maison:r1"));   // plein
         // relu du disque : pareil
         BaseClan lu = BaseClan.load(e.base().save(new CompoundTag()));
         egal(lu.meubles.get("maison:r1").cases[53].getCount(), 64, "relu");
@@ -152,22 +159,27 @@ public final class TerrainsGameTests {
         });
     }
 
-    /** Reprendre, reposer, revendre un meuble vide ; l'argent rendu est celui d'une seule revente. */
+    /** Retirer un meuble vide : 40 % une seule fois ; un meuble resté sans place revient dès qu'une place se libère. */
     @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
-    public static void reserveEtRevente(GameTestHelper h) {
-        Essai e = new Essai(h, 20_000, Direction.SOUTH);
+    public static void retirerUnMeuble(GameTestHelper h) {
+        Essai e = new Essai(h, 200_000, Direction.SOUTH);
+        ServerPlayer membre = e.joueur(e.clan, ClanAccess.Action.BUILD);
         e.installe();
-        e.achete(Article.RANGEMENT_PETIT, "maison:r1");
+        e.achete(Article.RANGEMENT_MOYEN, "maison:r1");
         long avant = e.solde();
-        e.ok(TerrainsService.reprendre(e.chef, "maison:r1"));
-        e.non(TerrainsService.reprendre(e.chef, "maison:r1"));
-        e.non(TerrainsService.reposer(e.chef, 0, Article.ETABLI, "maison:t1"));
-        e.ok(TerrainsService.reposer(e.chef, 0, Article.RANGEMENT_PETIT, "maison:r2"));
-        e.non(TerrainsService.reposer(e.chef, 0, Article.RANGEMENT_PETIT, "maison:r1"));
-        egal(e.solde(), avant, "banque");
-        e.ok(TerrainsService.vendre(e.chef, 0, Article.RANGEMENT_PETIT, "maison:r2"));
-        e.non(TerrainsService.vendre(e.chef, 0, Article.RANGEMENT_PETIT, "maison:r2"));
-        egal(e.solde(), avant + 80, "banque après la revente");
+        e.non(TerrainsService.retirer(membre, "maison:r1"));
+        e.ok(TerrainsService.retirer(e.chef, "maison:r1"));
+        e.non(TerrainsService.retirer(e.chef, "maison:r1"));
+        egal(e.solde(), avant + 720, "banque après la revente");
+        Meuble perdu = new Meuble(Article.ETAGERE_PETITE);
+        perdu.cases[0] = new ItemStack(Items.NETHERITE_SWORD);
+        e.base().reserve.add(perdu);
+        egal(PlacesLibres.libres(e.server, e.t(0)).size(), 5, "places libres montrées");
+        PlanTerrain.Place pl = PlanTerrain.get(e.server, e.base()).places.get("maison:e1");
+        vrai(!TerrainsService.reposer(e.server, e.clan, e.t(0), PlanTerrain.get(e.server, e.base()).places.get("maison:r1")), "meuble posé à une mauvaise place");
+        vrai(TerrainsService.reposer(e.server, e.clan, e.t(0), pl), "meuble sans place pas reposé");
+        vrai(e.base().meubles.get("maison:e1") == perdu && e.base().reserve.isEmpty(), "meuble perdu");
+        egal(PlacesLibres.libres(e.server, e.t(0)).size(), 4, "places libres montrées");
         h.succeed();
     }
 
@@ -248,7 +260,6 @@ public final class TerrainsGameTests {
         h.runAfterDelay(150, () -> {
             e.commeLaSauvegarde(e.t(0));
             Travaux.arretApres = 60;
-            e.achete(Article.TITRE_2, "");
             e.achete(Article.MAISON_2, "");
         });
         h.runAfterDelay(180, () -> {
@@ -281,7 +292,7 @@ public final class TerrainsGameTests {
         });
     }
 
-    /** Fusibles : posés et retirés sans copie, n'importe lequel dans n'importe quel boîtier, sans titre ni déblocage. */
+    /** Fusibles : posés et retirés sans copie, n'importe lequel dans n'importe quel boîtier, dès la maison 1. */
     @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
     public static void fusiblesSansCopie(GameTestHelper h) {
         Essai e = new Essai(h, 20_000, Direction.SOUTH);
@@ -309,17 +320,22 @@ public final class TerrainsGameTests {
         }
         e.non(TerrainsService.retirerFusible(e.chef, "maison", 0));
         egal(e.base().boitier("maison").bons(), 2, "fusibles dans le boîtier");
-        // seul le petit est en vente ; passer d'un boîtier à l'autre
+        // seul le petit est en vente, posé aussitôt ; tout poser d'un coup, les plus forts d'abord
         e.chef.getInventory().clearContent();
         long avant = e.solde();
-        e.non(TerrainsService.acheterFusible(e.chef, Article.FUSIBLE_GROS));
-        e.ok(TerrainsService.acheterFusible(e.chef, Article.FUSIBLE_PETIT));
+        e.non(TerrainsService.acheterFusible(e.chef, "maison", Article.FUSIBLE_GROS));
+        e.non(TerrainsService.acheterFusible(e.chef, "contour", Article.FUSIBLE_PETIT));
+        egal(e.solde(), avant, "banque");
+        e.ok(TerrainsService.acheterFusible(e.chef, "maison", Article.FUSIBLE_PETIT));
         egal(e.solde(), avant - 1_000, "prix du petit fusible");
-        egal(e.partout(ContenuTerrains.FUSIBLES.get(Article.FUSIBLE_PETIT).get()), 1, "petit fusible");
+        egal(e.base().defense("maison"), base + 41, "défense");
         e.achete(Article.CONTOUR_GRILLAGE, "");
-        e.ok(TerrainsService.passerFusible(e.chef, "maison", 1, "contour", -1));
-        egal(e.base().boitier("maison").bons(), 1, "maison");
-        egal(e.base().boitier("contour").bons(), 1, "contour");
+        e.chef.getInventory().setItem(5, new ItemStack(ContenuTerrains.FUSIBLES.get(Article.FUSIBLE_PETIT).get(), 3));
+        e.chef.getInventory().setItem(20, new ItemStack(ContenuTerrains.FUSIBLES.get(Article.FUSIBLE_GROS).get(), 2));
+        e.ok(TerrainsService.toutPoserFusibles(e.chef, "contour"));          // trois cases
+        egal(e.base().boitier("contour").force(), 11, "défense du contour");
+        egal(e.chef.getInventory().getItem(5).getCount(), 2, "petits fusibles gardés");
+        e.non(TerrainsService.toutPoserFusibles(e.chef, "contour"));
         h.succeed();
     }
 
@@ -334,14 +350,12 @@ public final class TerrainsGameTests {
         m.cases[1] = 3;
         m.griller();
         m.cases[2] = 2;
-        e.achete(Article.TITRE_2, "");
         e.achete(Article.MAISON_2, "");
         m = e.base().boitier("maison");
         egal(m.bons(), 1, "bons après l'amélioration");
         egal(m.grilles(), 2, "grillés après l'amélioration");
         egal(m.force(), 3, "défense des fusibles");
         e.non(TerrainsService.retirerFusible(e.chef, "maison", 0));          // grillé : il reste
-        e.non(TerrainsService.passerFusible(e.chef, "maison", 0, "gauche", -1));
         Boitier lu = BaseClan.load(e.base().save(new CompoundTag())).boitiers.get("maison");
         egal(lu.grilles() * 10 + lu.bons(), 21, "fusibles relus");
         // réparation : tout ou rien
@@ -357,11 +371,22 @@ public final class TerrainsGameTests {
         egal(e.solde(), 0L, "banque");
         egal(m.force(), 9, "défense des fusibles réparés");
         e.non(TerrainsService.reparer(e.chef, "maison", -1));
-        // dépendance démolie : ses fusibles, bons et grillés, vont en réserve
+        Essai.CLANS.banque.put(e.clan, 10_000L);
+        // bâtiment à démolir : ni fusible ni objet dedans ; ses meubles sont revendus
+        e.achete(Article.RANGEMENT_PETIT, "gauche:r1");
         Boitier g = e.base().boitier("gauche");
         g.cases[0] = -4;
+        e.non(TerrainsService.demolir(e.chef, "gauche"));
+        g.cases[0] = 0;
+        e.base().meubles.get("gauche:r1").cases[4] = new ItemStack(Items.DIAMOND);
+        e.non(TerrainsService.demolir(e.chef, "gauche"));
+        e.base().meubles.get("gauche:r1").cases[4] = ItemStack.EMPTY;
+        long la = e.solde();
         e.ok(TerrainsService.demolir(e.chef, "gauche"));
-        egal(e.base().fusiblesReserve.grilles(), 1, "fusible en réserve");
+        egal(e.solde(), la + 120, "meuble revendu");
+        vrai(e.base().batiment("gauche") == null && !e.base().meubles.containsKey("gauche:r1"), "garage encore là");
+        e.ok(TerrainsService.acheter(e.chef, Article.GARAGE, ""));           // le premier côté libre
+        vrai(e.base().batiment("gauche") == Article.GARAGE, "garage pas à gauche");
         h.succeed();
     }
 
@@ -370,10 +395,7 @@ public final class TerrainsGameTests {
     public static void argentRendu(GameTestHelper h) {
         Essai e = new Essai(h, 1_000_000, Direction.SOUTH);
         e.installe();
-        e.achete(Article.TITRE_2, "");
         e.achete(Article.MAISON_2, "");
-        e.achete(Article.TITRE_3, "");
-        e.ok(TerrainsService.debloquer(e.chef, Article.MAISON_3));
         long avant = e.solde();
         e.non(TerrainsService.acheter(e.chef, Article.MAISON_3, ""));
         egal(e.solde(), avant, "banque");
@@ -405,10 +427,47 @@ public final class TerrainsGameTests {
             }
             vrai(TerrainsDonnees.get(e.server).terrain(e.clan) == null, "terrain pas rendu");
             egal(e.solde(), 50L, "banque");
-            egal(e.base().titre, 1, "base gardée");
+            egal(e.base().maison, 1, "base gardée");
         } finally {
             PrixTerrains.fixer(avant);
         }
         h.succeed();
+    }
+
+    /** Les commandes du staff : créer, donner, état, réparer, supprimer ; rien d'un clan ne se perd. */
+    @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
+    public static void commandesDuStaff(GameTestHelper h) {
+        Essai e = new Essai(h, 0, Direction.SOUTH);
+        Terrain t = e.t(0);
+        net.minecraft.commands.CommandSourceStack s = e.server.createCommandSourceStack().withLevel(e.level)
+            .withPosition(net.minecraft.world.phys.Vec3.atBottomCenterOf(t.centre().above()));
+        e.non(TerrainCommande.creer(s, t.id()));                 // ce nom existe
+        e.non(TerrainCommande.creer(s, "Mauvais nom"));
+        e.non(TerrainCommande.creer(s, "autre"));                // touche le premier
+        e.ok(TerrainCommande.supprimer(s, t.id()));
+        e.non(TerrainCommande.supprimer(s, t.id()));
+        e.ok(TerrainCommande.creer(s, t.id()));
+        Terrain n = ListeTerrains.get().terrain(t.id());
+        vrai(n != null && n.centre().equals(t.centre()), "terrain pas créé aux pieds");
+        e.non(TerrainsService.donner(e.server, UUID.randomUUID(), n));   // sans clan
+        e.ok(TerrainsService.donner(e.server, e.chef.getUUID(), n));
+        e.non(TerrainsService.donner(e.server, e.chef.getUUID(), n));
+        egal(e.base().maison, 1, "maison");
+        egal(e.server.getCommands().performPrefixedCommand(s, "terrain etat " + n.id()), 1, "/terrain etat");
+        egal(e.server.getCommands().performPrefixedCommand(s.withPermission(0), "terrain etat " + n.id()), 0, "/terrain etat sans être du staff");
+        BlockPos mur = new BlockPos(Terrain.RAYON, 3, Terrain.RAYON);
+        h.startSequence().thenWaitUntil(() -> vrai(!Travaux.enCours(n.id()), "travaux pas finis")).thenExecute(() -> {
+            e.level.setBlock(n.monde(mur), Blocks.DIAMOND_BLOCK.defaultBlockState(), 2);
+            e.ok(TerrainCommande.reparer(s, n));
+        }).thenIdle(2).thenWaitUntil(() -> e.commeLaSauvegarde(n)).thenExecute(() -> {
+            e.base().meubles.put("maison:r1", new Meuble(Article.RANGEMENT_PETIT));
+            egal(e.server.getCommands().performPrefixedCommand(s, "terrain supprimer " + n.id()), 1, "avertissement");
+            vrai(ListeTerrains.get().terrain(n.id()) != null, "supprimé sans confirmer");
+            e.ok(TerrainCommande.supprimer(s, n.id()));
+            vrai(TerrainsDonnees.get(e.server).terrain(e.clan) == null && e.base().maison == 1 && e.base().meubles.containsKey("maison:r1"), "base du clan perdue");
+            for (BlockPos p : BlockPos.betweenClosed(n.monde(0, 1, 0), n.monde(30, Composition.HAUT, 30))) {
+                vrai(e.level.getBlockState(p).isAir(), "reste un bloc en " + p.toShortString());
+            }
+        }).thenSucceed();
     }
 }

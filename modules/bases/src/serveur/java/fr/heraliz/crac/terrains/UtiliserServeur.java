@@ -51,12 +51,16 @@ public final class UtiliserServeur {
         Object o = la(l, t, clan, pos);
         if (clan == null) {
             if (o instanceof PlanTerrain.Plan) {
-                EcransTerrain.ouvrir(p, t, VueTerrain.Page.TERRAIN, "");
+                EcransTerrain.ouvrir(p, t, VueTerrain.Page.PRISE, "");
             }
             return;
         }
         if (o instanceof PlanTerrain.Portail po) {
             portail(p, l, t, clan, po, pos);
+            return;
+        }
+        if (o instanceof PlanTerrain.Fenetre f) {
+            fenetre(p, l, t, clan, f, pos);
             return;
         }
         if (!TerrainsAcces.membre(p, clan)) {
@@ -68,22 +72,20 @@ public final class UtiliserServeur {
             return;
         }
         if (o instanceof PlanTerrain.Plan) {
-            EcransTerrain.ouvrir(p, t, VueTerrain.Page.TERRAIN, "");
+            EcransTerrain.ouvrir(p, t, VueTerrain.Page.BASE, "");
         } else if (o instanceof PlanTerrain.Mural m) {
-            EcransTerrain.ouvrir(p, t, VueTerrain.Page.BOITIER, m.ou());
+            EcransTerrain.ouvrir(p, t, VueTerrain.Page.DEFENSE, m.ou());
         } else if (o instanceof PlanTerrain.Place pl) {
             place(p, l, t, clan, pl, pos);
         }
     }
 
-    /** Place d'un meuble : elle est ouverte s'il y en a un, sinon l'écran des meubles s'ouvre sur elle. */
+    /** Place d'un meuble : il s'ouvre ; place vide, ou meuble visé accroupi : l'écran pour en choisir un. */
     static void place(ServerPlayer p, ServerLevel l, Terrain t, UUID clan, PlanTerrain.Place pl, BlockPos pos) {
         BaseClan base = BaseClan.get(l.getServer(), clan);
         Meuble m = base.meuble(pl.cle());
-        if (m == null) {
-            if (pl.type() != TypePlace.COEUR) {
-                EcransTerrain.ouvrir(p, t, VueTerrain.Page.INTERIEUR, pl.cle());
-            }
+        if (m == null || p.isShiftKeyDown()) {
+            EcransTerrain.viser(p, t, clan, pl.cle());
         } else if (!m.article.stockage()) {
             dire(p, "crac.terrain.trousse_info", "Avec cette trousse, ton clan réapparaît ici après une mort.");
         } else if (!TerrainsAcces.coffres(p, clan)) {
@@ -117,13 +119,67 @@ public final class UtiliserServeur {
         l.playSound(null, pos, ouvre ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.8F);
     }
 
+    /**
+     * Fenêtre, de l'intérieur seulement : un clic lève le store, le suivant ouvre le battant ; accroupi, l'inverse. Gardé dans
+     * la sauvegarde : une fenêtre reste comme on l'a laissée.
+     */
+    private static void fenetre(ServerPlayer p, ServerLevel l, Terrain t, UUID clan, PlanTerrain.Fenetre f, BlockPos pos) {
+        BaseClan base = BaseClan.get(l.getServer(), clan);
+        if (!TerrainsAcces.peut(p, clan, ClanAccess.Action.DOORS)) {
+            ferme(p, pos);
+            return;
+        }
+        if (base.fenetre(f) == FenetreBlock.Etat.FORCEE || l.getBlockState(pos).getBlock() != f.bloc()) {
+            return;
+        }
+        net.minecraft.core.Direction dehors = t.monde(f.face());
+        net.minecraft.world.phys.Vec3 d = p.getEyePosition().subtract(net.minecraft.world.phys.Vec3.atCenterOf(pos));
+        if (d.x * dehors.getStepX() + d.z * dehors.getStepZ() >= 0) {
+            dire(p, "crac.terrain.fenetre_dehors", "Une fenêtre se manœuvre de l'intérieur.");
+            return;
+        }
+        int la = base.fenetres.getOrDefault(f.cle(), 0), apres = Math.max(0, Math.min(2, la + (p.isShiftKeyDown() ? -1 : 1)));
+        if (apres == la) {
+            p.displayClientMessage(la == 0 ? Component.translatableWithFallback("crac.terrain.fenetre_fermee", "Déjà fermée. Un clic lève le store.")
+                : Component.translatableWithFallback("crac.terrain.fenetre_ouverte", "Déjà ouverte. Accroupi, un clic la referme."), true);
+            return;
+        }
+        if (apres == 0) {
+            base.fenetres.remove(f.cle());
+        } else {
+            base.fenetres.put(f.cle(), apres);
+        }
+        base.setDirty();   // écrit avec le monde : rien de précieux, pas d'écriture à chaque clic
+        for (int i = 0; i < f.bloc().largeur; i++) {
+            for (int j = 0; j < f.bloc().hauteur; j++) {
+                BlockPos q = t.monde(GrandBloc.cellule(f.pos(), f.face(), i, j));
+                BlockState c = l.getBlockState(q);
+                if (c.getBlock() == f.bloc()) {
+                    l.setBlock(q, c.setValue(FenetreBlock.ETAT, base.fenetre(f)), 2 | 16);
+                }
+            }
+        }
+        boolean store = Math.min(la, apres) == 0;
+        l.playSound(null, pos, store ? SoundEvents.BAMBOO_WOOD_TRAPDOOR_OPEN : apres > la ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
+            SoundSource.BLOCKS, 0.8F, 1.0F);
+    }
+
     /** Porte d'un bâtiment : le clan seulement. Le serveur l'ouvre lui-même (une région de la carte ne la retient pas). */
     static void porte(ServerPlayer p, ServerLevel l, UUID clan, BlockPos pos, BlockState s, DoorBlock d) {
         if (!TerrainsAcces.peut(p, clan, ClanAccess.Action.DOORS)) {
             ferme(p, pos);
             return;
         }
-        d.setOpen(p, l, s, pos, !s.getValue(DoorBlock.OPEN));
+        boolean ouvre = !s.getValue(DoorBlock.OPEN);
+        BlockPos bas = s.getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? pos : pos.below();
+        for (int i = 0; i < 2; i++) {
+            BlockPos q = bas.above(i);
+            BlockState c = l.getBlockState(q);
+            if (c.getBlock() == d) {
+                l.setBlock(q, c.setValue(DoorBlock.OPEN, ouvre), 2 | 16);   // sans réveiller les voisins : un grillage se détacherait
+            }
+        }
+        l.playSound(null, pos, ouvre ? d.type().doorOpen() : d.type().doorClose(), SoundSource.BLOCKS, 1.0F, 0.9F + l.random.nextFloat() * 0.1F);
     }
 
     /** Le cœur tenu en main, posé à sa place dans la maison. */

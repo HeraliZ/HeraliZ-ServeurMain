@@ -4,13 +4,12 @@ import fr.heraliz.crac.Crac;
 import fr.heraliz.crac.group.Group;
 import fr.heraliz.crac.heraliz.BasesClans;
 import fr.heraliz.crac.heraliz.ClanAccess;
-import java.lang.reflect.Method;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Ce que les terrains demandent aux clans : le clan d'un joueur, ses droits, la banque, la saison. En jeu : HeraliZ Clans
+ * Ce que les terrains demandent aux clans : le clan d'un joueur, ses droits et la banque. En jeu : HeraliZ Clans
  * ({@link Vrai}) ; les essais automatiques branchent leurs propres clans ({@link #fixer}).
  */
 public interface PontClans {
@@ -33,9 +32,6 @@ public interface PontClans {
     @Nullable
     UUID groupe(MinecraftServer server, UUID joueur);
 
-    /** Numéro de la saison des clans (0 hors saison) : les déblocages valent une saison. */
-    int saison();
-
     void journal(UUID clan, String cle, String... args);
 
     static PontClans get() {
@@ -54,10 +50,6 @@ public interface PontClans {
     }
 
     final class Vrai implements PontClans {
-        private static boolean saisonCherchee;
-        @Nullable
-        private static Method numero;
-
         @Nullable
         @Override
         public UUID clanDe(UUID joueur) {
@@ -121,23 +113,6 @@ public interface PontClans {
         public UUID groupe(MinecraftServer server, UUID joueur) {
             Group g = BasesClans.groupe(server, joueur);
             return g == null ? null : g.id();
-        }
-
-        @Override
-        public int saison() {
-            if (!saisonCherchee) {
-                saisonCherchee = true;
-                try {
-                    numero = Class.forName("fr.heralisz.clans.saison.Saison").getMethod("numero");
-                } catch (ReflectiveOperationException | LinkageError e) {
-                    Crac.LOGGER.info("[CRac terrains] numéro de saison introuvable : les déblocages ne s'effacent pas");
-                }
-            }
-            try {
-                return numero == null ? 0 : (int) numero.invoke(null);
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                return 0;
-            }
         }
 
         @Override

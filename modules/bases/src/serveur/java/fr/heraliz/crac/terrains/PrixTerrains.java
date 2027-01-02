@@ -21,10 +21,10 @@ import java.util.Map;
 public final class PrixTerrains {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
-    /** {@code achat} -1 : pas en vente. */
-    public record Prix(long deblocage, long achat, int titre) {
+    /** {@code montant} -1 : pas en vente ; {@code maison} : niveau de maison qu'il faut. */
+    public record Prix(long montant, int maison) {
         public boolean enVente() {
-            return this.achat >= 0;
+            return this.montant >= 0;
         }
     }
 
@@ -46,7 +46,7 @@ public final class PrixTerrains {
     private final Map<Article, Prix> prix = new EnumMap<>(Article.class);
     private final Map<String, Defense> defenses = new HashMap<>();
     private final Map<Article, Long> reparations = new EnumMap<>(Article.class);
-    /** Part du prix d'achat rendue à la revente d'un meuble. */
+    /** Part du prix rendue à la revente d'un meuble. */
     public final int reventePourcent;
     /** Hérals pour passer sur un autre terrain avec tout son contenu. */
     public final long demenagement;
@@ -65,13 +65,13 @@ public final class PrixTerrains {
             if (a.genre == Article.Genre.FUSIBLE) {
                 // prix facultatif : absent du fichier, ce fusible n'est pas en vente
                 JsonObject l = objet(fusibles, a.id);
-                long achat = !fusiblesRegles ? a.achat : l.has("achat") ? nombre(l, "achat", -1) : -1;
-                this.prix.put(a, new Prix(0, achat, 0));
+                long prix = !fusiblesRegles ? a.prix : l.has("prix") ? nombre(l, "prix", -1) : -1;
+                this.prix.put(a, new Prix(prix, 0));
                 this.reparations.put(a, nombre(l, "reparation", REPARATIONS_DEFAUT.get(a)));
                 continue;
             }
             JsonObject l = objet(articles, a.id);
-            this.prix.put(a, new Prix(nombre(l, "deblocage", a.deblocage), nombre(l, "achat", a.achat), (int) Math.min(3, nombre(l, "titre", a.titre))));
+            this.prix.put(a, new Prix(nombre(l, "prix", a.prix), (int) Math.min(3, nombre(l, "maison", a.maison))));
         }
         JsonObject def = objet(o, "defense");
         DEFENSES_DEFAUT.forEach((nom, d) -> {
@@ -124,7 +124,7 @@ public final class PrixTerrains {
 
     /** Ce que rend la revente d'un meuble. */
     public long revente(Article a) {
-        return Math.max(0, this.prix(a).achat()) * this.reventePourcent / 100;
+        return Math.max(0, this.prix(a).montant()) * this.reventePourcent / 100;
     }
 
     /** Relit le fichier ; un fichier illisible garde les montants d'avant. Rend faux dans ce cas. */
@@ -146,9 +146,9 @@ public final class PrixTerrains {
 
     JsonObject ecrire() {
         JsonObject o = new JsonObject();
-        o.addProperty("_aide", "Terrains de clan, montants en hérals. deblocage : payé une fois par clan et par saison ; achat : payé à chaque fois ; "
-            + "titre : titre de terrain (1 à 3) qu'il faut. defense : défense de départ du bâtiment et fusibles que tient son boîtier. "
-            + "fusibles : achat absent = pas en vente (trouvé sur la carte) ; reparation : remettre en état un fusible grillé. "
+        o.addProperty("_aide", "Terrains de clan, montants en hérals. prix : payé en une fois ; maison : niveau de maison (1 à 3) qu'il faut. "
+            + "maison_1 : le prix du premier terrain, maison comprise. defense : défense de départ du bâtiment et fusibles que tient son boîtier. "
+            + "fusibles : prix absent = pas en vente (trouvé sur la carte) ; reparation : remettre en état un fusible grillé. "
             + "loyer.montant 0 : pas de loyer. Relu en jeu par /recharger terrains.");
         JsonObject articles = new JsonObject();
         JsonObject fusibles = new JsonObject();
@@ -157,15 +157,14 @@ public final class PrixTerrains {
             JsonObject l = new JsonObject();
             if (a.genre == Article.Genre.FUSIBLE) {
                 if (p.enVente()) {
-                    l.addProperty("achat", p.achat());
+                    l.addProperty("prix", p.montant());
                 }
                 l.addProperty("reparation", this.reparation(a));
                 fusibles.add(a.id, l);
                 continue;
             }
-            l.addProperty("deblocage", p.deblocage());
-            l.addProperty("achat", p.achat());
-            l.addProperty("titre", p.titre());
+            l.addProperty("prix", p.montant());
+            l.addProperty("maison", p.maison());
             articles.add(a.id, l);
         }
         o.add("articles", articles);

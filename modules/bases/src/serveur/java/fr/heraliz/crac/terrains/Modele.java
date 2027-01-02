@@ -50,6 +50,10 @@ public final class Modele {
     record Porte(BlockPos pos, Direction face, int largeur, int hauteur, @Nullable PortailBlock portail) {
     }
 
+    /** Une fenêtre : case en bas à gauche, vue du dehors ({@code face} : vers le dehors). */
+    record Fenetre(String id, BlockPos pos, Direction face, FenetreBlock bloc) {
+    }
+
     /** Où poser le bâtiment : coin nord-ouest dans le terrain, et quart de tour. */
     record Lieu(BlockPos origine, Rotation tour) {
     }
@@ -60,6 +64,7 @@ public final class Modele {
     final List<Place> places = new ArrayList<>();
     final List<Porte> portes = new ArrayList<>();
     final List<Mural> alarmes = new ArrayList<>();
+    final List<Fenetre> fenetres = new ArrayList<>();
     /** « » pour un bâtiment à place unique, « gauche » et « droite » pour une dépendance. */
     final Map<String, Lieu> lieux = new HashMap<>();
     @Nullable
@@ -72,6 +77,9 @@ public final class Modele {
     private static final Map<String, Modele> LUS = new HashMap<>();
     /** Dossier des dessins ; les essais automatiques ont les leurs. */
     private static String dossier = "terrains";
+
+    /** Ce que devient un bloc que le serveur n'a pas : rien. Les essais, sans tous nos mods, y mettent un bloc plein. */
+    static BlockState inconnu = Blocks.AIR.defaultBlockState();
 
     static void oublier() {
         LUS.clear();
@@ -138,6 +146,18 @@ public final class Modele {
             Block b = id.getNamespace().equals(Crac.MODID) ? ForgeRegistries.BLOCKS.getValue(id) : null;
             this.portes.add(new Porte(devantGauche(pos(o.get("pos")), face, lg, 1), face, lg, ht, b instanceof PortailBlock pb ? pb : null));
         }
+        for (JsonElement e : liste(f, "fenetres")) {
+            JsonObject o = e.getAsJsonObject();
+            Direction face = face(o);
+            JsonArray d = o.getAsJsonArray("taille");
+            int lg = d.get(0).getAsInt();
+            var bloc = ContenuTerrains.FENETRES.get(lg + "x" + d.get(1).getAsInt());
+            if (bloc == null) {
+                Crac.LOGGER.warn("[CRac terrains] {} : aucune fenêtre de cette taille, ignorée : {}", nom, o);
+                continue;
+            }
+            this.fenetres.add(new Fenetre(o.get("id").getAsString(), devantGauche(pos(o.get("pos")), face, lg, 1), face, bloc.get()));
+        }
         for (JsonElement e : liste(f, "alarmes")) {
             this.alarmes.add(mural(e));
         }
@@ -157,6 +177,7 @@ public final class Modele {
             String n = palette.getCompound(i).getString("Name");
             if (etats[i].isAir() && !n.endsWith("air")) {
                 absents.append(' ').append(n);
+                etats[i] = inconnu;
             }
         }
         if (absents.length() > 0) {

@@ -23,8 +23,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Tout ce qu'un clan fait de son terrain : le prendre, le quitter, déménager, débloquer, acheter, placer ses meubles, ranger
- * ses fusibles. Chaque demande est vérifiée ici (droit de clan, titre, déblocage, place, argent) et rien ne change avant que
+ * Tout ce qu'un clan fait de son terrain : le prendre, le quitter, déménager, acheter, placer ses meubles et ses
+ * fusibles. Chaque demande est vérifiée ici (droit de clan, maison, place, argent) et rien ne change avant que
  * tout soit bon ; l'argent débité est rendu si la suite échoue. Une action réussie est écrite tout de suite sur le disque.
  * Les distances sont vérifiées par qui appelle (paquets, clics). Fil du serveur seulement.
  */
@@ -49,6 +49,7 @@ public final class TerrainsService {
         void travaux() {
             if (this.terrain != null) {
                 Travaux.demander(monde(this.server), this.terrain);
+                PlacesLibres.change(this.server, this.terrain);
             }
         }
 
@@ -124,23 +125,16 @@ public final class TerrainsService {
         }
     }
 
-    /** Titre et déblocage de l'article ; rend ce qu'il reste à payer pour le débloquer. */
-    private static void permis(Dossier d, Article a) {
+    /** Le prix de l'article, s'il est en vente et que la maison du clan suffit. */
+    private static long prix(Dossier d, Article a) {
         PrixTerrains.Prix p = PrixTerrains.get().prix(a);
         if (!p.enVente()) {
             throw refus("crac.terrain.pas_en_vente", "« %s » ne s'achète pas : on le trouve sur la carte.", nom(a));
         }
-        titre(d, a);
-        if (!d.base.debloque(a)) {
-            throw refus("crac.terrain.a_debloquer", "« %s » est à débloquer d'abord (%s hérals, pour toute la saison).", nom(a), p.deblocage());
+        if (d.base.maison < p.maison()) {
+            throw refus("crac.terrain.maison", "Il faut d'abord la maison %s.", p.maison());
         }
-    }
-
-    private static void titre(Dossier d, Article a) {
-        int t = PrixTerrains.get().prix(a).titre();
-        if (d.base.titre < t) {
-            throw refus("crac.terrain.titre", "« %s » demande le titre de terrain %s.", nom(a), t);
-        }
+        return p.montant();
     }
 
     private static void journal(Dossier d, String cle, String... args) {
@@ -155,37 +149,12 @@ public final class TerrainsService {
         Crac.LOGGER.info("[CRac terrains] clan {} : {} {} par {}", d.clan, cle, String.join(" ", args), d.auteur);
     }
 
-    /** Débloque un article pour la saison (un titre ou un passe-partout aussi). */
-    public static Reponse debloquer(ServerPlayer p, Article a) {
-        return faire(() -> {
-            Dossier d = dossier(p, ClanAccess.Action.MANAGE, a != Article.TITRE_1);
-            PrixTerrains.Prix prix = PrixTerrains.get().prix(a);
-            if (!prix.enVente() || a.genre == Article.Genre.RAID || a.genre == Article.Genre.FUSIBLE) {
-                throw refus("crac.terrain.pas_a_debloquer", "« %s » ne se débloque pas.", nom(a));
-            }
-            if (d.base.debloque(a)) {
-                throw refus("crac.terrain.deja_debloque", "« %s » est déjà débloqué.", nom(a));
-            }
-            titre(d, a);
-            return payer(d, prix.deblocage(), "terrain : déblocage", () -> {
-                d.base.debloques.add(a);
-                d.ecrire();
-                journal(d, "debloque." + a.id);
-                return Reponse.oui("crac.terrain.debloque", "« %s » est débloqué pour toute la saison.", nom(a));
-            });
-        });
-    }
-
     // ---------------------------------------------------------------------------------------------- terrain
 
-    /** Ce que coûte ce terrain libre à ce clan : premier titre (déblocage compris), ou un déménagement. */
+    /** Ce que coûte ce terrain libre à ce clan : le premier, maison comprise, ou un déménagement. */
     static long prixPrise(@Nullable BaseClan b) {
         PrixTerrains px = PrixTerrains.get();
-        if (b != null && b.titre > 0) {
-            return px.demenagement;
-        }
-        PrixTerrains.Prix t = px.prix(Article.TITRE_1);
-        return t.achat() + (b != null && b.debloque(Article.TITRE_1) ? 0 : t.deblocage());
+        return b != null && b.maison > 0 ? px.demenagement : px.prix(Article.MAISON_1).montant();
     }
 
     /** Prend ce terrain libre ; si le clan en a déjà un, il déménage avec toute sa base. */
@@ -204,17 +173,36 @@ public final class TerrainsService {
             if (groupe == null) {
                 throw refus("crac.terrain.sans_clan", "Il faut un clan pour avoir un terrain.");
             }
-            boolean premier = d.base.titre == 0;
+            boolean premier = d.base.maison == 0;
             return payer(d, prixPrise(d.base), premier ? "terrain de clan" : "terrain : déménagement", () -> {
-                if (premier) {
-                    d.base.debloques.add(Article.TITRE_1);
-                    d.base.titre = 1;
-                }
                 installer(d.server, d.clan, groupe, d.base, t);
                 journal(d, d.terrain == null ? "pris" : "demenage");
                 return d.terrain == null ? Reponse.oui("crac.terrain.pris_ok", "Ce terrain est à ton clan : la maison se monte.")
                     : Reponse.oui("crac.terrain.demenage_ok", "Ta base déménage ici, avec tout ce qu'elle contient.");
             });
+        });
+    }
+
+    /** Le staff met le clan de ce joueur sur ce terrain libre, sans rien débiter ; il y déménage s'il en a déjà un. */
+    static Reponse donner(MinecraftServer server, UUID joueur, Terrain t) {
+        return faire(() -> {
+            UUID clan = PontClans.get().clanDe(joueur), groupe = clan == null ? null : PontClans.get().groupe(server, joueur);
+            if (groupe == null) {
+                throw refus("crac.terrain.cmd.sans_clan", "Ce joueur n'a pas de clan.");
+            }
+            if (TerrainsDonnees.get(server).clan(t.id()) != null) {
+                throw refus("crac.terrain.pris", "Ce terrain est déjà pris.");
+            }
+            BaseClan b = BaseClan.get(server, clan);
+            if (b.isWriteProtected()) {
+                throw refus("crac.terrain.abime", "La sauvegarde de ta base ne se lit pas : préviens le staff, rien n'est perdu.");
+            }
+            if (PlanTerrain.get(server, b) == null || PlanTerrain.get(server, (BaseClan) null) == null) {
+                throw refus("crac.terrain.dessin", "Ce bâtiment n'est pas encore prêt sur le serveur : rien n'est débité, préviens le staff.");
+            }
+            installer(server, clan, groupe, b, t);
+            Crac.LOGGER.info("[CRac terrains] clan {} mis sur le terrain « {} » par le staff", clan, t.id());
+            return Reponse.oui("crac.terrain.cmd.donne", "Terrain « %s » donné au clan %s.", t.id(), PontClans.get().nom(clan));
         });
     }
 
@@ -242,6 +230,7 @@ public final class TerrainsService {
         }
         Travaux.demander(level, t);
         accueil(server, base, t);
+        PlacesLibres.change(server, t);
     }
 
     /** Le point de retour à la base suit la maison. */
@@ -302,6 +291,9 @@ public final class TerrainsService {
             ClaimsTerrains.retirer(level, t);
         }
         dt.donner(clan, null);
+        if (t != null) {
+            PlacesLibres.change(server, t);
+        }
         base.ecrireMaintenant(server, clan);
         dt.ecrireMaintenant(server);
         if (t != null) {
@@ -369,21 +361,16 @@ public final class TerrainsService {
 
     // ---------------------------------------------------------------------------------------------- bâtiments
 
-    /** Achète un titre, une maison, un contour, une alarme, ou une dépendance du côté {@code ou} (« gauche », « droite »). */
+    /**
+     * Achète une maison, un contour, une dépendance du côté {@code ou} (« gauche », « droite », vide : le premier libre), ou une
+     * alarme pour le bâtiment {@code ou}. Un niveau plus haut se paie plein prix, l'ancien n'est pas repris.
+     */
     public static Reponse acheter(ServerPlayer p, Article a, String ou) {
         return faire(() -> {
             Dossier d = dossier(p, ClanAccess.Action.MANAGE, true);
-            permis(d, a);
-            long prix = PrixTerrains.get().prix(a).achat();
+            long prix = prix(d, a);
             BaseClan b = d.base;
             return switch (a.genre) {
-                case TITRE -> {
-                    suivant(a, b.titre, 1);
-                    yield payer(d, prix, "terrain : titre " + a.niveau, () -> {
-                        b.titre = a.niveau;
-                        return fini(d, a, false);
-                    });
-                }
                 case MAISON -> {
                     suivant(a, b.maison, 1);
                     yield batir(d, a, prix, () -> b.maison = a.niveau);
@@ -393,22 +380,26 @@ public final class TerrainsService {
                     yield batir(d, a, prix, () -> b.contour = a.niveau);
                 }
                 case ALARME -> {
-                    suivant(a, b.alarme, 1);
+                    boitier(d, ou);   // une alarme sonne quand un boîtier cède
+                    suivant(a, b.alarmes.getOrDefault(ou, 0), 3);
                     yield payer(d, prix, "terrain : alarme " + a.niveau, () -> {
-                        b.alarme = a.niveau;
+                        b.alarmes.put(ou, a.niveau);
                         return fini(d, a, true);
                     });
                 }
                 case DEPENDANCE -> {
-                    int cote = cote(ou);
+                    int cote = !ou.isEmpty() ? cote(ou) : b.dependances[0] == null ? 0 : 1;
+                    if (b.dependances[1] != null && b.dependances[0] != null) {
+                        throw refus("crac.terrain.dependances_max", "Ton clan a déjà tous ses bâtiments.");
+                    }
                     if (b.dependances[cote] != null) {
-                        throw refus("crac.terrain.cote_pris", "Ce côté a déjà une dépendance : démolis-la d'abord.");
+                        throw refus("crac.terrain.cote_pris", "Ce côté a déjà un bâtiment : démolis-le d'abord.");
                     }
                     if (b.dependances[1 - cote] == a) {
                         throw refus("crac.terrain.deja_la", "Ton clan a déjà « %s ».", nom(a));
                     }
                     if ((b.dependances[0] == null ? 0 : 1) + (b.dependances[1] == null ? 0 : 1) >= PrixTerrains.get().dependancesMax) {
-                        throw refus("crac.terrain.dependances_max", "Ton clan a déjà toutes ses dépendances.");
+                        throw refus("crac.terrain.dependances_max", "Ton clan a déjà tous ses bâtiments.");
                     }
                     yield batir(d, a, prix, () -> b.dependances[cote] = a);
                 }
@@ -438,7 +429,7 @@ public final class TerrainsService {
 
     /**
      * Change un bâtiment : le nouveau plan est vérifié avant de payer, puis les meubles sont reposés dans les places du même
-     * type (d'abord au même nom) ; ceux qui n'ont plus de place vont dans la réserve, pleins.
+     * type (d'abord au même nom) ; un meuble sans place (aucun dessin livré n'en laisse) attend, plein, la prochaine place libre.
      */
     private static Reponse batir(Dossier d, Article a, long prix, Runnable change) {
         BaseClan b = d.base;
@@ -469,20 +460,25 @@ public final class TerrainsService {
                 apres.put(cle, m);
             }
         });
-        List<Meuble> reserve = new ArrayList<>();
+        List<Meuble> sansPlace = new ArrayList<>();
         avant.forEach((cle, m) -> {
             if (apres.get(cle) != m) {
-                PlanTerrain.Place ailleurs = p.libre(m.article.place, apres.keySet(), null);
-                if (ailleurs == null) {
-                    reserve.add(m);
-                } else {
-                    apres.put(ailleurs.cle(), m);
-                }
+                sansPlace.add(m);
             }
         });
+        sansPlace.addAll(d.base.reserve);
+        d.base.reserve.clear();
+        for (Meuble m : sansPlace) {
+            PlanTerrain.Place ailleurs = p.libre(m.article.place, apres.keySet(), null);
+            if (ailleurs == null) {
+                d.base.reserve.add(m);
+            } else {
+                apres.put(ailleurs.cle(), m);
+            }
+        }
         d.base.meubles.clear();
         d.base.meubles.putAll(apres);
-        d.base.reserve.addAll(reserve);
+        d.base.fenetres.keySet().retainAll(p.fenetres.keySet());
         ServerLevel level = monde(d.server);
         Claim c = ClaimsTerrains.claim(level, d.terrain);
         if (c != null) {
@@ -500,7 +496,7 @@ public final class TerrainsService {
         return Reponse.oui("crac.terrain.achete", "« %s » : c'est fait.", nom(a));
     }
 
-    /** Démolit une dépendance : ses meubles (pleins) et ses fusibles vont dans la réserve. Rien n'est remboursé. */
+    /** Démolit un bâtiment vide : ses meubles sont revendus avec lui, le bâtiment n'est pas remboursé. */
     public static Reponse demolir(ServerPlayer p, String ou) {
         return faire(() -> {
             Dossier d = dossier(p, ClanAccess.Action.MANAGE, true);
@@ -511,9 +507,17 @@ public final class TerrainsService {
                 throw refus("crac.terrain.rien_la", "Il n'y a rien ici.");
             }
             Boitier bo = b.boitiers.get(ou);
-            int aRanger = bo == null ? 0 : bo.bons() + bo.grilles();
-            if (aRanger > libres(b.fusiblesReserve)) {
-                throw refus("crac.terrain.reserve_pleine", "La réserve de fusibles est pleine.");
+            if (bo != null && bo.bons() + bo.grilles() > 0) {
+                throw refus("crac.terrain.demolir_fusibles", "Reprends d'abord les fusibles de ce bâtiment.");
+            }
+            long rendu = 0;
+            List<String> dedans = new ArrayList<>();
+            for (Map.Entry<String, Meuble> e : b.meubles.entrySet()) {
+                if (e.getKey().startsWith(ou + ":")) {
+                    vide(e.getValue());
+                    dedans.add(e.getKey());
+                    rendu += PrixTerrains.get().revente(e.getValue().article);
+                }
             }
             b.dependances[cote] = null;
             PlanTerrain plan = PlanTerrain.get(d.server, b);
@@ -521,19 +525,17 @@ public final class TerrainsService {
                 b.dependances[cote] = a;
                 throw refus("crac.terrain.dessin", "Ce bâtiment n'est pas encore prêt sur le serveur : rien n'est débité, préviens le staff.");
             }
-            if (bo != null) {
-                for (byte f : bo.cases) {
-                    if (f != 0) {
-                        b.fusiblesReserve.cases[caseLibre(b.fusiblesReserve)] = f;
-                    }
-                }
-                b.boitiers.remove(ou);
-            }
+            dedans.forEach(b.meubles::remove);
+            b.boitiers.remove(ou);
+            b.alarmes.remove(ou);
             replacer(d, plan);
-            d.ecrire();
+            d.ecrire();   // les meubles d'abord, l'argent ensuite
+            if (rendu > 0) {
+                PontClans.get().crediter(d.clan, rendu, "terrain : revente", d.joueur);
+            }
             d.travaux();
             journal(d, "demoli." + a.id);
-            return Reponse.oui("crac.terrain.demoli", "« %s » démoli : meubles et fusibles sont dans la réserve.", nom(a));
+            return Reponse.oui("crac.terrain.demoli", "« %s » est démoli.", nom(a));
         });
     }
 
@@ -548,57 +550,35 @@ public final class TerrainsService {
         return pl;
     }
 
-    /** Achète un meuble pour cette place libre, ou un plus grand à la place d'un meuble du même genre (le contenu reste). */
+    /**
+     * Achète un meuble pour cette place libre, ou un plus grand à la place de celui qui y est (plein prix, le contenu reste).
+     */
     public static Reponse meubler(ServerPlayer p, Article a, String cle) {
         return faire(() -> {
             Dossier d = dossier(p, ClanAccess.Action.MANAGE, true);
             if (a.genre != Article.Genre.MEUBLE) {
                 throw refus("crac.terrain.pas_encore", "« %s » ne s'achète pas ici.", nom(a));
             }
-            permis(d, a);
+            long prix = prix(d, a);
             PlanTerrain.Place pl = place(d, cle);
             if (pl.type() != a.place) {
                 throw refus("crac.terrain.mauvaise_place", "« %s » ne va pas à cette place.", nom(a));
             }
             Meuble la = d.base.meubles.get(cle);
-            if (la != null && (!la.article.stockage() || a.cases < la.article.cases || a == la.article || a.cases == la.article.cases && !a.cle)) {
-                throw refus("crac.terrain.place_prise", "Cette place est prise : reprends d'abord son meuble, ou choisis-en un plus grand.");
+            if (la != null && !a.remplace(la.article)) {
+                throw refus("crac.terrain.place_prise", "Cette place est prise : choisis un meuble plus grand, ou retire d'abord celui-là.");
             }
-            long rendu = la == null ? 0 : PrixTerrains.get().revente(la.article);
-            long prix = PrixTerrains.get().prix(a).achat();
             return payer(d, prix, "terrain : " + a.id.replace('_', ' '), () -> {
                 if (la == null) {
                     d.base.meubles.put(cle, new Meuble(a));
                 } else {
                     Stockages.fermer(la);
                     if (!la.agrandir(a)) {
-                        return Reponse.non("crac.terrain.place_prise", "Cette place est prise : reprends d'abord son meuble, ou choisis-en un plus grand.");
+                        return Reponse.non("crac.terrain.place_prise", "Cette place est prise : choisis un meuble plus grand, ou retire d'abord celui-là.");
                     }
                 }
-                Reponse r = fini(d, a, true);
-                if (rendu > 0) {
-                    PontClans.get().crediter(d.clan, rendu, "terrain : reprise de l'ancien meuble", d.joueur);
-                }
-                return r;
+                return fini(d, a, true);
             });
-        });
-    }
-
-    /** Reprend un meuble vide : il va dans la réserve et se repose ailleurs sans payer. */
-    public static Reponse reprendre(ServerPlayer p, String cle) {
-        return faire(() -> {
-            Dossier d = dossier(p, ClanAccess.Action.BUILD, true);
-            Meuble m = d.base.meubles.get(cle);
-            if (m == null) {
-                throw refus("crac.terrain.rien_la", "Il n'y a rien ici.");
-            }
-            vide(m);
-            d.base.meubles.remove(cle);
-            d.base.reserve.add(m);
-            d.ecrire();
-            d.travaux();
-            journal(d, "repris." + m.article.id);
-            return Reponse.oui("crac.terrain.repris", "« %s » est dans la réserve.", nom(m.article));
         });
     }
 
@@ -609,69 +589,47 @@ public final class TerrainsService {
         }
     }
 
-    private static Meuble enReserve(Dossier d, int i, Article a) {
-        // l'article attendu est donné par l'écran : la réserve a pu bouger entre-temps
-        if (i < 0 || i >= d.base.reserve.size() || d.base.reserve.get(i).article != a) {
-            throw refus("crac.terrain.reserve_change", "La réserve a changé : regarde encore.");
+    /** Un meuble resté sans place (filet de sécurité) revient ici s'il convient. Rend vrai s'il y en avait un. */
+    static boolean reposer(MinecraftServer server, UUID clan, Terrain t, PlanTerrain.Place pl) {
+        BaseClan b = BaseClan.get(server, clan);
+        for (Meuble m : b.reserve) {
+            if (m.article.place == pl.type() && !b.meubles.containsKey(pl.cle())) {
+                b.reserve.remove(m);
+                b.meubles.put(pl.cle(), m);
+                b.ecrireMaintenant(server, clan);
+                Travaux.demander(monde(server), t);
+                PlacesLibres.change(server, t);
+                return true;
+            }
         }
-        return d.base.reserve.get(i);
+        return false;
     }
 
-    /** Repose un meuble de la réserve dans une place libre. */
-    public static Reponse reposer(ServerPlayer p, int i, Article a, String cle) {
-        return faire(() -> {
-            Dossier d = dossier(p, ClanAccess.Action.BUILD, true);
-            Meuble m = enReserve(d, i, a);
-            PlanTerrain.Place pl = place(d, cle);
-            if (pl.type() != m.article.place) {
-                throw refus("crac.terrain.mauvaise_place", "« %s » ne va pas à cette place.", nom(a));
-            }
-            if (d.base.meubles.containsKey(cle)) {
-                throw refus("crac.terrain.place_prise", "Cette place est prise : reprends d'abord son meuble, ou choisis-en un plus grand.");
-            }
-            d.base.reserve.remove(i);
-            d.base.meubles.put(cle, m);
-            d.ecrire();
-            d.travaux();
-            journal(d, "pose." + m.article.id);
-            return Reponse.oui("crac.terrain.repose", "« %s » est posé.", nom(m.article));
-        });
-    }
-
-    /** Revend un meuble vide, de la réserve ({@code cle} null) ou de sa place. */
-    public static Reponse vendre(ServerPlayer p, int i, Article a, @Nullable String cle) {
+    /** Retire un meuble vide de sa place : une part de son prix revient à la banque du clan. */
+    public static Reponse retirer(ServerPlayer p, String cle) {
         return faire(() -> {
             Dossier d = dossier(p, ClanAccess.Action.MANAGE, true);
-            Meuble m = cle == null ? enReserve(d, i, a) : d.base.meubles.get(cle);
-            if (m == null || m.article != a) {
+            Meuble m = d.base.meubles.get(cle);
+            if (m == null) {
                 throw refus("crac.terrain.rien_la", "Il n'y a rien ici.");
             }
             vide(m);
-            if (cle == null) {
-                d.base.reserve.remove(i);
-            } else {
-                d.base.meubles.remove(cle);
-            }
+            d.base.meubles.remove(cle);
             d.ecrire();   // le meuble d'abord, l'argent ensuite : un plantage entre les deux ne rend jamais deux fois
-            long rendu = PrixTerrains.get().revente(a);
+            long rendu = PrixTerrains.get().revente(m.article);
             if (rendu > 0) {
                 PontClans.get().crediter(d.clan, rendu, "terrain : revente", d.joueur);
             }
-            if (cle != null) {
-                d.travaux();
-            }
-            journal(d, "vendu." + a.id);
-            return Reponse.oui("crac.terrain.vendu", "« %s » revendu : %s hérals dans la banque du clan.", nom(a), rendu);
+            d.travaux();
+            journal(d, "vendu." + m.article.id);
+            return Reponse.oui("crac.terrain.vendu", "« %s » retiré : %s hérals rendus à la banque du clan.", nom(m.article), rendu);
         });
     }
 
     // ---------------------------------------------------------------------------------------------- fusibles
 
-    /** Nom de la réserve de fusibles dans les demandes. */
-    public static final String RESERVE = "reserve";
-
     private static Boitier boitier(Dossier d, String ou) {
-        Boitier b = RESERVE.equals(ou) ? d.base.fusiblesReserve : d.base.boitier(ou);
+        Boitier b = d.base.boitier(ou);
         if (b == null) {
             throw refus("crac.terrain.sans_boitier", "Ce bâtiment n'a pas de boîtier.");
         }
@@ -687,14 +645,10 @@ public final class TerrainsService {
         return -1;
     }
 
-    private static int libres(Boitier b) {
-        return b.taille() - b.bons() - b.grilles();
-    }
-
     private static void rangee(Dossier d, String ou, Boitier b, int i) {
         // un boîtier dont le réglage a baissé garde ses cases en trop, mais n'y reçoit plus rien
         Article bati = d.base.batiment(ou);
-        int n = RESERVE.equals(ou) ? b.taille() : bati == null ? 0 : PrixTerrains.get().defense(bati.id).cases();
+        int n = bati == null ? 0 : PrixTerrains.get().defense(bati.id).cases();
         if (i < 0 || i >= n || !b.vide(i)) {
             throw refus("crac.terrain.case_prise", "Cette case n'est pas libre.");
         }
@@ -704,10 +658,7 @@ public final class TerrainsService {
     public static Reponse poserFusible(ServerPlayer p, String ou, int i, Article f) {
         return faire(() -> {
             Dossier d = dossier(p, ClanAccess.Action.BUILD, true);
-            Boitier b = RESERVE.equals(ou) ? null : boitier(d, ou);
-            if (b == null || Boitier.rang(f) == 0) {
-                throw refus("crac.terrain.sans_boitier", "Ce bâtiment n'a pas de boîtier.");
-            }
+            Boitier b = boitier(d, ou);
             int c = i < 0 ? caseLibre(b) : i;
             rangee(d, ou, b, c);
             int ouDansLeSac = -1;
@@ -732,7 +683,41 @@ public final class TerrainsService {
         });
     }
 
-    /** Retire un fusible bon d'un boîtier (ou de la réserve) : il revient dans l'inventaire du joueur. */
+    /** Pose dans ce boîtier tous les fusibles que le joueur a sur lui, les plus forts d'abord, tant qu'il y a des cases. */
+    public static Reponse toutPoserFusibles(ServerPlayer p, String ou) {
+        return faire(() -> {
+            Dossier d = dossier(p, ClanAccess.Action.BUILD, true);
+            Boitier b = boitier(d, ou);
+            int cases = Math.min(b.taille(), PrixTerrains.get().defense(d.base.batiment(ou).id).cases()), n = 0, c = 0;
+            net.minecraft.world.entity.player.Inventory inv = p.getInventory();
+            for (int rang = 4; rang > 0; rang--) {
+                for (int k = 0; k < inv.getContainerSize(); k++) {
+                    while (inv.getItem(k).getItem() instanceof FusibleItem f && Boitier.rang(f.article) == rang) {
+                        while (c < cases && !b.vide(c)) {
+                            c++;
+                        }
+                        if (c >= cases) {
+                            break;
+                        }
+                        inv.removeItem(k, 1);
+                        b.cases[c] = (byte) rang;
+                        n++;
+                    }
+                }
+            }
+            if (n == 0) {
+                throw refus("crac.terrain.rien_a_poser", "Aucun fusible sur toi, ou plus de place ici.");
+            }
+            p.inventoryMenu.broadcastChanges();
+            Joueurs.ecrire(p);   // le joueur d'abord, comme pour un seul
+            d.ecrire();
+            d.travaux();
+            journal(d, "fusibles_poses", String.valueOf(n));
+            return Reponse.oui("crac.terrain.fusibles_poses", "%s fusible(s) posé(s) : défense %s.", n, d.base.defense(ou));
+        });
+    }
+
+    /** Retire un fusible bon d'un boîtier : il revient dans l'inventaire du joueur. */
     public static Reponse retirerFusible(ServerPlayer p, String ou, int i) {
         return faire(() -> {
             Dossier d = dossier(p, ClanAccess.Action.MANAGE, true);
@@ -762,41 +747,23 @@ public final class TerrainsService {
         return f;
     }
 
-    /** Passe un fusible bon d'un boîtier à un autre ({@code vers} : première case libre si {@code j} vaut -1). */
-    public static Reponse passerFusible(ServerPlayer p, String ou, int i, String vers, int j) {
-        return faire(() -> {
-            Dossier d = dossier(p, ClanAccess.Action.BUILD, true);
-            Boitier a = boitier(d, ou), b = boitier(d, vers);
-            Article f = bon(a, i);
-            int c = j < 0 ? caseLibre(b) : j;
-            rangee(d, vers, b, c);
-            b.cases[c] = a.cases[i];
-            a.cases[i] = 0;
-            d.ecrire();
-            d.travaux();
-            journal(d, "fusible_passe." + f.id);
-            return Reponse.oui("crac.terrain.fusible_passe", "« %s » déplacé.", nom(f));
-        });
-    }
-
-    /** Achète un fusible en vente : il arrive dans l'inventaire du joueur. */
-    public static Reponse acheterFusible(ServerPlayer p, Article f) {
+    /** Achète un fusible en vente : il va tout de suite dans ce boîtier. */
+    public static Reponse acheterFusible(ServerPlayer p, String ou, Article f) {
         return faire(() -> {
             Dossier d = dossier(p, ClanAccess.Action.MANAGE, true);
             if (Boitier.rang(f) == 0) {
                 throw refus("crac.terrain.pas_encore", "« %s » ne s'achète pas ici.", nom(f));
             }
-            permis(d, f);
-            ItemStack s = new ItemStack(ContenuTerrains.FUSIBLES.get(f).get());
-            if (!Joueurs.place(p, s)) {
-                throw refus("crac.terrain.inventaire_plein", "Fais une place dans ton inventaire.");
-            }
-            return payer(d, PrixTerrains.get().prix(f).achat(), "terrain : fusible", () -> {
-                p.getInventory().add(s);
-                p.inventoryMenu.broadcastChanges();
-                Joueurs.ecrire(p);
+            long prix = prix(d, f);
+            Boitier b = boitier(d, ou);
+            int c = caseLibre(b);
+            rangee(d, ou, b, c);
+            return payer(d, prix, "terrain : fusible", () -> {
+                b.cases[c] = (byte) Boitier.rang(f);
+                d.ecrire();
+                d.travaux();
                 journal(d, "achat." + f.id);
-                return Reponse.oui("crac.terrain.fusible_achete", "« %s » est dans ton inventaire.", nom(f));
+                return Reponse.oui("crac.terrain.fusible_pose", "« %s » posé : défense %s.", nom(f), d.base.defense(ou));
             });
         });
     }

@@ -14,74 +14,77 @@ import org.jetbrains.annotations.Nullable;
 public final class EcransTerrain {
     /** Un joueur agit sur un terrain s'il est dedans ou tout près. */
     private static final int MARGE = 8;
+    /** Jusqu'où une place se vise. */
+    private static final double PORTEE = 8;
 
     private EcransTerrain() {
     }
 
-    static void ouvrir(ServerPlayer p, Terrain t, VueTerrain.Page page, String vise) {
-        envoyer(p, vue(p, t, page, vise));
+    /** {@code ou} : bâtiment dont on regarde la défense, ou place visée (page MEUBLE). */
+    static void ouvrir(ServerPlayer p, Terrain t, VueTerrain.Page page, String ou) {
+        envoyer(p, vue(p, t, page, ou));
     }
 
     private static void envoyer(ServerPlayer p, VueTerrain v) {
         NetworkHandler.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new S2CTerrain(v));
     }
 
-    static VueTerrain vue(ServerPlayer p, Terrain t, VueTerrain.Page page, String vise) {
+    static VueTerrain vue(ServerPlayer p, Terrain t, VueTerrain.Page page, String ou) {
         PontClans pont = PontClans.get();
         UUID mien = pont.clanDe(p.getUUID()), clan = TerrainsDonnees.get(p.server).clan(t.id());
         BaseClan b = mien == null ? null : BaseClan.get(p.server, mien);
         VueTerrain v = new VueTerrain();
         v.terrain = t.id();
         v.page = page;
-        v.vise = vise;
-        v.libre = clan == null;
-        v.demenage = b != null && b.titre > 0;
+        v.demenage = b != null && b.maison > 0;
         v.prixPrise = TerrainsService.prixPrise(b);
         PrixTerrains px = PrixTerrains.get();
         for (Article a : Article.tous()) {
             PrixTerrains.Prix x = px.prix(a);
-            v.prix[a.ordinal()] = new VueTerrain.Prix(x.deblocage(), x.achat(), x.titre(), a.genre == Article.Genre.MEUBLE ? px.revente(a) : 0,
-                a.genre == Article.Genre.FUSIBLE ? px.reparation(a) : 0);
+            v.prix[a.ordinal()] = new VueTerrain.Prix(x.montant(), x.maison(), a.genre == Article.Genre.MEUBLE ? px.revente(a) : 0,
+                a.genre == Article.Genre.FUSIBLE ? px.reparation(a) : 0, px.defense(a.id).base());
+        }
+        for (int i = 0; i < 3; i++) {
+            v.maisons[i] = niveau(p.server, Article.de(Article.Genre.MAISON, i + 1));
         }
         if (b == null) {
             return v;
         }
-        v.clan = pont.nom(mien);
         v.banque = pont.solde(mien);
-        v.gerer = pont.peut(p.getUUID(), ClanAccess.Action.MANAGE);
-        v.construire = pont.peut(p.getUUID(), ClanAccess.Action.BUILD);
-        v.titre = b.titre;
-        for (Article a : Article.tous()) {
-            if (b.debloque(a)) {
-                v.debloques |= 1L << a.ordinal();
-            }
-        }
         if (!mien.equals(clan)) {
             return v;   // terrain libre (ou d'un autre clan) : rien de la base
         }
-        fr.heraliz.crac.claim.Claim c = ClaimsTerrains.claim(p.serverLevel(), t);
-        v.raid = c != null && fr.heraliz.crac.raid.RaidBlockManager.isRaidBlocked(p.serverLevel(), c.groupId());
         v.maison = b.maison;
         v.contour = b.contour;
-        v.alarme = b.alarme;
         v.dependances[0] = b.dependances[0];
         v.dependances[1] = b.dependances[1];
-        PlanTerrain plan = PlanTerrain.get(p.server, b);
-        if (plan != null) {
-            for (PlanTerrain.Place x : plan.places.values()) {
-                Meuble m = b.meubles.get(x.cle());
-                v.places.add(new VueTerrain.Place(x.cle(), x.type(), m == null ? null : m.article, m == null ? 0 : m.occupees()));
-            }
-        }
-        b.reserve.forEach(m -> v.reserve.add(new VueTerrain.EnReserve(m.article, m.occupees())));
-        for (String ou : new String[] {BaseClan.MAISON, BaseClan.CONTOUR, BaseClan.COTES[0], BaseClan.COTES[1]}) {
-            Boitier bo = b.boitier(ou);
+        for (String x : new String[] {BaseClan.MAISON, BaseClan.CONTOUR, BaseClan.COTES[0], BaseClan.COTES[1]}) {
+            Boitier bo = b.boitier(x);
             if (bo != null) {
-                v.boitiers.add(new VueTerrain.Boitier(ou, b.defense(ou) - bo.force(), b.defense(ou), bo.cases.clone()));
+                v.boitiers.add(new VueTerrain.Boitier(x, b.batiment(x), b.defense(x), b.alarmes.getOrDefault(x, 0), bo.cases.clone()));
             }
         }
-        v.fusiblesReserve = b.fusiblesReserve.cases.clone();
+        if (page == VueTerrain.Page.MEUBLE) {
+            PlanTerrain plan = PlanTerrain.get(p.server, b);
+            PlanTerrain.Place x = plan == null ? null : plan.places.get(ou);
+            if (x != null) {
+                Meuble m = b.meubles.get(ou);
+                v.place = new VueTerrain.Place(ou, x.type(), m == null ? null : m.article, m == null ? 0 : m.occupees());
+            }
+        } else if (!ou.isEmpty()) {
+            v.ou = ou;
+        }
         return v;
+    }
+
+    private static VueTerrain.Niveau niveau(net.minecraft.server.MinecraftServer server, Article maison) {
+        Modele m = Modele.get(server, maison.batiment());
+        PrixTerrains.Defense d = PrixTerrains.get().defense(maison.id);
+        int[] n = new int[TypePlace.values().length];
+        if (m != null) {
+            m.places.forEach(x -> n[x.type().ordinal()]++);
+        }
+        return new VueTerrain.Niveau(n[TypePlace.RANGEMENT.ordinal()], n[TypePlace.ETAGERE.ordinal()], n[TypePlace.ETABLI.ordinal()], d.cases(), d.base());
     }
 
     public static void traiter(C2STerrain m, Supplier<Context> ctx) {
@@ -101,7 +104,7 @@ public final class EcransTerrain {
             && Math.abs(p.getBlockY() - t.centre().getY()) <= Terrain.HAUTEUR;
     }
 
-    /** Une demande d'écran : rend la réponse (null : ignorée). */
+    /** Une demande d'écran : rend la réponse (null : ignorée, ou simple ouverture). */
     @Nullable
     static Reponse recu(ServerPlayer p, C2STerrain m) {
         Terrain t = ListeTerrains.get().terrain(m.terrain());
@@ -109,39 +112,67 @@ public final class EcransTerrain {
             return null;
         }
         UUID clan = TerrainsDonnees.get(p.server).clan(t.id());
-        boolean prendre = m.action() == C2STerrain.Action.PRENDRE, premier = m.action() == C2STerrain.Action.DEBLOQUER && m.article() == Article.TITRE_1;
-        if (!prendre && !premier && !TerrainsAcces.membre(p, clan)) {
+        if (m.action() != C2STerrain.Action.PRENDRE && !TerrainsAcces.membre(p, clan)) {
             return null;   // écran resté ouvert sur un terrain perdu
         }
         Article a = m.article();
         boolean sansArticle = switch (m.action()) {
-            case DEBLOQUER, ACHETER, MEUBLER, REPOSER, VENDRE, FUSIBLE_ACHETER, FUSIBLE_POSER -> a == null;
+            case ACHETER, MEUBLER, FUSIBLE_ACHETER, FUSIBLE_POSER -> a == null;
             default -> false;
         };
         if (sansArticle) {
             return null;
         }
+        if (m.action() == C2STerrain.Action.VISER) {
+            viser(p, t, clan, m.ou());
+            return null;
+        }
         Reponse r = switch (m.action()) {
             case PRENDRE -> TerrainsService.prendre(p, t.id());
-            case QUITTER -> TerrainsService.quitter(p);
-            case DEBLOQUER -> TerrainsService.debloquer(p, a);
             case ACHETER -> TerrainsService.acheter(p, a, m.ou());
             case DEMOLIR -> TerrainsService.demolir(p, m.ou());
             case MEUBLER -> TerrainsService.meubler(p, a, m.ou());
-            case REPRENDRE -> TerrainsService.reprendre(p, m.ou());
-            case REPOSER -> TerrainsService.reposer(p, m.i(), a, m.ou());
-            case VENDRE -> TerrainsService.vendre(p, m.i(), a, m.ou().isEmpty() ? null : m.ou());
-            case FUSIBLE_ACHETER -> TerrainsService.acheterFusible(p, a);
+            case RETIRER -> TerrainsService.retirer(p, m.ou());
+            case FUSIBLE_ACHETER -> TerrainsService.acheterFusible(p, m.ou(), a);
             case FUSIBLE_POSER -> TerrainsService.poserFusible(p, m.ou(), m.i(), a);
+            case FUSIBLES_POSER -> TerrainsService.toutPoserFusibles(p, m.ou());
             case FUSIBLE_RETIRER -> TerrainsService.retirerFusible(p, m.ou(), m.i());
-            case FUSIBLE_PASSER -> TerrainsService.passerFusible(p, m.ou(), m.i(), m.vers(), -1);
-            case FUSIBLE_REPARER -> TerrainsService.reparer(p, m.ou(), m.i());
+            case REPARER -> TerrainsService.reparer(p, m.ou(), m.i());
+            case VISER -> throw new IllegalStateException();
         };
-        boolean boitier = m.action().name().startsWith("FUSIBLE");
-        VueTerrain v = vue(p, t, boitier ? VueTerrain.Page.BOITIER : VueTerrain.Page.TERRAIN, m.ou());
+        VueTerrain.Page page = switch (m.action()) {
+            case PRENDRE -> VueTerrain.Page.PRISE;
+            case ACHETER -> switch (a.genre) {
+                case MAISON -> VueTerrain.Page.MAISON;
+                case CONTOUR -> VueTerrain.Page.CLOTURE;
+                case ALARME -> VueTerrain.Page.ALARME;
+                default -> VueTerrain.Page.BATIMENTS;
+            };
+            case DEMOLIR -> VueTerrain.Page.BATIMENTS;
+            case MEUBLER, RETIRER -> VueTerrain.Page.MEUBLE;
+            default -> VueTerrain.Page.DEFENSE;
+        };
+        boolean defense = page == VueTerrain.Page.DEFENSE || page == VueTerrain.Page.ALARME;
+        VueTerrain v = vue(p, t, defense && r.ok() ? VueTerrain.Page.DEFENSE : page, defense || page == VueTerrain.Page.MEUBLE ? m.ou() : "");
         v.reponse = r.texte();
         v.reussi = r.ok();
+        v.fermer = r.ok() && !defense;   // on voit le chantier, pas l'écran
+        if (r.ok()) {
+            fr.heraliz.noyau.api.Notifs.envoyer(p, r.texte(), null, fr.heraliz.noyau.api.Notifs.OK);
+        }
         envoyer(p, v);
         return r;
+    }
+
+    /** Une place visée dans la base du clan : choisir son meuble, le changer ou le retirer. */
+    static void viser(ServerPlayer p, Terrain t, UUID clan, String cle) {
+        PlanTerrain plan = PlanTerrain.get(p.server, clan);
+        PlanTerrain.Place pl = plan == null ? null : plan.places.get(cle);
+        if (pl == null || !pl.type().meublable() || t.monde(pl.pos()).distToCenterSqr(p.getEyePosition()) > PORTEE * PORTEE) {
+            return;
+        }
+        if (!TerrainsService.reposer(p.server, clan, t, pl)) {
+            ouvrir(p, t, VueTerrain.Page.MEUBLE, cle);
+        }
     }
 }

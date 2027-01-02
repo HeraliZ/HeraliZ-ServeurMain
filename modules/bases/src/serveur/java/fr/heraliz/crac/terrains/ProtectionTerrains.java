@@ -196,6 +196,13 @@ public final class ProtectionTerrains {
             Meuble m = BaseClan.get(l.getServer(), clan).meuble(pl.cle());
             if (m != null && m.article == Article.ETABLI && t.local(pos).getY() > 0) {
                 e.setUseItem(Result.DENY);
+                if (membre && p.isShiftKeyDown()) {
+                    fait(e);
+                    if (main) {
+                        UtiliserServeur.place(p, l, t, clan, pl, pos);
+                    }
+                    return;
+                }
                 if (!membre) {
                     e.setUseBlock(Result.DENY);
                     UtiliserServeur.ferme(p, pos);

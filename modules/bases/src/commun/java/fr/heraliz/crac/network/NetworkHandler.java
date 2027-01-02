@@ -37,7 +37,7 @@ public final class NetworkHandler {
     // 31 (02/11) : console admin retirée (5 paquets en moins, numéros décalés) : même fabrication des deux côtés
     // 32 (11/11) : plus de touche R pour tourner les objets posés (paquet C2SRotationObjet retiré) : même fabrication
     // 34 (01/01) : terrains de clan (nouveaux blocs, état du terrain, demandes des écrans) : même fabrication des deux côtés
-    private static final String PROTOCOL = "34";
+    private static final String PROTOCOL = "35";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation("crac", "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
     private NetworkHandler() {
@@ -87,6 +87,8 @@ public final class NetworkHandler {
             fr.heraliz.crac.terrains.S2CTerrain::handle);
         toServer(id++, fr.heraliz.crac.terrains.C2STerrain.class, fr.heraliz.crac.terrains.C2STerrain::encode, fr.heraliz.crac.terrains.C2STerrain::decode,
             fr.heraliz.crac.terrains.C2STerrain::handle);
+        toClient(id++, fr.heraliz.crac.terrains.S2CPlaces.class, fr.heraliz.crac.terrains.S2CPlaces::encode, fr.heraliz.crac.terrains.S2CPlaces::decode,
+            fr.heraliz.crac.terrains.S2CPlaces::handle);
         // 11/11 (protocole 32) : le sens des objets collés aux murs choisi avec R (28/10) est retiré : sens du joueur seulement
     }
 

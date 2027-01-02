@@ -601,6 +601,16 @@ Rien de tout cela n'a été testé en jeu.
 
 Rien de tout cela n'a été testé en jeu.
 
+**Terrains de clan** (01/01/2027, `bases`, CRac 1.40.0-beta, canal 35 ; paquet `fr.heraliz.crac.terrains`, éteint tant que `[bases] systeme` de `crac-bases.toml` vaut `"RUST"`, redémarrage pour
+en changer) :
+- Terrains de 31 × 31 blocs à places fixes (`serveur/config/crac/terrains.json`, écrit par l'île) ; trois maisons, quatre clôtures, deux bâtiments à côté ; prix uniques et défenses dans
+  `serveur/config/crac/terrains_prix.json` ; `/recharger terrains` relit les deux.
+- Le monde se déduit de la sauvegarde (`BaseClan`, `crac_terrains.dat`) : `Travaux` compare et corrige les blocs petit à petit, un arrêt en pleine pose se termine seul. Le contenu des meubles vit dans la
+  sauvegarde, jamais dans un bloc.
+- Dessins des bâtiments : `data/crac/terrains/*.json`, écrits par `maquettes/bases_1jan` (`modeles_en_jeu.py` et `images_ecrans.py` de `modules/bases/outils/terrains/` à relancer après une retouche).
+- Écrans : `EcranTerrain` (logique), `DessinTerrain` (dessin) ; places vides à moins de six blocs : `PlacesClient`. Commandes : `/terrain`.
+- Essais automatiques : `./gradlew :bases:runGameTestServer -Pessais=terrains`. Raid au décodeur : pas encore fait.
+
 **Réglages du propriétaire du 31/10** (Bases 1.29.3-beta, Clans 3.10.1, Noyau 1.0.7 ; essais : `docs/TESTS_EN_JEU_31OCT_reglages.md`) :
 - Table d'armurier posée dans une base : une seule par base (`tables_armurier_par_base` de `serveur/config/crac/coffres.json`,
   `heraliz/CoffresLimites`) ; une table déjà en trop reste, seules les nouvelles sont refusées.
