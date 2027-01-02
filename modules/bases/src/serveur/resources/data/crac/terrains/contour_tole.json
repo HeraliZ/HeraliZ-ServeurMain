@@ -6,9 +6,10 @@
  "portes": [
   {
    "pos": [13, 1, 29],
-   "bloc": "crac:portail_modele_5x4",
+   "bloc": "crac:portail_modele",
    "face": "south",
-   "taille": [5, 4]
+   "taille": [5, 4],
+   "rangs": [1, 2]
   }
  ],
  "fenetres": [],

@@ -41,7 +41,6 @@ import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -70,13 +69,8 @@ public final class ModelesBases {
 
     @SubscribeEvent
     public static void remplacer(ModelEvent.ModifyBakingResult e) {
-        List<Block> l = new ArrayList<>(List.of(ContenuTerrains.CASE.get(), ContenuTerrains.PORTAIL_MODELE.get(), ContenuTerrains.PORTAIL_MODELE_HAUT.get(),
+        List<Block> l = new ArrayList<>(List.of(ContenuTerrains.CASE.get(), ContenuTerrains.PORTAIL_MODELE.get(), ContenuTerrains.FENETRE_MODELE.get(),
             ContenuTerrains.PORTE_MODELE.get(), ContenuTerrains.PORTE_GARAGE_MODELE.get()));
-        for (Map.Entry<String, RegistryObject<FenetreBlock>> f : ContenuTerrains.FENETRES.entrySet()) {
-            if (f.getKey().startsWith("fenetre_modele")) {
-                l.add(f.getValue().get());
-            }
-        }
         Modele m = null;
         for (Block b : l) {
             for (BlockState s : b.getStateDefinition().getPossibleStates()) {
@@ -336,6 +330,10 @@ public final class ModelesBases {
         }
     }
 
+    /** Une porte ou une fenêtre : une de ses cases, et les coins de ce qu'elle occupe, ouverte ou fermée. */
+    record Ouvrant(BlockPos une, BlockPos min, BlockPos max) {
+    }
+
     /** Un bâtiment entier, dans son repère. Jamais modifié après sa lecture. */
     static final class Dessin {
         private final Long2ObjectOpenHashMap<Cellule> cases = new Long2ObjectOpenHashMap<>();
@@ -343,14 +341,25 @@ public final class ModelesBases {
         final BlockPos min, max;
         @Nullable
         final BlockPos coin, fond, pied;
-        /** Une case de chaque porte et fenêtre : ce qui peut laisser voir l'intérieur. */
-        final List<BlockPos> ouvrants = new ArrayList<>();
+        /** Chaque pièce de l'intérieur, deux coins à la suite : le garage attenant, sous le même toit ou pas, en est une. */
+        private final List<BlockPos> pieces = new ArrayList<>();
+        /** Ce qui peut laisser voir l'intérieur. */
+        final List<Ouvrant> ouvrants = new ArrayList<>();
 
         private Dessin(Donnees d, JsonObject o) {
             BlockPos commun = this.pied = o.get("pied").isJsonNull() ? null : pos(o.getAsJsonArray("pied"), 0);
             boolean clos = !o.get("interieur").isJsonNull();
-            this.coin = clos ? pos(o.getAsJsonArray("interieur"), 0) : null;
-            this.fond = clos ? pos(o.getAsJsonArray("interieur"), 3) : null;
+            JsonArray coins = clos ? o.getAsJsonArray("interieur") : new JsonArray();
+            BlockPos u = null, v = null;
+            for (int i = 0; i < coins.size(); i += 6) {
+                BlockPos c = pos(coins, i), f = pos(coins, i + 3);
+                this.pieces.add(c);
+                this.pieces.add(f);
+                u = u == null ? c : min(u, c);
+                v = v == null ? f : max(v, f);
+            }
+            this.coin = u;
+            this.fond = v;
             for (JsonElement p : o.getAsJsonArray("poses")) {
                 this.poser(d, p.getAsJsonArray(), commun, false, -1);
             }
@@ -359,52 +368,70 @@ public final class ModelesBases {
             }
             for (JsonElement x : o.getAsJsonArray("ouvrants")) {
                 JsonArray etats = x.getAsJsonArray();
+                Ouvrant tout = null;
                 for (int e = 0; e < etats.size(); e++) {
                     for (JsonElement p : etats.get(e).getAsJsonArray()) {
-                        BlockPos c = this.poser(d, p.getAsJsonArray(), commun, false, e);
-                        if (e == 0 && clos && p == etats.get(0).getAsJsonArray().get(0)) {
-                            this.ouvrants.add(c);
-                        }
+                        Ouvrant c = this.poser(d, p.getAsJsonArray(), commun, false, e);
+                        tout = tout == null ? c : new Ouvrant(tout.une, min(tout.min, c.min), max(tout.max, c.max));
                     }
+                }
+                if (clos && tout != null) {
+                    this.ouvrants.add(tout);
                 }
             }
             BlockPos a = null, b = null;
             for (long k : this.cases.keySet()) {
                 BlockPos c = BlockPos.of(k);
-                a = a == null ? c : new BlockPos(Math.min(a.getX(), c.getX()), Math.min(a.getY(), c.getY()), Math.min(a.getZ(), c.getZ()));
-                b = b == null ? c : new BlockPos(Math.max(b.getX(), c.getX()), Math.max(b.getY(), c.getY()), Math.max(b.getZ(), c.getZ()));
+                a = a == null ? c : min(a, c);
+                b = b == null ? c : max(b, c);
             }
             this.min = a;
             this.max = b;
+        }
+
+        private static BlockPos min(BlockPos a, BlockPos b) {
+            return new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()));
+        }
+
+        private static BlockPos max(BlockPos a, BlockPos b) {
+            return new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));
         }
 
         private static BlockPos pos(JsonArray a, int i) {
             return new BlockPos(a.get(i).getAsInt(), a.get(i + 1).getAsInt(), a.get(i + 2).getAsInt());
         }
 
-        /** Une pièce [nom, x, y, z, quarts], toujours là ou dans un seul état ; sans {@code pied} commun, elle suit sa première case. Rend une de ses cases. */
-        private BlockPos poser(Donnees d, JsonArray p, @Nullable BlockPos pied, boolean dedans, int etat) {
+        /** Une pièce [nom, x, y, z, quarts], toujours là ou dans un seul état ; sans {@code pied} commun, elle suit sa première case. Rend la place qu'elle prend. */
+        private Ouvrant poser(Donnees d, JsonArray p, @Nullable BlockPos pied, boolean dedans, int etat) {
             BlockPos ou = pos(p, 1);
             int quarts = p.get(4).getAsInt();
             List<Morceau> piece = d.pieces.get(p.get(0).getAsString());
             if (piece == null) {
                 throw new IllegalArgumentException("pièce inconnue : " + p.get(0));
             }
-            BlockPos une = ou;
+            BlockPos a = null, b = null;
             for (Morceau m : piece) {
-                une = ou.offset(tourner(m.dans, quarts));
+                BlockPos une = ou.offset(tourner(m.dans, quarts));
                 Cellule c = this.cases.computeIfAbsent(une.asLong(), k -> new Cellule());
                 while (c.etats.size() <= etat) {
                     c.etats.add(new ArrayList<>());
                 }
                 Cellule.ajouter(etat < 0 ? c.fixes : c.etats.get(etat), pied == null ? ou : pied, dedans, new Part(m, quarts));
+                a = a == null ? une : min(a, une);
+                b = b == null ? une : max(b, une);
             }
-            return une;
+            BlockPos c = piece.isEmpty() ? ou : ou.offset(tourner(piece.get(0).dans, quarts));
+            return new Ouvrant(c, a == null ? ou : a, b == null ? ou : b);
         }
 
         boolean dedans(BlockPos c) {
-            return this.coin != null && c.getX() >= this.coin.getX() && c.getY() >= this.coin.getY() && c.getZ() >= this.coin.getZ()
-                && c.getX() <= this.fond.getX() && c.getY() <= this.fond.getY() && c.getZ() <= this.fond.getZ();
+            for (int i = 0; i < this.pieces.size(); i += 2) {
+                BlockPos a = this.pieces.get(i), b = this.pieces.get(i + 1);
+                if (c.getX() >= a.getX() && c.getY() >= a.getY() && c.getZ() >= a.getZ() && c.getX() <= b.getX() && c.getY() <= b.getY() && c.getZ() <= b.getZ()) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         boolean contient(BlockPos local) {

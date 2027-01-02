@@ -1,0 +1,28 @@
+{
+ "nom": "terrain_vide",
+ "taille": [
+  41,
+  1,
+  41
+ ],
+ "origine": [
+  0,
+  0,
+  0
+ ],
+ "places": [],
+ "portes": [],
+ "boitier": null,
+ "alarmes": [],
+ "fenetres": [],
+ "plan": {
+  "pos": [
+   19,
+   1,
+   39
+  ],
+  "face": "south"
+ },
+ "plan_interieur": null,
+ "reapparition": null
+}

@@ -188,7 +188,7 @@ public final class TerrainsGameTests {
 
     private static int etat(Essai e, ServerPlayer p, int i) {
         int[] l = fr.heraliz.crac.api.BaseCracApi.terrains(e.server, p.getUUID());
-        for (int n = 0; n < l.length; n += 3) {
+        for (int n = 0; n + 2 < l.length; n += 3) {
             if (l[n] == e.t(i).centre().getX() && l[n + 1] == e.t(i).centre().getZ()) {
                 return l[n + 2];
             }
@@ -572,7 +572,7 @@ public final class TerrainsGameTests {
         egal(e.base().maison, 1, "maison");
         egal(e.server.getCommands().performPrefixedCommand(s, "terrain etat " + n.id()), 1, "/terrain etat");
         egal(e.server.getCommands().performPrefixedCommand(s.withPermission(0), "terrain etat " + n.id()), 0, "/terrain etat sans être du staff");
-        BlockPos mur = new BlockPos(Terrain.RAYON, 3, Terrain.RAYON);
+        BlockPos mur = new BlockPos(Terrain.rayon(), 3, Terrain.rayon());
         h.startSequence().thenWaitUntil(() -> vrai(!Travaux.enCours(n.id()), "travaux pas finis")).thenExecute(() -> {
             e.level.setBlock(n.monde(mur), Blocks.DIAMOND_BLOCK.defaultBlockState(), 2);
             e.ok(TerrainCommande.reparer(s, n));

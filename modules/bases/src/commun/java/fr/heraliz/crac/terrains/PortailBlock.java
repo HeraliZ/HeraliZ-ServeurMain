@@ -31,6 +31,12 @@ public class PortailBlock extends GrandBloc {
         b.add(OUVERT);
     }
 
+    /** Chaque case d'un portail de cette taille ; {@code de} à {@code a} : les rangs qu'il occupe derrière lui une fois ouvert (aucun ici). */
+    public void cases(net.minecraft.core.BlockPos pos, net.minecraft.core.Direction face, int largeur, int hauteur, int de, int a,
+                      java.util.function.BiConsumer<net.minecraft.core.BlockPos, BlockState> c) {
+        this.cases(pos, face, largeur, hauteur, c);
+    }
+
     @Override
     public VoxelShape getCollisionShape(BlockState s, BlockGetter l, BlockPos pos, CollisionContext c) {
         return s.getValue(OUVERT) ? Shapes.empty() : super.getCollisionShape(s, l, pos, c);

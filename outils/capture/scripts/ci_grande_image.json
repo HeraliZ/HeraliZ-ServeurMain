@@ -1,0 +1,1 @@
+{"options":{"monde":"plat","difficulte":"peaceful","vue":6},"depart":100,"etapes":[{"console":"gamemode spectator @j"},{"attendre":60},{"grande_image":"jeu"},{"attendre":20},{"fin":true}]}

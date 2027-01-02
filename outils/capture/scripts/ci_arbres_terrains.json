@@ -1,0 +1,219 @@
+{
+ "_lisez_moi": [
+  "Arbres et terrains de clan (02/01) : 13 arbres coupés, neuf d'entre eux là où un terrain est créé ensuite. Ils doivent repousser autour, jamais à moins de leur couronne + 5 blocs",
+  "de la clôture (lignes « arbres » du journal : distance à la base la plus proche), même après /recolte arbres retablir ; le terrain supprimé, la forêt d'origine revient (« foret » relevée deux fois)."
+ ],
+ "options": {
+  "monde": "plat",
+  "vue": 8,
+  "largeur": 1280,
+  "reglages": {
+   "crac-bases.toml": {
+    "systeme": "\"TERRAINS\""
+   }
+  }
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 800.5 -42 800.5 0 90"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 791.5 -60 791.5 rotated 180 0 run recolte arbres planter chene_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 791.5 -60 800.5 rotated 180 0 run recolte arbres planter epicea_1"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 791.5 -60 809.5 rotated 180 0 run recolte arbres planter bouleau_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 791.5 rotated 180 0 run recolte arbres planter chene_1"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 800.5 rotated 180 0 run recolte arbres planter epicea_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 809.5 rotated 180 0 run recolte arbres planter chene_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 809.5 -60 791.5 rotated 180 0 run recolte arbres planter epicea_1"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 809.5 -60 800.5 rotated 180 0 run recolte arbres planter chene_1"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 809.5 -60 809.5 rotated 180 0 run recolte arbres planter epicea_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 820.5 rotated 180 0 run recolte arbres planter chene_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 780.5 -60 800.5 rotated 180 0 run recolte arbres planter epicea_1"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 822.5 -60 803.5 rotated 180 0 run recolte arbres planter bouleau_2"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 797.5 -60 779.5 rotated 180 0 run recolte arbres planter chene_1"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "1_foret"
+  },
+  {
+   "arbres": "foret",
+   "rayon": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 800.5 run recolte arbres raser 32"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "arbres": "souches",
+   "rayon": 40
+  },
+  {
+   "console": "execute positioned 800 -60 800 rotated 0 0 run terrain creer essai confirmer"
+  },
+  {
+   "console": "terrain vitrine essai 1 4"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "capture": "2_terrain"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 800.5 run recolte arbres avancer 90"
+  },
+  {
+   "attendre": 420
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 800.5 run recolte arbres avancer 90"
+  },
+  {
+   "attendre": 420
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 800.5 run recolte arbres avancer 90"
+  },
+  {
+   "attendre": 420
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 800.5 run recolte arbres avancer 90"
+  },
+  {
+   "attendre": 420
+  },
+  {
+   "capture": "3_repousse_autour"
+  },
+  {
+   "arbres": "repousse",
+   "rayon": 40
+  },
+  {
+   "console": "recolte arbres info"
+  },
+  {
+   "console": "recolte arbres retablir"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 800.5 run recolte arbres avancer 90"
+  },
+  {
+   "attendre": 420
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 800.5 run recolte arbres avancer 90"
+  },
+  {
+   "attendre": 420
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 800.5 run recolte arbres avancer 90"
+  },
+  {
+   "attendre": 420
+  },
+  {
+   "capture": "4_retablir"
+  },
+  {
+   "arbres": "retabli",
+   "rayon": 40
+  },
+  {
+   "console": "terrain vitrine essai 0 0"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "terrain supprimer essai confirmer"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "recolte arbres retablir"
+  },
+  {
+   "attendre": 500
+  },
+  {
+   "console": "recolte arbres retablir"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "capture": "5_sans_terrain"
+  },
+  {
+   "arbres": "foret",
+   "rayon": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

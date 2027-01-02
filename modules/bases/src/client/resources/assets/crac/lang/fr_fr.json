@@ -954,7 +954,7 @@
   "crac.terrain.ecran.poser_suivant": "Poser le suivant  ·  %s dans ton sac",
   "crac.terrain.ecran.sans_defense": "Sans défense",
   "crac.terrain.cmd.avertir.quitter": "Le terrain de ton clan sera rendu. Ta base et tout son contenu attendront le prochain. Pour le faire : /terrain quitter confirmer",
-  "crac.terrain.cmd.avertir.creer": "Tout ce qui se trouve à 15 blocs autour de toi, jusqu'à 24 blocs de haut, sera effacé. Pour le faire, regarde vers la future entrée : même commande, puis « confirmer ».",
+  "crac.terrain.cmd.avertir.creer": "Tout ce qui se trouve à %s blocs autour de toi, jusqu'à %s blocs de haut, sera effacé. Pour le faire, regarde vers la future entrée : même commande, puis « confirmer ».",
   "crac.terrain.cmd.avertir.supprimer": "Le terrain d'essai sera effacé ; un clan qui y est garde sa base pour son prochain terrain. Pour le faire : même commande, puis « confirmer ».",
   "crac.terrain.cmd.rust": "Les terrains de clan sont éteints sur ce serveur (réglage « systeme »).",
   "crac.terrain.cmd.inconnu": "Aucun terrain ici ni de ce nom (voir /terrain liste).",

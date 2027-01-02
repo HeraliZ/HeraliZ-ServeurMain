@@ -31,6 +31,8 @@ public final class ListeTerrains {
     private static final Terrain[] AUCUN = new Terrain[0];
     private static final ListeTerrains VIDE = new ListeTerrains(Map.of());
     private static volatile ListeTerrains actuelle = VIDE;
+    /** « cote » du dernier {@code terrains.json} lu. */
+    static int coteLue = Terrain.COTE_DEFAUT;
 
     private final Map<String, Terrain> parId;
     private final Terrain[] enLigne;
@@ -41,7 +43,7 @@ public final class ListeTerrains {
         for (Terrain t : terrains.values()) {
             Terrain gene = null;
             for (Terrain autre : gardes.values()) {
-                if (Math.abs(autre.centre().getX() - t.centre().getX()) < Terrain.COTE && Math.abs(autre.centre().getZ() - t.centre().getZ()) < Terrain.COTE) {
+                if (Math.abs(autre.centre().getX() - t.centre().getX()) < Terrain.cote() && Math.abs(autre.centre().getZ() - t.centre().getZ()) < Terrain.cote()) {
                     gene = autre;
                     break;
                 }
@@ -51,7 +53,7 @@ public final class ListeTerrains {
                 continue;
             }
             gardes.put(t.id(), t);
-            int r = Terrain.RAYON;
+            int r = Terrain.rayon();
             for (int cx = (t.centre().getX() - r) >> 4; cx <= (t.centre().getX() + r) >> 4; cx++) {
                 for (int cz = (t.centre().getZ() - r) >> 4; cz <= (t.centre().getZ() + r) >> 4; cz++) {
                     long k = ChunkPos.asLong(cx, cz);
@@ -99,7 +101,7 @@ public final class ListeTerrains {
 
     /** Un terrain (pris ou libre) à {@code marge} blocs au plus de (x, z), à toute hauteur. Sans allocation. */
     public boolean pres(int x, int z, int marge) {
-        int d = Terrain.RAYON + marge;
+        int d = Terrain.rayon() + marge;
         for (Terrain t : this.enLigne) {
             if (Math.abs(x - t.centre().getX()) <= d && Math.abs(z - t.centre().getZ()) <= d) {
                 return true;
@@ -130,14 +132,17 @@ public final class ListeTerrains {
             if (!Files.exists(fichier)) {
                 JsonObject o = new JsonObject();
                 o.addProperty("_aide", "Terrains de clan de la carte, écrits par la fabrication de l'île. id : nom unique (figé) ; x, y, z : bloc de sol "
-                    + "du milieu du terrain de 31 × 31 ; sens : côté de l'entrée (north, south, east, west). Relu par /recharger terrains.");
+                    + "du milieu du terrain ; cote : côté de tous les terrains, en blocs (impair ; lu au démarrage du serveur seulement ; les dessins des bâtiments et les terrains aplanis de l'île doivent être à cette taille) ; sens : côté de l'entrée (north, south, east, west). Relu par /recharger terrains.");
+                o.addProperty("cote", Terrain.COTE_DEFAUT);
                 o.add("terrains", new JsonArray());
                 Files.createDirectories(fichier.getParent());
                 Files.writeString(fichier, GSON.toJson(o), StandardCharsets.UTF_8);
                 return Map.of();
             }
             Map<String, Terrain> l = new LinkedHashMap<>();
-            for (JsonElement e : JsonParser.parseString(Files.readString(fichier, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonArray("terrains")) {
+            JsonObject tout = JsonParser.parseString(Files.readString(fichier, StandardCharsets.UTF_8)).getAsJsonObject();
+            coteLue = tout.has("cote") ? tout.get("cote").getAsInt() : Terrain.COTE_DEFAUT;
+            for (JsonElement e : tout.getAsJsonArray("terrains")) {
                 JsonObject t = e.getAsJsonObject();
                 String id = t.get("id").getAsString();
                 Direction sens = t.has("sens") ? Direction.byName(t.get("sens").getAsString()) : Direction.SOUTH;

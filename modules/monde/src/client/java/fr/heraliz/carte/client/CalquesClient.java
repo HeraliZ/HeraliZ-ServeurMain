@@ -75,7 +75,7 @@ final class CalquesClient {
         return recu == null ? List.of() : recu.extractions();
     }
 
-    /** Terrains de clan (02/01) : x, z, état (0 libre, 1 à son clan, 2 pris) à la suite ; vide sans eux. */
+    /** Terrains de clan (02/01) : x, z, état (0 libre, 1 à son clan, 2 pris) à la suite, puis leur côté ; vide sans eux. */
     static int[] terrains() {
         return recu == null ? RIEN : recu.terrains();
     }

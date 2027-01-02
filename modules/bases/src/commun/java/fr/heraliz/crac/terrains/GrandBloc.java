@@ -63,9 +63,14 @@ public class GrandBloc extends Block {
     }
 
     /** Toutes ses cases, principale en {@code pos}, et l'état de chacune. */
-    public void cases(BlockPos pos, Direction face, java.util.function.BiConsumer<BlockPos, BlockState> c) {
-        for (int i = 0; i < this.largeur; i++) {
-            for (int j = 0; j < this.hauteur; j++) {
+    public final void cases(BlockPos pos, Direction face, java.util.function.BiConsumer<BlockPos, BlockState> c) {
+        this.cases(pos, face, this.largeur, this.hauteur, c);
+    }
+
+    /** Pareil à une autre taille : celle de la fiche du bâtiment, pour les portes et les fenêtres des modèles 3D. */
+    public final void cases(BlockPos pos, Direction face, int largeur, int hauteur, java.util.function.BiConsumer<BlockPos, BlockState> c) {
+        for (int i = 0; i < largeur; i++) {
+            for (int j = 0; j < hauteur; j++) {
                 c.accept(cellule(pos, face, i, j), this.etat(face, i == 0 && j == 0));
             }
         }

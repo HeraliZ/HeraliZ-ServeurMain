@@ -56,7 +56,7 @@ public final class UtiliserServeur {
             }
             return;
         }
-        if (o instanceof PlanTerrain.Portail po) {
+        if (o instanceof PlanTerrain.Porte po) {
             portail(p, l, t, clan, po, pos);
             return;
         }
@@ -149,7 +149,7 @@ public final class UtiliserServeur {
         p.resetFallDistance();
     }
 
-    private static void portail(ServerPlayer p, ServerLevel l, Terrain t, UUID clan, PlanTerrain.Portail po, BlockPos pos) {
+    private static void portail(ServerPlayer p, ServerLevel l, Terrain t, UUID clan, PlanTerrain.Porte po, BlockPos pos) {
         if (retenue(p, l, t, clan, po.ou(), pos)) {
             return;
         }
@@ -158,7 +158,7 @@ public final class UtiliserServeur {
             return;   // travaux en cours
         }
         boolean ouvre = !s.getValue(PortailBlock.OUVERT);
-        po.bloc().cases(po.pos(), po.face(), (la, etat) -> {
+        po.cases(la -> {
             BlockPos q = t.monde(la);
             BlockState c = l.getBlockState(q);
             if (c.getBlock() == po.bloc()) {
@@ -210,15 +210,13 @@ public final class UtiliserServeur {
 
     /** La fenêtre du monde passe à l'état gardé dans la sauvegarde. */
     static void montrer(ServerLevel l, Terrain t, BaseClan base, PlanTerrain.Fenetre f) {
-        for (int i = 0; i < f.bloc().largeur; i++) {
-            for (int j = 0; j < f.bloc().hauteur; j++) {
-                BlockPos q = t.monde(GrandBloc.cellule(f.pos(), f.face(), i, j));
-                BlockState c = l.getBlockState(q);
-                if (c.getBlock() == f.bloc()) {
-                    l.setBlock(q, c.setValue(FenetreBlock.ETAT, base.fenetre(f)), 2 | 16);
-                }
+        f.etats((la, etat) -> {
+            BlockPos q = t.monde(la);
+            BlockState c = l.getBlockState(q);
+            if (c.getBlock() == f.bloc()) {
+                l.setBlock(q, c.setValue(FenetreBlock.ETAT, base.fenetre(f)), 2 | 16);
             }
-        }
+        });
     }
 
     /** Porte d'un bâtiment : le clan seulement. Le serveur l'ouvre lui-même (une région de la carte ne la retient pas). */

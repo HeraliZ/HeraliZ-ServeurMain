@@ -16,16 +16,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Porte ou portail d'un bâtiment en modèle 3D. Un portail a deux poteaux, qui restent, et deux vantaux de
- * {@value #VANTAIL} blocs rangés vers l'intérieur une fois ouverts : ses cases comptent aussi celles-là, vides quand il est
- * fermé. Une porte d'un bloc s'efface ; une porte de garage se range à plat sous le plafond, dans des cases où rien n'arrête
- * personne. Ces deux-là arrêtent la lumière ouvertes ou fermées (rien à recalculer).
+ * Porte ou portail d'un bâtiment en modèle 3D, à la taille que dit la fiche du bâtiment. Un portail a deux poteaux, qui
+ * restent, et deux vantaux rangés vers l'intérieur une fois ouverts : ses cases comptent aussi celles-là, vides quand il est
+ * fermé. Une porte s'efface ; une porte de garage se range à plat sous le plafond, dans des cases où rien n'arrête personne. Ces deux-là arrêtent la lumière ouvertes ou fermées (rien à recalculer).
  */
 public class PorteModele extends PortailBlock {
-    private static final int VANTAIL = 2;
-    /** Rangs, derrière une porte de garage, où elle est à plat une fois ouverte ({@code modeles3d.py}, RANGEE). */
-    private static final int RANGEE_DE = 4, RANGEE_A = 6;
-
     public enum Genre { PORTE, PORTAIL, GARAGE }
 
     public enum Partie implements StringRepresentable {
@@ -45,8 +40,8 @@ public class PorteModele extends PortailBlock {
     private final Genre genre;
 
     /** Portail entre deux poteaux, dans l'axe de sa case ; porte et porte de garage, contre le mur. */
-    public PorteModele(Properties p, Genre genre, int largeur, int hauteur) {
-        super(p.isViewBlocking((s, l, pos) -> false).isSuffocating((s, l, pos) -> false), largeur, hauteur, genre == Genre.PORTAIL ? 7 : 0, genre == Genre.PORTAIL ? 9 : 2);
+    public PorteModele(Properties p, Genre genre) {
+        super(p.isViewBlocking((s, l, pos) -> false).isSuffocating((s, l, pos) -> false), 1, 1, genre == Genre.PORTAIL ? 7 : 0, genre == Genre.PORTAIL ? 9 : 2);
         this.genre = genre;
         this.registerDefaultState(this.defaultBlockState().setValue(PARTIE, Partie.MILIEU));
     }
@@ -58,16 +53,16 @@ public class PorteModele extends PortailBlock {
     }
 
     @Override
-    public void cases(BlockPos pos, Direction face, java.util.function.BiConsumer<BlockPos, BlockState> c) {
-        super.cases(pos, face, (q, s) -> {
+    public void cases(BlockPos pos, Direction face, int largeur, int hauteur, int de, int a, java.util.function.BiConsumer<BlockPos, BlockState> c) {
+        this.cases(pos, face, largeur, hauteur, (q, s) -> {
             BlockPos d = q.subtract(pos);
-            boolean bord = this.genre == Genre.PORTAIL && (d.getX() + d.getZ() == 0 || Math.abs(d.getX() + d.getZ()) == this.largeur - 1);
+            boolean bord = this.genre == Genre.PORTAIL && (d.getX() + d.getZ() == 0 || Math.abs(d.getX() + d.getZ()) == largeur - 1);
             c.accept(q, bord ? s.setValue(PARTIE, Partie.POTEAU) : s);
-            for (int k = 1; bord && k <= VANTAIL; k++) {
-                c.accept(q.relative(face.getOpposite(), k), this.etat(face, false).setValue(PARTIE, Partie.VANTAIL));
-            }
-            for (int k = RANGEE_DE; this.genre == Genre.GARAGE && d.getY() == this.hauteur - 1 && k <= RANGEE_A; k++) {
-                c.accept(q.relative(face.getOpposite(), k), this.etat(face, false).setValue(PARTIE, Partie.RANGEE));
+            if (bord || this.genre == Genre.GARAGE && d.getY() == hauteur - 1) {
+                BlockState range = this.etat(face, false).setValue(PARTIE, bord ? Partie.VANTAIL : Partie.RANGEE);
+                for (int k = Math.max(1, de); k <= a; k++) {
+                    c.accept(q.relative(face.getOpposite(), k), range);
+                }
             }
         });
     }

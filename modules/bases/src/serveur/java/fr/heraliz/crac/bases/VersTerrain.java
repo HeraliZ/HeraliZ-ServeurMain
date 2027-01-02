@@ -15,8 +15,8 @@ import org.jetbrains.annotations.Nullable;
 final class VersTerrain {
     /** Terrains tirés par départ : le premier où l'on peut arriver ; les autres servent si une place est bouchée ou prise entre-temps. */
     private static final int TIRES = 3;
-    /** Devant le portail (repère du terrain, entrée au sud) : du milieu vers les côtés, puis plus loin. */
-    private static final int[][] PLACES = {{15, 33}, {13, 33}, {17, 33}, {15, 35}, {12, 35}, {18, 35}, {15, 37}, {10, 34}, {20, 34}};
+    /** Devant le portail (entrée au sud) : écart du milieu, puis blocs après le bord du terrain ; du milieu vers les côtés, puis plus loin. */
+    private static final int[][] PLACES = {{0, 3}, {-2, 3}, {2, 3}, {0, 5}, {-3, 5}, {3, 5}, {0, 7}, {-5, 4}, {5, 4}};
 
     record Arrivee(Terrain terrain, Vec3 pos, float lacet) {
     }
@@ -52,7 +52,7 @@ final class VersTerrain {
                 continue;
             }
             for (int[] c : PLACES) {
-                BlockPos d = t.monde(c[0], 1, c[1]);
+                BlockPos d = t.monde(Terrain.rayon() + c[0], 1, Terrain.cote() - 1 + c[1]);
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, d.getX(), d.getZ());
                 BlockPos pieds = new BlockPos(d.getX(), y, d.getZ());
                 if (Math.abs(y - d.getY()) <= 6 && Points.libre(level, p, pieds)) {

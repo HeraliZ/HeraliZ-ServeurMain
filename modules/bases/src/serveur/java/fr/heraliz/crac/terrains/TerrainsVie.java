@@ -29,6 +29,9 @@ public final class TerrainsVie {
     public static void demarrage(ServerAboutToStartEvent e) {
         Systeme.lire();
         lireFichiers();
+        if (!Terrain.cote(ListeTerrains.coteLue)) {
+            Crac.LOGGER.error("[CRac terrains] terrains.json : côté de {} blocs refusé, {} gardé", ListeTerrains.coteLue, Terrain.cote());
+        }
         Crac.LOGGER.info("[CRac] système de bases : {}", Systeme.terrains() ? "TERRAINS" : "RUST");
     }
 
@@ -53,6 +56,9 @@ public final class TerrainsVie {
         }
         RechargementsNoyau.inscrire("terrains", s -> {
             boolean ok = lireFichiers();
+            if (ListeTerrains.coteLue != Terrain.cote()) {
+                Crac.LOGGER.warn("[CRac terrains] terrains.json : le nouveau côté ({} blocs au lieu de {}) ne sera pris qu'au prochain démarrage", ListeTerrains.coteLue, Terrain.cote());
+            }
             composer(s.getServer());
             PlanTerrain.oublier();
             if (Systeme.terrains()) {
@@ -83,6 +89,8 @@ public final class TerrainsVie {
         ListeTerrains.vider();
         Stockages.oublier();
         fichier = Map.of();
+        ListeTerrains.coteLue = Terrain.COTE_DEFAUT;
+        Terrain.cote(Terrain.COTE_DEFAUT);
         Systeme.fixer(Systeme.RUST);
     }
 }

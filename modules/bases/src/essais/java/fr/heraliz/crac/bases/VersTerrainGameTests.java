@@ -26,7 +26,7 @@ public final class VersTerrainGameTests {
     public static void devantLEntree(GameTestHelper h) {
         Essai e = new Essai(h, 0, Direction.SOUTH, Direction.WEST, Direction.NORTH, Direction.EAST);
         for (Terrain t : List.of(e.t(0), e.t(1), e.t(2), e.t(3))) {   // tout ce que l'arrivée veut voir chargé
-            BlockPos d = t.monde(15, 0, 33);
+            BlockPos d = t.monde(Terrain.rayon(), 0, Terrain.cote() + 2);
             for (int x = (d.getX() >> 4) - 2; x <= (d.getX() >> 4) + 2; x++) {
                 for (int z = (d.getZ() >> 4) - 2; z <= (d.getZ() >> 4) + 2; z++) {
                     e.level.setChunkForced(x, z, true);
@@ -41,9 +41,20 @@ public final class VersTerrainGameTests {
         }).thenSucceed();
     }
 
+    /** Pareil devant des terrains de 41 blocs de côté ({@code TaillesGameTests}). */
+    @GameTest(template = "vide", batch = "terrains_grands", timeoutTicks = 400)
+    public static void devantLEntreeEnGrand(GameTestHelper h) {
+        egalCote();
+        devantLEntree(h);
+    }
+
+    private static void egalCote() {
+        vrai(Terrain.cote() == 41, "côté : " + Terrain.cote());
+    }
+
     private static void arriver(Essai e, Terrain t) {
-        for (int x = 5; x <= 25; x++) {
-            for (int z = 30; z <= 38; z++) {
+        for (int x = Terrain.rayon() - 10; x <= Terrain.rayon() + 10; x++) {
+            for (int z = Terrain.cote() - 1; z <= Terrain.cote() + 7; z++) {
                 BlockPos sol = t.monde(x, 0, z);
                 e.level.setBlock(sol, Blocks.STONE.defaultBlockState(), 2);
                 for (int y; (y = e.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sol.getX(), sol.getZ()) - 1) > sol.getY(); ) {
@@ -56,7 +67,7 @@ public final class VersTerrainGameTests {
             VersTerrain.Arrivee a = VersTerrain.arrivee(e.level, e.chef, List.of(t));
             vrai(a != null, t.sens() + " : aucune place");
             BlockPos p = BlockPos.containing(a.pos()), l = t.local(p);
-            vrai(l.getZ() > Terrain.COTE && l.getZ() <= Terrain.COTE + 8 && Math.abs(l.getX() - Terrain.RAYON) <= 5 && l.getY() == 1,
+            vrai(l.getZ() > Terrain.cote() && l.getZ() <= Terrain.cote() + 8 && Math.abs(l.getX() - Terrain.rayon()) <= 5 && l.getY() == 1,
                 t.sens() + " : arrivée en " + l.toShortString());
             Vec3 regard = Vec3.directionFromRotation(0, a.lacet());
             vrai(regard.dot(Vec3.atLowerCornerOf(t.sens().getOpposite().getNormal())) > 0.99, t.sens() + " : dos au terrain");

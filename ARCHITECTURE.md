@@ -603,7 +603,7 @@ Rien de tout cela n'a été testé en jeu.
 
 **Terrains de clan** (01/01/2027, `bases`, CRac 1.43.0-beta, canal 37 ; paquet `fr.heraliz.crac.terrains`, éteint tant que `[bases] systeme` de `crac-bases.toml` vaut `"RUST"`, redémarrage pour
 en changer) :
-- Terrains de 31 × 31 blocs à places fixes (`serveur/config/crac/terrains.json`, écrit par l'île) ; trois maisons, quatre clôtures, deux bâtiments à côté ; prix uniques et défenses dans
+- Terrains carrés à places fixes (`serveur/config/crac/terrains.json`, écrit par l'île ; leur côté est `cote` du même fichier, 31 sans elle, bord compris, impair de 21 à 63, lu au démarrage seulement) ; trois maisons, quatre clôtures, deux bâtiments à côté ; prix uniques et défenses dans
   `serveur/config/crac/terrains_prix.json` ; `/recharger terrains` relit les deux.
 - Places sur la carte (02/01) : 66 terrains `t01` à `t66` (23 près d'une ville, 23 en campagne avec un chemin, 20 reculés ; aucun dans la neige : toute l'île arctique est interdite à la
   construction), liste `outils/ile/donnees/terrains.json`, aplanis par `outils/ile/villes/zx_terrains.py` (carré de 37 × 37 d'un seul niveau, clairière, six piquets, chemin de terre),
@@ -612,14 +612,25 @@ en changer) :
 - Le monde se déduit de la sauvegarde (`BaseClan`, `crac_terrains.dat`) : `Travaux` compare et corrige les blocs petit à petit, un arrêt en pleine pose se termine seul. Le contenu des meubles vit dans la
   sauvegarde, jamais dans un bloc.
 - Dessins des bâtiments : `data/crac/terrains/*.json`, écrits par `maquettes/bases_1jan` (`modeles_en_jeu.py` et `images_ecrans.py` de `modules/bases/outils/terrains/` à relancer après une retouche).
-- Bâtiments en modèle 3D (caravane `maison_1`, grillage `contour_grillage`) : `modules/bases/outils/terrains/modeles3d.py` les lit dans `maquettes/bases_1jan/modeles3d` et écrit `bases3d.bin`, `bases3d.json`,
+- Bâtiments en modèle 3D, v4 (refusés en images par le propriétaire le 02/01 : trop petits, trop sales ; ils restent en attendant les suivants) (caravane `maison_1`, `maison_2`, `garage`, les quatre clôtures ; maison 3, entrepôt, atelier et fonderie restent en blocs) : `modules/bases/outils/terrains/modeles3d.py` les lit dans `maquettes/bases_1jan/modeles3d` et écrit `bases3d.bin`, `bases3d.json`,
   la planche, les sortes de cases (`crac_cases.json`) et la fiche ; un bâtiment de plus = une ligne dans `BATIMENTS`. Le monde n'a qu'un bloc, `crac:case_batiment` (`CaseBlock` : collision, lumière), plus
-  `porte_modele`, `portail_modele` et `fenetre_modele_LxH` ; ce que montre une case se lit d'après sa place (`BatimentsClient`, liste envoyée par `Batiments3D` en entrant puis à chaque changement) :
+  `porte_modele`, `portail_modele`, `porte_garage_modele` (se range à plat sous le plafond) et `fenetre_modele` ; ce que montre une case se lit d'après sa place (`BatimentsClient`, liste envoyée par `Batiments3D` en entrant puis à chaque changement) :
   `ModelesBases`, rangé avec le morceau de carte, versions près, loin et horizon des arbres (`Legers.versionsEn`). Ouvrir une fenêtre ne refait que son morceau. Rien n'est lu sur `"RUST"`, sauf la planche,
   toujours dans la grande image des blocs (1 024 × 1 024).
-- `/terrain vitrine <terrain> <maison 0-3> <clôture 0-4>` (staff) : montre une base sur un terrain d'essai, sans clan. Photos et images par seconde dans le vrai jeu : `ci_bases3d_vues.json` et
-  `ci_bases3d_fps.json`, écrits par `modules/bases/outils/terrains/scripts_jeu.py`. Coût mesuré le 02/01 sur une machine sans carte graphique : le même que les dessins en blocs remplacés,
-  rien de loin ; de près, ce sont les trous du grillage et les triangles qui comptent, jamais le calcul du jeu.
+- Dedans caché (02/01, `Interieurs`, côté joueur) : pièces, décor et meubles posés d'un bâtiment 3D ne sont dessinés que si une porte, une fenêtre ou un store est ouvert, ou si le joueur est à moins de
+  8 blocs. Une porte qui s'ouvre au loin paraît close quatre ticks de plus, le temps que le dedans soit prêt ; il s'en va trois secondes après la dernière fermeture. La table d'armurier (TaCZ) n'est pas cachée.
+- Rien ne se pose sur un terrain, même libre (`BaseCracApi.terrainPres`, toujours faux sur `"RUST"`) : arbres et gisements de `recolte` (repousse, `retablir`, `/wipe tout`), largage, hélicoptère ; zombies, corps
+  et conteneurs respectaient déjà les terrains pris. Ce qui traînait sur un terrain est posé devant l'entrée quand un clan le prend (`Travaux.deblayer`).
+- Essais du staff, sans clan : `/terrain vitrine <terrain> <maison 0-3> <clôture 0-4> [<gauche> <droite> [meuble]]` montre une base (`rien`, `garage`, `entrepot`, `atelier`, `fonderie` ; `meuble` la remplit),
+  `/terrain ouvrants <terrain> <0|1|2>` ferme tout, lève les stores ou ouvre tout. Dans le vrai jeu : `ci_bases3d_vues.json` et `ci_bases3d_fps.json` (écrits par
+  `modules/bases/outils/terrains/scripts_jeu.py`), `ci_arbres_terrains.json`. Coût mesuré le 02/01 (machine sans carte graphique, modèles v4,
+  médianes du meilleur passage) : 23,1 ms par image sans rien ; à six blocs d'une base complète (maison 2, deux garages, clôture), 26,8 portes closes, 28,2 tout ouvert ; de loin, rien de mesurable.
+- Tailles libres (02/01) : rien dans le jeu ne suppose une taille de terrain, de bâtiment, de porte, de portail ou de fenêtre. Le côté du terrain vient de `cote` (`Terrain.cote()`, `rayon()`) et commande
+  contrôle, protection, `/terrain creer`, `/rtp`, carte M, arbres ; les portes et fenêtres des modèles 3D (`crac:porte_modele`, `porte_garage_modele`, `portail_modele`, `fenetre_modele`) ont la `taille` de
+  la fiche, et `rangs` dit où elles se rangent derrière elles une fois ouvertes (`modeles3d.py` le calcule). Intérieur en plusieurs boîtes (maison, garage attenant), jamais le perron ni l'auvent. Pour
+  passer à 41 : `cote`, l'aplani de l'île (`zx_terrains.py`, 37 × 37 pour 31), `terrain_vide` et les clôtures dessinés à 41 (sinon la console le dit). Essais : `TaillesGameTests`, à 41.
+- Images : la grande image des blocs fait 8 192 × 8 192 (environ 360 Mo de carte graphique) et est pleine à 74 % ; il y tient encore 3 images de 2 048 ou 15 de 1 024, aucune de 4 096, avant qu'elle double.
+  À recompter après tout gros ajout : étape `{"grande_image": "nom"}` de HeraliZ Capture (`ci_grande_image.json`).
 - Écrans : `EcranTerrain` (logique), `DessinTerrain` (dessin) ; places vides à moins de six blocs : `PlacesClient`. Commandes : `/terrain`.
 - Clé `"si"` (02/01) : un article de marchand, un objet du loot ou une recette de la Table d'armurier qui n'existe que sur `"terrains"` ou que sur `"rust"` (`fr.heraliz.noyau.api.SystemeBases`, même règle partout).
   Loot : `SEULEMENT_RUST` et `TERRAINS` de `outils/loot_armes.py` (C4 et charges d'un côté ; décodeurs et fusibles de l'autre, « 1 conteneur sur N » après la bêta, contrôle `--explosifs`) ; marchands :

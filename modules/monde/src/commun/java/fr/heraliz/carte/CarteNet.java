@@ -78,7 +78,7 @@ public final class CarteNet {
     /**
      * Calques de la carte (24/12) : cases où l'on ne construit pas (0 libre, 1 trait fin, 2 grand lieu), compressées ({@link #compresser}, une vingtaine de
      * ko pour toute l'île ; vide : le serveur n'en a pas), bunkers à nommer (vide tant que le serveur les cache) et toutes les zones d'extraction (nom : leur numéro).
-     * version : empreinte du contenu. terrains (02/01, bases en terrains de clan) : x, z, état de chacun à la suite (0 libre, 1 au clan du joueur, 2 pris).
+     * version : empreinte du contenu. terrains (02/01, bases en terrains de clan) : x, z, état de chacun à la suite (0 libre, 1 au clan du joueur, 2 pris), puis leur côté en blocs.
      */
     public record CalquesS2C(long version, int x0, int z0, int pas, int largeur, int hauteur, byte[] donnees, List<Point> bunkers, List<Point> extractions, int[] terrains) {
         private static final int COTE_MAX = 4096, OCTETS_MAX = 512 * 1024, POINTS_MAX = 512, TERRAINS_MAX = 3 * 1024;

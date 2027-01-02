@@ -12,8 +12,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class Claim {
-    /** Zone d'un terrain de clan : 31 × 31 blocs. */
-    public static final int RAYON_TERRAIN = 15, HAUTEUR_TERRAIN = 40;
+    public static final int HAUTEUR_TERRAIN = 40;
+    /** Zone d'un terrain de clan, du milieu au bord : {@code cote} de {@code terrains.json}, lu au démarrage du serveur. */
+    private static int rayonTerrain = 15;
     private final UUID groupId;
     private final BlockPos anchor;
     private int tier;
@@ -112,8 +113,16 @@ public final class Claim {
         this.tier = clampTier(t);
     }
 
+    public static int rayonTerrain() {
+        return rayonTerrain;
+    }
+
+    public static void rayonTerrain(int rayon) {
+        rayonTerrain = rayon;
+    }
+
     public int radius() {
-        return this.estTerrain() ? RAYON_TERRAIN : Config.claimRadius(this.tier);
+        return this.estTerrain() ? rayonTerrain : Config.claimRadius(this.tier);
     }
 
     public int yRadius() {

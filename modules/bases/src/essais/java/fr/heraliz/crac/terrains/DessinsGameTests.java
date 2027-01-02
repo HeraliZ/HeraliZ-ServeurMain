@@ -65,8 +65,7 @@ public final class DessinsGameTests {
         for (String nom : EN_3D) {
             Modele m = Modele.get(s, nom);
             vrai(m != null && m.modele3d && !m.blocs.isEmpty(), nom + " : pas de cases");
-            vrai(m.portes.stream().allMatch(p -> p.portail() instanceof PorteModele && p.largeur() == p.portail().largeur && p.hauteur() == p.portail().hauteur),
-                nom + " : porte d'une autre taille, ou pas en 3D");
+            vrai(m.portes.stream().allMatch(p -> p.portail() instanceof PorteModele), nom + " : porte pas en 3D");
             egal(m.portes.size(), nom.equals("garage") ? 2 : 1, nom + ", portes");
         }
         for (String nom : NOMS) {
@@ -138,10 +137,10 @@ public final class DessinsGameTests {
         h.succeed();
     }
 
-    private static void controler(PlanTerrain p, Set<String> fautes) {
+    static void controler(PlanTerrain p, Set<String> fautes) {
         p.blocs.keySet().forEach((long k) -> {
             BlockPos c = BlockPos.of(k);
-            if (c.getX() < 0 || c.getZ() < 0 || c.getX() >= Terrain.COTE || c.getZ() >= Terrain.COTE || c.getY() < 0 || c.getY() > Composition.HAUT) {
+            if (c.getX() < 0 || c.getZ() < 0 || c.getX() >= Terrain.cote() || c.getZ() >= Terrain.cote() || c.getY() < 0 || c.getY() > Composition.HAUT) {
                 fautes.add("hors du terrain : " + c.toShortString());
             }
         });
@@ -154,8 +153,8 @@ public final class DessinsGameTests {
                 vide(p, GrandBloc.cellule(x.pos(), x.face(), i, 0), x.cle() + " (" + x.type() + ")", prises, fautes);
             }
         }
-        for (PlanTerrain.Portail x : p.portails) {
-            x.bloc().cases(x.pos(), x.face(), (c, b) -> {
+        for (PlanTerrain.Porte x : p.portails) {
+            x.cases(c -> {
                 vide(p, c, "portail " + x.ou(), prises, fautes);
                 murs.add(c.immutable());
             });
@@ -236,7 +235,7 @@ public final class DessinsGameTests {
             BlockPos dedans = t.monde(p.reapparition);
             vrai(!sortie(e, dedans), "on sort de la caravane fermée");
             for (PlanTerrain.Fenetre f : p.fenetres.values()) {
-                f.bloc().cases(f.pos(), f.face(), (c, b) -> {
+                f.etats((c, b) -> {
                     BlockPos w = t.monde(c);
                     e.level.setBlock(w, e.level.getBlockState(w).setValue(FenetreBlock.ETAT, FenetreBlock.Etat.OUVERTE), 2 | 16);
                 });
@@ -248,8 +247,8 @@ public final class DessinsGameTests {
                 vrai(e.level.clip(new net.minecraft.world.level.ClipContext(m.subtract(d.scale(0.9)), m.add(d.scale(0.9)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
                     net.minecraft.world.level.ClipContext.Fluid.NONE, balle)).getType() == net.minecraft.world.phys.HitResult.Type.MISS, "une balle ne passe pas par " + f);
             }
-            PlanTerrain.Portail g = p.portails.stream().filter(x -> x.bloc().largeur == 5).findFirst().orElseThrow();
-            PlanTerrain.Portail porte = p.portails.stream().filter(x -> x.bloc().largeur == 1).findFirst().orElseThrow();
+            PlanTerrain.Porte g = p.portails.stream().filter(x -> x.largeur() == 5).findFirst().orElseThrow();
+            PlanTerrain.Porte porte = p.portails.stream().filter(x -> x.largeur() == 1).findFirst().orElseThrow();
             BlockPos milieu = GrandBloc.cellule(g.pos(), g.face(), 2, 0);
             vrai(!tient(e, t.monde(milieu)), "portail fermé : on passe");
             ouvrir(e, t, g);
@@ -297,7 +296,7 @@ public final class DessinsGameTests {
                 BlockPos lit = p.reapparition;
                 vrai(!sort(e, t, p, BaseClan.MAISON, lit, 9), "on sort de la maison 2 fermée");
                 for (PlanTerrain.Fenetre f : p.fenetres.values()) {
-                    f.bloc().cases(f.pos(), f.face(), (c, s) -> e.level.setBlock(t.monde(c),
+                    f.etats((c, s) -> e.level.setBlock(t.monde(c),
                         e.level.getBlockState(t.monde(c)).setValue(FenetreBlock.ETAT, FenetreBlock.Etat.OUVERTE), 2 | 16));
                 }
                 vrai(!sort(e, t, p, BaseClan.MAISON, lit, 9), "on sort de la maison 2 par une fenêtre ouverte");
@@ -307,7 +306,7 @@ public final class DessinsGameTests {
                     PlanTerrain.Place v = p.places.get(cote + ":v1");
                     BlockPos dedans = GrandBloc.cellule(v.pos(), v.face(), 1, 0);
                     vrai(!sort(e, t, p, cote, dedans, 9), "garage, " + cote + " : on sort tout fermé");
-                    PlanTerrain.Portail service = portail(p, cote, 1);
+                    PlanTerrain.Porte service = portail(p, cote, 1);
                     ouvrir(e, t, service);
                     vrai(sort(e, t, p, cote, dedans, 9), "garage, " + cote + " : porte de service ouverte, on ne sort pas");
                     vrai(!roule(e, t, v), "garage, " + cote + " : la voiture traverse la grande porte");
@@ -319,12 +318,12 @@ public final class DessinsGameTests {
         suite.thenSucceed();
     }
 
-    private static PlanTerrain.Portail portail(PlanTerrain p, String ou, int largeur) {
-        return p.portails.stream().filter(x -> x.ou().equals(ou) && x.bloc().largeur == largeur).findFirst().orElseThrow();
+    static PlanTerrain.Porte portail(PlanTerrain p, String ou, int largeur) {
+        return p.portails.stream().filter(x -> x.ou().equals(ou) && x.largeur() == largeur).findFirst().orElseThrow();
     }
 
     /** La voiture garée là sort tout droit, huit blocs devant. */
-    private static boolean roule(Essai e, Terrain t, PlanTerrain.Place v) {
+    static boolean roule(Essai e, Terrain t, PlanTerrain.Place v) {
         Direction f = t.monde(v.face());
         net.minecraft.world.phys.Vec3 a = net.minecraft.world.phys.Vec3.atBottomCenterOf(t.monde(GrandBloc.cellule(v.pos(), v.face(), 1, 0)));
         for (double d = -2; d <= 8; d += 0.25) {
@@ -337,7 +336,7 @@ public final class DessinsGameTests {
     }
 
     /** Un joueur qui rampe, à la demi-case près, sans monter plus haut que {@code haut} cases : quitte-t-il ce bâtiment (ou la cour) ? */
-    private static boolean sort(Essai e, Terrain t, PlanTerrain p, String ou, BlockPos depart, int haut) {
+    static boolean sort(Essai e, Terrain t, PlanTerrain p, String ou, BlockPos depart, int haut) {
         Set<BlockPos> vus = new HashSet<>();
         java.util.ArrayDeque<BlockPos> file = new java.util.ArrayDeque<>();
         BlockPos w = t.monde(depart);
@@ -346,7 +345,7 @@ public final class DessinsGameTests {
         while (!file.isEmpty()) {
             BlockPos c = file.poll();
             BlockPos la = t.local(BlockPos.containing(w.getX() + 0.5 + c.getX() / 2.0, w.getY() + 0.1 + c.getY() / 2.0, w.getZ() + 0.5 + c.getZ() / 2.0));
-            if (ou.equals(BaseClan.CONTOUR) ? la.getX() < 0 || la.getZ() < 0 || la.getX() > 30 || la.getZ() > 29 : !ou.equals(p.batimentDe(la))) {
+            if (ou.equals(BaseClan.CONTOUR) ? la.getX() < 0 || la.getZ() < 0 || la.getX() >= Terrain.cote() || la.getZ() > Terrain.cote() - 2 : !ou.equals(p.batimentDe(la))) {
                 return true;
             }
             for (Direction d : Direction.values()) {
@@ -361,12 +360,12 @@ public final class DessinsGameTests {
         return false;
     }
 
-    private static void ouvrir(Essai e, Terrain t, PlanTerrain.Portail g) {
+    static void ouvrir(Essai e, Terrain t, PlanTerrain.Porte g) {
         bouger(e, t, g, true);
     }
 
-    private static void bouger(Essai e, Terrain t, PlanTerrain.Portail g, boolean ouvert) {
-        g.bloc().cases(g.pos(), g.face(), (c, b) -> {
+    static void bouger(Essai e, Terrain t, PlanTerrain.Porte g, boolean ouvert) {
+        g.cases(c -> {
             BlockPos w = t.monde(c);
             e.level.setBlock(w, e.level.getBlockState(w).setValue(PortailBlock.OUVERT, ouvert), 2 | 16);
         });
@@ -403,7 +402,7 @@ public final class DessinsGameTests {
     @GameTest(template = VIDE, batch = LOT)
     public static void dependanceDeDroiteTournee(GameTestHelper h) {
         PlanTerrain p = PlanTerrain.get(h.getLevel().getServer(), base(1, 0, Article.GARAGE, Article.ATELIER));
-        PlanTerrain.Portail g = p.portails.get(0);
+        PlanTerrain.Porte g = p.portails.get(0);
         egal(g.face(), Direction.EAST, "garage de gauche, tourné vers l'allée");
         PlanTerrain.Porte a = p.portes.stream().filter(x -> x.ou().equals("droite")).findFirst().orElseThrow();
         egal(a.face(), Direction.WEST, "atelier de droite, tourné vers l'allée");

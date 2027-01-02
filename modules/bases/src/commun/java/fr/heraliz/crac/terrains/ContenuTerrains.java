@@ -48,27 +48,25 @@ public final class ContenuTerrains {
     public static final RegistryObject<GrandBloc> PANNEAU = ModBlocks.BLOCKS.register("panneau_terrain", () -> new GrandBloc(bois(), 3, 2, 6, 10, 16));
     public static final RegistryObject<LimiteBlock> LIMITE = ModBlocks.BLOCKS.register("limite_terrain", LimiteBlock::new);
 
-    /** Fenêtres, une par taille : {@code fenetre_<l>x<h>}, et {@code fenetre_modele_<l>x<h>} pour un bâtiment en modèle 3D. */
+    /** Fenêtres des maisons en blocs, une par taille : {@code fenetre_<l>x<h>}. */
     public static final Map<String, RegistryObject<FenetreBlock>> FENETRES;
-    /** Bâtiments en modèle 3D : murs et décor, puis ce qui s'ouvre ; les fenêtres sont {@code crac:fenetre_modele_<l>x<h>}. */
+    /** Bâtiments en modèle 3D : murs et décor, puis ce qui s'ouvre, à la taille que dit la fiche du bâtiment. */
     public static final RegistryObject<CaseBlock> CASE = ModBlocks.BLOCKS.register("case_batiment", CaseBlock::new);
-    public static final RegistryObject<PortailBlock> PORTAIL_MODELE = ModBlocks.BLOCKS.register("portail_modele", () -> new PorteModele(metal(), PorteModele.Genre.PORTAIL, 5, 3));
-    public static final RegistryObject<PortailBlock> PORTAIL_MODELE_HAUT = ModBlocks.BLOCKS.register("portail_modele_5x4", () -> new PorteModele(metal(), PorteModele.Genre.PORTAIL, 5, 4));
+    public static final RegistryObject<FenetreBlock> FENETRE_MODELE = ModBlocks.BLOCKS.register("fenetre_modele", () -> new FenetreBlock(metal(), 1, 1, true));
+    public static final RegistryObject<PortailBlock> PORTAIL_MODELE = ModBlocks.BLOCKS.register("portail_modele", () -> new PorteModele(metal(), PorteModele.Genre.PORTAIL));
     /** Ces deux-là sans « noOcclusion » : elles arrêtent la lumière ({@link PorteModele}). */
     public static final RegistryObject<PortailBlock> PORTE_MODELE = ModBlocks.BLOCKS.register("porte_modele",
-        () -> new PorteModele(Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL), PorteModele.Genre.PORTE, 1, 2));
+        () -> new PorteModele(Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL), PorteModele.Genre.PORTE));
     public static final RegistryObject<PortailBlock> PORTE_GARAGE_MODELE = ModBlocks.BLOCKS.register("porte_garage_modele",
-        () -> new PorteModele(Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL), PorteModele.Genre.GARAGE, 5, 3));
+        () -> new PorteModele(Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL), PorteModele.Genre.GARAGE));
 
     static {
         Map<String, RegistryObject<FenetreBlock>> fe = new java.util.LinkedHashMap<>();
         for (int l = 1; l <= 3; l++) {
             for (int h = 1; h <= 2; h++) {
                 int lg = l, ht = h;
-                for (boolean modele : new boolean[] {false, true}) {
-                    String nom = "fenetre_" + (modele ? "modele_" : "") + l + "x" + h;
-                    fe.put(nom, ModBlocks.BLOCKS.register(nom, () -> new FenetreBlock(metal(), lg, ht, modele)));
-                }
+                String nom = "fenetre_" + l + "x" + h;
+                fe.put(nom, ModBlocks.BLOCKS.register(nom, () -> new FenetreBlock(metal(), lg, ht, false)));
             }
         }
         FENETRES = Collections.unmodifiableMap(fe);

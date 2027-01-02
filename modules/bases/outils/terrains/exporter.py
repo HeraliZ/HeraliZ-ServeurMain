@@ -7,7 +7,7 @@ Dessin : maquettes/bases_1jan/outils/bases.py (une seule source pour les images 
 Structure : air compris à l'intérieur, rien dans la marge. N'y sont PAS : meubles des places, boîtier, alarmes, plans, portails à créer (bloc « crac:… » dans « portes »).
 À poser sans mise à jour des voisins (StructurePlaceSettings.setKnownShape(true)) : les raccords sont déjà écrits.
 Fiche, positions dans le repère du bâtiment, y 0 = sol :
-  origine    coin du fichier dans le terrain de 31 x 31 (entrée au sud) ; une dépendance en a deux, {"gauche": …, "droite": …}
+  origine    coin du fichier dans le terrain (côté : « cote » de serveur/config/crac/terrains.json ; entrée au sud) ; une dépendance en a deux, {"gauche": …, "droite": …}
   rotation   (dépendances) {"gauche": 0, "droite": 180} : tourner le fichier de 180 degrés autour de son centre à droite, jamais de miroir
   places     pos = coin nord-ouest de l'emprise ; taille = [largeur, profondeur] pour celui qui regarde le meuble ; face = côté d'où l'on s'en sert
   portes     pos = bas de la porte (grand vantail : case en bas au coin nord-ouest), plus « face » et « taille » [largeur, hauteur]

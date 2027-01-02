@@ -46,12 +46,15 @@ public final class Modele {
     record Mural(BlockPos pos, Direction face) {
     }
 
-    /** Une porte : case en bas à gauche, vue de face. {@code bloc} n'est rempli que pour un portail posé par le mod. */
-    record Porte(BlockPos pos, Direction face, int largeur, int hauteur, @Nullable PortailBlock portail) {
+    /**
+     * Une porte : case en bas à gauche, vue de face. {@code portail} n'est rempli que pour une porte posée par le mod, et
+     * {@code de} à {@code a} (« rangs ») : où elle se range derrière elle une fois ouverte (0 : nulle part).
+     */
+    record Porte(BlockPos pos, Direction face, int largeur, int hauteur, int de, int a, @Nullable PortailBlock portail) {
     }
 
     /** Une fenêtre : case en bas à gauche, vue du dehors ({@code face} : vers le dehors). */
-    record Fenetre(String id, BlockPos pos, Direction face, FenetreBlock bloc) {
+    record Fenetre(String id, BlockPos pos, Direction face, int largeur, int hauteur, FenetreBlock bloc) {
     }
 
     /** Où poser le bâtiment : coin nord-ouest dans le terrain, et quart de tour. */
@@ -147,21 +150,23 @@ public final class Modele {
             Direction face = o.has("face") ? face(o) : Direction.SOUTH;
             JsonArray d = o.has("taille") ? o.getAsJsonArray("taille") : null;
             int lg = d == null ? 1 : d.get(0).getAsInt(), ht = d == null ? 2 : d.get(1).getAsInt();
+            JsonArray r = o.has("rangs") ? o.getAsJsonArray("rangs") : null;
             ResourceLocation id = new ResourceLocation(o.get("bloc").getAsString());
             Block b = id.getNamespace().equals(Crac.MODID) ? ForgeRegistries.BLOCKS.getValue(id) : null;
-            this.portes.add(new Porte(devantGauche(pos(o.get("pos")), face, lg, 1), face, lg, ht, b instanceof PortailBlock pb ? pb : null));
+            this.portes.add(new Porte(devantGauche(pos(o.get("pos")), face, lg, 1), face, lg, ht,
+                r == null ? 0 : r.get(0).getAsInt(), r == null ? 0 : r.get(1).getAsInt(), b instanceof PortailBlock pb ? pb : null));
         }
         for (JsonElement e : liste(f, "fenetres")) {
             JsonObject o = e.getAsJsonObject();
             Direction face = face(o);
             JsonArray d = o.getAsJsonArray("taille");
-            int lg = d.get(0).getAsInt();
-            var bloc = ContenuTerrains.FENETRES.get((this.modele3d ? "fenetre_modele_" : "fenetre_") + lg + "x" + d.get(1).getAsInt());
+            int lg = d.get(0).getAsInt(), ht = d.get(1).getAsInt();
+            var bloc = this.modele3d ? ContenuTerrains.FENETRE_MODELE : ContenuTerrains.FENETRES.get("fenetre_" + lg + "x" + ht);
             if (bloc == null) {
                 Crac.LOGGER.warn("[CRac terrains] {} : aucune fenêtre de cette taille, ignorée : {}", nom, o);
                 continue;
             }
-            this.fenetres.add(new Fenetre(o.get("id").getAsString(), devantGauche(pos(o.get("pos")), face, lg, 1), face, bloc.get()));
+            this.fenetres.add(new Fenetre(o.get("id").getAsString(), devantGauche(pos(o.get("pos")), face, lg, 1), face, lg, ht, bloc.get()));
         }
         for (JsonElement e : liste(f, "alarmes")) {
             this.alarmes.add(mural(e));

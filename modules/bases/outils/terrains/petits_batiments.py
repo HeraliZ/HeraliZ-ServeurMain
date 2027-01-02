@@ -30,9 +30,12 @@ def corps(v):
     return 10, out + b"\0"
 
 
+DOSSIER = "terrains_essai"
+
+
 def ecrire(nom, taille, blocs, **fiche):
     """Sans blocs : bâtiment en modèle 3D, ses cases sont dans la fiche."""
-    fichier = os.path.join(DATA, "structures", "terrains_essai", nom + ".nbt")
+    fichier = os.path.join(DATA, "structures", DOSSIER, nom + ".nbt")
     palette, index, lb = [], {}, []
     for (x, y, z), etat in sorted((blocs or {}).items()):
         cle = json.dumps(etat, sort_keys=True)
@@ -44,7 +47,7 @@ def ecrire(nom, taille, blocs, **fiche):
         if os.path.exists(fichier):
             os.remove(fichier)
     nbt = b"\x0a" + chaine("") + corps({"DataVersion": 3465, "size": list(taille), "palette": palette, "blocks": lb, "entities": []})[1]
-    for d in ("terrains_essai", os.path.join("structures", "terrains_essai")):
+    for d in (DOSSIER, os.path.join("structures", DOSSIER)):
         os.makedirs(os.path.join(DATA, d), exist_ok=True)
     if blocs is not None:
         with open(fichier, "wb") as f:
@@ -52,7 +55,7 @@ def ecrire(nom, taille, blocs, **fiche):
     base = {"nom": nom, "taille": list(taille), "origine": [0, 0, 0], "places": [], "portes": [], "boitier": None, "alarmes": [], "fenetres": [],
             "plan": None, "plan_interieur": None, "reapparition": None}
     base.update(fiche)
-    with open(os.path.join(DATA, "terrains_essai", nom + ".json"), "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(DATA, DOSSIER, nom + ".json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(base, f, ensure_ascii=False, indent=1)
         f.write("\n")
 
@@ -116,8 +119,58 @@ def main():
     del o[1, 2, 7], o[2, 2, 7]
     ecrire("entrepot", (8, 5, 8), None, cases=[[s, 0, [v for c in sorted(o) if o[c] == s for v in c]] for s in sorted(set(o.values()))], origine={"gauche": [1, 0, 20], "droite": [22, 0, 20]},
            rotation={"gauche": 0, "droite": 180}, portes=[{"pos": [4, 1, 7], "bloc": "crac:porte_modele", "face": "south", "taille": [1, 2]}],
-           fenetres=[{"id": "f1", "pos": [1, 2, 7], "bloc": "crac:fenetre_modele_2x1", "face": "south", "taille": [2, 1]}],
+           fenetres=[{"id": "f1", "pos": [1, 2, 7], "bloc": "crac:fenetre_modele", "face": "south", "taille": [2, 1]}],
            places=[place("r1", "rangement", [5, 1, 1], "south")], boitier={"pos": [5, 2, 8], "face": "south"})
 
 
+def grands():
+    """Un terrain de 41 x 41 et des tailles que nos maquettes n'ont pas : portail de 7 x 4 décalé à vantaux de 3, maison à étage sur un plancher relevé,
+    perron, marche, auvent, garage attenant (porte de 4 x 3), porte de 2 x 3, baie de 4 x 2. Sortes de crac_cases.json : 6 plein, 8 demi, 18 plaque ouest."""
+    global DOSSIER
+    DOSSIER = "terrains_grands"
+    ecrire("terrain_vide", (41, 1, 41), {(x, 0, z): b("minecraft:grass_block", snowy="false") for x in range(41) for z in range(41)}, plan={"pos": [19, 1, 39], "face": "south"})
+    mur = {(x, y, z): b("minecraft:oak_planks") for x in range(41) for z in range(40) for y in range(1, 5) if (x in (0, 40) or z in (0, 39)) and not (z == 39 and 5 <= x <= 11)}
+    ecrire("contour_bois", (41, 5, 41), mur, portes=[{"pos": [5, 1, 39], "bloc": "crac:portail_modele", "face": "south", "taille": [7, 4], "rangs": [1, 3]}])
+    o = {}
+
+    def piece(x0, y0, z0, x1, y1, z1):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    if x in (x0, x1) or y in (y0, y1) or z in (z0, z1):
+                        o[x, y, z] = 6
+    piece(0, 1, 0, 9, 9, 10)                                         # la maison, plancher à 1, plafond à 9
+    for x in range(1, 9):                                            # l'étage, et le trou de l'escalier
+        for z in range(1, 10):
+            if not (x == 8 and z <= 4):
+                o[x, 5, z] = 6
+    for k in range(4):
+        o[8, 2 + k, 4 - k] = 6
+    piece(9, 0, 1, 16, 5, 10)                                        # le garage attenant, un mur en commun
+    porte = [{"pos": [4, 2, 10], "bloc": "crac:porte_modele", "face": "south", "taille": [2, 3]},
+             {"pos": [11, 1, 10], "bloc": "crac:porte_garage_modele", "face": "south", "taille": [4, 3], "rangs": [2, 6]},
+             {"pos": [9, 2, 6], "bloc": "crac:porte_modele", "face": "east", "taille": [1, 2]}]
+    fenetres = [{"id": "baie", "pos": [3, 6, 10], "bloc": "crac:fenetre_modele", "face": "south", "taille": [4, 2]},
+                {"id": "cote", "pos": [0, 3, 4], "bloc": "crac:fenetre_modele", "face": "west", "taille": [3, 1]}]
+    for p in porte + fenetres:
+        x, y, z = p["pos"]
+        for i in range(p["taille"][0]):
+            for j in range(p["taille"][1]):
+                del o[(x + i, y + j, z) if p["face"] == "south" else (x, y + j, z + i)]
+    for x in range(2, 8):                                            # perron, marche, auvent sur deux poteaux
+        o[x, 1, 11] = o[x, 1, 12] = 6
+        o[x, 1, 13] = 8
+        for z in (11, 12, 13):
+            o[x, 5, z] = 6
+    for x in (2, 7):
+        for y in (2, 3, 4):
+            o[x, y, 12] = 18
+    ecrire("maison_1", (17, 10, 14), None, cases=[[s, 0, [v for c in sorted(o) if o[c] == s for v in c]] for s in sorted(set(o.values()))], origine=[12, 0, 10],
+           portes=porte, fenetres=fenetres, reapparition=[2, 6, 2], boitier={"pos": [8, 3, 11], "face": "south"}, alarmes=[{"pos": [1, 4, 11], "face": "south"}],
+           plan={"pos": [1, 1, 12], "face": "south"},
+           places=[place("c1", "coeur", [1, 2, 1], "south"), place("r1", "rangement", [3, 2, 1], "south"), place("r2", "rangement", [5, 6, 1], "south"),
+                   place("t1", "etabli", [1, 6, 7], "east", 2), dict(place("v1", "vehicule", [12, 1, 3], "south", 3), taille=[3, 5])])
+
+
 main()
+grands()

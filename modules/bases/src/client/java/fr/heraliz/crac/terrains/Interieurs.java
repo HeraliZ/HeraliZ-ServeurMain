@@ -85,10 +85,9 @@ public final class Interieurs {
             Vue v = p.vue();
             if (!v.pret && --v.attente <= 0) {
                 v.pret = true;
-                for (BlockPos c : p.dessin().ouvrants) {
-                    BlockPos w = p.monde(c);
-                    if (ouvert(mc.level, w)) {
-                        refaireOuvrant(w);
+                for (ModelesBases.Ouvrant o : p.dessin().ouvrants) {
+                    if (ouvert(mc.level, p.monde(o.une()))) {
+                        BatimentsClient.refaire(p.monde(o.min()), p.monde(o.max()));
                     }
                 }
             }
@@ -96,11 +95,6 @@ public final class Interieurs {
                 juger(mc, p);
             }
         }
-    }
-
-    /** Une porte de garage va de 5 cases en large à 6 vers le fond : tout autour, c'est au plus huit morceaux. */
-    private static void refaireOuvrant(BlockPos w) {
-        BatimentsClient.refaire(w.offset(-6, -2, -6), w.offset(6, 2, 6));
     }
 
     private static void juger(Minecraft mc, BatimentsClient.Pose p) {
@@ -126,8 +120,8 @@ public final class Interieurs {
     }
 
     private static boolean unOuvert(ClientLevel l, BatimentsClient.Pose p) {
-        for (BlockPos c : p.dessin().ouvrants) {
-            if (ouvert(l, p.monde(c))) {
+        for (ModelesBases.Ouvrant o : p.dessin().ouvrants) {
+            if (ouvert(l, p.monde(o.une()))) {
                 return true;
             }
         }

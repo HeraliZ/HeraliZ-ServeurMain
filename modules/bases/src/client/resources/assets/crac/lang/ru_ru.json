@@ -954,7 +954,7 @@
   "crac.terrain.ecran.poser_suivant": "Поставить следующий  ·  в сумке: %s",
   "crac.terrain.ecran.sans_defense": "Без защиты",
   "crac.terrain.cmd.avertir.quitter": "Участок клана будет возвращён. База и всё её содержимое дождутся следующего. Чтобы сделать это: /terrain quitter confirmer",
-  "crac.terrain.cmd.avertir.creer": "Всё в радиусе 15 блоков от вас, до высоты 24 блоков, будет стёрто. Чтобы сделать это, смотрите в сторону будущего входа: та же команда, затем «confirmer».",
+  "crac.terrain.cmd.avertir.creer": "Всё в радиусе %s блоков от вас, до высоты %s блоков, будет стёрто. Чтобы сделать это, смотрите в сторону будущего входа: та же команда, затем «confirmer».",
   "crac.terrain.cmd.avertir.supprimer": "Пробный участок будет стёрт; клан на нём сохранит базу для следующего участка. Чтобы сделать это: та же команда, затем «confirmer».",
   "crac.terrain.cmd.rust": "Участки кланов отключены на этом сервере (настройка «systeme»).",
   "crac.terrain.cmd.inconnu": "Здесь нет участка с таким именем (см. /terrain liste).",

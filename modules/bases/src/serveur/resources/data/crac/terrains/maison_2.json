@@ -107,49 +107,49 @@
   {
    "id": "f1",
    "pos": [3, 3, 10],
-   "bloc": "crac:fenetre_modele_2x1",
+   "bloc": "crac:fenetre_modele",
    "face": "south",
    "taille": [2, 1]
   },
   {
    "id": "f2",
    "pos": [10, 3, 10],
-   "bloc": "crac:fenetre_modele_2x1",
+   "bloc": "crac:fenetre_modele",
    "face": "south",
    "taille": [2, 1]
   },
   {
    "id": "f3",
    "pos": [0, 3, 6],
-   "bloc": "crac:fenetre_modele_2x1",
+   "bloc": "crac:fenetre_modele",
    "face": "west",
    "taille": [2, 1]
   },
   {
    "id": "f4",
    "pos": [0, 3, 2],
-   "bloc": "crac:fenetre_modele_2x1",
+   "bloc": "crac:fenetre_modele",
    "face": "west",
    "taille": [2, 1]
   },
   {
    "id": "f5",
    "pos": [3, 3, 0],
-   "bloc": "crac:fenetre_modele_2x1",
+   "bloc": "crac:fenetre_modele",
    "face": "north",
    "taille": [2, 1]
   },
   {
    "id": "f6",
    "pos": [7, 3, 0],
-   "bloc": "crac:fenetre_modele_1x1",
+   "bloc": "crac:fenetre_modele",
    "face": "north",
    "taille": [1, 1]
   },
   {
    "id": "f7",
    "pos": [14, 3, 6],
-   "bloc": "crac:fenetre_modele_2x1",
+   "bloc": "crac:fenetre_modele",
    "face": "east",
    "taille": [2, 1]
   }

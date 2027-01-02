@@ -40,7 +40,7 @@ public class FenetreBlock extends GrandBloc {
 
     public static final EnumProperty<Etat> ETAT = EnumProperty.create("etat", Etat.class);
 
-    /** Fenêtre d'un bâtiment en modèle 3D : contre le mur, et sa lumière passe toujours, adoucie (la manœuvrer ne recalcule rien). */
+    /** Fenêtre d'un bâtiment en modèle 3D, à la taille que dit sa fiche : contre le mur, et sa lumière passe toujours, adoucie (la manœuvrer ne recalcule rien). */
     private final boolean modele;
 
     public FenetreBlock(Properties p, int largeur, int hauteur, boolean modele) {

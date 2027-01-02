@@ -206,8 +206,8 @@ public final class Essai {
         Composition c = Composition.faire(this.level, t);
         vrai(c != null, "pas de dessin");
         for (int y = 0; y <= Composition.HAUT; y++) {
-            for (int x = 0; x < Terrain.COTE; x++) {
-                for (int z = 0; z < Terrain.COTE; z++) {
+            for (int x = 0; x < Terrain.cote(); x++) {
+                for (int z = 0; z < Terrain.cote(); z++) {
                     BlockState la = this.bloc(t, x, y, z), v = c.voulu(x, y, z, la);
                     vrai(la.getBlock() == v.getBlock() || la.isAir() && v.isAir(), x + " " + y + " " + z + " : " + la + " au lieu de " + v);
                 }

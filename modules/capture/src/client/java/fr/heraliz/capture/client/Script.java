@@ -120,6 +120,7 @@ import java.util.concurrent.CompletableFuture;
  *     ({@code "tuer": true} : le serveur est tué net pendant ce temps, puis redémarre) ; {@code {"arbres": "nom", "rayon": 32}} : arbres et souches autour ; bandeaux, radio et suivi des quêtes sont écrits dans le journal
  *     (« bandeau< », « barre< », « radio< », « suivi< », « dialogue< ») ;</li>
  *     <li>(24/12, carte du monde, {@link CarteM}) {@code {"carte_vue": [x, z, 0.5]}} : place la carte ouverte ; {@code {"memoire": "nom"}} : mémoire du jeu ;</li>
+ *     <li>(02/01) {@code {"grande_image": "nom"}} : place qui reste dans la grande image des blocs ({@link GrandeImage}) ;</li>
  *     <li>(28/12) {@code {"onglet_creatif": "cfm:creative_tab"}}, {@code "compter"}, {@code "liste"} : menu créatif ;</li>
  *     <li>{@code {"capture": "nom"}} : image {@code screenshots/nom.png} et une ligne dans {@code capture/journal.txt} (classe
  *     de l'écran ouvert) ; {@code {"fermer": true}} ; {@code {"fin": true}} : le jeu se ferme.</li>
@@ -451,6 +452,8 @@ public final class Script {
             } catch (ReflectiveOperationException | LinkageError ex) {
                 journal(mc, "caches : " + ex);
             }
+        } else if (o.has("grande_image")) {
+            GrandeImage.relever(mc, o, s -> journal(mc, s));
         } else if (o.has("envois")) {
             Envois.lancer(o.get("envois").getAsString(), s -> journal(mc, s));
         } else if (o.has("fenetre")) {

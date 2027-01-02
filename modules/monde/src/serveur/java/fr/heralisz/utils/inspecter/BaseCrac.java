@@ -16,7 +16,7 @@ public final class BaseCrac {
     private BaseCrac() {
     }
 
-    /** Terrains de clan de la carte (02/01) : x, z, état (0 libre, 1 à son clan, 2 pris) à la suite ; vide sans eux. */
+    /** Terrains de clan de la carte (02/01) : x, z, état (0 libre, 1 à son clan, 2 pris) à la suite, puis leur côté en blocs ; vide sans eux. */
     public static int[] terrains(MinecraftServer srv, UUID joueur) {
         chercher();
         try {

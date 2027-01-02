@@ -44,7 +44,7 @@ public final class BaseCracApi {
 
     /**
      * Terrains de clan de la carte, pour la carte du monde (02/01) : x, z et état de chacun, à la suite ; 0 libre, 1 à son clan,
-     * 2 pris (jamais par qui). Null sans terrains de clan (« RUST »).
+     * 2 pris (jamais par qui) ; et un dernier nombre : leur côté, en blocs. Null sans terrains de clan (« RUST »).
      */
     public static int[] terrains(MinecraftServer server, UUID joueur) {
         if (!fr.heraliz.crac.terrains.Systeme.terrains()) {
@@ -53,12 +53,15 @@ public final class BaseCracApi {
         java.util.Collection<fr.heraliz.crac.terrains.Terrain> l = fr.heraliz.crac.terrains.ListeTerrains.get().tous();
         fr.heraliz.crac.terrains.TerrainsDonnees d = fr.heraliz.crac.terrains.TerrainsDonnees.get(server);
         String mien = d.terrain(fr.heraliz.crac.terrains.PontClans.get().clanDe(joueur));
-        int[] r = new int[l.size() * 3];
+        int[] r = new int[l.isEmpty() ? 0 : l.size() * 3 + 1];
         int i = 0;
         for (fr.heraliz.crac.terrains.Terrain t : l) {
             r[i++] = t.centre().getX();
             r[i++] = t.centre().getZ();
             r[i++] = t.id().equals(mien) ? 1 : d.clan(t.id()) == null ? 0 : 2;
+        }
+        if (r.length > 0) {
+            r[i] = fr.heraliz.crac.terrains.Terrain.cote();
         }
         return r;
     }

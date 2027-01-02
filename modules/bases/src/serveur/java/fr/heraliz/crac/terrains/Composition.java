@@ -60,8 +60,8 @@ final class Composition {
                 case PANNEAU -> ContenuTerrains.PANNEAU.get();
             }, p.pos(), p.face());
         }
-        for (PlanTerrain.Portail p : plan.portails) {
-            grand(p.bloc(), p.pos(), p.face());
+        for (PlanTerrain.Porte p : plan.portails) {
+            p.etats((c, s) -> this.mettre(c, s.rotate(this.tour)));
         }
         UUID g = null;
         BlockPos c = null;
@@ -141,7 +141,7 @@ final class Composition {
     }
 
     private void fenetre(PlanTerrain.Fenetre f, FenetreBlock.Etat e) {
-        f.bloc().cases(f.pos(), f.face(), (c, s) -> this.mettre(c, s.setValue(FenetreBlock.ETAT, e).rotate(this.tour)));
+        f.etats((c, s) -> this.mettre(c, s.setValue(FenetreBlock.ETAT, e).rotate(this.tour)));
     }
 
     private void meuble(Article a, PlanTerrain.Place p) {
@@ -166,7 +166,7 @@ final class Composition {
 
     /** Cases libres de la ceinture du contour, du sol à {@value #HAUT}, et un couvercle : rien n'entre par-dessus. */
     private void limite() {
-        int est = Terrain.COTE - 1, sud = Terrain.COTE - 2;   // le mur du sud recule d'une case : son boîtier est devant
+        int est = Terrain.cote() - 1, sud = Terrain.cote() - 2;   // le mur du sud recule d'une case : son boîtier est devant
         LimiteBlock l = ContenuTerrains.LIMITE.get();
         for (int x = 0; x <= est; x++) {
             for (int z = 0; z <= sud; z++) {

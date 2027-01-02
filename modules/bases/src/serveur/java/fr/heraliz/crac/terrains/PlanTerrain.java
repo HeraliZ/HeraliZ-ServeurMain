@@ -1,6 +1,7 @@
 package fr.heraliz.crac.terrains;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import fr.heraliz.crac.Crac;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,11 +26,11 @@ final class PlanTerrain {
     record Mural(String ou, BlockPos pos, Direction face) {
     }
 
-    record Portail(String ou, BlockPos pos, Direction face, PortailBlock bloc) {
-    }
-
     /** Une fenêtre : {@code cle} = « bâtiment:fenêtre » (celle de la sauvegarde). */
-    record Fenetre(String cle, String ou, BlockPos pos, Direction face, FenetreBlock bloc) {
+    record Fenetre(String cle, String ou, BlockPos pos, Direction face, int largeur, int hauteur, FenetreBlock bloc) {
+        void etats(java.util.function.BiConsumer<BlockPos, BlockState> c) {
+            this.bloc.cases(this.pos, this.face, this.largeur, this.hauteur, c);
+        }
     }
 
     enum Genre { TABLE_PLAN, PLAN_MURAL, PANNEAU }
@@ -37,12 +38,20 @@ final class PlanTerrain {
     record Plan(Genre genre, BlockPos pos, Direction face) {
     }
 
-    /** Porte d'un bâtiment, d'entrée ou de pièce : toutes s'ouvrent quand son boîtier est forcé. */
-    record Porte(String ou, BlockPos pos, Direction face, int largeur, int hauteur, @Nullable PortailBlock bloc) {
+    /**
+     * Porte d'un bâtiment, d'entrée ou de pièce : toutes s'ouvrent quand son boîtier est forcé. {@code bloc} : posée par le mod
+     * (portail, porte d'un modèle 3D) ; {@code de} à {@code a} : rangs, derrière elle, où elle se range une fois ouverte.
+     */
+    record Porte(String ou, BlockPos pos, Direction face, int largeur, int hauteur, int de, int a, @Nullable PortailBlock bloc) {
+        /** Chaque case de ce portail, et son état. */
+        void etats(java.util.function.BiConsumer<BlockPos, BlockState> c) {
+            this.bloc.cases(this.pos, this.face, this.largeur, this.hauteur, this.de, this.a, c);
+        }
+
         /** Chaque case qui bouge avec elle. */
         void cases(java.util.function.Consumer<BlockPos> c) {
             if (this.bloc != null) {
-                this.bloc.cases(this.pos, this.face, (p, s) -> c.accept(p));
+                this.etats((p, s) -> c.accept(p));
                 return;
             }
             for (int i = 0; i < this.largeur; i++) {
@@ -64,12 +73,13 @@ final class PlanTerrain {
     final Map<String, Mural> boitiers = new LinkedHashMap<>();
     final Map<String, Fenetre> fenetres = new LinkedHashMap<>();
     final List<Mural> alarmes = new ArrayList<>();
-    final List<Portail> portails = new ArrayList<>();
+    /** Les portes que le mod pose. */
+    final List<Porte> portails = new ArrayList<>();
     final List<Porte> portes = new ArrayList<>();
     final List<Plan> plans = new ArrayList<>();
     final List<Pose> poses = new ArrayList<>();
     final Long2ObjectOpenHashMap<BlockState> blocs = new Long2ObjectOpenHashMap<>();
-    /** Case du terrain -> {@link Place}, {@link Mural} (boîtier), {@link Portail}, {@link Fenetre} ou {@link Plan}. */
+    /** Case du terrain -> {@link Place}, {@link Mural} (boîtier), {@link Porte} (posée par le mod), {@link Fenetre} ou {@link Plan}. */
     final Long2ObjectOpenHashMap<Object> parCase = new Long2ObjectOpenHashMap<>();
     /** Emprise de chaque bâtiment, clôture à part : « ou » -> coins. */
     private final Map<String, BlockPos[]> emprises = new LinkedHashMap<>();
@@ -77,7 +87,7 @@ final class PlanTerrain {
     private final java.util.BitSet dehors = new java.util.BitSet();
     private boolean cloture;
     /** Pieds de qui revient à la base. */
-    BlockPos reapparition = new BlockPos(Terrain.RAYON, 1, Terrain.RAYON);
+    BlockPos reapparition = new BlockPos(Terrain.rayon(), 1, Terrain.rayon());
 
     // ---------------------------------------------------------------------------------------------- mémoire
 
@@ -118,7 +128,7 @@ final class PlanTerrain {
         }
         if (f.libre) {
             p.poser(sol, "", "");
-            BlockPos ou = new BlockPos(14, 1, 29);
+            BlockPos ou = new BlockPos(Terrain.rayon() - 1, 1, Terrain.cote() - 2);
             Direction face = Direction.SOUTH;
             if (sol.plan != null) {
                 ou = sol.plan.pos();
@@ -154,11 +164,11 @@ final class PlanTerrain {
     // ---------------------------------------------------------------------------------------------- dedans, dehors
 
     private static int numero(int x, int y, int z) {
-        return (y * Terrain.COTE + z) * Terrain.COTE + x;
+        return (y * Terrain.cote() + z) * Terrain.cote() + x;
     }
 
     private static boolean contient(int x, int y, int z) {
-        return x >= 0 && z >= 0 && x < Terrain.COTE && z < Terrain.COTE && y >= 1 && y <= Composition.HAUT;
+        return x >= 0 && z >= 0 && x < Terrain.cote() && z < Terrain.cote() && y >= 1 && y <= Composition.HAUT;
     }
 
     private void chercherDehors() {
@@ -177,17 +187,17 @@ final class PlanTerrain {
             }
         }
         for (Fenetre x : this.fenetres.values()) {
-            for (int i = 0; i < x.bloc.largeur; i++) {
-                for (int j = 0; j < x.bloc.hauteur; j++) {
+            for (int i = 0; i < x.largeur; i++) {
+                for (int j = 0; j < x.hauteur; j++) {
                     murer(murs, GrandBloc.cellule(x.pos, x.face, i, j));
                 }
             }
         }
         java.util.ArrayDeque<BlockPos> file = new java.util.ArrayDeque<>();
-        for (int x = 0; x < Terrain.COTE; x++) {
-            for (int z = 0; z < Terrain.COTE; z++) {
+        for (int x = 0; x < Terrain.cote(); x++) {
+            for (int z = 0; z < Terrain.cote(); z++) {
                 for (int y = 1; y <= Composition.HAUT; y++) {
-                    if (x == 0 || z == 0 || x == Terrain.COTE - 1 || z == Terrain.COTE - 1 || y == Composition.HAUT) {
+                    if (x == 0 || z == 0 || x == Terrain.cote() - 1 || z == Terrain.cote() - 1 || y == Composition.HAUT) {
                         this.ouvert(murs, file, x, y, z);
                     }
                 }
@@ -229,7 +239,7 @@ final class PlanTerrain {
                 }
             }
         }
-        boolean cour = c.getX() > 0 && c.getZ() > 0 && c.getX() < Terrain.COTE - 1 && c.getZ() < Terrain.COTE - 2;   // le mur du sud recule d'une case
+        boolean cour = c.getX() > 0 && c.getZ() > 0 && c.getX() < Terrain.cote() - 1 && c.getZ() < Terrain.cote() - 2;   // le mur du sud recule d'une case
         return cour && this.cloture ? BaseClan.CONTOUR : null;
     }
 
@@ -269,6 +279,10 @@ final class PlanTerrain {
         if (lieu == null) {
             return false;
         }
+        if ((ou.isEmpty() || ou.equals(BaseClan.CONTOUR)) && m.l != Terrain.cote()) {
+            Crac.LOGGER.error("[CRac terrains] « {} » est dessiné pour un terrain de {} blocs, ceux de terrains.json en font {} : les deux doivent aller ensemble",
+                m.nom, m.l, Terrain.cote());
+        }
         for (Modele.Bloc b : m.blocs) {
             this.blocs.put(m.local(lieu, b.x(), b.y(), b.z()).asLong(), b.etat().rotate(lieu.tour()));
         }
@@ -295,21 +309,17 @@ final class PlanTerrain {
         for (Modele.Porte x : m.portes) {
             BlockPos pos = local(m, lieu, x.pos());
             Direction face = lieu.tour().rotate(x.face());
-            this.portes.add(new Porte(ou, pos, face, x.largeur(), x.hauteur(), x.portail()));
-            if (x.portail() != null) {
-                Portail po = new Portail(ou, pos, face, x.portail());
+            Porte po = new Porte(ou, pos, face, x.largeur(), x.hauteur(), x.de(), x.a(), x.portail());
+            this.portes.add(po);
+            if (po.bloc != null) {
                 this.portails.add(po);
-                po.bloc.cases(pos, face, (c, s) -> this.parCase.put(c.asLong(), po));
+                po.cases(c -> this.parCase.put(c.asLong(), po));
             }
         }
         for (Modele.Fenetre x : m.fenetres) {
-            Fenetre fe = new Fenetre(ou + ":" + x.id(), ou, local(m, lieu, x.pos()), lieu.tour().rotate(x.face()), x.bloc());
+            Fenetre fe = new Fenetre(ou + ":" + x.id(), ou, local(m, lieu, x.pos()), lieu.tour().rotate(x.face()), x.largeur(), x.hauteur(), x.bloc());
             this.fenetres.put(fe.cle, fe);
-            for (int i = 0; i < fe.bloc.largeur; i++) {
-                for (int j = 0; j < fe.bloc.hauteur; j++) {
-                    this.parCase.put(GrandBloc.cellule(fe.pos, fe.face, i, j).asLong(), fe);
-                }
-            }
+            fe.etats((c, s) -> this.parCase.put(c.asLong(), fe));
         }
         if (m.boitier != null) {
             Mural b = new Mural(ou, local(m, lieu, m.boitier.pos()), lieu.tour().rotate(m.boitier.face()));

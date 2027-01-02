@@ -577,7 +577,7 @@ public final class RaidsTerrain {
         }
         for (PlanTerrain.Fenetre x : plan.fenetres.values()) {
             if (x.ou().equals(ou)) {
-                trous.add(trou(t, x.pos(), x.face(), x.bloc().largeur, x.bloc().hauteur));
+                trous.add(trou(t, x.pos(), x.face(), x.largeur(), x.hauteur()));
             }
         }
         for (ServerPlayer p : l.getPlayers(x -> t.contient(x.blockPosition()) && !x.isSpectator())) {

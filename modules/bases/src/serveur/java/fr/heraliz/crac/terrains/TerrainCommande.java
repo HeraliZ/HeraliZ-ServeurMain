@@ -47,7 +47,7 @@ public final class TerrainCommande {
                 .executes(c -> dire(c, si(() -> donner(c, ici(c.getSource())))))
                 .then(nom(l -> l).executes(c -> dire(c, si(() -> donner(c, ListeTerrains.get().terrain(StringArgumentType.getString(c, "terrain")))))))))
             .then(staff("creer", 4).then(nom(l -> List.of())
-                .executes(c -> dire(c, avertir("creer", "Tout ce qui se trouve à 15 blocs autour de toi, jusqu'à 24 blocs de haut, sera effacé. Pour le faire, regarde vers la future entrée : même commande, puis « confirmer ».")))
+                .executes(c -> dire(c, avertir("creer", "Tout ce qui se trouve à %s blocs autour de toi, jusqu'à %s blocs de haut, sera effacé. Pour le faire, regarde vers la future entrée : même commande, puis « confirmer ».", Terrain.rayon(), Composition.HAUT)))
                 .then(Commands.literal("confirmer").executes(c -> dire(c, si(() -> creer(c.getSource(), StringArgumentType.getString(c, "terrain"))))))))
             .then(staff("vitrine", 4).then(nom(l -> l)
                 .then(Commands.argument("maison", IntegerArgumentType.integer(0, 3)).then(Commands.argument("cloture", IntegerArgumentType.integer(0, 4))
@@ -74,8 +74,8 @@ public final class TerrainCommande {
         return Systeme.terrains() ? f.get() : RUST;
     }
 
-    private static Reponse avertir(String cle, String fr) {
-        return Reponse.oui("crac.terrain.cmd.avertir." + cle, fr);
+    private static Reponse avertir(String cle, String fr, Object... args) {
+        return Reponse.oui("crac.terrain.cmd.avertir." + cle, fr, args);
     }
 
     private static int dire(CommandContext<CommandSourceStack> c, Reponse r) {
@@ -189,7 +189,7 @@ public final class TerrainCommande {
             return Reponse.non("crac.terrain.cmd.hauteur", "Trop bas ou trop haut pour une maison.");
         }
         for (Terrain x : ListeTerrains.get().tous()) {
-            if (x.id().equals(id) || Math.abs(x.centre().getX() - t.centre().getX()) < Terrain.COTE && Math.abs(x.centre().getZ() - t.centre().getZ()) < Terrain.COTE) {
+            if (x.id().equals(id) || Math.abs(x.centre().getX() - t.centre().getX()) < Terrain.cote() && Math.abs(x.centre().getZ() - t.centre().getZ()) < Terrain.cote()) {
                 return Reponse.non("crac.terrain.cmd.touche", "Le terrain « %s » a déjà ce nom ou touche cet endroit.", x.id());
             }
         }

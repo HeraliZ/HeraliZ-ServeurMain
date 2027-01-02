@@ -1,10 +1,9 @@
 {
  "_lisez_moi": [
   "Bâtiments en modèle 3D des terrains de clan (02/01), « zéro lag » : même partie, même endroit, alterné deux fois, de près (20 blocs) et de loin (60 à 130) : rien posé",
-  "(« sans »), un terrain en caravane et grillage (« un »), douze terrains visibles (« douze »), puis portes, portails et fenêtres d'un terrain, et des douze, manœuvrés",
-  "deux fois par seconde (« boucle_un », « boucle_douze » : bien plus qu'en vrai), pour le coût du redessin. Lignes « cpu_ » : sans rien peindre, à comparer entre elles.",
-  "Comparer aussi le nombre « C: » : « pres__boucle_douze » en a moins (les morceaux du lointain arrivent plus tard après le déplacement), sa durée ne se compare donc pas.",
-  "Écrit par modules/bases/outils/terrains/scripts_jeu.py."
+  "(« sans », trois fois), caravane et grillage, la caravane seule puis avec chaque clôture, la maison 2 seule, avec ses deux garages, un terrain complet et meublé (dedans",
+  "caché), le même stores levés (« complet_dedans » : dedans dessiné), ses ouvrants manœuvrés deux fois par seconde (« complet_boucle », bien plus qu'en vrai), douze terrains",
+  "mélangés. Lignes « cpu_ » : sans rien peindre, à comparer entre elles. Écrit par modules/bases/outils/terrains/scripts_jeu.py."
  ],
  "options": {
   "monde": "plat",
@@ -18,7 +17,7 @@
      "description": "portes et fenetres en boucle"
     }
    },
-   "dayz_map/datapacks/essai/data/essai/functions/tic.mcfunction": "scoreboard players add t essai 1\nexecute if score t essai matches 20.. run scoreboard players set t essai 0\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 417 -59 400 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 417 -58 400 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 419 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 420 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 419 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 418 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 412 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 412 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 422 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 422 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 415 -60 414 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 415 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 415 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 416 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 417 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 418 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 419 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 419 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 419 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 415 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 415 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 415 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 416 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 417 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 418 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 419 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 419 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 419 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 415 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 415 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 415 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 416 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 417 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 418 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 419 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 419 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 0 run setblock 419 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 417 -59 400 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 417 -58 400 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 419 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 420 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 419 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 418 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 412 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 412 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 422 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 422 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 415 -60 414 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 415 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 415 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 416 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 417 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 418 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 419 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 419 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 419 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 415 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 415 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 415 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 416 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 417 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 418 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 419 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 419 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 419 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 415 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 415 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 415 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 416 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 417 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 418 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 419 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 419 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 1 if score t essai matches 10 run setblock 419 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -59 400 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -58 400 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 352 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 344 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 344 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 354 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 354 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -60 414 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 348 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 348 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 348 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -59 400 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -58 400 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 386 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 378 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 378 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 388 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 388 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -60 414 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 382 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 382 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 382 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -59 400 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -58 400 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 420 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 412 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 412 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 422 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 422 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -60 414 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 416 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 416 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 416 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -59 400 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -58 400 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 454 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 446 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 446 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 456 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 456 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -60 414 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 450 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -60 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -60 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -60 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 450 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -59 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -59 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -59 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 450 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 414 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 413 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 412 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -59 366 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -58 366 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 366 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 352 -58 366 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 361 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -58 361 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 344 -58 363 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 344 -58 364 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 354 -58 364 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 354 -58 363 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -60 380 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -60 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -60 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 348 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -60 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -60 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -59 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -59 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 348 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -59 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -59 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -58 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -58 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 348 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -59 366 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -58 366 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 366 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 386 -58 366 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 361 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -58 361 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 378 -58 363 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 378 -58 364 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 388 -58 364 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 388 -58 363 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -60 380 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -60 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -60 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 382 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -60 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -60 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -59 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -59 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 382 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -59 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -59 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -58 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -58 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 382 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -59 366 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -58 366 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 366 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 420 -58 366 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 361 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -58 361 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 412 -58 363 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 412 -58 364 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 422 -58 364 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 422 -58 363 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -60 380 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -60 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -60 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 416 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -60 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -60 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -59 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -59 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 416 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -59 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -59 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -58 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -58 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 416 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -59 366 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -58 366 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 366 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 454 -58 366 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 361 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -58 361 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 446 -58 363 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 446 -58 364 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 456 -58 364 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 456 -58 363 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -60 380 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -60 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -60 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 450 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -60 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -60 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -60 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -59 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -59 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 450 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -59 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -59 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -59 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -58 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -58 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 450 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 380 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 379 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 378 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -59 332 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -58 332 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 332 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 352 -58 332 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 327 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -58 327 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 344 -58 329 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 344 -58 330 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 354 -58 330 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 354 -58 329 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -60 346 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -60 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -60 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 348 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -60 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -60 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -59 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -59 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 348 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -59 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -59 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -58 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 347 -58 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 348 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 349 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 350 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 351 -58 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -59 332 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -58 332 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 332 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 386 -58 332 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 327 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -58 327 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 378 -58 329 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 378 -58 330 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 388 -58 330 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 388 -58 329 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -60 346 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -60 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -60 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 382 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -60 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -60 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -59 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -59 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 382 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -59 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -59 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -58 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 381 -58 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 382 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 383 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 384 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 385 -58 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -59 332 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -58 332 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 332 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 420 -58 332 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 327 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -58 327 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 412 -58 329 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 412 -58 330 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 422 -58 330 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 422 -58 329 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -60 346 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -60 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -60 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 416 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -60 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -60 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -59 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -59 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 416 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -59 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -59 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -58 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 415 -58 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 416 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 417 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 418 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 419 -58 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -59 332 crac:porte_modele[facing=south,principal=true,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -58 332 crac:porte_modele[facing=south,principal=false,open=true]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 332 crac:fenetre_modele_2x1[facing=south,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 454 -58 332 crac:fenetre_modele_2x1[facing=south,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 327 crac:fenetre_modele_2x1[facing=north,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -58 327 crac:fenetre_modele_2x1[facing=north,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 446 -58 329 crac:fenetre_modele_2x1[facing=west,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 446 -58 330 crac:fenetre_modele_2x1[facing=west,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 456 -58 330 crac:fenetre_modele_2x1[facing=east,principal=true,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 456 -58 329 crac:fenetre_modele_2x1[facing=east,principal=false,etat=ouverte]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -60 346 crac:portail_modele[facing=south,principal=true,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -60 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -60 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 450 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -60 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -60 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -60 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -59 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -59 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 450 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -59 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -59 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -59 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -58 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 449 -58 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 450 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 451 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 452 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 346 crac:portail_modele[facing=south,principal=false,open=true,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 345 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 0 run setblock 453 -58 344 crac:portail_modele[facing=south,principal=false,open=true,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -59 400 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -58 400 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 352 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 344 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 344 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 354 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 354 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -60 414 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 348 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 348 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 348 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -59 400 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -58 400 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 386 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 378 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 378 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 388 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 388 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -60 414 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 382 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 382 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 382 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -59 400 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -58 400 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 420 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 412 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 412 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 422 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 422 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -60 414 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 416 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 416 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 416 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -59 400 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -58 400 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 400 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 454 -58 400 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 395 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -58 395 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 446 -58 397 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 446 -58 398 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 456 -58 398 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 456 -58 397 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -60 414 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 450 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -60 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -60 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -60 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 450 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -59 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -59 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -59 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 450 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 414 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 413 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 412 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -59 366 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -58 366 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 366 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 352 -58 366 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 361 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -58 361 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 344 -58 363 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 344 -58 364 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 354 -58 364 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 354 -58 363 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -60 380 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -60 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -60 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 348 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -60 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -60 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -59 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -59 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 348 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -59 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -59 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -58 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -58 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 348 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -59 366 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -58 366 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 366 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 386 -58 366 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 361 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -58 361 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 378 -58 363 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 378 -58 364 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 388 -58 364 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 388 -58 363 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -60 380 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -60 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -60 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 382 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -60 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -60 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -59 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -59 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 382 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -59 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -59 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -58 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -58 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 382 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -59 366 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -58 366 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 366 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 420 -58 366 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 361 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -58 361 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 412 -58 363 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 412 -58 364 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 422 -58 364 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 422 -58 363 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -60 380 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -60 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -60 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 416 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -60 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -60 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -59 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -59 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 416 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -59 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -59 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -58 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -58 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 416 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -59 366 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -58 366 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 366 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 454 -58 366 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 361 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -58 361 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 446 -58 363 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 446 -58 364 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 456 -58 364 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 456 -58 363 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -60 380 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -60 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -60 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 450 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -60 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -60 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -60 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -59 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -59 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 450 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -59 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -59 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -59 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -58 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -58 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 450 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 380 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 379 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 378 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -59 332 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -58 332 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 332 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 352 -58 332 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 327 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -58 327 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 344 -58 329 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 344 -58 330 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 354 -58 330 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 354 -58 329 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -60 346 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -60 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -60 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 348 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -60 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -60 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -59 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -59 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 348 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -59 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -59 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -58 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 347 -58 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 348 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 349 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 350 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 351 -58 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -59 332 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -58 332 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 332 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 386 -58 332 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 327 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -58 327 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 378 -58 329 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 378 -58 330 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 388 -58 330 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 388 -58 329 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -60 346 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -60 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -60 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 382 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -60 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -60 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -59 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -59 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 382 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -59 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -59 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -58 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 381 -58 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 382 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 383 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 384 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 385 -58 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -59 332 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -58 332 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 332 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 420 -58 332 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 327 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -58 327 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 412 -58 329 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 412 -58 330 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 422 -58 330 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 422 -58 329 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -60 346 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -60 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -60 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 416 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -60 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -60 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -59 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -59 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 416 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -59 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -59 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -58 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 415 -58 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 416 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 417 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 418 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 419 -58 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -59 332 crac:porte_modele[facing=south,principal=true,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -58 332 crac:porte_modele[facing=south,principal=false,open=false]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 332 crac:fenetre_modele_2x1[facing=south,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 454 -58 332 crac:fenetre_modele_2x1[facing=south,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 327 crac:fenetre_modele_2x1[facing=north,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -58 327 crac:fenetre_modele_2x1[facing=north,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 446 -58 329 crac:fenetre_modele_2x1[facing=west,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 446 -58 330 crac:fenetre_modele_2x1[facing=west,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 456 -58 330 crac:fenetre_modele_2x1[facing=east,principal=true,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 456 -58 329 crac:fenetre_modele_2x1[facing=east,principal=false,etat=fermee]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -60 346 crac:portail_modele[facing=south,principal=true,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -60 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -60 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 450 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -60 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -60 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -60 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -59 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -59 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 450 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -59 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -59 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -59 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -58 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 449 -58 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 450 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 451 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 452 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=milieu]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 346 crac:portail_modele[facing=south,principal=false,open=false,partie=poteau]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 345 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\nexecute if score mode essai matches 12 if score t essai matches 10 run setblock 453 -58 344 crac:portail_modele[facing=south,principal=false,open=false,partie=vantail]\n",
+   "dayz_map/datapacks/essai/data/essai/functions/tic.mcfunction": "scoreboard players add t essai 1\nexecute if score t essai matches 20.. run scoreboard players set t essai 0\nexecute if score mode essai matches 1 if score t essai matches 0 run terrain ouvrants b2 2\nexecute if score mode essai matches 1 if score t essai matches 10 run terrain ouvrants b2 0\n",
    "dayz_map/datapacks/essai/data/minecraft/tags/functions/tick.json": {
     "values": [
      "essai:tic"
@@ -33,6 +32,12 @@
  },
  "depart": 120,
  "etapes": [
+  {
+   "console": "rg flag __global__ -w dayz_map passthrough allow"
+  },
+  {
+   "console": "rg flag __global__ -w dayz_map build allow"
+  },
   {
    "console": "gamerule doDaylightCycle false"
   },
@@ -70,6 +75,9 @@
    "console": "scoreboard objectives add essai dummy"
   },
   {
+   "illimite": true
+  },
+  {
    "console": "tp @j 418.5 -59 420"
   },
   {
@@ -89,15 +97,18 @@
    "capture": "pres_sans"
   },
   {
+   "legers": "pres_sans"
+  },
+  {
    "mesurer": "pres__sans_1",
-   "secondes": 10
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
    "mesurer": "cpu_pres__sans_1",
-   "secondes": 8
+   "secondes": 6
   },
   {
    "peindre": true
@@ -122,15 +133,18 @@
    "capture": "loin_sans"
   },
   {
+   "legers": "loin_sans"
+  },
+  {
    "mesurer": "loin__sans_1",
-   "secondes": 10
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
    "mesurer": "cpu_loin__sans_1",
-   "secondes": 8
+   "secondes": 6
   },
   {
    "peindre": true
@@ -139,10 +153,10 @@
    "console": "execute positioned 417 -60 400 rotated 0 0 run terrain creer b2 confirmer"
   },
   {
-   "console": "terrain vitrine b2 1 2"
+   "console": "terrain vitrine b2 1 2 rien rien"
   },
   {
-   "attendre": 160
+   "attendre": 200
   },
   {
    "console": "tp @j 418.5 -59 420"
@@ -161,18 +175,21 @@
    "attendre": 20
   },
   {
-   "capture": "pres_un"
+   "capture": "pres_caravane_grillage"
   },
   {
-   "mesurer": "pres__un_1",
-   "secondes": 10
+   "legers": "pres_caravane_grillage"
+  },
+  {
+   "mesurer": "pres__caravane_grillage_1",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_pres__un_1",
-   "secondes": 8
+   "mesurer": "cpu_pres__caravane_grillage_1",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -194,90 +211,30 @@
    "attendre": 20
   },
   {
-   "capture": "loin_un"
+   "capture": "loin_caravane_grillage"
   },
   {
-   "mesurer": "loin__un_1",
-   "secondes": 10
+   "legers": "loin_caravane_grillage"
+  },
+  {
+   "mesurer": "loin__caravane_grillage_1",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_loin__un_1",
-   "secondes": 8
+   "mesurer": "cpu_loin__caravane_grillage_1",
+   "secondes": 6
   },
   {
    "peindre": true
   },
   {
-   "console": "execute positioned 349 -60 400 rotated 0 0 run terrain creer b0 confirmer"
+   "console": "terrain vitrine b2 1 0 rien rien"
   },
   {
-   "console": "terrain vitrine b0 1 2"
-  },
-  {
-   "console": "execute positioned 383 -60 400 rotated 0 0 run terrain creer b1 confirmer"
-  },
-  {
-   "console": "terrain vitrine b1 1 2"
-  },
-  {
-   "console": "execute positioned 451 -60 400 rotated 0 0 run terrain creer b3 confirmer"
-  },
-  {
-   "console": "terrain vitrine b3 1 2"
-  },
-  {
-   "console": "execute positioned 349 -60 366 rotated 0 0 run terrain creer b4 confirmer"
-  },
-  {
-   "console": "terrain vitrine b4 1 2"
-  },
-  {
-   "console": "execute positioned 383 -60 366 rotated 0 0 run terrain creer b5 confirmer"
-  },
-  {
-   "console": "terrain vitrine b5 1 2"
-  },
-  {
-   "console": "execute positioned 417 -60 366 rotated 0 0 run terrain creer b6 confirmer"
-  },
-  {
-   "console": "terrain vitrine b6 1 2"
-  },
-  {
-   "console": "execute positioned 451 -60 366 rotated 0 0 run terrain creer b7 confirmer"
-  },
-  {
-   "console": "terrain vitrine b7 1 2"
-  },
-  {
-   "console": "execute positioned 349 -60 332 rotated 0 0 run terrain creer b8 confirmer"
-  },
-  {
-   "console": "terrain vitrine b8 1 2"
-  },
-  {
-   "console": "execute positioned 383 -60 332 rotated 0 0 run terrain creer b9 confirmer"
-  },
-  {
-   "console": "terrain vitrine b9 1 2"
-  },
-  {
-   "console": "execute positioned 417 -60 332 rotated 0 0 run terrain creer b10 confirmer"
-  },
-  {
-   "console": "terrain vitrine b10 1 2"
-  },
-  {
-   "console": "execute positioned 451 -60 332 rotated 0 0 run terrain creer b11 confirmer"
-  },
-  {
-   "console": "terrain vitrine b11 1 2"
-  },
-  {
-   "attendre": 400
+   "attendre": 200
   },
   {
    "console": "tp @j 418.5 -59 420"
@@ -296,18 +253,21 @@
    "attendre": 20
   },
   {
-   "capture": "pres_douze"
+   "capture": "pres_maison_1"
   },
   {
-   "mesurer": "pres__douze_1",
-   "secondes": 10
+   "legers": "pres_maison_1"
+  },
+  {
+   "mesurer": "pres__maison_1_1",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_pres__douze_1",
-   "secondes": 8
+   "mesurer": "cpu_pres__maison_1_1",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -329,18 +289,654 @@
    "attendre": 20
   },
   {
-   "capture": "loin_douze"
+   "capture": "loin_maison_1"
   },
   {
-   "mesurer": "loin__douze_1",
-   "secondes": 10
+   "legers": "loin_maison_1"
+  },
+  {
+   "mesurer": "loin__maison_1_1",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_loin__douze_1",
-   "secondes": 8
+   "mesurer": "cpu_loin__maison_1_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain vitrine b2 1 1 rien rien"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "pres_bois"
+  },
+  {
+   "legers": "pres_bois"
+  },
+  {
+   "mesurer": "pres__bois_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__bois_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_bois"
+  },
+  {
+   "legers": "loin_bois"
+  },
+  {
+   "mesurer": "loin__bois_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__bois_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain vitrine b2 1 3 rien rien"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "pres_tole"
+  },
+  {
+   "legers": "pres_tole"
+  },
+  {
+   "mesurer": "pres__tole_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__tole_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_tole"
+  },
+  {
+   "legers": "loin_tole"
+  },
+  {
+   "mesurer": "loin__tole_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__tole_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain vitrine b2 1 4 rien rien"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "pres_beton"
+  },
+  {
+   "legers": "pres_beton"
+  },
+  {
+   "mesurer": "pres__beton_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__beton_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_beton"
+  },
+  {
+   "legers": "loin_beton"
+  },
+  {
+   "mesurer": "loin__beton_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__beton_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain vitrine b2 2 0 rien rien"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "pres_maison_2"
+  },
+  {
+   "legers": "pres_maison_2"
+  },
+  {
+   "mesurer": "pres__maison_2_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__maison_2_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_maison_2"
+  },
+  {
+   "legers": "loin_maison_2"
+  },
+  {
+   "mesurer": "loin__maison_2_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__maison_2_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain supprimer b2 confirmer"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "fill 401 -61 384 433 -61 416 minecraft:grass_block"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "pres_sans_2"
+  },
+  {
+   "legers": "pres_sans_2"
+  },
+  {
+   "mesurer": "pres__sans_2_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__sans_2_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_sans_2"
+  },
+  {
+   "legers": "loin_sans_2"
+  },
+  {
+   "mesurer": "loin__sans_2_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__sans_2_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "execute positioned 417 -60 400 rotated 0 0 run terrain creer b2 confirmer"
+  },
+  {
+   "console": "terrain vitrine b2 2 0 garage garage"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "pres_maison_2_garages"
+  },
+  {
+   "legers": "pres_maison_2_garages"
+  },
+  {
+   "mesurer": "pres__maison_2_garages_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__maison_2_garages_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_maison_2_garages"
+  },
+  {
+   "legers": "loin_maison_2_garages"
+  },
+  {
+   "mesurer": "loin__maison_2_garages_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__maison_2_garages_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain vitrine b2 2 4 garage garage meuble"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "pres_complet"
+  },
+  {
+   "legers": "pres_complet"
+  },
+  {
+   "mesurer": "pres__complet_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__complet_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_complet"
+  },
+  {
+   "legers": "loin_complet"
+  },
+  {
+   "mesurer": "loin__complet_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__complet_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain ouvrants b2 1"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "pres_complet_dedans"
+  },
+  {
+   "legers": "pres_complet_dedans"
+  },
+  {
+   "mesurer": "pres__complet_dedans_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__complet_dedans_1",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "loin_complet_dedans"
+  },
+  {
+   "legers": "loin_complet_dedans"
+  },
+  {
+   "mesurer": "loin__complet_dedans_1",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__complet_dedans_1",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -365,18 +961,21 @@
    "attendre": 20
   },
   {
-   "capture": "pres_boucle_un"
+   "capture": "pres_complet_boucle"
   },
   {
-   "mesurer": "pres__boucle_un_1",
-   "secondes": 10
+   "legers": "pres_complet_boucle"
+  },
+  {
+   "mesurer": "pres__complet_boucle_1",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_pres__boucle_un_1",
-   "secondes": 8
+   "mesurer": "cpu_pres__complet_boucle_1",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -398,18 +997,21 @@
    "attendre": 20
   },
   {
-   "capture": "loin_boucle_un"
+   "capture": "loin_complet_boucle"
   },
   {
-   "mesurer": "loin__boucle_un_1",
-   "secondes": 10
+   "legers": "loin_complet_boucle"
+  },
+  {
+   "mesurer": "loin__complet_boucle_1",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_loin__boucle_un_1",
-   "secondes": 8
+   "mesurer": "cpu_loin__complet_boucle_1",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -418,13 +1020,82 @@
    "console": "scoreboard players set mode essai 0"
   },
   {
-   "console": "scoreboard players set mode essai 12"
+   "console": "execute positioned 349 -60 400 rotated 0 0 run terrain creer b0 confirmer"
+  },
+  {
+   "console": "terrain vitrine b0 1 1 rien rien meuble"
+  },
+  {
+   "console": "execute positioned 383 -60 400 rotated 0 0 run terrain creer b1 confirmer"
+  },
+  {
+   "console": "terrain vitrine b1 2 2 garage garage meuble"
+  },
+  {
+   "console": "terrain vitrine b2 1 3 garage rien meuble"
+  },
+  {
+   "console": "execute positioned 451 -60 400 rotated 0 0 run terrain creer b3 confirmer"
+  },
+  {
+   "console": "terrain vitrine b3 2 4 rien rien meuble"
+  },
+  {
+   "console": "execute positioned 349 -60 366 rotated 0 0 run terrain creer b4 confirmer"
+  },
+  {
+   "console": "terrain vitrine b4 1 1 garage garage meuble"
+  },
+  {
+   "console": "execute positioned 383 -60 366 rotated 0 0 run terrain creer b5 confirmer"
+  },
+  {
+   "console": "terrain vitrine b5 2 2 garage rien meuble"
+  },
+  {
+   "console": "execute positioned 417 -60 366 rotated 0 0 run terrain creer b6 confirmer"
+  },
+  {
+   "console": "terrain vitrine b6 1 3 rien rien meuble"
+  },
+  {
+   "console": "execute positioned 451 -60 366 rotated 0 0 run terrain creer b7 confirmer"
+  },
+  {
+   "console": "terrain vitrine b7 2 4 garage garage meuble"
+  },
+  {
+   "console": "execute positioned 349 -60 332 rotated 0 0 run terrain creer b8 confirmer"
+  },
+  {
+   "console": "terrain vitrine b8 1 1 garage rien meuble"
+  },
+  {
+   "console": "execute positioned 383 -60 332 rotated 0 0 run terrain creer b9 confirmer"
+  },
+  {
+   "console": "terrain vitrine b9 2 2 rien rien meuble"
+  },
+  {
+   "console": "execute positioned 417 -60 332 rotated 0 0 run terrain creer b10 confirmer"
+  },
+  {
+   "console": "terrain vitrine b10 1 3 garage garage meuble"
+  },
+  {
+   "console": "execute positioned 451 -60 332 rotated 0 0 run terrain creer b11 confirmer"
+  },
+  {
+   "console": "terrain vitrine b11 2 4 garage rien meuble"
+  },
+  {
+   "attendre": 600
   },
   {
    "console": "tp @j 418.5 -59 420"
   },
   {
-   "attendre": 300
+   "attendre": 100
   },
   {
    "viser": [
@@ -437,18 +1108,21 @@
    "attendre": 20
   },
   {
-   "capture": "pres_boucle_douze"
+   "capture": "pres_douze"
   },
   {
-   "mesurer": "pres__boucle_douze_1",
-   "secondes": 10
+   "legers": "pres_douze"
+  },
+  {
+   "mesurer": "pres__douze_1",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_pres__boucle_douze_1",
-   "secondes": 8
+   "mesurer": "cpu_pres__douze_1",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -457,7 +1131,7 @@
    "console": "tp @j 400 -54 462"
   },
   {
-   "attendre": 300
+   "attendre": 100
   },
   {
    "viser": [
@@ -470,24 +1144,24 @@
    "attendre": 20
   },
   {
-   "capture": "loin_boucle_douze"
+   "capture": "loin_douze"
   },
   {
-   "mesurer": "loin__boucle_douze_1",
-   "secondes": 10
+   "legers": "loin_douze"
+  },
+  {
+   "mesurer": "loin__douze_1",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_loin__boucle_douze_1",
-   "secondes": 8
+   "mesurer": "cpu_loin__douze_1",
+   "secondes": 6
   },
   {
    "peindre": true
-  },
-  {
-   "console": "scoreboard players set mode essai 0"
   },
   {
    "console": "terrain supprimer b0 confirmer"
@@ -585,14 +1259,14 @@
   },
   {
    "mesurer": "pres__sans_2",
-   "secondes": 10
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
    "mesurer": "cpu_pres__sans_2",
-   "secondes": 8
+   "secondes": 6
   },
   {
    "peindre": true
@@ -615,14 +1289,14 @@
   },
   {
    "mesurer": "loin__sans_2",
-   "secondes": 10
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
    "mesurer": "cpu_loin__sans_2",
-   "secondes": 8
+   "secondes": 6
   },
   {
    "peindre": true
@@ -631,10 +1305,10 @@
    "console": "execute positioned 417 -60 400 rotated 0 0 run terrain creer b2 confirmer"
   },
   {
-   "console": "terrain vitrine b2 1 2"
+   "console": "terrain vitrine b2 1 2 rien rien"
   },
   {
-   "attendre": 160
+   "attendre": 200
   },
   {
    "console": "tp @j 418.5 -59 420"
@@ -653,15 +1327,15 @@
    "attendre": 20
   },
   {
-   "mesurer": "pres__un_2",
-   "secondes": 10
+   "mesurer": "pres__caravane_grillage_2",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_pres__un_2",
-   "secondes": 8
+   "mesurer": "cpu_pres__caravane_grillage_2",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -683,87 +1357,24 @@
    "attendre": 20
   },
   {
-   "mesurer": "loin__un_2",
-   "secondes": 10
+   "mesurer": "loin__caravane_grillage_2",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_loin__un_2",
-   "secondes": 8
+   "mesurer": "cpu_loin__caravane_grillage_2",
+   "secondes": 6
   },
   {
    "peindre": true
   },
   {
-   "console": "execute positioned 349 -60 400 rotated 0 0 run terrain creer b0 confirmer"
+   "console": "terrain vitrine b2 1 0 rien rien"
   },
   {
-   "console": "terrain vitrine b0 1 2"
-  },
-  {
-   "console": "execute positioned 383 -60 400 rotated 0 0 run terrain creer b1 confirmer"
-  },
-  {
-   "console": "terrain vitrine b1 1 2"
-  },
-  {
-   "console": "execute positioned 451 -60 400 rotated 0 0 run terrain creer b3 confirmer"
-  },
-  {
-   "console": "terrain vitrine b3 1 2"
-  },
-  {
-   "console": "execute positioned 349 -60 366 rotated 0 0 run terrain creer b4 confirmer"
-  },
-  {
-   "console": "terrain vitrine b4 1 2"
-  },
-  {
-   "console": "execute positioned 383 -60 366 rotated 0 0 run terrain creer b5 confirmer"
-  },
-  {
-   "console": "terrain vitrine b5 1 2"
-  },
-  {
-   "console": "execute positioned 417 -60 366 rotated 0 0 run terrain creer b6 confirmer"
-  },
-  {
-   "console": "terrain vitrine b6 1 2"
-  },
-  {
-   "console": "execute positioned 451 -60 366 rotated 0 0 run terrain creer b7 confirmer"
-  },
-  {
-   "console": "terrain vitrine b7 1 2"
-  },
-  {
-   "console": "execute positioned 349 -60 332 rotated 0 0 run terrain creer b8 confirmer"
-  },
-  {
-   "console": "terrain vitrine b8 1 2"
-  },
-  {
-   "console": "execute positioned 383 -60 332 rotated 0 0 run terrain creer b9 confirmer"
-  },
-  {
-   "console": "terrain vitrine b9 1 2"
-  },
-  {
-   "console": "execute positioned 417 -60 332 rotated 0 0 run terrain creer b10 confirmer"
-  },
-  {
-   "console": "terrain vitrine b10 1 2"
-  },
-  {
-   "console": "execute positioned 451 -60 332 rotated 0 0 run terrain creer b11 confirmer"
-  },
-  {
-   "console": "terrain vitrine b11 1 2"
-  },
-  {
-   "attendre": 400
+   "attendre": 200
   },
   {
    "console": "tp @j 418.5 -59 420"
@@ -782,15 +1393,15 @@
    "attendre": 20
   },
   {
-   "mesurer": "pres__douze_2",
-   "secondes": 10
+   "mesurer": "pres__maison_1_2",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_pres__douze_2",
-   "secondes": 8
+   "mesurer": "cpu_pres__maison_1_2",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -812,15 +1423,552 @@
    "attendre": 20
   },
   {
-   "mesurer": "loin__douze_2",
-   "secondes": 10
+   "mesurer": "loin__maison_1_2",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_loin__douze_2",
-   "secondes": 8
+   "mesurer": "cpu_loin__maison_1_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain vitrine b2 1 1 rien rien"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "pres__bois_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__bois_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "loin__bois_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__bois_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain vitrine b2 1 3 rien rien"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "pres__tole_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__tole_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "loin__tole_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__tole_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain vitrine b2 1 4 rien rien"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "pres__beton_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__beton_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "loin__beton_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__beton_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain vitrine b2 2 0 rien rien"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "pres__maison_2_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__maison_2_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "loin__maison_2_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__maison_2_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain supprimer b2 confirmer"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "fill 401 -61 384 433 -61 416 minecraft:grass_block"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "pres__sans_2_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__sans_2_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "loin__sans_2_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__sans_2_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "execute positioned 417 -60 400 rotated 0 0 run terrain creer b2 confirmer"
+  },
+  {
+   "console": "terrain vitrine b2 2 0 garage garage"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "pres__maison_2_garages_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__maison_2_garages_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "loin__maison_2_garages_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__maison_2_garages_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain vitrine b2 2 4 garage garage meuble"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "pres__complet_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__complet_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "loin__complet_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__complet_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "terrain ouvrants b2 1"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "pres__complet_dedans_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__complet_dedans_2",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "loin__complet_dedans_2",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__complet_dedans_2",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -845,15 +1993,15 @@
    "attendre": 20
   },
   {
-   "mesurer": "pres__boucle_un_2",
-   "secondes": 10
+   "mesurer": "pres__complet_boucle_2",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_pres__boucle_un_2",
-   "secondes": 8
+   "mesurer": "cpu_pres__complet_boucle_2",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -875,15 +2023,15 @@
    "attendre": 20
   },
   {
-   "mesurer": "loin__boucle_un_2",
-   "secondes": 10
+   "mesurer": "loin__complet_boucle_2",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_loin__boucle_un_2",
-   "secondes": 8
+   "mesurer": "cpu_loin__complet_boucle_2",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -892,13 +2040,82 @@
    "console": "scoreboard players set mode essai 0"
   },
   {
-   "console": "scoreboard players set mode essai 12"
+   "console": "execute positioned 349 -60 400 rotated 0 0 run terrain creer b0 confirmer"
+  },
+  {
+   "console": "terrain vitrine b0 1 1 rien rien meuble"
+  },
+  {
+   "console": "execute positioned 383 -60 400 rotated 0 0 run terrain creer b1 confirmer"
+  },
+  {
+   "console": "terrain vitrine b1 2 2 garage garage meuble"
+  },
+  {
+   "console": "terrain vitrine b2 1 3 garage rien meuble"
+  },
+  {
+   "console": "execute positioned 451 -60 400 rotated 0 0 run terrain creer b3 confirmer"
+  },
+  {
+   "console": "terrain vitrine b3 2 4 rien rien meuble"
+  },
+  {
+   "console": "execute positioned 349 -60 366 rotated 0 0 run terrain creer b4 confirmer"
+  },
+  {
+   "console": "terrain vitrine b4 1 1 garage garage meuble"
+  },
+  {
+   "console": "execute positioned 383 -60 366 rotated 0 0 run terrain creer b5 confirmer"
+  },
+  {
+   "console": "terrain vitrine b5 2 2 garage rien meuble"
+  },
+  {
+   "console": "execute positioned 417 -60 366 rotated 0 0 run terrain creer b6 confirmer"
+  },
+  {
+   "console": "terrain vitrine b6 1 3 rien rien meuble"
+  },
+  {
+   "console": "execute positioned 451 -60 366 rotated 0 0 run terrain creer b7 confirmer"
+  },
+  {
+   "console": "terrain vitrine b7 2 4 garage garage meuble"
+  },
+  {
+   "console": "execute positioned 349 -60 332 rotated 0 0 run terrain creer b8 confirmer"
+  },
+  {
+   "console": "terrain vitrine b8 1 1 garage rien meuble"
+  },
+  {
+   "console": "execute positioned 383 -60 332 rotated 0 0 run terrain creer b9 confirmer"
+  },
+  {
+   "console": "terrain vitrine b9 2 2 rien rien meuble"
+  },
+  {
+   "console": "execute positioned 417 -60 332 rotated 0 0 run terrain creer b10 confirmer"
+  },
+  {
+   "console": "terrain vitrine b10 1 3 garage garage meuble"
+  },
+  {
+   "console": "execute positioned 451 -60 332 rotated 0 0 run terrain creer b11 confirmer"
+  },
+  {
+   "console": "terrain vitrine b11 2 4 garage rien meuble"
+  },
+  {
+   "attendre": 600
   },
   {
    "console": "tp @j 418.5 -59 420"
   },
   {
-   "attendre": 300
+   "attendre": 100
   },
   {
    "viser": [
@@ -911,15 +2128,15 @@
    "attendre": 20
   },
   {
-   "mesurer": "pres__boucle_douze_2",
-   "secondes": 10
+   "mesurer": "pres__douze_2",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_pres__boucle_douze_2",
-   "secondes": 8
+   "mesurer": "cpu_pres__douze_2",
+   "secondes": 6
   },
   {
    "peindre": true
@@ -928,7 +2145,7 @@
    "console": "tp @j 400 -54 462"
   },
   {
-   "attendre": 300
+   "attendre": 100
   },
   {
    "viser": [
@@ -941,21 +2158,18 @@
    "attendre": 20
   },
   {
-   "mesurer": "loin__boucle_douze_2",
-   "secondes": 10
+   "mesurer": "loin__douze_2",
+   "secondes": 9
   },
   {
    "peindre": false
   },
   {
-   "mesurer": "cpu_loin__boucle_douze_2",
-   "secondes": 8
+   "mesurer": "cpu_loin__douze_2",
+   "secondes": 6
   },
   {
    "peindre": true
-  },
-  {
-   "console": "scoreboard players set mode essai 0"
   },
   {
    "console": "terrain supprimer b0 confirmer"
@@ -1034,6 +2248,66 @@
   },
   {
    "attendre": 40
+  },
+  {
+   "console": "tp @j 418.5 -59 420"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    416,
+    -58.5,
+    400
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "pres__sans_3",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_pres__sans_3",
+   "secondes": 6
+  },
+  {
+   "peindre": true
+  },
+  {
+   "console": "tp @j 400 -54 462"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "viser": [
+    400,
+    -60,
+    380
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "loin__sans_3",
+   "secondes": 9
+  },
+  {
+   "peindre": false
+  },
+  {
+   "mesurer": "cpu_loin__sans_3",
+   "secondes": 6
+  },
+  {
+   "peindre": true
   },
   {
    "fin": true

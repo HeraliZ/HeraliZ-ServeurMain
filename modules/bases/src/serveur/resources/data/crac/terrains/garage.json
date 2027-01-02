@@ -44,7 +44,8 @@
    "pos": [2, 1, 9],
    "bloc": "crac:porte_garage_modele",
    "face": "south",
-   "taille": [5, 3]
+   "taille": [5, 3],
+   "rangs": [3, 6]
   },
   {
    "pos": [8, 1, 6],
@@ -57,14 +58,14 @@
   {
    "id": "f1",
    "pos": [0, 2, 4],
-   "bloc": "crac:fenetre_modele_2x1",
+   "bloc": "crac:fenetre_modele",
    "face": "west",
    "taille": [2, 1]
   },
   {
    "id": "f2",
    "pos": [8, 2, 3],
-   "bloc": "crac:fenetre_modele_2x1",
+   "bloc": "crac:fenetre_modele",
    "face": "east",
    "taille": [2, 1]
   }

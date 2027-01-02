@@ -28,9 +28,9 @@ BATIMENTS = {"maison_1": "caravane.json", "contour_grillage": "cloture.json", "m
 MAGIE, FACE = 0x42415331, 64
 DEHORS = {"south": (0, 1), "north": (0, -1), "west": (-1, 0), "east": (1, 0)}
 MAX_SORTES = 100
-PORTES = {(1, 2): "crac:porte_modele", (5, 3): "crac:porte_garage_modele"}               # une autre taille : ajouter son bloc dans ContenuTerrains
-PORTAILS = {3: "crac:portail_modele", 4: "crac:portail_modele_5x4"}                      # par hauteur
-RANGEE = (4, 5, 6)                                                                       # {@code PorteModele.RANGEE} : rangs, derrière la porte de garage, où elle est à plat une fois ouverte
+# Tailles libres : portes, portails, fenêtres et bâtiments sont à la taille de leur maquette, rien à changer dans le jeu. Le côté du terrain, lui, est au même
+# endroit pour tout le monde : « cote » de terrains.json.
+COTE = json.loads((RACINE / "serveur/config/crac/terrains.json").read_text(encoding="utf8")).get("cote", 31)
 
 
 # ------------------------------------------------------------------------------------------ bases3d.bin
@@ -143,7 +143,7 @@ class Batiment:
         self.cases = {}                                              # case -> (sorte, quarts)
         self.poses, self.ouvrants, self.hotes = [], [], set()        # [pièce, x, y, z, quarts] ; {"etats": [[poses]…]} ; cases des portes et fenêtres
         self.fiche = {"places": [], "portes": [], "fenetres": [], "boitier": None, "alarmes": [], "plan": None, "plan_interieur": None, "reapparition": None}
-        self.dedans, self.interieur = [], None                       # poses dessinées seulement si l'intérieur peut se voir ; ses coins
+        self.dedans, self.interieur = [], []                         # poses dessinées seulement si l'intérieur peut se voir ; coins de chaque pièce de l'intérieur
         self.pied = None                                             # ce que tout le bâtiment suit pour changer de version ; sinon chaque pièce suit sa première case
 
     def finir(self):
@@ -168,7 +168,7 @@ class Batiment:
             groupes.setdefault(s, []).extend(pt(c))
         f["cases"] = [[s, q, l] for (s, q), l in sorted(groupes.items())]
         pose = lambda p: [p[0], *pt(p[1:4]), p[4]]  # noqa: E731
-        dessin = {"pied": pt(self.pied) if self.pied else None, "interieur": pt(self.interieur[:3]) + pt(self.interieur[3:]) if self.interieur else None,
+        dessin = {"pied": pt(self.pied) if self.pied else None, "interieur": [v for i in self.interieur for v in pt(i[:3]) + pt(i[3:])] or None,
                   "poses": [pose(p) for p in self.poses], "dedans": [pose(p) for p in self.dedans], "ouvrants": [[[pose(p) for p in e] for e in o] for o in self.ouvrants]}
         return f, dessin
 
@@ -177,14 +177,16 @@ def maison(J, P, sortes, nom):
     """Caravane, maison ou garage : un corps, des portes, des fenêtres. Ses faces du dedans sont une pièce à part, que le jeu ne dessine pas quand tout est fermé."""
     C, b = J["collisions"], Batiment(nom, J.get("emplacements") or J["origine"])
     formes = [C["formes"][k] for k in C["ordre"]]
-    corps, (x0, y0, z0, x1, y1, z1) = J["corps"], J["interieur"]
+    corps, I = J["corps"], J["interieur"]                            # un intérieur, ou une liste : maison et garage attenant, étage en retrait… jamais le perron ni l'auvent
+    I = I if isinstance(I[0], list) else [I]
+    (x0, y0, z0), (x1, y1, z1) = (tuple(min(i[a] for i in I) for a in range(3)), tuple(max(i[a] for i in I) for a in range(3, 6)))
     b.pied = ((x0 + x1) // 2, max(1 - b.haut, y0), (z0 + z1) // 2)
-    b.interieur = J["interieur"]
+    b.interieur = I
     # à droite ou à gauche, rien ne touche la clôture : les bouts qui dépassent restent dans la ceinture de murs
     P[corps] = deplacer(P[corps], (lambda c: (max(-1, c[0]), max(0, c[1]), max(-1, c[2]))) if "emplacements" in J else (lambda c: (c[0], max(0, c[1]), c[2])))
     cases, dedans = set(P[corps]), {}
     for c, v in P[corps].items():
-        if x0 <= c[0] <= x1 and y0 <= c[1] <= y1 and z0 <= c[2] <= z1 and v[0]:
+        if v[0] and any(all(i[a] <= c[a] <= i[a + 3] for a in range(3)) for i in I):
             dedans[c] = [v[0], [], []]
             v[0] = []
     P[corps] = {c: v for c, v in P[corps].items() if any(v)}
@@ -198,12 +200,16 @@ def maison(J, P, sortes, nom):
     for p in J["portes"]:
         l = [tuple(c) for c, _ in C["ouvrants"][p["id"]]]
         assert len(l) == p["taille"][0] * p["taille"][1]
-        f["portes"].append({"pos": list(min(l)), "bloc": PORTES[tuple(p["taille"])], "face": p["face"], "taille": p["taille"]})
+        garage = p.get("genre", "garage" if p["taille"][0] > 2 else "porte") == "garage"
+        porte = {"pos": list(min(l)), "bloc": "crac:porte_garage_modele" if garage else "crac:porte_modele", "face": p["face"], "taille": p["taille"]}
+        f["portes"].append(porte)
         ferme, ouvert = p["pieces"]
         P[ferme] = chez(P[ferme], l)
-        if p["taille"][0] > 1:                                       # porte de garage : ouverte, elle est à plat sous le plafond, dans les cases que son bloc garde pour elle
+        if garage:                                                   # ouverte, elle est à plat sous le plafond, dans les cases que son bloc garde pour elle (« rangs », derrière la porte)
             dx, dz = DEHORS[p["face"]]
-            rang = [(x - dx * k, y, z - dz * k) for x, y, z in l if y == max(c[1] for c in l) for k in RANGEE]
+            k = [(l[0][0] - c[0]) * dx + (l[0][2] - c[2]) * dz for c in P[ouvert]]
+            porte["rangs"] = p.get("rangs") or [max(1, min(k)), max(1, *k)]
+            rang = [(x - dx * k, y, z - dz * k) for x, y, z in l if y == max(c[1] for c in l) for k in range(porte["rangs"][0], porte["rangs"][1] + 1)]
             P[ouvert] = chez(P[ouvert], rang)
             l = l + rang
         else:
@@ -214,7 +220,7 @@ def maison(J, P, sortes, nom):
         l = [tuple(c) for c, _ in C["ouvrants"][w["id"]]]
         assert len(l) == w["taille"][0] * w["taille"][1]
         b.hotes |= set(l)
-        f["fenetres"].append({"id": w["id"], "pos": [min(c[a] for c in l) for a in range(3)], "bloc": "crac:fenetre_modele_%dx%d" % tuple(w["taille"]), "face": w["face"], "taille": w["taille"]})
+        f["fenetres"].append({"id": w["id"], "pos": [min(c[a] for c in l) for a in range(3)], "bloc": "crac:fenetre_modele", "face": w["face"], "taille": w["taille"]})
         n = lambda q: [w["pieces"][q], 0, 0, 0, 0]  # noqa: E731
         for q in w["pieces"].values():
             P[q] = chez(P[q], l)
@@ -238,7 +244,6 @@ def cloture(J, P, sortes, nom):
     larg = 1 + max(int(k.split(",")[0]) for k in C["pieces"][ferme])
     haut = 1 + max(int(k.split(",")[1]) for k in C["pieces"][ferme])
     prof = max(int(k.split(",")[2]) for k in C["pieces"][ouvert])
-    assert (larg, prof) == (5, 2) and haut in PORTAILS, "portail d'une autre taille : ajouter son bloc dans ContenuTerrains"
     devant = [(x, y, 0) for x in range(larg) for y in range(haut)]
     derriere = [(x, y, z) for x in (0, larg - 1) for y in range(haut) for z in range(prof + 1)]
     P[ferme], P[ouvert] = chez(P[ferme], devant), chez(P[ouvert], derriere)
@@ -249,7 +254,7 @@ def cloture(J, P, sortes, nom):
         x, z = tourne(pq, x, z)
         b.hotes.add((px + x, y, pz + z))
     l = [c for c in b.hotes if c[2] == pz]
-    b.fiche["portes"] = [{"pos": list(min(l)), "bloc": PORTAILS[haut], "face": "south", "taille": [larg, haut]}]
+    b.fiche["portes"] = [{"pos": list(min(l)), "bloc": "crac:portail_modele", "face": "south", "taille": [larg, haut], "rangs": [1, prof]}]
     b.ouvrants = [[[[q, px, 0, pz, pq]] for q in (ferme, ouvert)]]
     if nom != "contour_bois":                                        # le bois n'a aucune défense, donc pas de boîtier
         b.fiche["boitier"] = {"pos": [px, 1, pz + 1], "face": "south"}
@@ -378,7 +383,7 @@ def verifier():
         for cote, o in (f["origine"].items() if isinstance(f["origine"], dict) else [("", f["origine"])]):
             q = f["rotation"][cote] // 90 if cote else 0
             lx, lz = (t[2], t[0]) if q % 2 else (t[0], t[2])
-            juge(min(o) >= 0 and o[0] + lx <= 31 and o[2] + lz <= 31, "%s %s: dans le terrain" % (nom, cote and cote + " "))
+            juge(min(o) >= 0 and o[0] + lx <= COTE and o[2] + lz <= COTE, "%s %s: dans le terrain" % (nom, cote and cote + " "))
             dx, dz = (-min(v) for v in zip(*(tourne(q, x, z) for x in (0, t[0] - 1) for z in (0, t[2] - 1))))
             plus = {tuple(f[k]["pos"]) for k in ("boitier", "plan") if f[k]} | {tuple(a["pos"]) for a in f["alarmes"]}
             tous[nom, cote] = {(o[0] + a + dx, y, o[2] + b + dz) for x, y, z in cases | set(ou) | plus for a, b in [tourne(q, x, z)]}

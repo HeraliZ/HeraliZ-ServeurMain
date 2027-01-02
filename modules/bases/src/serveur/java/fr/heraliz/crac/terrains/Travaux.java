@@ -52,7 +52,11 @@ public final class Travaux {
     /** Blocs changés au plus par tick et par terrain : le bâtiment monte à vue, et les joueurs n'ont pas tout d'un coup. */
     private static final int CHANGES = 500;
     private static final int DRAPEAUX = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
-    private static final int CASES = Terrain.COTE * Terrain.COTE * (Composition.HAUT + 1);
+    /** Cases d'un terrain à regarder. */
+    private static int cases() {
+        return Terrain.cote() * Terrain.cote() * (Composition.HAUT + 1);
+    }
+
     private static final ResourceLocation CORPS = new ResourceLocation("heralisz_utils", "corps");
 
     private static final class Travail {
@@ -109,8 +113,8 @@ public final class Travaux {
 
     private static boolean enPartie(ServerLevel level, Terrain t) {
         BlockPos c = t.centre();
-        for (int cx = (c.getX() - Terrain.RAYON) >> 4; cx <= (c.getX() + Terrain.RAYON) >> 4; cx++) {
-            for (int cz = (c.getZ() - Terrain.RAYON) >> 4; cz <= (c.getZ() + Terrain.RAYON) >> 4; cz++) {
+        for (int cx = (c.getX() - Terrain.rayon()) >> 4; cx <= (c.getX() + Terrain.rayon()) >> 4; cx++) {
+            for (int cz = (c.getZ() - Terrain.rayon()) >> 4; cz <= (c.getZ() + Terrain.rayon()) >> 4; cz++) {
                 if (Troncons.pret(level, cx, cz) != null) {
                     return true;
                 }
@@ -143,7 +147,7 @@ public final class Travaux {
 
     static boolean charge(ServerLevel level, Terrain t) {
         BlockPos c = t.centre();
-        return Troncons.zone(level, c.getX() - Terrain.RAYON, c.getZ() - Terrain.RAYON, c.getX() + Terrain.RAYON, c.getZ() + Terrain.RAYON);
+        return Troncons.zone(level, c.getX() - Terrain.rayon(), c.getZ() - Terrain.rayon(), c.getX() + Terrain.rayon(), c.getZ() + Terrain.rayon());
     }
 
     @SubscribeEvent
@@ -238,15 +242,15 @@ public final class Travaux {
         }
         ecarter(level, t, w.cible);
         int n = 0;
-        for (; w.i < CASES; w.i++) {
+        for (; w.i < cases(); w.i++) {
             if (n >= changes || (w.i & 127) == 0 && System.nanoTime() > fin) {
                 return false;
             }
             if (arretApres >= 0 && w.changes >= arretApres) {
                 return false;
             }
-            int y = w.i / (Terrain.COTE * Terrain.COTE), r = w.i % (Terrain.COTE * Terrain.COTE);
-            int x = r % Terrain.COTE, z = r / Terrain.COTE;
+            int y = w.i / (Terrain.cote() * Terrain.cote()), r = w.i % (Terrain.cote() * Terrain.cote());
+            int x = r % Terrain.cote(), z = r / Terrain.cote();
             BlockPos pos = t.monde(x, y, z);
             BlockState la = level.getBlockState(pos), voulu = w.cible.voulu(x, y, z, la);
             if (pareil(la, voulu)) {
@@ -341,13 +345,13 @@ public final class Travaux {
     /** Ce qui n'est ni un joueur, ni conduit par lui, ni un objet au sol, ni un projectile. */
     private static List<Entity> restes(ServerLevel level, Terrain t) {
         BlockPos c = t.centre();
-        return level.getEntities((Entity) null, new AABB(c.offset(-Terrain.RAYON, 0, -Terrain.RAYON), c.offset(Terrain.RAYON + 1, Composition.HAUT, Terrain.RAYON + 1)),
+        return level.getEntities((Entity) null, new AABB(c.offset(-Terrain.rayon(), 0, -Terrain.rayon()), c.offset(Terrain.rayon() + 1, Composition.HAUT, Terrain.rayon() + 1)),
             e -> !(e instanceof Player) && !(e instanceof ItemEntity) && !(e instanceof Projectile) && !e.isPassenger() && !e.hasExactlyOnePlayerPassenger()
                 && !(e instanceof HangingEntity));
     }
 
     private static void poserDehors(ServerLevel level, Terrain t, Entity e, int n) {
-        BlockPos d = t.monde(Terrain.RAYON + (n % 2 == 0 ? 6 : -6) + n / 2 % 3 * (n % 2 == 0 ? 3 : -3), 1, Terrain.COTE + 5 + n / 6 * 3);
+        BlockPos d = t.monde(Terrain.rayon() + (n % 2 == 0 ? 6 : -6) + n / 2 % 3 * (n % 2 == 0 ? 3 : -3), 1, Terrain.cote() + 5 + n / 6 * 3);
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, d.getX(), d.getZ());
         e.teleportTo(d.getX() + 0.5, Math.abs(y - d.getY()) <= 12 ? y : d.getY(), d.getZ() + 0.5);
     }
@@ -382,7 +386,7 @@ public final class Travaux {
 
     /** Devant l'entrée, trois blocs dehors, au sol. */
     static Vec3 dehors(ServerLevel level, Terrain t) {
-        BlockPos d = t.monde(Terrain.RAYON, 1, Terrain.COTE + 2);
+        BlockPos d = t.monde(Terrain.rayon(), 1, Terrain.cote() + 2);
         level.getChunk(d);
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, d.getX(), d.getZ());
         return new Vec3(d.getX() + 0.5, Math.abs(y - d.getY()) <= 12 ? y : d.getY(), d.getZ() + 0.5);
@@ -419,7 +423,7 @@ public final class Travaux {
         VUS.remove(t.id());
         A_REVOIR.remove(t.id());
         BlockPos c = t.centre();
-        for (BlockPos p : BlockPos.betweenClosed(c.offset(-Terrain.RAYON, 1, -Terrain.RAYON), c.offset(Terrain.RAYON, Composition.HAUT, Terrain.RAYON))) {
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-Terrain.rayon(), 1, -Terrain.rayon()), c.offset(Terrain.rayon(), Composition.HAUT, Terrain.rayon()))) {
             BlockState la = level.getBlockState(p);
             if (!la.isAir() && !CORPS.equals(ForgeRegistries.BLOCKS.getKey(la.getBlock()))) {
                 Clearable.tryClear(la.hasBlockEntity() ? level.getBlockEntity(p) : null);

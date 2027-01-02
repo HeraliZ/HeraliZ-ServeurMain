@@ -133,7 +133,7 @@ public class ClaimData extends SafeSavedData {
 
     /** The largest horizontal zone radius any tier has now ({@link Claim#radius}: tiers 1 to 4). */
     private static int maxRadius() {
-        return Math.max(Claim.RAYON_TERRAIN, Math.max(Math.max(Config.claimRadius(1), Config.claimRadius(2)),
+        return Math.max(Claim.rayonTerrain(), Math.max(Math.max(Config.claimRadius(1), Config.claimRadius(2)),
             Math.max(Config.claimRadius(3), Config.claimRadius(4))));
     }
 

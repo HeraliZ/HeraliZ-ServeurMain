@@ -124,7 +124,7 @@ public final class EcranCarte extends Screen {
     private List<Sources.Allie> allies = List.of();
     private List<Sources.Extraction> ouvertes = List.of();
     private List<CarteNet.Point> fermees = List.of(), bunkers = List.of();
-    /** Terrains de clan (02/01) : x, z, état (0 libre, 1 au clan, 2 pris) à la suite. */
+    /** Terrains de clan (02/01) : x, z, état (0 libre, 1 au clan, 2 pris) à la suite, puis leur côté en blocs. */
     private int[] terrains = {};
     /** Base du clan dans le monde affiché (04/11), ou null. */
     @Nullable
@@ -590,9 +590,14 @@ public final class EcranCarte extends Screen {
     /** Couleurs d'un terrain : libre, à son clan, pris ; bord, puis dedans. */
     private static final int[][] TERRAIN = {{0xFF7FE58E, 0xB0285A34}, {0xFF8FC2FF, 0xFF2C4A78}, {0xFFA8705E, 0xFF4A2C26}};
 
-    /** Un terrain, à sa taille (31 blocs), 7 pixels au moins ; celui du clan porte sa maison. */
+    /** Un demi-côté de terrain, en pixels. */
+    private float demiTerrain() {
+        return (terrains.length % 3 == 1 ? terrains[terrains.length - 1] : 31) * k / 2;
+    }
+
+    /** Un terrain, à sa taille, 7 pixels au moins ; celui du clan porte sa maison. */
     private void terrain(double x, double z, int etat) {
-        int X = Math.round(sx(x)), Y = Math.round(sy(z)), r = Math.max(3, Math.round(15.5f * k));
+        int X = Math.round(sx(x)), Y = Math.round(sy(z)), r = Math.max(3, Math.round(demiTerrain()));
         if (!ecran(X, Y, r + 2)) return;
         places.add(new int[]{X - r - 1, Y - r - 1, X + r + 2, Y + r + 2});
         int[] c = TERRAIN[Mth.clamp(etat, 0, 2)];
@@ -1266,7 +1271,7 @@ public final class EcranCarte extends Screen {
             }
         }
         if (montre(Calque.CONSTRUCTION)) {
-            float r = Math.max(4, 15.5f * k);
+            float r = Math.max(4, demiTerrain());
             for (int i = 0; i + 2 < terrains.length; i += 3) {
                 double x = terrains[i] + 0.5, z = terrains[i + 1] + 0.5;
                 if (Math.abs(sx(x) - mx) > r || Math.abs(sy(z) - my) > r) continue;

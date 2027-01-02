@@ -102,7 +102,7 @@ public final class EcransTerrain {
     /** Près de ce terrain, en vie, dans le bon monde. */
     private static boolean pres(ServerPlayer p, Terrain t) {
         return p.isAlive() && !p.isSpectator() && p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD
-            && Math.abs(p.getBlockX() - t.centre().getX()) <= Terrain.RAYON + MARGE && Math.abs(p.getBlockZ() - t.centre().getZ()) <= Terrain.RAYON + MARGE
+            && Math.abs(p.getBlockX() - t.centre().getX()) <= Terrain.rayon() + MARGE && Math.abs(p.getBlockZ() - t.centre().getZ()) <= Terrain.rayon() + MARGE
             && Math.abs(p.getBlockY() - t.centre().getY()) <= Terrain.HAUTEUR;
     }
 
