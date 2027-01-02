@@ -534,7 +534,7 @@ public final class RaidsTerrain {
 
     // ---------------------------------------------------------------------------------------------- blocs
 
-    private static void portes(ServerLevel l, Terrain t, PlanTerrain plan, String ou, boolean ouvre) {
+    static void portes(ServerLevel l, Terrain t, PlanTerrain plan, String ou, boolean ouvre) {
         boolean son = false;
         for (PlanTerrain.Porte x : plan.portes) {
             if (!x.ou().equals(ou)) {

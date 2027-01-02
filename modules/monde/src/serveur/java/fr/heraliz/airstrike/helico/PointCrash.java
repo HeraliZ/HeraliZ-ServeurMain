@@ -241,38 +241,34 @@ public final class PointCrash {
 
     // ------------------------------------------------------------------ bases (CRac, par réflexion)
     @Nullable
-    private static Method claimAt;
+    private static Method basePres;
     private static long claimProchainEssai;
     private static boolean claimErreurDite;
 
     /**
-     * Un claim de base (CRac) à moins de {@code loin} blocs : le point et 8 autour (contrôle léger, comme le largage). Vrai
+     * Une base (CRac) à moins de {@code loin} blocs, ou un terrain de clan libre à 8 blocs (02/01 ; avant : le point et 8 autour). Vrai
      * aussi si les bases ne peuvent pas être lues (CRac absent ou en erreur) : le point est refusé, jamais accepté par
      * défaut ; une ligne au journal, nouvel essai de la lecture une minute plus tard.
      */
     public static boolean procheDUneBase(ServerLevel level, BlockPos.MutableBlockPos m, int x, int y, int z, int loin) {
-        if (claimAt == null) {
+        if (basePres == null) {
             long now = System.currentTimeMillis();
             if (now < claimProchainEssai) return true;
             claimProchainEssai = now + 60_000L;
             try {
-                claimAt = Class.forName("fr.heraliz.crac.claim.ClaimManager").getMethod("getAt", ServerLevel.class, BlockPos.class);
+                basePres = Class.forName("fr.heraliz.crac.claim.ClaimManager").getMethod("basePres", ServerLevel.class, int.class, int.class, int.class);
             } catch (ReflectiveOperationException | LinkageError e) {
                 erreurClaims(e);
                 return true;
             }
         }
         try {
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (claimAt.invoke(null, level, m.set(x + dx * loin, y, z + dz * loin).immutable()) != null) return true;
-                }
-            }
+            boolean pres = Boolean.TRUE.equals(basePres.invoke(null, level, x, z, loin));
             claimErreurDite = false;
-            return false;
+            return pres;
         } catch (ReflectiveOperationException | RuntimeException e) {
             erreurClaims(e);
-            claimAt = null;
+            basePres = null;
             claimProchainEssai = System.currentTimeMillis() + 60_000L;
             return true;
         }

@@ -338,16 +338,21 @@ public final class ArbresServeur {
         return n;
     }
 
+    /** Un terrain de clan à {@code marge} blocs au plus : ni arbre ni gisement ({@link Ailleurs#surTerrain}). */
+    public static boolean surTerrain(ServerLevel l, int x, int z, int marge) {
+        return Ailleurs.surTerrain(l, x, z, marge);
+    }
+
     /** Noms des formes d'arbres de la carte ({@code /recolte arbres planter}). */
     public static List<String> formes() {
         return Arbre.tous().stream().map(a -> a.forme().nom()).toList();
     }
 
-    /** Un arbre de la carte planté par le staff ; faux si la forme n'existe pas ou si le tronc n'a pas la place. */
+    /** Un arbre de la carte planté par le staff ; faux si la forme n'existe pas, si le tronc n'a pas la place ou sur un terrain de clan. */
     public static boolean planter(ServerLevel l, BlockPos pied, String forme, Direction sens) {
         for (Arbre a : Arbre.tous()) {
             if (a.forme().nom().equals(forme)) {
-                if (!a.poser(l, pied, sens, Repousse.DRAPEAUX)) {
+                if (Ailleurs.surTerrain(l, pied.getX(), pied.getZ(), Ailleurs.largeur(a)) || !a.poser(l, pied, sens, Repousse.DRAPEAUX)) {
                     return false;
                 }
                 Foret f = monde(l) ? Foret.de(l) : null;

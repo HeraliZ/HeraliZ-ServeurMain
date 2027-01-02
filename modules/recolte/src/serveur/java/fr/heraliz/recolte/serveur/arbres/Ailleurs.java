@@ -314,8 +314,11 @@ final class Ailleurs {
         return false;
     }
 
-    /** Une pièce ou un objet de base à moins de {@code marge} blocs, à toute hauteur (ce sont des entités de bloc : une courte liste par tronçon). */
+    /** Un terrain de clan, pris ou libre, ou une pièce ou un objet de base à moins de {@code marge} blocs, à toute hauteur (ce sont des entités de bloc : une courte liste par tronçon). */
     static boolean base(ServerLevel l, int x, int z, int marge) {
+        if (surTerrain(l, x, z, marge)) {
+            return true;
+        }
         for (int cx = x - marge >> 4; cx <= x + marge >> 4; cx++) {
             for (int cz = z - marge >> 4; cz <= z + marge >> 4; cz++) {
                 LevelChunk c = Troncons.pret(l, cx, cz);
@@ -368,6 +371,32 @@ final class Ailleurs {
                     MethodType.methodType(boolean.class, int.class, int.class));
         } catch (ReflectiveOperationException | LinkageError ex) {
             HeralizRecolte.LOG.warn("[recolte] zones de construction introuvables : les arbres repoussent sans en tenir compte ({})", ex.toString());
+            return null;
+        }
+    }
+
+    /**
+     * {@code BaseCracApi.terrainPres} du module bases (02/01) : un terrain de clan, pris ou libre, à {@code marge} blocs au plus. Un arbre n'y repousse jamais,
+     * même à sa place d'origine : il pousserait dans la maison d'un clan. Sans terrains de clan (« RUST ») : nulle part.
+     */
+    static boolean surTerrain(ServerLevel l, int x, int z, int marge) {
+        try {
+            return TERRAIN != null && (boolean) TERRAIN.invokeExact(l, x, z, marge);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    @Nullable
+    private static final MethodHandle TERRAIN = terrain();
+
+    @Nullable
+    private static MethodHandle terrain() {
+        try {
+            return MethodHandles.publicLookup().findStatic(Class.forName("fr.heraliz.crac.api.BaseCracApi"), "terrainPres",
+                    MethodType.methodType(boolean.class, ServerLevel.class, int.class, int.class, int.class));
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            HeralizRecolte.LOG.warn("[recolte] terrains de clan introuvables : les arbres repoussent sans en tenir compte ({})", ex.toString());
             return null;
         }
     }

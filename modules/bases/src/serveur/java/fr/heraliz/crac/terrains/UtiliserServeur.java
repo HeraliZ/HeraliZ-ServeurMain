@@ -202,6 +202,14 @@ public final class UtiliserServeur {
             base.fenetres.put(f.cle(), apres);
         }
         base.setDirty();   // écrit avec le monde : rien de précieux, pas d'écriture à chaque clic
+        montrer(l, t, base, f);
+        boolean store = Math.min(la, apres) == 0;
+        l.playSound(null, pos, store ? SoundEvents.BAMBOO_WOOD_TRAPDOOR_OPEN : apres > la ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
+            SoundSource.BLOCKS, 0.8F, 1.0F);
+    }
+
+    /** La fenêtre du monde passe à l'état gardé dans la sauvegarde. */
+    static void montrer(ServerLevel l, Terrain t, BaseClan base, PlanTerrain.Fenetre f) {
         for (int i = 0; i < f.bloc().largeur; i++) {
             for (int j = 0; j < f.bloc().hauteur; j++) {
                 BlockPos q = t.monde(GrandBloc.cellule(f.pos(), f.face(), i, j));
@@ -211,9 +219,6 @@ public final class UtiliserServeur {
                 }
             }
         }
-        boolean store = Math.min(la, apres) == 0;
-        l.playSound(null, pos, store ? SoundEvents.BAMBOO_WOOD_TRAPDOOR_OPEN : apres > la ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
-            SoundSource.BLOCKS, 0.8F, 1.0F);
     }
 
     /** Porte d'un bâtiment : le clan seulement. Le serveur l'ouvre lui-même (une région de la carte ne la retient pas). */

@@ -6,6 +6,7 @@ import fr.heraliz.noyau.api.Troncons;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Clearable;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -22,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.ChunkEvent;
@@ -318,16 +325,49 @@ public final class Travaux {
 
     // ---------------------------------------------------------------------------------------------- joueurs
 
-    /** Un joueur dont le corps serait dans un futur mur est posé devant l'entrée du terrain. */
+    /**
+     * Un terrain vide vient d'être pris (02/01) : ce qui traînait dessus (cadavre, véhicule, zombie) est posé dehors, à côté du chemin. Un
+     * cadavre enfermé dans la maison d'un clan serait perdu pour son propriétaire.
+     */
+    static void deblayer(ServerLevel level, Terrain t) {
+        if (charge(level, t)) {
+            int n = 0;
+            for (Entity e : restes(level, t)) {
+                poserDehors(level, t, e, n++);
+            }
+        }
+    }
+
+    /** Ce qui n'est ni un joueur, ni conduit par lui, ni un objet au sol, ni un projectile. */
+    private static List<Entity> restes(ServerLevel level, Terrain t) {
+        BlockPos c = t.centre();
+        return level.getEntities((Entity) null, new AABB(c.offset(-Terrain.RAYON, 0, -Terrain.RAYON), c.offset(Terrain.RAYON + 1, Composition.HAUT, Terrain.RAYON + 1)),
+            e -> !(e instanceof Player) && !(e instanceof ItemEntity) && !(e instanceof Projectile) && !e.isPassenger() && !e.hasExactlyOnePlayerPassenger()
+                && !(e instanceof HangingEntity));
+    }
+
+    private static void poserDehors(ServerLevel level, Terrain t, Entity e, int n) {
+        BlockPos d = t.monde(Terrain.RAYON + (n % 2 == 0 ? 6 : -6) + n / 2 % 3 * (n % 2 == 0 ? 3 : -3), 1, Terrain.COTE + 5 + n / 6 * 3);
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, d.getX(), d.getZ());
+        e.teleportTo(d.getX() + 0.5, Math.abs(y - d.getY()) <= 12 ? y : d.getY(), d.getZ() + 0.5);
+    }
+
+    /** Un joueur, un véhicule ou un cadavre qui serait pris dans un futur mur est posé devant l'entrée du terrain. */
     private static void ecarter(ServerLevel level, Terrain t, Composition cible) {
         for (ServerPlayer p : level.players()) {
             if (t.contient(p.getBlockX(), p.getBlockY(), p.getBlockZ()) && !p.isSpectator() && gene(level, t, cible, p)) {
                 sortir(level, t, p);
             }
         }
+        int n = 0;
+        for (Entity e : restes(level, t)) {
+            if (gene(level, t, cible, e)) {
+                poserDehors(level, t, e, n++);
+            }
+        }
     }
 
-    private static boolean gene(ServerLevel level, Terrain t, Composition cible, ServerPlayer p) {
+    private static boolean gene(ServerLevel level, Terrain t, Composition cible, Entity p) {
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(p.getBoundingBox().minX, p.getY() + 0.01, p.getBoundingBox().minZ),
             BlockPos.containing(p.getBoundingBox().maxX, p.getBoundingBox().maxY, p.getBoundingBox().maxZ))) {
             BlockPos l = t.local(pos);

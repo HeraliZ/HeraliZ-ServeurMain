@@ -1065,5 +1065,7 @@
   "crac.zone.terrain.prendre": "Clique sur la pancarte pour le prendre.",
   "crac.zone.terrain.sans_clan": "Crée d'abord ton clan (/clan).",
   "crac.zone.terrain.demenager": "Le prendre déménage ta base ici.",
-  "crac.terrain.en_raid_minutes": "Ta base est encore ouverte : réessaie dans %s min."
+  "crac.terrain.en_raid_minutes": "Ta base est encore ouverte : réessaie dans %s min.",
+  "crac.terrain.cmd.pas_vitrine": "« %s » n'est pas une vitrine (/terrain vitrine).",
+  "crac.terrain.cmd.ouvrants": "Terrain « %s » : ouvrants %s."
 }

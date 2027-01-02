@@ -36,15 +36,19 @@ public final class ClaimManager {
 
     /**
      * HeraliZ (18/11, demande du propriétaire : la borne de départ ne pose jamais un joueur « dans la base de quelqu'un ») :
-     * une zone de base (claim) à {@code marge} blocs au plus de (x, z) dans ce monde ? Lu par réflexion par HeraliZ Utils.
+     * une zone de base (claim) à {@code marge} blocs au plus de (x, z) dans ce monde ? Lu par réflexion par HeraliZ Utils,
+     * et depuis le 02/01 par le largage et l'hélicoptère. Un terrain de clan encore libre compte aussi, à {@link #BORD_LIBRE} blocs au plus.
      */
     public static boolean basePres(ServerLevel level, int x, int z, int marge) {
         for (Claim c : ClaimData.get(level).all()) {
             int r = c.radius() + Math.max(0, marge);
             if (Math.abs(x - c.anchor().getX()) <= r && Math.abs(z - c.anchor().getZ()) <= r) return true;
         }
-        return false;
+        return fr.heraliz.crac.api.BaseCracApi.terrainPres(level, x, z, Math.min(BORD_LIBRE, Math.max(0, marge)));
     }
+
+    /** Un terrain libre n'est la base de personne : rien ne s'y pose, mais inutile de s'en tenir loin. */
+    private static final int BORD_LIBRE = 8;
 
     public static Claim getByGroup(ServerLevel level, UUID groupId) {
         return ClaimData.get(level).getByGroup(groupId);

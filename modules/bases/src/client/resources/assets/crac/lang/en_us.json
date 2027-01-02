@@ -1065,5 +1065,7 @@
   "crac.zone.terrain.prendre": "Click the sign to take it.",
   "crac.zone.terrain.sans_clan": "Create your clan first (/clan).",
   "crac.zone.terrain.demenager": "Taking it moves your base here.",
-  "crac.terrain.en_raid_minutes": "Your base is still open: try again in %s min."
+  "crac.terrain.en_raid_minutes": "Your base is still open: try again in %s min.",
+  "crac.terrain.cmd.pas_vitrine": "“%s” is not a display plot (/terrain vitrine).",
+  "crac.terrain.cmd.ouvrants": "Plot “%s”: openings %s."
 }

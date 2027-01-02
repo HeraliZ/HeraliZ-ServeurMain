@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * {@code /terrain} : {@code quitter} pour le clan (rendre son terrain, base gardée) ; pour le staff {@code liste}, {@code etat},
  * {@code reparer}, {@code donner}, {@code creer} / {@code supprimer} un terrain d'essai sans toucher au fichier de l'île, et
- * {@code vitrine} (y montrer une maison et une clôture, sans clan ni achat). Ce qui efface des blocs ou rend un terrain demande « confirmer ».
+ * {@code vitrine} (y montrer une base, meublée ou non, sans clan ni achat), {@code ouvrants} (ses portes et fenêtres). Ce qui efface des blocs ou rend un terrain demande « confirmer ».
  */
 @EventBusSubscriber(modid = "crac")
 public final class TerrainCommande {
@@ -51,8 +51,11 @@ public final class TerrainCommande {
                 .then(Commands.literal("confirmer").executes(c -> dire(c, si(() -> creer(c.getSource(), StringArgumentType.getString(c, "terrain"))))))))
             .then(staff("vitrine", 4).then(nom(l -> l)
                 .then(Commands.argument("maison", IntegerArgumentType.integer(0, 3)).then(Commands.argument("cloture", IntegerArgumentType.integer(0, 4))
-                    .executes(c -> dire(c, si(() -> vitrine(c.getSource().getServer(), StringArgumentType.getString(c, "terrain"),
-                        IntegerArgumentType.getInteger(c, "maison"), IntegerArgumentType.getInteger(c, "cloture")))))))))
+                    .executes(c -> vitrine(c, false))
+                    .then(cote("gauche").then(cote("droite").executes(c -> vitrine(c, false))
+                        .then(Commands.literal("meuble").executes(c -> vitrine(c, true)))))))))
+            .then(staff("ouvrants", 2).then(nom(l -> l).then(Commands.argument("etat", IntegerArgumentType.integer(0, 2))
+                .executes(c -> dire(c, si(() -> ouvrants(c.getSource().getServer(), StringArgumentType.getString(c, "terrain"), IntegerArgumentType.getInteger(c, "etat"))))))))
             .then(staff("supprimer", 4).then(nom(l -> l)
                 .executes(c -> dire(c, avertir("supprimer", "Le terrain d'essai sera effacé ; un clan qui y est garde sa base pour son prochain terrain. Pour le faire : même commande, puis « confirmer ».")))
                 .then(Commands.literal("confirmer").executes(c -> dire(c, si(() -> supprimer(c.getSource(), StringArgumentType.getString(c, "terrain")))))))));
@@ -202,21 +205,77 @@ public final class TerrainCommande {
     }
 
     /** Un terrain d'essai bâti pour être montré : la base d'un clan qui n'existe pas. 0 et 0 : de nouveau libre. */
-    static Reponse vitrine(net.minecraft.server.MinecraftServer server, String id, int maison, int cloture) {
+    private static final List<Article> A_COTE = java.util.Arrays.stream(Article.values()).filter(a -> a.genre == Article.Genre.DEPENDANCE).toList();
+
+    /** Un côté de la vitrine : « rien » ou le nom d'un bâtiment (garage, entrepot, atelier, fonderie). */
+    private static RequiredArgumentBuilder<CommandSourceStack, String> cote(String nom) {
+        return Commands.argument(nom, StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(
+            java.util.stream.Stream.concat(java.util.stream.Stream.of("rien"), A_COTE.stream().map(a -> a.id)), b));
+    }
+
+    private static int vitrine(CommandContext<CommandSourceStack> c, boolean meuble) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        Article[] cotes = new Article[2];
+        boolean dits = c.getNodes().stream().anyMatch(n -> n.getNode().getName().equals("droite"));
+        for (int i = 0; dits && i < 2; i++) {
+            String s = StringArgumentType.getString(c, BaseClan.COTES[i]);
+            cotes[i] = A_COTE.stream().filter(a -> a.id.equals(s)).findFirst().orElse(null);
+        }
+        return dire(c, si(() -> vitrine(c.getSource().getServer(), StringArgumentType.getString(c, "terrain"), IntegerArgumentType.getInteger(c, "maison"),
+            IntegerArgumentType.getInteger(c, "cloture"), cotes[0], cotes[1], meuble)));
+    }
+
+    static Reponse vitrine(net.minecraft.server.MinecraftServer server, String id, int maison, int cloture, @Nullable Article gauche, @Nullable Article droite, boolean meuble) {
         TerrainsDonnees d = TerrainsDonnees.get(server);
         Terrain t = d.essais.get(id);
-        UUID personne = UUID.nameUUIDFromBytes(("vitrine:" + id).getBytes(java.nio.charset.StandardCharsets.UTF_8)), la = d.clan(id);
+        UUID personne = personne(id), la = d.clan(id);
         if (t == null || la != null && !la.equals(personne)) {
             return Reponse.non("crac.terrain.cmd.vitrine_non", "Seulement sur un terrain libre créé avec /terrain creer.");
         }
         BaseClan b = BaseClan.get(server, personne);
         b.maison = maison;
         b.contour = cloture;
+        b.dependances[0] = gauche;
+        b.dependances[1] = droite;
+        b.fenetres.clear();
+        b.meubles.clear();
+        PlanTerrain plan = PlanTerrain.get(server, b);
+        if (meuble && plan != null) {
+            for (PlanTerrain.Place p : plan.places.values()) {   // le plus grand meuble de chaque place, vide
+                java.util.Arrays.stream(Article.values()).filter(a -> a.genre == Article.Genre.MEUBLE && a.place == p.type() && !a.name().startsWith("COFFRE_FORT"))
+                    .max(java.util.Comparator.comparingInt(a -> a.niveau)).ifPresent(a -> b.meubles.put(p.cle(), new Meuble(a)));
+            }
+        }
         b.ecrireMaintenant(server, personne);
         d.donner(personne, maison + cloture == 0 ? null : id);
         d.ecrireMaintenant(server);
         Travaux.demander(TerrainsService.monde(server), t);
         return Reponse.oui("crac.terrain.cmd.vitrine", "Terrain « %s » : maison %s, clôture %s, pour regarder (aucun clan).", id, maison, cloture);
+    }
+
+    /** Personne n'habite une vitrine : la « base » montrée est celle de ce faux clan. */
+    private static UUID personne(String id) {
+        return UUID.nameUUIDFromBytes(("vitrine:" + id).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    /** Vitrine seulement : 0, tout fermé ; 1, stores levés ; 2, portes, portails et fenêtres ouverts. */
+    static Reponse ouvrants(net.minecraft.server.MinecraftServer server, String id, int etat) {
+        TerrainsDonnees d = TerrainsDonnees.get(server);
+        Terrain t = d.essais.get(id);
+        BaseClan b = BaseClan.get(server, personne(id));
+        PlanTerrain plan = t == null || !personne(id).equals(d.clan(id)) ? null : PlanTerrain.get(server, b);
+        if (plan == null) {
+            return Reponse.non("crac.terrain.cmd.pas_vitrine", "« %s » n'est pas une vitrine (/terrain vitrine).", id);
+        }
+        net.minecraft.server.level.ServerLevel l = TerrainsService.monde(server);
+        for (String ou : plan.portes.stream().map(PlanTerrain.Porte::ou).distinct().toList()) {
+            RaidsTerrain.portes(l, t, plan, ou, etat == 2);
+        }
+        for (PlanTerrain.Fenetre f : plan.fenetres.values()) {
+            b.fenetres.put(f.cle(), etat);
+            UtiliserServeur.montrer(l, t, b, f);
+        }
+        b.setDirty();
+        return Reponse.oui("crac.terrain.cmd.ouvrants", "Terrain « %s » : ouvrants %s.", id, etat);
     }
 
     static Reponse supprimer(CommandSourceStack s, String id) {

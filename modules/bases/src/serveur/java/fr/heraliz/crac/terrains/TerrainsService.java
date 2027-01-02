@@ -246,6 +246,7 @@ public final class TerrainsService {
         if (avant != null) {
             Travaux.demander(level, avant);
         }
+        Travaux.deblayer(level, t);
         Travaux.demander(level, t);
         accueil(server, base, t);
         PlacesLibres.change(server, t);

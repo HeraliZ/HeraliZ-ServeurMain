@@ -99,6 +99,93 @@ public final class TerrainsGameTests {
         h.succeed();
     }
 
+    /** La vitrine du staff : une base entière meublée, ouvrants ouverts puis refermés ; refusée ailleurs que sur une vitrine. */
+    @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
+    public static void vitrine(GameTestHelper h) {
+        Essai e = new Essai(h, 1_000_000, Direction.EAST, Direction.SOUTH);
+        Terrain t = e.t(0);
+        net.minecraft.commands.CommandSourceStack s = e.server.createCommandSourceStack().withLevel(e.level);
+        egal(e.server.getCommands().performPrefixedCommand(s, "terrain vitrine " + t.id() + " 2 2 garage garage meuble"), 1, "/terrain vitrine");
+        egal(e.server.getCommands().performPrefixedCommand(s, "terrain ouvrants " + e.t(1).id() + " 2"), 0, "ouvrants hors d'une vitrine");
+        PlanTerrain plan = PlanTerrain.get(e.server, TerrainsDonnees.get(e.server).clan(t.id()));
+        vrai(plan.boitiers.keySet().containsAll(java.util.List.of("maison", "contour", "gauche", "droite")), "bâtiments : " + plan.boitiers.keySet());
+        h.startSequence().thenWaitUntil(() -> e.commeLaSauvegarde(t)).thenExecute(() -> {
+            for (int etat : new int[]{2, 0}) {
+                egal(e.server.getCommands().performPrefixedCommand(s, "terrain ouvrants " + t.id() + " " + etat), 1, "/terrain ouvrants");
+                for (PlanTerrain.Porte p : plan.portes) {
+                    vrai(e.level.getBlockState(t.monde(p.pos())).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN) == (etat == 2), p.ou() + " : porte à " + etat);
+                }
+                for (PlanTerrain.Fenetre f : plan.fenetres.values()) {
+                    egal(e.level.getBlockState(t.monde(f.pos())).getValue(FenetreBlock.ETAT).ordinal(), etat, f.cle());
+                }
+            }
+            egal(e.server.getCommands().performPrefixedCommand(s, "terrain vitrine " + t.id() + " 0 0"), 1, "vitrine retirée");
+            vrai(TerrainsDonnees.get(e.server).clan(t.id()) == null, "vitrine encore prise");
+        }).thenSucceed();
+    }
+
+    /** La vraie liste de l'île : chaque ligne du fichier devient un terrain, aucune refusée ni de trop près d'une autre. */
+    @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
+    public static void listeDeLIle(GameTestHelper h) throws java.io.IOException {
+        java.nio.file.Path d = java.nio.file.Path.of("").toAbsolutePath();
+        while (d != null && !java.nio.file.Files.isDirectory(d.resolve("serveur/config/crac"))) {
+            d = d.getParent();
+        }
+        vrai(d != null, "dépôt introuvable");
+        java.nio.file.Path f = d.resolve("serveur/config/crac/terrains.json");
+        int lignes = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(f)).getAsJsonObject().getAsJsonArray("terrains").size();
+        vrai(lignes > 0, "liste vide");
+        java.util.Map<String, Terrain> lus = ListeTerrains.lire(f);
+        egal(lus.size(), lignes, "terrains lus");
+        try {
+            ListeTerrains.composer(lus, java.util.List.of());
+            egal(ListeTerrains.get().tous().size(), lignes, "terrains gardés");
+            for (Terrain t : lus.values()) {
+                vrai(ListeTerrains.get().a(t.centre().getX(), t.centre().getY(), t.centre().getZ()) == t, t.id() + " introuvable par son centre");
+            }
+        } finally {
+            TerrainsVie.composer(h.getLevel().getServer());
+        }
+        h.succeed();
+    }
+
+    /** Rien ne se pose sur un terrain, même vide ; ce qui traîne dessus quand un clan le prend est posé dehors. */
+    @GameTest(template = VIDE, batch = LOT, timeoutTicks = TEMPS)
+    public static void rienSurUnTerrain(GameTestHelper h) {
+        Essai e = new Essai(h, 1_000_000, Direction.WEST);
+        BlockPos c = e.t(0).centre();
+        for (int s = -1; s <= 1; s += 2) {
+            vrai(fr.heraliz.crac.api.BaseCracApi.terrainPres(e.level, c.getX() + 15 * s, c.getZ() - 15 * s, 0), "coin du terrain libre");
+            vrai(!fr.heraliz.crac.api.BaseCracApi.terrainPres(e.level, c.getX() + 16 * s, c.getZ(), 0), "juste dehors");
+            vrai(fr.heraliz.crac.api.BaseCracApi.terrainPres(e.level, c.getX(), c.getZ() + 20 * s, 5), "couronne qui dépasse dedans");
+            vrai(!fr.heraliz.crac.api.BaseCracApi.terrainPres(e.level, c.getX(), c.getZ() + 21 * s, 5), "couronne dehors");
+            vrai(fr.heraliz.crac.claim.ClaimManager.basePres(e.level, c.getX() + 23 * s, c.getZ(), 48), "largage contre un terrain libre");
+            vrai(!fr.heraliz.crac.claim.ClaimManager.basePres(e.level, c.getX(), c.getZ() + 24 * s, 48), "terrain libre : 8 blocs suffisent");
+        }
+        Systeme.fixer(Systeme.RUST);
+        vrai(!fr.heraliz.crac.api.BaseCracApi.terrainPres(e.level, c.getX(), c.getZ(), 5), "RUST : aucun terrain");
+        vrai(!fr.heraliz.crac.claim.ClaimManager.basePres(e.level, c.getX(), c.getZ(), 48), "RUST : aucune base");
+        Systeme.fixer(Systeme.TERRAINS);
+        h.startSequence().thenIdle(20).thenExecute(() -> deblaye(e, c)).thenSucceed();   // le temps que ses tronçons reçoivent leurs entités
+    }
+
+    private static void deblaye(Essai e, BlockPos c) {
+        java.util.List<net.minecraft.world.entity.Entity> restes = new java.util.ArrayList<>();
+        for (int i = 0; i < 9; i++) {
+            net.minecraft.world.entity.Entity x = (i % 2 == 0 ? net.minecraft.world.entity.EntityType.ARMOR_STAND : net.minecraft.world.entity.EntityType.MINECART).create(e.level);
+            x.setNoGravity(true);
+            x.moveTo(c.getX() - 12 + i * 3, c.getY() + 1, c.getZ() + 0.5);
+            e.level.addFreshEntity(x);
+            restes.add(x);
+        }
+        e.installe();
+        for (net.minecraft.world.entity.Entity x : restes) {
+            vrai(x.isAlive() && !e.t(0).contient(x.blockPosition()), "resté sur le terrain en " + x.blockPosition().toShortString());
+            x.discard();
+        }
+        vrai(fr.heraliz.crac.claim.ClaimManager.basePres(e.level, c.getX() + 60, c.getZ(), 48), "base d'un clan : toute la distance");
+    }
+
     private static int etat(Essai e, ServerPlayer p, int i) {
         int[] l = fr.heraliz.crac.api.BaseCracApi.terrains(e.server, p.getUUID());
         for (int n = 0; n < l.length; n += 3) {

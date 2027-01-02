@@ -1065,5 +1065,7 @@
   "crac.zone.terrain.prendre": "Нажми на табличку, чтобы занять его.",
   "crac.zone.terrain.sans_clan": "Сначала создай клан (/clan).",
   "crac.zone.terrain.demenager": "Если занять его, твоя база переедет сюда.",
-  "crac.terrain.en_raid_minutes": "Твоя база ещё открыта: попробуй через %s мин."
+  "crac.terrain.en_raid_minutes": "Твоя база ещё открыта: попробуй через %s мин.",
+  "crac.terrain.cmd.pas_vitrine": "«%s» — не выставочный участок (/terrain vitrine).",
+  "crac.terrain.cmd.ouvrants": "Участок «%s»: двери и окна %s."
 }

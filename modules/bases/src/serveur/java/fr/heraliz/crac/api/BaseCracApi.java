@@ -64,6 +64,15 @@ public final class BaseCracApi {
     }
 
     /**
+     * Un terrain de clan, pris ou libre, à {@code marge} blocs au plus de (x, z), à toute hauteur (02/01) : ni arbre, ni gisement,
+     * ni largage, ni épave ne s'y pose. Toujours faux sans terrains de clan (« RUST »).
+     */
+    public static boolean terrainPres(ServerLevel level, int x, int z, int marge) {
+        return fr.heraliz.crac.terrains.Systeme.terrains() && level.dimension() == net.minecraft.world.level.Level.OVERWORLD
+            && fr.heraliz.crac.terrains.ListeTerrains.get().pres(x, z, marge);
+    }
+
+    /**
      * HeraliZ (15/11, audit C1, demande du propriétaire) : le joueur est dans la zone de l'armoire de la base de SON clan
      * et n'a pas le droit de clan « Accepter un /tpa dans la base » ({@code Perm.BASE_TP_ACCEPTER}) : il ne peut pas y faire
      * venir quelqu'un par téléportation. Faux hors d'une base, dans la base d'un autre clan, pour le chef (il a tous les

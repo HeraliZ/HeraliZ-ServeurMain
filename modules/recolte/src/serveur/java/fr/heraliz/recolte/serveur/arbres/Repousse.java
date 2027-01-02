@@ -68,6 +68,17 @@ final class Repousse {
     // ------------------------------------------------------------------ une échéance
     static void traiter(ServerLevel l, Foret foret, Fiche f, long now) {
         Reglages.ArbresCarte r = Reglages.get().arbresCarte;
+        if (f.force) {
+            BlockPos o = f.origine().pied();
+            if (Ailleurs.surTerrain(l, o.getX(), o.getZ(), Ailleurs.largeur(f.origine().arbre()) + r.margeBase())) {
+                // /wipe, et sa place d'origine est devenue un terrain de clan (02/01) : debout ailleurs il y reste, abattu il repousse ailleurs, tout de suite
+                f.force = false;
+                if (f.etat == Fiche.SOUCHE || f.etat == Fiche.JEUNE) {
+                    f.abattu = f.retour = now;
+                }
+                foret.setDirty();
+            }
+        }
         if (f.etat == Fiche.ENTAMEE && !(f.force && f.ancre != null)) {
             refermer(foret, f, now, r);
             return;
@@ -211,7 +222,7 @@ final class Repousse {
             foret.planifier(f, now + alea(l.random, PRES_MIN_MS, PRES_MAX_MS));
             return;
         }
-        if (placeLibre(l, f, f.arbre, r.margeBase()) && Ailleurs.peutGrandir(l, f)) {
+        if (placeLibre(l, f, f.arbre, r.margeBase()) && Ailleurs.peutGrandir(l, f) && !Ailleurs.surTerrain(l, f.pied.getX(), f.pied.getZ(), Ailleurs.largeur(f.arbre))) {
             devenirGrand(l, foret, f, now);
             return;
         }

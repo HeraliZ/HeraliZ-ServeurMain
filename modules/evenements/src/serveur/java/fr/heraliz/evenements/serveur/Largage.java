@@ -615,29 +615,24 @@ final class Largage implements Evenement {
 
     // ------------------------------------------------------------------ bases (CRac, par réflexion)
     @Nullable
-    private static Method claimAt;
+    private static Method basePres;
     private static boolean claimCherche;
 
-    /** Un claim de base de clan (CRac) à moins de {@code loin_des_bases} blocs (contrôle léger : 9 points). */
+    /** Une base de clan (CRac) à moins de {@code loin_des_bases} blocs, ou un terrain de clan libre à 8 blocs (02/01 ; avant : 9 points, un trou entre deux). */
     private static boolean procheDUneBase(ServerLevel level, BlockPos pos) {
         if (!claimCherche) {
             claimCherche = true;
             try {
-                claimAt = Class.forName("fr.heraliz.crac.claim.ClaimManager").getMethod("getAt", ServerLevel.class, BlockPos.class);
+                basePres = Class.forName("fr.heraliz.crac.claim.ClaimManager").getMethod("basePres", ServerLevel.class, int.class, int.class, int.class);
             } catch (ReflectiveOperationException | LinkageError e) {
-                claimAt = null;
+                basePres = null;
             }
         }
-        if (claimAt == null || loinDesBases <= 0) return false;
+        if (basePres == null || loinDesBases <= 0) return false;
         try {
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (claimAt.invoke(null, level, pos.offset(dx * loinDesBases, 0, dz * loinDesBases)) != null) return true;
-                }
-            }
+            return Boolean.TRUE.equals(basePres.invoke(null, level, pos.getX(), pos.getZ(), loinDesBases));
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }
-        return false;
     }
 }

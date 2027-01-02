@@ -1,6 +1,7 @@
 package fr.heraliz.recolte.serveur;
 
 import fr.heraliz.recolte.HeralizRecolte;
+import fr.heraliz.recolte.serveur.arbres.ArbresServeur;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -125,7 +126,7 @@ final class Terrain {
         if (raison >= 0) {
             return raison;
         }
-        if (lc.baseProche(r.troncsBases)) {
+        if (lc.baseProche(r.troncsBases) || ArbresServeur.surTerrain(l, x, z, COURONNE)) {
             return BASE;
         }
         int sol = lc.dessus(x, z);

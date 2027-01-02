@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /** Un clan d'essai avec son chef, sa banque et un terrain à lui, loin des autres. */
-final class Essai {
+public final class Essai {
     /** Banques et droits des clans d'essai. */
     static final class Clans implements PontClans {
         final Map<UUID, UUID> clans = new HashMap<>();
@@ -94,13 +94,13 @@ final class Essai {
     private static int place, joueurs;
 
     final GameTestHelper h;
-    final ServerLevel level;
+    public final ServerLevel level;
     final MinecraftServer server;
-    final ServerPlayer chef;
+    public final ServerPlayer chef;
     final UUID clan = UUID.randomUUID();
     final List<Terrain> terrains = new ArrayList<>();
 
-    Essai(GameTestHelper h, long banque, Direction... sens) {
+    public Essai(GameTestHelper h, long banque, Direction... sens) {
         this.h = h;
         this.level = h.getLevel();
         this.server = this.level.getServer();
@@ -135,6 +135,11 @@ final class Essai {
                 this.level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
             }
         }
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-32, -2, -32), c.offset(32, 130, 32))) {
+            if (!this.level.getFluidState(p).isEmpty()) {   // monde d'essai naturel : un lac de lave voisin coulait dans le terrain
+                this.level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+            }
+        }
         d.essais.put(t.id(), t);
         TerrainsVie.composer(this.server);
         ClaimsTerrains.retirer(this.level, t);
@@ -156,7 +161,7 @@ final class Essai {
         return p;
     }
 
-    Terrain t(int i) {
+    public Terrain t(int i) {
         return this.terrains.get(i);
     }
 

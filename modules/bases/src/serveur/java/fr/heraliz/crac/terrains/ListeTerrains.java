@@ -33,6 +33,7 @@ public final class ListeTerrains {
     private static volatile ListeTerrains actuelle = VIDE;
 
     private final Map<String, Terrain> parId;
+    private final Terrain[] enLigne;
     private final Long2ObjectOpenHashMap<Terrain[]> parTroncon = new Long2ObjectOpenHashMap<>();
 
     private ListeTerrains(Map<String, Terrain> terrains) {
@@ -62,6 +63,7 @@ public final class ListeTerrains {
             }
         }
         this.parId = Collections.unmodifiableMap(gardes);
+        this.enLigne = gardes.values().toArray(AUCUN);
     }
 
     public static ListeTerrains get() {
@@ -93,6 +95,17 @@ public final class ListeTerrains {
             }
         }
         return null;
+    }
+
+    /** Un terrain (pris ou libre) à {@code marge} blocs au plus de (x, z), à toute hauteur. Sans allocation. */
+    public boolean pres(int x, int z, int marge) {
+        int d = Terrain.RAYON + marge;
+        for (Terrain t : this.enLigne) {
+            if (Math.abs(x - t.centre().getX()) <= d && Math.abs(z - t.centre().getZ()) <= d) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Les terrains qui touchent ce tronçon (presque toujours aucun). */
