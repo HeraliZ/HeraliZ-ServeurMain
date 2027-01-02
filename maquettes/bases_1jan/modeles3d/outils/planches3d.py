@@ -1,4 +1,4 @@
-"""Les planches de l'échantillon en modèles 3D (v3_1 à v3_4), faites avec les seuls fichiers que lira le jeu.
+"""Les planches des bases en modèles 3D (v4_1 à v4_4), faites avec les seuls fichiers que lira le jeu.
 
     HZ_MC=... python planches3d.py [1 2 3 4]"""
 import copy
@@ -9,13 +9,13 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from scene3d import F, ICI, Image, Maillage, caravane, fichiers, image, piece, survivant, tourne  # noqa: E402
+from scene3d import ICI, Image, Maillage, coin, fichiers, image, piece, pose, survivant, tour  # noqa: E402
 import cloture as CL  # noqa: E402
-import silhouettes as Z  # noqa: E402
 import bases  # noqa: E402
 from commun import B, CLAIR, FOND, GRIS, ImageDraw, police  # noqa: E402
 
 M0 = bases.MARGE                                                         # coin du terrain dans le décor ; le sol est à y 1
+TERRAIN = (M0, 1, M0)
 DEC = (M0 + 11, 1, M0 + 11)                                              # coin de la caravane
 _t = {}
 
@@ -34,20 +34,12 @@ def decor(vide=True):
     return _t["t"]
 
 
-def scene(version=0, ouvert=False, cloture=True, maison=True, **k):
+def scene(version=0, ouvert=False, **k):
     m = Maillage((-4, -2, -4), (78, 30, 78))
     m.volume(decor())
-    if maison:
-        caravane(m, DEC, version, **k)
-    if cloture:
-        tour(m, version, ouvert)
+    pose(m, "caravane", DEC, version, **k)
+    tour(m, "grillage", TERRAIN, version, ouvert)
     return m
-
-
-def tour(m, version=0, ouvert=False):
-    for n, x, z, q in CL.tour(ouvert):
-        d = np.array((M0 + x + .5, 1, M0 + z + .5)) - tourne(q, np.array((.5, 0, .5)))
-        piece(m, "portail_ferme" if version and n == "portail_ouvert" else n, tuple(d), version, q)
 
 
 def vers(o, c):
@@ -97,132 +89,183 @@ def planche(nom, titre, sous, rangs):
 
 def p1():
     L, H = 1180, 700
-    m = scene(ouvert=True, porte="fermee")
+    m = scene(ouvert=True, portes="fermee")
     survivant(m, DEC[0] + 1.3, 1, DEC[2] + 6.6, 30)
     a = vue(m, (-3.4, 3.3, 10.8), (4.5, 1.7, 2.3), 58, L, H)
     m = scene(ouvert=True)
     survivant(m, DEC[0] + 10.6, 1, DEC[2] - 1.6, 120)
     b = vue(m, (13.2, 3.4, -6.2), (4.9, 1.7, 1.8), 56, L, H)
-    m = scene(porte="ouverte")
+    m = scene(portes="ouverte")
     survivant(m, DEC[0] + 3.0, 2, DEC[2] + 2.1, -75)
     c = vue(m, (8.55, 2.72, 2.75), (1.2, 1.95, 1.55), 74, L, H)
     m = scene()
     survivant(m, DEC[0] + 6.5, 2, DEC[2] + 1.9, 70)
     d = vue(m, (.55, 2.80, 2.55), (8, 1.85, 1.75), 74, L, H)
-    e = vue(m, (3.3, 2.0, 7.0), (4.9, 1.65, 4), 62, L, H)
+    e = vue(m, (1.6, 2.1, 7.6), (4.4, 1.75, 4), 62, L, H)
     m = scene()
     f = vue(m, (4.9, 2.70, 2.9), (6.6, 1.95, 0), 66, L, H)
-    planche("v3_1_caravane.jpg", "La caravane (maison 1), en modèle 3D", "Plus aucun bloc : de la tôle, du bois, du tissu. Les meubles et le boîtier sont ceux déjà proposés. Images calculées, pas encore prises dans le jeu.",
-            [[legende(a, "Devant", "Auvent, marches en parpaings, bouteilles de gaz, antenne, boîtier près de la porte"), legende(b, "Derrière", "Bois de chauffe, roue à plat, réparations de tôle")],
-             [legende(c, "Dedans, vers le lit", "2 rangements, 1 étagère, 1 établi, 1 trousse de soins, le plan au mur"), legende(d, "Dedans, vers le coin repas", "Cuisine, réfrigérateur, cœur de clan au fond, radio")],
-             [legende(e, "De près, dehors", "Boîtier à fusibles, impacts de balles, table du plan, tonneau d'eau"), legende(f, "De près, dedans", "La cuisine")]])
+    planche("v4_1_caravane.jpg", "La caravane, retouchée", "Bouts arrondis, bois des murs plus brun et taché, vieux lino gris-vert à la place du damier, un peu de désordre de survivant.",
+            [[legende(a, "Devant", "Coins arrondis, auvent, marches en parpaings, boîtier près de la porte"), legende(b, "Derrière", "Bois de chauffe, roue à plat, réparations")],
+             [legende(c, "Dedans, vers le lit", "Lino usé, plancher visible dans les trous, papiers par terre"), legende(d, "Dedans, vers le coin repas", "Établi, plan de la base au mur, cuisine")],
+             [legende(e, "De près, dehors", "Boîtier à fusibles, porte, tôle réparée"), legende(f, "De près, dedans", "La cuisine, les murs tachés")]])
+
+
+MAISON = (M0 + 9, 1, M0 + 4)
+
+
+def scene2(stores="ouvert", portes="fermee", ouvert=True, clot="grillage", coupe=99, version=0):
+    m = Maillage((-4, -2, -4), (78, 30, 78))
+    m.volume(decor())
+    pose(m, "maison_2", MAISON, version, stores=stores, portes=portes, coupe=coupe)
+    tour(m, clot, TERRAIN, version, ouvert)
+    return m
+
+
+def noms_du_plan(im, oeil, champ, l):
+    """Écrit les pièces sur le plan vu de dessus : (texte, x, z) du modèle."""
+    d = ImageDraw.Draw(im)
+    f = im.height / 2 / math.tan(math.radians(champ) / 2)
+    for t, x, z in l:
+        k = f / (oeil[1] - 1.2)
+        px, py = im.width / 2 + (x - oeil[0]) * k, im.height / 2 + (z - oeil[2]) * k
+        p = police(24)
+        w = d.textlength(t, font=p) / 2 + 12
+        d.rounded_rectangle((px - w, py - 19, px + w, py + 19), 8, fill=(24, 26, 31))
+        d.text((px, py), t, font=p, fill=CLAIR, anchor="mm")
+    return im
 
 
 def p2():
-    L, H = 786, 590
-    etats = (("ferme", "ferme", "1. Store fermé", "On ne voit rien, et personne ne vous voit"), ("ouvert", "ferme", "2. Store ouvert", "On voit dehors à travers la vitre"), ("ouvert", "ouvert", "3. Fenêtre ouverte", "On peut tirer, et se faire tirer dessus"))
-    r1, r2 = [], []
-    for s, b, t, sous in etats:
-        m = scene(ouvert=True, stores={"f1": s}, battants={"f1": b})
-        survivant(m, DEC[0] + 8.0, 1, DEC[2] + 10.5, 170)
-        r1.append(legende(vue(m, (6.75, 2.62, 1.75), (7.05, 2.36, 4), 62, L, H), t, sous))
-        r2.append(legende(vue(m, (8.9, 1.75, 7.0), (6.9, 2.32, 4), 50, L, H), "Vue de dehors"))
-    m = scene(ouvert=True, stores="ouvert", porte="ouverte")
-    survivant(m, DEC[0] + 4.5, 2, DEC[2] + 2.6, 0)
-    n1 = vue(m, (-2.2, 2.3, 8.6), (5.2, 1.9, 3.5), 52, 1185, 620, 18000)
-    n2 = vue(m, (8.55, 2.72, 2.75), (1.2, 1.95, 1.55), 74, 1185, 620, 18000)
-    planche("v3_2_fenetre.jpg", "Fenêtres, stores et porte", "La même fenêtre, en trois temps. Il y en a quatre dans la caravane, chacune se règle à part.",
-            [r1, r2, [legende(n1, "La nuit, porte ouverte", "La lumière sort par les vitres et par la porte, jamais à travers les murs"), legende(n2, "La nuit, dedans", "Lampes allumées : aucun mur noir, aucune tache de lumière")]])
+    L, H = 1180, 680
+    l, h = 786, 560
+    m = scene2()
+    survivant(m, MAISON[0] + 4.1, 1, MAISON[2] + 13.4, 30)
+    a = vue(m, (-1.5, 4.0, 20), (6.6, 2.9, 7), 60, L, H, rep=MAISON)
+    m = scene2()
+    survivant(m, MAISON[0] + 9.5, 1, MAISON[2] - 1.9, 120)
+    b = vue(m, (17.2, 4.2, -3.5), (6.3, 3.3, 5.5), 78, L, H, rep=MAISON)
+    m = scene2()
+    survivant(m, MAISON[0] + 8.3, 2, MAISON[2] + 9.9, 20)
+    g = vue(m, (3.9, 2.9, 14.6), (6.9, 2.35, 8), 64, L, H, rep=MAISON)
+    m = scene2(portes="ouverte")
+    n = vue(m, (-1.2, 3.2, 17.2), (6.3, 2.6, 7.5), 60, L, H, 18000, rep=MAISON)
+    m = scene2()
+    V = lambda o, c, ch=78: vue(m, o, c, ch, l, h, rep=MAISON)  # noqa: E731
+    r1 = V((7.45, 2.62, 8.4), (1.3, 1.75, 5.1))
+    r2 = V((3.7, 2.62, 7.4), (1.8, 2.0, 4), 74)
+    r3 = V((4.4, 2.62, 3.6), (.9, 1.7, 1.0), 82)
+    r4 = V((5.25, 2.62, 3.75), (7, 1.9, .5), 80)
+    r5 = V((8.5, 2.62, 8.6), (11.5, 1.8, 4.3), 84)
+    r6 = V((9.1, 2.62, 3.8), (11, 1.8, 0), 84)
+    m = scene2(coupe=3.6)
+    o = (6.5, 16.5, 5.3)
+    q = image(m, (MAISON[0] + o[0], MAISON[1] + o[1], MAISON[2] + o[2]), 180, 90, 2 * L + 12, 1150, 52)
+    q = noms_du_plan(q, o, 52, (("Cuisine", 2.6, 5.35), ("Séjour", 3.3, 7.05), ("Chambre", 2.9, 3.2), ("Salle de bains", 6.5, 1.95), ("Réserve", 10.2, 2.2), ("Atelier", 10.4, 6.6), ("Galerie", 6.5, 10.1), ("Entrée", 6.5, 8.2)))
+    planche("v4_2_maison.jpg", "La maison 2, en modèle 3D", "Une vraie petite maison de plain-pied : 7 rangements, 2 étagères, 2 établis, 1 trousse de soins, le cœur de clan. Images calculées, pas encore prises dans le jeu.",
+            [[legende(a, "Devant", "Galerie de bois, boîtier à fusibles à gauche de la porte, trois alarmes"), legende(b, "Derrière", "Bois de chauffe sous sa tôle, réparations, cheminée de pierre")],
+             [legende(g, "L'entrée", "Table du plan, sacs de sable, volets"), legende(n, "La nuit, porte ouverte", "La lumière sort par les fenêtres et la porte")],
+             [legende(r1, "Le séjour", "Canapé, table, cœur de clan dans le coin"), legende(r2, "La cuisine", "Évier, cuisinière, placards, hotte"), legende(r3, "La chambre", "Grand lit, commode, deux rangements")],
+             [legende(r4, "La salle de bains", "Baignoire, lavabo, toilettes, trousse de soins"), legende(r5, "L'atelier", "Deux établis, vue vers la réserve"), legende(r6, "La réserve", "Deux étagères, quatre rangements")],
+             [legende(q, "Vue de dessus, toit enlevé", "On entre par la galerie, au milieu. Tous les passages font au moins un bloc, rien ne gêne une porte.")]])
 
 
 def p3():
     L, H = 1180, 680
-    G = (M0, 1, M0)
-    m = scene(ouvert=False)
-    survivant(m, M0 + 12.4, 1, M0 + 32.0, 200)
-    a = vue(m, (21.5, 2.2, 37.5), (13.6, 1.5, 28.5), 60, L, H, rep=G)
-    m = scene(ouvert=True)
-    survivant(m, M0 + 15.6, 1, M0 + 30.6, 190)
-    b = vue(m, (10.2, 2.0, 36.0), (16.4, 1.6, 28), 60, L, H, rep=G)
-    c = vue(m, (24.2, 1.75, 31.9), (21.2, 1.35, 29.5), 62, L, H, rep=G)
-    f = vue(m, (15, 2.6, 46), (15, 1.6, 29), 52, L, H, rep=G)
-    m = scene(1, ouvert=False)
-    survivant(m, M0 + 15.6, 1, M0 + 31.6, 190)
-    d = image(m, (M0 + 15, 4.0, M0 + 48.5), *vers((15, 4, 48.5), (15, 2, 29)), L, H, 70, nuages=True)
-    planche("v3_3_cloture.jpg", "Le grillage et son portail, en modèle 3D", "3 blocs de grillage, barbelé au-dessus. Quatre panneaux différents, mélangés le long du tour pour que rien ne se répète.",
-            [[legende(a, "Portail fermé", "Écriteau, chaîne et cadenas"), legende(b, "Portail ouvert", "Les deux vantaux se rangent vers l'intérieur")],
-             [legende(c, "De près", "Poteaux dans la terre, mailles à jour, barbelé, rouille vers le bas"), legende(f, "De face, à une vingtaine de blocs", "Le dessin complet")],
-             [legende(d, "La version légère, pour quand on est loin", "6 faces par panneau au lieu de 60 ; montrée ici de bien plus près que dans le jeu, pour juger"), legende(loin_(L, H), "La caravane en version légère, même remarque", "%d faces au lieu de %d" % tuple(compte()))]])
+    G = (M0 + 2, 1, M0 + 16)
+
+    def sc(portes, **k):
+        m = Maillage((-4, -2, -4), (78, 30, 78))
+        m.volume(decor())
+        pose(m, "garage", G, portes=portes, **k)
+        return m
+    m = sc("fermee")
+    survivant(m, G[0] + 8.6, 1, G[2] + 10.2, 30)
+    a = vue(m, (-1.8, 2.6, 17.5), (4.1, 2.35, 6), 58, L, H, rep=G)
+    m = sc({"grande_porte": "ouverte"})
+    survivant(m, G[0] + 7.9, 1, G[2] + 10.2, 40)
+    b = vue(m, (1.0, 2.1, 16.8), (3.7, 1.9, 6), 55, L, H, rep=G)
+    m = sc("fermee")
+    survivant(m, G[0] + 9.3, 1, G[2] + 3.2, 100)
+    c = vue(m, (14.0, 3.8, -4.5), (4.0, 2.2, 4), 54, L, H, rep=G)
+    m = sc("fermee", sans=("v1",))
+    survivant(m, G[0] + 4.6, 1, G[2] + 3.0, -160)
+    d = vue(m, (3.9, 1.72, 7.6), (3.2, 1.55, 0), 80, L, H, rep=G)
+    m = sc({"grande_porte": "ouverte"})
+    e = vue(m, (6.4, 1.9, .9), (2.2, 1.2, 8), 80, L, H, rep=G)
+    m = Maillage((-4, -2, -4), (78, 30, 78))
+    m.volume(decor())
+    pose(m, "maison_2", MAISON)
+    pose(m, "garage", (M0 + 2, 1, M0 + 24), q=3, portes={"grande_porte": "ouverte"})
+    tour(m, "bois", TERRAIN, ouvert=True)
+    survivant(m, M0 + 16, 1, M0 + 24, 20)
+    f = image(m, (M0 + 31, 15, M0 + 47), *vers((31, 15, 47), (13.5, 1.5, 15.5)), 2 * L + 12, 1000, 52, nuages=True)
+    planche("v4_3_garage.jpg", "Le garage, en modèle 3D", "Une voiture, 2 rangements, 1 étagère. Grande porte de 5 blocs sur 3, qui se range sous le plafond, et une porte de service sur le côté.",
+            [[legende(a, "Porte fermée", "Bois goudronné, toit de tôle grise, boîtier et alarme en façade"), legende(b, "Porte ouverte", "La voiture entre tout droit")],
+             [legende(c, "Derrière", "Porte de service, fenêtre, tôles rangées contre le mur"), legende(d, "Dedans, sans la voiture", "Roues au mur, palan, caisses")],
+             [legende(e, "Dedans, vers la sortie", "La porte est à plat sous le plafond, sans gêner"), legende(vue_loin(L, H), "Le garage et la maison 2 vus de loin", "Version légère : 79 et 194 faces")],
+             [legende(f, "Sur le terrain", "Maison 2, garage tourné vers l'allée, clôture de bois. Le garage tient dans l'emplacement déjà prévu à gauche.")]])
 
 
-def compte():
-    P = fichiers()[1]
-    n = lambda nom, v: sum(len(c[v]["p"]) for c in P[nom].values())  # noqa: E731
-    return n("corps", 1), n("corps", 0) + n("porte_fermee", 0) + sum(n("f%d_%s" % (i, q), 0) for i in range(1, 5) for q in ("store_ouvert", "battant_ferme"))
+def vue_loin(L, H):
+    m = Maillage((-4, -2, -4), (78, 30, 78))
+    m.volume(decor())
+    pose(m, "maison_2", MAISON, 1)
+    pose(m, "garage", (M0 + 2, 1, M0 + 24), 1, q=3)
+    tour(m, "bois", TERRAIN, 1)
+    return image(m, (M0 + 27.5, 5.5, M0 + 50), *vers((27.5, 5.5, 50), (14.5, 2.6, 22)), L, H, 50, nuages=True)
 
 
-def loin_(L, H):
-    m = scene(1)
-    return vue(m, (-7.5, 4.0, 13.2), (4.3, 1.6, 2.3), 52, L, H)
+def section(m, s, x, z, ouvert=False):
+    """Douze blocs de clôture vus de dehors (au sud), portail au milieu."""
+    pan, coin_, f, o = CL.noms(s)
+    for n, i in ((pan + "b", 12), (o if ouvert else f, 8), (pan + "c", 4)):
+        piece(m, n, coin((x + i, 1, z), 2), 0, 2)
+    for i in (0, 12):
+        piece(m, coin_, coin((x + i, 1, z), 2), 0, 2)
 
 
 def p4():
+    sortes = (("bois", "1. Bois"), ("grillage", "2. Grillage"), ("tole", "3. Tôle"), ("beton", "4. Béton"))
     v = decor()
     sol = v.a.copy()
-    sol[2:, 17:] = 0                                                     # les arbres du fond seulement
-    sol[2:, 12:, :18] = 0
-    sol[2:, 12:, 55:] = 0
+    sol[2:, 14:] = 0                                                     # les arbres du fond seulement
     sol[1] = B.ID("grass_block")
     w = copy.copy(v)
     w.a = sol
-    ids = {}
-
-    def monde(pose, car=None, larg=2):
-        m = Maillage((-4, -2, -4), (67 * larg + 8, 34, 78))
-        for i in range(larg):
-            m.volume(w, (67 * i, 0, 0))
-        for n in Z.GRIS:
-            ids[n] = m.image(n, Z.image(n))
-        for n, d in pose:
-            l = faces(n)
-            p = np.array([f.p for f in l]) + np.array(d, float)
-            c = np.floor(np.array([f.p.mean(0) + f.normale() * .3 for f in l]) + np.array(d)).astype(int)
-            t = np.array([ids[f.tex] for f in l])
-            uv, vc = np.array([f.uv for f in l]) / 2, np.array([f.vc for f in l])
-            for k in np.unique(t):
-                q = t == k
-                m.ajouter(p[q], uv[q], vc[q], int(k), c[q])
-        if car:
-            caravane(m, car)
-        return m
-    fait = {}
-
-    def faces(n):
-        if n not in fait:
-            fait[n] = Z.TOUT[n]()
-            F.eclairer(fait[n], fait[n])
-        return fait[n]
-    L, H = 1180, 680
-    m = monde([("maison_2", (32, 1, 20)), ("maison_3", (53, 1, 17)), ("garage", (78, 1, 20))], (15, 1, 24))
-    for x, z in ((21.5, 33.5), (38.3, 33), (59, 34), (81, 30.5)):
-        survivant(m, x, 1, z, 20)
-    a = image(m, (48, 8.5, 62), *vers((48, 8.5, 62), (49, 4.3, 20)), 2 * L + 12, 800, 50, nuages=True)
-    m = monde([("maison_2", (28, 1, 22))], larg=1)
-    survivant(m, 36, 1, 36, 200)
-    b = image(m, (22, 5.5, 43), *vers((22, 5.5, 43), (34, 3.2, 27)), L, H, 55, nuages=True)
-    m = monde([("maison_3", (26, 1, 20))], larg=1)
-    survivant(m, 33, 1, 37, 200)
-    c = image(m, (19, 6.5, 47), *vers((19, 6.5, 47), (34, 4.4, 27)), L, H, 58, nuages=True)
-    m = monde([("garage", (30, 1, 22))], larg=1)
-    survivant(m, 31, 1, 33, 200)
-    d = image(m, (41, 4, 41), *vers((41, 4, 41), (33.4, 2.4, 27)), L, H, 45, nuages=True)
-    m = monde([("cloture_bois", (12, 1, 28)), ("palissade_tole", (26, 1, 28)), ("mur_beton", (40, 1, 28))], larg=1)
-    for x in (16, 30, 44):
-        survivant(m, x, 1, 30.5, 200)
-    e = image(m, (28, 4.2, 47), *vers((28, 4.2, 47), (32, 2.0, 28)), L, H, 57, nuages=True)
-    planche("v3_4_la_suite.jpg", "La suite, en maquette blanche", "Seulement les volumes, pour dire oui ou non aux formes. Les vraies matières viendront ensuite, comme sur la caravane.",
-            [[legende(a, "Caravane (faite), maison 2, maison 3, garage", "Les quatre côte à côte, un joueur devant chacune")], [legende(b, "Maison 2 : une vraie petite maison", "Toit en pente lisse, galerie de bois, combles"), legende(c, "Maison 3 : la grande maison", "Deux niveaux, une aile, des lucarnes")],
-             [legende(d, "Garage", "Grande porte à sections et porte de service"), legende(e, "Clôture de bois, palissade de tôle, mur de béton", "3, 4 et 4 blocs de haut")]])
+    m = Maillage((-4, -2, -4), (138, 34, 78))
+    for i in range(2):
+        m.volume(w, (67 * i, 0, 0))
+    for i, (s, _) in enumerate(sortes):
+        section(m, s, 32 + 16 * i, 26, ouvert=False)
+        survivant(m, 32 + 16 * i + 4.4, 1, 28.2, 20)
+    o, c = (62.5, 3.4, 59), (62.5, 3.4, 26)
+    a = image(m, o, *vers(o, c), 2372, 420, 19.3, nuages=True)
+    d = ImageDraw.Draw(a)
+    for i, (_, t) in enumerate(sortes):
+        x = 1186 + (32 + 16 * i + 6.5 - 62.5) * 420 / 2 / math.tan(math.radians(9.65)) / 33
+        q = d.textlength(t, font=police(30)) / 2 + 16
+        d.rounded_rectangle((x - q, 20, x + q, 68), 8, fill=(24, 26, 31))
+        d.text((x, 44), t, font=police(30), fill=CLAIR, anchor="mm")
+    L, H = 1180, 640
+    G, rangs = (M0, 1, M0), []
+    dit = {"bois": ("Planches de récupération, poteaux et traverses du côté de la base", "3 blocs de haut"), "grillage": ("Une seule épaisseur de mailles, deux fils de barbelé", "3 blocs et le barbelé"),
+           "tole": ("Grandes tôles de dos et de face, poteaux et jambes d'acier", "4 blocs de haut"), "beton": ("Blocs de béton à large pied, portail blindé", "4 blocs et le barbelé")}
+    nf = lambda n: sum(len(c[0]["p"]) for c in fichiers()[1][n].values())  # noqa: E731
+    for s, t in sortes:
+        m = Maillage((-4, -2, -4), (78, 30, 78))
+        m.volume(decor())
+        tour(m, s, TERRAIN, 0, False)
+        survivant(m, M0 + 12.2, 1, M0 + 31.6, 200)
+        b = vue(m, (21.0, 1.9, 36.2), (14.2, 1.95, 28.5), 62, L, H, rep=G)
+        m = Maillage((-4, -2, -4), (78, 30, 78))
+        m.volume(decor())
+        tour(m, s, TERRAIN, 0, True)
+        survivant(m, M0 + 15.3, 1, M0 + 27.0, 60)
+        e = vue(m, (21.5, 1.75, 22.5), (15.2, 1.75, 29.5), 66, L, H, rep=G)
+        p = CL.noms(s)[0]
+        rangs.append([legende(b, t + ", dehors, portail fermé", dit[s][0]), legende(e, t + ", dedans, portail ouvert", "%s ; %d à %d faces par panneau" % (dit[s][1], min(nf(p + v) for v in "abcd"), max(nf(p + v) for v in "abcd")))])
+    planche("v4_4_clotures.jpg", "Les quatre clôtures et leurs portails", "Le même passage de 4 blocs partout, assez large pour une voiture. Les deux vantaux se rangent vers l'intérieur.",
+            [[legende(a, "Côte à côte, à la même échelle", "Un joueur devant chacune")]] + rangs)
 
 
 if __name__ == "__main__":

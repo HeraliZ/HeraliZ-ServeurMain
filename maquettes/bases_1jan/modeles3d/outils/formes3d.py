@@ -87,7 +87,7 @@ class Modele:
         for f in faces:
             if sur and f in sur:
                 t, a, b, c, d = sur[f]
-                self.nappe(*C[f], t, a, b, c, d, **k)
+                self.nappe(*C[f], t, a, b, c, d, **{q: w for q, w in k.items() if q not in ("lu", "lv")})
             else:
                 self.nappe(*C[f], tex, u, v, **k)
 
@@ -108,7 +108,7 @@ class Modele:
             self.nappe(c(a, -1, 1), c(a, -1, -1), c(a, 1, -1), c(a, 1, 1), tex, u, v, lv=lv)
 
     def tube(self, a, b, r, n, tex, r2=None, lu=None, u=0.0, v=0.0, lv=None, dessus=None, dessous=None, tour=0.0, long=False):
-        """Tube à n côtés de a (bas) vers b (haut) ; lu, lv : morceau d'image déroulé autour ; dessus : (image, u, v, taille) ; long : l'image court le long du tube."""
+        """Tube à n côtés de a (bas) vers b (haut) ; lu, lv : morceau d'image déroulé autour ; dessus : (image, u, v, taille) ; long : l'image court le long du tube (un nombre : la part d'image qu'elle couvre)."""
         a, b = np.array(a, float), np.array(b, float)
         d = (b - a) / np.linalg.norm(b - a)
         x = np.cross(d, (0, 0, 1) if abs(d[2]) < .9 else (1, 0, 0))
@@ -121,7 +121,7 @@ class Modele:
         for i in range(n):
             if long:
                 h = self.t[tex][1] / n
-                self.nappe(A[i], A[i + 1], Bb[i + 1], Bb[i], tex, u, i * h, lv=h)
+                self.nappe(A[i], A[i + 1], Bb[i + 1], Bb[i], tex, u, i * h, lu=long if long is not True else None, lv=h)
             else:
                 self.nappe(Bb[i], A[i], A[i + 1], Bb[i + 1], tex, u + lu * i / n, v, lu / n, lv)
         for bout, P, s in ((dessus, Bb, 1), (dessous, A, -1)):
