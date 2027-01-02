@@ -17,7 +17,9 @@ import org.jetbrains.annotations.Nullable;
 public record C2STerrain(Action action, String terrain, @Nullable Article article, String ou, int i) {
     /** L'ordre ne sert qu'au réseau : ajouter à la fin. */
     public enum Action {
-        PRENDRE, ACHETER, DEMOLIR, VISER, MEUBLER, RETIRER, FUSIBLE_ACHETER, FUSIBLE_POSER, FUSIBLES_POSER, FUSIBLE_RETIRER, REPARER
+        PRENDRE, ACHETER, DEMOLIR, VISER, MEUBLER, RETIRER, FUSIBLE_ACHETER, FUSIBLE_POSER, FUSIBLES_POSER, FUSIBLE_RETIRER, REPARER,
+        /** Poser un décodeur ({@code ou} : bâtiment d'un autre clan) ; remplir une file de la fonderie ({@code i} : {@link Fonte}) ; prendre les lingots prêts. */
+        DECODEUR, FONDRE, LINGOTS
     }
 
     public static void encode(C2STerrain m, FriendlyByteBuf b) {

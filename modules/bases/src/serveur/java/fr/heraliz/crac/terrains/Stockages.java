@@ -65,6 +65,19 @@ final class Stockages {
         }
     }
 
+    /** Un bâtiment vient de se refermer : ses meubles se ferment tout de suite chez qui n'y a pas droit. */
+    static void verifier(BaseClan base) {
+        for (Ouvert o : new ArrayList<>(OUVERTS.values())) {
+            if (o.base == base) {
+                for (ServerPlayer p : List.copyOf(o.joueurs)) {
+                    if (!o.stillValid(p)) {
+                        p.closeContainer();
+                    }
+                }
+            }
+        }
+    }
+
     /** Arrêt du serveur : Minecraft a déjà fermé les écrans et écrit les joueurs. */
     static void oublier() {
         OUVERTS.clear();
@@ -151,7 +164,7 @@ final class Stockages {
         public boolean stillValid(@NotNull Player p) {
             return this.base.meubles.get(this.place) == this.meuble && p.isAlive()
                 && p.distanceToSqr(this.ou.getX() + 0.5, this.ou.getY() + 0.5, this.ou.getZ() + 0.5) <= 64
-                && p instanceof ServerPlayer sp && TerrainsAcces.coffres(sp, this.clan);
+                && p instanceof ServerPlayer sp && (TerrainsAcces.coffres(sp, this.clan) || RaidsTerrain.pille(sp, this.clan, this.base, this.place, this.meuble));
         }
 
         @Override

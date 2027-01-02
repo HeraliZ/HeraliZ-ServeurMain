@@ -34,6 +34,12 @@ public interface PontClans {
 
     void journal(UUID clan, String cle, String... args);
 
+    /** Les membres du clan, chef compris. */
+    java.util.Collection<UUID> membres(UUID clan);
+
+    @Nullable
+    UUID chef(UUID clan);
+
     static PontClans get() {
         return Actuel.pont;
     }
@@ -118,6 +124,25 @@ public interface PontClans {
         @Override
         public void journal(UUID clan, String cle, String... args) {
             fr.heraliz.crac.heraliz.JournalClan.clan(clan, cle, args);
+        }
+
+        @Override
+        public java.util.Collection<UUID> membres(UUID clan) {
+            try {
+                return fr.heralisz.clans.api.ClansApi.infos(clan).map(i -> i.membres().keySet()).orElse(java.util.Set.of());
+            } catch (LinkageError | RuntimeException e) {
+                return java.util.Set.of();
+            }
+        }
+
+        @Nullable
+        @Override
+        public UUID chef(UUID clan) {
+            try {
+                return fr.heralisz.clans.api.ClansApi.infos(clan).map(fr.heralisz.clans.api.ClanInfo::chef).orElse(null);
+            } catch (LinkageError | RuntimeException e) {
+                return null;
+            }
         }
     }
 }

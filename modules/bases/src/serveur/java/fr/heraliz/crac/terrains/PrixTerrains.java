@@ -39,6 +39,15 @@ public final class PrixTerrains {
     /** Réparer un fusible grillé (banque du clan). */
     private static final Map<Article, Long> REPARATIONS_DEFAUT = Map.of(Article.FUSIBLE_PETIT, 100L, Article.FUSIBLE_MOYEN, 500L,
         Article.FUSIBLE_GROS, 1_250L, Article.FUSIBLE_RARE, 5_000L);
+    /** Règles du raid au décodeur ({@link RaidsTerrain}), durées en ms. {@code absenceFois} : défense × si le clan est absent depuis {@code absenceMs}. */
+    public record Raid(long decodeurMs, double distance, long abandonMs, long ouvertMs, long reposMs, long absenceMs, int absenceFois, long serrureMs) {
+    }
+
+    /** Un lingot : {@code minerai} minerais, {@code secondes} de four. */
+    public record Fusion(int minerai, int secondes) {
+    }
+
+    private static final Map<Fonte, Fusion> FUSIONS_DEFAUT = Map.of(Fonte.METAL, new Fusion(6, 60), Fonte.TITANE, new Fusion(3, 120));
     private static final Defense AUCUNE = new Defense(0, 0);
 
     private static volatile PrixTerrains actuel = new PrixTerrains(new JsonObject());
@@ -46,6 +55,10 @@ public final class PrixTerrains {
     private final Map<Article, Prix> prix = new EnumMap<>(Article.class);
     private final Map<String, Defense> defenses = new HashMap<>();
     private final Map<Article, Long> reparations = new EnumMap<>(Article.class);
+    private final Map<Fonte, Fusion> fusions = new EnumMap<>(Fonte.class);
+    public final Raid raid;
+    /** Lingots au plus dans une file de la fonderie. */
+    public final int lingotsParFile;
     /** Part du prix rendue à la revente d'un meuble. */
     public final int reventePourcent;
     /** Hérals pour passer sur un autre terrain avec tout son contenu. */
@@ -85,6 +98,16 @@ public final class PrixTerrains {
         this.loyer = nombre(l, "montant", 0);
         this.loyerHeures = (int) Math.max(1, nombre(l, "heures", 24));
         this.loyerRetards = (int) Math.max(1, nombre(l, "retards", 3));
+        JsonObject r = objet(o, "raid");
+        this.raid = new Raid(1_000 * Math.max(1, nombre(r, "decodeur_secondes", 12)), Math.max(2, nombre(r, "distance", 6)), 60_000 * Math.max(1, nombre(r, "abandon_minutes", 5)),
+            60_000 * Math.max(1, nombre(r, "ouvert_minutes", 7)), 60_000 * nombre(r, "repos_minutes", 120), 60_000 * nombre(r, "absence_minutes", 15),
+            (int) Math.max(1, Math.min(10, nombre(r, "absence_fois", 2))), 1_000 * nombre(r, "passe_partout_secondes", 10));
+        JsonObject f = objet(o, "fonderie");
+        this.lingotsParFile = (int) Math.max(1, Math.min(64, nombre(f, "lingots_par_file", 10)));
+        FUSIONS_DEFAUT.forEach((k, d) -> {
+            JsonObject x = objet(f, k.lingot);
+            this.fusions.put(k, new Fusion((int) Math.max(1, Math.min(64, nombre(x, "minerai", d.minerai()))), (int) Math.max(1, Math.min(86_400, nombre(x, "secondes", d.secondes())))));
+        });
         this.grosEnEtagereSeulement = o.has("gros_objets_en_etagere_seulement") && o.get("gros_objets_en_etagere_seulement").isJsonPrimitive()
             && o.get("gros_objets_en_etagere_seulement").getAsBoolean();
     }
@@ -118,6 +141,10 @@ public final class PrixTerrains {
         return this.defenses.getOrDefault(batiment, AUCUNE);
     }
 
+    public Fusion fusion(Fonte f) {
+        return this.fusions.get(f);
+    }
+
     public long reparation(Article fusible) {
         return this.reparations.getOrDefault(fusible, 0L);
     }
@@ -149,7 +176,10 @@ public final class PrixTerrains {
         o.addProperty("_aide", "Terrains de clan, montants en hérals. prix : payé en une fois ; maison : niveau de maison (1 à 3) qu'il faut. "
             + "maison_1 : le prix du premier terrain, maison comprise. defense : défense de départ du bâtiment et fusibles que tient son boîtier. "
             + "fusibles : prix absent = pas en vente (trouvé sur la carte) ; reparation : remettre en état un fusible grillé. "
-            + "loyer.montant 0 : pas de loyer. Relu en jeu par /recharger terrains.");
+            + "loyer.montant 0 : pas de loyer. "
+            + "raid : un décodeur retire ses points en decodeur_secondes, à distance blocs du boîtier au plus ; sans décodeur pendant abandon_minutes, la défense remonte ; "
+            + "forcé, un bâtiment reste ouvert ouvert_minutes, puis ne se force plus pendant repos_minutes ; défense multipliée par absence_fois quand aucun membre "
+            + "du clan n'est connecté depuis absence_minutes. fonderie : minerai et secondes de four pour un lingot. Relu en jeu par /recharger terrains.");
         JsonObject articles = new JsonObject();
         JsonObject fusibles = new JsonObject();
         for (Article a : Article.tous()) {
@@ -188,6 +218,25 @@ public final class PrixTerrains {
         l.addProperty("heures", this.loyerHeures);
         l.addProperty("retards", this.loyerRetards);
         o.add("loyer", l);
+        JsonObject r = new JsonObject();
+        r.addProperty("decodeur_secondes", this.raid.decodeurMs() / 1_000);
+        r.addProperty("distance", (long) this.raid.distance());
+        r.addProperty("abandon_minutes", this.raid.abandonMs() / 60_000);
+        r.addProperty("ouvert_minutes", this.raid.ouvertMs() / 60_000);
+        r.addProperty("repos_minutes", this.raid.reposMs() / 60_000);
+        r.addProperty("absence_minutes", this.raid.absenceMs() / 60_000);
+        r.addProperty("absence_fois", this.raid.absenceFois());
+        r.addProperty("passe_partout_secondes", this.raid.serrureMs() / 1_000);
+        o.add("raid", r);
+        JsonObject f = new JsonObject();
+        f.addProperty("lingots_par_file", this.lingotsParFile);
+        for (Fonte k : Fonte.toutes()) {
+            JsonObject x = new JsonObject();
+            x.addProperty("minerai", this.fusion(k).minerai());
+            x.addProperty("secondes", this.fusion(k).secondes());
+            f.add(k.lingot, x);
+        }
+        o.add("fonderie", f);
         return o;
     }
 

@@ -246,6 +246,12 @@ def armes_passeur(bavard=False):
     return [a for _, a in sorted(armes, key=lambda x: x[0])] + [m for _, m in sorted(munitions, key=lambda x: x[0])]
 
 
+# 02/01 (terrains de clan) : lingots de la fonderie. Repère : une heure de minage vaut une heure de fouille en ville (2 300 à
+# 3 200 hérals). Compté sur une dizaine de gisements de métal (6 minerais) et trois de titane (3,5) par heure, trajets compris :
+# 10 lingots de métal (6 minerais) et 3 à 4 de titane (3 minerais), soit 2 500 à 2 700 hérals. Recettes : « fonderie » de
+# serveur/config/crac/terrains_prix.json. Les minerais bruts ne se vendent toujours pas.
+RACHAT_LINGOTS = [("crac:lingot_metal", {"peu_commun": 180}), ("crac:lingot_titane", {"rare": 220})]
+
 MARCHANDS = {
     "mila": {"type": "rachat", "rachat": [{"tag": "heraliz_composants:vente", "prix": RACHAT_VALEUR},
                                           {"tag": "heraliz_composants:tous", "prix": RACHAT_COMPOSANTS},
@@ -254,7 +260,8 @@ MARCHANDS = {
                                           {"tag": "heraliz_quetes:rachat_armures", "prix": RACHAT_ARMURES},
                                           {"tag": "heraliz_quetes:rachat_sacs", "prix": RACHAT_SACS},
                                           {"objet": "heralisz_tactical:throwable", "prix": RACHAT_GRENADES},
-                                          {"objet": "tacz:attachment", "prix": RACHAT_ACCESSOIRES}]},
+                                          {"objet": "tacz:attachment", "prix": RACHAT_ACCESSOIRES}]
+             + [{"objet": o, "prix": p} for o, p in RACHAT_LINGOTS]},
     "jacqueline": {"type": "achat", "articles": soins()},
     "doyen": {"type": "achat", "articles": nourriture()},
     "jack": {"type": "achat", "articles": accessoires()},

@@ -32,6 +32,7 @@ final class Essai {
         final Map<UUID, Set<ClanAccess.Action>> droits = new HashMap<>();
         final Map<UUID, Long> banque = new HashMap<>();
         final Map<UUID, UUID> groupes = new HashMap<>();
+        final Map<UUID, List<String>> journaux = new HashMap<>();
 
         @Override
         public UUID clanDe(UUID joueur) {
@@ -74,6 +75,18 @@ final class Essai {
 
         @Override
         public void journal(UUID clan, String cle, String... args) {
+            this.journaux.computeIfAbsent(clan, c -> new ArrayList<>()).add(cle);
+        }
+
+        @Override
+        public java.util.Collection<UUID> membres(UUID clan) {
+            return this.clans.entrySet().stream().filter(e -> e.getValue().equals(clan)).map(Map.Entry::getKey).toList();
+        }
+
+        @Nullable
+        @Override
+        public UUID chef(UUID clan) {
+            return this.membres(clan).stream().filter(j -> this.peut(j, ClanAccess.Action.MANAGE)).findFirst().orElse(null);
         }
     }
 

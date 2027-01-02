@@ -156,6 +156,8 @@ public final class TerrainsProtectionGameTests {
             e.chef.setShiftKeyDown(false);
             egal(etat(e, f), rien[1], "battant refermé");
             e.base().forces.add("droite");
+            e.base().raids.put("droite", new BaseClan.Raid());
+            e.base().raids.get("droite").fin = Long.MAX_VALUE;
             Travaux.demander(e.level, e.t(0));
         }).thenWaitUntil(() -> {
             e.commeLaSauvegarde(e.t(0));

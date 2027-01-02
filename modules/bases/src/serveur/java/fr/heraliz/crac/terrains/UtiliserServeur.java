@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** Clic droit dans un terrain : ouvrir un meuble, un portail, un écran, poser le cœur. Tout est décidé d'après la sauvegarde. */
@@ -64,7 +65,16 @@ public final class UtiliserServeur {
             return;
         }
         if (!TerrainsAcces.membre(p, clan)) {
-            if (o instanceof PlanTerrain.Plan || o instanceof PlanTerrain.Mural) {
+            BaseClan base = BaseClan.get(l.getServer(), clan);
+            if (o instanceof PlanTerrain.Mural m && l.getBlockState(pos).getBlock() instanceof BoitierBlock) {
+                RaidsTerrain.cliquer(p, t, clan, m.ou());
+            } else if (o instanceof PlanTerrain.Place pl && RaidsTerrain.force(base, pl.ou())) {
+                if (pl.type() == TypePlace.FOUR) {
+                    Fonderie.piller(p, clan, base);
+                } else {
+                    RaidsTerrain.piller(p, clan, base, pl, pos);
+                }
+            } else if (o instanceof PlanTerrain.Plan || o instanceof PlanTerrain.Mural) {
                 dire(p, "crac.terrain.chez", "Terrain du clan %s.", PontClans.get().nom(clan));
             } else {
                 ferme(p, pos);
@@ -83,6 +93,10 @@ public final class UtiliserServeur {
     /** Place d'un meuble : il s'ouvre ; place vide, ou meuble visé accroupi : l'écran pour en choisir un. */
     static void place(ServerPlayer p, ServerLevel l, Terrain t, UUID clan, PlanTerrain.Place pl, BlockPos pos) {
         BaseClan base = BaseClan.get(l.getServer(), clan);
+        if (pl.type() == TypePlace.FOUR) {
+            Fonderie.ouvrir(p, t, clan, base);
+            return;
+        }
         Meuble m = base.meuble(pl.cle());
         if (m == null || p.isShiftKeyDown()) {
             EcransTerrain.viser(p, t, clan, pl.cle());
@@ -97,9 +111,46 @@ public final class UtiliserServeur {
         }
     }
 
-    private static void portail(ServerPlayer p, ServerLevel l, Terrain t, UUID clan, PlanTerrain.Portail po, BlockPos pos) {
-        if (!TerrainsAcces.peut(p, clan, ClanAccess.Action.DOORS)) {
+    /**
+     * Cette porte ne bouge pas pour ce joueur : bâtiment forcé (elle reste ouverte), ou porte d'un autre clan ; un intrus
+     * enfermé derrière elle passe alors dehors, sans l'ouvrir à personne.
+     */
+    private static boolean retenue(ServerPlayer p, ServerLevel l, Terrain t, UUID clan, String ou, BlockPos pos) {
+        BaseClan base = BaseClan.get(l.getServer(), clan);
+        if (base.forces.contains(ou)) {
+            if (TerrainsAcces.membre(p, clan)) {
+                dire(p, "crac.terrain.porte_forcee", "Porte forcée : elle se refermera toute seule.");
+            }
+            return true;
+        }
+        if (TerrainsAcces.peut(p, clan, ClanAccess.Action.DOORS)) {
+            return false;
+        }
+        PlanTerrain plan = PlanTerrain.get(l.getServer(), base);
+        if (!TerrainsAcces.membre(p, clan) && plan != null && !ou.isEmpty() && ou.equals(plan.batimentDe(t.local(p.blockPosition())))
+            && p.distanceToSqr(Vec3.atCenterOf(pos)) <= 36) {
+            devant(l, t, plan, ou, p);
+        } else {
             ferme(p, pos);
+        }
+        return true;
+    }
+
+    /** Pose ce joueur devant la porte d'entrée du bâtiment, dehors. */
+    static void devant(ServerLevel l, Terrain t, PlanTerrain plan, String ou, ServerPlayer p) {
+        BlockPos d = plan.devant(ou);
+        if (d == null) {
+            Travaux.sortir(l, t, p);
+            return;
+        }
+        Vec3 v = Vec3.atBottomCenterOf(t.monde(d));
+        p.stopRiding();
+        p.teleportTo(l, v.x, v.y, v.z, p.getYRot(), p.getXRot());
+        p.resetFallDistance();
+    }
+
+    private static void portail(ServerPlayer p, ServerLevel l, Terrain t, UUID clan, PlanTerrain.Portail po, BlockPos pos) {
+        if (retenue(p, l, t, clan, po.ou(), pos)) {
             return;
         }
         BlockState s = l.getBlockState(pos);
@@ -125,15 +176,18 @@ public final class UtiliserServeur {
      */
     private static void fenetre(ServerPlayer p, ServerLevel l, Terrain t, UUID clan, PlanTerrain.Fenetre f, BlockPos pos) {
         BaseClan base = BaseClan.get(l.getServer(), clan);
+        if (base.fenetre(f) == FenetreBlock.Etat.FORCEE) {
+            return;
+        }
         if (!TerrainsAcces.peut(p, clan, ClanAccess.Action.DOORS)) {
             ferme(p, pos);
             return;
         }
-        if (base.fenetre(f) == FenetreBlock.Etat.FORCEE || l.getBlockState(pos).getBlock() != f.bloc()) {
+        if ( l.getBlockState(pos).getBlock() != f.bloc()) {
             return;
         }
         net.minecraft.core.Direction dehors = t.monde(f.face());
-        net.minecraft.world.phys.Vec3 d = p.getEyePosition().subtract(net.minecraft.world.phys.Vec3.atCenterOf(pos));
+        Vec3 d = p.getEyePosition().subtract(Vec3.atCenterOf(pos));
         if (d.x * dehors.getStepX() + d.z * dehors.getStepZ() >= 0) {
             dire(p, "crac.terrain.fenetre_dehors", "Une fenêtre se manœuvre de l'intérieur.");
             return;
@@ -165,9 +219,10 @@ public final class UtiliserServeur {
     }
 
     /** Porte d'un bâtiment : le clan seulement. Le serveur l'ouvre lui-même (une région de la carte ne la retient pas). */
-    static void porte(ServerPlayer p, ServerLevel l, UUID clan, BlockPos pos, BlockState s, DoorBlock d) {
-        if (!TerrainsAcces.peut(p, clan, ClanAccess.Action.DOORS)) {
-            ferme(p, pos);
+    static void porte(ServerPlayer p, ServerLevel l, Terrain t, UUID clan, BlockPos pos, BlockState s, DoorBlock d) {
+        PlanTerrain plan = PlanTerrain.get(l.getServer(), clan);
+        PlanTerrain.Porte la = plan == null ? null : plan.porte(t.local(pos));
+        if (retenue(p, l, t, clan, la == null ? "" : la.ou(), pos)) {
             return;
         }
         boolean ouvre = !s.getValue(DoorBlock.OPEN);

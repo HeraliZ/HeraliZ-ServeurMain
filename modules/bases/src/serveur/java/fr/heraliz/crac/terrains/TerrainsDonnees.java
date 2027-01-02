@@ -27,6 +27,9 @@ public final class TerrainsDonnees extends SafeSavedData {
     final Map<String, Terrain> essais = new LinkedHashMap<>();
     /** Terrains que le mod a déjà bâtis : revus à leur premier chargement après chaque démarrage ({@link Travaux}). */
     final Set<String> batis = new HashSet<>();
+    /** Clans dont un bâtiment est attaqué ou forcé, et l'heure du dernier arrêt propre ({@link RaidsTerrain}). */
+    final Set<UUID> raids = new HashSet<>();
+    long arretLe;
 
     public static TerrainsDonnees get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(TerrainsDonnees::load,
@@ -94,6 +97,15 @@ public final class TerrainsDonnees extends SafeSavedData {
         for (int i = 0; i < b.size(); i++) {
             d.batis.add(b.getString(i));
         }
+        ListTag r = tag.getList("Raids", Tag.TAG_STRING);
+        for (int i = 0; i < r.size(); i++) {
+            try {
+                d.raids.add(UUID.fromString(r.getString(i)));
+            } catch (IllegalArgumentException ex) {
+                fr.heraliz.crac.Crac.LOGGER.warn("[CRac terrains] raid illisible, ignoré : {}", r.getString(i));
+            }
+        }
+        d.arretLe = tag.getLong("ArretLe");
         d.setDirty(false);
         return d;
     }
@@ -115,6 +127,10 @@ public final class TerrainsDonnees extends SafeSavedData {
         ListTag b = new ListTag();
         this.batis.forEach(t -> b.add(StringTag.valueOf(t)));
         tag.put("Batis", b);
+        ListTag r = new ListTag();
+        this.raids.forEach(c -> r.add(StringTag.valueOf(c.toString())));
+        tag.put("Raids", r);
+        tag.putLong("ArretLe", this.arretLe);
         return tag;
     }
 }

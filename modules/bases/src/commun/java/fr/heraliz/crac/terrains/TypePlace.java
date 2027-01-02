@@ -8,7 +8,7 @@ public enum TypePlace {
 
     public final String id = this.name().toLowerCase(java.util.Locale.ROOT);
 
-    /** Un meuble en vente va à cette place (le cœur se pose à la main ; four et véhicule : lot 2). */
+    /** Un meuble en vente va à cette place (le cœur se pose à la main ; le four est livré avec la fonderie ; la place de véhicule reste vide). */
     public boolean meublable() {
         return this == RANGEMENT || this == ETAGERE || this == ETABLI || this == TROUSSE;
     }

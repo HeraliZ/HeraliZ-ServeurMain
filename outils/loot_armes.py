@@ -285,6 +285,10 @@ RARETES_IMPOSEES = {
     # de la récolte : EXTRAS)
     "heraliz_recolte:buche": "commun", "heraliz_recolte:pierre_brute": "commun",
     "heraliz_recolte:minerai_fer": "peu_commun", "heraliz_recolte:minerai_rare": "rare",
+    # terrains de clan (02/01) : fusibles, décodeurs et passe-partout du raid, lingots de la fonderie
+    "crac:fusible_petit": "peu_commun", "crac:fusible_moyen": "rare", "crac:fusible_gros": "epique", "crac:fusible_rare": "legendaire",
+    "crac:decodeur_petit": "peu_commun", "crac:decodeur_moyen": "rare", "crac:decodeur_gros": "epique", "crac:passe_partout": "rare",
+    "crac:lingot_metal": "peu_commun", "crac:lingot_titane": "rare",
 }
 # fragments des cartes d'accès de HeraliZ Bunker (24/10, demande du propriétaire) : 4 fragments numérotés par carte, les
 # 4 DIFFÉRENTS donnent la carte (grille 2 x 2 ou clic droit). Chaque numéro est tiré à part : on peut trouver plusieurs

@@ -37,7 +37,7 @@ final class PlanTerrain {
     record Plan(Genre genre, BlockPos pos, Direction face) {
     }
 
-    /** Porte d'entrée d'un bâtiment (boîtier forcé : elle s'ouvrira, lot 2). */
+    /** Porte d'un bâtiment, d'entrée ou de pièce : toutes s'ouvrent quand son boîtier est forcé. */
     record Porte(String ou, BlockPos pos, Direction face, int largeur, int hauteur) {
     }
 
@@ -54,6 +54,11 @@ final class PlanTerrain {
     final Long2ObjectOpenHashMap<BlockState> blocs = new Long2ObjectOpenHashMap<>();
     /** Case du terrain -> {@link Place}, {@link Mural} (boîtier), {@link Portail}, {@link Fenetre} ou {@link Plan}. */
     final Long2ObjectOpenHashMap<Object> parCase = new Long2ObjectOpenHashMap<>();
+    /** Emprise de chaque bâtiment, clôture à part : « ou » -> coins. */
+    private final Map<String, BlockPos[]> emprises = new LinkedHashMap<>();
+    /** Cases où l'on arrive du ciel sans passer une porte, une fenêtre ni un mur. */
+    private final java.util.BitSet dehors = new java.util.BitSet();
+    private boolean cloture;
     /** Pieds de qui revient à la base. */
     BlockPos reapparition = new BlockPos(Terrain.RAYON, 1, Terrain.RAYON);
 
@@ -124,7 +129,122 @@ final class PlanTerrain {
         if (f.maison > 0 && !p.poser(Modele.get(server, Article.de(Article.Genre.MAISON, f.maison).batiment()), BaseClan.MAISON, "")) {
             return null;
         }
+        p.cloture = f.contour > 0;
+        p.chercherDehors();
         return p;
+    }
+
+    // ---------------------------------------------------------------------------------------------- dedans, dehors
+
+    private static int numero(int x, int y, int z) {
+        return (y * Terrain.COTE + z) * Terrain.COTE + x;
+    }
+
+    private static boolean contient(int x, int y, int z) {
+        return x >= 0 && z >= 0 && x < Terrain.COTE && z < Terrain.COTE && y >= 1 && y <= Composition.HAUT;
+    }
+
+    private void chercherDehors() {
+        java.util.BitSet murs = new java.util.BitSet();
+        this.blocs.forEach((k, s) -> {
+            BlockPos c = BlockPos.of(k);
+            if (contient(c.getX(), c.getY(), c.getZ()) && !s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) {
+                murs.set(numero(c.getX(), c.getY(), c.getZ()));
+            }
+        });
+        for (Porte x : this.portes) {
+            for (int i = 0; i < x.largeur; i++) {
+                for (int j = 0; j < x.hauteur; j++) {
+                    murer(murs, GrandBloc.cellule(x.pos, x.face, i, j));
+                }
+            }
+        }
+        for (Fenetre x : this.fenetres.values()) {
+            for (int i = 0; i < x.bloc.largeur; i++) {
+                for (int j = 0; j < x.bloc.hauteur; j++) {
+                    murer(murs, GrandBloc.cellule(x.pos, x.face, i, j));
+                }
+            }
+        }
+        java.util.ArrayDeque<BlockPos> file = new java.util.ArrayDeque<>();
+        for (int x = 0; x < Terrain.COTE; x++) {
+            for (int z = 0; z < Terrain.COTE; z++) {
+                for (int y = 1; y <= Composition.HAUT; y++) {
+                    if (x == 0 || z == 0 || x == Terrain.COTE - 1 || z == Terrain.COTE - 1 || y == Composition.HAUT) {
+                        this.ouvert(murs, file, x, y, z);
+                    }
+                }
+            }
+        }
+        while (!file.isEmpty()) {
+            BlockPos c = file.poll();
+            for (Direction d : Direction.values()) {
+                this.ouvert(murs, file, c.getX() + d.getStepX(), c.getY() + d.getStepY(), c.getZ() + d.getStepZ());
+            }
+        }
+    }
+
+    private static void murer(java.util.BitSet murs, BlockPos c) {
+        if (contient(c.getX(), c.getY(), c.getZ())) {
+            murs.set(numero(c.getX(), c.getY(), c.getZ()));
+        }
+    }
+
+    private void ouvert(java.util.BitSet murs, java.util.ArrayDeque<BlockPos> file, int x, int y, int z) {
+        if (contient(x, y, z) && !murs.get(numero(x, y, z)) && !this.dehors.get(numero(x, y, z))) {
+            this.dehors.set(numero(x, y, z));
+            file.add(new BlockPos(x, y, z));
+        }
+    }
+
+    /** Le bâtiment fermé où se trouve cette case ; la clôture pour la cour qu'elle ferme ; null dehors. */
+    @Nullable
+    String batimentDe(BlockPos c) {
+        int y = Math.max(1, c.getY());
+        if (!contient(c.getX(), y, c.getZ())) {
+            return null;
+        }
+        if (!this.dehors.get(numero(c.getX(), y, c.getZ()))) {
+            for (Map.Entry<String, BlockPos[]> e : this.emprises.entrySet()) {
+                BlockPos a = e.getValue()[0], b = e.getValue()[1];
+                if (c.getX() >= a.getX() && c.getX() <= b.getX() && c.getZ() >= a.getZ() && c.getZ() <= b.getZ()) {
+                    return e.getKey();
+                }
+            }
+        }
+        boolean cour = c.getX() > 0 && c.getZ() > 0 && c.getX() < Terrain.COTE - 1 && c.getZ() < Terrain.COTE - 2;   // le mur du sud recule d'une case
+        return cour && this.cloture ? BaseClan.CONTOUR : null;
+    }
+
+    /** La porte qui passe par cette case, ou null. */
+    @Nullable
+    Porte porte(BlockPos c) {
+        for (Porte x : this.portes) {
+            for (int i = 0; i < x.largeur; i++) {
+                for (int j = 0; j < x.hauteur; j++) {
+                    if (GrandBloc.cellule(x.pos, x.face, i, j).equals(c)) {
+                        return x;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Une case devant la porte d'entrée de ce bâtiment, dehors ; null s'il n'en a pas. */
+    @Nullable
+    BlockPos devant(String ou) {
+        for (Porte x : this.portes) {
+            if (x.ou.equals(ou)) {
+                for (Direction d : new Direction[] {x.face, x.face.getOpposite()}) {
+                    BlockPos c = GrandBloc.cellule(x.pos, x.face, x.largeur / 2, 0).relative(d);
+                    if (!ou.equals(this.batimentDe(c))) {
+                        return c;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     private boolean poser(@Nullable Modele m, String ou, String cote) {
@@ -134,6 +254,11 @@ final class PlanTerrain {
         }
         for (Modele.Bloc b : m.blocs) {
             this.blocs.put(m.local(lieu, b.x(), b.y(), b.z()).asLong(), b.etat().rotate(lieu.tour()));
+        }
+        if (!ou.isEmpty() && !ou.equals(BaseClan.CONTOUR)) {
+            BlockPos a = m.local(lieu, 0, 0, 0), b = m.local(lieu, m.l - 1, 0, m.p - 1);
+            this.emprises.put(ou, new BlockPos[] {new BlockPos(Math.min(a.getX(), b.getX()), 0, Math.min(a.getZ(), b.getZ())),
+                new BlockPos(Math.max(a.getX(), b.getX()), 0, Math.max(a.getZ(), b.getZ()))});
         }
         for (Modele.Place x : m.places) {
             Place pl = new Place(ou + ":" + x.id(), ou, x.type(), local(m, lieu, x.pos()), lieu.tour().rotate(x.face()), x.largeur(), x.profondeur());

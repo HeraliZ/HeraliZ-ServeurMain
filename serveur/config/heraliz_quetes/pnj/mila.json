@@ -144,6 +144,18 @@
           "legendaire": 100,
           "mythique": 200
         }
+      },
+      {
+        "objet": "crac:lingot_metal",
+        "prix": {
+          "peu_commun": 180
+        }
+      },
+      {
+        "objet": "crac:lingot_titane",
+        "prix": {
+          "rare": 220
+        }
       }
     ]
   }

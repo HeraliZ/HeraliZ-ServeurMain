@@ -119,7 +119,16 @@
   ],
   "face": "south"
  },
- "alarmes": [],
+ "alarmes": [
+  {
+   "pos": [
+    6,
+    3,
+    9
+   ],
+   "face": "south"
+  }
+ ],
  "fenetres": [],
  "plan": {
   "pos": [

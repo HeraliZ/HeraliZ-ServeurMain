@@ -32,7 +32,7 @@ public enum Article {
     FUSIBLE_RARE(Genre.FUSIBLE, 20, -1, 0),
     /** Une par bâtiment : sirène, prévient aussi le chef, prévient tout le clan. */
     ALARME_1(Genre.ALARME, 1, 2_250, 1), ALARME_2(Genre.ALARME, 2, 4_250, 1), ALARME_3(Genre.ALARME, 3, 12_500, 1),
-    /** Objet de raid (lot 2) : son prix est réglé ici, il ne s'achète pas encore. */
+    /** Objet de raid {@code crac:passe_partout} : son prix est réglé ici, aucun écran de terrain ne le vend. */
     PASSE_PARTOUT(Genre.RAID, 1, 2_750, 1);
 
     public enum Genre { MAISON, CONTOUR, DEPENDANCE, MEUBLE, FUSIBLE, ALARME, RAID }

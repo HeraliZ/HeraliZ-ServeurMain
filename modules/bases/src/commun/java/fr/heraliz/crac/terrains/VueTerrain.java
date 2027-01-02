@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class VueTerrain {
     /** Un écran, une question. L'ordre ne sert qu'au réseau : ajouter à la fin. */
-    public enum Page { PRISE, BASE, MAISON, CLOTURE, BATIMENTS, DEFENSE, FUSIBLES, ALARME, MEUBLE, RAID }
+    public enum Page { PRISE, BASE, MAISON, CLOTURE, BATIMENTS, DEFENSE, FUSIBLES, ALARME, MEUBLE, RAID, FONDERIE }
 
     /** Prix d'un article ({@code montant} -1 : pas en vente), maison qu'il faut, ce que rend ou coûte la suite, et défense de départ d'un bâtiment. */
     public record Prix(long montant, int maison, long revente, long reparation, int defense) {
@@ -30,8 +30,19 @@ public final class VueTerrain {
     public record Boitier(String ou, Article batiment, int defense, int alarme, byte[] cases) {
     }
 
-    /** Raid en cours, pour qui force le boîtier (lot 2 : jamais envoyé pour l'instant). */
-    public record Raid(Article batiment, int reste, int total, int msRestants, int msDuree, int encore, int surSoi) {
+    /**
+     * Où en est le raid d'un boîtier, pour qui le force. {@code msDuree} 0 : aucun décodeur ne tourne ; {@code encore} : combien
+     * il en faut ensuite, de {@code points} chacun ; {@code absent} : clan absent, défense doublée.
+     */
+    public record Raid(Article batiment, int reste, int total, int msRestants, int msDuree, int encore, int surSoi, int points, boolean absent) {
+    }
+
+    /** Une file de la fonderie : lingots en tout, déjà prêts, et temps avant le dernier ; {@code sorte} null : libre. */
+    public record File(@Nullable Fonte sorte, int lingots, int prets, int msReste) {
+    }
+
+    /** Ce qu'il faut de ce minerai pour un lingot, et combien de lingots au plus par file. */
+    public record Recette(int parLingot, int parFile, int secondes) {
     }
 
     public String terrain = "";
@@ -47,6 +58,11 @@ public final class VueTerrain {
     public Place place;
     @Nullable
     public Raid raid;
+    /** Page FONDERIE seulement : les files, et une recette par {@link Fonte}. */
+    public final List<File> files = new ArrayList<>();
+    public final List<Recette> recettes = new ArrayList<>();
+    /** Nouvelles d'un raid : ne rouvre pas un écran fermé. */
+    public boolean maj;
 
     /** Écran à montrer, et le bâtiment dont on regarde la défense. */
     public Page page = Page.BASE;
@@ -117,7 +133,21 @@ public final class VueTerrain {
             x.writeVarInt(r.msDuree);
             x.writeVarInt(r.encore);
             x.writeVarInt(r.surSoi);
+            x.writeVarInt(r.points);
+            x.writeBoolean(r.absent);
         });
+        b.writeCollection(v.files, (x, f) -> {
+            x.writeVarInt(f.sorte == null ? 0 : f.sorte.ordinal() + 1);
+            x.writeVarInt(f.lingots);
+            x.writeVarInt(f.prets);
+            x.writeVarInt(f.msReste);
+        });
+        b.writeCollection(v.recettes, (x, r) -> {
+            x.writeVarInt(r.parLingot);
+            x.writeVarInt(r.parFile);
+            x.writeVarInt(r.secondes);
+        });
+        b.writeBoolean(v.maj);
         b.writeEnum(v.page);
         b.writeUtf(v.ou, 32);
         b.writeNullable(v.reponse, FriendlyByteBuf::writeComponent);
@@ -143,7 +173,14 @@ public final class VueTerrain {
         }
         v.boitiers.addAll(b.readList(x -> new Boitier(x.readUtf(32), sur(x), x.readVarInt(), x.readVarInt(), x.readByteArray(256))));
         v.place = b.readNullable(x -> new Place(x.readUtf(64), x.readEnum(TypePlace.class), article(x), x.readVarInt()));
-        v.raid = b.readNullable(x -> new Raid(sur(x), x.readVarInt(), x.readVarInt(), x.readVarInt(), x.readVarInt(), x.readVarInt(), x.readVarInt()));
+        v.raid = b.readNullable(x -> new Raid(sur(x), x.readVarInt(), x.readVarInt(), x.readVarInt(), x.readVarInt(), x.readVarInt(), x.readVarInt(),
+            x.readVarInt(), x.readBoolean()));
+        v.files.addAll(b.readList(x -> {
+            int s = x.readVarInt();
+            return new File(s <= 0 || s > Fonte.toutes().length ? null : Fonte.toutes()[s - 1], x.readVarInt(), x.readVarInt(), x.readVarInt());
+        }));
+        v.recettes.addAll(b.readList(x -> new Recette(x.readVarInt(), x.readVarInt(), x.readVarInt())));
+        v.maj = b.readBoolean();
         v.page = b.readEnum(Page.class);
         v.ou = b.readUtf(32);
         v.reponse = b.readNullable(FriendlyByteBuf::readComponent);

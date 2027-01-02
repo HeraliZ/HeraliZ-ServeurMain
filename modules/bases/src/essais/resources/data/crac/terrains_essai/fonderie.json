@@ -1,0 +1,68 @@
+{
+ "nom": "fonderie",
+ "taille": [
+  8,
+  5,
+  8
+ ],
+ "origine": {
+  "gauche": [
+   1,
+   0,
+   20
+  ],
+  "droite": [
+   22,
+   0,
+   20
+  ]
+ },
+ "places": [
+  {
+   "id": "f1",
+   "type": "four",
+   "pos": [
+    1,
+    1,
+    2
+   ],
+   "face": "south",
+   "taille": [
+    2,
+    2
+   ]
+  }
+ ],
+ "portes": [
+  {
+   "pos": [
+    4,
+    1,
+    7
+   ],
+   "bloc": "minecraft:oak_door",
+   "face": "south",
+   "taille": [
+    1,
+    2
+   ]
+  }
+ ],
+ "boitier": {
+  "pos": [
+   2,
+   2,
+   8
+  ],
+  "face": "south"
+ },
+ "alarmes": [],
+ "fenetres": [],
+ "plan": null,
+ "plan_interieur": null,
+ "reapparition": null,
+ "rotation": {
+  "gauche": 0,
+  "droite": 180
+ }
+}

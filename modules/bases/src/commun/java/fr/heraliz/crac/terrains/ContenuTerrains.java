@@ -2,9 +2,12 @@ package fr.heraliz.crac.terrains;
 
 import fr.heraliz.crac.registry.ModBlocks;
 import fr.heraliz.crac.registry.ModItems;
+import fr.heraliz.crac.registry.ModSounds;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -21,6 +24,13 @@ public final class ContenuTerrains {
     /** Meubles à placer (l'établi est la table d'armurier de TaCZ, posée telle quelle). */
     public static final Map<Article, RegistryObject<GrandBloc>> MEUBLES;
     public static final Map<Article, RegistryObject<Item>> FUSIBLES;
+    /** Objets du raid : décodeurs de 1, 3 et 5 points, et passe-partout (serrure d'un meuble à clé). */
+    public static final RegistryObject<DecodeurItem> DECODEUR_PETIT = decodeur("petit", 1), DECODEUR_MOYEN = decodeur("moyen", 3), DECODEUR_GROS = decodeur("gros", 5);
+    public static final RegistryObject<Item> PASSE_PARTOUT = ModItems.ITEMS.register("passe_partout", () -> new AideItem(16, "crac.terrain.passe_partout.aide"));
+    public static final Map<Fonte, RegistryObject<Item>> LINGOTS;
+    /** Sirène d'une alarme : entendue à 48 blocs. */
+    public static final RegistryObject<SoundEvent> SIRENE = ModSounds.SOUND_EVENTS.register("sirene",
+        () -> SoundEvent.createFixedRangeEvent(new ResourceLocation("crac", "sirene"), 48));
 
     public static final RegistryObject<PortailBlock> PORTAIL_GRILLAGE = portail("portail_grillage", 3, 3);
     public static final RegistryObject<PortailBlock> PORTAIL_TOLE = portail("portail_tole", 5, 4);
@@ -28,7 +38,9 @@ public final class ContenuTerrains {
     public static final RegistryObject<PortailBlock> PORTE_GARAGE = portail("porte_garage", 5, 3);
 
     public static final RegistryObject<BoitierBlock> BOITIER = ModBlocks.BLOCKS.register("boitier", () -> new BoitierBlock(metal()));
-    public static final RegistryObject<GrandBloc> ALARME = ModBlocks.BLOCKS.register("alarme", () -> new GrandBloc(metal().noCollission(), 1, 1, 0, 9, 14));
+    public static final RegistryObject<AlarmeBlock> ALARME = ModBlocks.BLOCKS.register("alarme", () -> new AlarmeBlock(metal()));
+    /** Four de la fonderie (modèle {@code models/block/four.json}, qui dépasse d'une case vers le mur). */
+    public static final RegistryObject<GrandBloc> FOUR = ModBlocks.BLOCKS.register("four", () -> new GrandBloc(metal().lightLevel(s -> 7), 2, 2, 0, 16, 16));
     /** Table du plan, dehors, et plan accroché au mur, dedans : ils ouvrent l'écran du terrain. */
     public static final RegistryObject<GrandBloc> TABLE_PLAN = ModBlocks.BLOCKS.register("table_plan", () -> new GrandBloc(bois(), 1, 1, 1.5, 14.5, 15));
     public static final RegistryObject<GrandBloc> PLAN_MURAL = ModBlocks.BLOCKS.register("plan_mural", () -> new GrandBloc(bois().noCollission(), 1, 1, 0, 1, 16));
@@ -75,6 +87,11 @@ public final class ContenuTerrains {
             }
         }
         FUSIBLES = Collections.unmodifiableMap(f);
+        Map<Fonte, RegistryObject<Item>> li = new EnumMap<>(Fonte.class);
+        for (Fonte x : Fonte.toutes()) {
+            li.put(x, ModItems.ITEMS.register(x.lingot, () -> new AideItem(64, "crac.terrain.lingot.aide")));
+        }
+        LINGOTS = Collections.unmodifiableMap(li);
     }
 
     private ContenuTerrains() {
@@ -91,6 +108,10 @@ public final class ContenuTerrains {
 
     private static Properties bois() {
         return Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD);
+    }
+
+    private static RegistryObject<DecodeurItem> decodeur(String taille, int points) {
+        return ModItems.ITEMS.register("decodeur_" + taille, () -> new DecodeurItem(points));
     }
 
     private static RegistryObject<PortailBlock> portail(String nom, int l, int h) {

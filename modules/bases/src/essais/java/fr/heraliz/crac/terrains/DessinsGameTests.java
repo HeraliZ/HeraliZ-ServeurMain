@@ -154,6 +154,21 @@ public final class DessinsGameTests {
         for (int j = 0; j < 2; j++) {
             vide(p, p.reapparition.above(j), "réapparition", prises, fautes);
         }
+        // dedans et dehors : chaque meuble est dans son bâtiment, chaque boîtier dehors, et on ressort sur deux cases libres
+        for (PlanTerrain.Place x : p.places.values()) {
+            if (!x.ou().equals(p.batimentDe(x.pos()))) {
+                fautes.add(x.cle() + " pas dans son bâtiment : " + p.batimentDe(x.pos()));
+            }
+        }
+        for (PlanTerrain.Mural x : p.boitiers.values()) {
+            if (x.ou().equals(p.batimentDe(x.pos().relative(x.face())))) {
+                fautes.add("boîtier " + x.ou() + " à l'intérieur");
+            }
+            BlockPos d = p.devant(x.ou());
+            if (d == null || !estVide(p, d) || !estVide(p, d.above())) {
+                fautes.add("pas de sortie libre pour " + x.ou() + " : " + d);
+            }
+        }
     }
 
     private static void accroche(PlanTerrain p, PlanTerrain.Mural x, String quoi, Set<BlockPos> prises, Set<String> fautes) {

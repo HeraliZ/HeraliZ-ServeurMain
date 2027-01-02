@@ -47,6 +47,7 @@ public final class TerrainsVie {
         composer(e.getServer());
         if (Systeme.terrains()) {
             TerrainsService.verifierZones(e.getServer());
+            RaidsTerrain.reprendre(e.getServer());
             Travaux.demarrer(TerrainsService.monde(e.getServer()));
         }
         RechargementsNoyau.inscrire("terrains", s -> {

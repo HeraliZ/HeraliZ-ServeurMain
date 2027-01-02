@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
-/** Boîtier à fusibles d'un bâtiment : il montre s'il est vide, un peu rempli, plein, forcé ou attaqué (lot 2). */
+/** Boîtier à fusibles d'un bâtiment : il montre s'il est vide, un peu rempli, plein, forcé ou attaqué. */
 public class BoitierBlock extends GrandBloc {
     public enum Etat implements StringRepresentable {
         VIDE, PEU, PLEIN, FORCE, ATTAQUE;

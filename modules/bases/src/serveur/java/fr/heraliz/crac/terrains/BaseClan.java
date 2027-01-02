@@ -41,11 +41,64 @@ public final class BaseClan extends SafeSavedData {
     final Set<String> forces = new java.util.HashSet<>();
     /** Bâtiment -> son alarme (1 sirène, 2 prévient le chef, 3 prévient tout le clan) ; absente : aucune. */
     final Map<String, Integer> alarmes = new LinkedHashMap<>();
+    /** Bâtiment -> raid en cours, fermeture à venir ou repos ({@link RaidsTerrain}). */
+    final Map<String, Raid> raids = new LinkedHashMap<>();
+    /** Dernière fois qu'un membre du clan s'est déconnecté (ms). */
+    long vuLe;
+    /** Files de la fonderie ({@link Fonderie}) ; null : libre. */
+    final Fonderie.File[] fonte = new Fonderie.File[Fonderie.FILES];
     /** Prochain loyer (ms ; 0 : pas encore compté) et loyers refusés de suite. */
     long loyerLe;
     int loyerRetards;
     /** Le cœur du clan attend avec la base (terrain quitté) : il revient avec le prochain terrain. */
     boolean coeurGarde;
+
+    /** Ce que le raid d'un bâtiment doit retenir d'un arrêt du serveur à l'autre (heures en ms). */
+    static final class Raid {
+        /** Défense à passer, et ce qu'en ont déjà retiré les décodeurs ; {@code total} 0 : pas de raid en cours. */
+        int total, passes;
+        /** La défense comptait double : clan absent. */
+        boolean absent;
+        long dernier;
+        /** Bâtiment forcé : quand il se referme, et les meubles à clé déjà ouverts au passe-partout. */
+        long fin;
+        final Set<String> crochetes = new java.util.LinkedHashSet<>();
+        /** Pas de nouveau raid avant. */
+        long repos;
+
+        int reste() {
+            return Math.max(0, this.total - this.passes);
+        }
+
+        private CompoundTag ecrire() {
+            CompoundTag t = new CompoundTag();
+            t.putInt("Total", this.total);
+            t.putInt("Passes", this.passes);
+            t.putBoolean("Absent", this.absent);
+            t.putLong("Dernier", this.dernier);
+            t.putLong("Fin", this.fin);
+            t.putLong("Repos", this.repos);
+            ListTag l = new ListTag();
+            this.crochetes.forEach(x -> l.add(StringTag.valueOf(x)));
+            t.put("Crochetes", l);
+            return t;
+        }
+
+        private static Raid lire(CompoundTag t) {
+            Raid r = new Raid();
+            r.total = Math.max(0, t.getInt("Total"));
+            r.passes = Math.max(0, t.getInt("Passes"));
+            r.absent = t.getBoolean("Absent");
+            r.dernier = t.getLong("Dernier");
+            r.fin = t.getLong("Fin");
+            r.repos = t.getLong("Repos");
+            ListTag l = t.getList("Crochetes", Tag.TAG_STRING);
+            for (int i = 0; i < l.size(); i++) {
+                r.crochetes.add(l.getString(i));
+            }
+            return r;
+        }
+    }
 
     private final List<CompoundTag> illisibles = new ArrayList<>();
 
@@ -76,6 +129,8 @@ public final class BaseClan extends SafeSavedData {
         this.boitiers.clear();
         this.fenetres.clear();
         this.forces.clear();
+        this.raids.clear();
+        java.util.Arrays.fill(this.fonte, null);
         this.illisibles.clear();
         this.setDirty();
     }
@@ -185,6 +240,15 @@ public final class BaseClan extends SafeSavedData {
         for (int i = 0; i < fo.size(); i++) {
             b.forces.add(fo.getString(i));
         }
+        CompoundTag ra = tag.getCompound("Raids");
+        for (String ou : ra.getAllKeys()) {
+            b.raids.put(ou, Raid.lire(ra.getCompound(ou)));
+        }
+        b.vuLe = tag.getLong("VuLe");
+        ListTag fon = tag.getList("Fonderie", Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(fon.size(), b.fonte.length); i++) {
+            b.fonte[i] = Fonderie.File.lire(fon.getCompound(i));
+        }
         b.loyerLe = tag.getLong("LoyerLe");
         b.loyerRetards = tag.getInt("LoyerRetards");
         b.coeurGarde = tag.getBoolean("CoeurGarde");
@@ -224,6 +288,15 @@ public final class BaseClan extends SafeSavedData {
         ListTag fo = new ListTag();
         this.forces.forEach(x -> fo.add(StringTag.valueOf(x)));
         tag.put("Forces", fo);
+        CompoundTag ra = new CompoundTag();
+        this.raids.forEach((ou, r) -> ra.put(ou, r.ecrire()));
+        tag.put("Raids", ra);
+        tag.putLong("VuLe", this.vuLe);
+        ListTag fon = new ListTag();
+        for (Fonderie.File f : this.fonte) {
+            fon.add(f == null ? new CompoundTag() : f.ecrire());
+        }
+        tag.put("Fonderie", fon);
         tag.putLong("LoyerLe", this.loyerLe);
         tag.putInt("LoyerRetards", this.loyerRetards);
         tag.putBoolean("CoeurGarde", this.coeurGarde);

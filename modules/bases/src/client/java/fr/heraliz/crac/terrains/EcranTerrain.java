@@ -52,6 +52,9 @@ public final class EcranTerrain extends Screen {
     public static void recevoir(S2CTerrain m) {
         Minecraft mc = Minecraft.getInstance();
         VueTerrain v = m.vue();
+        if (v.maj && !(mc.screen instanceof EcranTerrain e && e.page == Page.RAID && e.vue.terrain.equals(v.terrain) && e.vue.ou.equals(v.ou))) {
+            return;   // nouvelles d'un raid dont l'écran n'est plus ouvert
+        }
         if (mc.screen instanceof EcranTerrain e) {
             if (v.fermer) {
                 e.fermer();
@@ -69,8 +72,19 @@ public final class EcranTerrain extends Screen {
         if (this.vue != null && v.page == Page.DEFENSE && this.retour == Page.DEFENSE) {
             this.retour = this.vue.maison > 0 && this.venuDeLaBase ? Page.BASE : null;
         }
+        if (v.maj && this.vue != null && this.vue.reponse != null && !this.vue.reussi) {
+            v.reponse = this.vue.reponse;   // un refus reste lisible
+        }
         this.vue = v;
         this.page = v.page;
+        this.recuLe = Util.getMillis();
+    }
+
+    /** Heure où l'état est arrivé : les comptes à rebours avancent tout seuls à partir d'elle. */
+    private long recuLe;
+
+    private int reste(int ms) {
+        return (int) Math.max(0, ms - (Util.getMillis() - this.recuLe));
     }
 
     private boolean venuDeLaBase;
@@ -198,6 +212,7 @@ public final class EcranTerrain extends Screen {
             case ALARME -> this.alarme();
             case MEUBLE -> this.meuble();
             case RAID -> this.raid();
+            case FONDERIE -> this.fonderie();
         }
     }
 
@@ -511,7 +526,7 @@ public final class EcranTerrain extends Screen {
                 deuxSortes |= a.cle;
                 if (a.cle == this.aCle) {
                     boolean ici = a == la;
-                    c.add(new Carte(a.id, a.stockage() ? this.t("taille." + a.niveau) : this.nom(a), a.stockage() ? t("cases", a.cases) : this.t("pour." + a.id), 0, 0,
+                    c.add(new Carte(a.id, a.stockage() ? this.t((a.place == TypePlace.ETAGERE ? "taille_f." : "taille.") + a.niveau) : this.nom(a), a.stockage() ? t("cases", a.cases) : this.t("pour." + a.id), 0, 0,
                         ici ? this.t("en_place") : "", ici ? null : this.prix(a), ici || la != null && !a.remplace(la) ? Style.ETEINT : Style.PLEIN, ici));
                     l.add(a);
                 }
@@ -540,7 +555,7 @@ public final class EcranTerrain extends Screen {
         }
     }
 
-    /** Lot 2 : montré à qui force un boîtier ({@link VueTerrain#raid}). */
+    /** Pour qui force le boîtier d'un autre clan ({@link VueTerrain#raid}). */
     private void raid() {
         VueTerrain.Raid r = this.vue.raid;
         if (r == null) {
@@ -548,15 +563,71 @@ public final class EcranTerrain extends Screen {
             return;
         }
         float y = this.cadre(this.t("raid." + this.batiment(r.batiment())), 320, 150, false), x = this.gauche;
+        boolean tourne = r.msDuree() > 0;
+        int ms = this.reste(r.msRestants());
         this.d.anneau(x + 104, y + 57, 50, r.reste() / (float) Math.max(1, r.total()));
-        this.d.texte(Textes.CHIFFRE_40, String.valueOf(r.reste()), x + 104, y + 52, Palette.TEXTE, Textes.CENTRE);
-        this.d.texte(Textes.TEXTE_7, this.t("reste"), x + 104, y + 76, Palette.ATTENUE, Textes.CENTRE);
-        if (r.msDuree() > 0) {
-            this.d.image("decodeur_gros", x + 228, y + 34, 64, 1F);
-            this.d.texte(Textes.GRAS_11, (r.msRestants() + 999) / 1000 + " s", x + 228, y + 76, Palette.TEXTE, Textes.CENTRE);
-            this.d.barre(x + 188, y + 87, 80, 1F - r.msRestants() / (float) r.msDuree());
+        this.d.texte(Textes.CHIFFRE_40, String.valueOf(r.reste()), x + 104, y + (r.absent() ? 47 : 52), Palette.TEXTE, Textes.CENTRE);
+        this.d.texte(Textes.TEXTE_7, this.t("reste"), x + 104, y + (r.absent() ? 69 : 76), Palette.ATTENUE, Textes.CENTRE);
+        if (r.absent()) {
+            this.d.texte(Textes.GRAS_7, this.t("clan_absent"), x + 104, y + 81, DessinTerrain.AMBRE, Textes.CENTRE);
         }
-        this.d.texte(Textes.TEXTE_7, t("encore", r.encore()), x + 228, y + 102, Palette.ATTENUE, Textes.CENTRE);
-        this.d.bouton(x + DessinTerrain.MARGE, y + 127, 286, 23, t("poser_suivant", r.surSoi()), null, r.surSoi() > 0 ? Style.ROUGE : Style.ETEINT);
+        this.d.image(r.points() >= 5 ? "decodeur_gros" : r.points() >= 3 ? "decodeur_moyen" : "decodeur_petit", x + 228, y + 34, 64, tourne ? 1F : 0.5F);
+        if (tourne) {
+            this.d.texte(Textes.GRAS_11, (ms + 999) / 1000 + " s", x + 228, y + 76, Palette.TEXTE, Textes.CENTRE);
+            this.d.barre(x + 188, y + 87, 80, 1F - ms / (float) r.msDuree());
+        }
+        this.d.texte(Textes.TEXTE_7, tourne ? r.encore() == 0 ? this.t("encore_0") : t("encore", r.encore()) : t(r.encore() == 1 ? "il_faut_un" : "il_faut_n", r.encore()),
+            x + 228, y + (tourne ? 102 : 83), Palette.ATTENUE, Textes.CENTRE);
+        if (this.d.bouton(x + DessinTerrain.MARGE, y + 127, 286, 23, r.surSoi() == 0 ? this.t("sans_decodeur") : t(tourne || r.reste() < r.total() ? "poser_suivant" : "poser_decodeur", r.surSoi()), null,
+            r.surSoi() > 0 && !tourne ? Style.ROUGE : Style.ETEINT)) {
+            this.demander(C2STerrain.Action.DECODEUR, null, this.vue.ou, 0);
+        }
+    }
+
+    /** Les quatre files de la fonderie, ce que le joueur peut y mettre, et un bouton pour tout prendre. */
+    private void fonderie() {
+        if (this.vue.files.isEmpty() || this.vue.recettes.size() < Fonte.toutes().length) {
+            this.fermer();
+            return;
+        }
+        float y = this.cadre(this.t("fonderie"), 320, 163, false), x = this.gauche + DessinTerrain.MARGE;
+        int prets = 0;
+        boolean libre = false;
+        for (int i = 0; i < this.vue.files.size(); i++) {
+            VueTerrain.File f = this.vue.files.get(i);
+            float cx = x + i * 73.4F, l = 66;
+            if (f.sorte() == null) {
+                libre = true;
+                this.d.cadre(cx, y, l, 76, Palette.argb(DessinTerrain.BLANC, 4), Palette.argb(0x262A33, 255));
+                this.d.texte(Textes.TEXTE_7, this.t("libre"), cx + l / 2, y + 38, Palette.TRES_ATTENUE, Textes.CENTRE);
+                continue;
+            }
+            int ms = this.reste(f.msReste()), un = Math.max(1, this.vue.recettes.get(f.sorte().ordinal()).secondes() * 1000);
+            int faits = Math.max(f.prets(), ms == 0 ? f.lingots() : f.lingots() - (ms + un - 1) / un);
+            boolean fini = ms == 0;
+            prets += Math.max(0, faits);
+            this.d.cadre(cx, y, l, 76, Palette.argb(fini ? DessinTerrain.OK : DessinTerrain.AMBRE, 16), Palette.argb(fini ? DessinTerrain.OK : DessinTerrain.AMBRE, 150));
+            this.d.image(f.sorte().lingot, cx + l / 2, y + 23, 34, 1F);
+            this.d.texte(Textes.GRAS_9, fini ? "×" + f.lingots() : faits + " / " + f.lingots(), cx + l / 2, y + 49, Palette.TEXTE, Textes.CENTRE);
+            if (fini) {
+                this.d.texte(Textes.GRAS_7, this.t("pret"), cx + l / 2, y + 63, DessinTerrain.OK, Textes.CENTRE);
+            } else {
+                int s = (ms + 999) / 1000;
+                this.d.texte(Textes.TEXTE_7, s >= 60 ? t("minutes", (s + 59) / 60) : s + " s", cx + l / 2, y + 62, Palette.ATTENUE, Textes.CENTRE);
+                this.d.barre(cx + 8, y + 69, l - 16, 1F - Math.min(1F, ms / (float) (un * (long) Math.max(1, f.lingots()))));
+            }
+        }
+        for (Fonte f : Fonte.toutes()) {
+            VueTerrain.Recette r = this.vue.recettes.get(f.ordinal());
+            int n = this.minecraft.player == null ? 0 : this.minecraft.player.getInventory().countItem(f.minerai());
+            float bx = x + f.ordinal() * 146.5F;
+            if (this.d.bouton(bx, y + 86, 139.5F, 21, t("fondre." + f.lingot, n), null, libre && n >= r.parLingot() ? Style.VIDE : Style.ETEINT)) {
+                this.demander(C2STerrain.Action.FONDRE, null, "", f.ordinal());
+            }
+            this.d.texte(Textes.TEXTE_7, this.textes.computeIfAbsent("recette" + f.ordinal(), k -> t("recette", r.parLingot())), bx + 69.75F, y + 116, Palette.ATTENUE, Textes.CENTRE);
+        }
+        if (this.d.bouton(x, y + 130, 286, 23, prets == 0 ? this.t("rien_de_pret") : t(prets == 1 ? "prendre_lingot" : "prendre_lingots", prets), null, prets > 0 ? Style.PLEIN : Style.ETEINT)) {
+            this.demander(C2STerrain.Action.LINGOTS, null, "", 0);
+        }
     }
 }

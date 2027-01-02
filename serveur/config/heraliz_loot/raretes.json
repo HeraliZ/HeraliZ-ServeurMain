@@ -477,7 +477,17 @@
     "backpacked:backpack_tactical_red": "peu_commun",
     "backpacked:backpack_tactical_snow": "peu_commun",
     "backpacked:backpack_tactical_white": "peu_commun",
-    "backpacked:backpack_tactical_yellow": "peu_commun"
+    "backpacked:backpack_tactical_yellow": "peu_commun",
+    "crac:fusible_petit": "peu_commun",
+    "crac:fusible_moyen": "rare",
+    "crac:fusible_gros": "epique",
+    "crac:fusible_rare": "legendaire",
+    "crac:decodeur_petit": "peu_commun",
+    "crac:decodeur_moyen": "rare",
+    "crac:decodeur_gros": "epique",
+    "crac:passe_partout": "rare",
+    "crac:lingot_metal": "peu_commun",
+    "crac:lingot_titane": "rare"
   },
   "armes": {
     "heralisz_skins:butterfly__blue_carbon": "unique",

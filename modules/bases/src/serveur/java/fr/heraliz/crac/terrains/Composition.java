@@ -67,6 +67,9 @@ final class Composition {
         BlockPos c = null;
         if (base != null) {
             for (PlanTerrain.Place p : plan.places.values()) {
+                if (p.type() == TypePlace.FOUR) {
+                    grand(ContenuTerrains.FOUR.get(), p.pos(), p.face());
+                }
                 Meuble m = base.meubles.get(p.cle());
                 if (m != null) {
                     meuble(m.article, p);
@@ -76,8 +79,7 @@ final class Composition {
                 fenetre(f, base.fenetre(f));
             }
             for (PlanTerrain.Mural b : plan.boitiers.values()) {
-                Boitier bo = base.boitier(b.ou());
-                this.mettre(b.pos(), ContenuTerrains.BOITIER.get().etat(b.face(), true).setValue(BoitierBlock.ETAT, etat(bo)).rotate(this.tour));
+                this.mettre(b.pos(), ContenuTerrains.BOITIER.get().etat(b.face(), true).setValue(BoitierBlock.ETAT, etat(base, b.ou())).rotate(this.tour));
             }
             for (String ou : base.alarmes.keySet()) {
                 for (PlanTerrain.Mural a : plan.alarmes) {
@@ -96,15 +98,40 @@ final class Composition {
                     this.mettre(p.pos(), ModBlocks.COEUR_CLAN.get().defaultBlockState().setValue(CoeurClanBlock.FACING, p.face()).rotate(this.tour));
                 }
             }
-            if (PrixTerrains.get().defense(base.contour == 0 ? "" : base.batiment(BaseClan.CONTOUR).id).base() > 0) {
+            if (PrixTerrains.get().defense(base.contour == 0 ? "" : base.batiment(BaseClan.CONTOUR).id).base() > 0 && !base.forces.contains(BaseClan.CONTOUR)) {
                 this.limite();
+            }
+            for (PlanTerrain.Porte p : plan.portes) {
+                if (base.forces.contains(p.ou())) {
+                    this.ouvrir(p);
+                }
             }
         }
         this.groupe = g;
         this.coeur = c;
     }
 
-    private static BoitierBlock.Etat etat(@Nullable Boitier b) {
+    private void ouvrir(PlanTerrain.Porte p) {
+        for (int i = 0; i < p.largeur(); i++) {
+            for (int j = 0; j < p.hauteur(); j++) {
+                long k = GrandBloc.cellule(p.pos(), p.face(), i, j).asLong();
+                BlockState s = this.blocs.get(k);
+                if (s != null && s.hasProperty(BlockStateProperties.OPEN)) {
+                    this.blocs.put(k, s.setValue(BlockStateProperties.OPEN, true));
+                }
+            }
+        }
+    }
+
+    static BoitierBlock.Etat etat(BaseClan base, String ou) {
+        if (base.forces.contains(ou)) {
+            return BoitierBlock.Etat.FORCE;
+        }
+        BaseClan.Raid r = base.raids.get(ou);
+        if (r != null && r.total > 0) {
+            return BoitierBlock.Etat.ATTAQUE;
+        }
+        Boitier b = base.boitier(ou);
         return b == null || b.bons() == 0 ? BoitierBlock.Etat.VIDE : b.bons() * 3 >= b.taille() * 2 ? BoitierBlock.Etat.PLEIN : BoitierBlock.Etat.PEU;
     }
 

@@ -25,7 +25,7 @@ public final class EcransTerrain {
         envoyer(p, vue(p, t, page, ou));
     }
 
-    private static void envoyer(ServerPlayer p, VueTerrain v) {
+    static void envoyer(ServerPlayer p, VueTerrain v) {
         NetworkHandler.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new S2CTerrain(v));
     }
 
@@ -64,7 +64,9 @@ public final class EcransTerrain {
                 v.boitiers.add(new VueTerrain.Boitier(x, b.batiment(x), b.defense(x), b.alarmes.getOrDefault(x, 0), bo.cases.clone()));
             }
         }
-        if (page == VueTerrain.Page.MEUBLE) {
+        if (page == VueTerrain.Page.FONDERIE) {
+            Fonderie.montrer(v, b);
+        } else if (page == VueTerrain.Page.MEUBLE) {
             PlanTerrain plan = PlanTerrain.get(p.server, b);
             PlanTerrain.Place x = plan == null ? null : plan.places.get(ou);
             if (x != null) {
@@ -112,6 +114,9 @@ public final class EcransTerrain {
             return null;
         }
         UUID clan = TerrainsDonnees.get(p.server).clan(t.id());
+        if (m.action() == C2STerrain.Action.DECODEUR) {
+            return raid(p, t, clan, m.ou());
+        }
         if (m.action() != C2STerrain.Action.PRENDRE && !TerrainsAcces.membre(p, clan)) {
             return null;   // écran resté ouvert sur un terrain perdu
         }
@@ -138,7 +143,9 @@ public final class EcransTerrain {
             case FUSIBLES_POSER -> TerrainsService.toutPoserFusibles(p, m.ou());
             case FUSIBLE_RETIRER -> TerrainsService.retirerFusible(p, m.ou(), m.i());
             case REPARER -> TerrainsService.reparer(p, m.ou(), m.i());
-            case VISER -> throw new IllegalStateException();
+            case FONDRE -> Fonderie.fondre(p, clan, m.i());
+            case LINGOTS -> Fonderie.prendre(p, clan);
+            case VISER, DECODEUR -> throw new IllegalStateException();
         };
         VueTerrain.Page page = switch (m.action()) {
             case PRENDRE -> VueTerrain.Page.PRISE;
@@ -150,16 +157,33 @@ public final class EcransTerrain {
             };
             case DEMOLIR -> VueTerrain.Page.BATIMENTS;
             case MEUBLER, RETIRER -> VueTerrain.Page.MEUBLE;
+            case FONDRE, LINGOTS -> VueTerrain.Page.FONDERIE;
             default -> VueTerrain.Page.DEFENSE;
         };
         boolean defense = page == VueTerrain.Page.DEFENSE || page == VueTerrain.Page.ALARME;
         VueTerrain v = vue(p, t, defense && r.ok() ? VueTerrain.Page.DEFENSE : page, defense || page == VueTerrain.Page.MEUBLE ? m.ou() : "");
         v.reponse = r.texte();
         v.reussi = r.ok();
-        v.fermer = r.ok() && !defense;   // on voit le chantier, pas l'écran
-        if (r.ok()) {
+        v.fermer = r.ok() && !defense && page != VueTerrain.Page.FONDERIE;   // on voit le chantier, pas l'écran
+        if (r.ok() && page != VueTerrain.Page.FONDERIE) {
             fr.heraliz.noyau.api.Notifs.envoyer(p, r.texte(), null, fr.heraliz.noyau.api.Notifs.OK);
         }
+        envoyer(p, v);
+        return r;
+    }
+
+    /** Un raideur pose un décodeur depuis l'écran du boîtier : tout est revérifié ({@link RaidsTerrain#poser}). */
+    @Nullable
+    private static Reponse raid(ServerPlayer p, Terrain t, @Nullable UUID clan, String ou) {
+        BaseClan b = clan == null ? null : BaseClan.get(p.server, clan);
+        if (b == null || TerrainsAcces.membre(p, clan) || b.batiment(ou) == null || b.boitier(ou) == null) {
+            return null;
+        }
+        Reponse r = RaidsTerrain.poser(p, t, ou);
+        VueTerrain v = RaidsTerrain.vue(p, t, clan, b, ou, false);
+        v.reponse = r.texte();
+        v.reussi = r.ok();
+        v.fermer = b.forces.contains(ou);
         envoyer(p, v);
         return r;
     }

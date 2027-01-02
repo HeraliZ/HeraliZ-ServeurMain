@@ -20,6 +20,7 @@ SIMPLES = MEUBLES + ["alarme", "table_plan", "plan_mural", "panneau_terrain"]
 PORTAILS = ["portail_grillage", "portail_tole", "portail_blinde", "porte_garage"]
 BOITIERS = ["vide", "peu", "plein", "force", "attaque"]
 FUSIBLES = ["fusible_petit", "fusible_moyen", "fusible_gros", "fusible_rare"]
+DECODEURS = ["decodeur_petit", "decodeur_moyen", "decodeur_gros"]
 textures = set()
 
 
@@ -87,8 +88,36 @@ def fusible(nom):
     ecrire("models/item/%s.json" % nom, m)
 
 
+def decodeur(nom):
+    """Objet en main : la mallette vue de trois quarts, comme dans les écrans."""
+    m = json.loads(texte("models/block/%s.json" % nom))
+    modele(nom)
+    v = [[float(x) for x in l.split()[1:4]] for l in texte("models/block/%s.obj" % nom).splitlines() if l.startswith("v ")]
+    bas, haut = [min(p[i] for p in v) for i in range(3)], [max(p[i] for p in v) for i in range(3)]
+    grand, c = max(h - b for b, h in zip(bas, haut)), [(b + h) / 2 - 0.5 for b, h in zip(bas, haut)]
+
+    def vue(taille, tours, dx=0.0, dy=0.0):
+        """Centré, sa plus grande dimension valant {taille} case ; le centre du modèle revient au milieu après la rotation."""
+        e = min(4.0, taille / grand)
+        x, y, z = (k * e for k in c)
+        a, b, g = (math.radians(t) for t in tours)
+        # Minecraft tourne d'abord autour de z, puis de y, puis de x
+        x, y = x * math.cos(g) - y * math.sin(g), x * math.sin(g) + y * math.cos(g)
+        x, z = x * math.cos(b) + z * math.sin(b), -x * math.sin(b) + z * math.cos(b)
+        y, z = y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
+        return {"rotation": list(tours), "scale": [round(e, 3)] * 3, "translation": [round(16 * (dx - x), 2), round(16 * (dy - y), 2), round(-16 * z, 2)]}
+    main = vue(0.55, [0, 0, 0], 0, 0.2)
+    m["gui_light"] = "front"
+    m["display"] = {"gui": vue(0.95, [25, -30, 0]), "fixed": vue(0.9, [0, 0, 0]), "ground": vue(0.4, [0, 0, 0], 0, 0.1),
+                    "thirdperson_righthand": main, "thirdperson_lefthand": main, "firstperson_righthand": main, "firstperson_lefthand": main}
+    ecrire("models/item/%s.json" % nom, m)
+
+
 def main():
-    shutil.rmtree(os.path.join(ASSETS, "models", "block", "terrains"), ignore_errors=True)
+    d = os.path.join(ASSETS, "models", "block", "terrains")
+    for f in os.listdir(d) if os.path.isdir(d) else ():
+        if not f.startswith("fenetre_"):   # les fenêtres ne viennent pas des maquettes
+            os.remove(os.path.join(d, f))
     for b in SIMPLES:
         etats(b, {"": b})
     for b in PORTAILS:
@@ -96,6 +125,8 @@ def main():
     etats("boitier", {"etat=" + e: "boitier_" + e for e in BOITIERS})
     for f in FUSIBLES:
         fusible(f)
+    for d in DECODEURS:
+        decodeur(d)
     ecrire("blockstates/limite_terrain.json", {"variants": {"": {"model": "crac:block/terrains/vide"}}})
     ecrire("models/block/terrains/vide.json", {"textures": {"particle": "crac:block/terrains/caisses"}})
     textures.add("caisses")

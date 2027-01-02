@@ -55,7 +55,7 @@ public final class TerrainsService {
 
         boolean enRaid() {
             Claim c = this.terrain == null ? null : ClaimsTerrains.claim(monde(this.server), this.terrain);
-            return c != null && RaidBlockManager.isRaidBlocked(monde(this.server), c.groupId());
+            return RaidsTerrain.occupe(this.base) || c != null && RaidBlockManager.isRaidBlocked(monde(this.server), c.groupId());
         }
     }
 
@@ -211,6 +211,7 @@ public final class TerrainsService {
         ServerLevel level = monde(server);
         TerrainsDonnees dt = TerrainsDonnees.get(server);
         Terrain avant = ListeTerrains.get().terrain(dt.terrain(clan));
+        RaidsTerrain.oublier(server, clan, base);   // déménagé par le staff en plein raid
         boolean coeur = base.coeurGarde || avant != null && coeurChezLui(server, groupe, avant);
         Stockages.fermerTous(base);
         if (base.maison == 0) {
@@ -281,6 +282,7 @@ public final class TerrainsService {
         }
         BaseClan base = BaseClan.get(server, clan);
         Stockages.fermerTous(base);
+        RaidsTerrain.oublier(server, clan, base);
         Terrain t = ListeTerrains.get().terrain(id);
         if (t != null) {
             Claim c = ClaimsTerrains.claim(level, t);
@@ -510,6 +512,9 @@ public final class TerrainsService {
             if (bo != null && bo.bons() + bo.grilles() > 0) {
                 throw refus("crac.terrain.demolir_fusibles", "Reprends d'abord les fusibles de ce bâtiment.");
             }
+            if (a == Article.FONDERIE && Fonderie.occupee(b)) {
+                throw refus("crac.terrain.demolir_fonderie", "Reprends d'abord les lingots de la fonderie.");
+            }
             long rendu = 0;
             List<String> dedans = new ArrayList<>();
             for (Map.Entry<String, Meuble> e : b.meubles.entrySet()) {
@@ -528,6 +533,7 @@ public final class TerrainsService {
             dedans.forEach(b.meubles::remove);
             b.boitiers.remove(ou);
             b.alarmes.remove(ou);
+            b.raids.remove(ou);
             replacer(d, plan);
             d.ecrire();   // les meubles d'abord, l'argent ensuite
             if (rendu > 0) {

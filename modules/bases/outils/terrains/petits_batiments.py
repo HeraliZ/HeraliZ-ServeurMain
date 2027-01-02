@@ -81,7 +81,7 @@ def main():
            places=[place("r1", "rangement", [1, 1, 1], "south"), place("r2", "rangement", [2, 1, 1], "south"),
                    place("e1", "etagere", [4, 1, 1], "south", 2), place("c1", "coeur", [7, 1, 1], "south"),
                    place("t1", "etabli", [1, 1, 4], "east", 2), place("s1", "trousse", [7, 1, 5], "west")],
-           boitier={"pos": [2, 2, 9], "face": "south"}, plan={"pos": [6, 1, 10], "face": "south"}, reapparition=[4, 1, 5])
+           alarmes=[{"pos": [6, 3, 9], "face": "south"}], boitier={"pos": [2, 2, 9], "face": "south"}, plan={"pos": [6, 1, 10], "face": "south"}, reapparition=[4, 1, 5])
     # r2 devient r5 et la trousse n'a plus de place : le meuble change de place, l'autre va dans la réserve
     ecrire("maison_2", (9, 6, 9), boite(9, 6, 9, "minecraft:bricks", 4), origine=[11, 0, 11], portes=porte,
            places=[place("r1", "rangement", [1, 1, 1], "south"), place("r5", "rangement", [2, 1, 1], "south"),
@@ -101,6 +101,9 @@ def main():
            rotation={"gauche": 0, "droite": 180}, portes=[{"pos": [4, 1, 7], "bloc": "minecraft:oak_door", "face": "south", "taille": [1, 2]}],
            places=[place("r1", "rangement", [1, 1, 1], "south"), place("e1", "etagere", [3, 1, 1], "south", 2)],
            boitier={"pos": [2, 2, 8], "face": "south"})
+    ecrire("fonderie", (8, 5, 8), boite(8, 5, 8, "minecraft:bricks", 4), origine={"gauche": [1, 0, 20], "droite": [22, 0, 20]},
+           rotation={"gauche": 0, "droite": 180}, portes=[{"pos": [4, 1, 7], "bloc": "minecraft:oak_door", "face": "south", "taille": [1, 2]}],
+           places=[dict(place("f1", "four", [1, 1, 2], "south", 2), taille=[2, 2])], boitier={"pos": [2, 2, 8], "face": "south"})
     # entrepôt d'un tenant (MorceauBlock) : murs et toit en cases 0 (pleine), 13 (moitié nord) et 105 (lampe), une fenêtre de 2 x 1 au sud
     def case(k):
         return b("crac:batiment_essai", facing="south", centaine=str(k // 100), dizaine=str(k // 10 % 10), case=str(k % 10))

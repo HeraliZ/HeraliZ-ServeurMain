@@ -1,5 +1,5 @@
 {
-  "_aide": "Terrains de clan, montants en hérals. prix : payé en une fois ; maison : niveau de maison (1 à 3) qu'il faut. maison_1 : le prix du premier terrain, maison comprise. defense : défense de départ du bâtiment et fusibles que tient son boîtier. fusibles : prix absent = pas en vente (trouvé sur la carte) ; reparation : remettre en état un fusible grillé. loyer.montant 0 : pas de loyer. Relu en jeu par /recharger terrains.",
+  "_aide": "Terrains de clan, montants en hérals. prix : payé en une fois ; maison : niveau de maison (1 à 3) qu'il faut. maison_1 : le prix du premier terrain, maison comprise. defense : défense de départ du bâtiment et fusibles que tient son boîtier. fusibles : prix absent = pas en vente (trouvé sur la carte) ; reparation : remettre en état un fusible grillé. loyer.montant 0 : pas de loyer. raid : un décodeur retire ses points en decodeur_secondes, à distance blocs du boîtier au plus ; sans décodeur pendant abandon_minutes, la défense remonte ; forcé, un bâtiment reste ouvert ouvert_minutes, puis ne se force plus pendant repos_minutes ; défense multipliée par absence_fois quand aucun membre du clan n'est connecté depuis absence_minutes. fonderie : minerai et secondes de four pour un lingot. Relu en jeu par /recharger terrains.",
   "articles": {
     "maison_1": { "prix": 7500, "maison": 0 },
     "maison_2": { "prix": 90000, "maison": 1 },
@@ -53,5 +53,11 @@
   "demenagement": 5000,
   "dependances_max": 2,
   "gros_objets_en_etagere_seulement": false,
-  "loyer": { "montant": 0, "heures": 24, "retards": 3 }
+  "loyer": { "montant": 0, "heures": 24, "retards": 3 },
+  "raid": { "decodeur_secondes": 12, "distance": 6, "abandon_minutes": 5, "ouvert_minutes": 7, "repos_minutes": 120, "absence_minutes": 15, "absence_fois": 2, "passe_partout_secondes": 10 },
+  "fonderie": {
+    "lingots_par_file": 10,
+    "lingot_metal": { "minerai": 6, "secondes": 60 },
+    "lingot_titane": { "minerai": 3, "secondes": 120 }
+  }
 }

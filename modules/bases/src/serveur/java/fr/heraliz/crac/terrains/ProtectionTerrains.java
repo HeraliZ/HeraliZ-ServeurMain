@@ -187,7 +187,7 @@ public final class ProtectionTerrains {
         if (clan != null && s.getBlock() instanceof DoorBlock d) {
             fait(e);
             if (main) {
-                UtiliserServeur.porte(p, l, clan, pos, s, d);
+                UtiliserServeur.porte(p, l, t, clan, pos, s, d);
             }
             return;
         }
@@ -238,8 +238,8 @@ public final class ProtectionTerrains {
     // ---------------------------------------------------------------------------------------------- intrus
 
     /**
-     * Un joueur qui revient en jeu dans le terrain d'un autre clan est remis dehors (déconnecté au milieu d'un raid, ou caché
-     * là en attendant que la maison se referme).
+     * Un joueur qui revient en jeu dans un bâtiment fermé d'un autre clan, ou dans sa cour close, est remis dehors (déconnecté
+     * au milieu d'un raid, ou caché là). Bâtiment encore ouvert à tous : il reprend où il était.
      */
     @SubscribeEvent
     public static void connexion(PlayerEvent.PlayerLoggedInEvent e) {
@@ -256,6 +256,12 @@ public final class ProtectionTerrains {
         }
         UUID clan = TerrainsAcces.clan(p.serverLevel(), t);
         if (clan == null || TerrainsAcces.membre(p, clan)) {
+            return false;
+        }
+        BaseClan b = BaseClan.get(p.server, clan);
+        PlanTerrain plan = PlanTerrain.get(p.server, b);
+        String ou = plan == null ? null : plan.batimentDe(t.local(p.blockPosition()));
+        if (ou == null || RaidsTerrain.force(b, ou) || ou.equals(BaseClan.CONTOUR) && b.defense(ou) <= 0) {
             return false;
         }
         Travaux.sortir(p.serverLevel(), t, p);
